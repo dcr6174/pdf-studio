@@ -2,6 +2,9 @@
 */
 export type SeoMeta = {title: string; description: string};
 export const toolMeta: Record<string, SeoMeta> = {
+ "webp-to-pdf": {title: "WebP to PDF: Free, No Sign-up, No Watermark", description: "Save WebP images as one PDF that anyone can open. Runs in your browser: no upload, no account. Mix in JPG and PNG too."},
+ "compress-pdf-to-50kb": {title: "Compress PDF to 50 KB: Free, No Sign-up", description: "Shrink a PDF under 50 KB for strict upload forms. The target is preset and stronger settings are tried automatically. Free, in your browser."},
+ "compress-pdf-to-200kb": {title: "Compress PDF to 200 KB: Free, No Sign-up", description: "Compress a PDF under 200 KB for portal uploads. The target is preset and stronger settings are tried automatically. Free, in your browser."},
  "extract-emails-phones": {title: "Extract Emails and Phone Numbers from a PDF", description: "List every email address and phone number in a PDF with page numbers, as text or CSV. Free and private, nothing is uploaded."},
  "pdf-page-sizes": {title: "PDF Page Size Report: A4, Letter and Custom Sizes", description: "Check the size, orientation and rotation of every PDF page in mm, inches or points. Free and private, runs in your browser."},
  "pdf-text-by-page": {title: "Export PDF Text by Page (ZIP or One File)", description: "Save each page of a PDF as its own text file in a ZIP, or one file with page markers. Free, private, runs in your browser."},
@@ -124,9 +127,9 @@ description: "Weave pages from several PDFs into one, for example front sides an
 "Paste or type text, choose page size and font size, and download a PDF. Text wraps onto new pages. Unsupported characters are flagged."},
  "txt-to-pdf": {title: "TXT to PDF: Convert a Text File", description: "Open a UTF-8 text file, or UTF-16 with a byte-order mark, review it and save a PDF. Unsupported encodings show a clear error."},
 
- "jpg-to-pdf": {title: "JPG to PDF: Photos Into One PDF", description: "Choose JPG photos, fix their order and save them as one PDF. Good for receipts and notes. Free, in your browser."},
- "png-to-pdf": {title: "PNG to PDF: Screenshots and Scans Into a PDF", description: 
-"Choose PNG images, arrange them and save a PDF. Free, in your browser. Text in images is not searchable until you run OCR."},
+ "jpg-to-pdf": {title: "JPG to PDF: Free, No Sign-up, No Watermark", description: "Combine JPG photos into one PDF in your browser: no upload, no account, no watermark. Arrange the pages and download in seconds."},
+ "png-to-pdf": {title: "PNG to PDF: Free, No Sign-up, No Watermark", description: 
+"Turn PNG screenshots and scans into one PDF in your browser. No upload, no account, no watermark, and no extra image compression."},
  "pdf-to-excel": {title: "PDF to Excel: Extract Text Rows to XLSX", description: "Convert selectable PDF text rows into an Excel file. Tables and formatting are not rebuilt exactly. Scans need OCR first."},
  "delete-pdf-pages": {title: "Delete Pages From a PDF", description: "Preview thumbnails, remove pages you do not need and download the shorter PDF. To hide sensitive parts of a page, use Redact instead."},
  "extract-pdf-pages": {title: "Extract Pages From a PDF Into a New File", description: 
@@ -134,8 +137,8 @@ description: "Weave pages from several PDFs into one, for example front sides an
  "pdf-editor": {title: "Online PDF Editor: Annotate, Add Text and Images", description: 
 "Add text, images, shapes, highlights and links to a PDF in your browser. This adds overlays. For changing original text use Edit PDF text."},
  "edit-cv-pdf": {title: "Edit a CV or Resume PDF Without Retyping", description: "Fix a phone number, date, job title or typo in a CV PDF with selectable text. Single-line edits. Scanned CVs may not be editable."},
- "compress-pdf-to-100kb": {title: "Compress PDF to 100 KB for Forms and Portals", 
-description: "Shrink a PDF toward 100, 200 or 500 KB upload limits. No size is guaranteed: photos and scans need stronger settings. Size is shown before download."},
+ "compress-pdf-to-100kb": {title: "Compress PDF to 100 KB: Free, No Sign-up", 
+description: "Get a PDF under 100 KB for job, exam and government portals. The 100 KB target is preset; stronger settings run until it fits. Free, no account."},
  "powerpoint-to-pdf": {title: "PowerPoint to PDF: How to Export Your Slides", description: 
 "A guide to saving a PPT or PPTX as a PDF in PowerPoint, then organizing or compressing it here. PDF Studio does not convert PPTX itself."},
  "html-to-pdf": {title: "HTML to PDF: Save a Webpage as PDF", description: "A guide to using your browser's Print, Save as PDF to turn a webpage into a PDF. PDF Studio does not fetch URLs or convert HTML itself."},

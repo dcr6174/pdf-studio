@@ -46,13 +46,14 @@ for(const input of [...seo.legacyMetadataPaths,...unapprovedMetadataPaths,'/tool
  assert.equal(seo.isPermanentlyRemovedPath(input),false,'unrelated and working addresses are preserved');
 }
 const cases={
- '/tools/compress-pdf-to-100kb':'/tools/compress-pdf',
- '/guides/compress-pdf-to-100kb':'/guides/compress-pdf',
  '/tools/pdf-editor':'/tools/add-text-and-images',
  '/tools/edit-pdf':'/tools/add-text-and-images',
  '/guides/pdf-editor/':'/guides/add-text-and-images',
  '/tools/resize-to-a4':'/tools/resize-pages',
- '/tools/jpg-to-pdf':'/tools/images-to-pdf',
+ '/tools/jpg-to-pdf':'/tools/jpg-to-pdf',
+ '/tools/compress-pdf-to-50kb':'/tools/compress-pdf-to-50kb',
+ '/tools/compress-pdf-to-100kb':'/tools/compress-pdf-to-100kb',
+ '/tools/compress-pdf-to-200kb':'/tools/compress-pdf-to-200kb',
  '/tools/html-to-pdf':'/guides/html-to-pdf',
  '/tools/powerpoint-to-pdf/':'/guides/powerpoint-to-pdf',
  '/creative/pdf-to-handwriting':'/tools/pdf-to-handwriting',
@@ -128,12 +129,12 @@ for(const url of locations){
  assert(!/\/(analytics|test-files|brand-options)(\/|$)/.test(u.pathname),'private and test pages stay out of sitemap');
 }
 const aliases=canonicalSitemapEntries([
- {path:'/guides/jpg-to-pdf',lastmod:'2026-10-01'},
- {path:'/guides/images-to-pdf',lastmod:'2026-10-02'},
+ {path:'/guides/pdf-editor',lastmod:'2026-10-01'},
+ {path:'/guides/add-text-and-images',lastmod:'2026-10-02'},
  {path:'/tools/html-to-pdf'}, {path:'/prove-it'}, {path:'/tools/merge-pdf/'}
 ],seo.canonicalToolRoutes);
 assert.deepEqual(aliases,[
- {path:'/guides/images-to-pdf',lastmod:'2026-10-02'},
+ {path:'/guides/add-text-and-images',lastmod:'2026-10-02'},
  {path:'/guides/html-to-pdf'}, {path:'/check-it-yourself'}, {path:'/tools/merge-pdf'}
 ]);
 console.log(`PASS: canonical redirects and native links, ${seo.seoPages.length} distinct guide snippets/social URLs, 404 policy, responsive headings, nested worksheet semantics and ${locations.length} canonical sitemap entries.`);
