@@ -848,7 +848,7 @@
     "lastmod": "2026-10-30"
   },
   "/": {
-    "hash": "f8326695660956ed02463231dd5e03d38af6a373d8d52ee9ad86b293de22baea",
+    "hash": "adb07797071f831d1229746f2be069d349619b4da6d9e388153257c36b2ac606",
     "lastmod": "2026-12-05"
   },
   "/privacy": {
@@ -856,451 +856,451 @@
     "lastmod": "2026-10-09"
   },
   "/tools/pdf-to-handwriting": {
-    "hash": "0d8650b48cfee9685036e6ac6e76c2aebae9dcd0a181110608ae6c7016e3c134",
+    "hash": "787919285cbd1b7ecb6ac5fcf7876b0c856a50b9814119e18386a29a80553af1",
     "lastmod": "2026-12-05"
   },
   "/tools/pdf-workflows": {
-    "hash": "4e47a7e79e5d41a375c98243c1c0c46c8e65565cb27773dc3bceb277f7d321fd",
+    "hash": "cdb77cdf4be2cb25a9bb5216d4f38a86198eee4eb85624a8f6e3a4efebc9187d",
     "lastmod": "2026-12-05"
   },
   "/tools/split-by-chapters": {
-    "hash": "ae29673c8fdb662e08267873a14cf7ec9f144178412c4ee72c011a298459996f",
+    "hash": "20652058b894ab1cbdf7a6ed1a00e2255457814f5dc4876b58a25a9e700e8d09",
     "lastmod": "2026-12-05"
   },
   "/tools/find-possible-blank-pages": {
-    "hash": "8c8634bea46aa6723f01eef4063fc87a864dcbf34a47928c458e91f890293ca2",
+    "hash": "76070ca8e965b6d029a43d7dbdbf0f70298d679150657272da7c6ace13b76d29",
     "lastmod": "2026-12-05"
   },
   "/tools/pdf-reader": {
-    "hash": "8526f836da1dc56beba60ec59b7f7e45dceda3d087268502f9c3b94dd3cc2dd9",
+    "hash": "71150a5bb8387d3cc7cb7f9a889ac4d02f189025ae6f52e7356b983595fd1adc",
     "lastmod": "2026-12-05"
   },
   "/tools/pdf-to-webp": {
-    "hash": "27686e62adb6ce801b1c9bbf4bfe8b89c48b6f2c5e004e92320a6ee571ad4bb4",
+    "hash": "f67fad0c672dde1e6f029e22a8775597504d99384ca5fb885506bbd93d1ee187",
     "lastmod": "2026-12-05"
   },
   "/tools/remove-bookmarks": {
-    "hash": "6795a74cd6c11ee59c61ddd775d54ca2f7d8e8bd79339206ea487c02d59cb40e",
+    "hash": "1e5a821411164dff860fbe7cd5d807e8d915dc32037fa764da9bbd9e120d6d04",
     "lastmod": "2026-12-05"
   },
   "/tools/remove-embedded-files": {
-    "hash": "2538deed2cfed833b780d81099d9ab8df3cca343aaf51382d5dabea44b102a3f",
+    "hash": "0e21b0a8459e6f29e7689c999ec51274cd108be732b71f820ab4c10fbc0ed328",
     "lastmod": "2026-12-05"
   },
   "/tools/remove-pdf-links": {
-    "hash": "bb22c2503d7c8ef3324ab90cca10095027f7ac660926825d072458c556b3eb1c",
+    "hash": "515cce50cb5cbf0d9bcb368e9cf589a3c2c61c451b2055babd269f3028c11fb9",
     "lastmod": "2026-12-05"
   },
   "/tools/add-pdf-bookmarks": {
-    "hash": "ed81d2d2c6fc8764b5f8aa2958724691035705656870db19f42a06b219df85fc",
+    "hash": "7706fbc8d278ea12f208d2a572f6270460f0079c2bef3ba876a77d1d3c3ec46d",
     "lastmod": "2026-12-05"
   },
   "/tools/split-pdf-in-half": {
-    "hash": "550ddb1a74c2b6afd726ca874aa01c6925e9bb8e7a19a5fc3aa47a9100af9040",
+    "hash": "917af47e37eb7832b8c443477ed9cc3dfde88b16f067a32cdd6eb449a051b5f6",
     "lastmod": "2026-12-05"
   },
   "/tools/reader-layout": {
-    "hash": "d6b02045e998287a6685eb0916431ad88068013ae17d1a48e8dcc9f0f3b53c19",
+    "hash": "926a7f15bccf5a0c767f6c4b6e9bfea18681a8cfae96a764cbdf5509a034f06a",
     "lastmod": "2026-12-05"
   },
   "/tools/remove-pdf-annotations": {
-    "hash": "84d6808ecb4bed8349c01cfb624d92dfbdd941d595e809744abf422bc24f285a",
+    "hash": "8dd5be986eb6706d07dc1243989f29d516505af345f951786ec9c8741b84bcd9",
     "lastmod": "2026-12-05"
   },
   "/tools/create-fillable-pdf": {
-    "hash": "092b8ee0d99809f8dbe38b076ffb70e900a1ad2db1fd584694dcfa9ad3380311",
+    "hash": "388c5bbe3fed27fbb2d096035217d68182fe546d7e06f70c00e05ab93cc9175c",
     "lastmod": "2026-12-05"
   },
   "/tools/merge-pdf": {
-    "hash": "37a9536775e1e4ad6ea0984ef4e7615df6eaf9b56519a00b9afa772f44e08541",
+    "hash": "7932317b35c9db27ef6df2cd6be7c2a26d8500d3bd628331b0b98fcf0ac9a7b4",
     "lastmod": "2026-12-05"
   },
   "/tools/organize-pdf": {
-    "hash": "9e5491ac729ea9fde50348fa2ae5a119436668678ff4c0fdfb5cba2af61bfdc6",
+    "hash": "59bbecaf1bfd8a4c006be868e25980a06df66684cb24336f1517f68327185c87",
     "lastmod": "2026-12-05"
   },
   "/tools/split-pdf": {
-    "hash": "90772661280a9bddf4bbb25da953b3ac54322d454dcf3d6d09a68c18287076a2",
+    "hash": "eb16b7cff3487f2e3b6d42b9e60eeafe5f8d25d7eb92ab4a0d5f9c5353fa701b",
     "lastmod": "2026-12-05"
   },
   "/tools/split-every-page": {
-    "hash": "174dd06382c86f9380ea12175c1957d417f739bc81eac38477171de13d2d15f6",
+    "hash": "b71ab86996c004eb0b9f06d052dd0f628a817868de91dd475e09e643b7ca8910",
     "lastmod": "2026-12-05"
   },
   "/tools/compress-pdf": {
-    "hash": "f8c41939c55059ae91aeede2c2ec8f03c1939f9328a3fa7b3c03326897785659",
+    "hash": "0ab5d8057887c48b8683cf2099616ef5bab96bc409b31ee0b3939e679bc99f51",
     "lastmod": "2026-12-05"
   },
   "/tools/rotate-pdf": {
-    "hash": "19bfbfd9e42b1ae014544a78ce2fd3e3e61df9a8b0aadb26f4d160ca929e4c56",
+    "hash": "3c841e60adb9ab09e858856755bd06fcfcfbafc9e8c1995acb10a2e3f2e2afe8",
     "lastmod": "2026-12-05"
   },
   "/tools/reverse-pages": {
-    "hash": "780459638949a46ab480142a5709cc060289c7205dbaa7af04ae30319a6c4acb",
+    "hash": "263bc5659a32952e27941dd36028c7b1d9afff98cb1f34fe8e1fa93e0194ec3e",
     "lastmod": "2026-12-05"
   },
   "/tools/duplicate-pages": {
-    "hash": "f6123d09f6e219c92c0045b45d65e5bba36bcfd04488288072ad9b18625a78a2",
+    "hash": "7f7bf01a1eeaadecc9cffbd9ae5b77fc6b90ad7532d59196323a0073b48c9e48",
     "lastmod": "2026-12-05"
   },
   "/tools/alternate-and-mix": {
-    "hash": "675cd3c12e6d3be5ae57723b3005f70ec2841c95afc389c1421337d47c41efde",
+    "hash": "d568d4e50db00269dc83a7dd734cd8fdd6020d4c95912dee5142ebe66b6748d7",
     "lastmod": "2026-12-05"
   },
   "/tools/pages-per-sheet": {
-    "hash": "c993f471ad4b849484b413a4b319605811666fe04f68d77d7f80990648f0aa12",
+    "hash": "595f377f915955c2e30e609ea5a32500a041321725eb0df3ff006a25ee5e8ba9",
     "lastmod": "2026-12-05"
   },
   "/tools/crop-margins": {
-    "hash": "b7525d82e31be0d573bb534eee6234d6d27d78ce0292fc6db32dd7eb6781a028",
+    "hash": "2514abd90cdb52644394d773aa67d83413b94c6ec8482a13afd58b1bc3a42b50",
     "lastmod": "2026-12-05"
   },
   "/tools/resize-pages": {
-    "hash": "6c12ac42456838e50878b1ff397886fb7a742eaf397ba90103f8aa4b3934cfc4",
+    "hash": "a618494ee75f96202673bccf4303d9a8191e03a76a7a14a35810e6ade6f5c933",
     "lastmod": "2026-12-05"
   },
   "/tools/mirror-pages": {
-    "hash": "3b8bf02d8a0a6d0ca1f0f867792e8251a316db5c4b119e3a022e41b895c22a8c",
+    "hash": "04ba0f775b2ebf1e12aae63e4d9e04bb52ef0d255288962894af59d37dfa8e75",
     "lastmod": "2026-12-05"
   },
   "/tools/edit-pdf-text": {
-    "hash": "72ae14e7d2b0a4393e137341abb657da80640aba6405127848feacec3f579654",
+    "hash": "079a62cef23b53508e1f164dfb9d56451666f19661cbf45dc486b06dce50850f",
     "lastmod": "2026-12-05"
   },
   "/tools/add-text-and-images": {
-    "hash": "717c41958959d6463b52422ee12c5e2bad756e1f37784ef683b71cb9e8c81c12",
+    "hash": "699e12e8e2a73b7d0e3e945da1d9c72870dd1de21f97916d5d72e64d8bf8c5d5",
     "lastmod": "2026-12-05"
   },
   "/tools/sign-pdf": {
-    "hash": "7d81d06b6a8eb9332be7c90b701acedc168ade752c32e3d9545fbfdd7f8f864e",
+    "hash": "7188ff2af0a588ca24907957bfe5197bf7bf5c77b4271aeea6a65bf05c75e309",
     "lastmod": "2026-12-05"
   },
   "/tools/redact-pdf": {
-    "hash": "56248ae643b2f5949c9896c08faffa8cb094d5506ee2879cf41b3ea63fca5ddd",
+    "hash": "850c4574f93e4b92516b823972b00d00c60d52cb490346e57997e826587fb163",
     "lastmod": "2026-12-05"
   },
   "/tools/add-watermark": {
-    "hash": "dceeeabb8c54f21e3810cdda346e7935fdaf79f30e5e45d0a631e3cdd3e43d36",
+    "hash": "0bae6bbbdcb3301e81356fda492e27ffd81738404f27bd33dfc8ee2e81c4a583",
     "lastmod": "2026-12-05"
   },
   "/tools/add-page-numbers": {
-    "hash": "37693bb96b3fb3fbc8a7c6ce91f0d4842df8cefec4308a5dcd6d08fecf460062",
+    "hash": "bcdd797f1491875f3cc53a0e31337b1f65803016aa24a450417ac76f98f623f1",
     "lastmod": "2026-12-05"
   },
   "/tools/bates-numbering": {
-    "hash": "bdc094b57c37eab0ecf872f7a51cf380096d3c6b244eaaf684d8af15e050870e",
+    "hash": "327c76b40c7f0ebc81feded76cf2b24df47ce834b3e93f9d6369eebe57aa37d5",
     "lastmod": "2026-12-05"
   },
   "/tools/headers-and-footers": {
-    "hash": "e8db1941b89b6c0ff6d11d2bc5c9f77734ab27ae94640fc8a01ffc31bc476dfd",
+    "hash": "fe1d6f503197b87c179b2ce888c94b2742c4f02f24b0db5a2409b7c1ce8b28a7",
     "lastmod": "2026-12-05"
   },
   "/tools/flatten-pdf": {
-    "hash": "59cfbe28b44feb593e948d53495e2b6b9865b8134484bfc9d11bfb987c023150",
+    "hash": "3bba32463ec5e5c3f1982f39f91fa8be8ee2ca2457e8951e6db845e6ef608d96",
     "lastmod": "2026-12-05"
   },
   "/tools/fill-pdf-forms": {
-    "hash": "5700f4c1eddbf788126261d0d740864a89270b2fd5da54da2e6bfe882ad68918",
+    "hash": "5606bfd249e307dbded23c13a357bc03ff3de587ba569bd131371c52f4713c16",
     "lastmod": "2026-12-05"
   },
   "/tools/edit-metadata": {
-    "hash": "583620b4279d415a3a4c588de7cef741e6c3d4a749355711e1c347a5344440ba",
+    "hash": "b3c2c9fc05f85f4ff96041a3b013e2efa5101f8f63cfa8a69da016cb51cfbf2a",
     "lastmod": "2026-12-05"
   },
   "/tools/scan-to-pdf": {
-    "hash": "f35b2d70b63b927bceb14792c321a4efa40c7180686123f03ca19f16d9aea3f3",
+    "hash": "ffcf4286f2964496f7aa0d5c9a70d4db11fa00cbafe3b9c4058449283cd8ae75",
     "lastmod": "2026-12-05"
   },
   "/tools/images-to-pdf": {
-    "hash": "543d7be1c17a5e1d0db7de5044b83d9f54d4487c633c786cd0f8c4fe4a9a0797",
+    "hash": "9b4626561b037b12f8e06539e7eba4fd97402ce806f57d294349c0a0597ec46b",
     "lastmod": "2026-12-05"
   },
   "/tools/pdf-to-jpg": {
-    "hash": "f236b3cac29326d398d002b55c848ffdd89cfbc29539239e940355e95219668e",
+    "hash": "2e547050c00192b61a795169c72243d74d3e9ac417c606a7a481d0fa07a9bd30",
     "lastmod": "2026-12-05"
   },
   "/tools/pdf-to-png": {
-    "hash": "7346583ab35763542631c1462d5def051eb321cafd9a7323851219d93acdf840",
+    "hash": "2ca4f46771a2b7d2ee499886660ba51c1d106c6511398dd412cdc322d4b72130",
     "lastmod": "2026-12-05"
   },
   "/tools/extract-text": {
-    "hash": "28e4975950fc6f869456e11ab722cf61c27d1d6e22b28cbfc232fe3be6d2bb92",
+    "hash": "b885412bdabab211c71fa52b1089f34b73fcf10b19459b93fe8a01bb572ec2b6",
     "lastmod": "2026-12-05"
   },
   "/tools/pdf-to-word": {
-    "hash": "777b9fc270cbda710c82ba154626ca5470f76845b9bf076bae04a19cf866c5cb",
+    "hash": "fc3cf3833c2200c88e4ffc367055863dc6717c71f065da4b1209b3d192e92e38",
     "lastmod": "2026-12-05"
   },
   "/tools/pdf-to-html": {
-    "hash": "326b67d4677915d4c378c22003a7452dffb97a9799950b8f7cc474fb4a25a533",
+    "hash": "108c0f2546cadb5a66daeebb3ac648f061fa4245f41911a0349267ff51be0998",
     "lastmod": "2026-12-05"
   },
   "/tools/pdf-to-epub": {
-    "hash": "622985c802395b7e13de4d7b945e3b333a25d292c7da4d931a5ece3c4e973a60",
+    "hash": "5770d31592d92e55b7ea6419ff78dcd9d6da33ba21ab490e5d88a36942d8329c",
     "lastmod": "2026-12-05"
   },
   "/tools/pdf-to-powerpoint": {
-    "hash": "360ec7a4b160120f46a59b03f5b0cc4e1a438791a9d686ff65959643267c3ae2",
+    "hash": "8daf43e30d417d4b224178ab02cc081d2acb3e30dbee527a4f670b89f0bcc529",
     "lastmod": "2026-12-05"
   },
   "/tools/pdf-to-spreadsheet": {
-    "hash": "1cb1115a9d096c6f15bda3bd4c0a95e588b76e96c6e5376c6ff05715eb05ab08",
+    "hash": "e26d9e183fbf5652fbb7618112ab75b3a1cedf789b3483e0b76a3ba0284f8b05",
     "lastmod": "2026-12-05"
   },
   "/tools/pdf-to-csv": {
-    "hash": "c918c0c6bac16c12785e3421e0f657ff7a0a1086d225e5d4f376dc296c360b63",
+    "hash": "a3b78a8fdcccb6c5cf2b0f3f80d9ebdbc5d303011ebf48d9731db54bbfb7c922",
     "lastmod": "2026-12-05"
   },
   "/tools/create-pdf": {
-    "hash": "8eb49edaeafd630609db39df4c5b169ad5431c7a18b0c46046dc095c3d0fed45",
+    "hash": "203a6c55ddb46c1e0a7cc86a9f9f2e7836ff77f1d731ade27feeb0ae141bbeb1",
     "lastmod": "2026-12-05"
   },
   "/tools/markdown-to-pdf": {
-    "hash": "32fd8a8e28a81cd33381a4eca1f5c085939d9e853b0aa01c2e1b6e55e1e1c024",
+    "hash": "3c10ecbfa7e119e82bd5db2bc830de2127449ff6933a55d7e308ea6848a1697f",
     "lastmod": "2026-12-05"
   },
   "/tools/word-to-pdf": {
-    "hash": "77d4f715fb3362c280990fb8a7f5bbe9a5c7ddf8624102a6b0e98c9f60f2d651",
+    "hash": "266a117681066ba6685679ccecfa342d0a9fb6367163fae0af47195d61dd4495",
     "lastmod": "2026-12-05"
   },
   "/tools/spreadsheet-to-pdf": {
-    "hash": "ad4a36b5bbd756ea8f50af34e846b98b29f93f597c55d1a1958e39a49fee6cc8",
+    "hash": "b2723843e7062a651e8597a23e11fedef93f7d809e0815e95bf23e4fd2c79dfd",
     "lastmod": "2026-12-05"
   },
   "/tools/epub-to-pdf": {
-    "hash": "ed2ce05ca4135770a6c1ca006ab2ad894b94cbcbd1fc5cb4a6bd0c8888d0f8fb",
+    "hash": "fe9cdf88d7ffd818b08007e4c1d0e0e11baa760a9de2ee4d233ad28670a69f28",
     "lastmod": "2026-12-05"
   },
   "/tools/grayscale-pdf": {
-    "hash": "39ff45e8ad33761d9519b416f9568ad5543f7bea2c219f54703aa83485963e63",
+    "hash": "a56bceb3766865b04da4248cced57903c5a992ec214ba7ba1220983a509ca6ab",
     "lastmod": "2026-12-05"
   },
   "/tools/invert-colours": {
-    "hash": "330d91dba12e2cd29dfefd9298032482aacfdfb41c903bb378cd274032d82dd0",
+    "hash": "15086766760dfa20044a2fd3227535055f04c139119048c1b5434a523a235bf1",
     "lastmod": "2026-12-05"
   },
   "/tools/ocr-pdf": {
-    "hash": "64daecd6d89076c5a495eae3fa4fa587e7e35549850a95343cae160c2bf5b6ce",
+    "hash": "92ef436b6646a56fd7246224214361d19d47eed4dd180e21979efcfa099e20f9",
     "lastmod": "2026-12-05"
   },
   "/tools/read-aloud": {
-    "hash": "8f1ecf9a7943e127bfb3a9c70996703e7faa45d344fc9478da3817b5ed654fbf",
+    "hash": "b81c73ff3b1c79c5c1e631f2923bf96bae27c8c767521c7b0157269d17fddb33",
     "lastmod": "2026-12-05"
   },
   "/tools/compare-pdfs": {
-    "hash": "fc29a514b02662eac418ed1e618d4c7b818cb6328c1beeb1dafa9be03c6881b7",
+    "hash": "f91f292b55c40e67c2ef8eebe051144ecc30abf14a886811d93f2ef1f8031693",
     "lastmod": "2026-12-05"
   },
   "/tools/protect-pdf": {
-    "hash": "66643190de957c81dbf3afab6fc44107439da399b1a05c3681ffc308cac16381",
+    "hash": "4479338dd30ac208b2c0a7b4eccc3a3a801d780cc5c6e6f4b96f73985d072e2e",
     "lastmod": "2026-12-05"
   },
   "/tools/unlock-pdf": {
-    "hash": "d23dc374671d9bff70253411a4d95cb44c53b81e7463bd4b219c032a3e740d8f",
+    "hash": "6b754d6fa55af938918d8493a28331201619a6d268107aacbee59a74c4963f62",
     "lastmod": "2026-12-05"
   },
   "/tools/privacy-scanner": {
-    "hash": "a349925e72a37a5360b097c6c595d5012e5be35da8a59a49fd173373e603ee56",
+    "hash": "db7ae89bec6522629e5ce41c94f52af52cd61ab8f9c559876fe73ef043925b10",
     "lastmod": "2026-12-05"
   },
   "/tools/remove-pdf-metadata": {
-    "hash": "8a8362711af90964e5bb2f2c7ccb224b2cec0d31f7e503a9d3df2d4f5dbbf85b",
+    "hash": "090f6a216d5dd9218da9f4e5377421f414ea04edee4a0512b4e9d7d39d91c32e",
     "lastmod": "2026-12-05"
   },
   "/tools/file-fingerprint": {
-    "hash": "09f7b4ce6e0132d68a933e5dd49f877039d71ffb72ec5cd4c9e7f1b1adb78965",
+    "hash": "8d01fb38caff45d566f892f8e2007992e002918319a98778cb61bc9ff8ed04d5",
     "lastmod": "2026-12-05"
   },
   "/tools/bundle-pdfs": {
-    "hash": "d404569f90cf936109c49c40aa58093ce81f3590c40352606b6500df8573a0cc",
+    "hash": "abd3289c479c8d05310073689a34ac56203190032fd34dde1e98c4cc41c7a966",
     "lastmod": "2026-12-05"
   },
   "/tools/resave-pdf": {
-    "hash": "b6b5d0e57579f18110890a033d385a0c098a990203c7208b1272f0196b9d6d47",
+    "hash": "0978cca19a00ba621a1e6dc309e2aa5928faf734ad32b59c328267c8fde70c84",
     "lastmod": "2026-12-05"
   },
   "/tools/sketch-over-pdf": {
-    "hash": "ec7496728880db426b1974f9e59b2ac9466eaf71f5c2eee9fe7ada0f9a2fc17a",
+    "hash": "e3ca74b49a80761f7c8739ddfd3eb2d08e0f24f5c398332fc79e365d0563b521",
     "lastmod": "2026-12-05"
   },
   "/tools/pdf-cut-and-collect": {
-    "hash": "712d70bb44e6b00984b610ab3be8b6814dbb3e461c47859c1588aea29ac3bb65",
+    "hash": "d03adbb1db92a51c44676447e55706f156b48b9b498a8ce168dca2e6cb40f54a",
     "lastmod": "2026-12-05"
   },
   "/tools/pdf-fold-lab": {
-    "hash": "aa3c93cb47fd5f58f6ce95cb10770966b6db7489065bc31bfc5501e18731f2c9",
+    "hash": "8335de561c49cd9f0874039e265babe53a146e06b53f8a95a4bc514b8fb0c41d",
     "lastmod": "2026-12-05"
   },
   "/tools/pdf-attachment-map": {
-    "hash": "eadb9537136afdcedec4fca09a66ce663b25c2af0e89b45a855dcbf593ca6754",
+    "hash": "460b6b75257378d9c3059fb5506ad68d3a2fb29fed9d19a899a3e160f9e88587",
     "lastmod": "2026-12-05"
   },
   "/tools/add-blank-pages": {
-    "hash": "6132a2170b03afef42802998a5b53848d9839aeda05493571b9e120f394eeb7f",
+    "hash": "9c882228600fb4417318507cc4b31207f510de8cb890ac5eab4aebdf02f89fc1",
     "lastmod": "2026-12-05"
   },
   "/tools/split-pdf-by-page-count": {
-    "hash": "57b60955963c5bcfe809544c2faa3e53880d202609b63f44fc44b2f1f2af1d36",
+    "hash": "ca047b7d89bb4979be8b1296b44304cfbe86473b3dd5184df96d246f54efd288",
     "lastmod": "2026-12-05"
   },
   "/tools/extract-odd-even-pages": {
-    "hash": "a031e2ba1498ce1ab155a772dbeaefa11fba081cccb299762ffb9f1404d6cf89",
+    "hash": "c43de3e45a0574caec587b5c76e09171ef9da791abf467afacdf647f12afbee8",
     "lastmod": "2026-12-05"
   },
   "/tools/add-border-to-pdf": {
-    "hash": "9af646178107c0e6e1f032de3685333b648b38fb873a9c96f1c33e9256f78a8b",
+    "hash": "9b013b88f573db517785a4f0234e92e2f6f50c328b16965b913645d8ce820d17",
     "lastmod": "2026-12-05"
   },
   "/tools/add-margins-to-pdf": {
-    "hash": "833a34272c9b1514e4a3694601d5575e9693be95879c0474b6cb6924572a5214",
+    "hash": "f0a13af8361eb58bd8b6cc80b5ca676ae075fa0e698b2c0d3627883f3d4752ae",
     "lastmod": "2026-12-05"
   },
   "/tools/extract-pdf-attachments": {
-    "hash": "76587d69ae91268db2433ba735415c77fbe2b3bd9a1f3c925953b9974672c73d",
+    "hash": "2657c8f4d6032a9dbc0cd134867a5e8737f92d1e1581bed2fbf413d317031e8e",
     "lastmod": "2026-12-05"
   },
   "/tools/insert-pdf-pages": {
-    "hash": "b4b121ee07ec1eebd30c1e54af42264f31ad1f1580951bc253b0f09c2bff34f9",
+    "hash": "f30a43f75a138a18cbb385f79f459ce1a60f8d9a1ee94b50aaec60ccc3da078d",
     "lastmod": "2026-12-05"
   },
   "/tools/overlay-pdf": {
-    "hash": "b69a6fbf2f2b312360bc6ca5a88d21dd633cf7da2e1b140d4cafb2e7a02ec833",
+    "hash": "2e5dd0c8ec0968abd277fbd99e05b17bf2efca53bbe6465aaaef387f111f3924",
     "lastmod": "2026-12-05"
   },
   "/tools/add-pdf-background": {
-    "hash": "009784c2903e515eead2832ac6d2d31f6c1229b31f1a5cc057644771d30fd3a2",
+    "hash": "49555ebf02a5b3566f0ce39bb4ebed87d3594cfc1c036a07cfb6535ed45c6bdb",
     "lastmod": "2026-12-05"
   },
   "/tools/stamp-pdf": {
-    "hash": "a513f6688192a98cee2c39d4326a5d4b787997b0f8a802c64607f38d3979fa50",
+    "hash": "e423fc03011a3a17c962f7b7d8e0c00cbf07d9c02289712c8767dbdfdbf4ccaa",
     "lastmod": "2026-12-05"
   },
   "/tools/add-logo-to-pdf": {
-    "hash": "f24cea0e4160ce2c00e27e0b11b539db0a0ca0ed20fb3ffe9414dda24bde33f3",
+    "hash": "38a273ead9cd88ce6075de4440968b6e982f1ca1c997ea79512008b3b422547d",
     "lastmod": "2026-12-05"
   },
   "/tools/highlight-text-in-pdf": {
-    "hash": "ab23ea4b34d56bb81d82204361c1979bec721d2364e481f831a647f8cf7137d8",
+    "hash": "d12fc59564090585637ef1fe5a5b15ab342e582fc220f51fce8577f251811559",
     "lastmod": "2026-12-05"
   },
   "/tools/flatten-pdf-form-fields": {
-    "hash": "12c5e2dce7a5f57a5e5361d7595dce5123092a51467593c76762206775996102",
+    "hash": "dbfdef42338625671aee1c35e1adb5f7f6f30211cca8fa27868dc824f1ea7c88",
     "lastmod": "2026-12-05"
   },
   "/tools/lock-pdf-form-fields": {
-    "hash": "c2602a80c293d79463b5136e9e03a238a1c808d537abd5638a2dbfa34484b579",
+    "hash": "b99618d81a4f6ee84a0e3a14b7897ed5aece2550f31136cf234994bf2d9ba365",
     "lastmod": "2026-12-05"
   },
   "/tools/export-pdf-form-data": {
-    "hash": "f8bc807ed6ffe9d462ebec369cdb84bd53eb31f03256665129840c01846deab0",
+    "hash": "f7dd069c24593d85378ed2b216af1c6718192e73d98c66ab885d903c3e31b8f6",
     "lastmod": "2026-12-05"
   },
   "/tools/extract-pdf-links": {
-    "hash": "acc2c22995de32f99c61b72052f5f463e26fdf0637428501c42a4d111823c040",
+    "hash": "e4a316c11eab0cca1364ed0facc7352697dd60f7b931d04b211c9da253282f34",
     "lastmod": "2026-12-05"
   },
   "/tools/extract-pdf-bookmarks": {
-    "hash": "e4dd57f99b09a1388c0891c0f488cf6163a4124f3c9c006f97599a9f7c1e2b04",
+    "hash": "cfb8fe1463980128805eb2767b794097d07dc9f2f561278e3cba1dc4075c0229",
     "lastmod": "2026-12-05"
   },
   "/tools/pdf-word-counter": {
-    "hash": "c27119a9742d7afc7bf0d6e55e3d5f40cd43e1b97137f7ff1416d4203238008a",
+    "hash": "fe4c0b4ac75f6fba9180f39a7f746b44b5ecb5fc8005dc8b94185c143bf9a43c",
     "lastmod": "2026-12-05"
   },
   "/tools/pdf-document-info": {
-    "hash": "6a06c4f76bae62d1f1a410d9aec068b4863f9f674c4e5d706e13f00483f60193",
+    "hash": "61c299f5715cf82dcb7293bbe55cb8796962145912825b16e581ab433e9d4e7c",
     "lastmod": "2026-12-05"
   },
   "/tools/pdf-to-markdown": {
-    "hash": "4fc1b35942366e93ef96370b785318e9530a5c537299de6180fea3f0a8fd10bf",
+    "hash": "748778228d70b0f44693f2a69116307f7ab8b419c7ec8aa8bc6e02621530360a",
     "lastmod": "2026-12-05"
   },
   "/tools/pdf-to-json": {
-    "hash": "ff3d9082172247cbd5d8bf96eb324e476eea0a53cba4a646eb430e69ab180cdb",
+    "hash": "ea03ad5aad2cb4a8101581d8275e97dcfa20872febb37477d2dc63924f9ff625",
     "lastmod": "2026-12-05"
   },
   "/tools/remove-blank-pages": {
-    "hash": "d080f4b1ba02c51d3b3e59d286555dbf42b74ddfa0f41ac5ec4add2754a2e1e2",
+    "hash": "9f718de1837ec453392c6501800d123a1638e8f0a60f84e52f0af130a6422c14",
     "lastmod": "2026-12-05"
   },
   "/tools/crop-pdf-to-content": {
-    "hash": "3f3d13f5ff2d3777045f272bd3ad1bf46c7e02ec389e0c5ab965fa00a146cf38",
+    "hash": "603af13b151c87de86790879cd9995d19f04486e3ca9f15421712eee36735b08",
     "lastmod": "2026-12-05"
   },
   "/tools/add-pdf-attachment": {
-    "hash": "8e54788190c203bed7c1c51724552330c5faa95bf2aa23a77f60552e4ced2076",
+    "hash": "84d61389b3d58cfdca18a8f944420a0a57b5ff1803ebbed560c76327f56db230",
     "lastmod": "2026-12-05"
   },
   "/tools/extract-pdf-images": {
-    "hash": "4ae482b29e6d3d70b1563cfd1f636eff3cefdf9d6e1d5a65611c69d1898bf001",
+    "hash": "b9f46766fd13d51c9d7474eaf0a6b01065bc3628e2656a02bdd01dfef0f0bf42",
     "lastmod": "2026-12-05"
   },
   "/tools/pdf-booklet": {
-    "hash": "db84b41b23a4a69fe738684f1f892beffe8cafbc776c1ee5a61d8ed544c3b06a",
+    "hash": "4b54c9863b4da75385b377712b8087699e69490011bdcb572fe8d214d8d613fe",
     "lastmod": "2026-12-05"
   },
   "/tools/extract-pages-by-keyword": {
-    "hash": "c47d247443292fd50c35530186c354e17fd4b260746c76a64553ee7759c57254",
+    "hash": "55e46ed65aacea0beae35087430656d5b2711f145cd63e7905cadd50c44faffb",
     "lastmod": "2026-12-05"
   },
   "/tools/delete-pages-by-keyword": {
-    "hash": "f8a700dd26092286ff0c6f67652475721757af0b81d8e8437a5ae5d4d3b2b142",
+    "hash": "04b4944da7c06f17cf8d3d4b34ad6906ba791eb3b46810f94e3458d19fabd7ec",
     "lastmod": "2026-12-05"
   },
   "/tools/extract-emails-phones": {
-    "hash": "60d6efeb906dea9aaa02ee9795cb2752792dbbec08a5d9c73d47ffb026cbc584",
+    "hash": "7f06bb445401b226df5b70f03e77625559e4bd2afbdfd2fbd29c8ad6c548e77f",
     "lastmod": "2026-12-05"
   },
   "/tools/pdf-page-sizes": {
-    "hash": "224e82e0831125aee7dee6e0d5b4c193057dd979e2541c7a84e06e82764e7bce",
+    "hash": "60428fe8cb7a82a432cc3fd1949c244c5aac0db2ff0eda8c97621cfe9724b0f4",
     "lastmod": "2026-12-05"
   },
   "/tools/pdf-text-by-page": {
-    "hash": "c426501a5dab35ea548eb9997084f484a8ba566a74fc4489afe3b7807274147f",
+    "hash": "443ae1e7553740456f324ec386741a728425bbb0fe51bafaf5026ddc1cdc4bd2",
     "lastmod": "2026-12-05"
   },
   "/tools/set-pdf-open-view": {
-    "hash": "9f83d76cf8ac39811a54f68aaf56b0a14b6c8151602cf3c2062db6b450107158",
+    "hash": "b25a62df009a778a44947bcc226602b23c6f94000d68fa1fa94e7a83d7a4203f",
     "lastmod": "2026-12-05"
   },
   "/tools/jpg-to-pdf": {
-    "hash": "41192499eafd64468b32afb6233a8b184badc1d577b20664f16111b392565efc",
+    "hash": "eb685eeaee875d32215b9fe6cf36f2a41e4a389a22bc184ef8495a32ca24d236",
     "lastmod": "2026-12-05"
   },
   "/tools/png-to-pdf": {
-    "hash": "f6db89564fbdbe8cec7a5feb9144e212cc6620bdfc8666f0f8c6af3d1ff50d5c",
+    "hash": "cc217db73927c4aaebc5d5561a366dba904b8e324275f7c630c3e424c20dc9f1",
     "lastmod": "2026-12-05"
   },
   "/tools/webp-to-pdf": {
-    "hash": "b768ce0245ab250254f6c39538e5155cd5aa1d5240a95bd013250ad2e7dda997",
+    "hash": "5a24adc234aafb88fc3e72e6cf3a2bc02e63ce949f800df9a36682649a2e506f",
     "lastmod": "2026-12-05"
   },
   "/tools/delete-pdf-pages": {
-    "hash": "e3172c9aabe1853bb4db25bc769b36f6bc636692338e8ef67c04fb220f6fa7b7",
+    "hash": "d6c37a90745d3797adf002d0f57c36010248e1800c3912d66e28e4546b1b25f9",
     "lastmod": "2026-12-05"
   },
   "/tools/extract-pdf-pages": {
-    "hash": "6bdde139d85619d125aee1d29febe66b4bb3ca4ac10bae391c1784113ae2ee20",
+    "hash": "d86979445eb7dc5285bc8579fac360c698f7a065fea7e25019bcc47fa15b1ad9",
     "lastmod": "2026-12-05"
   },
   "/tools/compress-pdf-to-50kb": {
-    "hash": "0a76e404fceaf811f54f882f8791f7e58bebc6083b51b948bbf1a20bc0a5fd79",
+    "hash": "299839675d2c5130a53a5aaef68553867fec87f0e1e5c126c52ffd209bf60bae",
     "lastmod": "2026-12-05"
   },
   "/tools/compress-pdf-to-100kb": {
-    "hash": "61b36a4ccda2322ac2df1497aef614f6524c5a984926bd74196ea68927a76a2a",
+    "hash": "881ddb9dca39279a6b8c3a63dd8896c2588b458004785d31d5234e3b9e3bb812",
     "lastmod": "2026-12-05"
   },
   "/tools/compress-pdf-to-200kb": {
-    "hash": "62f56c97e66a97e59a8ad9aa1c0e8f9e6c0f7264b8bd844709273e5408f5587f",
+    "hash": "da5561e15da382174300ac11272774627b4425b2ecd0be9acfe74bf6be352107",
     "lastmod": "2026-12-05"
   },
   "/guides/powerpoint-to-pdf": {
-    "hash": "5362268833a73d0a7bb447da7dfe6a18deb7f0ba4106bcd4892282ddec7b16c8",
+    "hash": "776d96c2b30d249be5579f30e688c7b777dd6fa3e207321a5ecd252cdd5c8bf4",
     "lastmod": "2026-12-05"
   },
   "/guides/html-to-pdf": {
-    "hash": "f29081689c6ae0c53d01ca498c1dd63f785f63ee21528df16169444933f44b02",
+    "hash": "d366270fed53b53bf878622ffa6e8cf442d41d523d4e7eee195c890734c5583a",
     "lastmod": "2026-12-05"
   },
   "/tools": {
@@ -1308,7 +1308,7 @@
     "lastmod": "2026-12-05"
   },
   "/guides": {
-    "hash": "ee3cde0da647ee29b3963a6666aa6b51328c19c2074b090207f0a0f6778bae7f",
+    "hash": "c1cb39d99da1cd59179112054136d58cf67ea07c7fd632861c737085fba941e9",
     "lastmod": "2026-12-05"
   },
   "/compare/ilovepdf-alternative": {
@@ -1736,7 +1736,7 @@
     "lastmod": "2026-11-10"
   },
   "/guides/jpg-to-pdf": {
-    "hash": "fe6d50f3dfbc0d802ad9218125ea3dc282593ec67a974a82b56dfc0629723581",
+    "hash": "196bd26b02d14973f205248a1aa6ad936a2e9eb17c83908a7d08b3e26d4e9038",
     "lastmod": "2026-12-05"
   },
   "/guides/png-to-pdf": {
