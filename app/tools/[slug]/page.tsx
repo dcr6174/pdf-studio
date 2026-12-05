@@ -16,6 +16,11 @@ import {seoPages} from '@/lib/seo-tools';
 import {PdfToolPage} from '@/components/pdf-tool-page';
 import {NEW_TOOL_IDS} from '@/lib/new-tools/ids';
 import {toolGuidance} from '@/lib/tool-guidance';
+import {newToolGenericFaq} from '@/lib/page-faq';
+import {ToolInstructions,toolContent} from '@/components/tool-instructions';
+
+/** Size-target landing pages open the compressor with its limit already set; the engine then tries stronger settings until the file fits. */
+const compressTargets:Record<string,string>={'compress-pdf-to-50kb':'50','compress-pdf-to-100kb':'100','compress-pdf-to-200kb':'200'};
 
 export function generateStaticParams(){return [...seoPages,...conversionGuides].map(t=>({slug:t.slug}));}
 export async function generateMetadata({params}:{params:Promise<{slug:string}>}):Promise<Metadata>{
@@ -25,15 +30,19 @@ export async function generateMetadata({params}:{params:Promise<{slug:string}>})
  return {title:{absolute:fullTitle(meta.title)},description:meta.description,alternates:{canonical:'/tools/'+t.slug},twitter:{card:'summary_large_image',images:[image.url],title:fullTitle(meta.title),description:meta.description},openGraph:{images:[image],title:fullTitle(meta.title),description:meta.description,url:'https://pdf-studio.in/tools/'+t.slug}};
 }
 export default async function ToolPage({params}:{params:Promise<{slug:string}>}){
- const {slug}=await params;if(canonicalToolRoutes[slug])redirect('/tools/'+canonicalToolRoutes[slug]);if(slug==='pdf-to-handwriting')return <div className="creative-shell"><SiteHeader/><HandwritingStudio mode="pdf-to-handwriting"/></div>;const conversion=conversionGuides.find(g=>g.slug===slug);if(conversion)redirect('/guides/'+slug);const t=seoPages.find(t=>t.slug===slug);if(!t)notFound();
+ const {slug}=await params;if(canonicalToolRoutes[slug])redirect('/tools/'+canonicalToolRoutes[slug]);const conversion=conversionGuides.find(g=>g.slug===slug);if(conversion)redirect('/guides/'+slug);const t=seoPages.find(t=>t.slug===slug);if(!t)notFound();
  const url='https://pdf-studio.in/tools/'+t.slug;
+ const standalone=NEW_TOOL_IDS.includes(t.id);
+ const content=standalone?undefined:toolContent(t);
+ const faq:[string,string][]|undefined=standalone?[...toolGuidance[t.id].faq,...newToolGenericFaq]:content?.faq;
  const schema={"@context":"https://schema.org","@graph":[
   {"@type":"BreadcrumbList",itemListElement:[{"@type":"ListItem",position:1,name:'PDF Studio',item:'https://pdf-studio.in/'},{"@type":"ListItem",position:2,name:t.title,item:url}]},
   {"@type":"WebApplication",name:t.title+' | PDF Studio',url,description:t.intro,applicationCategory:'UtilitiesApplication',operatingSystem:'Web browser',browserRequirements:'JavaScript enabled; a modern browser',offers:{"@type":"Offer",price:'0',priceCurrency:'INR'}},
- ...(NEW_TOOL_IDS.includes(t.id)&&toolGuidance[t.id]?[{"@type":"FAQPage",mainEntity:toolGuidance[t.id].faq.map(([name,text])=>({"@type":"Question",name,acceptedAnswer:{"@type":"Answer",text}}))}]:[]),
+  ...(content?[{"@type":"HowTo",name:t.heading,description:t.intro,step:content.guidance.steps.map((text,i)=>({"@type":"HowToStep",position:i+1,name:'Step '+(i+1),text}))}]:[]),
+ ...(faq?[{"@type":"FAQPage",mainEntity:faq.map(([name,text])=>({"@type":"Question",name,acceptedAnswer:{"@type":"Answer",text}}))}]:[]),
  ]};
  return <div className="tool-page">
   <script type="application/ld+json" dangerouslySetInnerHTML={{__html:JSON.stringify(schema).replace(/</g,'\\u003c')}}/>
-  {NEW_TOOL_IDS.includes(t.id)?<PdfToolPage id={t.id}/>:['cut-collect','fold-lab','attachment-map'].includes(t.id)?<CreativePdfWorkspace mode={t.id as 'cut-collect'|'fold-lab'|'attachment-map'}/>:t.id==='sketch-pdf'?<div className="creative-shell"><SiteHeader/><LabVisualStudio mode="sketch-pdf" mainTool/></div>:t.id==='ocr'?<><SiteHeader/><OCRStudio/><SiteFooter tool="Searchable PDF"/></>:<Studio initialTool={t.id} initialHeading={t.title} initialActionLabel={t.slug==='delete-pdf-pages'?'Delete pages & download':undefined} initialPageAction={t.slug==='delete-pdf-pages'?'delete':undefined} initialOptions={t.slug==='compress-pdf-to-100kb'?{compressTarget:'100'}:undefined}/>}
+  {standalone?<PdfToolPage id={t.id}/>:t.id==='pdf-to-handwriting'?<div className="creative-shell"><SiteHeader/><HandwritingStudio mode="pdf-to-handwriting"/><ToolInstructions t={t}/></div>:['cut-collect','fold-lab','attachment-map'].includes(t.id)?<><CreativePdfWorkspace mode={t.id as 'cut-collect'|'fold-lab'|'attachment-map'}/><ToolInstructions t={t}/></>:t.id==='sketch-pdf'?<div className="creative-shell"><SiteHeader/><LabVisualStudio mode="sketch-pdf" mainTool/><ToolInstructions t={t}/></div>:t.id==='ocr'?<><SiteHeader/><OCRStudio/><ToolInstructions t={t}/><SiteFooter tool="Searchable PDF"/></>:<Studio initialTool={t.id} initialHeading={t.title} initialActionLabel={t.slug==='delete-pdf-pages'?'Delete pages & download':undefined} initialPageAction={t.slug==='delete-pdf-pages'?'delete':undefined} initialOptions={compressTargets[t.slug]?{compressTarget:compressTargets[t.slug]}:undefined} guide={<ToolInstructions t={t}/>}/>}
  </div>;
 }

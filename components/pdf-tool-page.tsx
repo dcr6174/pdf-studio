@@ -9,6 +9,7 @@ import {formatBytes} from '@/components/file-facts';
 import {tools} from '@/lib/tools';
 import {seoPages} from '@/lib/seo-tools';
 import {toolGuidance} from '@/lib/tool-guidance';
+import {newToolGenericFaq} from '@/lib/page-faq';
 import {exportFilename} from '@/lib/export-filename';
 import {newTools} from '@/lib/new-tools';
 import {validateToolFields} from '@/lib/new-tools/validation';
@@ -17,10 +18,7 @@ import {renderer} from '@/lib/pdf-client';
 import '@/app/pdf-tool-page.css';
 
 type Loaded={name:string;bytes:Uint8Array;pages:number};
-const GENERIC=[
- ['Is this free?','Yes. It needs no account and adds no watermark.'],
- ['Do my documents leave my device?','No. The file is processed in your browser and is not uploaded. Closing the tab clears it.'],
-];
+const GENERIC=newToolGenericFaq;
 export function PdfToolPage({id}:{id:string}){
  const def=newTools[id],tool=tools.find(t=>t.id===id)!,page=seoPages.find(p=>p.id===id)!,guide=toolGuidance[id];
  const [file,setFile]=useState<Loaded>(),[extra,setExtra]=useState<Extra[]>([]),[thumb,setThumb]=useState(''),[busy,setBusy]=useState(false),[opening,setOpening]=useState(false),[progress,setProgress]=useState(0),[error,setError]=useState(''),[drag,setDrag]=useState(false);

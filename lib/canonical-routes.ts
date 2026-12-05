@@ -2,15 +2,12 @@ import {legacyMetadataPaths} from './legacy-metadata-paths';
 
 const recoverableMetadataPaths = new Set<string>(legacyMetadataPaths);
 
-/** Redirect only duplicate tasks; retain different output modes and guides. */
+/** Redirect only duplicate tasks; retain different output modes and guides. Format and size-target pages are real pages with their own worry-first copy, not aliases. */
 export const canonicalToolRoutes:Record<string,string>={
- 'compress-pdf-to-100kb':'compress-pdf',
  'resize-to-a4':'resize-pages',
  'pdf-editor':'add-text-and-images',
  'edit-pdf':'add-text-and-images',
  'edit-cv-pdf':'edit-pdf-text',
- 'jpg-to-pdf':'images-to-pdf',
- 'png-to-pdf':'images-to-pdf',
  'pdf-to-excel':'pdf-to-spreadsheet',
  'text-to-pdf':'create-pdf',
  'txt-to-pdf':'create-pdf'

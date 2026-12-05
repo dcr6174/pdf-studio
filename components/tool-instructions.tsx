@@ -1,0 +1,34 @@
+import Link from '@/components/browser-link';
+import {searchGuidance} from '@/lib/search-guidance';
+import {toolGuidance} from '@/lib/tool-guidance';
+import {studioGenericFaq} from '@/lib/page-faq';
+import type {seoPages} from '@/lib/seo-tools';
+
+export type SeoPage=(typeof seoPages)[number];
+
+/** One content source for the visible tool-page section and its JSON-LD, so the two never drift. */
+export function toolContent(t:SeoPage){
+ const guidance=searchGuidance[t.slug]??toolGuidance[t.id];
+ const faq=([...guidance.faq,...studioGenericFaq(t.id)] as [string,string][]).slice(0,5);
+ return {guidance,faq};
+}
+
+/** Server-rendered primer under each Studio tool: answers the searcher's worry, then shows steps, checks and questions. */
+export function ToolInstructions({t}:{t:SeoPage}){
+ const {guidance,faq}=toolContent(t);
+ return <section className="tool-instructions" aria-labelledby="tool-about-title">
+  <nav aria-label="Breadcrumb"><Link href="/">PDF Studio</Link> / <span>{t.title}</span></nav>
+  <h2 id="tool-about-title">{t.heading}</h2>
+  <p>{t.intro}</p>
+  <h3>How it works</h3>
+  <ol>{guidance.steps.map(step=><li key={step}>{step}</li>)}</ol>
+  <p>{t.detail}</p>
+  <h3>When to use this tool</h3>
+  <p>{guidance.useCase}</p>
+  <h3>What to check before sharing</h3>
+  <p>{guidance.checks}</p>
+  <h3>Common questions</h3>
+  <div className="tool-faq">{faq.map(([question,answer])=><details key={question}><summary>{question}</summary><p>{answer}</p></details>)}</div>
+  <p className="back-to-tool"><Link className="secondary" href={'/guides/'+t.slug}>Read the full {t.title} guide</Link></p>
+ </section>;
+}

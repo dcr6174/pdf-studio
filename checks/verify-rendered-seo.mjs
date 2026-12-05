@@ -37,7 +37,7 @@ try{
   '/tools/pdf-editor?utm_source=seo-test':'/tools/add-text-and-images?utm_source=seo-test',
   '/tools/edit-pdf':'/tools/add-text-and-images',
   '/tools/resize-to-a4':'/tools/resize-pages',
-  '/guides/jpg-to-pdf/':'/guides/images-to-pdf',
+  '/tools/jpg-to-pdf/':'/tools/jpg-to-pdf',
   '/tools/html-to-pdf':'/guides/html-to-pdf',
   '/tools/powerpoint-to-pdf':'/guides/powerpoint-to-pdf',
   '/lab/sketch-pdf':'/tools/sketch-over-pdf',
