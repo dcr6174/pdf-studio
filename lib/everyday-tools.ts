@@ -1,4 +1,4 @@
-export type Utility = {slug:string;title:string;category:string;description:string;sample:string;label:string;run:(input:string)=>string|Promise<string>;table?:{settings:string[];format:TableFormat}};
+export type Utility = {slug:string;title:string;category:string;description:string;sample:string;label:string;run:(input:string)=>string|Promise<string>;table?:{settings:string[];format:TableFormat};printFields?:string[]};
 const list:Utility[]=[];
 function add(slug:string,title:string,category:string,description:string,sample:string,run:Utility['run'],label='Input'){list.push({slug,title,category,description,sample,label,run});}
 const lines=(s:string)=>s.replace(/\r\n?/g,'\n').split('\n');
@@ -84,6 +84,73 @@ dev('jwt-decoder','JWT decoder','Decode JWT header and payload without verifying
 
 function nums(s:string,count:number){const p=s.trim().split(/[\s,]+/).map(Number);if(!s.trim()||p.length!==count||!p.every(Number.isFinite))throw Error('Enter '+count+' numbers separated by spaces.');return p;}
 function calc(slug:string,title:string,desc:string,sample:string,count:number,fn:(n:number[])=>number){add(slug,title,'Calculators',desc,sample,s=>fmt(fn(nums(s,count))),'Numbers in the order described');}
+// Print planning estimates from user-provided dimensions. No printer or portal requirements are inferred.
+function printTool(slug:string,title:string,description:string,fields:string[],sample:string,calculate:(values:number[])=>string){
+ list.push({slug,title,description,category:'Design',sample,label:'Print dimensions and settings',printFields:fields,run:(value)=>{
+  const tokens=value.trim().split(/\s+/);
+  if(tokens.length!==fields.length||tokens.some(t=>!/^[-+]?(?:\d+(?:\.\d*)?|\.\d+)$/.test(t)))throw Error('Enter a number in each field. Use a dot for decimals.');
+  const values=tokens.map(Number);
+  if(values.some(n=>!Number.isFinite(n)||n<0||n>1000000))throw Error('Use values from 0 to 1,000,000.');
+  return calculate(values);
+ }});
+}
+const printPositive=(n:number)=>{if(n<.001)throw Error('Width, height, resolution, and stock thickness must be at least 0.001.');return n;};
+const printCount=(n:number)=>{if(!Number.isSafeInteger(n)||n<1)throw Error('Enter a positive whole number for pages, copies or sheets.');return n;};
+const printSides=(n:number)=>{if(n!==1&&n!==2)throw Error('Use 1 for single-sided or 2 for double-sided.');return n;};
+const displayMM=(n:number)=>fmt(n)+' mm';
+function countFit(area:number,piece:number,gap:number){return Math.floor((area+gap)/(piece+gap)+1e-10);}
+printTool('print-pixel-dimensions','Print pixel dimensions','Find the raster pixel width and height needed for a physical print size at your chosen sampling resolution. Rounds up to whole pixels.',['Print width (mm)','Print height (mm)','Target PPI'],'210 297 300',([w,h,p])=>{
+ const width=Math.ceil(printPositive(w)*printPositive(p)/25.4),height=Math.ceil(printPositive(h)*p/25.4);
+ return 'Image width: '+width+' px\nImage height: '+height+' px\nTarget resolution: '+fmt(p)+' PPI\nThis is a dimension estimate, not a file-size estimate.';
+});
+printTool('effective-print-resolution','Effective print resolution','Find pixels per inch on each axis for an existing image printed at a specified physical size. Unequal results show a mismatch in proportions.',['Image width (px)','Image height (px)','Print width (mm)','Print height (mm)'],'2480 3508 210 297',([w,h,pw,ph])=>{
+ printCount(w);printCount(h);
+ const x=w*25.4/printPositive(pw),y=h*25.4/printPositive(ph);
+ return 'Horizontal: '+x.toFixed(2)+' PPI\nVertical: '+y.toFixed(2)+' PPI\nLower axis resolution: '+Math.min(x,y).toFixed(2)+' PPI';
+});
+printTool('print-bleed-calculator','Print bleed calculator','Add the same bleed on all four edges. Shows the finished trim size and the larger artwork size before trimming.',['Trim width (mm)','Trim height (mm)','Bleed per edge (mm)'],'210 297 3',([w,h,b])=>{
+ return 'Finished trim: '+displayMM(printPositive(w))+' × '+displayMM(printPositive(h))+'\nArtwork with bleed: '+displayMM(w+2*b)+' × '+displayMM(h+2*b)+'\nBleed per edge: '+displayMM(b)+'\nConfirm the required bleed with your print provider.';
+});
+printTool('poster-tile-count','Poster tile count planner','Estimate how many sheets a large poster needs after overlap, using the printable width and height of each sheet. Does not create a PDF.',['Poster width (mm)','Poster height (mm)','Printable tile width (mm)','Printable tile height (mm)','Overlap (mm)'],'1000 750 190 277 10',([w,h,tw,th,o])=>{
+ printPositive(w);printPositive(h);printPositive(tw);printPositive(th);
+ if(o>=tw||o>=th)throw Error('Overlap must be smaller than both printable tile dimensions.');
+ const across=Math.max(1,Math.ceil((w-o)/(tw-o)-1e-10)),down=Math.max(1,Math.ceil((h-o)/(th-o)-1e-10));
+ const count=across*down;if(!Number.isSafeInteger(count))throw Error('The overlap leaves too little printable area per sheet.');
+ const sheets=(n:number)=>n+(n===1?' sheet':' sheets');
+ return 'Across: '+sheets(across)+'\nDown: '+sheets(down)+'\nTotal: '+sheets(count)+'\nPaper must have at least the printable dimensions entered.';
+});
+printTool('print-sheet-yield','Print sheet yield planner','Compare two uniform grid orientations for labels, cards or photos. Exact margins and gutters are used; mixed orientations are not tested.',['Sheet width (mm)','Sheet height (mm)','Piece width (mm)','Piece height (mm)','Margin per edge (mm)','Gap between pieces (mm)'],'210 297 90 50 5 2',([w,h,pw,ph,m,gap])=>{
+ const aw=printPositive(w)-2*m,ah=printPositive(h)-2*m;printPositive(pw);printPositive(ph);
+ if(aw<=0||ah<=0)throw Error('The margins must leave positive width and height.');
+ const across=countFit(aw,pw,gap),down=countFit(ah,ph,gap),rotAcross=countFit(aw,ph,gap),rotDown=countFit(ah,pw,gap);
+ const count=across*down,rot=rotAcross*rotDown;
+ if(!Number.isSafeInteger(Math.max(count,rot)))throw Error('The piece size is too small for a reliable sheet count.');
+ return 'Original: '+across+' × '+down+' = '+count+' pieces\nRotated: '+rotAcross+' × '+rotDown+' = '+rot+' pieces\nBest uniform grid: '+Math.max(count,rot)+' pieces per sheet';
+});
+printTool('print-run-paper-count','Print run paper count','Estimate the sheets for a document run with separate copies and optional spoilage. An odd last page does not share a sheet with the next copy.',['Pages per copy','Number of copies','Printed sides per sheet (1 or 2)','Extra stock (%)'],'17 100 2 5',([pages,copies,sides,extra])=>{
+ if(extra>100)throw Error('Use extra stock from 0 to 100 percent.');
+ const each=Math.ceil(printCount(pages)/printSides(sides)),base=each*printCount(copies),spares=Math.ceil(base*extra/100);
+ return 'Sheets per copy: '+each+'\nBase sheets: '+base+'\nExtra sheets: '+spares+'\nStock to prepare: '+(base+spares)+' sheets';
+});
+printTool('paper-stack-weight','Paper stack weight','Estimate unboxed paper weight from sheet dimensions, grams per square metre, and number of sheets. Excludes packaging, ink and moisture changes.',['Sheet width (mm)','Sheet height (mm)','Paper weight (gsm)','Number of sheets'],'210 297 80 500',([w,h,g,n])=>{
+ const gramsEach=printPositive(w)*printPositive(h)*printPositive(g)/1000000,grams=gramsEach*printCount(n);
+ return 'Weight per sheet: '+fmt(gramsEach)+' g\nStack weight: '+fmt(grams/1000)+' kg\nExcludes packaging.';
+});
+printTool('frame-mat-opening','Frame mat opening calculator','Calculate a centered picture-mat opening from its outer size, the artwork size, and the overlap on each edge. No cut or bevel allowance added.',['Mat outer width (mm)','Mat outer height (mm)','Artwork width (mm)','Artwork height (mm)','Overlap per edge (mm)'],'300 400 210 297 3',([w,h,pw,ph,o])=>{
+ printPositive(w);printPositive(h);printPositive(pw);printPositive(ph);
+ if(pw>w||ph>h||pw<=2*o||ph<=2*o)throw Error('The artwork must fit, and overlap must leave a positive opening.');
+ const a=pw-2*o,b=ph-2*o;
+ return 'Opening: '+displayMM(a)+' × '+displayMM(b)+'\nSide borders: '+displayMM((w-a)/2)+' each\nTop and bottom borders: '+displayMM((h-b)/2)+' each';
+});
+printTool('print-proof-scaling','Print proof scaling percentage','Compare the desired size against a measured print proof. Reports width and height corrections independently and flags when a single scale cannot match both.',['Measured width (mm)','Measured height (mm)','Desired width (mm)','Desired height (mm)'],'95 190 100 200',([m,n,w,h])=>{
+ const x=printPositive(w)/printPositive(m)*100,y=printPositive(h)/printPositive(n)*100;
+ return 'Width scale: '+x.toFixed(2)+'%\nHeight scale: '+y.toFixed(2)+'%\n'+(Math.abs(x-y)<=.05?'A single scale is close on both axes. Reprint and measure.':'The axes differ. Check printer scaling or artwork proportions before applying one percentage.');
+});
+printTool('book-spine-estimate','Book spine thickness estimate','Estimate book-block thickness from pages, printed sides, sheet caliper and two cover leaves. Does not include glue, folding swell or binding tolerance.',['Pages in the book block','Printed sides per sheet (1 or 2)','One sheet thickness (mm)','One cover thickness (mm)'],'240 2 0.09 0.35',([p,s,caliper,cover])=>{
+ const sheets=Math.ceil(printCount(p)/printSides(s)),block=printPositive(caliper)*sheets;
+ return 'Book-block sheets: '+sheets+'\nBook-block thickness: '+displayMM(block)+'\nWith both covers: '+displayMM(block+2*cover)+'\nConfirm the production spine size with your binder.';
+});
+
 function positive(n:number){if(n<=0)throw Error('Use a positive value.');return n;}
 function nonnegative(n:number){if(n<0)throw Error('Use a nonnegative value.');return n;}
 calc('percentage-calculator','Percentage calculator','Enter percentage and base amount.','15 200',2,([p,x])=>p*x/100);
