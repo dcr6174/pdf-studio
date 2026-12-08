@@ -4,7 +4,6 @@ import Link from '@/components/browser-link';
 import Image from '@/components/browser-image';
 import {FooterActions} from '@/components/footer-actions';
 import './site-footer.css';
-import './footer-bold.css';
 
 export function SiteHeader(){return <StudioHeader/>;}
 export function SiteFooter({tool='PDF Studio'}:{tool?:string}){
