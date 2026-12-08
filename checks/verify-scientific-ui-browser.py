@@ -9,9 +9,9 @@ with sync_playwright() as p:
     try:
         for width, height in [(1440, 900), (375, 812)]:
             page = browser.new_page(viewport={"width": width, "height": height})
-            page.goto(origin + "/utilities/scientific-calculator-pro")
+            page.goto(origin + "/utilities/premium-scientific-calculator")
             page.wait_for_load_state("networkidle")
-            expect(page.get_by_role("heading", name="Scientific Calculator Pro")).to_be_visible()
+            expect(page.get_by_role("heading", name="Premium Scientific Calculator")).to_be_visible()
             entry = page.get_by_label("Expression", exact=True)
             output = page.locator(".sci-result output")
             entry.fill("sin(30)")
