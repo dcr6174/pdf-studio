@@ -6,7 +6,7 @@ const prompts:Record<ContactKind,string>={
  question:'My question:\n\n',
  problem:'What I was doing (tool, steps):\n\n\nWhat I expected:\n\n\nWhat happened instead:\n\n',
  suggestion:'My idea:\n\n\nWhy it would help:\n\n',
- sponsorship:'Company / brand:\n\nWebsite:\n\nPreferred sponsorship slot (1, 2 or 3):\n\nCampaign dates and budget:\n\nMessage:\n\n',
+ sponsorship:'Company / brand:\n\nWebsite:\n\nPreferred sponsorship slot (1–8):\n\nCampaign dates and budget:\n\nMessage:\n\n',
 };
 /** mailto link that opens the person's own mail app with a draft. Nothing is sent by the website. */
 export function mailtoLink(kind:ContactKind,extra=''){
