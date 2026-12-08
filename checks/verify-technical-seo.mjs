@@ -13,8 +13,8 @@ await build({
 });
 const seo=await import('../.seo-policy-check/entry.mjs');
 const {canonicalPublicPath:path,canonicalPublicRedirect:redirect}=seo;
-assert.equal(seo.legacyMetadataPaths.length,220,'only the approved export addresses');
-assert.equal(new Set(seo.legacyMetadataPaths).size,220,'no duplicate allowlist entries');
+assert.equal(seo.legacyMetadataPaths.length,218,'only the approved export addresses');
+assert.equal(new Set(seo.legacyMetadataPaths).size,218,'no duplicate allowlist entries');
 for(const input of seo.legacyMetadataPaths){
  const expected=legacyMetadataTarget(input);
  assert.equal(path(input),expected,'verified historical address: '+input);
@@ -77,7 +77,7 @@ assert.equal(redirect(new Request('https://pdf-studio.in/tools/pdf-editor',{meth
 assert.equal(redirect(new Request('http://localhost:5173/tools/merge-pdf')),null,'local development is not redirected');
 const html=renderToStaticMarkup(createElement(seo.Link,{href:'/tools/edit-pdf?mode=annotate#open'},'Edit PDF'));
 assert(html.includes('/tools/add-text-and-images?mode=annotate#open'),'native links avoid redirect chains');
-assert(renderToStaticMarkup(createElement(seo.Link,{href:'/lab/pomodoro:1ql3syo?mode=read#timer'},'Timer')).includes('/lab/pomodoro?mode=read#timer'),'historical links normalize without losing query or fragment');
+assert(renderToStaticMarkup(createElement(seo.Link,{href:'/lab/favicon-generator:1pl4iu3?mode=read#timer'},'Timer')).includes('/lab/favicon-generator?mode=read#timer'),'historical links normalize without losing query or fragment');
 assert(renderToStaticMarkup(createElement(seo.Link,{href:'https://example.org/tools/edit-pdf'},'External')).includes('https://example.org/tools/edit-pdf'));
 
 const descriptions=new Set(),titles=new Set();
