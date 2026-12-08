@@ -1,3 +1,4 @@
+import {ArrowUpRight} from 'lucide-react';
 import {mailtoLink} from '@/lib/contact';
 import './sponsor-slots.css';
 
@@ -14,7 +15,7 @@ export function SponsorSlots({side}:{side:'left'|'right'}){
     <div className="studio-sponsor-meta"><span>Sponsor slot</span><span>0{slot}</span></div>
     <h3>Your brand here</h3>
     <p>Available</p>
-    <a href={mailtoLink('sponsorship', 'Interested in sponsorship slot '+slot)} aria-label={'Enquire about sponsorship slot '+slot}>Enquire <span aria-hidden="true">↗</span></a>
+    <a href={mailtoLink('sponsorship', 'Interested in sponsorship slot '+slot)} aria-label={'Enquire about sponsorship slot '+slot}>Enquire <ArrowUpRight size={13} aria-hidden="true"/></a>
    </article>)}
   </div>
  </aside>;
