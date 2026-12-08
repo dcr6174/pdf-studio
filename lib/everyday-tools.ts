@@ -238,3 +238,9 @@ export const everydayTools:readonly Utility[]=list;
 export const everydayCategories=[...new Set(list.map(t=>t.category))];
 export function getEverydayTool(slug:string){return everydayTools.find(t=>t.slug===slug);}
 export async function runEverydayTool(slug:string,input:string){const tool=getEverydayTool(slug);if(!tool)throw Error('Unknown utility.');if(input.length>200000)throw Error('Use up to 200,000 input characters.');return await tool.run(input);}
+
+
+export function searchEverydayTools(query:string,category='All'){
+ const terms=query.trim().toLowerCase().split(/\s+/).filter(Boolean);
+ return everydayTools.filter(t=>(category==='All'||t.category===category)&&terms.every(q=>(t.title+' '+t.description+' '+t.slug.replaceAll('-',' ')+' '+t.category).toLowerCase().includes(q)));
+}
