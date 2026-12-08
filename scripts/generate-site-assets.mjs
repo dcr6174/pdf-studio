@@ -73,7 +73,7 @@ const planningSource=await readFile(new URL('lib/planning-tools.ts',root),'utf8'
 const {planningTools}=await import(asModule(planningSource));
 pages.push({path:'/planning',content:planningSource+(await readFile(new URL('app/planning/page.tsx',root),'utf8'))});
 pages.push(...planningTools.map(t=>({path:'/planning/'+t.slug,content:JSON.stringify(t)+t.calculate.toString()})));
-pages.push({path:'/utilities/scientific-calculator-pro',content:(await readFile(new URL('lib/scientific-calculator.ts',root),'utf8'))+(await readFile(new URL('components/scientific-calculator.tsx',root),'utf8'))+(await readFile(new URL('app/utilities/scientific-calculator-pro/page.tsx',root),'utf8'))});
+pages.push({path:'/utilities/premium-scientific-calculator',content:(await readFile(new URL('lib/scientific-calculator.ts',root),'utf8'))+(await readFile(new URL('components/scientific-calculator.tsx',root),'utf8'))+(await readFile(new URL('app/utilities/premium-scientific-calculator/page.tsx',root),'utf8'))});
 const entries=pages.map(page=>{const hash=createHash('sha256').update(page.content).digest('hex');state[page.path]={hash,lastmod:old[page.path]?.hash===hash?old[page.path].lastmod:today};return {path:page.path,lastmod:state[page.path].lastmod};});
 entries.push(...[...imageTools,...creativeTools].map(t=>({path:'/lab/'+t.slug})));
 entries.push(...['/about','/contact','/check-it-yourself','/help','/terms','/faq'].map(path=>({path})));
