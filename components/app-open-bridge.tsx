@@ -2,7 +2,7 @@
 import {useEffect} from 'react';
 import {useRouter} from 'next/navigation';
 import {isNativeApp,nativeTakePendingOpen} from '@/lib/app-bridge';
-import {putHandoff} from '@/lib/file-handoff';
+import {activateHandoff,notifyHandoffReady,putHandoff} from '@/lib/file-handoff';
 /** Where a file handed over by the Android app opens. Reader-tool values come from the native reader's tools menu; an unknown value opens the editor, never the tool catalogue. */
 export function appOpenRoute(dest?:string):string{
  switch(dest){
@@ -19,7 +19,7 @@ export function appOpenRoute(dest?:string):string{
 export function AppOpenBridge(){
  const router=useRouter();
  useEffect(()=>{
-  let stop=false;let handle:{remove:()=>void}|undefined;
+  let stop=false,choice=0;let handle:{remove:()=>void}|undefined;
   try{
   if(!isNativeApp())return;
   document.documentElement.setAttribute('data-native-app','1');
@@ -29,7 +29,13 @@ export function AppOpenBridge(){
     const bin=atob(pending.data),bytes=new Uint8Array(bin.length);
     for(let i=0;i<bin.length;i++)bytes[i]=bin.charCodeAt(i);
     const file=new File([bytes],pending.name,{type:'application/pdf'});
-    void putHandoff(file).then(()=>{if(!stop)router.push(appOpenRoute(pending.dest));});
+    const destination=appOpenRoute(pending.dest),requested=++choice;
+    void putHandoff(file,destination).then(ticket=>{
+     if(stop||requested!==choice)return;
+     try{activateHandoff(ticket);}catch{/* the destination can ask for the file */}
+     router.push(destination);
+     notifyHandoffReady();
+    }).catch(()=>{if(!stop&&requested===choice)router.push(destination);});
    }catch{/* ignore malformed payloads */}
   };
   void nativeTakePendingOpen().then(open);

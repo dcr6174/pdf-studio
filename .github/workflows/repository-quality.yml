@@ -51,7 +51,7 @@ jobs:
         run: node checks/verify-image-lab.mjs
       - name: Image Studio articles and sitemap
         if: ${{ !cancelled() && steps.install.outcome == 'success' }}
-        run: node checks/verify-image-guides.mjs
+        run: npm run generate:site-assets && node checks/verify-image-guides.mjs
       - name: Drawing and Lab regressions
         if: ${{ !cancelled() && steps.install.outcome == 'success' }}
         run: node checks/verify-daily-mood-canvas.mjs && node checks/verify-lab-visual.mjs
@@ -88,6 +88,9 @@ jobs:
       - name: Everyday utility engine regressions
         if: ${{ !cancelled() && steps.install.outcome == 'success' }}
         run: node --experimental-strip-types checks/verify-everyday-tools.mjs
+      - name: Local PCM WAV audio regressions
+        if: ${{ !cancelled() && steps.install.outcome == 'success' }}
+        run: node --experimental-strip-types checks/verify-wav-audio.mjs
       - name: Production build
         if: ${{ !cancelled() && steps.install.outcome == 'success' }}
         run: npm run build:public

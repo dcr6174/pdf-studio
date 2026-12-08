@@ -4,6 +4,7 @@ import {ArrowLeft,ArrowRight,Clipboard,Download,FileUp,FlaskConical,LockKeyhole,
 import Link from '@/components/browser-link';
 import {everydayTools,getEverydayTool,isConversionCategory,runEverydayTool} from '@/lib/everyday-tools';
 import './everyday-tools.css';
+import {liveCalculatorConfig,LiveCalculatorResult} from './live-calculator';
 
 type Field={name:string;mode?:'date'|'decimal'};
 const decimal=(...names:string[]):Field[]=>names.map(name=>({name,mode:'decimal'}));
@@ -46,13 +47,35 @@ const fieldsByTool:Record<string,Field[]>={
  'leap-year':decimal('Year'),
  'duration-to-seconds':decimal('Days','Hours','Minutes','Seconds'),
  'seconds-to-duration':decimal('Seconds'),
+ 'greatest-common-divisor':decimal('First integer','Second integer'),
+ 'least-common-multiple':decimal('First integer','Second integer'),
+ 'factorial':decimal('Integer (0–170)'),
+ 'permutation-count':decimal('Number of items (n)','Number selected (r)'),
+ 'combination-count':decimal('Number of items (n)','Number selected (r)'),
+ 'trapezoid-area':decimal('First parallel side','Second parallel side','Height'),
+ 'ellipse-area':decimal('Semimajor radius','Semiminor radius'),
+ 'cone-volume':decimal('Radius','Height'),
+ 'cuboid-volume':decimal('Length','Width','Height'),
+ 'circle-circumference':decimal('Radius'),
+ 'break-even-units':decimal('Fixed cost','Selling price per unit','Variable cost per unit'),
+ 'effective-annual-rate':decimal('Nominal annual rate (%)','Compounding periods per year'),
+ 'income-tax-india-2026-27':decimal('Annual gross salary (₹)','Other eligible annual deductions (₹)'),
+ 'rd-calculator':decimal('Monthly deposit (₹)','Annual rate (%)','Months'),
+ 'cagr-calculator':decimal('Starting value','Ending value','Years'),
+ 'inflation-calculator':decimal('Current price (₹)','Annual inflation (%)','Years'),
+ 'purchasing-power':decimal('Future amount (₹)','Annual inflation (%)','Years'),
+ 'daily-interest-estimate':decimal('Principal (₹)','Annual interest (%)'),
+ 'fd-calculator':decimal('Deposit amount','Annual rate (%)','Months','Compounding periods per year'),
+ 'bmi-calculator':decimal('Weight (kg)','Height (cm)'),
+ 'take-home-salary':decimal('Monthly gross pay','Monthly income tax','Other monthly deductions'),
  'uuid-generator':decimal('How many IDs?'),
  'password-generator':decimal('Password length'),
 };
 const maxInput=200000;
 export function EverydayWorkspace({slug}:{slug:string}){
  const tool=getEverydayTool(slug);
- const [input,setInput]=useState(''),[parts,setParts]=useState<string[]>([]),[output,setOutput]=useState(''),[error,setError]=useState(''),[done,setDone]=useState(false),[busy,setBusy]=useState(false),[notice,setNotice]=useState('');
+ const liveConfig=liveCalculatorConfig[slug];
+ const [input,setInput]=useState(''),[parts,setParts]=useState<string[]>(()=>liveConfig&&tool?tool.sample.split(/\s+/):[]),[output,setOutput]=useState(''),[error,setError]=useState(''),[done,setDone]=useState(false),[busy,setBusy]=useState(false),[notice,setNotice]=useState('');
  const request=useRef(0),outputRef=useRef<HTMLTextAreaElement>(null),resultPane=useRef<HTMLDivElement>(null),fileRef=useRef<HTMLInputElement>(null);
  useEffect(()=>{
   if(done&&window.matchMedia('(max-width: 710px)').matches)resultPane.current?.scrollIntoView({block:'nearest'});
@@ -102,6 +125,7 @@ export function EverydayWorkspace({slug}:{slug:string}){
   setNotice('Download started.');
  }
  const outputActions=done&&output!=='';
+ function changePart(i:number,v:string){const next=parts.slice();next[i]=v;resetResult();setParts(next);}
  return <section className="everyday-workspace" aria-labelledby="utility-title">
   <Link className="everyday-back" href="/utilities"><ArrowLeft size={19} aria-hidden="true"/> All utilities</Link>
   <header className="everyday-workspace-head">
@@ -112,7 +136,7 @@ export function EverydayWorkspace({slug}:{slug:string}){
    <div className="everyday-pane">
     <div className="everyday-pane-header"><span className="everyday-step" aria-hidden="true">01</span><h2>{fields?'Enter your values':'Your input'}</h2><button className="everyday-button everyday-sample" type="button" onClick={sample}><FlaskConical size={16} aria-hidden="true"/> Try sample</button></div>
     <div className="everyday-pane-content">
-    {fields?<div className="everyday-fields">{fields.map((field,i)=><label key={field.name}>{field.name}<input type={field.mode==='date'?'date':'text'} inputMode={field.mode==='decimal'?'decimal':undefined} maxLength={field.mode==='decimal'?48:undefined} autoComplete="off" aria-invalid={!!error} value={parts[i]??''} onChange={e=>{const next=parts.slice();next[i]=e.target.value;resetResult();setParts(next);}}/></label>)}</div>:
+    {fields?<div className={'everyday-fields'+(liveConfig?' everyday-live-fields':'')}>{fields.map((field,i)=>{const slider=liveConfig?.sliders[i];const val=Number(parts[i]);return <div className="everyday-field" key={field.name}><label>{field.name}<input type={field.mode==='date'?'date':'text'} inputMode={field.mode==='decimal'?'decimal':undefined} maxLength={field.mode==='decimal'?48:undefined} autoComplete="off" aria-invalid={!!error} value={parts[i]??''} onChange={e=>changePart(i,e.target.value)}/></label>{slider&&<><input className="everyday-range" type="range" aria-label={field.name+' slider'} min={slider.min} max={slider.max} step={slider.step} value={Number.isFinite(val)?Math.max(slider.min,Math.min(slider.max,val)):slider.min} onChange={e=>changePart(i,e.target.value)}/><div className="everyday-range-labels" aria-hidden="true"><span>{slider.min.toLocaleString('en-IN')}</span><span>{slider.max.toLocaleString('en-IN')}</span></div></>}</div>;})}</div>:
      <><label htmlFor="everyday-input">{tool.label}</label><textarea id="everyday-input" aria-invalid={!!error} maxLength={maxInput} spellCheck={tool.category==='Text'} value={input} onChange={e=>change(e.target.value)} placeholder="Type or paste here" onKeyDown={e=>{if(e.key==='Enter'&&(e.ctrlKey||e.metaKey)&&hasInput&&!busy){e.preventDefault();void process(value);}}}/></>}
     {error&&<p role="alert" className="everyday-error">{error}</p>}
     </div>
@@ -124,7 +148,7 @@ export function EverydayWorkspace({slug}:{slug:string}){
    </div>
    <div ref={resultPane} className="everyday-pane everyday-output" aria-busy={busy}>
     <div className="everyday-pane-header"><span className="everyday-step" aria-hidden="true">02</span><h2><label htmlFor="everyday-output">Result</label></h2></div>
-    <div className="everyday-pane-content"><textarea ref={outputRef} id="everyday-output" value={output} readOnly placeholder={done?'No output for this input.':'Your result will appear here.'}/></div>
+    <div className="everyday-pane-content everyday-result-stack">{liveConfig&&<LiveCalculatorResult slug={slug} tool={tool} parts={parts}/>}<textarea ref={outputRef} id="everyday-output" value={output} readOnly placeholder={done?'No output for this input.':'Your result will appear here.'}/></div>
     <div className="everyday-pane-actions"><button type="button" className="everyday-button" disabled={!outputActions} onClick={()=>void copy()}><Clipboard size={16} aria-hidden="true"/> Copy result</button><button type="button" className="everyday-button" disabled={!outputActions} onClick={download}><Download size={16} aria-hidden="true"/> Download text</button></div>
    </div>
   </form>
