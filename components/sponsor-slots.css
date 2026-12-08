@@ -1,5 +1,5 @@
 /* Compact sponsor rails occupy reserved space, never the upload or tool controls. */
-.hx-sponsored-layout{position:relative;box-sizing:border-box;max-width:1440px;margin:0 auto;min-width:0}
+.hx-sponsored-layout{position:relative;container:hx-sponsors / inline-size;box-sizing:border-box;width:100%;max-width:1440px;margin:0 auto;min-width:0}
 .hx-sponsored-layout>.hx-home{width:100%;box-sizing:border-box;min-width:0}
 .hx-sponsor-zone{margin-top:32px;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px}
 .hx-sponsor-mobile-heading{grid-column:1/-1;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:4px 12px}
@@ -16,8 +16,11 @@
 .studio-sponsor-card p{font-size:11px;color:var(--muted);line-height:1.35;margin:0}
 .studio-sponsor-card a{margin-top:auto}
 .studio-sponsors a:focus-visible,.hx-sponsor-mobile-heading a:focus-visible{outline:2px solid var(--primary);outline-offset:3px;border-radius:4px}
-@media(min-width:1360px){
- .hx-sponsored-layout:not(.is-searching){--sponsor-rail:clamp(138px,11vw,160px);--sponsor-gap:clamp(12px,1.2vw,20px);padding-inline:calc(var(--sponsor-rail) + var(--sponsor-gap));min-height:600px}
+/* Use the actual content width, not a desktop viewport breakpoint.
+   At 125% browser zoom a 1280/1366px window can still fit compact rails.
+   Reserve the same width for the rails as they actually occupy. */
+@container hx-sponsors (min-width:920px){
+ .hx-sponsored-layout:not(.is-searching)>.hx-home{--sponsor-rail:clamp(114px,11cqw,160px);--sponsor-gap:clamp(10px,1.2cqw,20px);max-width:none;min-height:600px;padding-inline:calc(var(--sponsor-rail) + var(--sponsor-gap))}
  .hx-sponsor-zone{display:contents}
  .hx-sponsor-mobile-heading{display:none}
  .studio-sponsors{position:absolute;top:26px;width:var(--sponsor-rail)}
@@ -25,6 +28,14 @@
  .studio-sponsors-right{right:0}
  .studio-sponsors-heading{display:flex}
  .studio-sponsors-grid{grid-template-columns:minmax(0,1fr)}
+ .hx-home .hx-grid{grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr))}
+ .hx-home .hx-grid-3{grid-template-columns:repeat(3,minmax(0,1fr))}
+}
+@container hx-sponsors (min-width:920px) and (max-width:1120px){
+ .studio-sponsor-card{padding-inline:7px}
+ .studio-sponsor-meta{font-size:9px;letter-spacing:0}
+ .studio-sponsor-card h3{font-size:12px}
+ .hx-home .hx-grid-3{grid-template-columns:repeat(2,minmax(0,1fr))}
 }
 @media(max-width:700px){
  .hx-sponsor-zone{grid-template-columns:minmax(0,1fr);gap:8px;margin-top:24px}
