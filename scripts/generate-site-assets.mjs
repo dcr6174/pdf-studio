@@ -64,8 +64,11 @@ pages.push(...everydayTools.map(t=>({path:'/utilities/'+t.slug,content:JSON.stri
 pages.push(...fileTools.map(t=>({path:'/utilities/'+t.slug,content:JSON.stringify(t)+t.run.toString()})));
 const audioSource=await readFile(new URL('lib/audio-tools.ts',root),'utf8');
 const {audioTools}=await import(asModule(audioSource));
-pages.push({path:'/media',content:audioSource+(await readFile(new URL('app/media/page.tsx',root),'utf8'))});
+const videoSource=await readFile(new URL('lib/video-tools.ts',root),'utf8');
+const {videoTools}=await import(asModule(videoSource));
+pages.push({path:'/media',content:audioSource+videoSource+(await readFile(new URL('app/media/page.tsx',root),'utf8'))});
 pages.push(...audioTools.map(t=>({path:'/media/'+t.slug,content:JSON.stringify(t)})));
+pages.push(...videoTools.map(t=>({path:'/media/'+t.slug,content:JSON.stringify(t)})));
 const planningSource=await readFile(new URL('lib/planning-tools.ts',root),'utf8');
 const {planningTools}=await import(asModule(planningSource));
 pages.push({path:'/planning',content:planningSource+(await readFile(new URL('app/planning/page.tsx',root),'utf8'))});
