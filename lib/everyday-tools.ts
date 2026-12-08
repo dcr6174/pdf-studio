@@ -96,8 +96,8 @@ const conversions:[string,string,string,number][]=[
  ['bar-to-psi','Bar','psi',100000/6894.757293168],['psi-to-bar','PSI','bar',6894.757293168/100000]
 ];
 for(const [slug,from,to,factor] of conversions)add(slug,from+' to '+to,'Converters','Convert '+from.toLowerCase()+' to '+to+'.','10',s=>fmt(nums(s,1)[0]*factor),from);
-add('celsius-to-fahrenheit','Celsius to Fahrenheit','Converters','Convert °C to °F.','25',s=>fmt(nums(s,1)[0]*9/5+32),'Celsius');
-add('fahrenheit-to-celsius','Fahrenheit to Celsius','Converters','Convert °F to °C.','77',s=>fmt((nums(s,1)[0]-32)*5/9),'Fahrenheit');
+add('celsius-to-fahrenheit','Celsius to Fahrenheit','Converters','Convert °C to °F.','25',s=>fmt((nonnegative(nums(s,1)[0]+273.15)-273.15)*9/5+32),'Celsius');
+add('fahrenheit-to-celsius','Fahrenheit to Celsius','Converters','Convert °F to °C.','77',s=>fmt(nonnegative((nums(s,1)[0]-32)*5/9+273.15)-273.15),'Fahrenheit');
 add('celsius-to-kelvin','Celsius to kelvin','Converters','Convert °C to K.','25',s=>fmt(nonnegative(nums(s,1)[0]+273.15)),'Celsius');
 add('kelvin-to-celsius','Kelvin to Celsius','Converters','Convert K to °C.','298.15',s=>fmt(nonnegative(nums(s,1)[0])-273.15),'Kelvin');
 
@@ -196,6 +196,43 @@ add('day-of-week','Day of week','Dates & time','Find the weekday for a calendar 
 add('leap-year','Leap year checker','Dates & time','Check a Gregorian calendar year.','2028',s=>{const y=nums(s,1)[0];if(!Number.isInteger(y)||y<1||y>9999)throw Error('Enter a year from 1 to 9999.');return y%4===0&&(y%100!==0||y%400===0)?'Leap year':'Not a leap year';});
 add('seconds-to-duration','Seconds to duration','Dates & time','Convert nonnegative integer seconds to days, hours, minutes and seconds.','90061',s=>{const n=nums(s,1)[0];if(!Number.isSafeInteger(n)||n<0)throw Error('Enter nonnegative whole seconds.');return Math.floor(n/86400)+'d '+Math.floor(n%86400/3600)+'h '+Math.floor(n%3600/60)+'m '+n%60+'s';});
 add('duration-to-seconds','Duration to seconds','Dates & time','Enter days, hours, minutes, seconds as nonnegative whole numbers.','1 1 1 1',s=>{const v=nums(s,4);if(v.some(n=>!Number.isSafeInteger(n)||n<0))throw Error('Enter four nonnegative whole numbers.');return fmt(v[0]*86400+v[1]*3600+v[2]*60+v[3]);});
+
+// Each direction is a usable, preconfigured converter; all share one tested conversion engine.
+type Unit = readonly [id:string,label:string,baseFactor:number];
+type Family = {category:string;units:readonly Unit[]};
+const families:Family[]=[
+ {category:'Length',units:[['millimetres','Millimetres',.001],['centimetres','Centimetres',.01],['metres','Metres',1],['kilometres','Kilometres',1000],['inches','Inches',.0254],['feet','Feet',.3048],['yards','Yards',.9144],['miles','Miles',1609.344],['nautical-miles','Nautical miles',1852]]},
+ {category:'Mass',units:[['milligrams','Milligrams',.000001],['grams','Grams',.001],['kilograms','Kilograms',1],['tonnes','Metric tonnes',1000],['ounces','Ounces (avoirdupois)',.028349523125],['pounds','Pounds (avoirdupois)',.45359237],['stone','Stone',6.35029318]]},
+ {category:'Area',units:[['square-centimetres','Square centimetres',.0001],['square-metres','Square metres',1],['square-kilometres','Square kilometres',1e6],['square-inches','Square inches',.00064516],['square-feet','Square feet',.09290304],['square-yards','Square yards',.83612736],['acres','Acres',4046.8564224],['hectares','Hectares',10000]]},
+ {category:'Volume',units:[['millilitres','Millilitres',.001],['litres','Litres',1],['cubic-metres','Cubic metres',1000],['us-fluid-ounces','US fluid ounces',.0295735295625],['us-cups','US customary cups',.2365882365],['us-pints','US liquid pints',.473176473],['us-quarts','US liquid quarts',.946352946],['us-gallons','US liquid gallons',3.785411784]]},
+ {category:'Time units',units:[['milliseconds','Milliseconds',.001],['seconds','Seconds',1],['minutes','Minutes',60],['hours','Hours',3600],['days','Days',86400],['weeks','Weeks',604800]]},
+ {category:'Digital storage',units:[['bits','Bits',.125],['bytes','Bytes',1],['kb','Kilobytes (KB)',1000],['mb','Megabytes (MB)',1e6],['gb','Gigabytes (GB)',1e9],['kib','Kibibytes (KiB)',1024],['mib','Mebibytes (MiB)',1048576],['gib','Gibibytes (GiB)',1073741824]]},
+ {category:'Speed',units:[['metres-per-second','Metres per second',1],['kilometres-per-hour','Kilometres per hour',1/3.6],['miles-per-hour','Miles per hour',.44704],['feet-per-second','Feet per second',.3048],['knots','Knots',1852/3600]]},
+ {category:'Pressure',units:[['pascals','Pascals',1],['kilopascals','Kilopascals',1000],['bar','Bar',100000],['psi','Pounds per square inch (psi)',6894.757293168],['atmospheres','Standard atmospheres',101325],['torr','Torr',101325/760]]},
+ {category:'Energy',units:[['joules','Joules',1],['kilojoules','Kilojoules',1000],['watt-hours','Watt-hours',3600],['kilowatt-hours','Kilowatt-hours',3600000],['kilocalories','Thermochemical kilocalories',4184]]},
+ {category:'Power',units:[['watts','Watts',1],['kilowatts','Kilowatts',1000],['megawatts','Megawatts',1e6],['mechanical-horsepower','Mechanical horsepower',745.6998715822702]]},
+ {category:'Angles',units:[['degrees','Degrees',Math.PI/180],['radians','Radians',1],['gradians','Gradians',Math.PI/200],['turns','Turns',2*Math.PI]]},
+ {category:'Frequency',units:[['hz','Hertz',1],['khz','Kilohertz',1000],['mhz','Megahertz',1e6],['ghz','Gigahertz',1e9]]},
+];
+// Retain existing public slugs for their equivalent directions, rather than count aliases twice.
+const earlier:Record<string,string>={
+ 'kilometres-to-miles':'km-to-miles','miles-to-kilometres':'miles-to-km',
+ 'centimetres-to-inches':'cm-to-inches','inches-to-centimetres':'inches-to-cm',
+ 'metres-to-feet':'meters-to-feet','feet-to-metres':'feet-to-meters',
+ 'kilograms-to-pounds':'kg-to-lbs','pounds-to-kilograms':'lbs-to-kg',
+ 'square-feet-to-square-metres':'sqft-to-sqm','square-metres-to-square-feet':'sqm-to-sqft',
+ 'kilometres-per-hour-to-miles-per-hour':'kph-to-mph','miles-per-hour-to-kilometres-per-hour':'mph-to-kph',
+ 'kilowatt-hours-to-joules':'kwh-to-joules','joules-to-kilowatt-hours':'joules-to-kwh',
+};
+for(const family of families)for(const from of family.units)for(const to of family.units){
+ if(from[0]===to[0])continue;
+ const slug=from[0]+'-to-'+to[0],existing=list.find(t=>t.slug===(earlier[slug]??slug));
+ if(existing){existing.category=family.category;continue;}
+ add(slug,from[1]+' to '+to[1].toLowerCase(),family.category,'Convert '+from[1].toLowerCase()+' to '+to[1].toLowerCase()+'.','10',s=>fmt(nums(s,1)[0]*from[2]/to[2]),from[1]);
+}
+for(const t of list)if(t.category==='Converters')t.category='Temperature';
+add('fahrenheit-to-kelvin','Fahrenheit to kelvin','Temperature','Convert °F to K.','77',s=>fmt(nonnegative((nums(s,1)[0]-32)*5/9+273.15)),'Fahrenheit');
+add('kelvin-to-fahrenheit','Kelvin to Fahrenheit','Temperature','Convert K to °F.','298.15',s=>fmt(nonnegative(nums(s,1)[0])*9/5-459.67),'Kelvin');
 
 export const everydayTools:readonly Utility[]=list;
 export const everydayCategories=[...new Set(list.map(t=>t.category))];
