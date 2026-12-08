@@ -493,7 +493,7 @@ function columns(headers:string[],list:string){
 function writeTable(headers:string[],rows:string[][]){
  const lines:string[]=[];let size=0;
  for(const row of [headers,...rows]){
-  const line=row.map(quoteCsv).join(',');size+=line.length+2;
+  const line=row.length===1&&row[0]===''?'""':row.map(quoteCsv).join(',');size+=line.length+2;
   if(size>400002)throw Error('The output is too large. Use a smaller table.');
   lines.push(line);
  }
@@ -571,6 +571,96 @@ tableTool('csv-unpivot-columns','Unpivot CSV columns into records','Turn selecte
 });
 
 
+
+
+// Advanced tabular tasks reuse the same bounded CSV workspace.
+tableTool('csv-row-range','Extract CSV row range','Keep an inclusive range of one-based data records and retain the header.',['First data row','Last data row'],'2\n3\nname,score\nA,10\nB,20\nC,30',s=>{
+ const {settings:[first,last],headers,rows}=readTable(s,2),a=Number(first),b=Number(last);
+ if(!/^\d+$/.test(first.trim())||!/^\d+$/.test(last.trim())||a<1||b<a||b>rows.length)throw Error('Choose an inclusive row range within the data records.');
+ return writeTable(headers,rows.slice(a-1,b));
+});
+tableTool('csv-drop-columns','Remove CSV columns','Drop selected columns, keeping all remaining fields and their original order.',['Columns to remove'],'email\nname,email,team\nAsha,a@example.com,Ops',s=>{
+ const {settings:[names],headers,rows}=readTable(s,1),removed=new Set(columns(headers,names));
+ const keep=headers.map((_,i)=>i).filter(i=>!removed.has(i));if(!keep.length)throw Error('Keep at least one column.');
+ return writeTable(keep.map(i=>headers[i]),rows.map(row=>keep.map(i=>row[i])));
+});
+tableTool('csv-reverse-rows','Reverse CSV records','Reverse the order of data records without moving the header or changing cell text.',[],'name,score\nA,10\nB,20',s=>{
+ const {headers,rows}=readTable(s);return writeTable(headers,rows.reverse());
+});
+tableTool('csv-filter-numeric-range','Filter CSV numeric range','Keep rows whose selected numeric field is between inclusive minimum and maximum values.',['Numeric column','Minimum','Maximum'],'score\n10\n20\nname,score\nA,5\nB,15\nC,20',s=>{
+ const {settings:[name,low,high],headers,rows}=readTable(s,3),i=column(headers,name),a=numericCell(low),b=numericCell(high);
+ if(b<a)throw Error('Maximum must be at least the minimum.');
+ return writeTable(headers,rows.filter(row=>{const x=numericCell(row[i]);return x>=a&&x<=b;}));
+});
+tableTool('csv-group-average','CSV group average','Calculate the arithmetic mean of a numeric column for each exact group value. Floating-point results are rounded to 12 significant digits.',['Group column','Numeric column'],'team\namount\nteam,amount\nOps,10\nSales,4\nOps,20',s=>{
+ const {settings:[key,value],headers,rows}=readTable(s,2),i=column(headers,key),j=column(headers,value),groups=new Map<string,{sum:number;count:number}>();
+ for(const row of rows){const g=groups.get(row[i])??{sum:0,count:0};g.sum+=numericCell(row[j]);g.count++;groups.set(row[i],g);}
+ return writeTable([headers[i],unusedHeader([headers[i]],'Average '+headers[j]),unusedHeader([headers[i],'Average '+headers[j]],'Count')],[...groups].map(([key,g])=>[key,fmt(g.sum/g.count),String(g.count)]));
+});
+tableTool('csv-running-total','CSV running total','Append a cumulative sum of a numeric column in current record order. Floating-point results are rounded to 12 significant digits.',['Numeric column'],'amount\nname,amount\nA,10\nB,-3\nC,5',s=>{
+ const {settings:[name],headers,rows}=readTable(s,1),i=column(headers,name);let total=0;
+ return writeTable([...headers,unusedHeader(headers,'Running total')],rows.map(row=>{total+=numericCell(row[i]);return [...row,fmt(total)];}));
+});
+tableTool('csv-sort-numeric','Sort CSV by numeric column','Sort records by a finite numeric field in ascending order, keeping the original cell text.',['Numeric column'],'score\nname,score\nA,10\nB,2\nC,-5',s=>{
+ const {settings:[name],headers,rows}=readTable(s,1),i=column(headers,name),ordered=rows.map(row=>({row,value:numericCell(row[i])})).sort((a,b)=>a.value-b.value);
+ return writeTable(headers,ordered.map(x=>x.row));
+});
+tableTool('csv-column-lengths','CSV cell length column','Append the Unicode code-point count of each selected cell, including spaces and line breaks.',['Source column'],'name\nname,score\nతెలుగు,10\nA🌍,20',s=>{
+ const {settings:[name],headers,rows}=readTable(s,1),i=column(headers,name);
+ return writeTable([...headers,unusedHeader(headers,'Character count')],rows.map(row=>[...row,String(Array.from(row[i]).length)]));
+});
+tableTool('csv-unique-values','List unique CSV column values','Produce one record per distinct exact cell value in first-seen order, including blank values.',['Source column'],'team\nname,team\nA,Ops\nB,Sales\nC,Ops',s=>{
+ const {settings:[name],headers,rows}=readTable(s,1),i=column(headers,name);
+ return writeTable([headers[i]],[...new Set(rows.map(row=>row[i]))].map(value=>[value]));
+});
+
+// Offline IPv4 arithmetic. No requests to external hosts.
+function ipv4Number(input:string){
+ const p=input.trim().split('.');if(p.length!==4||!p.every(x=>/^(0|[1-9]\d{0,2})$/.test(x)&&Number(x)<=255))throw Error('Enter a valid dotted-decimal IPv4 address.');
+ return p.reduce((a,x)=>a*256+Number(x),0);
+}
+function ipv4Text(n:number){return [24,16,8,0].map(k=>(n>>>k)&255).join('.');}
+function ipv4Prefix(raw:string){const n=Number(raw);if(!/^\d{1,2}$/.test(raw)||n<0||n>32)throw Error('Use an IPv4 prefix length from 0 to 32.');return n;}
+function cidrInfo(raw:string){
+ const p=raw.trim().split('/');if(p.length!==2)throw Error('Use address/prefix, for example 192.168.1.25/24.');
+ const ip=ipv4Number(p[0]),prefix=ipv4Prefix(p[1]),size=2**(32-prefix),network=Math.floor(ip/size)*size,last=network+size-1;
+ return {prefix,size,network,last,mask:4294967296-size};
+}
+dev('ipv4-cidr-info','IPv4 CIDR calculator','Calculate network range, subnet mask and total address count from an IPv4 CIDR prefix.','192.168.1.25/24',s=>{
+ const r=cidrInfo(s);return pretty({network:ipv4Text(r.network)+'/'+r.prefix,firstAddress:ipv4Text(r.network),lastAddress:ipv4Text(r.last),subnetMask:ipv4Text(r.mask),totalAddresses:r.size,note:'Total addresses include all endpoints; usable hosts depend on network configuration and prefix.'});
+});
+dev('ipv4-cidr-membership','IPv4 subnet membership','First line: CIDR prefix. Second line: IPv4 address. Check whether the address lies inside the range.','192.168.1.0/24\n192.168.1.50',s=>{
+ const [prefix,address]=pairInput(s),r=cidrInfo(prefix),ip=ipv4Number(address);return ip>=r.network&&ip<=r.last?'Address is within the CIDR range':'Address is outside the CIDR range';
+});
+dev('ipv4-range-count','IPv4 address range count','Enter two IPv4 addresses on separate lines; count the inclusive address range.','192.168.1.10\n192.168.1.20',s=>{
+ const [a,b]=pairInput(s),start=ipv4Number(a),end=ipv4Number(b);if(end<start)throw Error('The last address must be at least the first address.');return String(end-start+1);
+});
+dev('ipv4-prefix-to-mask','IPv4 prefix to subnet mask','Convert an IPv4 prefix length from 0 to 32 into a dotted-decimal subnet mask.','24',s=>ipv4Text(4294967296-2**(32-ipv4Prefix(s.trim()))));
+dev('ipv4-mask-to-prefix','IPv4 subnet mask to prefix','Convert a contiguous dotted-decimal subnet mask into its prefix length; reject noncontiguous masks.','255.255.255.0',s=>{
+ const bits=ipv4Number(s).toString(2).padStart(32,'0');if(!/^1*0*$/.test(bits))throw Error('Subnet mask bits must be contiguous.');return String(bits.replace(/0/g,'').length);
+});
+dev('ipv4-range-to-cidr','IPv4 range to CIDR blocks','Cover an inclusive IPv4 range exactly with the smallest aligned CIDR blocks. Enter first and last addresses on separate lines.','192.168.1.10\n192.168.1.20',s=>{
+ const [a,b]=pairInput(s);let start=ipv4Number(a);const end=ipv4Number(b),blocks:string[]=[];if(end<start)throw Error('The last address must be at least the first address.');
+ while(start<=end){let size=1;while(size<4294967296&&start%(size*2)===0&&start+size*2-1<=end)size*=2;blocks.push(ipv4Text(start)+'/'+(32-Math.log2(size)));start+=size;}return blocks.join('\n');
+});
+dev('json-structure-report','JSON structure report','Count object, array and primitive nodes, object properties and maximum nesting depth. The root has depth zero.','{"name":"Studio","items":[1,true,null,{"id":2}]}',s=>{
+ const root=json(s),stack:[unknown,number][]=[[root,0]];let objects=0,arrays=0,primitives=0,properties=0,maxDepth=0;
+ while(stack.length){const [v,depth]=stack.pop()!;maxDepth=Math.max(maxDepth,depth);
+ if(Array.isArray(v)){arrays++;for(const x of v)stack.push([x,depth+1]);}else if(v!==null&&typeof v==='object'){objects++;const values=Object.values(v);properties+=values.length;for(const x of values)stack.push([x,depth+1]);}else primitives++;}
+ return pretty({objects,arrays,primitives,objectProperties:properties,maximumDepth:maxDepth,note:'Duplicate object keys are interpreted using JSON.parse semantics.'});
+});
+dev('json-pointer-list','JSON pointer path list','List RFC 6901 JSON Pointers for every parsed node, including the root as an empty string; output is a JSON array of strings.','{"a/b":{"~key":[1,2]}}',s=>{
+ const stack:[unknown,string][]=[[json(s),'']],paths:string[]=[];let size=4,scheduled=1;
+ while(stack.length){const [v,path]=stack.pop()!;paths.push(path);
+ if(v!==null&&typeof v==='object'){const entries=Object.entries(v);for(let i=entries.length-1;i>=0;i--){const [k,x]=entries[i],next=path+'/'+k.replace(/~/g,'~0').replace(/\//g,'~1');size+=JSON.stringify(next).length+1;scheduled++;if(next.length>10000||size>200000||scheduled>10000)throw Error('Too many or too-long JSON paths. Use a smaller document.');stack.push([x,next]);}}}
+ return JSON.stringify(paths);
+});
+dev('json-pointer-type','JSON pointer type inspector','First line: JSON Pointer (empty line means root). Remaining lines: JSON. Report the selected value type, without rewriting the value.','/items/0\n{"items":[42]}',s=>{
+ const [pointer,body]=pairInput(s);let v=json(body);
+ if(pointer&&(!pointer.startsWith('/')||/~(?![01])/g.test(pointer)))throw Error('Use a valid JSON Pointer starting with / and escape ~ as ~0 and / as ~1.');
+ for(const raw of pointer?pointer.slice(1).split('/'):[]){const k=raw.replace(/~1/g,'/').replace(/~0/g,'~');if(v===null||typeof v!=='object'||(Array.isArray(v)&&!/^(0|[1-9]\d*)$/.test(k))||!Object.hasOwn(v,k))throw Error('JSON Pointer does not identify an existing value.');v=(v as Record<string,unknown>)[k];}
+ return v===null?'null':Array.isArray(v)?'array':typeof v;
+});
 
 export const everydayTools:readonly Utility[]=list;
 export const everydayCategories=[...new Set(list.map(t=>t.category))];
