@@ -1,10 +1,10 @@
 reference_url	categories	pdf_studio_path	status
-https://jellykit.site/tools/add-caption/	images,social		needs-review
+https://jellykit.site/tools/add-caption/	images,social	/lab/add-text-to-photo	partial
 https://jellykit.site/tools/add-days/	utilities	/utilities/add-days	slug-match-needs-review
-https://jellykit.site/tools/add-text-to-image/	images		needs-review
+https://jellykit.site/tools/add-text-to-image/	images	/lab/add-text-to-photo	partial
 https://jellykit.site/tools/age-calculator/	utilities		needs-review
 https://jellykit.site/tools/amount-in-words/	utilities,business		needs-review
-https://jellykit.site/tools/app-icon-generator/	images,developer		needs-review
+https://jellykit.site/tools/app-icon-generator/	images,developer	/lab/app-icon-generator	partial
 https://jellykit.site/tools/area-converter/	utilities		needs-review
 https://jellykit.site/tools/ascii-converter/	developer		needs-review
 https://jellykit.site/tools/ascii-table/	developer		needs-review
@@ -14,15 +14,15 @@ https://jellykit.site/tools/audio-fade/	media		needs-review
 https://jellykit.site/tools/audio-inspector/	media		needs-review
 https://jellykit.site/tools/audio-joiner/	media		needs-review
 https://jellykit.site/tools/audio-pitch/	media		needs-review
-https://jellykit.site/tools/audio-spectrogram/	media		priority-gap
+https://jellykit.site/tools/audio-spectrogram/	media	/media/wav-spectrogram	partial
 https://jellykit.site/tools/audio-speed/	media		needs-review
 https://jellykit.site/tools/audio-tempo/	media		needs-review
 https://jellykit.site/tools/audio-trimmer/	media	/media/wav-trim	partial
 https://jellykit.site/tools/audio-volume/	media	/media/wav-gain	partial
 https://jellykit.site/tools/audio-waveform/	media		needs-review
 https://jellykit.site/tools/average-calculator/	utilities		needs-review
-https://jellykit.site/tools/avif-to-jpg/	images		needs-review
-https://jellykit.site/tools/avif-to-png/	images		needs-review
+https://jellykit.site/tools/avif-to-jpg/	images	/lab/png-to-jpg	partial
+https://jellykit.site/tools/avif-to-png/	images	/lab/jpg-to-png	partial
 https://jellykit.site/tools/axios-generator/	developer		needs-review
 https://jellykit.site/tools/background-generator/	images,design		needs-review
 https://jellykit.site/tools/barcode-generator/	utilities,business		needs-review
@@ -33,7 +33,7 @@ https://jellykit.site/tools/batch-compress/	images		needs-review
 https://jellykit.site/tools/batch-convert/	images		needs-review
 https://jellykit.site/tools/batch-crop/	images		needs-review
 https://jellykit.site/tools/batch-images/	images,files		needs-review
-https://jellykit.site/tools/batch-rename/	files		priority-gap
+https://jellykit.site/tools/batch-rename/	files	/archives/batch-rename	partial
 https://jellykit.site/tools/batch-resize/	images		needs-review
 https://jellykit.site/tools/batch-rotate/	images		needs-review
 https://jellykit.site/tools/bill-generator/	business		needs-review
@@ -157,10 +157,10 @@ https://jellykit.site/tools/frequency-sweep/	media		needs-review
 https://jellykit.site/tools/fuel-cost-calculator/	utilities		needs-review
 https://jellykit.site/tools/gamma-correction/	images		needs-review
 https://jellykit.site/tools/gcd-lcm/	utilities		needs-review
-https://jellykit.site/tools/gif-frames/	images,media		needs-review
+https://jellykit.site/tools/gif-frames/	images,media	/lab/gif-frame-extractor	partial
 https://jellykit.site/tools/gif-maker-media/	media		needs-review
 https://jellykit.site/tools/gif-maker/	images,media		needs-review
-https://jellykit.site/tools/gif-to-png/	images		needs-review
+https://jellykit.site/tools/gif-to-png/	images	/lab/gif-frame-extractor	partial
 https://jellykit.site/tools/git-branch-name/	developer		needs-review
 https://jellykit.site/tools/git-commands/	developer		needs-review
 https://jellykit.site/tools/github-url-parser/	developer		needs-review
@@ -219,7 +219,7 @@ https://jellykit.site/tools/inflation-calculator/	utilities	/utilities/inflation
 https://jellykit.site/tools/instagram-post-image/	social		needs-review
 https://jellykit.site/tools/instagram-story-image/	social		needs-review
 https://jellykit.site/tools/invert-image/	images		needs-review
-https://jellykit.site/tools/invoice-generator/	business		priority-gap
+https://jellykit.site/tools/invoice-generator/	business	/business/invoice	partial
 https://jellykit.site/tools/invoice-hours/	business		needs-review
 https://jellykit.site/tools/ip-converter/	developer		needs-review
 https://jellykit.site/tools/ip-range-to-cidr/	developer		needs-review
@@ -295,7 +295,7 @@ https://jellykit.site/tools/number-to-words/	utilities		needs-review
 https://jellykit.site/tools/octal-converter/	developer		needs-review
 https://jellykit.site/tools/og-image-maker/	developer,social		needs-review
 https://jellykit.site/tools/pace-calculator/	utilities	/utilities/pace-calculator	slug-match-needs-review
-https://jellykit.site/tools/packing-slip/	business		priority-gap
+https://jellykit.site/tools/packing-slip/	business	/business/packing-slip	partial
 https://jellykit.site/tools/palette-generator/	design		needs-review
 https://jellykit.site/tools/paragraph-counter/	text	/utilities/paragraph-counter	slug-match-needs-review
 https://jellykit.site/tools/pascal-case/	developer,text	/utilities/pascal-case	slug-match-needs-review
@@ -394,7 +394,7 @@ https://jellykit.site/tools/random-picker/	utilities		needs-review
 https://jellykit.site/tools/random-string/	developer,security		needs-review
 https://jellykit.site/tools/ratio-calculator/	utilities		needs-review
 https://jellykit.site/tools/reading-time/	text	/utilities/reading-time	slug-match-needs-review
-https://jellykit.site/tools/receipt-generator/	business		priority-gap
+https://jellykit.site/tools/receipt-generator/	business	/business/receipt	partial
 https://jellykit.site/tools/regex-escape/	developer		needs-review
 https://jellykit.site/tools/regex-library/	developer		needs-review
 https://jellykit.site/tools/regex-match-extractor/	developer		needs-review
@@ -428,7 +428,7 @@ https://jellykit.site/tools/scientific-calculator/	utilities		needs-review
 https://jellykit.site/tools/screen-recorder/	media		needs-review
 https://jellykit.site/tools/screenshot-stitch-horizontal/	images		needs-review
 https://jellykit.site/tools/screenshot-stitch-vertical/	images		needs-review
-https://jellykit.site/tools/screenshot-studio/	images		priority-gap
+https://jellykit.site/tools/screenshot-studio/	images	/lab/screenshot-studio	partial
 https://jellykit.site/tools/secret-generator/	developer,security		needs-review
 https://jellykit.site/tools/semver-calculator/	developer		needs-review
 https://jellykit.site/tools/semver-parser/	developer		needs-review
@@ -445,7 +445,7 @@ https://jellykit.site/tools/small-caps-text/	text,social		needs-review
 https://jellykit.site/tools/smart-quotes/	text		needs-review
 https://jellykit.site/tools/snake-case/	developer,text	/utilities/snake-case	slug-match-needs-review
 https://jellykit.site/tools/social-character-counter/	social		needs-review
-https://jellykit.site/tools/social-image-maker/	social		priority-gap
+https://jellykit.site/tools/social-image-maker/	social	/lab/social-image-maker	partial
 https://jellykit.site/tools/social-image-resizer/	social		needs-review
 https://jellykit.site/tools/solarize-image/	images		needs-review
 https://jellykit.site/tools/sort-lines/	text	/utilities/sort-lines	slug-match-needs-review
@@ -544,6 +544,6 @@ https://jellykit.site/tools/yaml-formatter/	developer		needs-review
 https://jellykit.site/tools/yaml-json/	data,developer		needs-review
 https://jellykit.site/tools/youtube-banner-image/	social		needs-review
 https://jellykit.site/tools/youtube-thumbnail-image/	social		needs-review
-https://jellykit.site/tools/zip-browser/	files		priority-gap
+https://jellykit.site/tools/zip-browser/	files	/archives/browse-zip	partial
 https://jellykit.site/tools/zip-create/	files		needs-review
-https://jellykit.site/tools/zip-tool/	files		priority-gap
+https://jellykit.site/tools/zip-tool/	files	/archives/create-zip	partial

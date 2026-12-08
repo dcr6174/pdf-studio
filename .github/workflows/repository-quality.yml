@@ -48,7 +48,7 @@ jobs:
         run: npm run verify:compression && node checks/verify-image-size.mjs
       - name: Image-only Studio Lab outputs
         if: ${{ !cancelled() && steps.install.outcome == 'success' }}
-        run: node checks/verify-image-lab.mjs
+        run: node checks/verify-image-lab.mjs && node checks/verify-design-canvas.mjs && node checks/verify-app-icons.mjs && node checks/verify-photo-caption.mjs && node checks/verify-gif-extractor.mjs
       - name: Image Studio articles and sitemap
         if: ${{ !cancelled() && steps.install.outcome == 'success' }}
         run: npm run generate:site-assets && node checks/verify-image-guides.mjs
