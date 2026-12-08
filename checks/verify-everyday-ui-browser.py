@@ -32,7 +32,7 @@ def verify(browser):
     page = desktop.new_page()
     ready(page, "/utilities")
     source_html = page.request.get(origin + "/utilities").text()
-    assert len(set(re.findall(r'href="/utilities/([a-z0-9-]+)"', source_html))) >= 699
+    assert len(set(re.findall(r'href="/utilities/([a-z0-9-]+)"', source_html))) >= 764
     save(page, "PDF-Studio-Utilities-Desktop.png")
     expect(page.get_by_role("button", name="Previous")).to_be_disabled()
     page.get_by_role("button", name="Next", exact=True).click()
@@ -181,6 +181,12 @@ def verify(browser):
     page.get_by_role("button", name="Try sample").click()
     expect(page.get_by_role("textbox", name="Result")).to_have_value("1")
     assert page.evaluate("document.documentElement.scrollWidth === window.innerWidth")
+    ready(page, "/utilities/iso-week-number")
+    page.get_by_role("button", name="Try sample").click()
+    expect(page.get_by_role("textbox", name="Result")).to_have_value(re.compile('"week": 53'))
+    ready(page, "/utilities/unicode-escape-decoder")
+    page.get_by_role("button", name="Try sample").click()
+    expect(page.get_by_role("textbox", name="Result")).to_have_value("A🌍")
     mobile.close()
 
 
