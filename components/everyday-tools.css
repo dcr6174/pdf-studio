@@ -133,3 +133,5 @@
 .everyday-breakdown dd{margin:0;font-weight:700;font-variant-numeric:tabular-nums}
 .everyday-live-note,.everyday-live-problem{font-size:.8rem;line-height:1.5;margin:16px 0 0}
 .everyday-live-problem{border-left:3px solid #b13a50;padding-left:9px}
+
+.everyday-table-settings{margin-bottom:16px}

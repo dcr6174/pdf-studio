@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import {indiaSalaryTax2026,everydayTools, everydayCategories, runEverydayTool, searchEverydayTools} from '../lib/everyday-tools.ts';
 import {PDF_TOOL_COUNT} from '../lib/tools.ts';
-assert.equal(everydayTools.length,639,'registered utility inventory');
+assert.equal(everydayTools.length,651,'registered utility inventory');
 assert.equal(new Set(everydayTools.map(t=>t.slug)).size,everydayTools.length,'unique utility routes');
 assert.equal(new Set(everydayTools.map(t=>t.description)).size,everydayTools.length,'distinct utility descriptions');
 assert.ok(PDF_TOOL_COUNT+everydayTools.length>=600,'combined PDF and utility catalogue reaches 600');
@@ -182,3 +182,25 @@ assert.equal(JSON.parse(await run('breadcrumb-jsonld','Home\thttps://example.com
 const faq=await run('faq-jsonld-generator','Example?\t</script>');
 assert.ok(!faq.includes('<'));assert.equal(JSON.parse(faq).mainEntity[0].acceptedAnswer.text,'</script>');
 console.log('PASS: 15 SEO tools, escaping, URL validation, deduplication and invalid input tests.');
+
+assert.equal(searchEverydayTools('', 'Tables & CSV').length,12);
+assert.equal(await run('csv-select-columns','amount,"last, first"\n\uFEFF"last, first",amount,notes\r\n"Rao, Asha",0007,"a\r\nb"'),'amount,"last, first"\r\n0007,"Rao, Asha"');
+assert.equal(await run('csv-rename-header','team\nunit\nteam,id\nOps,0007'),'unit,id\r\nOps,0007');
+await assert.rejects(()=>run('csv-rename-header','team\nid\nteam,id\nOps,7'),/duplicate another column/);
+assert.equal(await run('csv-filter-exact','team\n Ops \nteam,x\n" Ops ",yes\nOps,no'),'team,x\r\n Ops ,yes');
+assert.equal(await run('csv-trim-cells','name,details\n"  ఆశ  ","one, two "'),'name,details\r\nఆశ,"one, two"');
+assert.equal(await run('csv-drop-blank-rows','name,amount\n,\nAsha,0\n , '),'name,amount\r\nAsha,0');
+assert.equal(await run('csv-dedupe-keys','a,b\na,b,value\n"x,y",z,first\nx,"y,z",second\n"x,y",z,third'),'a,b,value\r\n"x,y",z,first\r\nx,"y,z",second');
+assert.equal(await run('csv-group-count','Team\nTeam\nA\nB\nA'),'Group,Count\r\nA,2\r\nB,1');
+assert.equal(await run('csv-group-sum','team\namount\nteam,amount\nA,0.1\nA,0.2\nB,-0.004\nB,0.003\nC,9007199254740993\nC,0.01'),'Group,Total\r\nA,0.3\r\nB,-0.001\r\nC,9007199254740993.01');
+await assert.rejects(()=>run('csv-group-sum','name\namount\nname,amount\nA,0.20\nB,₹5'),/Data row 2:/);
+assert.equal(await run('csv-fill-blanks','city\nUnknown\nname,city\nAsha,\nDevi,Delhi'),'name,city\r\nAsha,Unknown\r\nDevi,Delhi');
+assert.equal(await run('csv-mask-columns','email\nname,email\nA,private@example.com\nB,'),'name,email\r\nA,[masked]\r\nB,');
+assert.equal(await run('csv-required-values','name,amount\nname,amount\n,\nA,0'),'Data row,Missing columns\r\n1,"name,amount"');
+assert.match(await run('csv-to-markdown-table','name,notes\nAsha,"A|B <script>"'),/A\\\|B &lt;script&gt;/);
+await assert.rejects(()=>run('csv-trim-cells','a,a\n1,2'),/distinct, nonempty/);
+await assert.rejects(()=>run('csv-trim-cells','a,b\n1'),/Data row 1/);
+await assert.rejects(()=>run('csv-trim-cells','a,b\n1,"oops'),/Unclosed CSV quote/);
+await assert.rejects(()=>run('csv-trim-cells','name\n'+'A\n'.repeat(10001)),/10,000/);
+await assert.rejects(()=>run('csv-fill-blanks','a\n'+('x'.repeat(512))+'\na\n'+('""\n'.repeat(850))),/output is too large/);
+console.log('PASS: twelve table tools, Unicode and quoting, exact decimal sums, malformed CSV, and bounded input/output.');

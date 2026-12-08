@@ -25,3 +25,11 @@ Baseline: 102 PDF tasks and 564 everyday utility entries (including 424 conversi
 - Target LCP under 2.5 s, INP under 200 ms and CLS below 0.1; measure actual results rather than treating targets as measured performance.
 - Merge through reviewed pull requests after validation. Preserve existing functionality and rollback paths.
 
+
+## Tables & CSV batch
+
+Twelve new tasks: select and reorder columns, rename a header, filter by an exact value, trim cell edges, remove blank rows, deduplicate by key, count records by group, sum exact decimals by group, fill blank cells, mask columns, find missing required values, and turn a table into Markdown. These are not conversion presets or alternative routes for the existing CSV inspector.
+
+Use a working CSV sample and independently check the result before counting a tool. The grouped-sum test includes decimal cents and values beyond JavaScript's safe integer range. The browser walkthrough checks a real CSV import/download, stale-result clearing and a 360px layout. CSV files remain local; spreadsheet import behavior is separate from what the tool does.
+
+For the 1,200-tool goal, track independently usable tasks first. Report the 424 directional unit presets separately rather than treating them as 424 new workflows.
