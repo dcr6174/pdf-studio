@@ -1,0 +1,96 @@
+'use client';
+import {useCallback, useEffect, useMemo, useRef, useState, type MouseEvent} from 'react';
+import {ArrowRight, FileText, LockKeyhole, Search, Upload, X} from 'lucide-react';
+import {type HomeTool, pdfEntries} from '@/lib/home-catalog';
+import {actionsForFile, fileKind} from '@/lib/home-file-actions';
+import {searchToolsDetailed} from '@/lib/tool-search';
+import {accepted} from '@/lib/tools';
+import {activateHandoff, HANDOFF_READY, handoffForPath, notifyHandoffReady, putHandoff, takeHandoff} from '@/lib/file-handoff';
+import {filesFromClipboard, isEditableTarget} from '@/lib/paste';
+
+export function HomePdfIntake({onNavigate}: {onNavigate: (id: string) => void}) {
+  const fileInput = useRef<HTMLInputElement>(null);
+  const transferState = useRef({version: 0});
+  const [file, setFile] = useState<File | null>(null);
+  const [drag, setDrag] = useState(false);
+  const [query, setQuery] = useState('');
+  const [error, setError] = useState('');
+  const pick = useCallback((next: File | null) => {
+    transferState.current.version++;
+    setFile(next); setQuery(''); setError('');
+  }, []);
+  useEffect(() => {
+    const paste = (event: ClipboardEvent) => {
+      if (event.defaultPrevented || isEditableTarget(event.target)) return;
+      const selected = filesFromClipboard(event.clipboardData)[0];
+      if (selected) { event.preventDefault(); pick(selected); }
+    };
+    const state = transferState.current;
+    let active = true;
+    const receive = () => {
+      const version = transferState.current.version;
+      const ticket = handoffForPath('/');
+      if (window.location.pathname === '/' && ticket) void takeHandoff(ticket).then(staged => {
+        if (active && staged && version === transferState.current.version) pick(staged);
+      }).catch(() => undefined);
+    };
+    receive();
+    document.addEventListener('paste', paste, true);
+    window.addEventListener(HANDOFF_READY, receive);
+    return () => {
+      active = false; state.version++;
+      document.removeEventListener('paste', paste, true);
+      window.removeEventListener(HANDOFF_READY, receive);
+    };
+  }, [pick]);
+  const options = useMemo(() => file ? actionsForFile(file) : null, [file]);
+  const matches = useMemo(() => {
+    if (!options?.isPdf || !query.trim()) return [];
+    return searchToolsDetailed(query).tools.filter(t => accepted(t.id) === '.pdf' && !options.actions.some(a => a.pdfId === t.id))
+      .flatMap(t => pdfEntries.find(entry => entry.pdfId === t.id) ?? []).slice(0,6);
+  }, [options, query]);
+
+  async function open(tool: HomeTool) {
+    if (!file) return;
+    const version = ++transferState.current.version;
+    try {
+      const ticket = await putHandoff(file, tool.href, fileKind(file).mime);
+      if (transferState.current.version !== version) return;
+      activateHandoff(ticket);
+    } catch {
+      if (transferState.current.version === version) setError('Local transfer is unavailable. Open the tool and choose your file there.');
+      return;
+    }
+    if (tool.pdfId) { onNavigate(tool.pdfId); notifyHandoffReady(); }
+    else window.location.assign(tool.href);
+  }
+  function transfer(event: MouseEvent<HTMLAnchorElement>, tool: HomeTool) {
+    if (error || event.button !== 0 || event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
+    event.preventDefault(); void open(tool);
+  }
+  const action = (tool: HomeTool) => <a key={tool.href} href={tool.href} onClick={e => transfer(e,tool)}>
+    {tool.title}<ArrowRight size={14} aria-hidden="true"/></a>;
+
+  return <div className={'hx-drop' + (drag ? ' is-drag' : '') + (file ? ' has-file' : '')}
+    onDragOver={e => {e.preventDefault(); setDrag(true);}}
+    onDragLeave={e => {if (!e.currentTarget.contains(e.relatedTarget as Node | null)) setDrag(false);}}
+    onDrop={e => {e.preventDefault(); e.stopPropagation(); setDrag(false); if (e.dataTransfer.files[0]) pick(e.dataTransfer.files[0]);}}>
+    <input ref={fileInput} type="file" hidden onChange={e => {if (e.target.files?.[0]) pick(e.target.files[0]); e.target.value='';}}/>
+    {file && options ? <>
+      <div className="hx-file"><FileText size={23} aria-hidden="true"/><div className="hx-file-name"><b title={file.name}>{file.name}</b><span>{options.label} · {Intl.NumberFormat('en', {maximumFractionDigits: 1}).format(file.size / 1024)} KB</span></div>
+        <button type="button" className="hx-file-x" aria-label="Remove this file" onClick={() => pick(null)}><X size={18}/></button></div>
+      <span className="hx-drop-sub">Choose an action for this file</span>
+      <div className="hx-actions">{options.actions.map(action)}</div>
+      {options.isPdf && <div className="hx-toolfind"><Search size={16} aria-hidden="true"/>
+        <input aria-label="Find another tool for this file" placeholder="Find another PDF tool" value={query} onChange={e => setQuery(e.target.value)}
+          onKeyDown={e => {if (e.key === 'Enter' && matches[0]) {e.preventDefault(); void open(matches[0]);}}}/></div>}
+      {query.trim() && <div className="hx-toolfind-results">{matches.length ? matches.map(action) : 'No matching tools.'}</div>}
+      {error && <span role="alert">{error}</span>}
+    </> : <>
+      <div className="drop-main"><span className="hx-drop-icon"><Upload size={22} aria-hidden="true"/></span>
+        <div className="upload-copy"><b>Start with a file</b><span>Drop or paste it here to see matching tools.</span></div>
+        <button type="button" className="hx-choose-pdf" onClick={() => fileInput.current?.click()}>Choose a file</button></div>
+      <div className="drop-details"><span><LockKeyhole size={13} aria-hidden="true"/>Stays on this device</span><span>PDF · Word · Excel · PowerPoint · Image · Audio · Video</span></div>
+    </>}
+  </div>;
+}
