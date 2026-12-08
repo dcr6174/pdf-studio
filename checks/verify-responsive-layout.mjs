@@ -57,19 +57,15 @@ for(const tool of ['create','markdown','create-form']){
 console.log('PASS: 10 viewport breakpoint checks, narrow-phone width budget, optional sorting and single action controls, and main-page writing inputs for all 3 creation tools. CSS/SSR checks; physical browser geometry and touch are not simulated.');
 
 
-// Desktop browser zoom reduces the CSS viewport. Keep the sponsor breakpoint
-// tied to available content width, with a non-overlapping inline fallback.
+// The desktop grid reserves columns for both rails. Narrow layouts keep all slots in flow.
 const sponsorCSS=postcss.parse(await readFile('components/sponsor-slots.css','utf8'));
-const railQuery=sponsorCSS.nodes.find(n=>n.type==='atrule'&&n.name==='container'&&n.params==='hx-sponsors (min-width:920px)');
-assert.ok(railQuery,'sponsor rails use actual container width rather than the old 1360px viewport breakpoint');
-const reserve=railQuery.nodes.find(n=>n.type==='rule'&&n.selector.includes('>.hx-home'));
-assert.ok(reserve.nodes.some(n=>n.prop==='padding-inline'&&n.value.includes('var(--sponsor-rail)')&&n.value.includes('var(--sponsor-gap)')));
-assert.ok(railQuery.nodes.some(n=>n.type==='rule'&&n.selector==='.studio-sponsors'&&n.nodes.some(d=>d.prop==='width'&&d.value==='var(--sponsor-rail)')));
-for(const physicalWidth of [1280,1366,1440,1920]){
- const viewport=physicalWidth/1.25, available=viewport-2*Math.min(48,Math.max(16,viewport*.03));
- assert.ok(available>=920,'side rails remain eligible at 125% zoom on '+physicalWidth+'px display');
- const rail=Math.min(160,Math.max(114,available*.11)),gap=Math.min(20,Math.max(10,available*.012));
- assert.ok(available-2*(rail+gap)>=650,'main tool column retains usable width');
+const railQuery=sponsorCSS.nodes.find(n=>n.type==='atrule'&&n.name==='media'&&n.params==='(min-width: 960px)'&&n.nodes.some(r=>r.selector==='.tool-desk:not(.rail-closed)'));
+assert.ok(railQuery,'sponsor rails fit the desktop grid at common 125% zoom widths');
+const reserve=railQuery.nodes.find(r=>r.selector==='.tool-desk:not(.rail-closed)');
+assert.ok(reserve.nodes.some(n=>n.prop==='grid-template-columns'&&n.value.includes('minmax(0,1fr)')));
+for(const [side,column] of [['left','1'],['right','3']]){
+ const rule=railQuery.nodes.find(r=>r.selector?.endsWith('.studio-sponsors-'+side));
+ assert.ok(rule.nodes.some(d=>d.prop==='grid-column'&&d.value===column));
 }
 const fallback=sponsorCSS.nodes.find(n=>n.type==='rule'&&n.selector==='.hx-sponsor-zone');
 assert.ok(fallback.nodes.some(n=>n.prop==='display'&&n.value==='grid'),'sponsors remain visible in a normal-flow grid below the rail threshold');

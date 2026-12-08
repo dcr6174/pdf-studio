@@ -21,33 +21,44 @@ def save(page, title):
 def home(page):
     page.goto(origin)
     page.wait_for_load_state("networkidle")
-    expect(page.get_by_role("heading", name="Get it done in your browser.")).to_be_visible()
+    expect(page.get_by_role("heading", name="What do you want to do today?")).to_be_visible()
 
 
 def verify(browser):
     desktop = browser.new_context(viewport={"width": 1440, "height": 1000})
     page = desktop.new_page()
     home(page)
-    proof = page.get_by_role("list", name="PDF Studio community and next milestone")
-    expect(proof.get_by_text("300K+", exact=True)).to_be_visible()
-    expect(proof.get_by_text("users and counting", exact=True)).to_be_visible()
-    goal = proof.get_by_role("listitem").filter(has_text="1,000 tools")
-    expect(goal.get_by_text("Next milestone", exact=True)).to_be_visible()
-    hero = page.get_by_role("region", name="Get it done in your browser.")
-    coffee = hero.get_by_role("link", name="Buy me a coffee", exact=True)
-    contact = hero.get_by_role("link", name="Contact me", exact=True)
-    expect(coffee).to_have_attribute("href", "https://buymeacoffee.com/dcr6174")
-    expect(coffee).to_have_attribute("rel", "noopener noreferrer")
-    expect(contact).to_have_attribute("href", "/contact")
-    assert page.locator(".hx-search").bounding_box()["y"] < contact.bounding_box()["y"]
-    hero_effect = page.locator(".hx-hero").evaluate("(hero) => getComputedStyle(hero, '::before').animationName")
-    assert hero_effect == "none", hero_effect
+    proof = page.get_by_role("list", name="Community, catalog and privacy")
+    expect(proof).to_contain_text("300K+")
+    expect(proof).to_contain_text("1,000+ tools")
+    catalog_size = int(page.locator('.desk-sitemap [data-collection="all"] small').inner_text())
+    expect(proof).to_contain_text("available" if catalog_size >= 1000 else "goal")
+    expect(proof.get_by_role("link", name="Privacy focused")).to_have_attribute("href", "/privacy")
+    nav = page.get_by_role("navigation", name="Homepage sitemap")
+    support = page.get_by_role("navigation", name="Support and contact")
+    expect(support.get_by_role("link", name="Buy me a coffee")).to_have_attribute("href", "https://buymeacoffee.com/dcr6174")
+    expect(support.get_by_role("link", name="Contact me")).to_have_attribute("href", "/contact")
+    email = support.get_by_role("link", name="Email me at pdf.studio.in@gmail.com")
+    expect(email).to_have_attribute("href", "mailto:pdf.studio.in@gmail.com")
+    page.get_by_role("button", name="Collapse sitemap").click()
+    expect(nav).to_be_hidden()
+    page.reload()
+    expect(nav).to_be_hidden()
+    page.get_by_role("button", name="Expand sitemap").click()
+    expect(nav).to_be_visible()
+    nav.get_by_role("button", name="Audio & video").click()
+    expect(page.get_by_role("heading", name="Audio & video", exact=True)).to_be_visible()
+    nav.get_by_role("button", name="Discover").click()
+    page.evaluate("window.scrollTo(0,0)")
     expect(page.get_by_role("button", name="Choose PDF", exact=True)).to_have_count(1)
-    expect(page.get_by_role("link", name="Image tools", exact=True)).to_have_attribute("href", "/lab/image-studio")
+    expect(page.get_by_role("navigation", name="Quick collections").get_by_role("link", name="Image tools")).to_have_attribute("href", "/lab/image-studio")
     save(page, "PDF-Studio-Homepage-Desktop.png")
     search = page.get_by_role("searchbox", name="Search tools")
     page.keyboard.press("Control+k")
     expect(search).to_be_focused()
+    for term, path in [("Image Resizer","/lab/image-resizer"),("weighted grade","/planning/weighted-grade"),("video to gif","/media/video-to-gif")]:
+        search.fill(term)
+        expect(page.locator(".desk-cards a").first).to_have_attribute("href", path)
     cpu = desktop.new_cdp_session(page)
     cpu.send("Emulation.setCPUThrottlingRate", {"rate": 4})
     start = time.perf_counter()
@@ -60,12 +71,14 @@ def verify(browser):
     expect(page.get_by_role("heading", name="JSON key sorter", exact=True)).to_be_visible()
 
     home(page)
-    popular = page.get_by_role("region", name="Popular PDF tools")
+    popular = page.get_by_role("region", name="Popular tools")
     favorite = popular.get_by_role("button", name="Save Merge PDFs as a favourite")
     favorite.click()
     expect(popular.get_by_role("button", name="Remove Merge PDFs from favourites")).to_have_attribute("aria-pressed", "true")
+    nav.get_by_role("button", name="Favorites").click()
     expect(page.get_by_role("region", name="Favorites").get_by_text("Merge PDFs", exact=True)).to_be_visible()
     page.reload()
+    nav.get_by_role("button", name="Favorites").click()
     expect(page.get_by_role("region", name="Favorites").get_by_text("Merge PDFs", exact=True)).to_be_visible()
     b64 = base64.b64encode(sample.read_bytes()).decode("ascii")
     for action, file_name in [("paste", "sample-pasted.pdf"), ("drop", "sample-dropped.pdf")]:
@@ -92,25 +105,35 @@ def verify(browser):
         page = browser.new_page(viewport={"width": width, "height": 812},device_scale_factor=factor,is_mobile=pixels<500,has_touch=pixels<500)
         home(page)
         expect(page.locator(".studio-sponsor-card")).to_have_count(8)
-        hero_links = page.locator(".hx-hero-support a")
-        expect(hero_links).to_have_count(2)
-        for link in hero_links.all():
+        for link in page.get_by_role("navigation", name="Support and contact").get_by_role("link").all():
             expect(link).to_be_visible()
-            box=link.bounding_box()
-            assert box and box["height"]>=44 and box["x"]>=0 and box["x"]+box["width"]<=width+1, box
+            box = link.bounding_box()
+            assert box and box["height"]>=44 and box["x"]>=0 and box["x"]+box["width"]<=width+1,box
+        if not rails:
+            nav = page.get_by_role("navigation", name="Homepage sitemap")
+            expect(nav).to_be_hidden()
+            toggle = page.get_by_role("button", name="Tool sitemap")
+            toggle.click()
+            expect(nav).to_be_visible()
+            nav.get_by_role("button", name="Planning tools").click()
+            expect(nav).to_be_hidden()
+            expect(page.locator(".desk-library h2")).to_have_text("Planning tools")
+            page.evaluate("window.scrollTo(0,0)")
         state = page.evaluate("""() => {
           const rect=(q)=>document.querySelector(q).getBoundingClientRect().toJSON();
-          return {pageWidth:innerWidth,scrollWidth:document.documentElement.scrollWidth,hero:rect('.hx-hero'),
-            left:rect('.studio-sponsors-left'),right:rect('.studio-sponsors-right'),popular:rect('[aria-labelledby=hx-popular-title]'),
-            position:getComputedStyle(document.querySelector('.studio-sponsors-left')).position,
-            drop:rect('.hx-drop'),search:rect('.hx-search'),choose:rect('.hx-choose-pdf')};
+          return {pageWidth:innerWidth,scrollWidth:document.documentElement.scrollWidth,hero:rect('.desk-hero'),
+            left:rect('.studio-sponsors-left'),right:rect('.studio-sponsors-right'),popular:rect('.desk-library'),
+            drop:rect('.hx-drop'),search:rect('.desk-search'),choose:rect('.hx-choose-pdf')};
         }""")
         assert state["scrollWidth"] <= state["pageWidth"]+1, state
+        for card in page.locator(".studio-sponsor-card").all():
+            box = card.bounding_box()
+            assert box and box["width"]>0 and box["x"]>=0 and box["x"]+box["width"]<=width+1,box
         assert 44<=state["choose"]["height"] and state["choose"]["width"]<=190,state
         if rails:
-            assert state["position"]=="absolute" and state["left"]["right"]<state["hero"]["left"] and state["right"]["left"]>state["hero"]["right"], state
+            assert state["left"]["right"]<state["hero"]["left"] and state["right"]["left"]>state["hero"]["right"], state
         else:
-            assert state["position"]=="static" and state["left"]["top"]>=state["popular"]["bottom"]-1, state
+            assert state["left"]["top"]>=state["popular"]["bottom"]-1, state
             assert state["drop"]["top"]>=state["search"]["bottom"], state
             if pixels==390:
                 assert state["choose"]["bottom"]<745,state

@@ -7,16 +7,18 @@ import {createElement} from 'react';
 await build({configFile:false,logLevel:'error',resolve:{alias:{'@':resolve('.')}},build:{ssr:'app/page.tsx',outDir:'.home-check',emptyOutDir:true,rollupOptions:{output:{entryFileNames:'page.mjs'}}}});
 const {default:Home}=await import('../.home-check/page.mjs');
 const html=renderToStaticMarkup(createElement(Home));
-assert.equal((html.match(/<h1>/g)||[]).length,1,'exactly one H1');
-assert.ok(html.includes('Everything you need to work with PDFs.'),'hero headline is server-rendered');
-assert.ok(!html.includes('Drop your PDF here'),'home has no upload invitation');
+assert.equal((html.match(/<h1\b/g)||[]).length,1,'exactly one H1');
+assert.ok(html.replace(/<[^>]+>/g,'').includes('What do you want to do today?'),'hero headline is server-rendered');
+assert.ok(html.includes('Choose PDF'),'direct PDF intake is available');
 assert.ok(!/buddy/i.test(html),'no buddy mascot on the homepage');
 assert.ok(!/arcade/i.test(html),'no games on the homepage');
-assert.ok(new Set([...html.matchAll(/href="(\/tools\/[^"]+)"/g)].map(m=>m[1])).size>=6,'popular tool routes are crawlable before hydration');
+for(const href of ['/tools/merge-pdf','/tools/compress-pdf','/lab/image-resizer','/utilities/json-formatter','/media/video-to-gif','/planning/weighted-grade']) {
+ assert.ok(html.includes('href="'+href+'"'),'featured tool is crawlable: '+href);
+}
 assert.ok(html.includes('href="/tools"'),'full directory is linked');
 assert.ok(html.includes('href="/guides"'),'guide hub remains linked');
 assert.ok(html.includes('href="/privacy"')&&html.includes('href="/about"'));
-assert.ok(!html.includes('app-sidebar'));
+assert.ok(html.includes('aria-label="Homepage sitemap"'));
 assert.ok(html.includes('Can I edit existing PDF text?'),'FAQ is server-rendered');
 assert.ok(!/Actual processing limits|161\.3 MB|50 MB|400 pages|22 megapixels|20 files/.test(html),'no upfront limit table or numbers');
 assert.ok(!html.includes('60+ free tools')&&!html.includes('Search 60+ PDF tools'),'no hardcoded tool counts');

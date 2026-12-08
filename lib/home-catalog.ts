@@ -1,0 +1,77 @@
+import {tools, type Tool} from './tools';
+import {seoTools} from './seo-tools';
+import {canonicalPublicPath} from './canonical-routes';
+import {searchToolsDetailed} from './tool-search';
+import {everydayTools, searchEverydayTools} from './everyday-tools';
+import {fileTools, searchFileTools} from './file-tools';
+import {findLabEntries, labEntries} from './lab-studios';
+import {audioTools} from './audio-tools';
+import {videoTools} from './video-tools';
+import {planningTools} from './planning-tools';
+
+export const collections = {
+  pdf: {label: 'PDF tools', href: '/tools'},
+  image: {label: 'Image tools', href: '/lab/image-studio'},
+  utilities: {label: 'Everyday utilities', href: '/utilities'},
+  planning: {label: 'Planning tools', href: '/planning'},
+  media: {label: 'Audio & video', href: '/media'},
+  creative: {label: 'Creative tools', href: '/lab/creative-studio'},
+} as const;
+export type Collection = keyof typeof collections;
+type NamedTool = {slug: string; title: string; description: string};
+export type HomeTool = {href: string; title: string; description: string; collection: Collection; pdfId?: string};
+
+const seoPaths = new Map<string, string>();
+for (const page of seoTools) {
+  if (!seoPaths.has(page.id)) seoPaths.set(page.id, page.slug);
+}
+export function pdfHref(tool: Tool) {
+  return canonicalPublicPath('/tools/' + (seoPaths.get(tool.id) ?? tool.id));
+}
+const entry = (tool: NamedTool, collection: Collection, prefix: string): HomeTool => ({
+  title: tool.title, description: tool.description, collection, href: prefix + tool.slug,
+});
+export const pdfEntries: HomeTool[] = tools.map(tool => ({
+  title: tool.name, description: tool.description, collection: 'pdf', href: pdfHref(tool), pdfId: tool.id,
+}));
+const mediaAndPlanning = [
+  ...planningTools.map(t => entry(t, 'planning', '/planning/')),
+  ...[...audioTools, ...videoTools].map(t => entry(t, 'media', '/media/')),
+];
+const entries: HomeTool[] = [
+  ...pdfEntries,
+  ...labEntries.filter(t => t.kind === 'tool').map((t): HomeTool => ({
+    href: canonicalPublicPath(t.href), title: t.title, description: t.description,
+    collection: t.studio === 'images' ? 'image' : 'creative',
+  })),
+  ...[...everydayTools, ...fileTools].map(t => entry(t, 'utilities', '/utilities/')),
+  ...mediaAndPlanning,
+];
+const byHref = new Map<string, HomeTool>();
+for (const tool of entries) if (!byHref.has(tool.href)) byHref.set(tool.href, tool);
+export const homeTools = [...byHref.values()];
+export const featuredTools = [
+  '/tools/merge-pdf', '/lab/image-resizer', '/utilities/json-formatter',
+  '/tools/compress-pdf', '/media/video-to-gif', '/planning/weighted-grade',
+].map(href => byHref.get(href)!);
+
+export function findHomeTools(query: string) {
+  const term = query.trim().toLowerCase();
+  if (!term) return [];
+  const words = term.split(/\s+/);
+  const hrefs = new Set([
+    ...searchToolsDetailed(term).tools.map(pdfHref),
+    ...searchEverydayTools(term).map(t => '/utilities/' + t.slug),
+    ...searchFileTools(term).map(t => '/utilities/' + t.slug),
+    ...findLabEntries(term).filter(t => t.kind === 'tool').map(t => canonicalPublicPath(t.href)),
+    ...mediaAndPlanning.filter(t => words.every(w => (t.title + ' ' + t.description + ' ' + t.href).toLowerCase().includes(w))).map(t => t.href),
+  ]);
+  const matches = [...hrefs].map(href => byHref.get(href)).filter((t): t is HomeTool => !!t);
+  const rank = (t: HomeTool) => {
+    const title = t.title.toLowerCase();
+    if (title === term || t.href.endsWith('/' + term)) return 0;
+    if (title.startsWith(term)) return 1;
+    return title.includes(term) ? 2 : 3;
+  };
+  return matches.sort((a, b) => rank(a) - rank(b));
+}

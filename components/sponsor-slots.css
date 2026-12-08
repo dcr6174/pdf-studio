@@ -1,58 +1,22 @@
-/* Compact sponsor rails occupy reserved space, never the upload or tool controls. */
-.hx-sponsored-layout{position:relative;container:hx-sponsors / inline-size;box-sizing:border-box;width:100%;max-width:1440px;margin:0 auto;min-width:0}
-.hx-sponsored-layout>.hx-home{width:100%;box-sizing:border-box;min-width:0}
-.hx-sponsor-zone{margin-top:32px;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px}
-.hx-sponsor-mobile-heading{grid-column:1/-1;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:4px 12px}
-.hx-sponsor-mobile-heading h2{font-size:14px;font-weight:650;margin:0;color:var(--muted)}
-.hx-sponsor-mobile-heading a{font-size:12px;font-weight:650;color:var(--primary);text-decoration:underline;min-height:44px;display:inline-flex;align-items:center}
-.studio-sponsors{min-width:0;color:var(--foreground)}
-.studio-sponsors-heading{display:none;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:0 6px;margin:0 0 4px}
-.studio-sponsors-kicker{font-size:10px;font-weight:700;letter-spacing:.05em;text-transform:uppercase;color:var(--muted);margin:0}
-.studio-sponsors-contact,.studio-sponsor-card a{font-weight:650;font-size:12px;color:var(--primary);text-decoration:underline;text-underline-offset:3px;display:inline-flex;align-items:center;gap:5px;min-height:44px}
-.studio-sponsors-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
-.studio-sponsor-card{box-sizing:border-box;min-width:0;display:flex;flex-direction:column;padding:9px 10px 4px;border:1px dashed var(--border);border-radius:11px;background:var(--card)}
-.studio-sponsor-meta{display:flex;justify-content:space-between;gap:4px;font-size:10px;letter-spacing:.025em;text-transform:uppercase;color:var(--muted);font-weight:650}
-.studio-sponsor-card h3{font-size:13px;line-height:1.3;margin:7px 0 2px;overflow-wrap:anywhere}
-.studio-sponsor-card p{font-size:11px;color:var(--muted);line-height:1.35;margin:0}
-.studio-sponsor-card a{margin-top:auto}
-.studio-sponsors a:focus-visible,.hx-sponsor-mobile-heading a:focus-visible{outline:2px solid var(--primary);outline-offset:3px;border-radius:4px}
-/* Use the actual content width, not a desktop viewport breakpoint.
-   At 125% browser zoom a 1280/1366px window can still fit compact rails.
-   Reserve the same width for the rails as they actually occupy. */
-@container hx-sponsors (min-width:920px){
- .hx-sponsored-layout:not(.is-searching)>.hx-home{--sponsor-rail:clamp(114px,11cqw,160px);--sponsor-gap:clamp(10px,1.2cqw,20px);max-width:none;min-height:600px;padding-inline:calc(var(--sponsor-rail) + var(--sponsor-gap))}
- .hx-sponsor-zone{display:contents}
- .hx-sponsor-mobile-heading{display:none}
- .studio-sponsors{position:absolute;top:26px;width:var(--sponsor-rail)}
- .studio-sponsors-left{left:0}
- .studio-sponsors-right{right:0}
- .studio-sponsors-heading{display:flex}
- .studio-sponsors-grid{grid-template-columns:minmax(0,1fr)}
- .hx-home .hx-grid{grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr))}
- .hx-home .hx-grid-3{grid-template-columns:repeat(3,minmax(0,1fr))}
+.hx-sponsor-zone { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 12px; }
+.studio-sponsors { min-width: 0; padding: 10px; border: 1px solid var(--desk-line); border-radius: 14px; background: var(--desk-soft); }
+.studio-sponsors .sponsor-label { display: flex; align-items: center; gap: 6px; margin: 2px 1px 10px; }
+.studio-sponsors-grid { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 6px; }
+.studio-sponsor-card { display: flex; align-items: center; justify-content: space-between; gap: 3px; min-width: 0; min-height: 54px; padding: 7px 8px; border: 1px dashed var(--desk-line); border-radius: 9px; color: var(--desk-ink); background: var(--desk-surface); text-decoration: none; }
+.studio-sponsor-card small, .studio-sponsor-card strong { display: block; }
+.studio-sponsor-card small { margin-bottom: 3px; font: .72rem ui-monospace,monospace; color: var(--desk-muted); }
+.studio-sponsor-card strong { font-size: .8rem; line-height: 1.2; font-weight: 620; }
+.studio-sponsor-card svg { flex: none; color: var(--desk-muted); }
+.studio-sponsor-card:hover { border-color: var(--desk-brand); }
+.sponsor-info { display: inline-flex; align-items: center; min-height: 36px; margin: 3px 0 -5px; font-size: .8rem; color: var(--desk-brand); text-underline-offset: 3px; }
+@media (min-width: 960px) {
+  .tool-desk .hx-sponsor-zone { grid-column: 1 / -1; grid-row: 4; }
 }
-@container hx-sponsors (min-width:920px) and (max-width:1120px){
- .studio-sponsor-card{padding-inline:7px}
- .studio-sponsor-meta{font-size:9px;letter-spacing:0}
- .studio-sponsor-card h3{font-size:12px}
- .hx-home .hx-grid-3{grid-template-columns:repeat(2,minmax(0,1fr))}
+@media (min-width: 960px) {
+  .tool-desk:not(.rail-closed) { grid-template-columns: clamp(164px,14vw,216px) minmax(0,1fr) clamp(120px,11vw,176px); }
+  .tool-desk:not(.rail-closed) .hx-sponsor-zone { display: contents; }
+  .tool-desk:not(.rail-closed) .studio-sponsors-left { grid-column: 1; grid-row: 2; }
+  .tool-desk:not(.rail-closed) .studio-sponsors-right { grid-column: 3; grid-row: 1 / 4; }
+  .tool-desk:not(.rail-closed) .studio-sponsors-grid { grid-template-columns: minmax(0,1fr); }
 }
-@media(max-width:700px){
- .hx-sponsor-zone{grid-template-columns:minmax(0,1fr);gap:8px;margin-top:24px}
-}
-@media(max-width:300px){.studio-sponsors-grid{grid-template-columns:minmax(0,1fr)}}
-
-/* Owner-reported audience milestone; decorative green indicator, not live online presence. */
-.hx-hero .hx-pill{display:inline-flex;align-items:center;gap:9px}
-.hx-hero .hx-pill i{display:inline-block;width:9px;height:9px;border-radius:50%;background:#22c55e;box-shadow:0 0 0 4px rgba(34,197,94,.16);flex-shrink:0;animation:studio-growth-pulse 2.6s ease-out infinite}
-@keyframes studio-growth-pulse{0%,100%{box-shadow:0 0 0 3px rgba(34,197,94,.16)}50%{box-shadow:0 0 0 6px rgba(34,197,94,.06)}} 
-@media(prefers-reduced-motion:reduce){.hx-hero .hx-pill i{animation:none}}
-
-/* A lightweight support link, not a third-party widget or primary upload action. */
-.hx-support-links{display:flex;justify-content:center;align-items:center;gap:10px;flex-wrap:wrap;margin:0 auto 20px}
-.hx-support-links a{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:44px;padding:9px 16px;border-radius:10px;font-size:14px;line-height:1.4;font-weight:650;text-decoration:none}
-.hx-support-links .hx-coffee{background:#ffdd00;color:#201c00;border:1px solid #e0be00}
-.hx-support-links .hx-coffee:hover{background:#f5cf00}
-.hx-support-contact{background:var(--card);color:var(--foreground);border:1px solid var(--border)}
-.hx-support-contact:hover{border-color:var(--primary);color:var(--primary)}
-.hx-support-links a:focus-visible{outline:2px solid var(--primary);outline-offset:3px}
+@media (max-width: 620px) { .hx-sponsor-zone { grid-template-columns: minmax(0,1fr); } }
