@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import {planningTools,planningDefaults,calculatePlanning} from '../lib/planning-tools.ts';
-assert.equal(planningTools.length,50);
+assert.equal(planningTools.length,58);
 assert.equal(new Set(planningTools.map(t=>t.slug)).size,planningTools.length);
 const run=(slug,patch={})=>{const tool=planningTools.find(t=>t.slug===slug);return calculatePlanning(slug,{...planningDefaults(tool),...patch});};
 for(const t of planningTools){const r=run(t.slug);assert.ok(r.label&&r.value&&r.details.length,t.slug);assert.ok(!/NaN|Infinity/.test(JSON.stringify(r)));assert.throws(()=>calculatePlanning(t.slug,{}));}
@@ -128,3 +128,38 @@ assert.equal(run('slope-between-points',{x2:'1'}).value,'Undefined (vertical lin
 assert.equal(run('slope-between-points',{x2:'1',y2:'2'}).value,'Coincident points');
 assert.equal(planningTools.filter(t=>t.category==='Engineering').length,13);
 console.log('PASS: twenty additional engineering and mathematics calculators, precision, singularities and invalid inputs.');
+
+const details=(slug,patch,label)=>run(slug,patch).details.find(x=>x.label===label)?.value;
+assert.equal(run('three-point-effort-estimate').value,'8 h');
+assert.equal(run('three-point-effort-estimate',{low:'0',likely:'0',high:'0'}).value,'0 h');
+assert.throws(()=>run('three-point-effort-estimate',{high:'6'}),/increasing/);
+assert.equal(run('weighted-shortlist-comparison').value,'Option B');
+assert.equal(details('weighted-shortlist-comparison',{},'Option A'),'7.3 / 10');
+assert.equal(run('weighted-shortlist-comparison',{w2:'0',w3:'0',b1:'9'}).value,'Tie');
+assert.throws(()=>run('weighted-shortlist-comparison',{w1:'0',w2:'0',w3:'0'}),/nonzero/);
+assert.equal(run('production-start-quantity').value,'948 units');
+assert.equal(run('production-start-quantity',{target:'95'}).value,'100 units');
+assert.equal(run('production-start-quantity',{target:'0',reject:'99.99'}).value,'0 units');
+assert.throws(()=>run('production-start-quantity',{reject:'10.001'}),/two decimal/);
+assert.equal(run('carton-grid-capacity').value,'24');
+assert.equal(details('carton-grid-capacity',{},'Best uniform grid'),'2 × 3 × 4');
+assert.equal(run('carton-grid-capacity',{l:'1000'}).value,'0');
+assert.equal(run('carton-grid-capacity',{cl:'130',cw:'70',ch:'210'}).value,'1');
+assert.equal(run('study-review-dates',{start:'2028-02-28'}).value,'2028-02-29');
+assert.equal(details('study-review-dates',{start:'2026-12-30'},'Fourth review'),'2027-01-13');
+assert.throws(()=>run('study-review-dates',{r3:'3'}),/later/);
+assert.throws(()=>run('study-review-dates',{start:'2200-12-25'}),/supported calendar/);
+assert.equal(run('exam-question-pacing').value,'2m 0s');
+assert.equal(details('exam-question-pacing',{time:'20',reserve:'2',questions:'3'},'After answering 2'),'12 minutes elapsed');
+assert.equal(run('exam-question-pacing',{time:'1',reserve:'0',questions:'10000'}).value,'Less than 1 second');
+assert.throws(()=>run('exam-question-pacing',{reserve:'90'}),/fewer/);
+assert.equal(run('meeting-agenda-fit').value,'5 min');
+assert.equal(run('meeting-agenda-fit',{slot:'35'}).label,'Minutes over the slot');
+assert.equal(run('meeting-agenda-fit',{slot:'40'}).value,'0 min');
+assert.equal(run('shift-handover-overlap').value,'0h 30m');
+assert.equal(details('shift-handover-overlap',{},'Overlap windows'),'05:30–06:00');
+assert.equal(details('shift-handover-overlap',{bs:'23:00',be:'03:00'},'Overlap windows'),'00:00–03:00, 23:00–24:00');
+assert.equal(run('shift-handover-overlap',{bs:'06:00',be:'14:00'}).value,'0h 0m');
+assert.equal(run('shift-handover-overlap',{as:'22:00',ae:'22:00'}).value,'0h 0m');
+assert.throws(()=>run('shift-handover-overlap',{bs:'24:30'}),/valid time/);
+console.log('PASS: eight practical planning tools, exact quantities, fit/no-fit, leap dates, timing and invalid input.');

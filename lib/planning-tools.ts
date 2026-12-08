@@ -72,6 +72,109 @@ export const planningTools:PlanningTool[]=[
  {slug:'triangle-heron',title:'Triangle area from three sides',category:'Study',description:'Calculate triangle area using a numerically stable form of Heron’s formula and validate the triangle inequality.',fields:[field('a','Side a',3,.001,1000000000,.001),field('b','Side b',4,.001,1000000000,.001),field('c','Side c',5,.001,1000000000,.001)],calculate:v=>{const [a,b,c]=[n(v,'a'),n(v,'b'),n(v,'c')].sort((x,y)=>y-x);if(c<=a-b)throw Error('The sides must satisfy the strict triangle inequality.');const area=Math.sqrt((a+(b+c))*(c-(a-b))*(c+(a-b))*(a+(b-c)))/4;return result('Triangle area',science(area)+' square units',[['Perimeter',science(a+b+c)+' units'],['Semiperimeter',science((a+b+c)/2)+' units']]);}},
  {slug:'slope-between-points',title:'Slope between two points',category:'Study',description:'Find the slope, rise, run and straight-line distance between two Cartesian points.',fields:[field('x1','First x coordinate',1,-1000000000,1000000000,.001),field('y1','First y coordinate',2,-1000000000,1000000000,.001),field('x2','Second x coordinate',4,-1000000000,1000000000,.001),field('y2','Second y coordinate',8,-1000000000,1000000000,.001)],calculate:v=>{const dx=n(v,'x2')-n(v,'x1'),dy=n(v,'y2')-n(v,'y1');return result('Slope',dx===0?(dy===0?'Coincident points':'Undefined (vertical line)'):science(dy/dx),[['Rise',science(dy)],['Run',science(dx)],['Distance',science(Math.hypot(dx,dy))]]);}},
 
+ {slug:'three-point-effort-estimate',title:'Three-point effort estimate',category:'Work',
+  description:'Estimate task effort from the best, most likely and worst cases with a weighted average.',
+  fields:[field('low','Best case (hours)',4,0,100000,.1),field('likely','Most likely (hours)',7,0,100000,.1),field('high','Worst case (hours)',16,0,100000,.1)],
+  calculate:v=>{
+   const lo=n(v,'low'),mode=n(v,'likely'),hi=n(v,'high');
+   if(lo>mode||mode>hi)throw Error('Enter the best, most likely and worst cases in increasing order.');
+   return result('Weighted effort estimate',fmt((lo+4*mode+hi)/6)+' h',[
+    ['Equal-weight average',fmt((lo+mode+hi)/3)+' h'],['Range across scenarios',fmt(hi-lo)+' h']
+   ],'The most likely estimate gets four times the weight of each endpoint. This is not a guaranteed schedule.');
+  }},
+ {slug:'weighted-shortlist-comparison',title:'Weighted shortlist comparison',category:'Work',
+  description:'Compare two options against three shared priorities using ratings from zero to ten.',
+  fields:[
+   field('w1','Priority 1 importance',5,0,10),field('a1','Option A: priority 1 rating',9,0,10),field('b1','Option B: priority 1 rating',7,0,10),
+   field('w2','Priority 2 importance',3,0,10),field('a2','Option A: priority 2 rating',6,0,10),field('b2','Option B: priority 2 rating',8,0,10),
+   field('w3','Priority 3 importance',2,0,10),field('a3','Option A: priority 3 rating',5,0,10),field('b3','Option B: priority 3 rating',8,0,10)
+  ],
+  calculate:v=>{
+   const keys=['1','2','3'],total=keys.reduce((sum,k)=>sum+n(v,'w'+k),0);
+   if(!total)throw Error('Give at least one priority a nonzero importance.');
+   const score=(option:string)=>keys.reduce((sum,k)=>sum+n(v,'w'+k)*n(v,option+k),0);
+   const a=score('a'),b=score('b');
+   return result('Higher weighted score',a===b?'Tie':a>b?'Option A':'Option B',[
+    ['Option A',fmt(a/total)+' / 10'],['Option B',fmt(b/total)+' / 10'],['Score difference',fmt(Math.abs(a-b)/total)]
+   ],'Scores reflect your ratings and priorities, not an independent recommendation.');
+  }},
+ {slug:'production-start-quantity',title:'Production start quantity',category:'Business',
+  description:'Estimate how many units to start to meet a usable output target after expected rejects.',
+  fields:[field('target','Usable units needed',900,0,10000000),field('reject','Expected reject rate (%)',5,0,99.99,.01)],
+  calculate:v=>{
+   const target=n(v,'target'),reject=n(v,'reject'),basis=Math.round(reject*100);
+   if(Math.abs(basis/100-reject)>1e-9)throw Error('Enter the reject rate to at most two decimal places.');
+   const gross=Math.ceil(target*10000/(10000-basis));
+   return result('Estimated units to start',fmt(gross,0)+' units',[
+    ['Usable units needed',fmt(target,0)],['Extra units to start',fmt(gross-target,0)]
+   ],'Uses a fixed expected reject rate. Actual yield can vary; this is not a guarantee.');
+  }},
+ {slug:'carton-grid-capacity',title:'Carton grid capacity',category:'Business',
+  description:'Find how many identical boxes fit inside a carton in a single uniform grid, testing all six orientations.',
+  fields:[
+   field('cl','Carton inside length (mm)',600,1,100000),field('cw','Carton inside width (mm)',400,1,100000),field('ch','Carton inside height (mm)',300,1,100000),
+   field('l','Item length (mm)',210,1,100000),field('w','Item width (mm)',130,1,100000),field('h','Item height (mm)',70,1,100000)
+  ],
+  calculate:v=>{
+   const [cl,cw,ch,l,w,h]=['cl','cw','ch','l','w','h'].map(key=>n(v,key));
+   const options=[[l,w,h],[l,h,w],[w,l,h],[w,h,l],[h,l,w],[h,w,l]].map(([x,y,z])=>{
+    const grid=[Math.floor(cl/x),Math.floor(cw/y),Math.floor(ch/z)];
+    return {grid,orientation:[x,y,z],count:grid[0]*grid[1]*grid[2]};
+   });
+   const best=options.reduce((a,b)=>a.count>=b.count?a:b);
+   return result('Items in one carton',fmt(best.count,0),[
+    ['Best uniform grid',best.count?best.grid.join(' × '):'No orientation fits'],
+    ['Item orientation (mm)',best.count?best.orientation.join(' × '):'Not applicable'],
+    ['Occupied volume',percent(best.count*l*w*h/(cl*cw*ch)*100)]
+   ],'Assumes rectangular, rotatable items without dividers, spacing or weight limits. Mixed orientations may fit more.');
+  }},
+ {slug:'study-review-dates',title:'Study review date planner',category:'Study',
+  description:'Turn four custom offsets after a study session into a review calendar.',
+  fields:[date('start','Study date','2026-12-08'),field('r1','First review after (days)',1,1,3650),field('r2','Second review after (days)',3,1,3650),field('r3','Third review after (days)',7,1,3650),field('r4','Fourth review after (days)',14,1,3650)],
+  calculate:v=>{
+   const started=day(v.start),days=['r1','r2','r3','r4'].map(k=>n(v,k));
+   if(days.some((d,i)=>i>0&&d<=days[i-1]))throw Error('Each review must be later than the previous one.');
+   if(started+days[3]>day('2200-12-31'))throw Error('A review falls outside the supported calendar range.');
+   const dates=days.map(d=>dateString(started+d));
+   return result('First review',dates[0],[['Second review',dates[1]],['Third review',dates[2]],['Fourth review',dates[3]]],
+    'Offsets are calendar days from the study date, not from the previous review.');
+  }},
+ {slug:'exam-question-pacing',title:'Exam question pacing',category:'Study',
+  description:'Set aside review time, then work out an even per-question budget and halfway checkpoint.',
+  fields:[field('time','Total exam time (minutes)',90,1,1440),field('reserve','Time reserved for review (minutes)',10,0,1439),field('questions','Questions to answer',40,1,10000)],
+  calculate:v=>{
+   const minutes=n(v,'time')-n(v,'reserve'),questions=n(v,'questions');
+   if(minutes<=0)throw Error('Reserve fewer minutes than the total exam time.');
+   const whole=Math.floor(minutes*60/questions),half=Math.ceil(questions/2);
+   return result('Time budget per question',whole?fmt(Math.floor(whole/60),0)+'m '+fmt(whole%60,0)+'s':'Less than 1 second',[
+    ['Answering time',duration(minutes)],['After answering '+fmt(half,0),fmt(minutes*half/questions)+' minutes elapsed'],
+    ['Review begins after',fmt(minutes,0)+' minutes']
+   ],'Treats all questions equally. Save the pacing guide, then adapt to question difficulty.');
+  }},
+ {slug:'meeting-agenda-fit',title:'Meeting agenda fit',category:'Work',
+  description:'Check whether three agenda items, questions and a buffer fit in the meeting slot.',
+  fields:[field('slot','Meeting slot (minutes)',45,1,1440),field('a','Agenda item 1 (minutes)',10,0,1440),field('b','Agenda item 2 (minutes)',12,0,1440),field('c','Agenda item 3 (minutes)',8,0,1440),field('q','Questions (minutes)',5,0,1440),field('buffer','Buffer (minutes)',5,0,1440)],
+  calculate:v=>{
+   const items=n(v,'a')+n(v,'b')+n(v,'c'),total=items+n(v,'q')+n(v,'buffer'),remaining=n(v,'slot')-total;
+   return result(remaining<0?'Minutes over the slot':'Minutes available',fmt(Math.abs(remaining),0)+' min',[
+    ['Agenda items',fmt(items,0)+' min'],['Including questions and buffer',fmt(total,0)+' min']
+   ],remaining<0?'Shorten an item or book a longer meeting.':remaining===0?'The agenda fills the full slot.':undefined);
+  }},
+ {slug:'shift-handover-overlap',title:'Shift handover overlap',category:'Work',
+  description:'Find daily overlap between two recurring shifts, including shifts that cross midnight.',
+  fields:[time('as','Shift A start','22:00'),time('ae','Shift A end','06:00'),time('bs','Shift B start','05:30'),time('be','Shift B end','13:30')],
+  calculate:v=>{
+   const pieces=(start:number,end:number)=>start===end?[]:start<end?[[start,end]]:[[0,end],[start,1440]];
+   const a=pieces(minute(v.as),minute(v.ae)),b=pieces(minute(v.bs),minute(v.be)),overlap:number[][]=[];
+   for(const [a0,a1] of a)for(const [b0,b1] of b){const start=Math.max(a0,b0),end=Math.min(a1,b1);if(end>start)overlap.push([start,end]);}
+   overlap.sort((x,y)=>x[0]-y[0]);
+   const clock=(value:number)=>String(Math.floor(value/60)).padStart(2,'0')+':'+String(value%60).padStart(2,'0');
+   const minutes=overlap.reduce((sum,[start,end])=>sum+end-start,0);
+   return result('Daily handover overlap',duration(minutes),[
+    ['Overlap windows',overlap.map(([start,end])=>clock(start)+'–'+clock(end)).join(', ')||'None']
+   ],'Enter both shifts in the same local clock. Equal start and end means zero hours; daylight-saving changes are not included.');
+  }},
+
 ];
 export function getPlanningTool(slug:string){return planningTools.find(t=>t.slug===slug);}
 export function planningDefaults(tool:PlanningTool){return Object.fromEntries(tool.fields.map(f=>[f.id,f.initial]));}
