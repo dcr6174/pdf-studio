@@ -426,7 +426,7 @@ function columns(headers:string[],list:string){
 function writeTable(headers:string[],rows:string[][]){
  const lines:string[]=[];let size=0;
  for(const row of [headers,...rows]){
-  const line=row.map(quoteCsv).join(',');size+=line.length+2;
+  const line=row.length===1&&row[0]===''?'""':row.map(quoteCsv).join(',');size+=line.length+2;
   if(size>400002)throw Error('The output is too large. Use a smaller table.');
   lines.push(line);
  }
@@ -583,9 +583,9 @@ dev('json-structure-report','JSON structure report','Count object, array and pri
  return pretty({objects,arrays,primitives,objectProperties:properties,maximumDepth:maxDepth,note:'Duplicate object keys are interpreted using JSON.parse semantics.'});
 });
 dev('json-pointer-list','JSON pointer path list','List RFC 6901 JSON Pointers for every parsed node, including the root as an empty string; output is a JSON array of strings.','{"a/b":{"~key":[1,2]}}',s=>{
- const stack:[unknown,string][]=[[json(s),'']],paths:string[]=[];let size=0;
- while(stack.length){const [v,path]=stack.pop()!;size+=JSON.stringify(path).length+2;if(size>200000||paths.length>=10000)throw Error('Too many or too-long JSON paths. Use a smaller document.');paths.push(path);
- if(v!==null&&typeof v==='object'){const entries=Object.entries(v);for(let i=entries.length-1;i>=0;i--){const [k,x]=entries[i],next=path+'/'+k.replace(/~/g,'~0').replace(/\//g,'~1');if(next.length>10000)throw Error('JSON path is too long.');stack.push([x,next]);}}}
+ const stack:[unknown,string][]=[[json(s),'']],paths:string[]=[];let size=4,scheduled=1;
+ while(stack.length){const [v,path]=stack.pop()!;paths.push(path);
+ if(v!==null&&typeof v==='object'){const entries=Object.entries(v);for(let i=entries.length-1;i>=0;i--){const [k,x]=entries[i],next=path+'/'+k.replace(/~/g,'~0').replace(/\//g,'~1');size+=JSON.stringify(next).length+1;scheduled++;if(next.length>10000||size>200000||scheduled>10000)throw Error('Too many or too-long JSON paths. Use a smaller document.');stack.push([x,next]);}}}
  return JSON.stringify(paths);
 });
 dev('json-pointer-type','JSON pointer type inspector','First line: JSON Pointer (empty line means root). Remaining lines: JSON. Report the selected value type, without rewriting the value.','/items/0\n{"items":[42]}',s=>{
