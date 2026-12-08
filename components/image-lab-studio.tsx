@@ -44,7 +44,8 @@ const initial = (mode: ImageToolSlug): ImageSettings => ({
     : mode === "image-to-webp"
       ? "webp"
       : "png",
-  amount: ["image-adjustments", "image-grayscale"].includes(mode) ? 100 : 30,
+  amount: mode === "image-threshold" ? 128 : mode === "image-posterize" ? 4 : mode === "image-gamma" ? 150 : mode === "image-border" ? 12 : mode === "image-vignette" ? 60 : ["image-adjustments", "image-grayscale", "image-invert", "image-sepia"].includes(mode) ? 100 : 30,
+  detail: mode === "image-tint" ? "#6a4dff" : defaultImageSettings.detail,
   backgroundSelected: false,
   metadataMode: "preserve",
   signaturePadding: 8,
@@ -76,6 +77,14 @@ const actionNames: Partial<Record<ImageToolSlug, string>> = {
   "image-sharpen": "Sharpen images",
   "image-metadata-remover": "Remove metadata",
   "image-color-picker": "Export color",
+  "image-invert": "Invert colors",
+  "image-threshold": "Apply threshold",
+  "image-posterize": "Posterize images",
+  "image-sepia": "Apply sepia",
+  "image-gamma": "Apply gamma correction",
+  "image-vignette": "Apply vignette",
+  "image-border": "Add borders",
+  "image-tint": "Apply tint",
 };
 export function ImageLabStudio({ mode }: { mode: ImageToolSlug }) {
   const slug = mode,
