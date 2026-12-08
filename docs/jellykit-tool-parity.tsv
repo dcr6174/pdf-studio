@@ -428,7 +428,7 @@ https://jellykit.site/tools/scientific-calculator/	utilities		needs-review
 https://jellykit.site/tools/screen-recorder/	media		needs-review
 https://jellykit.site/tools/screenshot-stitch-horizontal/	images		needs-review
 https://jellykit.site/tools/screenshot-stitch-vertical/	images		needs-review
-https://jellykit.site/tools/screenshot-studio/	images		priority-gap
+https://jellykit.site/tools/screenshot-studio/	images	/lab/screenshot-studio	partial
 https://jellykit.site/tools/secret-generator/	developer,security		needs-review
 https://jellykit.site/tools/semver-calculator/	developer		needs-review
 https://jellykit.site/tools/semver-parser/	developer		needs-review
@@ -445,7 +445,7 @@ https://jellykit.site/tools/small-caps-text/	text,social		needs-review
 https://jellykit.site/tools/smart-quotes/	text		needs-review
 https://jellykit.site/tools/snake-case/	developer,text	/utilities/snake-case	slug-match-needs-review
 https://jellykit.site/tools/social-character-counter/	social		needs-review
-https://jellykit.site/tools/social-image-maker/	social		priority-gap
+https://jellykit.site/tools/social-image-maker/	social	/lab/social-image-maker	partial
 https://jellykit.site/tools/social-image-resizer/	social		needs-review
 https://jellykit.site/tools/solarize-image/	images		needs-review
 https://jellykit.site/tools/sort-lines/	text	/utilities/sort-lines	slug-match-needs-review
