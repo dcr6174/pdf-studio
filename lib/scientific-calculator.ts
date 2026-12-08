@@ -91,3 +91,21 @@ export function scientificValue(input:string,ctx:CalcContext){return compileScie
 export function scientificFormat(value:number){return finite(value).toPrecision(12).replace(/(?:\.0+|(\.\d*?[1-9])0+)(?=e|$)/,'$1');}
 export const scientificTool={slug:'premium-scientific-calculator',title:'Premium Scientific Calculator',category:'Calculators',description:'Advanced scientific calculator with trigonometry, logarithms, powers, factorials, combinations, memory, history and function graphs.'} as const;
 export function searchScientificTool(query:string,category='All'){const haystack=(scientificTool.title+' '+scientificTool.description+' '+scientificTool.slug).toLowerCase().replace(/-/g,' ');return (category==='All'||category==='Calculators')&&query.toLowerCase().trim().split(/\s+/).filter(Boolean).every(t=>haystack.includes(t))?[scientificTool]:[];}
+
+/** Bounded central differences and composite Simpson integration. Numerical estimates, not symbolic calculus. */
+export function numericalDerivative(expression:string,x:number,step:number,ctx:CalcContext){
+ if(!Number.isFinite(x)||Math.abs(x)>1e6||!Number.isFinite(step)||step<=0||step>100||x+step===x||x-step===x)throw Error('Choose a finite x within ±1,000,000 and a positive usable step up to 100.');
+ const fn=compileScientific(expression),at=(v:number)=>fn({...ctx,x:v});
+ const half=step/2;if(x+half===x||x-half===x)throw Error('Step is too small at this x value.');
+ const full=(at(x+step)-at(x-step))/(2*step),fine=(at(x+half)-at(x-half))/(2*half);
+ return {value:finite(fine),coarser:finite(full),difference:finite(Math.abs(fine-full))};
+}
+export function numericalIntegral(expression:string,a:number,b:number,intervals:number,ctx:CalcContext){
+ if(!Number.isFinite(a)||!Number.isFinite(b)||Math.abs(a)>1e6||Math.abs(b)>1e6)throw Error('Use finite bounds within ±1,000,000.');
+ if(!Number.isInteger(intervals)||intervals<4||intervals>2000||intervals%4!==0)throw Error('Choose a multiple of four from 4 to 2,000 intervals.');
+ const fn=compileScientific(expression),at=(v:number)=>fn({...ctx,x:v});
+ if(a===b){at(a);return {value:0,coarser:0,difference:0};}
+ const simpson=(count:number)=>{const h=(b-a)/count;if(a+h===a||b-h===b)throw Error('The bounds are too close for the selected interval count.');let sum=at(a)+at(b),correction=0;for(let i=1;i<count;i++){const term=(i%2?4:2)*at(a+i*h)-correction,next=sum+term;correction=(next-sum)-term;sum=next;}return finite(sum*h/3);};
+ const coarse=simpson(intervals/2),fine=simpson(intervals);
+ return {value:fine,coarser:coarse,difference:finite(Math.abs(fine-coarse))};
+}
