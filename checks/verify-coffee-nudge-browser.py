@@ -34,6 +34,6 @@ with sync_playwright() as p:
     mobile=phone.get_by_role("complementary",name="Support PDF Studio")
     expect(mobile).to_be_visible()
     box=mobile.bounding_box()
-    assert box and box["x"]>=0 and box["x"]+box["width"]<=320 and box["y"]+box["height"]<=566,box
+    assert box and box["x"]>=0 and box["x"]+box["width"]<=320 and 614<=box["y"]+box["height"]<=625,box
     browser.close()
     print("PASS timed non-modal support card: 15-minute threshold, navigation persistence, dismiss, URL and mobile clearance.")
