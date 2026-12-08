@@ -1902,4 +1902,516 @@ export const imageGuides: ImageGuide[] = [
     updated: "2026-10-10",
     sources: [],
   },
+  {
+    "slug": "image-invert",
+    "title": "How to use Invert Image Colors in Image Studio",
+    "description": "Make a photographic negative or inspect inverted line artwork. Preview and export locally.",
+    "tools": [
+      "image-invert"
+    ],
+    "kind": "Tool guide",
+    "intro": "Make a photographic negative or inspect inverted line artwork. This workspace makes a new copy of your image using browser-side pixel processing. Keep your original source so you can change the treatment later without repeatedly processing the same export. The controls apply to the image pixels, not just the appearance of the browser preview.",
+    "steps": [
+      "Choose a supported still image from your device. Review the original in the workspace before applying an effect.",
+      "Adjust Effect strength. Start with the sample setting below, then change it gradually.",
+      "Compare the Original and Preview tabs at a useful zoom level. If processing multiple images, choose whether settings apply to all images or only the active one.",
+      "Select the output format in Export settings, run the named action, inspect the Final result and download a copy. Review individual results before downloading a batch ZIP."
+    ],
+    "sections": [
+      {
+        "title": "What the adjustment actually does",
+        "text": "At full strength the algorithm subtracts each RGB channel from 255. Intermediate strength blends the original with its negative. Around 50 percent, channels converge toward middle gray; this is expected rather than a contrast error."
+      },
+      {
+        "title": "Choose a useful preview scale",
+        "text": "Fit shows the entire composition, while a closer view helps you inspect edges, fine details and small lettering. Preview processing and final encoding can take longer on large images. Make one deliberate adjustment at a time, compare it with the original, and keep the version that suits your intended destination rather than assuming a stronger effect is better."
+      },
+      {
+        "title": "Export and transparency",
+        "text": "PNG is a useful first choice for checking exact output pixels and transparency. JPG is lossy and cannot retain alpha; the export is composited onto a background. WebP availability depends on the browser encoder. Re-encoding can change metadata, profiles and file size. Open the actual saved output before using it in a document or publishing it."
+      }
+    ],
+    "example": {
+      "input": "A small still image with known color patches or a clear subject.",
+      "settings": "100%",
+      "expected": "A fully opaque red pixel with RGB 255, 0, 0 becomes cyan, RGB 0, 255, 255."
+    },
+    "checks": [
+      "Check a recognizable red, blue or white region against its complementary RGB value. Black becomes white at full strength.",
+      "Verify the output dimensions and file format, and compare the downloaded result against the final preview. Retain the original source separately."
+    ],
+    "limitations": [
+      "Inversion changes colors, not transparency or the geometry of the image. It is not a medical imaging tool or a way to recover lost image details.",
+      "The workspace accepts bounded still images; animation and original metadata are not preserved by these raster exports. Output is limited to 8,192 pixels per edge and 24 megapixels."
+    ],
+    "faq": [
+      {
+        "question": "Why does the middle of the slider look gray?",
+        "answer": "At half strength, the blend averages a channel with its inverse, so each channel approaches 128."
+      },
+      {
+        "question": "Does the original file change?",
+        "answer": "No. The browser processes a separate canvas and creates a new downloadable file. Keep the source for future edits and avoid repeated lossy JPEG exports."
+      }
+    ],
+    "related": [
+      "image-adjustments",
+      "image-compressor"
+    ],
+    "tags": [
+      "Edit",
+      "Invert Image Colors"
+    ],
+    "published": "2026-12-08",
+    "updated": "2026-12-08",
+    "sources": []
+  },
+  {
+    "slug": "image-threshold",
+    "title": "How to use Black & White Threshold in Image Studio",
+    "description": "Separate light and dark tones in a scanned drawing or high-contrast illustration. Preview and export locally.",
+    "tools": [
+      "image-threshold"
+    ],
+    "kind": "Tool guide",
+    "intro": "Separate light and dark tones in a scanned drawing or high-contrast illustration. This workspace makes a new copy of your image using browser-side pixel processing. Keep your original source so you can change the treatment later without repeatedly processing the same export. The controls apply to the image pixels, not just the appearance of the browser preview.",
+    "steps": [
+      "Choose a supported still image from your device. Review the original in the workspace before applying an effect.",
+      "Adjust Luminance threshold. Start with the sample setting below, then change it gradually.",
+      "Compare the Original and Preview tabs at a useful zoom level. If processing multiple images, choose whether settings apply to all images or only the active one.",
+      "Select the output format in Export settings, run the named action, inspect the Final result and download a copy. Review individual results before downloading a batch ZIP."
+    ],
+    "sections": [
+      {
+        "title": "What the adjustment actually does",
+        "text": "The engine computes weighted RGB luminance using red, green and blue weights of 0.2126, 0.7152 and 0.0722. Pixels at or above the threshold become white, and pixels below become black. A higher threshold makes more areas black."
+      },
+      {
+        "title": "Choose a useful preview scale",
+        "text": "Fit shows the entire composition, while a closer view helps you inspect edges, fine details and small lettering. Preview processing and final encoding can take longer on large images. Make one deliberate adjustment at a time, compare it with the original, and keep the version that suits your intended destination rather than assuming a stronger effect is better."
+      },
+      {
+        "title": "Export and transparency",
+        "text": "PNG is a useful first choice for checking exact output pixels and transparency. JPG is lossy and cannot retain alpha; the export is composited onto a background. WebP availability depends on the browser encoder. Re-encoding can change metadata, profiles and file size. Open the actual saved output before using it in a document or publishing it."
+      }
+    ],
+    "example": {
+      "input": "A small still image with known color patches or a clear subject.",
+      "settings": "128",
+      "expected": "An opaque RGB 60, 60, 60 pixel becomes black, and an opaque RGB 200, 200, 200 pixel becomes white."
+    },
+    "checks": [
+      "Inspect thin strokes and small letters. A threshold that removes a stain may also remove a faint pencil mark.",
+      "Verify the output dimensions and file format, and compare the downloaded result against the final preview. Retain the original source separately."
+    ],
+    "limitations": [
+      "One threshold is applied to the entire image. Uneven lighting or shadows can require a separate cleanup workflow. This tool does not recognize text or create vectors.",
+      "The workspace accepts bounded still images; animation and original metadata are not preserved by these raster exports. Output is limited to 8,192 pixels per edge and 24 megapixels."
+    ],
+    "faq": [
+      {
+        "question": "Why are some thin lines missing?",
+        "answer": "Their luminance may fall on the white side of the threshold. Raise the threshold carefully and inspect the surrounding background."
+      },
+      {
+        "question": "Does the original file change?",
+        "answer": "No. The browser processes a separate canvas and creates a new downloadable file. Keep the source for future edits and avoid repeated lossy JPEG exports."
+      }
+    ],
+    "related": [
+      "image-adjustments",
+      "image-compressor"
+    ],
+    "tags": [
+      "Edit",
+      "Black & White Threshold"
+    ],
+    "published": "2026-12-08",
+    "updated": "2026-12-08",
+    "sources": []
+  },
+  {
+    "slug": "image-posterize",
+    "title": "How to use Posterize Image in Image Studio",
+    "description": "Create a limited-tone graphic from a photograph. Preview and export locally.",
+    "tools": [
+      "image-posterize"
+    ],
+    "kind": "Tool guide",
+    "intro": "Create a limited-tone graphic from a photograph. This workspace makes a new copy of your image using browser-side pixel processing. Keep your original source so you can change the treatment later without repeatedly processing the same export. The controls apply to the image pixels, not just the appearance of the browser preview.",
+    "steps": [
+      "Choose a supported still image from your device. Review the original in the workspace before applying an effect.",
+      "Adjust Levels per RGB channel. Start with the sample setting below, then change it gradually.",
+      "Compare the Original and Preview tabs at a useful zoom level. If processing multiple images, choose whether settings apply to all images or only the active one.",
+      "Select the output format in Export settings, run the named action, inspect the Final result and download a copy. Review individual results before downloading a batch ZIP."
+    ],
+    "sections": [
+      {
+        "title": "What the adjustment actually does",
+        "text": "The control specifies the number of evenly spaced levels for each RGB channel independently. Four levels can produce up to 64 RGB combinations, not exactly four colors in the entire image. Lower values make visible color bands."
+      },
+      {
+        "title": "Choose a useful preview scale",
+        "text": "Fit shows the entire composition, while a closer view helps you inspect edges, fine details and small lettering. Preview processing and final encoding can take longer on large images. Make one deliberate adjustment at a time, compare it with the original, and keep the version that suits your intended destination rather than assuming a stronger effect is better."
+      },
+      {
+        "title": "Export and transparency",
+        "text": "PNG is a useful first choice for checking exact output pixels and transparency. JPG is lossy and cannot retain alpha; the export is composited onto a background. WebP availability depends on the browser encoder. Re-encoding can change metadata, profiles and file size. Open the actual saved output before using it in a document or publishing it."
+      }
+    ],
+    "example": {
+      "input": "A small still image with known color patches or a clear subject.",
+      "settings": "4",
+      "expected": "Each channel can take one of 0, 85, 170 or 255 before encoding. The image dimensions remain unchanged."
+    },
+    "checks": [
+      "Use PNG and zoom in on gradients to inspect the discrete tonal steps. JPEG compression can introduce extra colors.",
+      "Verify the output dimensions and file format, and compare the downloaded result against the final preview. Retain the original source separately."
+    ],
+    "limitations": [
+      "Posterization is not palette extraction, indexed-color conversion or vector tracing. It does not promise a fixed total color count.",
+      "The workspace accepts bounded still images; animation and original metadata are not preserved by these raster exports. Output is limited to 8,192 pixels per edge and 24 megapixels."
+    ],
+    "faq": [
+      {
+        "question": "Does four levels mean four colors?",
+        "answer": "No. Each of the three RGB channels has four possible values; their combinations can create many colors."
+      },
+      {
+        "question": "Does the original file change?",
+        "answer": "No. The browser processes a separate canvas and creates a new downloadable file. Keep the source for future edits and avoid repeated lossy JPEG exports."
+      }
+    ],
+    "related": [
+      "image-adjustments",
+      "image-compressor"
+    ],
+    "tags": [
+      "Edit",
+      "Posterize Image"
+    ],
+    "published": "2026-12-08",
+    "updated": "2026-12-08",
+    "sources": []
+  },
+  {
+    "slug": "image-sepia",
+    "title": "How to use Sepia Photo in Image Studio",
+    "description": "Give a still photograph a warm monochrome appearance. Preview and export locally.",
+    "tools": [
+      "image-sepia"
+    ],
+    "kind": "Tool guide",
+    "intro": "Give a still photograph a warm monochrome appearance. This workspace makes a new copy of your image using browser-side pixel processing. Keep your original source so you can change the treatment later without repeatedly processing the same export. The controls apply to the image pixels, not just the appearance of the browser preview.",
+    "steps": [
+      "Choose a supported still image from your device. Review the original in the workspace before applying an effect.",
+      "Adjust Effect strength. Start with the sample setting below, then change it gradually.",
+      "Compare the Original and Preview tabs at a useful zoom level. If processing multiple images, choose whether settings apply to all images or only the active one.",
+      "Select the output format in Export settings, run the named action, inspect the Final result and download a copy. Review individual results before downloading a batch ZIP."
+    ],
+    "sections": [
+      {
+        "title": "What the adjustment actually does",
+        "text": "A weighted RGB matrix creates the sepia target. The strength slider blends that target into the original. Zero preserves the source colors, while full strength creates the strongest warm effect."
+      },
+      {
+        "title": "Choose a useful preview scale",
+        "text": "Fit shows the entire composition, while a closer view helps you inspect edges, fine details and small lettering. Preview processing and final encoding can take longer on large images. Make one deliberate adjustment at a time, compare it with the original, and keep the version that suits your intended destination rather than assuming a stronger effect is better."
+      },
+      {
+        "title": "Export and transparency",
+        "text": "PNG is a useful first choice for checking exact output pixels and transparency. JPG is lossy and cannot retain alpha; the export is composited onto a background. WebP availability depends on the browser encoder. Re-encoding can change metadata, profiles and file size. Open the actual saved output before using it in a document or publishing it."
+      }
+    ],
+    "example": {
+      "input": "A small still image with known color patches or a clear subject.",
+      "settings": "100%",
+      "expected": "An opaque neutral gray pixel becomes a warm brown-toned pixel, with red generally greater than blue."
+    },
+    "checks": [
+      "Compare skin tones, white clothing and bright highlights. Lower the strength if the warm treatment overwhelms important detail.",
+      "Verify the output dimensions and file format, and compare the downloaded result against the final preview. Retain the original source separately."
+    ],
+    "limitations": [
+      "The effect does not simulate a particular historical photographic process or restore faded photographs. Saturated highlights can clip.",
+      "The workspace accepts bounded still images; animation and original metadata are not preserved by these raster exports. Output is limited to 8,192 pixels per edge and 24 megapixels."
+    ],
+    "faq": [
+      {
+        "question": "Can I keep some original color?",
+        "answer": "Yes. Reduce Effect strength to blend the sepia treatment with the source colors."
+      },
+      {
+        "question": "Does the original file change?",
+        "answer": "No. The browser processes a separate canvas and creates a new downloadable file. Keep the source for future edits and avoid repeated lossy JPEG exports."
+      }
+    ],
+    "related": [
+      "image-adjustments",
+      "image-compressor"
+    ],
+    "tags": [
+      "Edit",
+      "Sepia Photo"
+    ],
+    "published": "2026-12-08",
+    "updated": "2026-12-08",
+    "sources": []
+  },
+  {
+    "slug": "image-gamma",
+    "title": "How to use Gamma Correction in Image Studio",
+    "description": "Adjust midtones without using a simple uniform brightness multiplier. Preview and export locally.",
+    "tools": [
+      "image-gamma"
+    ],
+    "kind": "Tool guide",
+    "intro": "Adjust midtones without using a simple uniform brightness multiplier. This workspace makes a new copy of your image using browser-side pixel processing. Keep your original source so you can change the treatment later without repeatedly processing the same export. The controls apply to the image pixels, not just the appearance of the browser preview.",
+    "steps": [
+      "Choose a supported still image from your device. Review the original in the workspace before applying an effect.",
+      "Adjust Gamma. Start with the sample setting below, then change it gradually.",
+      "Compare the Original and Preview tabs at a useful zoom level. If processing multiple images, choose whether settings apply to all images or only the active one.",
+      "Select the output format in Export settings, run the named action, inspect the Final result and download a copy. Review individual results before downloading a batch ZIP."
+    ],
+    "sections": [
+      {
+        "title": "What the adjustment actually does",
+        "text": "The curve maps a normalized channel x to x raised to the power of one divided by gamma. Gamma 1.00 is the identity; values above one brighten midtones and values below one darken them. Pure black and pure white remain endpoints."
+      },
+      {
+        "title": "Choose a useful preview scale",
+        "text": "Fit shows the entire composition, while a closer view helps you inspect edges, fine details and small lettering. Preview processing and final encoding can take longer on large images. Make one deliberate adjustment at a time, compare it with the original, and keep the version that suits your intended destination rather than assuming a stronger effect is better."
+      },
+      {
+        "title": "Export and transparency",
+        "text": "PNG is a useful first choice for checking exact output pixels and transparency. JPG is lossy and cannot retain alpha; the export is composited onto a background. WebP availability depends on the browser encoder. Re-encoding can change metadata, profiles and file size. Open the actual saved output before using it in a document or publishing it."
+      }
+    ],
+    "example": {
+      "input": "A small still image with known color patches or a clear subject.",
+      "settings": "2.00",
+      "expected": "A neutral opaque RGB 64, 64, 64 pixel becomes approximately RGB 128, 128, 128."
+    },
+    "checks": [
+      "Inspect midtone regions, rather than judging only a pure black or white patch. Compare the original and processed preview.",
+      "Verify the output dimensions and file format, and compare the downloaded result against the final preview. Retain the original source separately."
+    ],
+    "limitations": [
+      "This is a channel-value adjustment, not an ICC color-profile conversion or monitor calibration tool. It cannot recover clipped highlights.",
+      "The workspace accepts bounded still images; animation and original metadata are not preserved by these raster exports. Output is limited to 8,192 pixels per edge and 24 megapixels."
+    ],
+    "faq": [
+      {
+        "question": "Which direction makes a photo brighter?",
+        "answer": "Choose a gamma above 1.00 to brighten midtones; a value below 1.00 darkens them."
+      },
+      {
+        "question": "Does the original file change?",
+        "answer": "No. The browser processes a separate canvas and creates a new downloadable file. Keep the source for future edits and avoid repeated lossy JPEG exports."
+      }
+    ],
+    "related": [
+      "image-adjustments",
+      "image-compressor"
+    ],
+    "tags": [
+      "Edit",
+      "Gamma Correction"
+    ],
+    "published": "2026-12-08",
+    "updated": "2026-12-08",
+    "sources": []
+  },
+  {
+    "slug": "image-vignette",
+    "title": "How to use Photo Vignette in Image Studio",
+    "description": "Draw attention toward the center by darkening edges. Preview and export locally.",
+    "tools": [
+      "image-vignette"
+    ],
+    "kind": "Tool guide",
+    "intro": "Draw attention toward the center by darkening edges. This workspace makes a new copy of your image using browser-side pixel processing. Keep your original source so you can change the treatment later without repeatedly processing the same export. The controls apply to the image pixels, not just the appearance of the browser preview.",
+    "steps": [
+      "Choose a supported still image from your device. Review the original in the workspace before applying an effect.",
+      "Adjust Effect strength. Start with the sample setting below, then change it gradually.",
+      "Compare the Original and Preview tabs at a useful zoom level. If processing multiple images, choose whether settings apply to all images or only the active one.",
+      "Select the output format in Export settings, run the named action, inspect the Final result and download a copy. Review individual results before downloading a batch ZIP."
+    ],
+    "sections": [
+      {
+        "title": "What the adjustment actually does",
+        "text": "The effect uses normalized horizontal and vertical coordinates and the squared distance from the center. It applies more darkening toward the corners. The center position is fixed and the shape adapts to the image dimensions."
+      },
+      {
+        "title": "Choose a useful preview scale",
+        "text": "Fit shows the entire composition, while a closer view helps you inspect edges, fine details and small lettering. Preview processing and final encoding can take longer on large images. Make one deliberate adjustment at a time, compare it with the original, and keep the version that suits your intended destination rather than assuming a stronger effect is better."
+      },
+      {
+        "title": "Export and transparency",
+        "text": "PNG is a useful first choice for checking exact output pixels and transparency. JPG is lossy and cannot retain alpha; the export is composited onto a background. WebP availability depends on the browser encoder. Re-encoding can change metadata, profiles and file size. Open the actual saved output before using it in a document or publishing it."
+      }
+    ],
+    "example": {
+      "input": "A small still image with known color patches or a clear subject.",
+      "settings": "60%",
+      "expected": "A bright central area remains nearly unchanged while corner pixels become darker, with a gradual transition."
+    },
+    "checks": [
+      "Look at the corners and any important faces or text near the edge. Reduce strength if those details become too dark.",
+      "Verify the output dimensions and file format, and compare the downloaded result against the final preview. Retain the original source separately."
+    ],
+    "limitations": [
+      "The center is fixed, and this effect cannot identify a person or subject automatically. It does not brighten the middle or apply a lens correction.",
+      "The workspace accepts bounded still images; animation and original metadata are not preserved by these raster exports. Output is limited to 8,192 pixels per edge and 24 megapixels."
+    ],
+    "faq": [
+      {
+        "question": "Can I move the center of the vignette?",
+        "answer": "Not in this version. The effect is centered on the image; crop the composition first if needed."
+      },
+      {
+        "question": "Does the original file change?",
+        "answer": "No. The browser processes a separate canvas and creates a new downloadable file. Keep the source for future edits and avoid repeated lossy JPEG exports."
+      }
+    ],
+    "related": [
+      "image-adjustments",
+      "image-compressor"
+    ],
+    "tags": [
+      "Edit",
+      "Photo Vignette"
+    ],
+    "published": "2026-12-08",
+    "updated": "2026-12-08",
+    "sources": []
+  },
+  {
+    "slug": "image-border",
+    "title": "How to use Add Image Border in Image Studio",
+    "description": "Place a colored frame around a photo without losing original pixels. Preview and export locally.",
+    "tools": [
+      "image-border"
+    ],
+    "kind": "Tool guide",
+    "intro": "Place a colored frame around a photo without losing original pixels. This workspace makes a new copy of your image using browser-side pixel processing. Keep your original source so you can change the treatment later without repeatedly processing the same export. The controls apply to the image pixels, not just the appearance of the browser preview.",
+    "steps": [
+      "Choose a supported still image from your device. Review the original in the workspace before applying an effect.",
+      "Adjust Border width. Choose the Border color before checking the preview.",
+      "Compare the Original and Preview tabs at a useful zoom level. If processing multiple images, choose whether settings apply to all images or only the active one.",
+      "Select the output format in Export settings, run the named action, inspect the Final result and download a copy. Review individual results before downloading a batch ZIP."
+    ],
+    "sections": [
+      {
+        "title": "What the adjustment actually does",
+        "text": "The frame adds the selected width to the left, right, top and bottom. Its color is independent of the source image content. Transparent source interiors can remain transparent when PNG or supported WebP is selected and Transparent background is enabled."
+      },
+      {
+        "title": "Choose a useful preview scale",
+        "text": "Fit shows the entire composition, while a closer view helps you inspect edges, fine details and small lettering. Preview processing and final encoding can take longer on large images. Make one deliberate adjustment at a time, compare it with the original, and keep the version that suits your intended destination rather than assuming a stronger effect is better."
+      },
+      {
+        "title": "Export and transparency",
+        "text": "PNG is a useful first choice for checking exact output pixels and transparency. JPG is lossy and cannot retain alpha; the export is composited onto a background. WebP availability depends on the browser encoder. Re-encoding can change metadata, profiles and file size. Open the actual saved output before using it in a document or publishing it."
+      }
+    ],
+    "example": {
+      "input": "A small still image with known color patches or a clear subject.",
+      "settings": "12 px, with the border color set to #ffffff",
+      "expected": "A 400 × 240 pixel source becomes 424 × 264 pixels. The original image is drawn at offset 12, 12."
+    },
+    "checks": [
+      "Verify both dimensions increased by twice the border width. Inspect transparent interiors and the four frame corners in the decoded output.",
+      "Verify the output dimensions and file format, and compare the downloaded result against the final preview. Retain the original source separately."
+    ],
+    "limitations": [
+      "The maximum width is 100 pixels on each side. The final dimensions must fit the workspace limits, so very large source images may need resizing first.",
+      "The workspace accepts bounded still images; animation and original metadata are not preserved by these raster exports. Output is limited to 8,192 pixels per edge and 24 megapixels."
+    ],
+    "faq": [
+      {
+        "question": "Will the frame cover my original photo?",
+        "answer": "No. The canvas expands around the source rather than drawing over its edges."
+      },
+      {
+        "question": "Does the original file change?",
+        "answer": "No. The browser processes a separate canvas and creates a new downloadable file. Keep the source for future edits and avoid repeated lossy JPEG exports."
+      }
+    ],
+    "related": [
+      "image-adjustments",
+      "image-compressor"
+    ],
+    "tags": [
+      "Edit",
+      "Add Image Border"
+    ],
+    "published": "2026-12-08",
+    "updated": "2026-12-08",
+    "sources": []
+  },
+  {
+    "slug": "image-tint",
+    "title": "How to use Tint Image in Image Studio",
+    "description": "Blend an illustration or photograph with a consistent chosen color. Preview and export locally.",
+    "tools": [
+      "image-tint"
+    ],
+    "kind": "Tool guide",
+    "intro": "Blend an illustration or photograph with a consistent chosen color. This workspace makes a new copy of your image using browser-side pixel processing. Keep your original source so you can change the treatment later without repeatedly processing the same export. The controls apply to the image pixels, not just the appearance of the browser preview.",
+    "steps": [
+      "Choose a supported still image from your device. Review the original in the workspace before applying an effect.",
+      "Adjust Effect strength. Select the Tint color separately from the export background.",
+      "Compare the Original and Preview tabs at a useful zoom level. If processing multiple images, choose whether settings apply to all images or only the active one.",
+      "Select the output format in Export settings, run the named action, inspect the Final result and download a copy. Review individual results before downloading a batch ZIP."
+    ],
+    "sections": [
+      {
+        "title": "What the adjustment actually does",
+        "text": "Tint blends each original RGB channel with the chosen color. Zero leaves the colors alone. At full strength all opaque pixels take the same tint color, so tonal detail disappears. Choose a moderate strength for a recognizable image."
+      },
+      {
+        "title": "Choose a useful preview scale",
+        "text": "Fit shows the entire composition, while a closer view helps you inspect edges, fine details and small lettering. Preview processing and final encoding can take longer on large images. Make one deliberate adjustment at a time, compare it with the original, and keep the version that suits your intended destination rather than assuming a stronger effect is better."
+      },
+      {
+        "title": "Export and transparency",
+        "text": "PNG is a useful first choice for checking exact output pixels and transparency. JPG is lossy and cannot retain alpha; the export is composited onto a background. WebP availability depends on the browser encoder. Re-encoding can change metadata, profiles and file size. Open the actual saved output before using it in a document or publishing it."
+      }
+    ],
+    "example": {
+      "input": "A small still image with known color patches or a clear subject.",
+      "settings": "50%, with Tint color set to #ff0000",
+      "expected": "An opaque black pixel becomes approximately RGB 128, 0, 0; the original image remains visible at intermediate strength."
+    },
+    "checks": [
+      "Inspect important highlights and text against the tint. If detail disappears, reduce strength rather than increasing export quality.",
+      "Verify the output dimensions and file format, and compare the downloaded result against the final preview. Retain the original source separately."
+    ],
+    "limitations": [
+      "This is a solid-color blend, not hue replacement, selective recoloring or automatic skin-tone protection. It does not change pixel alpha.",
+      "The workspace accepts bounded still images; animation and original metadata are not preserved by these raster exports. Output is limited to 8,192 pixels per edge and 24 megapixels."
+    ],
+    "faq": [
+      {
+        "question": "Why did the image become a solid color?",
+        "answer": "At 100 percent strength every RGB channel is replaced by the tint. Reduce the slider to reveal source detail."
+      },
+      {
+        "question": "Does the original file change?",
+        "answer": "No. The browser processes a separate canvas and creates a new downloadable file. Keep the source for future edits and avoid repeated lossy JPEG exports."
+      }
+    ],
+    "related": [
+      "image-adjustments",
+      "image-compressor"
+    ],
+    "tags": [
+      "Edit",
+      "Tint Image"
+    ],
+    "published": "2026-12-08",
+    "updated": "2026-12-08",
+    "sources": []
+  },
 ];
