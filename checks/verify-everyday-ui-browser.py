@@ -32,7 +32,7 @@ def verify(browser):
     page = desktop.new_page()
     ready(page, "/utilities")
     source_html = page.request.get(origin + "/utilities").text()
-    assert len(set(re.findall(r'href="/utilities/([a-z0-9-]+)"', source_html))) >= 681
+    assert len(set(re.findall(r'href="/utilities/([a-z0-9-]+)"', source_html))) >= 699
     save(page, "PDF-Studio-Utilities-Desktop.png")
     expect(page.get_by_role("button", name="Previous")).to_be_disabled()
     page.get_by_role("button", name="Next", exact=True).click()
@@ -114,6 +114,17 @@ def verify(browser):
         page.get_by_role("button", name="Download file").click()
     assert Path(file.value.path()).read_bytes() == b"Hello"
     assert file.value.suggested_filename == "pdf-studio-decoded.bin"
+    ready(page, "/utilities/csv-running-total")
+    page.get_by_label("Numeric column", exact=True).fill("amount")
+    page.get_by_role("textbox", name="CSV with headers", exact=True).fill("name,amount\nA,10\nB,-3")
+    page.get_by_role("button", name="Run tool").click()
+    expect(page.get_by_role("textbox", name="Result")).to_have_value("name,amount,Running total\nA,10,10\nB,-3,7")
+    with page.expect_download() as csv_download:
+        page.get_by_role("button", name="Download CSV").click()
+    assert Path(csv_download.value.path()).read_bytes() == b"name,amount,Running total\r\nA,10,10\r\nB,-3,7"
+    ready(page, "/utilities/ipv4-cidr-info")
+    page.get_by_role("button", name="Try sample").click()
+    expect(page.get_by_role("textbox", name="Result")).to_have_value(re.compile("192.168.1.0/24"))
     desktop.close()
 
     mobile = browser.new_context(viewport={"width": 375, "height": 812}, is_mobile=True, has_touch=True)
