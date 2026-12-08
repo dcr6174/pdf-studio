@@ -1,0 +1,74 @@
+/* Bold full-page colour for the homepage: one saturated block per section, full bleed.
+   Fixed palette (ignores the accent picker) so every block keeps readable contrast. */
+html .studio-shell.home-shell{--hb-ink:#17142b;--hb-violet:#5b3df5;--hb-yellow:#ffd84d;--hb-mint:#4fe0b0;--hb-sky:#7cc4ff;--hb-pink:#ff8fc5;background:#fff}
+html .studio-shell.home-shell>.content{padding-top:0;padding-bottom:0;overflow:visible}
+html .studio-shell.home-shell .tool-desk{--desk-ink:var(--hb-ink)}
+html .studio-shell.home-shell .desk-main{display:block}
+/* Full-bleed band: colour spills sideways past the padded page, clipped top and bottom. */
+html .studio-shell.home-shell :is(.desk-hero,.desk-library,.desk-converters,.desk-support,.home-faq){
+ border:0;border-radius:0;margin:0;max-width:none;box-shadow:0 0 0 100vmax var(--band);clip-path:inset(0 -100vmax);background:var(--band);background-image:none;
+ padding-block:clamp(36px,5vw,72px);padding-inline:0;color:var(--hb-ink)}
+html .studio-shell.home-shell .desk-hero{--band:var(--hb-violet);--desk-ink:#fff;--desk-muted:#e7e1ff;--desk-brand:var(--hb-yellow);--desk-line:#ffffff59;padding-block:clamp(28px,4.5vw,64px)}
+html .studio-shell.home-shell .desk-library{--band:var(--hb-yellow);--desk-muted:#4a4320;--desk-brand:var(--hb-ink);--desk-line:#17142b33}
+html .studio-shell.home-shell .desk-converters{--band:var(--hb-mint);--desk-muted:#0d4a38;--desk-brand:var(--hb-ink);--desk-line:#17142b33}
+html .studio-shell.home-shell .desk-support{--band:var(--hb-sky);--desk-muted:var(--hb-ink);padding-block:clamp(14px,2vw,22px)}
+html .studio-shell.home-shell .home-faq{--band:var(--hb-pink);--desk-ink:var(--hb-ink);--desk-brand:var(--hb-ink)}
+/* Hero */
+html .studio-shell.home-shell .desk-hero-copy h1#desk-title{color:#fff}
+html .studio-shell.home-shell .desk-hero-copy h1 em{color:var(--hb-yellow)}
+html .studio-shell.home-shell .desk-hero-copy p{color:#ece8ff}
+html .studio-shell.home-shell .desk-hero .desk-proof,html .studio-shell.home-shell .desk-hero .desk-proof a{color:#fff}
+html .studio-shell.home-shell .desk-hero .desk-pulse{background:var(--hb-mint)}
+html .studio-shell.home-shell .tool-desk .hx-drop{--desk-ink:var(--hb-ink);--desk-muted:#5b5675;--desk-brand:var(--hb-violet);background:#fff;border:0;border-radius:24px;box-shadow:0 18px 40px #1b0f6a55;color:var(--hb-ink)}
+html .studio-shell.home-shell .tool-desk .hx-drop .hx-choose-pdf{background:var(--hb-ink);color:#fff;border:0;border-radius:999px}
+html .studio-shell.home-shell .tool-desk .hx-drop .hx-choose-pdf:hover{background:var(--hb-violet)}
+/* Sponsor slots: still 8, glassy tiles on the violet block */
+html .studio-shell.home-shell .studio-sponsors{background:#ffffff1f;border:0;border-radius:24px;backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px)}
+html .studio-shell.home-shell .sponsor-heading>span{color:#fff}
+html .studio-shell.home-shell .sponsor-heading a{color:var(--hb-yellow);font-weight:650}
+html .studio-shell.home-shell .studio-sponsor-card{background:#ffffff26;border:1.5px dashed #ffffff8c;border-radius:14px;color:#fff}
+html .studio-shell.home-shell .studio-sponsor-card b{color:var(--hb-yellow)}
+html .studio-shell.home-shell .studio-sponsor-card:hover{background:#fff;border-style:solid;border-color:#fff;color:var(--hb-ink)}
+html .studio-shell.home-shell .studio-sponsor-card:hover b{color:var(--hb-violet)}
+/* Quick tools */
+html .studio-shell.home-shell .desk-library .desk-section-head h2{color:var(--hb-ink);font-size:clamp(1.8rem,3vw,2.6rem);letter-spacing:-.04em}
+html .studio-shell.home-shell .desk-library .desk-search{background:#fff;border:0;border-radius:999px;box-shadow:0 6px 18px #17142b22}
+html .studio-shell.home-shell .desk-library :is(.desk-filters button,.desk-catalog-filter select){border-radius:999px;border:0;background:#ffffffb3;color:var(--hb-ink)}
+html .studio-shell.home-shell .desk-library .desk-filters button[aria-pressed=true],html .studio-shell.home-shell .desk-library .desk-filters button.is-active,html .studio-shell.home-shell .desk-library .desk-filters button[aria-selected=true]{background:var(--hb-ink);color:#fff}
+html .studio-shell.home-shell .desk-card{border:0;border-radius:24px;background:var(--collection-bg);box-shadow:0 8px 22px #17142b1f;color:var(--hb-ink)}
+html .studio-shell.home-shell .desk-card:hover{transform:translateY(-4px);box-shadow:0 14px 28px #17142b33}
+html .studio-shell.home-shell .desk-card>a{padding:20px}
+html .studio-shell.home-shell .desk-card .desk-card-meta{color:var(--hb-ink)}
+html .studio-shell.home-shell .desk-card .desk-card-icon{background:#fff;color:var(--hb-ink);border-radius:14px}
+html .studio-shell.home-shell .desk-card p{color:#2c2846}
+html .studio-shell.home-shell .tool-desk [data-collection=pdf]{--collection-bg:#ff9b8a}
+html .studio-shell.home-shell .tool-desk [data-collection=image]{--collection-bg:#7be3b8}
+html .studio-shell.home-shell .tool-desk [data-collection=utilities]{--collection-bg:#c8b8ff}
+html .studio-shell.home-shell .tool-desk [data-collection=planning]{--collection-bg:#ffb36b}
+html .studio-shell.home-shell .tool-desk [data-collection=media]{--collection-bg:#8fcbff}
+html .studio-shell.home-shell .tool-desk [data-collection=creative]{--collection-bg:#ff9fd2}
+html .studio-shell.home-shell .tool-desk [data-collection=archives]{--collection-bg:#d6ef7c}
+html .studio-shell.home-shell .tool-desk [data-collection=business]{--collection-bg:#ffc9a3}
+/* Converters */
+html .studio-shell.home-shell .desk-converters :is(h2,h3,p,a,span,button){color:var(--hb-ink)}
+html .studio-shell.home-shell .desk-converters .format-picks button{border-radius:999px;background:#ffffff8c;border:0}
+html .studio-shell.home-shell .desk-converters .format-picks button[aria-pressed=true]{background:var(--hb-ink);color:#fff}
+html .studio-shell.home-shell .desk-converters .format-picks button[aria-pressed=true] *{color:#fff}
+html .studio-shell.home-shell .desk-converters .conversion-links a{background:#fff;border:0;border-radius:16px;padding-inline:16px}
+/* Support strip */
+html .studio-shell.home-shell .desk-support a{color:var(--hb-ink);font-weight:650}
+html .studio-shell.home-shell .desk-support .coffee-link{background:#fff;border-radius:999px;padding:0 16px}
+/* FAQ */
+html .studio-shell.home-shell .home-faq details{background:#fff;border:0;border-radius:18px;padding:6px 20px;margin:0 0 10px}
+html .studio-shell.home-shell .home-faq h2{font-size:clamp(1.6rem,2.6vw,2.3rem);letter-spacing:-.035em;margin:0 0 18px;color:var(--hb-ink)}
+html .studio-shell.home-shell .home-faq summary{color:var(--hb-ink);min-height:44px;display:flex;align-items:center}
+html .studio-shell.home-shell .home-faq details p{color:#3b3656}
+/* Dark mode keeps the same bold blocks; page ground behind them stays dark */
+[data-theme=dark] .studio-shell.home-shell{background:#0e0c1c}
+@media(max-width:790px){
+ html .studio-shell.home-shell .tool-desk{padding-inline:0}
+ html .studio-shell.home-shell :is(.desk-hero,.desk-library,.desk-converters,.home-faq){padding-block:28px}
+ html .studio-shell.home-shell .studio-sponsors{border-radius:20px}
+ html .studio-shell.home-shell .desk-card{border-radius:20px}
+}
+html .studio-shell.home-shell .desk-library .desk-search{min-width:min(320px,100%);flex:1 1 320px}
