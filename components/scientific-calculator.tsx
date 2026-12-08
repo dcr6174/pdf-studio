@@ -7,7 +7,7 @@ import './scientific-calculator.css';
 
 type Entry={expression:string;result:string;value:number;angle:AngleMode};
 const basicKeys=[['7','8','9','÷','DEL'],['4','5','6','×','AC'],['1','2','3','−','('],['0','.','%','+',')'],['π','e','Ans','^','=']];
-const scienceKeys=[['sin','cos','tan','log','ln'],['asin','acos','atan','√','cbrt'],['sinh','cosh','tanh','x²','x³'],['nCr','nPr','x!','1/x','abs'],['exp','log₂','logbase','root','atan2'],['floor','ceil','round','min','max']];
+const scienceKeys=[['sin','cos','tan','log','ln'],['asin','acos','atan','√','cbrt'],['sinh','cosh','tanh','x²','x³'],['nCr','nPr','x!','1/x','abs'],['exp','log₂','logbase','root','atan2'],['floor','ceil','round','min','max'],['asinh','acosh','atanh','sign',',']];
 const insertions:Record<string,string>={'÷':'/','×':'*','−':'-','π':'pi','Ans':'ans','√':'sqrt(','x²':'^2','x³':'^3','x!':'!','1/x':'^(-1)','log₂':'log2(','nCr':'ncr(','nPr':'npr('};
 const examples=['sin(30)^2 + cos(30)^2','ncr(10,3)','sqrt(144)+log(1000)','2^3^2'];
 function Graph({angle,ans,memory}:{angle:AngleMode;ans:number;memory:number}){
