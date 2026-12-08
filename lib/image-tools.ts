@@ -1,5 +1,6 @@
 /** Image-only Studio Lab catalog. No PDF routes or engine dependencies. */
 export const imageTools = [
+ {slug:'add-text-to-photo',title:'Add Text to a Photo',description:'Put text on a photo or add a separate caption bar above or below. Export a PNG without uploads.',category:'Create'},
  {slug:'app-icon-generator',title:'App Icon Generator',description:'Turn one image into a ZIP with iOS Xcode assets, Android launcher icons and adaptive foregrounds.',category:'Create'},
  {slug:'screenshot-studio',title:'Screenshot Studio',description:'Add a window frame, colored backdrop and padding to a screenshot. Export a PNG without cropping it to a different aspect ratio.',category:'Create'},
  {slug:'social-image-maker',title:'Social Image Maker',description:'Build a square, portrait, story or landscape PNG with a headline and optional background photo.',category:'Create'},
