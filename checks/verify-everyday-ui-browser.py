@@ -32,7 +32,7 @@ def verify(browser):
     page = desktop.new_page()
     ready(page, "/utilities")
     source_html = page.request.get(origin + "/utilities").text()
-    assert len(set(re.findall(r'href="/utilities/([a-z0-9-]+)"', source_html))) >= 639
+    assert len(set(re.findall(r'href="/utilities/([a-z0-9-]+)"', source_html))) >= 651
     save(page, "PDF-Studio-Utilities-Desktop.png")
     expect(page.get_by_role("button", name="Previous")).to_be_disabled()
     page.get_by_role("button", name="Next", exact=True).click()
@@ -88,6 +88,21 @@ def verify(browser):
     ready(page, "/utilities/find-replace-text")
     page.get_by_role("button", name="Try sample").click()
     expect(page.get_by_role("textbox", name="Result")).to_have_value("A dog and a dog.")
+    ready(page, "/utilities/file-sha-256")
+    page.locator("main input[type=file]").set_input_files(
+        {"name": "abc.txt", "mimeType": "text/plain", "buffer": b"abc"}
+    )
+    page.get_by_role("button", name="Run tool").click()
+    expect(page.get_by_role("textbox", name="Result")).to_have_value(
+        "ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad"
+    )
+    ready(page, "/utilities/base64-to-file")
+    page.get_by_role("button", name="Try sample").click()
+    expect(page.get_by_role("button", name="Download file")).to_be_enabled()
+    with page.expect_download() as file:
+        page.get_by_role("button", name="Download file").click()
+    assert Path(file.value.path()).read_bytes() == b"Hello"
+    assert file.value.suggested_filename == "pdf-studio-decoded.bin"
     desktop.close()
 
     mobile = browser.new_context(viewport={"width": 375, "height": 812}, is_mobile=True, has_touch=True)
