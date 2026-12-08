@@ -1,11 +1,11 @@
-/** One-shot, browser-local PDF transfers. The file is keyed by a random ID in
+/** One-shot, browser-local file transfers. The file is keyed by a random ID in
  * shared IndexedDB; only the sending tab's session keeps its destination and ID.
  */
 import {canonicalPublicPath} from './canonical-routes';
 
 const DB='pdf-studio-handoff', STORE='f', FLAG='pdf-studio.handoff', TTL=3*60*1000;
 export const HANDOFF_READY='pdf-studio:handoff-ready';
-type Ticket={id:string;path:string;expiresAt:number};
+type Ticket={id:string;path:string;expiresAt:number;extension?:string;mime?:string};
 type Row={file:File;expiresAt:number};
 
 function open():Promise<IDBDatabase>{
@@ -24,8 +24,8 @@ function open():Promise<IDBDatabase>{
  });
 }
 
-export async function putHandoff(file:File,destination:string):Promise<Ticket>{
- const ticket={id:crypto.randomUUID(),path:canonicalPublicPath(destination.split(/[?#]/,1)[0]),expiresAt:Date.now()+TTL};
+export async function putHandoff(file:File,destination:string, mime=file.type):Promise<Ticket>{
+ const ticket={extension:file.name.match(/\.[a-z0-9]+$/i)?.[0].toLowerCase() ?? '',mime:mime.toLowerCase(),id:crypto.randomUUID(),path:canonicalPublicPath(destination.split(/[?#]/,1)[0]),expiresAt:Date.now()+TTL};
  const db=await open();
  try{
   await new Promise<void>((resolve,reject)=>{

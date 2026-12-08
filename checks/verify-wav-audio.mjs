@@ -3,12 +3,12 @@ import {audioTools,defaultAudioValues} from '../lib/audio-tools.ts';
 import {decodeWav,encodeWav,processWav,sampleWav,wavInfo,MAX_WAV_BYTES} from '../lib/wav-audio.ts';
 const pcm=(samples,channels=1)=>({rate:8000,channels,samples:Int16Array.from(samples)});
 const edit=(slug,samples,values={},channels=1)=>processWav(pcm(samples,channels),slug,values);
-assert.equal(audioTools.length,20);
+assert.equal(audioTools.filter(tool=>!tool.analysis).length,20);
 assert.equal(new Set(audioTools.map(t=>t.slug)).size,audioTools.length);
 const sample=sampleWav(),bytes=encodeWav(sample),decoded=decodeWav(bytes);
 assert.equal(decoded.rate,16000);assert.equal(decoded.channels,2);
 assert.deepEqual(decoded.samples,sample.samples);assert.equal(wavInfo(decoded).seconds,2);
-for(const tool of audioTools){
+for(const tool of audioTools.filter(tool=>!tool.analysis)){
  const r=processWav(sample,tool.slug,defaultAudioValues(tool));
  const roundtrip=decodeWav(encodeWav(r.audio));
  assert.equal(roundtrip.rate,tool.slug==='wav-speed-pitch'?20000:sample.rate);assert.deepEqual(roundtrip.samples,r.audio.samples);assert.ok(roundtrip.samples.length>0,tool.slug);
@@ -78,3 +78,4 @@ assert.equal(info.peaks[0],0);
 assert.ok(Math.max(...info.peaks)>0.2);
 assert.ok(info.peaks.every(p=>Number.isFinite(p)&&p>=0&&p<=1));
 console.log('PASS: sample waveform and local-media CSP regression.');
+await import('./verify-spectrogram.mjs');

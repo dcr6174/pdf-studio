@@ -4,10 +4,11 @@ import {ArrowDown,ArrowRight,ArrowUpRight,CalendarDays,Calculator,ChartColumn,Co
 import Link from '@/components/browser-link';
 import {everydayCategories,everydayTools,getEverydayTool,isConversionCategory,searchEverydayTools,type Utility} from '@/lib/everyday-tools';
 import {fileTools,searchFileTools} from '@/lib/file-tools';
+import {scientificTool,searchScientificTool} from '@/lib/scientific-calculator';
 import './everyday-tools.css';
 
 const pageSize=24;
-const featured=['json-formatter','word-counter','gst-inclusive','celsius-to-fahrenheit'];
+const featured=['premium-scientific-calculator','json-formatter','word-counter','gst-inclusive','celsius-to-fahrenheit'];
 const groups=['All','Text','Developer','Calculators','Statistics','Design','Dates & time','SEO & websites','Data & spreadsheets','Files','Unit conversions'];
 const icons={Text:Type,Developer:Code2,Calculators:Calculator,Statistics:ChartColumn,Design:Palette,'Dates & time':CalendarDays,'SEO & websites':Search,'Data & spreadsheets':Layers3};
 function ToolCard({tool:t}:{tool:Pick<Utility,'slug'|'title'|'description'|'category'>}){
@@ -21,7 +22,7 @@ function ToolCard({tool:t}:{tool:Pick<Utility,'slug'|'title'|'description'|'cate
 export function EverydayDirectory(){
  const [query,setQuery]=useState(''),[group,setGroup]=useState('All'),[unit,setUnit]=useState('All'),[page,setPage]=useState(0);
  const search=useRef<HTMLInputElement>(null),results=useRef<HTMLHeadingElement>(null),focusResults=useRef(false);
- const shown=useMemo(()=>[...searchEverydayTools(query,group==='Unit conversions'?unit:group),...(group==='All'||group==='Files'?searchFileTools(query):[])]
+ const shown=useMemo(()=>[...searchScientificTool(query,group==='Unit conversions'?'Unit conversions':group),...searchEverydayTools(query,group==='Unit conversions'?unit:group),...(group==='All'||group==='Files'?searchFileTools(query):[])]
   .filter(tool=>group!=='Unit conversions'||isConversionCategory(tool.category))
   .sort((a,b)=>group==='All'&&!query.trim()?Number(isConversionCategory(a.category))-Number(isConversionCategory(b.category)):0),[query,group,unit]);
  const lastPage=Math.max(0,Math.ceil(shown.length/pageSize)-1),current=Math.min(page,lastPage);
@@ -39,13 +40,13 @@ export function EverydayDirectory(){
      <input ref={search} aria-label="Search utilities" type="search" value={query} onChange={e=>{setQuery(e.target.value);setPage(0);}} placeholder="Try JSON, GST or kilograms"/>
      {query?<button aria-label="Clear search" type="button" onClick={()=>{setQuery('');setPage(0);search.current?.focus();}}><X size={18}/></button>:null}
     </div>
-    <p className="everyday-hero-note"><LockKeyhole size={15} aria-hidden="true"/> No uploads or sign-ups <span aria-hidden="true">·</span> {everydayTools.length+fileTools.length} tools and presets</p>
+    <p className="everyday-hero-note"><LockKeyhole size={15} aria-hidden="true"/> No uploads or sign-ups <span aria-hidden="true">·</span> {everydayTools.length+fileTools.length+1} tools and presets</p>
    </div>
    <div className="everyday-orbit" aria-hidden="true"><span/><span/><span/><b><Layers3/></b></div>
   </header>
   {home&&<section className="everyday-featured" aria-labelledby="utility-featured">
    <div className="everyday-section-head"><div><p className="everyday-kicker">Quick starts</p><h2 id="utility-featured">Popular tasks</h2></div><a className="everyday-jump" href="#utility-results">Browse all <ArrowDown size={16} aria-hidden="true"/></a></div>
-   <div className="everyday-grid">{featured.map(slug=>{const t=getEverydayTool(slug);return t?<ToolCard key={slug} tool={t}/>:null;})}</div>
+   <div className="everyday-grid">{featured.map(slug=>{const t=slug===scientificTool.slug?scientificTool:getEverydayTool(slug);return t?<ToolCard key={slug} tool={t}/>:null;})}</div>
   </section>}
   <section>
    <div className="everyday-section-head"><div><p className="everyday-kicker">Tool directory</p><h2 id="utility-results" tabIndex={-1} ref={results}>{query.trim()?'Search results':'Find a tool'}</h2></div><p className="everyday-result-count" role="status">{shown.length} {shown.length===1?'result':'results'}{shown.length>pageSize?' · '+(current*pageSize+1)+'–'+Math.min((current+1)*pageSize,shown.length):''}</p></div>
