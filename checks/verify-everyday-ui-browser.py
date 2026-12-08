@@ -32,7 +32,7 @@ def verify(browser):
     page = desktop.new_page()
     ready(page, "/utilities")
     source_html = page.request.get(origin + "/utilities").text()
-    assert len(set(re.findall(r'href="/utilities/([a-z0-9-]+)"', source_html))) >= 615
+    assert len(set(re.findall(r'href="/utilities/([a-z0-9-]+)"', source_html))) >= 618
     save(page, "PDF-Studio-Utilities-Desktop.png")
     expect(page.get_by_role("button", name="Previous")).to_be_disabled()
     page.get_by_role("button", name="Next", exact=True).click()
@@ -93,8 +93,8 @@ def verify(browser):
     mobile = browser.new_context(viewport={"width": 375, "height": 812}, is_mobile=True, has_touch=True)
     page = mobile.new_page()
     ready(page, "/utilities/gst-inclusive")
-    page.get_by_label("Price before GST").fill("1000")
-    page.get_by_label("GST rate (%)").fill("18")
+    page.get_by_label("Price before GST", exact=True).fill("1000")
+    page.get_by_label("GST rate (%)", exact=True).fill("18")
     page.get_by_role("button", name="Calculate").click()
     expect(page.get_by_role("textbox", name="Result")).to_have_value("1180")
     expect(page.get_by_role("button", name="Copy result")).to_be_in_viewport()
@@ -112,6 +112,14 @@ def verify(browser):
     page.get_by_label("Second integer").fill("36")
     page.get_by_role("button", name="Calculate").click()
     expect(page.get_by_role("textbox", name="Result")).to_have_value("12")
+    ready(page, "/utilities/sip-calculator")
+    expect(page.locator(".everyday-live-number")).to_be_visible()
+    page.get_by_label("Monthly contribution", exact=True).fill("10000")
+    page.get_by_label("Annual rate (%)", exact=True).fill("0")
+    page.get_by_label("Months", exact=True).fill("12")
+    expect(page.locator(".everyday-live-number")).to_contain_text("1,20,000")
+    page.get_by_role("button", name="Calculate").click()
+    expect(page.get_by_role("textbox", name="Result")).to_have_value("120000")
     mobile.close()
 
 
