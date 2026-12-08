@@ -13,6 +13,7 @@ import {getRecent} from '@/lib/recent-tools';
 import {toolIcons} from '@/lib/tool-icons';
 import {HomePdfIntake} from './home-pdf-intake';
 import {DocumentConverters} from './home-collections';
+import {ToolThumb} from './tool-thumb';
 import {SponsorSlots} from './sponsor-slots';
 import './home-explorer.css';
 
@@ -130,7 +131,7 @@ export function HomeExplorer({onNavigate}: {onNavigate: (id: string) => void}) {
             const Icon = (item.pdfId ? toolIcons[item.pdfId] : undefined) ?? icons[item.collection];
             return <article key={item.href} className="desk-card" data-collection={item.collection}>
               <a ref={index === 0 ? firstResult : undefined} href={item.href} onClick={e => follow(e, item)}>
-                <span className="desk-card-meta"><span className="desk-card-icon"><Icon size={21}/></span>{collections[item.collection].label}</span>
+                <ToolThumb kind={item.collection} Icon={Icon}/><span className="desk-card-meta">{collections[item.collection].label}</span>
                 <h3>{item.title}</h3><p>{item.description}</p>
               </a>
               {item.pdfId && <button className="desk-star" type="button" aria-pressed={favourites.includes(item.pdfId)}
