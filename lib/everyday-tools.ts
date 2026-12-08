@@ -320,6 +320,31 @@ color('css-box-shadow','CSS box shadow generator','Enter x, y, blur and spread i
 calc('fd-calculator','Fixed deposit calculator','Enter deposit, annual interest percent, months and compounding periods per year. Returns maturity before tax.','100000 7 36 4',4,([p,r,m,n])=>{if(!Number.isSafeInteger(m)||m<1||m>600||![1,2,4,12].includes(n)||m*n%12!==0)throw Error('Use 1–600 months and 1, 2, 4 or 12 compounding periods per year, with a whole number of periods.');return nonnegative(p)*Math.exp(m*n/12*Math.log1p(nonnegative(r)/(100*n)));});
 calc('bmi-calculator','Adult BMI calculator','Enter weight in kilograms and height in centimetres. Returns adult BMI, a screening measure, not a diagnosis.','70 175',2,([w,h])=>positive(w)/(positive(h)/100)**2);
 calc('take-home-salary','Take-home salary estimate','Enter monthly gross pay, monthly income tax and all other monthly payroll deductions. Does not calculate tax or statutory contributions.','50000 2500 3000',3,([p,t,d])=>{const net=nonnegative(p)-nonnegative(t)-nonnegative(d);if(net<0)throw Error('Deductions exceed gross pay.');return net;});
+// Tax Year 2026–27 (1 April 2026–31 March 2027). Resident individuals,
+// ordinary salary income only; no special-rate income or surcharge cases.
+// Income-tax Act 2025, sections 19, 156 and 202; Finance Act 2026, section 3.
+export function indiaSalaryTax2026(gross:number,otherEligibleDeduction:number){
+ if(!Number.isFinite(gross)||gross<0||gross>5075000||!Number.isFinite(otherEligibleDeduction)||otherEligibleDeduction<0)throw Error('Use salary up to ₹50.75 lakh and nonnegative eligible deductions.');
+ const standard=Math.min(gross,75000);
+ if(otherEligibleDeduction>gross-standard)throw Error('Eligible deductions cannot exceed salary after the standard deduction.');
+ const taxable=Math.round((gross-standard-otherEligibleDeduction)/10)*10;
+ if(taxable>5000000)throw Error('This calculator excludes surcharge cases above ₹50 lakh of taxable income.');
+ const brackets=[[400000,0],[800000,.05],[1200000,.1],[1600000,.15],[2000000,.2],[2400000,.25],[Infinity,.3]];
+ let lower=0,slabTax=0;
+ for(const [upper,rate] of brackets){slabTax+=Math.max(0,Math.min(upper,taxable)-lower)*rate;lower=upper;}
+ const rebate=taxable<=1200000?Math.min(slabTax,60000):0;
+ const marginalRelief=taxable>1200000?Math.max(0,slabTax-(taxable-1200000)):0;
+ const netTax=Math.max(0,slabTax-rebate-marginalRelief),cess=netTax*.04;
+ const tax=Math.round((netTax+cess)/10)*10;
+ return {gross,standard,otherEligibleDeduction,taxable,slabTax,rebate,marginalRelief,cess,tax,monthlyTax:tax/12};
+}
+calc('income-tax-india-2026-27','India income tax calculator · TY 2026–27','Estimate new-regime tax for resident individuals with ordinary salary income only. Enter annual salary before standard deduction and other eligible new-regime deductions; excludes special-rate income and surcharge.','1500000 0',2,([gross,d])=>indiaSalaryTax2026(gross,d).tax);
+calc('rd-calculator','Recurring deposit estimate','Enter monthly deposit, annual interest percent and months. Monthly compounding, deposits at month-end; actual bank RD terms may differ.','5000 7 24',3,([p,r,m])=>{if(!Number.isSafeInteger(m)||m<1||m>600)throw Error('Use 1–600 whole months.');const i=nonnegative(r)/1200;return nonnegative(p)*(i===0?m:Math.expm1(m*Math.log1p(i))/i);});
+calc('cagr-calculator','CAGR calculator','Enter starting value, ending value and years. Returns compounded annual growth percentage, excluding interim cash flows.','100000 200000 5',3,([a,b,y])=>Math.expm1(Math.log(positive(b)/positive(a))/positive(y))*100);
+calc('inflation-calculator','Inflation calculator','Enter current price, annual inflation percentage and years. Returns estimated future price.','100000 6 10',3,([p,r,y])=>nonnegative(p)*Math.exp(nonnegative(y)*Math.log1p(nonnegative(r)/100)));
+calc('purchasing-power','Future purchasing power','Enter future amount, annual inflation percentage and years. Returns its equivalent in today’s money.','100000 6 10',3,([p,r,y])=>nonnegative(p)*Math.exp(-nonnegative(y)*Math.log1p(nonnegative(r)/100)));
+calc('daily-interest-estimate','Daily interest estimate','Enter principal and annual interest percentage. Simple interest per day using a 365-day year, before tax.','100000 5.5',2,([p,r])=>nonnegative(p)*nonnegative(r)/36500);
+
 export const everydayTools:readonly Utility[]=list;
 export const everydayCategories=[...new Set(list.map(t=>t.category))];
 const utilityBySlug=new Map(list.map(tool=>[tool.slug,tool]));
