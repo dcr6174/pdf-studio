@@ -28,6 +28,11 @@ def verify(browser):
     desktop = browser.new_context(viewport={"width": 1440, "height": 1000})
     page = desktop.new_page()
     home(page)
+    proof = page.get_by_role("list", name="PDF Studio community and next milestone")
+    expect(proof.get_by_text("300K+", exact=True)).to_be_visible()
+    expect(proof.get_by_text("users and counting", exact=True)).to_be_visible()
+    goal = proof.get_by_role("listitem").filter(has_text="1,000 tools")
+    expect(goal.get_by_text("Goal by Eid", exact=True)).to_be_visible()
     hero_effect = page.locator(".hx-hero").evaluate("(hero) => getComputedStyle(hero, '::before').animationName")
     assert hero_effect == "none", hero_effect
     expect(page.get_by_role("button", name="Choose PDF", exact=True)).to_have_count(1)

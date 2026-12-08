@@ -37,7 +37,7 @@ export function encodeWav(audio:WavAudio):ArrayBuffer{
  name(0,'RIFF');v.setUint32(4,bytes.byteLength-8,true);name(8,'WAVE');name(12,'fmt ');v.setUint32(16,16,true);v.setUint16(20,1,true);v.setUint16(22,audio.channels,true);v.setUint32(24,audio.rate,true);v.setUint32(28,audio.rate*audio.channels*2,true);v.setUint16(32,audio.channels*2,true);v.setUint16(34,16,true);name(36,'data');v.setUint32(40,audio.samples.length*2,true);
  for(let i=0;i<audio.samples.length;i++)v.setInt16(44+i*2,audio.samples[i],true);return bytes;
 }
-export function wavInfo(audio:WavAudio){check(audio);let peak=0,sum=0;for(const sample of audio.samples){const n=sample/32768;peak=Math.max(peak,Math.abs(n));sum+=n*n;}return {seconds:audio.samples.length/audio.channels/audio.rate,rate:audio.rate,channels:audio.channels,peakDb:peak===0?null:20*Math.log10(peak),rmsDb:sum===0?null:10*Math.log10(sum/audio.samples.length)};}
+export function wavInfo(audio:WavAudio){check(audio);let peak=0,sum=0;const buckets=64,peaks=Array<number>(buckets).fill(0),length=audio.samples.length;for(let i=0;i<length;i++){const n=audio.samples[i]/32768,abs=Math.abs(n),bucket=Math.floor(Math.floor(i/audio.channels)*buckets/(length/audio.channels));peak=Math.max(peak,abs);peaks[bucket]=Math.max(peaks[bucket],abs);sum+=n*n;}return {peaks,seconds:audio.samples.length/audio.channels/audio.rate,rate:audio.rate,channels:audio.channels,peakDb:peak===0?null:20*Math.log10(peak),rmsDb:sum===0?null:10*Math.log10(sum/audio.samples.length)};}
 function setting(values:Record<string,string>,key:string,min:number,max:number){const raw=values[key],n=Number(raw);if(!raw?.trim()||!Number.isFinite(n)||n<min||n>max)throw Error('Check '+key+': use a number from '+min+' to '+max+'.');return n;}
 export function processWav(source:WavAudio,slug:string,values:Record<string,string>):WavResult{
  check(source);const {samples,rate,channels}=source,frames=samples.length/channels,seconds=frames/rate;let output:Int16Array,clipped=0,note:string|undefined;
@@ -76,6 +76,57 @@ export function processWav(source:WavAudio,slug:string,values:Record<string,stri
   const before=Math.round(setting(values,'before',0,60)*rate)*channels,after=Math.round(setting(values,'after',0,60)*rate)*channels;
   if(before+samples.length+after>MAX_SAMPLES)throw Error('The padded result exceeds 32 MiB.');
   output=new Int16Array(before+samples.length+after);output.set(samples,before);return result(output);
+ }
+ if(slug==='wav-cut-section'){
+  const a=Math.round(setting(values,'start',0,seconds)*rate),b=Math.round(setting(values,'end',0,seconds)*rate);
+  if(b<=a||b-a>=frames)throw Error('Select a nonempty interval that leaves at least one audio frame.');
+  output=new Int16Array((frames-b+a)*channels);output.set(samples.subarray(0,a*channels));output.set(samples.subarray(b*channels),a*channels);return result(output);
+ }
+ if(slug==='wav-repeat'){
+  const count=setting(values,'count',1,20);if(!Number.isInteger(count))throw Error('Use a whole number of copies.');
+  if(samples.length*count>MAX_SAMPLES)throw Error('The repeated result exceeds 32 MiB.');
+  output=new Int16Array(samples.length*count);for(let i=0;i<count;i++)output.set(samples,i*samples.length);return result(output);
+ }
+ if(slug==='wav-swap-channels'||slug==='wav-stereo-balance'){
+  if(channels!==2)throw Error('This operation requires stereo audio.');
+  output=new Int16Array(samples.length);
+  if(slug==='wav-swap-channels'){for(let i=0;i<samples.length;i+=2){output[i]=samples[i+1];output[i+1]=samples[i];}}
+  else{const b=setting(values,'balance',-100,100)/100,l=1-Math.max(0,b),r=1+Math.min(0,b);for(let i=0;i<samples.length;i+=2){output[i]=Math.round(samples[i]*l);output[i+1]=Math.round(samples[i+1]*r);}}
+  return result(output);
+ }
+ if(slug==='wav-polarity'){
+  output=new Int16Array(samples.length);for(let i=0;i<samples.length;i++)output[i]=bounded(-samples[i]);return result(output);
+ }
+ if(slug==='wav-peak-limiter'){
+  const ceiling=Math.max(1,Math.round(32767*Math.pow(10,setting(values,'ceiling',-60,0)/20)));
+  let limited=0;output=new Int16Array(samples.length);
+  for(let i=0;i<samples.length;i++){const v=Math.max(-ceiling,Math.min(ceiling,samples[i]));if(v!==samples[i])limited++;output[i]=v;}
+  note=limited.toLocaleString('en-IN')+' samples limited. Hard limiting can introduce distortion.';return result(output);
+ }
+ if(slug==='wav-dc-offset'){
+  const means=new Float64Array(channels);for(let i=0;i<samples.length;i++)means[i%channels]+=samples[i]/frames;
+  output=new Int16Array(samples.length);for(let i=0;i<samples.length;i++)output[i]=bounded(samples[i]-means[i%channels]);return result(output);
+ }
+ if(slug==='wav-speed-pitch'){
+  const nextRate=Math.round(rate*setting(values,'speed',.5,2));
+  if(nextRate<8000||nextRate>192000)throw Error('Choose a speed that keeps the output sample rate within 8–192 kHz.');
+  const audio={rate:nextRate,channels,samples:samples.slice()};check(audio);
+  return {audio,clipped:0,note:'Playback speed and pitch change together. Audio samples are unchanged.'};
+ }
+ if(slug==='wav-echo'){
+  const delay=Math.max(1,Math.round(setting(values,'delay',10,2000)*rate/1000))*channels,mix=setting(values,'mix',0,100)/100;
+  if(mix===0)return result(samples.slice());
+  if(samples.length+delay>MAX_SAMPLES)throw Error('The echo tail would exceed 32 MiB.');
+  output=new Int16Array(samples.length+delay);
+  for(let i=0;i<output.length;i++)output[i]=bounded((i<samples.length?samples[i]:0)+(i>=delay?samples[i-delay]*mix:0));
+  return result(output);
+ }
+ if(slug==='wav-low-pass'){
+  const frequency=setting(values,'frequency',20,Math.min(20000,rate/2));
+  const alpha=-Math.expm1(-2*Math.PI*frequency/rate),previous=new Float64Array(channels);
+  output=new Int16Array(samples.length);
+  for(let i=0;i<samples.length;i++){const c=i%channels;if(i<channels)previous[c]=samples[i];else previous[c]+=alpha*(samples[i]-previous[c]);output[i]=bounded(previous[c]);}
+  return result(output);
  }
  throw Error('Unknown audio tool.');
 }
