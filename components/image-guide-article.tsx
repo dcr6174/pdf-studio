@@ -9,6 +9,21 @@ import {
 } from "lucide-react";
 import { imageGuides, type ImageGuide } from "@/lib/image-guides";
 import { imageTools } from "@/lib/image-tools";
+import { seoTools } from "@/lib/seo-tools";
+import { PDF_TOOL_COUNT } from "@/lib/tools";
+
+/** PDF tools that continue an image task. Slugs are checked against the live catalogue before linking. */
+const pdfForGuide: Record<string, string[]> = {
+  "image-metadata-remover": ["remove-pdf-metadata", "privacy-scanner"],
+  "image-blur": ["redact-pdf", "privacy-scanner"],
+  "image-pixelate": ["redact-pdf", "privacy-scanner"],
+  "signature-cleaner": ["sign-pdf", "images-to-pdf"],
+  "image-watermark": ["add-watermark", "images-to-pdf"],
+  "passport-photo": ["images-to-pdf", "compress-pdf"],
+  "image-size-reducer": ["compress-pdf-to-100kb", "images-to-pdf"],
+  "image-compressor": ["compress-pdf", "images-to-pdf"],
+};
+const pdfDefault = ["images-to-pdf", "pdf-to-jpg"];
 export function guideWordCount(g: ImageGuide) {
   return [
     g.intro,
@@ -30,6 +45,9 @@ export function ImageGuideArticle({ guide: g }: { guide: ImageGuide }) {
     year: "numeric",
     timeZone: "UTC",
   });
+  const pdfLinks = (pdfForGuide[g.slug] || pdfDefault)
+    .map((s) => seoTools.find((t) => t.slug === s))
+    .filter((t): t is NonNullable<typeof t> => !!t);
   const related = g.related
     .map((slug) => imageGuides.find((other) => other.slug === slug))
     .filter((other): other is ImageGuide => !!other)
@@ -259,6 +277,18 @@ export function ImageGuideArticle({ guide: g }: { guide: ImageGuide }) {
                 </Link>
               ))}
             </div>
+          </section>
+        )}
+        {pdfLinks.length > 0 && (
+          <section aria-labelledby="ig-pdf-tools">
+            <h2 id="ig-pdf-tools">Next step with PDFs</h2>
+            <p>Need this picture inside a document, or a PDF turned into pictures? These tools also run in your browser.</p>
+            <ul>
+              {pdfLinks.map((t) => (
+                <li key={t.slug}><Link href={"/tools/" + t.slug}>{t.title}</Link>: {t.heading}</li>
+              ))}
+            </ul>
+            <p><Link href="/tools">Browse all {PDF_TOOL_COUNT} PDF tools →</Link> · <Link href="/utilities">Everyday utilities</Link></p>
           </section>
         )}
       </article>
