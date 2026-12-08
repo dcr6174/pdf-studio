@@ -3,7 +3,7 @@ import {fileTools,runFileTool,searchFileTools} from '../lib/file-tools.ts';
 import {everydayTools} from '../lib/everyday-tools.ts';
 const make=(value,name='sample.txt')=>new File([value],name);
 const run=runFileTool;
-assert.equal(fileTools.length,16);
+assert.equal(fileTools.length,21);
 assert.equal(new Set([...fileTools,...everydayTools].map(t=>t.slug)).size,fileTools.length+everydayTools.length,'all utility routes unique');
 assert.equal(new Set([...fileTools,...everydayTools].map(t=>t.description)).size,fileTools.length+everydayTools.length,'all descriptions unique');
 for(const t of fileTools){const r=await run(t.slug,t.sample());assert.ok(r.summary,t.slug);if(r.download){assert.ok(r.filename?.startsWith('pdf-studio-'),t.slug);assert.ok(r.download instanceof Blob);}}
@@ -34,7 +34,7 @@ await assert.rejects(()=>run('file-compare',[make('abc')]),/exactly 2/);
 await assert.rejects(()=>run('file-to-base64',[make(new Uint8Array(2*1024*1024+1))]),/2 MiB/);
 assert.ok(searchFileTools('sha-256 file').some(t=>t.slug==='file-sha-256'));
 assert.equal(searchFileTools('not-a-real-utility').length,0);
-console.log('PASS: sixteen file utility samples, exact checksums, binary roundtrip, UTF-8 validation, signatures, BOM and newline preservation, file limits and search.');
+console.log('PASS: 21 file utility samples, exact checksums, binary roundtrip, UTF-8 validation, signatures, BOM and newline preservation, file limits and search.');
 
 const srt='1\r\n00:00:00,500 --> 00:00:02,000\r\nA & B తెలుగు\r\n\r\n2\r\n00:00:01,750 --> 00:00:03,000\r\nSecond cue\r\n';
 const vtt=await run('srt-to-vtt',[make(srt,'sample.srt')]);
@@ -53,3 +53,35 @@ await assert.rejects(()=>run('srt-to-vtt',[make('1\n00:90:00,000 --> 00:00:02,00
 await assert.rejects(()=>run('vtt-to-srt',[make('WEBVTT\n\n00:00.000 --> 00:01.000\n<b>Hello</b>')]),/plain-text cues/);
 await assert.rejects(()=>run('srt-to-vtt',[make('WEBVTT\n\n00:00.000 --> 00:01.000\nHello')]),/Choose an SRT/);
 console.log('PASS: SRT/WebVTT roundtrip, Unicode text, timing overlap report, discarded positioning disclosure, invalid timestamps and markup rejection.');
+
+const png=fileTools.find(t=>t.slug==='image-requirements-audit').sample()[0];
+assert.match((await run('image-requirements-audit',[png])).summary,/PNG · 1 × 1 px/);
+assert.match((await run('image-requirements-audit',[png],{width:'1',height:'1',format:'PNG',limit:'1'})).summary,/^Matches/);
+assert.match((await run('image-requirements-audit',[png],{width:'2',format:'JPEG'})).summary,/Stored width does not match 2 px[\s\S]*Expected JPEG/);
+await assert.rejects(()=>run('image-requirements-audit',[make('not an image.png')]),/dimensions/);
+await assert.rejects(()=>run('image-requirements-audit',[png],{height:'1.5'}),/whole number/);
+const jpegHeader=Uint8Array.of(255,216,255,224,0,4,0,0,255,192,0,11,8,0,100,0,200,1,1,17,0,255,217);
+assert.match((await run('image-requirements-audit',[make(jpegHeader,'wrong.png')],{format:'JPEG'})).summary,/JPEG · 200 × 100 px/);
+await assert.rejects(()=>run('image-requirements-audit',[make(jpegHeader.slice(0,18),'truncated.jpg')]),/dimensions/);
+
+const small=make('x'.repeat(1024),'fits.txt'), large=make('x'.repeat(1025),'over.txt');
+assert.match((await run('attachment-size-budget',[small],{total:'1',each:'1'})).summary,/^Within both limits[\s\S]*remaining: 0 bytes/);
+assert.match((await run('attachment-size-budget',[small,large],{total:'2',each:'1'})).summary,/Over the total limit by 1 bytes[\s\S]*individual limit: 1/);
+assert.match((await run('attachment-size-budget',[small,small],{total:'1',each:'1'})).summary,/Over the total limit by 1024 bytes[\s\S]*individual limit: 0/);
+const dupes=await run('find-duplicate-files',[make('one','A'),make('one','renamed'),make('two','B'),make('two','another'),make('two','third')]);
+assert.match(dupes.summary,/2 duplicate groups · 3 additional copies[\s\S]*"A", "renamed"[\s\S]*"B", "another", "third"/);
+assert.match((await run('find-duplicate-files',[make('one','same'),make('two','same')])).summary,/^0 duplicate groups/);
+await assert.rejects(()=>run('find-duplicate-files',[small]),/2–20/);
+await assert.rejects(()=>run('attachment-size-budget',Array(21).fill(small)),/1–20/);
+const big=make(new Uint8Array(14*1024*1024));
+await assert.rejects(()=>run('find-duplicate-files',Array(5).fill(big)),/64 MiB/);
+
+const utf16be=make(Uint8Array.of(254,255,0,65,216,60,223,13,0,13,0,10));
+assert.deepEqual(new Uint8Array(await (await run('utf16-to-utf8-file',[utf16be])).download.arrayBuffer()),new TextEncoder().encode('A🌍\r\n'));
+assert.equal(await (await run('utf16-to-utf8-file',[make(Uint8Array.of(255,254,65,0))])).download.text(),'A');
+await assert.rejects(()=>run('utf16-to-utf8-file',[make(Uint8Array.of(255,254,65))]),/Invalid UTF-16/);
+await assert.rejects(()=>run('utf16-to-utf8-file',[make('UTF-8')]),/byte-order mark/);
+assert.match((await run('text-file-line-length-audit',[make('🌍🌍\r\nabc\r\nxy\n')],{limit:'2'})).summary,/^Lines over 2 characters: 1 of 3\nLongest line: 3 characters\nFirst 1 over-limit line numbers: 2/);
+assert.match((await run('text-file-line-length-audit',[make('')])).summary,/0 of 0/);
+await assert.rejects(()=>run('text-file-line-length-audit',[make(Uint8Array.of(255))]));
+console.log('PASS: five distinct file workflows: image signatures and requirements, attachment bounds, exact duplicate groups, UTF-16 conversion and Unicode line limits.');
