@@ -24,6 +24,8 @@ const imageToolsModule=asModule(await readFile(new URL('lib/image-tools.ts',root
 const {imageTools}=await import(imageToolsModule);
 const everydaySource=await readFile(new URL('lib/everyday-tools.ts',root),'utf8');
 const {everydayTools}=await import(asModule(everydaySource));
+const fileSource=await readFile(new URL('lib/file-tools.ts',root),'utf8');
+const {fileTools}=await import(asModule(fileSource));
 const {creativeTools}=await import(asModule((await readFile(new URL('lib/lab-studios.ts',root),'utf8')).replace('"./image-tools"',JSON.stringify(imageToolsModule))));
 const {comparisons}=await import(asModule(await readFile(new URL('lib/comparisons.ts',root),'utf8')));
 GlobalFonts.registerFromPath(new URL('public/fonts/NotoSans-Regular.ttf',root).pathname,'Studio Sans');
@@ -57,8 +59,9 @@ pages.push(...imageGuides.map(g=>({path:'/lab/guides/'+g.slug,content:JSON.strin
 pages.push({path:'/lab',content:await Promise.all(['app/lab/page.tsx','components/lab-directory.tsx','app/lab/lab.css'].map(file=>readFile(new URL(file,root),'utf8'))).then(parts=>parts.join(''))});
 pages.push({path:'/lab/image-studio',content:await Promise.all(['app/lab/image-studio/page.tsx','app/lab/image-studio/image-studio.css','lib/image-tools.ts'].map(file=>readFile(new URL(file,root),'utf8'))).then(parts=>parts.join(''))});
 pages.push({path:'/lab/creative-studio',content:(await readFile(new URL('app/lab/creative-studio/page.tsx',root),'utf8'))+(await readFile(new URL('components/creative-directory.tsx',root),'utf8'))+(await readFile(new URL('lib/lab-studios.ts',root),'utf8'))});
-pages.push({path:'/utilities',content:everydaySource+(await readFile(new URL('app/utilities/page.tsx',root),'utf8'))});
+pages.push({path:'/utilities',content:everydaySource+fileSource+(await readFile(new URL('app/utilities/page.tsx',root),'utf8'))});
 pages.push(...everydayTools.map(t=>({path:'/utilities/'+t.slug,content:JSON.stringify(t)+t.run.toString()})));
+pages.push(...fileTools.map(t=>({path:'/utilities/'+t.slug,content:JSON.stringify(t)+t.run.toString()})));
 const audioSource=await readFile(new URL('lib/audio-tools.ts',root),'utf8');
 const {audioTools}=await import(asModule(audioSource));
 pages.push({path:'/media',content:audioSource+(await readFile(new URL('app/media/page.tsx',root),'utf8'))});
