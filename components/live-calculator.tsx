@@ -1,4 +1,4 @@
-import type {Utility} from '@/lib/everyday-tools';
+import {indiaSalaryTax2026,type Utility} from '@/lib/everyday-tools';
 type Slider={min:number;max:number;step:number};
 type Config={sliders:(Slider|null)[];label:string;currency?:boolean;note?:string};
 const slider=(min:number,max:number,step:number):Slider=>({min,max,step});
@@ -8,6 +8,12 @@ export const liveCalculatorConfig:Record<string,Config>={
  'emi-calculator':{sliders:[slider(0,10000000,10000),rate,months],label:'Monthly EMI',currency:true,note:'Fixed-rate amortizing loan; excludes fees and prepayments.'},
  'gst-inclusive':{sliders:[money,slider(0,40,.5)],label:'Price including GST',currency:true,note:'Enter the rate applicable to your transaction. This is not a GST rate lookup.'},
  'gst-exclusive':{sliders:[money,slider(0,40,.5)],label:'Price before GST',currency:true,note:'Enter the rate applicable to your transaction.'},
+ 'income-tax-india-2026-27':{sliders:[slider(0,5075000,25000),null],label:'Estimated annual tax',currency:true,note:'TY 2026–27 (April 2026–March 2027), resident individual, new regime, ordinary salary only. Excludes capital gains, other special-rate income, surcharge, arrears and TDS credits. Enter only eligible additional new-regime deductions; verify independently before filing.'},
+ 'rd-calculator':{sliders:[slider(0,100000,500),rate,months],label:'Estimated maturity',currency:true,note:'Month-end deposits with monthly compounding; actual bank RD terms may differ.'},
+ 'cagr-calculator':{sliders:[slider(1000,1000000,1000),slider(1000,1000000,1000),slider(1,30,1)],label:'Annual growth (%)'},
+ 'inflation-calculator':{sliders:[money,rate,slider(0,30,1)],label:'Estimated future price',currency:true},
+ 'purchasing-power':{sliders:[money,rate,slider(0,30,1)],label:'Value in today’s rupees',currency:true},
+ 'daily-interest-estimate':{sliders:[money,rate],label:'Estimated daily interest',currency:true,note:'Simple interest divided by 365, before tax. Actual bank crediting conventions may differ.'},
  'fd-calculator':{sliders:[money,rate,months,null],label:'Estimated maturity',currency:true,note:'Before taxes; assumes interest compounds at the selected frequency and a whole number of periods.'},
  'bmi-calculator':{sliders:[slider(30,200,.5),slider(100,220,1)],label:'Body mass index',note:'Adult screening measure only. Not suitable for children or pregnancy, and not a diagnosis.'},
  'take-home-salary':{sliders:[slider(0,300000,1000),slider(0,100000,500),slider(0,100000,500)],label:'Monthly take-home pay',currency:true,note:'Uses the deductions you enter; no automatic tax, PF or other statutory calculations.'},
@@ -31,7 +37,7 @@ export function LiveCalculatorResult({slug,tool,parts}:{slug:string;tool:Utility
  let slices:Slice[]=[];
  if(result!==undefined){
   const [a,b,m]=p;
-  if(slug==='sip-calculator')slices=[{label:'Total contributions',value:a*m},{label:'Estimated growth',value:result-a*m}];
+  if(slug==='sip-calculator'||slug==='rd-calculator')slices=[{label:'Total contributions',value:a*m},{label:'Estimated growth',value:result-a*m}];
   else if(slug==='emi-calculator')slices=[{label:'Principal',value:a},{label:'Total interest',value:result*m-a}];
   else if(slug==='fd-calculator'||slug==='compound-interest')slices=[{label:'Principal',value:a},{label:'Interest',value:result-a}];
   else if(slug==='gst-inclusive')slices=[{label:'Base amount',value:a},{label:'GST',value:result-a}];
