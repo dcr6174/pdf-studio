@@ -32,7 +32,7 @@ def verify(browser):
     page = desktop.new_page()
     ready(page, "/utilities")
     source_html = page.request.get(origin + "/utilities").text()
-    assert len(set(re.findall(r'href="/utilities/([a-z0-9-]+)"', source_html))) >= 653
+    assert len(set(re.findall(r'href="/utilities/([a-z0-9-]+)"', source_html))) >= 667
     save(page, "PDF-Studio-Utilities-Desktop.png")
     expect(page.get_by_role("button", name="Previous")).to_be_disabled()
     page.get_by_role("button", name="Next", exact=True).click()
@@ -99,6 +99,16 @@ def verify(browser):
         page.get_by_role("button", name="Download CSV").click()
     assert csv_download.value.suggested_filename == "pdf-studio-csv-deduplicate-rows.csv"
     assert Path(csv_download.value.path()).read_text() == "name,id\nAlice,001\nBob,002"
+    ready(page, "/utilities/ipv4-subnet-calculator")
+    page.get_by_role("button", name="Try sample").click()
+    expect(page.get_by_role("textbox", name="Result")).to_have_value(re.compile(r'"network": "192\.168\.1\.0/24"'))
+    ready(page, "/utilities/literal-text-redactor")
+    page.get_by_role("textbox", name="Input", exact=True).fill("secret\nA secret and another secret")
+    page.get_by_role("button", name="Run tool").click()
+    expect(page.get_by_role("textbox", name="Result")).to_have_value("A [REDACTED] and another [REDACTED]")
+    page.get_by_role("button", name="Clear", exact=True).click()
+    expect(page.get_by_role("textbox", name="Input", exact=True)).to_have_value("")
+    expect(page.get_by_role("textbox", name="Result")).to_have_value("")
     desktop.close()
 
     mobile = browser.new_context(viewport={"width": 375, "height": 812}, is_mobile=True, has_touch=True)
