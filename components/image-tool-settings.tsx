@@ -332,6 +332,23 @@ export function ImageToolSettings(p: Props) {
           100,
           slug === "image-pixelate" ? " px" : "%",
         )}
+      {(["image-invert", "image-sepia", "image-vignette", "image-tint"] as const).some(mode=>mode===slug) && slider("Effect strength", "amount", 0, 100)}
+      {slug === "image-threshold" && slider("Luminance threshold", "amount", 0, 255, "")}
+      {slug === "image-posterize" && slider("Levels per RGB channel", "amount", 2, 16, "")}
+      {slug === "image-gamma" && (
+        <>
+          <label>Gamma <span className="iw-range"><input type="range" min={10} max={300} step={5} value={s.amount} onChange={e=>update({amount:Number(e.target.value)})}/><output>{(s.amount/100).toFixed(2)}</output></span></label>
+          <p className="iw-hint">1.00 leaves tones unchanged. Higher values brighten midtones; lower values darken them.</p>
+        </>
+      )}
+      {slug === "image-border" && (
+        <>
+          {slider("Border width", "amount", 1, 100, " px")}
+          <label>Border color<input type="color" value={s.background} onChange={e=>update({background:e.target.value})}/></label>
+          <p className="iw-hint">Output adds the border width on every side. The original photo is not cropped.</p>
+        </>
+      )}
+      {slug === "image-tint" && <label>Tint color<input type="color" value={s.detail} onChange={e=>update({detail:e.target.value})}/></label>}
       {slug === "image-adjustments" && (
         <>
           {slider("Brightness", "amount", 10, 200)}
@@ -814,6 +831,7 @@ export function ImageToolSettings(p: Props) {
                 "image-resizer",
                 "svg-to-image",
                 "image-rotate",
+                "image-border",
                 "image-background-remover",
               ].includes(slug) && (
                 <label className="iw-check">
