@@ -9,6 +9,16 @@ import {liveCalculatorConfig,LiveCalculatorResult} from './live-calculator';
 type Field={name:string;mode?:'date'|'decimal'};
 const decimal=(...names:string[]):Field[]=>names.map(name=>({name,mode:'decimal'}));
 const fieldsByTool:Record<string,Field[]>={
+ 'annulus-area':decimal('Outer radius','Inner radius'),
+ 'cylinder-surface-area':decimal('Radius','Height'),
+ 'cone-surface-area':decimal('Base radius','Height'),
+ 'frustum-volume':decimal('First radius','Second radius','Height'),
+ 'regular-polygon-area':decimal('Number of sides','Side length'),
+ 'coordinate-distance':decimal('x1','y1','x2','y2'),
+ 'degrees-to-radians':decimal('Angle (degrees)'),
+ 'radians-to-degrees':decimal('Angle (radians)'),
+ 'gear-ratio':decimal('Driving gear teeth','Driven gear teeth'),
+ 'paint-coverage-estimate':decimal('Surface area (m²)','Coverage (m²/L per coat)','Number of coats'),
  'percentage-calculator':decimal('Percentage (%)','Base amount'),
  'percentage-change':decimal('Original amount','New amount'),
  'percentage-of-total':decimal('Part','Total'),
