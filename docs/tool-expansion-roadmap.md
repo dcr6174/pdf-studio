@@ -30,6 +30,15 @@ Baseline: 102 PDF tasks and 564 everyday utility entries (including 424 conversi
 
 Twelve new tasks: select and reorder columns, rename a header, filter by an exact value, trim cell edges, remove blank rows, deduplicate by key, count records by group, sum exact decimals by group, fill blank cells, mask columns, find missing required values, and turn a table into Markdown. These are not conversion presets or alternative routes for the existing CSV inspector.
 
-Use a working CSV sample and independently check the result before counting a tool. The grouped-sum test includes decimal cents and values beyond JavaScript's safe integer range. The browser walkthrough checks a real CSV import/download, stale-result clearing and a 360px layout. CSV files remain local; spreadsheet import behavior is separate from what the tool does.
+Use a working CSV sample and independently check the result before counting a tool. The tests include quoted compound keys, leading zeros, exact cell comparisons and bounded pivot/unpivot output. The browser walkthrough checks a real CSV import/download, stale-result clearing and a 360px layout. CSV files remain local; spreadsheet import behavior is separate from what the tool does.
 
 For the 1,200-tool goal, track independently usable tasks first. Report the 424 directional unit presets separately rather than treating them as 424 new workflows.
+
+## Ideas for future batches
+
+- Document review: visual change heatmap, missing-page checklist, paper-size and orientation report, and side-by-side text diff.
+- Form preparation: print-safe image margins, exact-width photo crop, signature image padding, attachment size audit, and batch JPEG size validation without claims about a particular portal.
+- File quality: archive manifest, CSV header/schema comparison, document naming templates, relative-path cleanup and duplicate filename analysis.
+- Audio and captions: sample playback checks before new releases, clipping detection, loudness reports, subtitle timing repair, and waveform markers.
+- Accessibility: text contrast alternatives, reading-order checks, accessible HTML table captions, and keyboard-first workflows.
+- Planning: rolling work-hour totals, weighted shortlist scoring, and study review dates. Keep any finance or statutory figures source-verified and clearly dated.

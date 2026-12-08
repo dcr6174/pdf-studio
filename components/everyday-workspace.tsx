@@ -84,7 +84,7 @@ export function EverydayWorkspace({slug}:{slug:string}){
  const isConversion=isConversionCategory(tool.category);
  const fields=fieldsByTool[slug]??(isConversion?decimal(tool.label):undefined);
  const table=tool.table, settings=table?.settings??[];
- const canImport=!fields&&['Text','Developer','Statistics','SEO & websites','Tables & CSV'].includes(tool.category);
+ const canImport=!fields&&['Text','Developer','Statistics','SEO & websites','Data & spreadsheets'].includes(tool.category);
  const value=fields?fields.map((_,i)=>parts[i]??'').join(' '):settings.length?[...settings.map((_,i)=>parts[i]??''),input].join('\n'):input;
  const hasInput=fields?fields.every((_,i)=>!!parts[i]?.trim()):!!input.trim()&&settings.every((_,i)=>!!parts[i]?.trim());
  const canClear=!!input||parts.some(Boolean)||done||!!error;
@@ -120,9 +120,11 @@ export function EverydayWorkspace({slug}:{slug:string}){
   try{await navigator.clipboard.writeText(output);if(current===request.current)setNotice('Result copied.');}
   catch{if(current===request.current){outputRef.current?.focus();outputRef.current?.select();setNotice('Result selected. Copy it using your device.');}}
  }
+ const csvOutput=['json-to-csv','tsv-to-csv','csv-transpose','csv-sort-rows','csv-deduplicate-rows','csv-remove-blank-rows','csv-trim-cells','csv-select-columns','csv-rename-column','csv-filter-equals','csv-group-count','csv-group-sum','csv-add-row-number'].includes(slug);
+ const extension=table?.format??(csvOutput?'csv':['csv-column-statistics','csv-missing-values','csv-to-json'].includes(slug)?'json':slug==='csv-to-html-table'?'html':'txt');
  function download(){
-  const format=table?.format??'txt';
-  const mime=format==='csv'?'text/csv':format==='md'?'text/markdown':'text/plain';
+  const format=extension;
+  const mime=format==='csv'?'text/csv':format==='md'?'text/markdown':format==='json'?'application/json':'text/plain';
   const url=URL.createObjectURL(new Blob([output],{type:mime+';charset=utf-8'}));
   const a=document.createElement('a');a.href=url;a.download='pdf-studio-'+slug+'.'+format;a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);
   setNotice('Download started.');
@@ -152,11 +154,11 @@ export function EverydayWorkspace({slug}:{slug:string}){
    <div ref={resultPane} className="everyday-pane everyday-output" aria-busy={busy}>
     <div className="everyday-pane-header"><span className="everyday-step" aria-hidden="true">02</span><h2><label htmlFor="everyday-output">Result</label></h2></div>
     <div className="everyday-pane-content everyday-result-stack">{liveConfig&&<LiveCalculatorResult slug={slug} tool={tool} parts={parts}/>}<textarea ref={outputRef} id="everyday-output" value={output} readOnly placeholder={done?'No output for this input.':'Your result will appear here.'}/></div>
-    <div className="everyday-pane-actions"><button type="button" className="everyday-button" disabled={!outputActions} onClick={()=>void copy()}><Clipboard size={16} aria-hidden="true"/> Copy result</button><button type="button" className="everyday-button" disabled={!outputActions} onClick={download}><Download size={16} aria-hidden="true"/> {table?.format==='csv'?'Download CSV':table?.format==='md'?'Download Markdown':'Download text'}</button></div>
+    <div className="everyday-pane-actions"><button type="button" className="everyday-button" disabled={!outputActions} onClick={()=>void copy()}><Clipboard size={16} aria-hidden="true"/> Copy result</button><button type="button" className="everyday-button" disabled={!outputActions} onClick={download}><Download size={16} aria-hidden="true"/> {extension==='md'?'Download Markdown':extension==='txt'?'Download text':'Download '+extension.toUpperCase()}</button></div>
    </div>
   </form>
   <p role="status" className="everyday-notice">{notice||(done?(output?'Result ready.':'Nothing matched this input.'):'')}</p>
-  {(slug==='json-to-csv'||table?.format==='csv')&&<p className="everyday-privacy">If your spreadsheet treats cells as formulas, import untrusted values as text.</p>}
+  {(csvOutput||table?.format==='csv')&&<p className="everyday-privacy">If your spreadsheet treats cells as formulas, import untrusted values as text.</p>}
   {slug==='jwt-decoder'&&<p className="everyday-privacy">Decoding does not verify authenticity. Do not use decoded claims as proof of identity or permission.</p>}
   <p className="everyday-privacy">Input and output stay in this browser.{tool.category==='Calculators'?' Calculators provide estimates; check important results independently.':''}</p>
   <nav className="everyday-related" aria-label="Related utilities"><h2>More {tool.category.toLowerCase()} tools</h2>{related.map(t=><Link key={t.slug} href={'/utilities/'+t.slug}>{t.title} <ArrowRight size={16} aria-hidden="true"/></Link>)}</nav>

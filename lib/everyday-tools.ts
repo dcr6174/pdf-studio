@@ -367,10 +367,32 @@ seo('url-list-deduplicator','URL list deduplicator','Normalize absolute HTTP URL
 seo('breadcrumb-jsonld','Breadcrumb JSON-LD generator','Enter breadcrumb name and absolute URL per line separated by a tab. Generates JSON-LD BreadcrumbList data.','Home\thttps://example.com/\nTools\thttps://example.com/tools',s=>{const items=lines(s).filter(x=>x.trim());if(items.length<2||items.length>50)throw Error('Enter 2–50 breadcrumb entries.');return pretty({'@context':'https://schema.org','@type':'BreadcrumbList',itemListElement:items.map((l,i)=>{const p=l.split('\t');if(p.length!==2||!p[0].trim())throw Error('Separate each name and URL with a tab.');return {'@type':'ListItem',position:i+1,name:p[0].trim(),item:webUrl(p[1]).href};})}).replace(/</g,'\\u003c');});
 seo('faq-jsonld-generator','FAQ JSON-LD generator','Enter question and answer pairs separated by a tab, one pair per line. Generates FAQPage data; rich result eligibility is not guaranteed.','Is it free?\tYes, the basic tools are free.\nAre files uploaded?\tNo, processing is local.',s=>{const items=lines(s).filter(x=>x.trim());if(!items.length||items.length>100)throw Error('Enter 1–100 question and answer pairs.');return pretty({'@context':'https://schema.org','@type':'FAQPage',mainEntity:items.map(l=>{const p=l.split('\t');if(p.length!==2||!p[0].trim()||!p[1].trim())throw Error('Separate each question and answer with a tab.');return {'@type':'Question',name:p[0].trim(),acceptedAnswer:{'@type':'Answer',text:p[1].trim()}};})}).replace(/</g,'\\u003c');});
 
+
+// Data preparation: preserve CSV cell strings and never evaluate formulas.
+const dataTool=(slug:string,title:string,description:string,sample:string,run:Utility['run'])=>add(slug,title,'Data & spreadsheets',description,sample,run);
+function tableRows(input:string){const [head,...rows]=csvRows(input);if(!head.length||head.some(h=>!h.trim())||new Set(head).size!==head.length||rows.some(r=>r.length!==head.length))throw Error('Use a CSV header with distinct nonempty names and equal-width rows.');return {head,rows};}
+function csvString(rows:string[][]){return rows.map(row=>row.map(quoteCsv).join(',')).join('\n');}
+function columnNumber(head:string[],key:string){const i=head.indexOf(key);if(i<0)throw Error('Column not found: '+key);return i;}
+function numericCell(s:string){if(!/^[+-]?(?:\d+(?:\.\d*)?|\.\d+)(?:e[+-]?\d+)?$/i.test(s.trim())||!Number.isFinite(Number(s)))throw Error('Numeric columns must contain finite numbers, without grouping separators.');return Number(s);}
+dataTool('csv-deduplicate-rows','Deduplicate CSV rows','Remove identical data records, keeping the header and first occurrence of each row.','name,score\nAlice,10\nBob,20\nAlice,10',s=>{const {head,rows}=tableRows(s),seen=new Set<string>();return csvString([head,...rows.filter(r=>{const k=JSON.stringify(r);if(seen.has(k))return false;seen.add(k);return true;})]);});
+dataTool('csv-remove-blank-rows','Remove blank CSV rows','Remove records whose cells are all blank or whitespace, retaining other rows.','name,score\nAlice,10\n,\nBob,20',s=>{const {head,rows}=tableRows(s);return csvString([head,...rows.filter(r=>r.some(c=>c.trim()))]);});
+dataTool('csv-trim-cells','Trim CSV cells','Trim surrounding whitespace in data cells, preserving header names and quoted content.','name,score\n Alice , 10 \n" Bob ",20',s=>{const {head,rows}=tableRows(s);return csvString([head,...rows.map(r=>r.map(v=>v.trim()))]);});
+dataTool('csv-select-columns','Select CSV columns','First line: comma-separated exact column names in desired order. Remaining lines: CSV.','score,name\nname,score,city\nAlice,10,Hyderabad\nBob,20,Delhi',s=>{const [selection,body]=pairInput(s),{head,rows}=tableRows(body),keys=csvRows(selection)[0];if(!keys.length||new Set(keys).size!==keys.length)throw Error('Select distinct column names.');const indexes=keys.map(k=>columnNumber(head,k));return csvString([keys,...rows.map(r=>indexes.map(i=>r[i]))]);});
+dataTool('csv-rename-column','Rename CSV column','First line: old header. Second line: new header. Remaining lines: CSV.','name\ncustomer\nname,score\nAlice,10',s=>{const [old,rest]=pairInput(s),[next,body]=pairInput(rest),{head,rows}=tableRows(body),i=columnNumber(head,old);if(!next.trim()||head.some((h,j)=>j!==i&&h===next))throw Error('Choose a unique nonempty header.');head[i]=next;return csvString([head,...rows]);});
+dataTool('csv-filter-equals','Filter CSV by value','First line: column name. Second line: exact cell value. Remaining lines: CSV.','city\nHyderabad\nname,city\nAlice,Hyderabad\nBob,Delhi',s=>{const [key,rest]=pairInput(s),[value,body]=pairInput(rest),{head,rows}=tableRows(body),i=columnNumber(head,key);return csvString([head,...rows.filter(r=>r[i]===value)]);});
+dataTool('csv-column-statistics','CSV numeric column statistics','First line: numeric column name. Remaining lines: CSV. Report count, sum, mean, min and max.','score\nname,score\nAlice,10\nBob,20',s=>{const [key,body]=pairInput(s),{head,rows}=tableRows(body),i=columnNumber(head,key),v=rows.map(r=>numericCell(r[i]));if(!v.length)throw Error('Provide at least one data row.');const sum=v.reduce((a,b)=>a+b,0);return pretty({count:v.length,sum:Number(fmt(sum)),mean:Number(fmt(sum/v.length)),min:v.reduce((a,b)=>Math.min(a,b)),max:v.reduce((a,b)=>Math.max(a,b))});});
+dataTool('csv-group-count','CSV group count','First line: column name. Remaining lines: CSV. Count records by exact cell value.','city\nname,city\nAlice,Delhi\nBob,Delhi\nCara,Mumbai',s=>{const [key,body]=pairInput(s),{head,rows}=tableRows(body),i=columnNumber(head,key),counts=new Map<string,number>();for(const r of rows)counts.set(r[i],(counts.get(r[i])??0)+1);return csvString([[key,key==='count'?'row_count':'count'],...[...counts].map(([k,v])=>[k,String(v)])]);});
+dataTool('csv-group-sum','CSV group sum','First line: grouping column. Second line: numeric value column. Remaining lines: CSV.','city\namount\ncity,amount\nDelhi,10\nDelhi,20\nMumbai,5',s=>{const [key,rest]=pairInput(s),[value,body]=pairInput(rest),{head,rows}=tableRows(body),i=columnNumber(head,key),j=columnNumber(head,value),sums=new Map<string,number>();for(const r of rows)sums.set(r[i],(sums.get(r[i])??0)+numericCell(r[j]));const label='sum_'+value;return csvString([[key,key===label?'group_sum':label],...[...sums].map(([k,v])=>[k,fmt(v)])]);});
+dataTool('csv-add-row-number','Add CSV row numbers','Add a one-based record number column without replacing existing headers.','name,score\nAlice,10\nBob,20',s=>{const {head,rows}=tableRows(s);let label='row_number',i=2;const used=new Set(head);while(used.has(label))label='row_number_'+i++;return csvString([[label,...head],...rows.map((r,j)=>[String(j+1),...r])]);});
+dataTool('csv-missing-values','CSV missing value report','Count blank or whitespace-only cells for each column, including quoted empty fields.','name,score\nAlice,\n,20\nBob,30',s=>{const {head,rows}=tableRows(s),missing=head.map(()=>0);for(const row of rows)row.forEach((c,i)=>{if(!c.trim())missing[i]++;});return pretty({rows:rows.length,columns:head.map((column,i)=>({column,missing:missing[i],present:rows.length-missing[i]}))});});
+dataTool('csv-to-html-table','CSV to HTML table','Generate an escaped HTML table with accessible column headers from CSV data.','name,score\nAlice,10\nBob,20',s=>{const {head,rows}=tableRows(s);return '<table>\n<thead><tr>'+head.map(h=>'<th scope="col">'+escapeAttribute(h)+'</th>').join('')+'</tr></thead>\n<tbody>\n'+rows.map(r=>'<tr>'+r.map(v=>'<td>'+escapeAttribute(v)+'</td>').join('')+'</tr>').join('\n')+'\n</tbody>\n</table>';});
+dataTool('spreadsheet-column-label','Spreadsheet column label','Convert a one-based column number from 1 to 16,384 into an Excel-style column label.','702',s=>{let n=Number(s.trim());if(!/^\d+$/.test(s.trim())||!Number.isInteger(n)||n<1||n>16384)throw Error('Enter a column number from 1 to 16384.');let out='';while(n){n--;out=String.fromCharCode(65+n%26)+out;n=Math.floor(n/26);}return out;});
+dataTool('spreadsheet-column-index','Spreadsheet column index','Convert an Excel-style column label A–XFD into a one-based index.','AA',s=>{const k=s.trim().toUpperCase();if(!/^[A-Z]{1,3}$/.test(k))throw Error('Enter a column label A–XFD.');const n=Array.from(k).reduce((a,c)=>a*26+c.charCodeAt(0)-64,0);if(n>16384)throw Error('Enter a column label A–XFD.');return String(n);});
+
 // Each table tool handles a distinct job and shares the existing quoted CSV parser.
 type TableFormat='csv'|'md';
 function tableTool(slug:string,title:string,description:string,settings:string[],sample:string,run:Utility['run'],format:TableFormat='csv'){
- list.push({slug,title,description,category:'Tables & CSV',sample,label:'CSV with headers',run,table:{settings,format}});
+ list.push({slug,title,description,category:'Data & spreadsheets',sample,label:'CSV with headers',run,table:{settings,format}});
 }
 function tableParts(s:string,count:number){
  const settings:string[]=[];
@@ -411,56 +433,9 @@ function writeTable(headers:string[],rows:string[][]){
  return lines.join('\r\n');
 }
 const starterTable='team,name,amount\nOps,Asha,10.25\nSales,Devi,4.10\nOps,Ravi,2.75';
-const decimalScale=BigInt(1000000000000);
-const decimalZero=BigInt(0);
-function exactTableDecimal(s:string){
- const m=/^([+-]?)(\d{1,30})(?:\.(\d{1,12}))?$/.exec(s.trim());
- if(!m)throw Error('Use decimal numbers with at most 30 whole and 12 decimal digits; no commas or currency symbols.');
- const amount=BigInt(m[2])*decimalScale+BigInt((m[3]??'').padEnd(12,'0'));
- return m[1]==='-'?-amount:amount;
-}
-function printTableDecimal(n:bigint){
- const sign=n<decimalZero?'-':'';const amount=n<decimalZero?-n:n;
- const fraction=(amount%decimalScale).toString().padStart(12,'0').replace(/0+$/,'');
- return sign+String(amount/decimalScale)+(fraction?'.'+fraction:'');
-}
-tableTool('csv-select-columns','Select and reorder CSV columns','Keep only the named columns, in your chosen order. Match header spelling and case. Quote a header if it contains a comma.',['Columns in output order'],'amount,name\n'+starterTable,s=>{
- const {settings:[names],headers,rows}=readTable(s,1),indices=columns(headers,names);
- return writeTable(indices.map(i=>headers[i]),rows.map(row=>indices.map(i=>row[i])));
-});
-tableTool('csv-rename-header','Rename a CSV header','Change one column name without altering the table values or column order.',['Current header','New header'],'team\ndepartment\n'+starterTable,s=>{
- const {settings:[old,replacement],headers,rows}=readTable(s,2),i=column(headers,old);
- if(!replacement.trim()||headers.some((h,j)=>j!==i&&h===replacement))throw Error('Enter a new header that does not duplicate another column.');
- headers[i]=replacement;return writeTable(headers,rows);
-});
-tableTool('csv-filter-exact','Filter CSV rows by exact value','Keep rows where one column exactly matches a value. Matching is case-sensitive and preserves source order.',['Column header','Exact value'],'team\nOps\n'+starterTable,s=>{
- const {settings:[name,value],headers,rows}=readTable(s,2),i=column(headers,name);
- if(!value.trim())throw Error('Enter an exact value to keep.');
- return writeTable(headers,rows.filter(row=>row[i]===value));
-});
-tableTool('csv-trim-cells','Trim spaces in CSV data cells','Remove leading and trailing whitespace in each data cell without changing the headers or spacing inside values. Hold onto the original if outer spaces are meaningful.',[],'name,city\n  Asha  , Hyderabad  ',s=>{
- const {headers,rows}=readTable(s);return writeTable(headers,rows.map(row=>row.map(x=>x.trim())));
-});
-tableTool('csv-drop-blank-rows','Remove blank CSV data rows','Drop records whose fields are all blank or whitespace. Keep rows with at least one value, even 0. Every input row must match the header width.',[],'name,amount\n,\nAsha,0\n , ',s=>{
- const {headers,rows}=readTable(s);return writeTable(headers,rows.filter(row=>row.some(x=>!!x.trim())));
-});
 tableTool('csv-dedupe-keys','Remove duplicate CSV rows by key','Keep the first row for each combination of selected keys. Key values are compared exactly, including blanks and case.',['Key headers'],'team\n'+starterTable,s=>{
  const {settings:[names],headers,rows}=readTable(s,1),indices=columns(headers,names),seen=new Set<string>();
  return writeTable(headers,rows.filter(row=>{const key=JSON.stringify(indices.map(i=>row[i]));if(seen.has(key))return false;seen.add(key);return true;}));
-});
-tableTool('csv-group-count','Count CSV records by group','Summarize the number of data rows for each exact value in a selected column. Unchanged group labels appear in first-seen order.',['Group header'],'team\n'+starterTable,s=>{
- const {settings:[name],headers,rows}=readTable(s,1),i=column(headers,name),result=new Map<string,number>();
- for(const row of rows)result.set(row[i],(result.get(row[i])??0)+1);
- return writeTable(['Group','Count'],[...result].map(([key,total])=>[key,String(total)]));
-});
-tableTool('csv-group-sum','Sum CSV amounts by group','Add exact decimal amounts for each group. Negative amounts are supported. Blank amounts, separators and currency symbols are not accepted.',['Group header','Amount header'],'team\namount\n'+starterTable,s=>{
- const {settings:[group,value],headers,rows}=readTable(s,2),g=column(headers,group),v=column(headers,value),totals=new Map<string,bigint>();
- for(const [i,row] of rows.entries()){
-  let amount:bigint;
-  try{amount=exactTableDecimal(row[v]);}catch(e){throw Error('Data row '+(i+1)+': '+(e instanceof Error?e.message:'Invalid amount.'));}
-  totals.set(row[g],(totals.get(row[g])??decimalZero)+amount);
- }
- return writeTable(['Group','Total'],[...totals].map(([key,total])=>[key,printTableDecimal(total)]));
 });
 tableTool('csv-fill-blanks','Fill blank cells in a CSV column','Replace empty and whitespace-only cells in one column. Other columns and nonblank values stay unchanged.',['Column header','Replacement value'],'city\nUnknown\nname,city\nAsha,\nDevi,Delhi',s=>{
  const {settings:[name,value],headers,rows}=readTable(s,2),i=column(headers,name);
@@ -484,6 +459,51 @@ tableTool('csv-to-markdown-table','CSV to Markdown table','Make a Markdown table
  if(output.length>400000)throw Error('The output is too large. Use a smaller table.');
  return output;
 },'md');
+function unusedHeader(headers:string[],base:string){
+ let name=base,suffix=2;while(headers.includes(name))name=base+' '+suffix++;return name;
+}
+tableTool('csv-add-constant-column','Add a constant CSV column','Append a new column with the same supplied value on each row. Existing headers and cells are not replaced.',['New column header','Fixed value'],'Region\nSouth\nname,amount\nAsha,10',s=>{
+ const {settings:[name,value],headers,rows}=readTable(s,2);
+ if(!name.trim()||headers.includes(name))throw Error('Enter a distinct, nonempty header.');
+ return writeTable([...headers,name],rows.map(row=>[...row,value]));
+});
+tableTool('csv-fill-down','Fill down CSV values','Fill blank cells from the most recent nonblank value above in one column. Leading blank cells stay blank.',['Column header'],'team\nteam,name\n,Asha\nOps,Devi\n,Ravi',s=>{
+ const {settings:[name],headers,rows}=readTable(s,1),i=column(headers,name);let previous:string|undefined;
+ return writeTable(headers,rows.map(row=>{if(row[i].trim())previous=row[i];else if(previous!==undefined)row[i]=previous;return row;}));
+});
+tableTool('csv-merge-two-columns','Combine two CSV columns','Append a new column joining two selected cells with a literal, nonblank separator. The two source columns stay intact.',['First column','Second column','Separator'],'first\nlast\n / \nfirst,last\nAsha,Rao',s=>{
+ const {settings:[first,second,separator],headers,rows}=readTable(s,3),a=column(headers,first),b=column(headers,second);
+ if(a===b||!separator.trim())throw Error('Choose two different columns and a nonblank separator.');
+ return writeTable([...headers,unusedHeader(headers,'Combined')],rows.map(row=>[...row,row[a]+separator+row[b]]));
+});
+tableTool('csv-column-differences','Compare CSV columns row by row','Report record numbers where two columns differ, with both original values. Exact comparisons preserve case and leading zeroes.',['First column','Second column'],'expected\nactual\nexpected,actual\n01,1\n2,2',s=>{
+ const {settings:[first,second],headers,rows}=readTable(s,2),a=column(headers,first),b=column(headers,second);
+ if(a===b)throw Error('Choose two different columns.');
+ return writeTable(['Data row','First value','Second value'],rows.flatMap((row,i)=>row[a]===row[b]?[]:[[String(i+1),row[a],row[b]]]));
+});
+tableTool('csv-pivot-count','Build a CSV count pivot table','Count combinations of two columns in a cross-tab. Both sets of group values stay in first-seen order. A blank value is its own group.',['Row group column','Column group column'],'team\nshift\nteam,shift\nOps,Day\nOps,Day\nSales,Night',s=>{
+ const {settings:[rowName,colName],headers,rows}=readTable(s,2),a=column(headers,rowName),b=column(headers,colName);
+ if(a===b)throw Error('Choose two different columns.');
+ const ys=new Set<string>(),grid=new Map<string,Map<string,number>>();
+ for(const row of rows){const x=row[a],y=row[b];ys.add(y);let counts=grid.get(x);if(!counts){counts=new Map();grid.set(x,counts);}counts.set(y,(counts.get(y)??0)+1);
+  if(ys.size>100||grid.size>200)throw Error('Use at most 100 column groups and 200 row groups.');}
+ const groups=[...ys], labels=groups.map(y=>'Count: '+y);
+ return writeTable([unusedHeader(labels,headers[a]),...labels],[...grid].map(([x,c])=>[x,...groups.map(y=>String(c.get(y)??0))]));
+});
+tableTool('csv-split-column-first','Split a CSV column in two','Append left and right columns split at the first occurrence of a literal delimiter. Values without the delimiter stay on the left.',['Source column','Split at'],'code\n/\ncode,id\nAB/C/D,7\nXYZ,8',s=>{
+ const {settings:[name,divider],headers,rows}=readTable(s,2),idx=column(headers,name);
+ if(!divider.trim())throw Error('Enter a nonblank delimiter.');
+ const left=unusedHeader(headers,headers[idx]+' left'),right=unusedHeader([...headers,left],headers[idx]+' right');
+ return writeTable([...headers,left,right],rows.map(row=>{const value=row[idx],at=value.indexOf(divider);return at<0?[...row,value,'']:[...row,value.slice(0,at),value.slice(at+divider.length)];}));
+});
+tableTool('csv-unpivot-columns','Unpivot CSV columns into records','Turn selected wide columns into Identifier, Field, Value records. Keeps empty values and original row and field order.',['Identifier column','Columns to unpivot'],'team\nJan,Feb\nteam,Jan,Feb\nOps,01,\nSales,3,4',s=>{
+ const {settings:[name,fields],headers,rows}=readTable(s,2),id=column(headers,name),indices=columns(headers,fields);
+ if(indices.includes(id))throw Error('Do not list the identifier among the columns to unpivot.');
+ if(rows.length*indices.length>10000)throw Error('The result exceeds 10,000 records. Select fewer columns or rows.');
+ return writeTable(['Identifier','Field','Value'],rows.flatMap(row=>indices.map(i=>[row[id],headers[i],row[i]])));
+});
+
+
 
 export const everydayTools:readonly Utility[]=list;
 export const everydayCategories=[...new Set(list.map(t=>t.category))];
