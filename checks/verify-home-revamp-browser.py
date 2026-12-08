@@ -33,6 +33,13 @@ def verify(browser):
     expect(proof.get_by_text("users and counting", exact=True)).to_be_visible()
     goal = proof.get_by_role("listitem").filter(has_text="1,000 tools")
     expect(goal.get_by_text("Next milestone", exact=True)).to_be_visible()
+    hero = page.get_by_role("region", name="Get it done in your browser.")
+    coffee = hero.get_by_role("link", name="Buy me a coffee", exact=True)
+    contact = hero.get_by_role("link", name="Contact me", exact=True)
+    expect(coffee).to_have_attribute("href", "https://buymeacoffee.com/dcr6174")
+    expect(coffee).to_have_attribute("rel", "noopener noreferrer")
+    expect(contact).to_have_attribute("href", "/contact")
+    assert page.locator(".hx-search").bounding_box()["y"] < contact.bounding_box()["y"]
     hero_effect = page.locator(".hx-hero").evaluate("(hero) => getComputedStyle(hero, '::before').animationName")
     assert hero_effect == "none", hero_effect
     expect(page.get_by_role("button", name="Choose PDF", exact=True)).to_have_count(1)
@@ -85,6 +92,12 @@ def verify(browser):
         page = browser.new_page(viewport={"width": width, "height": 812},device_scale_factor=factor,is_mobile=pixels<500,has_touch=pixels<500)
         home(page)
         expect(page.locator(".studio-sponsor-card")).to_have_count(8)
+        hero_links = page.locator(".hx-hero-support a")
+        expect(hero_links).to_have_count(2)
+        for link in hero_links.all():
+            expect(link).to_be_visible()
+            box=link.bounding_box()
+            assert box and box["height"]>=44 and box["x"]>=0 and box["x"]+box["width"]<=width+1, box
         state = page.evaluate("""() => {
           const rect=(q)=>document.querySelector(q).getBoundingClientRect().toJSON();
           return {pageWidth:innerWidth,scrollWidth:document.documentElement.scrollWidth,hero:rect('.hx-hero'),

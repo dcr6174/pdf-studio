@@ -1,8 +1,9 @@
 'use client';
 import {useCallback,useEffect,useMemo,useRef,useState} from 'react';
 import Link from '@/components/browser-link';
-import {Search,UploadCloud,X,ArrowRight,ChevronDown,Star,Clock3,ShieldCheck,LockKeyhole,BadgeCheck,Zap,FileText,Grid2X2,PenLine,Repeat2,Coffee,ArrowUpRight,Calculator,Code2,ImageIcon,Layers3,Type,Users,Flag} from 'lucide-react';
+import {Search,UploadCloud,X,ArrowRight,ChevronDown,Star,Clock3,ShieldCheck,LockKeyhole,BadgeCheck,Zap,FileText,Grid2X2,PenLine,Repeat2,Coffee,ArrowUpRight,Calculator,Code2,ImageIcon,Layers3,Type,Users,Flag,Mail} from 'lucide-react';
 import {tools,PDF_TOOL_COUNT,type Tool} from '@/lib/tools';
+import {fileTools,searchFileTools} from '@/lib/file-tools';
 import {everydayTools,getEverydayTool,searchEverydayTools} from '@/lib/everyday-tools';
 import {seoTools} from '@/lib/seo-tools';
 import {toolIcons} from '@/lib/tool-icons';
@@ -92,7 +93,7 @@ export function HomeExplorer({onNavigate}:{onNavigate:(id:string)=>void}){
  const found=useMemo(()=>searchToolsDetailed(query),[query]);
  const toolResults=useMemo(()=>toolQuery.trim()?searchToolsDetailed(toolQuery).tools.filter(t=>!dropActions.includes(t.id)):[],[toolQuery]);
  const shown=searching?found.tools:tools;
- const utilityMatches=useMemo(()=>searching?searchEverydayTools(query):[],[searching,query]);
+ const utilityMatches=useMemo(()=>searching?[...searchEverydayTools(query),...searchFileTools(query)]:[],[searching,query]);
  const searchTerm=query.trim().toLowerCase();
  const exactPdf=searching?shown.find(t=>t.name.toLowerCase()===searchTerm):undefined;
  const exactUtility=utilityMatches.find(t=>t.title.toLowerCase()===searchTerm||t.slug===searchTerm);
@@ -136,6 +137,10 @@ export function HomeExplorer({onNavigate}:{onNavigate:(id:string)=>void}){
     <li><Users size={17} aria-hidden="true"/><span><strong>300K+</strong><span>users and counting</span></span></li>
     <li><Flag size={17} aria-hidden="true"/><span><strong>1,000 tools</strong><span>Next milestone</span></span></li>
    </ul>
+   <div className="hx-support-links hx-hero-support" aria-label="Support and contact">
+    <a className="hx-coffee" href="https://buymeacoffee.com/dcr6174" target="_blank" rel="noopener noreferrer"><Coffee size={16} aria-hidden="true"/>Buy me a coffee</a>
+    <Link className="hx-support-contact" href="/contact"><Mail size={16} aria-hidden="true"/>Contact me</Link>
+   </div>
    <p className="sr-only" role="status">{searching?`${shown.length} PDF tools and ${utilityMatches.length} utilities found.${keyboardUtility||keyboardPdf?` Press Enter to open ${keyboardUtility?.title??keyboardPdf?.name}.`:''}`:''}</p>
    </div>
    <div className="hx-hero-upload">
@@ -181,7 +186,7 @@ export function HomeExplorer({onNavigate}:{onNavigate:(id:string)=>void}){
    </div>
 
    <section className="hx-section hx-utilities" aria-labelledby="hx-utilities-title">
-    <div className="hx-section-head hx-section-split"><div><span className="hx-kicker">Beyond PDFs</span><h2 id="hx-utilities-title">Everyday utilities</h2><p>{everydayTools.length} tools and conversion presets.</p></div><Link className="hx-browse" href="/utilities">Browse utilities <ArrowRight size={16} aria-hidden="true"/></Link></div>
+    <div className="hx-section-head hx-section-split"><div><span className="hx-kicker">Beyond PDFs</span><h2 id="hx-utilities-title">Everyday utilities</h2><p>{everydayTools.length+fileTools.length} tools and conversion presets.</p></div><Link className="hx-browse" href="/utilities">Browse utilities <ArrowRight size={16} aria-hidden="true"/></Link></div>
     <div className="hx-utility-grid">
      {quickUtilities.map(([slug,title,Icon])=>{const utility=getEverydayTool(slug);return utility?<Link key={slug} href={'/utilities/'+slug} className="hx-utility-card"><span className="hx-card-icon"><Icon size={20} aria-hidden="true"/></span><span><b>{title}</b><small>{utility.category}</small></span><ArrowUpRight size={17} aria-hidden="true"/></Link>:null;})}
      <Link href="/lab/image-studio" className="hx-utility-card"><span className="hx-card-icon"><ImageIcon size={20} aria-hidden="true"/></span><span><b>Image Studio</b><small>Images</small></span><ArrowUpRight size={17} aria-hidden="true"/></Link>
@@ -216,7 +221,6 @@ export function HomeExplorer({onNavigate}:{onNavigate:(id:string)=>void}){
     <ol>{howSteps.map(([title,text],i)=><li key={title}><span aria-hidden="true">{String(i+1).padStart(2,'0')}</span><div><b>{title}</b><p>{text}</p></div></li>)}</ol>
    </section>
 
-   <div className="hx-support-links"><a className="hx-coffee" href="https://buymeacoffee.com/dcr6174" target="_blank" rel="noopener noreferrer"><Coffee size={18} aria-hidden="true"/>Buy me a coffee</a><Link className="hx-support-contact" href="/contact">Contact<ArrowRight size={15} aria-hidden="true"/></Link></div>
 
 
   </>}

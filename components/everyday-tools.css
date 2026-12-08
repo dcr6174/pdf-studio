@@ -135,3 +135,10 @@
 .everyday-live-problem{border-left:3px solid #b13a50;padding-left:9px}
 
 .everyday-table-settings{margin-bottom:16px}
+.everyday-file-picker{display:grid;justify-items:center;gap:10px;width:100%;min-height:150px;padding:24px 12px;border:2px dashed var(--ek-border);border-radius:14px;background:var(--ek-wash);color:var(--ek-text);cursor:pointer;font:inherit}
+.everyday-file-picker:hover{border-color:var(--ek-accent)}
+.everyday-file-picker svg{color:var(--ek-accent)}
+.everyday-file-picker span,.everyday-file-list span{font-size:.8rem;color:var(--ek-muted)}
+.everyday-file-list{display:grid;gap:8px;list-style:none;padding:0;margin:12px 0}
+.everyday-file-list li{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:6px;padding:10px;border:1px solid var(--ek-border);border-radius:10px;overflow-wrap:anywhere}
+.everyday-file-list strong{font-size:.9rem;min-width:0}
