@@ -48,12 +48,15 @@ export function LiveCalculatorResult({slug,tool,parts}:{slug:string;tool:Utility
  }
  slices=slices.map(s=>({...s,value:Math.max(0,s.value)})).filter(s=>Number.isFinite(s.value));
  const total=slices.reduce((n,s)=>n+s.value,0);
+ const tax=slug==='income-tax-india-2026-27'&&result!==undefined?indiaSalaryTax2026(p[0],p[1]):null;
  return <div className="everyday-live-result">
   <p className="everyday-live-kicker"><span aria-hidden="true"/> Live estimate</p>
   <p className="everyday-live-label">{config.label}</p>
   <output className="everyday-live-number" aria-live="polite">{result===undefined?'—':format(result)}</output>
   {problem&&<p className="everyday-live-problem" role="status">{problem}</p>}
   {slices.length>0&&total>0&&<><div className="everyday-breakdown-bar" aria-hidden="true">{slices.map((s,i)=><span key={s.label} data-part={i} style={{width:(s.value/total*100)+'%'}}/>)}</div><dl className="everyday-breakdown">{slices.map((s,i)=><div key={s.label}><dt><i data-part={i} aria-hidden="true"/>{s.label}</dt><dd>{format(s.value)}</dd></div>)}{slug==='emi-calculator'&&<div><dt>Total repayment</dt><dd>{format(total)}</dd></div>}</dl></>}
+  {tax&&<dl className="everyday-breakdown">{([['Standard deduction',tax.standard],['Other eligible deductions',tax.otherEligibleDeduction],['Taxable income',tax.taxable],['Slab tax before relief',tax.slabTax],['Rebate',tax.rebate],['Marginal relief',tax.marginalRelief],['Health & education cess',tax.cess],['Average monthly tax',tax.monthlyTax]] as const).map(([label,value])=><div key={label}><dt>{label}</dt><dd>{format(value)}</dd></div>)}</dl>}
   {config.note&&<p className="everyday-live-note">{config.note}</p>}
+  {slug==='income-tax-india-2026-27'&&<p className="everyday-live-note">Rules: Income-tax Act 2025, sections 19, 156 and 202; Finance Act 2026. <a href="https://www.incometax.gov.in/iec/foportal/help/all-topics/e-filing-services/income-and-tax-estimator-um" target="_blank" rel="noopener noreferrer">Official tax estimator guidance</a>.</p>}
  </div>;
 }
