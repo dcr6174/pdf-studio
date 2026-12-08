@@ -8,7 +8,7 @@ import {toolIcons} from '@/lib/tool-icons';
 import {searchToolsDetailed} from '@/lib/tool-search';
 import {getRecent} from '@/lib/recent-tools';
 import {getFavourites,toggleFavourite} from '@/lib/favourite-tools';
-import {putHandoff} from '@/lib/file-handoff';
+import {activateHandoff,HANDOFF_READY,handoffForPath,notifyHandoffReady,putHandoff,takeHandoff} from '@/lib/file-handoff';
 import './home-explorer.css';
 
 const popularIds=['merge','compress','split','edit','sign','word','jpg','rotate','organize'];
@@ -42,8 +42,34 @@ export function HomeExplorer({onNavigate}:{onNavigate:(id:string)=>void}){
  const input=useRef<HTMLInputElement>(null),fileInput=useRef<HTMLInputElement>(null);
  const [file,setFile]=useState<File|null>(null),[drag,setDrag]=useState(false),[dropError,setDropError]=useState('');
  const [toolQuery,setToolQuery]=useState('');
- const pick=(list:FileList|null)=>{const f=list?.[0];if(!f)return;if(!/\.pdf$/i.test(f.name)&&f.type!=='application/pdf'){setDropError('That is not a PDF. Choose a .pdf file.');return;}setDropError('');setFile(f);};
- const sendTo=async(e:React.MouseEvent<HTMLAnchorElement>,t:Tool)=>{if(e.button!==0||e.ctrlKey||e.metaKey||e.shiftKey||e.altKey)return;e.preventDefault();if(file){try{await putHandoff(file);}catch{/* the tool will ask for the file */}}open(t.id);};
+ const transferRef=useRef({choice:0});
+ const pick=(list:FileList|null)=>{const f=list?.[0];if(!f)return;if(!/\.pdf$/i.test(f.name)&&f.type!=='application/pdf'){setDropError('That is not a PDF. Choose a .pdf file.');return;}transferRef.current.choice++;setDropError('');setFile(f);};
+ const sendFile=async(t:Tool)=>{
+  const transfer=transferRef.current;
+  const choice=++transfer.choice;
+  try{
+   if(file){
+    const ticket=await putHandoff(file,href(t));
+    if(choice!==transfer.choice)return;
+    activateHandoff(ticket);
+   }
+  }catch{/* the tool will ask for the file */}
+  if(choice===transfer.choice){open(t.id);notifyHandoffReady();}
+ };
+ const sendTo=(e:React.MouseEvent<HTMLAnchorElement>,t:Tool)=>{if(e.button!==0||e.ctrlKey||e.metaKey||e.shiftKey||e.altKey)return;e.preventDefault();void sendFile(t);};
+ useEffect(()=>{
+  const transfer=transferRef.current;
+  let active=true;
+  const receive=()=>{
+   if(window.location.pathname!=='/')return;
+   const ticket=handoffForPath('/');
+   const choice=transfer.choice;
+   if(ticket)void takeHandoff(ticket).then(staged=>{if(active&&choice===transfer.choice&&staged)setFile(staged);}).catch(()=>undefined);
+  };
+  receive();
+  window.addEventListener(HANDOFF_READY,receive);
+  return()=>{active=false;transfer.choice++;window.removeEventListener(HANDOFF_READY,receive);};
+ },[]);
  useEffect(()=>{let alive=true;queueMicrotask(()=>{if(alive){setRecent(getRecent());setFavourites(getFavourites());}});return()=>{alive=false;};},[]);
  const searching=query.trim()!=='';
  const found=useMemo(()=>searchToolsDetailed(query),[query]);
@@ -80,10 +106,10 @@ export function HomeExplorer({onNavigate}:{onNavigate:(id:string)=>void}){
      <span className="hx-drop-sub">or choose one from your device, then pick what to do with it.</span>
      <button type="button" className="hx-drop-btn" onClick={()=>fileInput.current?.click()}>Choose PDF</button>
     </>:<>
-     <div className="hx-file"><span className="hx-drop-icon" aria-hidden="true"><FileText size={22}/></span><span className="hx-file-name"><b title={file.name}>{file.name}</b><span>{file.size>=1048576?(file.size/1048576).toFixed(1)+' MB':Math.max(1,Math.round(file.size/1024))+' KB'}</span></span><button type="button" className="hx-file-x" aria-label="Remove this file" onClick={()=>{setFile(null);setToolQuery('');}}><X size={18}/></button></div>
+     <div className="hx-file"><span className="hx-drop-icon" aria-hidden="true"><FileText size={22}/></span><span className="hx-file-name"><b title={file.name}>{file.name}</b><span>{file.size>=1048576?(file.size/1048576).toFixed(1)+' MB':Math.max(1,Math.round(file.size/1024))+' KB'}</span></span><button type="button" className="hx-file-x" aria-label="Remove this file" onClick={()=>{transferRef.current.choice++;setFile(null);setToolQuery('');}}><X size={18}/></button></div>
      <span className="hx-drop-sub">What would you like to do?</span>
      <div className="hx-actions">{dropActions.map(id=>{const t=tools.find(t=>t.id===id);if(!t)return null;const Icon=toolIcons[t.id]??FileText;return <Link key={id} href={href(t)} onClick={e=>void sendTo(e,t)}><Icon size={18} aria-hidden="true"/>{t.name}</Link>;})}</div>
-     <div className="hx-toolfind"><Search size={16} aria-hidden="true"/><input value={toolQuery} onChange={e=>setToolQuery(e.target.value)} placeholder="Find another tool…" aria-label="Find another tool for this file" onKeyDown={e=>{if(e.key==='Enter'&&toolResults.length){e.preventDefault();const t=toolResults[0];putHandoff(file).catch(()=>{}).finally(()=>open(t.id));}}}/></div>
+     <div className="hx-toolfind"><Search size={16} aria-hidden="true"/><input value={toolQuery} onChange={e=>setToolQuery(e.target.value)} placeholder="Find another tool…" aria-label="Find another tool for this file" onKeyDown={e=>{if(e.key==='Enter'&&toolResults.length){e.preventDefault();void sendFile(toolResults[0]);}}}/></div>
      {toolQuery.trim()!==''&&<div className="hx-toolfind-results">{toolResults.slice(0,6).map(t=>{const Icon=toolIcons[t.id]??FileText;return <Link key={t.id} href={href(t)} onClick={e=>void sendTo(e,t)}><Icon size={16} aria-hidden="true"/>{t.name}</Link>;})}{!toolResults.length&&<span className="hx-toolfind-empty">No tools found.</span>}</div>}
     </>}
     <span className="hx-privacy"><ShieldCheck size={15} aria-hidden="true"/>Private by design: your file stays on this device. Nothing is uploaded.</span>
