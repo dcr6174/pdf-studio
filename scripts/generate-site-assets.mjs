@@ -73,6 +73,17 @@ const planningSource=await readFile(new URL('lib/planning-tools.ts',root),'utf8'
 const {planningTools}=await import(asModule(planningSource));
 pages.push({path:'/planning',content:planningSource+(await readFile(new URL('app/planning/page.tsx',root),'utf8'))});
 pages.push(...planningTools.map(t=>({path:'/planning/'+t.slug,content:JSON.stringify(t)+t.calculate.toString()})));
+const archiveSource=await readFile(new URL('lib/archive-tools.ts',root),'utf8');
+const {archiveTools}=await import(asModule(archiveSource));
+pages.push({path:'/archives',content:archiveSource+(await readFile(new URL('app/archives/page.tsx',root),'utf8'))});
+const archiveWorkspace=await readFile(new URL('components/archive-workspace.tsx',root),'utf8');
+const archiveEngine=await readFile(new URL('lib/local-archive.ts',root),'utf8');
+pages.push(...archiveTools.map(t=>({path:'/archives/'+t.slug,content:JSON.stringify(t)+archiveWorkspace+archiveEngine})));
+const businessSource=await readFile(new URL('lib/business-documents.ts',root),'utf8');
+const {businessDocuments}=await import(asModule(businessSource));
+pages.push({path:'/business',content:businessSource+(await readFile(new URL('app/business/page.tsx',root),'utf8'))});
+const businessWorkspace=await readFile(new URL('components/business-document-workspace.tsx',root),'utf8');
+pages.push(...businessDocuments.map(t=>({path:'/business/'+t.slug,content:JSON.stringify(t)+businessSource+businessWorkspace})));
 pages.push({path:'/utilities/premium-scientific-calculator',content:(await readFile(new URL('lib/scientific-calculator.ts',root),'utf8'))+(await readFile(new URL('components/scientific-calculator.tsx',root),'utf8'))+(await readFile(new URL('app/utilities/premium-scientific-calculator/page.tsx',root),'utf8'))});
 const entries=pages.map(page=>{const hash=createHash('sha256').update(page.content).digest('hex');state[page.path]={hash,lastmod:old[page.path]?.hash===hash?old[page.path].lastmod:today};return {path:page.path,lastmod:state[page.path].lastmod};});
 entries.push(...[...imageTools,...creativeTools].map(t=>({path:'/lab/'+t.slug})));

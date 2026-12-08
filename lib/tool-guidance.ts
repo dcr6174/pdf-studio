@@ -284,8 +284,8 @@ const additional: Record<string, [string,string,string,string]> = {
   ],
   "sheet": [
     "Choose an XLSX, XLS or CSV input and check which sheet contains your data.",
-    "Export and inspect the printed text rows.",
-    "Create a simple PDF view of spreadsheet rows.",
+    "Export and inspect the printed tables, especially when a wide sheet is split into column groups.",
+    "Create a searchable PDF with aligned spreadsheet rows and columns.",
     "Choose sheets in the action panel; all sheets are selected by default. Charts, images, complex styling and original print layout are not preserved."
   ],
   "ebook": [
