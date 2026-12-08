@@ -13,13 +13,14 @@ export default function Contact(){
  return <SiteFrame><main className="seo-page contact-page">
   <script type="application/ld+json" dangerouslySetInnerHTML={{__html:JSON.stringify(schema).replace(/</g,'\\u003c')}}/>
   <section className="contact-hero"><div><span className="contact-eyebrow">A little help. A better studio.</span><h1>Let’s make PDFs easier.</h1><p>Have a question, spotted a glitch or imagined something useful? We’d love to hear from you.</p><a className="primary" href={'mailto:'+CONTACT_EMAIL}>Say hello</a></div></section><h2>Contact PDF Studio</h2>
-  <p className="lead">Questions, problems and ideas are welcome. Write to <a target="_blank" rel="noopener noreferrer" href={'mailto:'+CONTACT_EMAIL}>{CONTACT_EMAIL}</a>.</p>
+  <p className="lead">Questions, problems, ideas and sponsorship enquiries are welcome. Write to <a target="_blank" rel="noopener noreferrer" href={'mailto:'+CONTACT_EMAIL}>{CONTACT_EMAIL}</a>.</p>
   <div className="contact-cards">
    <a target="_blank" rel="noopener noreferrer" href={mailtoLink('question')}><MessageCircle aria-hidden="true"/><b>Ask a question</b><span>How a tool works, what a limit means, or whether something is supported.</span></a>
    <a target="_blank" rel="noopener noreferrer" href={mailtoLink('problem')}><Bug aria-hidden="true"/><b>Report a problem</b><span>Something failed, looked wrong, or did not match what the page promised.</span></a>
    <a target="_blank" rel="noopener noreferrer" href={mailtoLink('suggestion')}><Lightbulb aria-hidden="true"/><b>Suggest an idea</b><span>A tool, a format or a small improvement that would save you time.</span></a>
   </div>
   <p>These buttons open a draft in your own mail app. Nothing is sent until you press Send.</p>
+  <section id="sponsorship" className="contact-facts" aria-labelledby="sponsorship-title"><h2 id="sponsorship-title">Sponsor PDF Studio</h2><p>We offer eight direct homepage sponsorship placements (four on each side on wide screens) for relevant brands and products. Contact <a href={mailtoLink('sponsorship')}>{CONTACT_EMAIL}</a> with your website, preferred placement, campaign dates and budget. Availability and pricing are agreed by email.</p><a className="primary" href={mailtoLink('sponsorship')}>Enquire about sponsorship</a></section>
   <section className="contact-facts" aria-label="A few studio facts"><h2>Small facts. Big possibilities.</h2><div><article><b>PDF means Portable Document Format</b><p>It was designed to keep a document’s appearance consistent across devices.</p></article><article><b>Your browser is the workshop</b><p>PDF processing runs on your device. My files stores only the files you choose to save in this browser.</p></article><article><b>A signature can be a picture</b><p>Drawn, typed and uploaded signatures are visual marks. They are different from certificate-based digital signatures.</p></article></div></section><h2>What helps most in a problem report</h2>
   <ul>
    <li>The tool name and the steps you took.</li>

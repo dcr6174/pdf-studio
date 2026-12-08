@@ -1,7 +1,7 @@
 'use client';
 import {useEffect,useMemo,useRef,useState} from 'react';
 import Link from '@/components/browser-link';
-import {Search,UploadCloud,X,ArrowRight,ChevronDown,Star,Clock3,ShieldCheck,LockKeyhole,BadgeCheck,Zap,FileText,Grid2X2,PenLine,Repeat2} from 'lucide-react';
+import {Search,UploadCloud,X,ArrowRight,ChevronDown,Star,Clock3,ShieldCheck,LockKeyhole,BadgeCheck,Zap,FileText,Grid2X2,PenLine,Repeat2,Coffee} from 'lucide-react';
 import {tools,PDF_TOOL_COUNT,type Tool} from '@/lib/tools';
 import {seoTools} from '@/lib/seo-tools';
 import {toolIcons} from '@/lib/tool-icons';
@@ -10,6 +10,7 @@ import {getRecent} from '@/lib/recent-tools';
 import {getFavourites,toggleFavourite} from '@/lib/favourite-tools';
 import {putHandoff} from '@/lib/file-handoff';
 import './home-explorer.css';
+import {SponsorSlots} from './sponsor-slots';
 
 const popularIds=['merge','compress','split','edit','sign','word','jpg','rotate','organize'];
 const dropActions=['compress','split','merge','rotate','sign','edit','word','jpg','organize','numbers','encrypt','ocr'];
@@ -67,11 +68,12 @@ export function HomeExplorer({onNavigate}:{onNavigate:(id:string)=>void}){
    <div className="hx-chips">{ids.map(id=>{const t=tools.find(t=>t.id===id);return t?card(t,true):null;})}</div>
   </section>
  );
- return <div className="hx-home">
+ return <div className={searching?'hx-sponsored-layout is-searching':'hx-sponsored-layout'}><div className="hx-home">
   <section className="hx-hero">
-   <span className="hx-pill"><i aria-hidden="true"/>{PDF_TOOL_COUNT} tools · private by design</span>
+   <span className="hx-pill"><i aria-hidden="true"/>300K+ users and counting</span>
    <h1>Everything you need to work with PDFs.</h1>
    <p>100+ free PDF tools to edit, convert, organize and protect your documents, all running on your device. No sign-up, no watermark.</p>
+   <div className="hx-support-links"><a className="hx-coffee" href="https://buymeacoffee.com/dcr6174" target="_blank" rel="noopener noreferrer"><Coffee size={18} aria-hidden="true"/>Buy me a coffee</a><Link className="hx-support-contact" href="/contact">Contact<ArrowRight size={15} aria-hidden="true"/></Link></div>
    <div className={'hx-drop'+(drag?' is-drag':'')+(file?' has-file':'')} onDragOver={e=>{e.preventDefault();setDrag(true);}} onDragLeave={()=>setDrag(false)} onDrop={e=>{e.preventDefault();setDrag(false);pick(e.dataTransfer.files);}}>
     <input ref={fileInput} type="file" accept=".pdf,application/pdf" hidden onChange={e=>{pick(e.target.files);e.target.value='';}}/>
     {!file?<>
@@ -141,5 +143,7 @@ export function HomeExplorer({onNavigate}:{onNavigate:(id:string)=>void}){
 
 
   </>}
+ </div>
+ {!searching&&<><SponsorSlots side="left"/><SponsorSlots side="right"/></>}
  </div>;
 }
