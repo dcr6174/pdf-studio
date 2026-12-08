@@ -19,3 +19,6 @@
 .everyday-privacy{font-size:13px}
 .everyday-page :is(a,button,input,textarea):focus-visible{outline:2px solid var(--primary);outline-offset:3px}
 @media(max-width:700px){.everyday-editor{grid-template-columns:1fr}.everyday-page{padding-inline:16px}.everyday-editor textarea{min-height:180px}}
+
+.everyday-pagination{align-items:center;justify-content:center;margin-top:24px}
+.everyday-pagination span{font-size:13px;color:var(--muted)}
