@@ -51,7 +51,7 @@ jobs:
         run: node checks/verify-image-lab.mjs
       - name: Image Studio articles and sitemap
         if: ${{ !cancelled() && steps.install.outcome == 'success' }}
-        run: node checks/verify-image-guides.mjs
+        run: npm run generate:site-assets && node checks/verify-image-guides.mjs
       - name: Drawing and Lab regressions
         if: ${{ !cancelled() && steps.install.outcome == 'success' }}
         run: node checks/verify-daily-mood-canvas.mjs && node checks/verify-lab-visual.mjs

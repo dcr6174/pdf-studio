@@ -25,5 +25,13 @@ export const imageTools = [
  {slug:'image-contact-sheet',title:'Photo Contact Sheet',description:'Arrange a batch into one labeled image sheet.',category:'Create'},
  {slug:'image-adjustments',title:'Brightness & Contrast',description:'Balance brightness, contrast and saturation.',category:'Edit'},
  {slug:'image-sharpen',title:'Image Sharpen',description:'Apply a controlled sharpening filter to fine details.',category:'Edit'},
+ {"slug":"image-invert","title":"Invert Image Colors","description":"Reverse RGB colors with an adjustable negative effect.","category":"Edit"},
+ {"slug":"image-threshold","title":"Black & White Threshold","description":"Turn tones into solid black or white with a luminance threshold.","category":"Edit"},
+ {"slug":"image-posterize","title":"Posterize Image","description":"Reduce the number of available tones per RGB channel.","category":"Edit"},
+ {"slug":"image-sepia","title":"Sepia Photo","description":"Blend a warm sepia tone into the image.","category":"Edit"},
+ {"slug":"image-gamma","title":"Gamma Correction","description":"Adjust midtone brightness with a gamma curve.","category":"Edit"},
+ {"slug":"image-vignette","title":"Photo Vignette","description":"Darken the edges smoothly while preserving the center.","category":"Edit"},
+ {"slug":"image-border","title":"Add Image Border","description":"Add a colored frame outside the image without cropping.","category":"Edit"},
+ {"slug":"image-tint","title":"Tint Image","description":"Blend a chosen solid color into the existing pixels.","category":"Edit"},
 ] as const;
 export type ImageToolSlug=(typeof imageTools)[number]['slug'];
