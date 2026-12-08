@@ -135,10 +135,11 @@
 .hx-hero-shortcuts{grid-column:1;grid-row:2;min-width:0}
 .hx-hero .hx-hero-copy .hx-pill{margin:0 0 12px;background:var(--hx-paper);color:var(--hx-accent);border:1px solid var(--hx-line);padding:6px 11px;border-radius:999px;font-size:.76rem;font-weight:720}
 .hx-hero .hx-hero-copy .hx-pill i{width:7px;height:7px;animation:none;box-shadow:0 0 0 3px #16897128;background:#168971}
-.hx-hero .hx-hero-copy h1{max-width:10ch;margin:0 0 11px;font-size:clamp(2.1rem,4.2vw,4.3rem);letter-spacing:-.056em;line-height:1.02;color:var(--hx-ink);text-align:left}
-.hx-hero h1 em{color:var(--hx-accent);font-style:normal}
+.hx-hero .hx-hero-copy h1{max-width:13ch;margin:0 0 11px;font-size:clamp(2.1rem,4.2vw,4.3rem);letter-spacing:-.056em;line-height:1.02;color:var(--hx-ink);text-align:left}
+.hx-hero h1 em{display:inline-block;max-width:100%;color:var(--hx-accent);font-style:normal}
 .hx-hero-copy>p{max-width:40ch;margin:0 0 17px;color:var(--hx-secondary);font-size:.98rem;line-height:1.48}
-.hx-hero .hx-search{max-width:none;margin:0;border:1px solid var(--hx-line);border-radius:15px;background:var(--hx-paper);padding:2px 10px 2px 13px;box-shadow:0 9px 23px #25145214}
+.hx-search-title{display:block;margin-bottom:5px;color:var(--hx-ink);font-weight:740;font-size:.88rem}
+.hx-hero .hx-search{max-width:none;margin:0;border:1px solid var(--hx-accent);border-radius:15px;background:var(--hx-paper);padding:2px 10px 2px 13px;box-shadow:0 0 0 3px color-mix(in srgb,var(--hx-accent) 12%,transparent),0 9px 23px #25145214}
 .hx-hero .hx-search svg{color:var(--hx-accent)}
 .hx-hero .hx-search input{min-height:48px;min-width:0;color:var(--hx-ink);font-size:16px;text-overflow:ellipsis}
 .hx-keyhint{font:650 .65rem ui-monospace,monospace;color:var(--hx-secondary);background:var(--hx-wash);border-radius:6px;padding:4px 5px;white-space:nowrap}
@@ -160,7 +161,7 @@
 .hx-hero .hx-drop-icon{background:var(--hx-wash);color:var(--hx-accent)}
 .hx-hero .hx-drop>b{font-size:1.25rem;color:var(--hx-ink)}
 .hx-hero .hx-drop-sub{font-size:.87rem;color:var(--hx-secondary)}
-.hx-hero .hx-drop-btn{border-radius:12px;background:#4a38d1;color:#fff;box-shadow:0 8px 21px #4a38d139;max-width:100%;padding:0 19px}
+.hx-hero .hx-choose-pdf{display:inline-flex;align-items:center;justify-content:center;cursor:pointer;width:auto;min-height:44px;border:1px solid var(--hx-accent);border-radius:12px;background:var(--hx-wash);color:var(--hx-accent);box-shadow:none;max-width:100%;padding:0 15px;font:inherit;font-size:.9rem;font-weight:720}
 .hx-hero .hx-privacy{color:var(--hx-secondary)}
 .hx-hero .hx-actions{grid-template-columns:repeat(auto-fit,minmax(min(100%,132px),1fr))}
 .hx-hero .hx-actions a{font-size:.82rem;padding:7px 9px;overflow-wrap:anywhere}
@@ -195,7 +196,6 @@
  .hx-hero-shortcuts{grid-row:3}
  .hx-hero .hx-popular-actions{margin-top:0}
  .hx-jelly-art>i{width:min(35%,125px)}
- .hx-hero .hx-drop-btn{width:100%}
  .hx-home .hx-grid-3,.hx-utility-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
 }
 @media(max-width:390px){
@@ -212,4 +212,4 @@
 /* The new static surfaces replace the old continuously animated, blurred hero. */
 .hx-sponsored-layout .hx-hero::before,.hx-sponsored-layout .hx-hero::after{content:none;animation:none;filter:none}
 .hx-hero .hx-hero-copy h1{background:none;-webkit-text-fill-color:currentColor}
-.hx-hero .hx-drop-btn:hover{filter:none}
+.hx-hero .hx-choose-pdf:hover{filter:none;background:var(--hx-paper);box-shadow:none}

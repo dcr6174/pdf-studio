@@ -95,12 +95,12 @@ export function HomeExplorer({onNavigate}:{onNavigate:(id:string)=>void}){
   <section className="hx-hero" aria-labelledby="hx-title">
    <div className="hx-hero-copy">
     <span className="hx-pill"><i aria-hidden="true"/> Private, on-device tools</span>
-    <h1 id="hx-title">PDF tools for <em>real life.</em></h1>
-    <p>Edit, sign and organize PDFs. Find quick tools for images, text, calculations and more.</p>
+    <h1 id="hx-title">Get it done <em>in your browser.</em></h1>
+    <p>Edit PDFs, resize images, format text and code, or run a quick calculation. No sign-up needed.</p>
+    <label className="hx-search-title" htmlFor="mobile-home-search">Search tools</label>
     <div className="hx-search">
     <Search size={21} aria-hidden="true"/>
-    <label className="sr-only" htmlFor="mobile-home-search">Search PDF tools and everyday utilities</label>
-    <input ref={input} id="mobile-home-search" type="search" value={query} placeholder="Try Sign PDF or JSON formatter" autoComplete="off"
+    <input ref={input} id="mobile-home-search" type="search" value={query} placeholder="Try Sign PDF or GST" autoComplete="off"
      onChange={e=>{setQuery(e.target.value);setPdfResultLimit(18);}}
      onKeyDown={e=>{if(e.key==='Enter'&&(keyboardPdf||keyboardUtility)){e.preventDefault();if(keyboardUtility)window.location.assign(new URL('/utilities/'+keyboardUtility.slug,window.location.origin).href);else if(keyboardPdf)open(keyboardPdf.id);}if(e.key==='Escape')setQuery('');}}/>
     {!query&&<kbd className="hx-keyhint" aria-hidden="true">Ctrl / ⌘ K</kbd>}
@@ -114,9 +114,9 @@ export function HomeExplorer({onNavigate}:{onNavigate:(id:string)=>void}){
     <input ref={fileInput} type="file" accept=".pdf,application/pdf" hidden onChange={e=>{pick(e.target.files);e.target.value='';}}/>
     {!file?<>
      <span className="hx-drop-icon" aria-hidden="true"><UploadCloud size={26}/></span>
-     <b>Drop a PDF here</b>
-     <span className="hx-drop-sub">Choose a file, drop it here, or paste a copied PDF.</span>
-     <button type="button" className="hx-drop-btn" onClick={()=>fileInput.current?.click()}>Choose PDF</button>
+     <b>Already have a PDF?</b>
+     <span className="hx-drop-sub">Choose, drop, or paste a PDF.</span>
+     <button type="button" className="hx-choose-pdf" onClick={()=>fileInput.current?.click()}>Choose PDF</button>
     </>:<>
      <div className="hx-file"><span className="hx-drop-icon" aria-hidden="true"><FileText size={22}/></span><span className="hx-file-name"><b title={file.name}>{file.name}</b><span>{file.size>=1048576?(file.size/1048576).toFixed(1)+' MB':Math.max(1,Math.round(file.size/1024))+' KB'}</span></span><button type="button" className="hx-file-x" aria-label="Remove this file" onClick={()=>{setFile(null);setToolQuery('');}}><X size={18}/></button></div>
      <span className="hx-drop-sub">What would you like to do?</span>
@@ -130,7 +130,7 @@ export function HomeExplorer({onNavigate}:{onNavigate:(id:string)=>void}){
    </div>
    <div className="hx-hero-shortcuts">
    {!searching&&<div className="hx-popular-actions">{quickIds.map(id=>{const t=tools.find(t=>t.id===id)!;return <Link key={id} href={href(t)} onClick={e=>follow(e,t)}>{t.name}<ArrowRight size={14} aria-hidden="true"/></Link>;})}</div>}
-    <div className="hx-hero-index"><Link href="/tools">All PDF tools <ArrowUpRight size={15} aria-hidden="true"/></Link><Link href="/utilities">Browse utilities <ArrowUpRight size={15} aria-hidden="true"/></Link></div>
+    <div className="hx-hero-index"><Link href="/tools">All PDF tools <ArrowUpRight size={15} aria-hidden="true"/></Link><Link href="/utilities">Browse utilities <ArrowUpRight size={15} aria-hidden="true"/></Link><Link href="/lab/image-studio">Image tools <ArrowUpRight size={15} aria-hidden="true"/></Link></div>
    </div>
   </section>
 

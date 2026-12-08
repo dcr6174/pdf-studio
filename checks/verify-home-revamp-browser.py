@@ -21,7 +21,7 @@ def save(page, title):
 def home(page):
     page.goto(origin)
     page.wait_for_load_state("networkidle")
-    expect(page.get_by_role("heading", name="PDF tools for real life.")).to_be_visible()
+    expect(page.get_by_role("heading", name="Get it done in your browser.")).to_be_visible()
 
 
 def verify(browser):
@@ -30,8 +30,10 @@ def verify(browser):
     home(page)
     hero_effect = page.locator(".hx-hero").evaluate("(hero) => getComputedStyle(hero, '::before').animationName")
     assert hero_effect == "none", hero_effect
+    expect(page.get_by_role("button", name="Choose PDF", exact=True)).to_have_count(1)
+    expect(page.get_by_role("link", name="Image tools", exact=True)).to_have_attribute("href", "/lab/image-studio")
     save(page, "PDF-Studio-Homepage-Desktop.png")
-    search = page.get_by_role("searchbox", name="Search PDF tools and everyday utilities")
+    search = page.get_by_role("searchbox", name="Search tools")
     page.keyboard.press("Control+k")
     expect(search).to_be_focused()
     cpu = desktop.new_cdp_session(page)
@@ -83,9 +85,10 @@ def verify(browser):
           return {pageWidth:innerWidth,scrollWidth:document.documentElement.scrollWidth,hero:rect('.hx-hero'),
             left:rect('.studio-sponsors-left'),right:rect('.studio-sponsors-right'),popular:rect('[aria-labelledby=hx-popular-title]'),
             position:getComputedStyle(document.querySelector('.studio-sponsors-left')).position,
-            drop:rect('.hx-drop'),search:rect('.hx-search'),choose:rect('.hx-drop-btn')};
+            drop:rect('.hx-drop'),search:rect('.hx-search'),choose:rect('.hx-choose-pdf')};
         }""")
         assert state["scrollWidth"] <= state["pageWidth"]+1, state
+        assert 44<=state["choose"]["height"] and state["choose"]["width"]<=190,state
         if rails:
             assert state["position"]=="absolute" and state["left"]["right"]<state["hero"]["left"] and state["right"]["left"]>state["hero"]["right"], state
         else:

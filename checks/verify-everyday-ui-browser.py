@@ -76,7 +76,7 @@ def verify(browser):
     expect(result).to_have_value("")
     page.goto(origin + "/")
     page.wait_for_load_state("networkidle")
-    home_search = page.get_by_label("Search PDF tools and everyday utilities")
+    home_search = page.get_by_label("Search tools")
     home_search.fill("JSON key sorter")
     home_search.press("Enter")
     page.wait_for_url("**/utilities/json-sort-keys")
