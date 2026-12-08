@@ -1,0 +1,33 @@
+# JellyKit coverage benchmark
+
+Snapshot: 2026-12-08. This is a feature benchmark, not a plan to copy another
+site's code, branding, text or design. The [row-by-row inventory](jellykit-tool-parity.tsv)
+lists the 548 distinct tool URLs published in JellyKit's category pages. The same
+URL can appear in multiple categories. Career points to a sponsor, so it is not
+a tool. Sponsor links, presets and renamed variants are not independent workflow
+counts for our 1,200-tool goal.
+
+The list begins a feature audit. A matching slug is not proof of parity.
+Source matches have a plausible counterpart in PDF Studio but are not necessarily
+tested against all inputs/settings. Partial means the stated scope differs;
+review before marking a tool equivalent. Only verify a workflow after comparing
+file formats, input options, output and limitations, then running an example on
+desktop and mobile. No placeholders, no external forwarding pages counted as tools.
+
+## Office converter first pass
+
+| Direction | PDF Studio path | Current behavior |
+| --- | --- | --- |
+| PDF → Word | /tools/pdf-to-word | Generates DOCX. Editable mode rebuilds supported text/basic styles; appearance mode embeds page images. |
+| Word → PDF | /tools/word-to-pdf | Supports DOCX text reflow, not legacy DOC or full Word design. |
+| PDF → Excel | /tools/pdf-to-spreadsheet | Generates XLSX from selectable text rows; layout is heuristic. |
+| Excel → PDF | /tools/spreadsheet-to-pdf | Accepts XLSX, XLS, CSV; exports selected sheet text rows. Charts, pictures and original formatting are not reconstructed. |
+| PDF → PowerPoint | /tools/pdf-to-powerpoint | Generates a PPTX with page images on slides, not editable source graphics. |
+| PowerPoint → PDF | /utilities/pptx-text-to-pdf | New browser-local PPTX text export. Preserves slide order and readable text, not deck appearance, legacy PPT, charts, notes or transitions. Full-layout export stays a separate guide. |
+
+Next: test complex Office fixtures (multipage reports, merged cells, formula
+results, image-only presentations, multilingual text); improve the highest-value
+gaps without promising layout fidelity or sending documents to a server. Expand
+beyond Office with true image and media format support, archive handling, business
+documents and social graphics. Check type decoding and real downloaded bytes for
+each new format; use distinct routes only for distinct work.

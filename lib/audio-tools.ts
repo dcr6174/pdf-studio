@@ -1,7 +1,8 @@
 export type AudioField={id:string;label:string;min:number;max:number;step:number;initial:number};
-export type AudioTool={slug:string;title:string;description:string;fields:AudioField[]};
+export type AudioTool={slug:string;title:string;description:string;fields:AudioField[];analysis?:true};
 const field=(id:string,label:string,min:number,max:number,step:number,initial:number):AudioField=>({id,label,min,max,step,initial});
 export const audioTools:AudioTool[]=[
+ {slug:'wav-spectrogram',title:'WAV spectrogram',description:'See how frequencies change through a WAV recording and save a labeled PNG.',fields:[],analysis:true},
  {slug:'wav-trim',title:'Trim WAV audio',description:'Keep the interval between two times in seconds.',fields:[field('start','Start (seconds)',0,3600,.01,.25),field('end','End (seconds)',.01,3600,.01,1.75)]},
  {slug:'wav-reverse',title:'Reverse WAV audio',description:'Reverse audio frames without swapping stereo channels.',fields:[]},
  {slug:'wav-normalize',title:'Normalize WAV volume',description:'Scale peak amplitude to the chosen dBFS level.',fields:[field('target','Target peak (dBFS)',-60,0,.1,-1)]},

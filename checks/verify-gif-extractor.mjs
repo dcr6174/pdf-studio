@@ -1,0 +1,18 @@
+import assert from 'node:assert/strict';
+import fs from 'node:fs';
+import ts from 'typescript';
+const code=ts.transpileModule(fs.readFileSync('lib/gif-frames.ts','utf8'),{compilerOptions:{module:ts.ModuleKind.ESNext,target:ts.ScriptTarget.ES2022}}).outputText;
+const {frameName,frameRange,gifHeader}=await import('data:text/javascript;base64,'+Buffer.from(code).toString('base64'));
+const demo=fs.readFileSync('public/samples/pdf-studio-gif-frames-v1.gif');
+assert.deepEqual(gifHeader(demo),{width:160,height:96});
+assert.throws(()=>gifHeader(Buffer.from('not a gif image')),/valid GIF/);
+const giant=Buffer.from(demo);giant.writeUInt16LE(3000,6);giant.writeUInt16LE(3000,8);
+assert.throws(()=>gifHeader(giant),/4 megapixels/);
+assert.deepEqual(frameRange(2,4,7),[1,2,3]);
+assert.throws(()=>frameRange(1,41,50),/valid range/);
+assert.throws(()=>frameRange(2,1,2),/valid range/);
+assert.throws(()=>frameRange(1.2,4,8),/valid range/);
+assert.throws(()=>frameRange(1,301,300),/valid range/);
+assert.equal(frameName(0),'pdf-studio-frame-001.png');
+assert.equal(frameName(299),'pdf-studio-frame-300.png');
+console.log('PASS GIF extractor header, dimensions, ordered range, bounds and filenames.');
