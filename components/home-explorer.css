@@ -149,8 +149,6 @@ html .studio-shell.home-shell > .content {
 .desk-card > a { flex: 1; min-width: 0; display: block; padding: 15px; border-radius: inherit; color: var(--desk-ink); text-decoration: none; }
 .desk-card-meta { display: flex; align-items: center; gap: 8px; font-size: .75rem; font-weight: 600; color: var(--desk-muted); }
 .desk-card:has(.desk-star) .desk-card-meta { padding-right: 25px; }
-.desk-card-icon { display: grid; place-items: center; flex: none; width: 36px; height: 36px; border-radius: 11px; background: var(--collection-bg); color: var(--collection-ink); }
-.desk-card h3 { font-weight: 700; margin: 12px 0 4px; color: var(--desk-ink); font-size: 1.07rem; line-height: 1.22; letter-spacing: -.025em; overflow-wrap: anywhere; }
 .desk-card p { margin: 0; color: var(--desk-muted); font-size: .89rem; line-height: 1.45; }
 .desk-star { position: absolute; top: 5px; right: 4px; display: grid; place-items: center; width: 40px; height: 40px; background: transparent; border: 0; border-radius: 8px; color: var(--desk-muted); }
 .desk-star[aria-pressed=true] svg { fill: currentColor; color: var(--desk-brand); }
@@ -221,28 +219,17 @@ html .studio-shell.home-shell > .content {
   border-radius: 17px;
   background-image: radial-gradient(ellipse at 0 0, color-mix(in srgb, var(--collection-bg) 39%, transparent), transparent 66%);
 }
-.desk-card-icon {
-  background: linear-gradient(135deg, var(--collection-bg), color-mix(in srgb,var(--collection-bg) 57%, var(--desk-surface)));
-}
 [data-theme=dark] .tool-desk .desk-card { background-image: radial-gradient(ellipse at 0 0, color-mix(in srgb, var(--collection-bg) 9%, transparent), transparent 66%); }
 [data-theme=dark] .tool-desk .desk-card-icon {
   background: linear-gradient(135deg, color-mix(in srgb,var(--collection-bg) 18%, var(--desk-surface)), color-mix(in srgb,var(--collection-bg) 9%, var(--desk-surface)));
 }
-.desk-converters { margin-top: clamp(22px,3vw,44px); display: grid; grid-template-columns: minmax(155px,.65fr) minmax(0,1.35fr); gap: 18px 30px; background: var(--desk-soft); border: 1px solid var(--desk-line); border-radius: 21px; padding: clamp(16px,2vw,28px); }
-.conversion-intro > svg { color: var(--desk-brand); }
-.conversion-intro h2 { margin: 6px 0; font-size: clamp(1.45rem,2.1vw,2rem); line-height: 1.08; letter-spacing: -.045em; color: var(--desk-ink); }
-.conversion-intro p { margin: 0; color: var(--desk-muted); max-width: 32ch; font-size: .9rem; }
-.conversion-links { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 5px 12px; margin-top: 9px; }
-.conversion-links a, .collection-block h3 a { display: flex; align-items: center; gap: 7px; text-decoration: none; color: var(--desk-ink); }
-.conversion-links a { min-height: 44px; border-bottom: 1px solid var(--desk-line); font-size: .85rem; }
-.conversion-links small { margin-left: auto; font: .66rem ui-monospace,monospace; color: var(--desk-muted); }
 .collection-grid { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); gap: 16px 24px; margin-top: 15px; }
 .collection-block { padding: 11px 0 4px; border-top: 1px solid var(--desk-line); }
 .collection-block h3 { font-size: 1rem; margin: 0 0 5px; }
 .collection-block h3 a { min-height: 32px; }
 .collection-block h3 svg:last-child { margin-left: auto; }
 .collection-block > a { display: block; width: fit-content; padding-block: 4px; color: var(--desk-muted); font-size: .86rem; text-decoration: none; }
-.collection-block a:hover, .conversion-links a:hover { color: var(--desk-brand); text-decoration: underline; }
+.collection-block a:hover { color: var(--desk-brand); text-decoration: underline; }
 .desk-support { padding-block: 12px; margin-top: 24px; border-block-start: 1px solid var(--desk-line); gap: 2px 20px; }
 @media (max-width: 790px) {
   .desk-hero { grid-template-columns: minmax(0,1fr); padding: 14px; gap: 18px; }
@@ -264,10 +251,7 @@ html .studio-shell.home-shell > .content {
   .desk-filters { gap: 1px; }.desk-filters button { padding-inline: 7px; }
   .desk-cards, .collection-grid { grid-template-columns: repeat(2,minmax(0,1fr)); gap: 8px; }
   .desk-card > a { padding: 11px; }.desk-card-meta { gap: 4px; flex-wrap: wrap; }
-  .desk-card-icon { width: 28px; height: 28px; }.desk-card-icon svg { width: 16px; }
   .desk-card h3 { font-size: 1rem; }.desk-card p { font-size: .82rem; }
-  .desk-converters { grid-template-columns: minmax(0,1fr); gap: 10px; }
-  .desk-converters .conversion-intro > svg { display: none; }
   .hx-drop-icon { display: none; }.drop-main { gap: 7px; }
   .collection-block h3 a { flex-wrap: wrap; gap: 4px; }
 }
@@ -385,3 +369,52 @@ html .studio-shell.home-shell > .content {
   .studio-shell.home-shell .pdf-site-footer .footer-group h2 { padding-block: 1px 0; }
   .studio-shell.home-shell .pdf-site-footer .footer-bottom { margin-top: 6px; }
 }
+
+/* Big cards: every tool card gets a lavender preview panel, converters get source -> result sheets. */
+.desk-thumb { position: relative; display: block; height: 92px; margin: -15px -15px 12px; overflow: hidden; border-radius: 16px 16px 0 0; color: var(--desk-brand);
+  background: linear-gradient(135deg, var(--desk-tint), color-mix(in srgb, var(--desk-tint) 40%, var(--desk-surface))); border-bottom: 1px solid var(--desk-line); }
+.desk-thumb svg { position: absolute; inset: 0; width: 100%; height: 100%; }
+.desk-thumb-icon { position: absolute; left: 14px; bottom: 12px; display: grid; place-items: center; width: 52px; height: 52px; border-radius: 16px; background: var(--desk-surface); color: var(--desk-brand); border: 1px solid var(--desk-line); box-shadow: 0 6px 14px color-mix(in srgb, var(--desk-brand) 14%, transparent); }
+.desk-card > a { padding: 15px; }
+.desk-card:has(.desk-star) .desk-card-meta { padding-right: 0; }
+.desk-card:has(.desk-star) .desk-star { top: 8px; right: 8px; background: color-mix(in srgb, var(--desk-surface) 85%, transparent); }
+.desk-card h3 { font-weight: 700; margin: 4px 0 4px; color: var(--desk-ink); font-size: 1.15rem; line-height: 1.22; letter-spacing: -.025em; overflow-wrap: anywhere; }
+.desk-card p { font-size: .92rem; }
+.more-tools-wrap { margin: clamp(22px, 3vw, 44px) auto 0; }
+.desk-more-tools .desk-cards { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+.desk-more-tools h2 { margin: 0; color: var(--desk-ink); font-family: var(--font-display,system-ui),sans-serif; font-size: clamp(1.45rem,2.2vw,2rem); line-height: 1.15; letter-spacing: -.04em; }
+.desk-more-tools .desk-section-head a { display: inline-flex; align-items: center; gap: 5px; min-height: 44px; color: var(--desk-brand); font-size: .85rem; font-weight: 650; text-decoration: none; }
+.desk-more-tools .desk-section-head a:hover { text-decoration: underline; }
+.desk-converters { margin-top: clamp(22px,3vw,44px); display: grid; gap: 18px; background: var(--desk-soft); border: 1px solid var(--desk-line); border-radius: 21px; padding: clamp(14px,2vw,28px); }
+.conversion-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px 18px; }
+.conversion-intro { display: flex; align-items: center; gap: 12px; }
+.conversion-intro > svg { flex: none; color: var(--desk-brand); }
+.conversion-intro h2 { margin: 0; font-size: clamp(1.45rem,2.1vw,2rem); line-height: 1.1; letter-spacing: -.045em; color: var(--desk-ink); }
+.conversion-intro p { margin: 3px 0 0; color: var(--desk-muted); font-size: .92rem; }
+.conversion-links { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 230px), 1fr)); gap: 12px; }
+.conversion-links a { position: relative; display: grid; grid-template-rows: auto 1fr; gap: 12px; padding: 14px; min-height: 190px; border: 1px solid var(--desk-line); border-radius: 17px; background: var(--desk-surface); color: var(--desk-ink); text-decoration: none; transition: border-color .18s, transform .18s; }
+.conversion-links a:hover { border-color: var(--desk-brand); transform: translateY(-2px); }
+.conversion-links a > svg { position: absolute; right: 14px; bottom: 14px; color: var(--desk-brand); }
+.conversion-copy { display: grid; gap: 3px; padding-right: 26px; align-content: start; }
+.conversion-copy b { font-size: 1.12rem; line-height: 1.2; letter-spacing: -.025em; }
+.conversion-copy small { color: var(--desk-muted); font-size: .88rem; line-height: 1.4; }
+.convert-thumb { display: flex; align-items: center; justify-content: center; gap: 14px; height: 96px; border-radius: 12px; background: linear-gradient(135deg, var(--desk-tint), color-mix(in srgb, var(--desk-tint) 40%, var(--desk-surface))); color: var(--desk-brand); }
+.convert-arrow { font-size: 1.3rem; font-weight: 700; }
+.sheet { position: relative; display: grid; align-content: start; gap: 5px; width: 54px; height: 70px; padding: 10px 8px; border-radius: 7px; background: var(--desk-surface); border: 1px solid var(--desk-line); box-shadow: 0 6px 14px color-mix(in srgb, var(--desk-brand) 14%, transparent); }
+.sheet i { display: block; height: 3px; border-radius: 2px; background: color-mix(in srgb, var(--desk-brand) 35%, transparent); }
+.sheet i:nth-child(2) { width: 75%; } .sheet i:nth-child(3) { width: 50%; }
+.sheet b { position: absolute; left: 50%; bottom: -7px; transform: translateX(-50%); padding: 2px 6px; border-radius: 6px; background: var(--desk-brand); color: var(--desk-action-ink); font: 700 .62rem/1.2 ui-monospace, monospace; letter-spacing: .02em; }
+.sheet-from b { background: color-mix(in srgb, var(--desk-brand) 55%, var(--desk-surface)); }
+@media (max-width: 1100px) { .desk-more-tools .desk-cards { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+@media (max-width: 700px) { .desk-more-tools .desk-cards { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (max-width: 600px) {
+  .desk-thumb { height: 74px; margin: -11px -11px 10px; }
+  .desk-thumb-icon { width: 44px; height: 44px; border-radius: 13px; left: 11px; bottom: 9px; }
+  .conversion-links { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+  .conversion-links a { min-height: 170px; padding: 10px; }
+  .convert-thumb { gap: 8px; height: 84px; } .sheet { width: 46px; height: 60px; }
+  .conversion-copy b { font-size: 1rem; } .conversion-copy small { font-size: .8rem; }
+  .desk-card h3 { font-size: 1.02rem; } .desk-card p { font-size: .82rem; }
+}
+@media (max-width: 360px) { .desk-more-tools .desk-cards { grid-template-columns: minmax(0, 1fr); } }
+@media (prefers-reduced-motion: reduce) { .conversion-links a { transition: none; } .conversion-links a:hover { transform: none; } }
