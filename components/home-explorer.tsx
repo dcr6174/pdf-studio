@@ -68,9 +68,9 @@ export function HomeExplorer({onNavigate}:{onNavigate:(id:string)=>void}){
    <div className="hx-chips">{ids.map(id=>{const t=tools.find(t=>t.id===id);return t?card(t,true):null;})}</div>
   </section>
  );
- return <div className="hx-home">
+ return <div className={searching?'hx-sponsored-layout is-searching':'hx-sponsored-layout'}><div className="hx-home">
   <section className="hx-hero">
-   <span className="hx-pill"><i aria-hidden="true"/>{PDF_TOOL_COUNT}+ tools and counting</span>
+   <span className="hx-pill"><i aria-hidden="true"/>300K+ users and counting</span>
    <h1>Everything you need to work with PDFs.</h1>
    <p>100+ free PDF tools to edit, convert, organize and protect your documents, all running on your device. No sign-up, no watermark.</p>
    <div className={'hx-drop'+(drag?' is-drag':'')+(file?' has-file':'')} onDragOver={e=>{e.preventDefault();setDrag(true);}} onDragLeave={()=>setDrag(false)} onDrop={e=>{e.preventDefault();setDrag(false);pick(e.dataTransfer.files);}}>
@@ -128,8 +128,6 @@ export function HomeExplorer({onNavigate}:{onNavigate:(id:string)=>void}){
    {recent.length>0&&chipRow(recent.slice(0,4),'Recent activity',Clock3)}
    {favourites.length>0&&chipRow(favourites,'Favorites',Star)}
 
-   <SponsorSlots/>
-
    <section className="hx-section hx-why" aria-labelledby="hx-why-title">
     <div className="hx-section-head"><h2 id="hx-why-title">Why PDF Studio</h2></div>
     <ul>{whyPoints.map(([Icon,title,text])=><li key={title}><Icon size={20} aria-hidden="true"/><div><b>{title}</b><p>{text}</p></div></li>)}</ul>
@@ -144,5 +142,7 @@ export function HomeExplorer({onNavigate}:{onNavigate:(id:string)=>void}){
 
 
   </>}
+ </div>
+ {!searching&&<><SponsorSlots side="left"/><SponsorSlots side="right"/></>}
  </div>;
 }
