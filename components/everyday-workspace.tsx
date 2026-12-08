@@ -2,7 +2,7 @@
 import {useEffect,useRef,useState} from 'react';
 import {ArrowLeft,ArrowRight,Clipboard,Download,FileUp,FlaskConical,LockKeyhole,RotateCcw} from 'lucide-react';
 import Link from '@/components/browser-link';
-import {everydayTools,getEverydayTool,isConversionCategory,runEverydayTool} from '@/lib/everyday-tools';
+import {getEverydayTool,isConversionCategory,runEverydayTool} from '@/lib/everyday-tools';
 import './everyday-tools.css';
 import {liveCalculatorConfig,LiveCalculatorResult} from './live-calculator';
 
@@ -96,7 +96,6 @@ export function EverydayWorkspace({slug}:{slug:string}){
  const visibleOutput=print?printValue:output,visibleError=print?printError:error;
  const canClear=!!input||parts.some(Boolean)||done||!!error;
  const action=isConversion?'Convert':tool.category==='Calculators'?'Calculate':'Run tool';
- const related=everydayTools.filter(t=>t.category===tool.category&&t.slug!==slug&&(!print||!!t.printFields)).slice(0,3);
  function resetResult(){request.current++;setOutput('');setDone(false);setError('');setNotice('');setBusy(false);}
  function change(s:string){resetResult();setInput(s);}
  async function process(raw:string){
@@ -168,6 +167,5 @@ export function EverydayWorkspace({slug}:{slug:string}){
   {(csvOutput||table?.format==='csv')&&<p className="everyday-privacy">If your spreadsheet treats cells as formulas, import untrusted values as text.</p>}
   {slug==='jwt-decoder'&&<p className="everyday-privacy">Decoding does not verify authenticity. Do not use decoded claims as proof of identity or permission.</p>}
   <p className="everyday-privacy">Input and output stay in this browser.{tool.category==='Calculators'?' Calculators provide estimates; check important results independently.':''}</p>
-  <nav className="everyday-related" aria-label="Related utilities"><h2>More {tool.category.toLowerCase()} tools</h2>{related.map(t=><Link key={t.slug} href={'/utilities/'+t.slug}>{t.title} <ArrowRight size={16} aria-hidden="true"/></Link>)}</nav>
  </section>;
 }

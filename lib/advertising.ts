@@ -4,6 +4,7 @@ export const ADS_ENABLED = true;
 export const AD_CLIENT = 'ca-pub-1116637142188934';
 export const AD_SLOT = '7345764201';
 export function isAdvertisingPage(path:string){
+ if(path==='/')return false; // The homepage owns its top-only sponsorship panel.
  if(imageTools.some(tool=>path.replace(/\/$/,'')==='/lab/'+tool.slug))return false;
  return !/^\/(?:analytics|api|privacy|terms)(?:\/|$)/.test(path);
 }

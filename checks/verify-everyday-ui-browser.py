@@ -32,7 +32,7 @@ def verify(browser):
     page = desktop.new_page()
     ready(page, "/utilities")
     source_html = page.request.get(origin + "/utilities").text()
-    assert len(set(re.findall(r'href="/utilities/([a-z0-9-]+)"', source_html))) >= 699
+    assert len(set(re.findall(r'href="/utilities/([a-z0-9-]+)"', source_html))) >= 707
     save(page, "PDF-Studio-Utilities-Desktop.png")
     expect(page.get_by_role("button", name="Previous")).to_be_disabled()
     page.get_by_role("button", name="Next", exact=True).click()

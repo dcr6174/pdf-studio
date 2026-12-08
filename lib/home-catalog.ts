@@ -7,6 +7,7 @@ import {fileTools, searchFileTools} from './file-tools';
 import {findLabEntries, labEntries} from './lab-studios';
 import {audioTools} from './audio-tools';
 import {videoTools} from './video-tools';
+import {scientificTool, searchScientificTool} from './scientific-calculator';
 import {planningTools} from './planning-tools';
 
 export const collections = {
@@ -44,7 +45,7 @@ const entries: HomeTool[] = [
     href: canonicalPublicPath(t.href), title: t.title, description: t.description,
     collection: t.studio === 'images' ? 'image' : 'creative',
   })),
-  ...[...everydayTools, ...fileTools].map(t => entry(t, 'utilities', '/utilities/')),
+  ...[...everydayTools, ...fileTools, scientificTool].map(t => entry(t, 'utilities', '/utilities/')),
   ...mediaAndPlanning,
 ];
 const byHref = new Map<string, HomeTool>();
@@ -62,6 +63,7 @@ export function findHomeTools(query: string) {
   const hrefs = new Set([
     ...searchToolsDetailed(term).tools.map(pdfHref),
     ...searchEverydayTools(term).map(t => '/utilities/' + t.slug),
+    ...searchScientificTool(term).map(t => '/utilities/' + t.slug),
     ...searchFileTools(term).map(t => '/utilities/' + t.slug),
     ...findLabEntries(term).filter(t => t.kind === 'tool').map(t => canonicalPublicPath(t.href)),
     ...mediaAndPlanning.filter(t => words.every(w => (t.title + ' ' + t.description + ' ' + t.href).toLowerCase().includes(w))).map(t => t.href),

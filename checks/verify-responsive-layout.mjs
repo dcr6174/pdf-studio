@@ -57,19 +57,18 @@ for(const tool of ['create','markdown','create-form']){
 console.log('PASS: 10 viewport breakpoint checks, narrow-phone width budget, optional sorting and single action controls, and main-page writing inputs for all 3 creation tools. CSS/SSR checks; physical browser geometry and touch are not simulated.');
 
 
-// The desktop grid reserves columns for both rails. Narrow layouts keep all slots in flow.
+// Sponsor inventory is a single normal-flow panel in the introductory section.
 const sponsorCSS=postcss.parse(await readFile('components/sponsor-slots.css','utf8'));
-const railQuery=sponsorCSS.nodes.find(n=>n.type==='atrule'&&n.name==='media'&&n.params==='(min-width: 960px)'&&n.nodes.some(r=>r.selector==='.tool-desk:not(.rail-closed)'));
-assert.ok(railQuery,'sponsor rails fit the desktop grid at common 125% zoom widths');
-const reserve=railQuery.nodes.find(r=>r.selector==='.tool-desk:not(.rail-closed)');
-assert.ok(reserve.nodes.some(n=>n.prop==='grid-template-columns'&&n.value.includes('minmax(0,1fr)')));
-for(const [side,column] of [['left','1'],['right','3']]){
- const rule=railQuery.nodes.find(r=>r.selector?.endsWith('.studio-sponsors-'+side));
- assert.ok(rule.nodes.some(d=>d.prop==='grid-column'&&d.value===column));
+function columnsAt(width){
+ let columns;
+ sponsorCSS.walkRules('.studio-sponsors-grid',rule=>{
+  if(activeAt(rule,width))rule.walkDecls('grid-template-columns',decl=>{columns=decl.value;});
+ });
+ return columns;
 }
-const fallback=sponsorCSS.nodes.find(n=>n.type==='rule'&&n.selector==='.hx-sponsor-zone');
-assert.ok(fallback.nodes.some(n=>n.prop==='display'&&n.value==='grid'),'sponsors remain visible in a normal-flow grid below the rail threshold');
+assert.match(columnsAt(1024),/repeat\(2,/);
+assert.match(columnsAt(390),/repeat\(4,/);
 const home=await readFile('components/home-explorer.tsx','utf8');
-assert.equal((home.match(/<SponsorSlots side="/g)||[]).length,2,'one instance per sponsorship rail');
-assert.ok(home.indexOf('className="hx-sponsor-zone"')>home.indexOf('id="hx-popular-title"'));
-console.log('PASS: sponsor width budget at 125% desktop zoom and inline narrow-layout fallback (CSS/source checks).');
+assert.equal((home.match(/<SponsorSlots\s*\/>/g)||[]).length,1);
+assert.match(home,/<section className="desk-hero"[^]*?<HomePdfIntake[^]*?<SponsorSlots\s*\/>\s*<\/section>/);
+console.log('PASS: one sponsor panel beside the file tray, with eight slots in a compact mobile grid.');

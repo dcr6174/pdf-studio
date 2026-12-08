@@ -3,7 +3,7 @@ import {useEffect, useMemo, useRef, useState, type MouseEvent} from 'react';
 import {
   AudioLines, Braces, Calculator, ChevronDown, Clock3, Coffee, FileStack,
   FolderOpen, Grid2X2, ImageIcon, LayoutGrid, Mail, MessageSquare, Palette, PanelLeftClose,
-  PanelLeftOpen, Search, ShieldCheck, Sparkles, Star, Target, X,
+  PanelLeftOpen, Search, ShieldCheck, Sparkles, Star, X,
 } from 'lucide-react';
 import Link from '@/components/browser-link';
 import {collections, featuredTools, findHomeTools, homeTools, pdfEntries, type Collection, type HomeTool} from '@/lib/home-catalog';
@@ -13,17 +13,22 @@ import {getRecent} from '@/lib/recent-tools';
 import {toolIcons} from '@/lib/tool-icons';
 import {PDF_TOOL_COUNT} from '@/lib/tools';
 import {HomePdfIntake} from './home-pdf-intake';
+import {DocumentConverters, CollectionDirectory} from './home-collections';
 import {SponsorSlots} from './sponsor-slots';
 import './home-explorer.css';
 
 const icons = {pdf: FileStack, image: ImageIcon, utilities: Braces, media: AudioLines, planning: Calculator, creative: Palette};
 const collectionIds = Object.keys(collections) as Collection[];
 const collectionCounts = Object.fromEntries(collectionIds.map(id => [id, homeTools.filter(t => t.collection === id).length]));
-const collectionKeys = [
-  {id: 'pdf', label: 'PDF'}, {id: 'image', label: 'Image'},
-  {id: 'utilities', label: 'Utilities'}, {id: 'media', label: 'Media'},
+const quickFilters = [
+  ['featured','Essentials'], ['converters','Converters'], ['pdf','Documents'],
+  ['image','Images'], ['media','Audio & video'], ['utilities','Utilities'],
 ] as const;
-type View = Collection | 'featured' | 'all' | 'favorites' | 'recent';
+const converterTools = [
+  ...['word','docx','sheet','xlsx','pptx','jpg'].map(id => pdfEntries.find(tool => tool.pdfId === id)!),
+  ...homeTools.filter(tool => ['/media/video-to-gif','/utilities/pptx-text-to-pdf'].includes(tool.href)),
+];
+type View = Collection | 'featured' | 'converters' | 'all' | 'favorites' | 'recent';
 
 export function HomeExplorer({onNavigate}: {onNavigate: (id: string) => void}) {
   const [query, setQuery] = useState('');
@@ -54,13 +59,14 @@ export function HomeExplorer({onNavigate}: {onNavigate: (id: string) => void}) {
     if (searching) return matches;
     if (view === 'featured') return featuredTools;
     if (view === 'all') return homeTools;
+    if (view === 'converters') return converterTools;
     if (view === 'favorites' || view === 'recent') {
       return (view === 'favorites' ? favourites : recent).flatMap(id => pdfEntries.find(t => t.pdfId === id) ?? []);
     }
     return homeTools.filter(tool => tool.collection === view);
   }, [view, searching, matches, favourites, recent]);
-  const sectionTitle = searching ? 'Search results' : view === 'featured' ? 'Popular tools'
-    : view === 'all' ? 'All tools' : view === 'favorites' ? 'Favorites' : view === 'recent' ? 'Recent tools' : collections[view].label;
+  const sectionTitle = searching ? 'Search results' : view === 'featured' ? 'Quick tools'
+    : view === 'all' ? 'All tools' : view === 'converters' ? 'Converters' : view === 'favorites' ? 'Favorites' : view === 'recent' ? 'Recent tools' : collections[view].label;
   const selectView = (next: View) => {
     setQuery('');
     setView(next);
@@ -109,18 +115,27 @@ export function HomeExplorer({onNavigate}: {onNavigate: (id: string) => void}) {
     </aside>
     <div className="desk-main">
       <section className="desk-hero" aria-labelledby="desk-title">
-        <div className="desk-hero-copy">
-          <h1 id="desk-title">What do you want <em>to do today?</em></h1>
-          <p>Edit a PDF, resize a photo, format code or plan a project. Pick a tool and get started.</p>
+        <div className="desk-hero-left">
+          <ul className="desk-proof" aria-label="Community, catalog and privacy">
+            <li><i className="desk-pulse" aria-hidden="true"/><span><b>300K+</b> users</span></li>
+            <li><span><b>1,000+ tools</b> {homeTools.length >= 1000 ? 'available' : 'goal'}</span></li>
+            <li><ShieldCheck size={15} aria-hidden="true"/><Link href="/privacy">Privacy focused</Link></li>
+          </ul>
+          <div className="desk-hero-copy">
+            <h1 id="desk-title">Tools for your <em>everyday work.</em></h1>
+            <p>Convert documents, edit media or run a calculation.</p>
+          </div>
+          <HomePdfIntake onNavigate={onNavigate}/>
         </div>
-        <nav className="desk-keypad" aria-label="Quick collections">
-          {collectionKeys.map(({id, label}) => {
-            const Icon = icons[id];
-            return <Link href={collections[id].href} key={id} data-key={id} aria-label={collections[id].label}>
-              <Icon aria-hidden="true"/><span>{label}</span>
-            </Link>;
-          })}
-        </nav>
+        <SponsorSlots/>
+      </section>
+      <section className="desk-library" aria-labelledby="hx-popular-title" id="desk-results">
+        <div className="desk-section-head">
+          <h2 id="hx-popular-title" tabIndex={-1} ref={heading}>{sectionTitle}</h2>
+          {view === 'featured' && !searching ? <button type="button" onClick={() => selectView('all')}>Browse all tools <LayoutGrid size={15}/></button>
+            : <span>{items.length.toLocaleString('en-US')} {items.length === 1 ? 'tool' : 'tools'}</span>}
+        </div>
+        <div className="desk-discovery">
         <div className="desk-search">
           <Search size={22} aria-hidden="true"/><input type="search" id="mobile-home-search" ref={input} value={query}
             aria-label="Search tools" aria-controls="desk-results" autoComplete="off" placeholder="Search tools by name or task"
@@ -132,25 +147,11 @@ export function HomeExplorer({onNavigate}: {onNavigate: (id: string) => void}) {
           {query ? <button type="button" aria-label="Clear search" onClick={() => { changeQuery(''); input.current?.focus(); }}><X size={18}/></button>
             : <kbd aria-hidden="true">Ctrl / ⌘ K</kbd>}
         </div>
-      </section>
-      <div className="desk-community">
-      <ul className="desk-proof" aria-label="Community, catalog and privacy">
-        <li><i className="desk-pulse" aria-hidden="true"/><span><b>300K+</b> users and counting</span></li>
-        <li><Target size={17}/><span><b>1,000+ tools</b> {homeTools.length >= 1000 ? 'available' : 'goal'}</span></li>
-        <li><ShieldCheck size={17}/><Link href="/privacy">Privacy focused</Link></li>
-      </ul>
-      <nav className="desk-support" aria-label="Support and contact">
-        <a className="coffee-link" href="https://buymeacoffee.com/dcr6174" target="_blank" rel="noopener noreferrer"><Coffee size={16} aria-hidden="true"/>Buy me a coffee</a>
-        <Link href="/contact"><MessageSquare size={16} aria-hidden="true"/>Contact me</Link>
-        <a href={'mailto:' + CONTACT_EMAIL} aria-label={'Email me at ' + CONTACT_EMAIL}><Mail size={16} aria-hidden="true"/>{CONTACT_EMAIL}</a>
-      </nav>
-      </div>
-      <div hidden={searching}><HomePdfIntake onNavigate={onNavigate}/></div>
-      <section className="desk-library" aria-labelledby="hx-popular-title" id="desk-results">
-        <div className="desk-section-head">
-          <h2 id="hx-popular-title" tabIndex={-1} ref={heading}>{sectionTitle}</h2>
-          {view === 'featured' && !searching ? <button type="button" onClick={() => selectView('all')}>Browse all tools <LayoutGrid size={15}/></button>
-            : <span>{items.length.toLocaleString('en-US')} {items.length === 1 ? 'tool' : 'tools'}</span>}
+        <div className="desk-filters" aria-label="Filter quick tools">
+          {quickFilters.map(([id, label]) =>
+            <button key={id} type="button" aria-pressed={!searching && view === id}
+              onClick={() => selectView(id)}>{label}</button>)}
+        </div>
         </div>
         <p className="sr-only" role="status">{searching ? matches.length + ' results. ' + (matches.length ? 'Press Enter to open ' + matches[0].title : '') : ''}</p>
         <div className="desk-cards">
@@ -171,18 +172,12 @@ export function HomeExplorer({onNavigate}: {onNavigate: (id: string) => void}) {
           view === 'favorites' ? 'Star a PDF tool to keep it here.' : 'PDF tools you open will appear here.'}</p><button onClick={() => selectView('featured')}>Explore popular tools</button></div>}
         {items.length > limit && <button className="desk-more" type="button" onClick={() => setLimit(limit + 24)}>Show more tools <ChevronDown size={16}/></button>}
       </section>
-      {!searching && <section className="desk-collections" aria-labelledby="desk-collections-title">
-        <h2 id="desk-collections-title">Browse collections</h2>
-        <div>{collectionIds.map(id => {
-          const Icon = icons[id];
-          return <Link key={id} href={collections[id].href} data-collection={id}><Icon size={20}/>
-            <span><b>{collections[id].label}</b><small>{collectionCounts[id]} tools</small></span>
-          </Link>;
-        })}</div>
-      </section>}
-    </div>
-    <div className="hx-sponsor-zone">
-      <SponsorSlots side="left"/><SponsorSlots side="right"/>
+      {!searching && <><DocumentConverters/><CollectionDirectory/></>}
+      <nav className="desk-support" aria-label="Support and contact">
+        <a className="coffee-link" href="https://buymeacoffee.com/dcr6174" target="_blank" rel="noopener noreferrer"><Coffee size={16} aria-hidden="true"/>Buy me a coffee</a>
+        <Link href="/contact"><MessageSquare size={16} aria-hidden="true"/>Contact me</Link>
+        <a href={'mailto:' + CONTACT_EMAIL} aria-label={'Email me at ' + CONTACT_EMAIL}><Mail size={16} aria-hidden="true"/>{CONTACT_EMAIL}</a>
+      </nav>
     </div>
   </div>;
 }

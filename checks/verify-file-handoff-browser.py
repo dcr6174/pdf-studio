@@ -37,7 +37,7 @@ def verify(browser):
         with page.expect_response("**/api/analytics/access"):
             page.goto(ORIGIN)
         with page.expect_file_chooser() as picker:
-            page.get_by_role("button", name="Choose PDF", exact=True).click()
+            page.get_by_role("button", name="Choose a file", exact=True).click()
         picker.value.set_files(FIXTURES / filename)
         page.locator(".hx-actions a").filter(has_text="Compress PDF").click()
         page.wait_for_url("**/tools/compress-pdf")

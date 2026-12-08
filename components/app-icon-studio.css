@@ -1,0 +1,7 @@
+.icon-studio .icon-card-pair{display:flex;flex-wrap:wrap;justify-content:center;align-items:start;gap:clamp(12px,3vw,30px);padding:clamp(12px,3vw,26px);margin:12px 0;border-radius:16px;background:var(--ds-wash)}
+.icon-card-pair figure{width:clamp(94px,25vw,162px);max-width:100%;margin:0;display:grid;gap:9px;text-align:center;color:var(--ds-dim);font-size:.83rem;font-weight:700}
+.icon-card-pair canvas{width:100%;height:auto;display:block;border-radius:24%;box-shadow:0 8px 20px #150f3a25}
+.icon-card-pair .icon-circle{border-radius:50%}
+.icon-studio .icon-empty{padding:22px;margin:12px 0;background:var(--ds-wash);border-radius:16px}
+.icon-contents{margin:0;padding:10px 10px 10px 26px;background:var(--ds-wash);border-radius:12px;color:var(--ds-dim);line-height:1.55;font-size:.85rem}
+.icon-studio .design-picker span{min-width:0}

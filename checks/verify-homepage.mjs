@@ -8,8 +8,8 @@ await build({configFile:false,logLevel:'error',resolve:{alias:{'@':resolve('.')}
 const {default:Home}=await import('../.home-check/page.mjs');
 const html=renderToStaticMarkup(createElement(Home));
 assert.equal((html.match(/<h1\b/g)||[]).length,1,'exactly one H1');
-assert.ok(html.replace(/<[^>]+>/g,'').includes('What do you want to do today?'),'hero headline is server-rendered');
-assert.ok(html.includes('Choose PDF'),'direct PDF intake is available');
+assert.ok(html.replace(/<[^>]+>/g,'').includes('Tools for your everyday work.'),'hero headline is server-rendered');
+assert.ok(html.includes('Choose a file'),'universal file intake is available');
 assert.ok(!/buddy/i.test(html),'no buddy mascot on the homepage');
 assert.ok(!/arcade/i.test(html),'no games on the homepage');
 for(const href of ['/tools/merge-pdf','/tools/compress-pdf','/lab/image-resizer','/utilities/json-formatter','/media/video-to-gif','/planning/weighted-grade']) {
