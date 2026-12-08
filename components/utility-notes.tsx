@@ -1,0 +1,62 @@
+import {ArrowUpRight,ChevronDown} from 'lucide-react';
+import Link from '@/components/browser-link';
+import {seoPages} from '@/lib/seo-tools';
+import {everydayTools,getEverydayTool,runEverydayTool,type Utility} from '@/lib/everyday-tools';
+import {fileTools,getFileTool,type FileUtility} from '@/lib/file-tools';
+
+type UtilityRow=Utility|FileUtility;
+type Card={href:string;title:string;description:string};
+const clip=(text:string,limit:number)=>text.length>limit?text.slice(0,limit).trimEnd()+'…':text;
+const card=(t:UtilityRow):Card=>({href:'/utilities/'+t.slug,title:t.title,description:t.description});
+const pdfCard=(slug:string):Card[]=>{const t=seoPages.find(p=>p.slug===slug);return t?[{href:'/tools/'+t.slug,title:t.title,description:t.heading}]:[];};
+function pickRelated(tool:UtilityRow):UtilityRow[]{
+ const scoped=tool.slug.startsWith('print-')||('printFields' in tool&&!!tool.printFields);
+ const groups=[
+  ['json', 'json-formatter','json-validator','json-minifier','csv-to-json'],
+  ['csv', 'csv-to-json','csv-pivot-count','csv-unpivot-columns','csv-deduplicate-by-keys'],
+  ['subtitle', 'subtitle-transcript','subtitle-timing-report','srt-to-vtt','vtt-to-srt'],
+  ['file', 'find-duplicate-files','file-compare','file-signature','file-information'],
+  ['image', 'attachment-size-budget','file-signature','find-duplicate-files'],
+ ];
+ const matched=groups.find(([prefix])=>tool.slug.startsWith(prefix)||prefix==='file'&&['find-duplicate-files','attachment-size-budget'].includes(tool.slug));
+ const candidates=matched?.slice(1).map(key=>getEverydayTool(key)??getFileTool(key)).filter((t):t is UtilityRow=>!!t)??[];
+ const category=tool.category==='Files'?fileTools:everydayTools.filter(t=>t.category===tool.category&&(!scoped||t.printFields));
+ const words=new Set(tool.slug.split('-').filter(x=>x.length>2));
+ const score=(slug:string)=>slug.split('-').filter(x=>words.has(x)).length;
+ const byRelevance=[...category].sort((a,b)=>score(b.slug)-score(a.slug));
+ const seen=new Set([tool.slug]);
+ return [...candidates,...byRelevance].filter(t=>{if(seen.has(t.slug))return false;seen.add(t.slug);return true;}).slice(0,3);
+}
+function CardGroup({items}:{items:Card[]}){
+ return <ul className="utility-link-grid">{items.map(t=><li key={t.href}><Link className="utility-link-card" href={t.href}>
+  <span className="utility-link-label">{t.title}<ArrowUpRight size={17} aria-hidden="true"/></span>
+  <span className="utility-link-description">{clip(t.description,135)}</span>
+ </Link></li>)}</ul>;
+}
+
+/** Navigation appears as real links before optional help; the action panel stays separate. */
+export async function UtilityNotes({tool}:{tool:UtilityRow}){
+ const related=pickRelated(tool);
+ let output='';
+ if('label' in tool)try{output=String(await runEverydayTool(tool.slug,tool.sample)).trim();}catch{/* No example to show. */}
+ const pdf=tool.slug==='pptx-text-to-pdf'?[
+  {href:'/guides/powerpoint-to-pdf',title:'Keep the original slide appearance',description:'Export a full-layout PDF in PowerPoint, then review it in PDF Studio.'},
+  ...pdfCard('pdf-to-powerpoint'),
+ ]:tool.category==='Text'?[...pdfCard('pdf-word-counter'),...pdfCard('extract-text')]:[];
+ return <div className="utility-below">
+  {related.length>0&&<nav className="utility-related-panel" aria-labelledby="utility-related-heading">
+   <header><div><p className="everyday-kicker">Keep working</p><h2 id="utility-related-heading">Related tools</h2></div><Link className="utility-browse" href="/utilities">Browse all utilities <ArrowUpRight size={16} aria-hidden="true"/></Link></header>
+   <CardGroup items={related.map(card)}/>
+  </nav>}
+  {pdf.length>0&&<nav className="utility-related-panel" aria-labelledby="utility-pdf-heading">
+   <header><div><p className="everyday-kicker">PDF and Office</p><h2 id="utility-pdf-heading">Related PDF workflows</h2></div></header>
+   <CardGroup items={pdf}/>
+  </nav>}
+  {output&&'label' in tool&&<details className="utility-example"><summary>See a worked example <ChevronDown size={18} aria-hidden="true"/></summary>
+   <p><strong>{tool.label}:</strong> <code>{clip(tool.sample,300)}</code></p>
+   <p><strong>Result:</strong></p><pre>{clip(output,500)}</pre>
+   <p>Use Try sample above to load this example.</p>
+  </details>}
+  <nav className="utility-browse-strip" aria-label="More tool collections"><Link href="/tools">PDF tools <ArrowUpRight size={15} aria-hidden="true"/></Link><Link href="/lab">Image & creative tools <ArrowUpRight size={15} aria-hidden="true"/></Link><Link href="/media">Audio & video tools <ArrowUpRight size={15} aria-hidden="true"/></Link></nav>
+ </div>;
+}

@@ -2,8 +2,9 @@
 import {useEffect,useRef,useState} from 'react';
 import {ArrowLeft,ArrowRight,Clipboard,Download,FileUp,FlaskConical,LockKeyhole,RotateCcw} from 'lucide-react';
 import Link from '@/components/browser-link';
-import {everydayTools,getEverydayTool,isConversionCategory,runEverydayTool} from '@/lib/everyday-tools';
+import {getEverydayTool,isConversionCategory,runEverydayTool} from '@/lib/everyday-tools';
 import './everyday-tools.css';
+import {liveCalculatorConfig,LiveCalculatorResult} from './live-calculator';
 
 type Field={name:string;mode?:'date'|'decimal'};
 const decimal=(...names:string[]):Field[]=>names.map(name=>({name,mode:'decimal'}));
@@ -58,26 +59,53 @@ const fieldsByTool:Record<string,Field[]>={
  'circle-circumference':decimal('Radius'),
  'break-even-units':decimal('Fixed cost','Selling price per unit','Variable cost per unit'),
  'effective-annual-rate':decimal('Nominal annual rate (%)','Compounding periods per year'),
+ 'income-tax-india-2026-27':decimal('Annual gross salary (₹)','Other eligible annual deductions (₹)'),
+ 'rd-calculator':decimal('Monthly deposit (₹)','Annual rate (%)','Months'),
+ 'cagr-calculator':decimal('Starting value','Ending value','Years'),
+ 'inflation-calculator':decimal('Current price (₹)','Annual inflation (%)','Years'),
+ 'purchasing-power':decimal('Future amount (₹)','Annual inflation (%)','Years'),
+ 'daily-interest-estimate':decimal('Principal (₹)','Annual interest (%)'),
+ 'fd-calculator':decimal('Deposit amount','Annual rate (%)','Months','Compounding periods per year'),
+ 'bmi-calculator':decimal('Weight (kg)','Height (cm)'),
+ 'take-home-salary':decimal('Monthly gross pay','Monthly income tax','Other monthly deductions'),
  'uuid-generator':decimal('How many IDs?'),
  'password-generator':decimal('Password length'),
 };
 const maxInput=200000;
-export function EverydayWorkspace({slug}:{slug:string}){
+const rupeeCalculators=new Set(['sip-calculator','emi-calculator','gst-inclusive','gst-exclusive']);
+const groupedAmount=/^(?:\d{1,3}(?:,\d{3})+|\d{1,2}(?:,\d{2})+,\d{3})(?:\.\d{1,2})?$/;
+function normalizeRupees(amount:string){const value=amount.trim();return groupedAmount.test(value)?value.replace(/,/g,''):value;}
+export function EverydayWorkspace({slug:routeSlug}:{slug:string}){
+ const [gstMode,setGstMode]=useState<'gst-inclusive'|'gst-exclusive'|null>(null);
+ const slug=gstMode??routeSlug;
+ const gst=routeSlug==='gst-inclusive'||routeSlug==='gst-exclusive', instantRupeeResult=rupeeCalculators.has(slug);
  const tool=getEverydayTool(slug);
- const [input,setInput]=useState(''),[parts,setParts]=useState<string[]>([]),[output,setOutput]=useState(''),[error,setError]=useState(''),[done,setDone]=useState(false),[busy,setBusy]=useState(false),[notice,setNotice]=useState('');
+ const liveConfig=liveCalculatorConfig[slug];
+ const [input,setInput]=useState(''),[parts,setParts]=useState<string[]>(()=>liveConfig&&tool?tool.sample.split(/\s+/):[]),[output,setOutput]=useState(''),[error,setError]=useState(''),[done,setDone]=useState(false),[busy,setBusy]=useState(false),[notice,setNotice]=useState('');
  const request=useRef(0),outputRef=useRef<HTMLTextAreaElement>(null),resultPane=useRef<HTMLDivElement>(null),fileRef=useRef<HTMLInputElement>(null);
  useEffect(()=>{
   if(done&&window.matchMedia('(max-width: 710px)').matches)resultPane.current?.scrollIntoView({block:'nearest'});
  },[done]);
  if(!tool)return null;
  const isConversion=isConversionCategory(tool.category);
- const fields=fieldsByTool[slug]??(isConversion?decimal(tool.label):undefined);
- const canImport=!fields&&['Text','Developer','Statistics'].includes(tool.category);
- const value=fields?fields.map((_,i)=>parts[i]??'').join(' '):input;
- const hasInput=fields?fields.every((_,i)=>!!parts[i]?.trim()):!!input.trim();
+ const print=tool.printFields;
+ const fields=fieldsByTool[slug]??(print?decimal(...print):isConversion?decimal(tool.label):undefined);
+ const table=tool.table, settings=table?.settings??[];
+ const canImport=!fields&&['Text','Developer','Statistics','SEO & websites','Data & spreadsheets'].includes(tool.category);
+ const canonicalParts=instantRupeeResult?parts.map((part,i)=>i===0?normalizeRupees(part??''):part):parts;
+ const value=fields?fields.map((_,i)=>canonicalParts[i]??'').join(' '):settings.length?[...settings.map((_,i)=>parts[i]??''),input].join('\n'):input;
+ const hasInput=fields?fields.every((_,i)=>!!parts[i]?.trim()):!!input.trim()&&settings.every((_,i)=>!!parts[i]?.trim());
+ let printValue='',printError='';
+ if((print||instantRupeeResult)&&hasInput){
+  try{
+   if(instantRupeeResult&&canonicalParts.some(part=>!part||!(/^[+-]?(?:\d+(?:\.\d*)?|\.\d+)(?:e[+-]?\d+)?$/i.test(part.trim()))))throw Error('Enter valid numbers. For rupees, use standard comma groups or no commas.');
+   const result=tool.run(value);if(typeof result==='string')printValue=result;
+  }
+  catch(e){printError=e instanceof Error?e.message:'Check the entered values.';}
+ }
+ const visibleOutput=print||instantRupeeResult?printValue:output,visibleError=print||instantRupeeResult?printError:error;
  const canClear=!!input||parts.some(Boolean)||done||!!error;
  const action=isConversion?'Convert':tool.category==='Calculators'?'Calculate':'Run tool';
- const related=everydayTools.filter(t=>t.category===tool.category&&t.slug!==slug).slice(0,3);
  function resetResult(){request.current++;setOutput('');setDone(false);setError('');setNotice('');setBusy(false);}
  function change(s:string){resetResult();setInput(s);}
  async function process(raw:string){
@@ -90,7 +118,7 @@ export function EverydayWorkspace({slug}:{slug:string}){
   }catch(e){if(request.current===current)setError(e instanceof Error?e.message:'Could not process input.');}
   finally{if(request.current===current)setBusy(false);}
  }
- function sample(){if(!tool)return;if(fields)setParts(tool.sample.split(/\s+/));else setInput(tool.sample);void process(tool.sample);}
+ function sample(){if(!tool)return;if(print)resetResult();if(fields)setParts(tool.sample.split(/\s+/));else if(settings.length){const values=tool.sample.split('\n');setParts(values.splice(0,settings.length));setInput(values.join('\n'));}else setInput(tool.sample);if(!print)void process(tool.sample);}
  async function importFile(file:File|undefined){
   if(!file)return;
   const current=++request.current;
@@ -105,45 +133,54 @@ export function EverydayWorkspace({slug}:{slug:string}){
  }
  async function copy(){
   const current=request.current;
-  try{await navigator.clipboard.writeText(output);if(current===request.current)setNotice('Result copied.');}
+  try{await navigator.clipboard.writeText(visibleOutput);if(current===request.current)setNotice('Result copied.');}
   catch{if(current===request.current){outputRef.current?.focus();outputRef.current?.select();setNotice('Result selected. Copy it using your device.');}}
  }
+ const csvOutput=['json-to-csv','tsv-to-csv','csv-transpose','csv-sort-rows','csv-deduplicate-rows','csv-remove-blank-rows','csv-trim-cells','csv-select-columns','csv-rename-column','csv-filter-equals','csv-group-count','csv-group-sum','csv-add-row-number'].includes(slug);
+ const extension=table?.format??(csvOutput?'csv':['csv-column-statistics','csv-missing-values','csv-to-json'].includes(slug)?'json':slug==='csv-to-html-table'?'html':'txt');
  function download(){
-  const url=URL.createObjectURL(new Blob([output],{type:'text/plain;charset=utf-8'}));
-  const a=document.createElement('a');a.href=url;a.download='pdf-studio-'+slug+'.txt';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);
+  const format=extension;
+  const mime=format==='csv'?'text/csv':format==='md'?'text/markdown':format==='json'?'application/json':'text/plain';
+  const url=URL.createObjectURL(new Blob([visibleOutput],{type:mime+';charset=utf-8'}));
+  const a=document.createElement('a');a.href=url;a.download='pdf-studio-'+slug+'.'+format;a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);
   setNotice('Download started.');
  }
- const outputActions=done&&output!=='';
+ const outputActions=print||instantRupeeResult?!!visibleOutput:done&&output!=='';
+ function changePart(i:number,v:string){const next=parts.slice();next[i]=v;resetResult();setParts(next);}
  return <section className="everyday-workspace" aria-labelledby="utility-title">
   <Link className="everyday-back" href="/utilities"><ArrowLeft size={19} aria-hidden="true"/> All utilities</Link>
   <header className="everyday-workspace-head">
    <div><p className="everyday-eyebrow">{tool.category} / Utility</p><h1 id="utility-title">{tool.title}</h1><p>{tool.description}</p></div>
    <span className="everyday-local"><LockKeyhole size={16} aria-hidden="true"/> Runs on this device</span>
   </header>
-  <form className="everyday-editor" data-structured={!!fields} onSubmit={e=>{e.preventDefault();if(hasInput&&!busy)void process(value);}}>
+  {gst&&<div className="everyday-filters everyday-gst-modes" role="group" aria-label="GST calculation mode">
+   <button type="button" aria-pressed={slug==='gst-inclusive'} onClick={()=>{resetResult();setGstMode('gst-inclusive');}}>Add GST</button>
+   <button type="button" aria-pressed={slug==='gst-exclusive'} onClick={()=>{resetResult();setGstMode('gst-exclusive');}}>Remove GST</button>
+  </div>}
+  {instantRupeeResult&&<p className="everyday-mobile-live" aria-hidden="true"><span>{liveConfig.label}</span><strong>{printValue?Number(printValue).toLocaleString('en-IN',{style:'currency',currency:'INR'}):'—'}</strong></p>}
+  <form className="everyday-editor" data-structured={!!fields} onSubmit={e=>{e.preventDefault();if(!print&&hasInput&&!busy)void process(value);}}>
    <div className="everyday-pane">
     <div className="everyday-pane-header"><span className="everyday-step" aria-hidden="true">01</span><h2>{fields?'Enter your values':'Your input'}</h2><button className="everyday-button everyday-sample" type="button" onClick={sample}><FlaskConical size={16} aria-hidden="true"/> Try sample</button></div>
     <div className="everyday-pane-content">
-    {fields?<div className="everyday-fields">{fields.map((field,i)=><label key={field.name}>{field.name}<input type={field.mode==='date'?'date':'text'} inputMode={field.mode==='decimal'?'decimal':undefined} maxLength={field.mode==='decimal'?48:undefined} autoComplete="off" aria-invalid={!!error} value={parts[i]??''} onChange={e=>{const next=parts.slice();next[i]=e.target.value;resetResult();setParts(next);}}/></label>)}</div>:
-     <><label htmlFor="everyday-input">{tool.label}</label><textarea id="everyday-input" aria-invalid={!!error} maxLength={maxInput} spellCheck={tool.category==='Text'} value={input} onChange={e=>change(e.target.value)} placeholder="Type or paste here" onKeyDown={e=>{if(e.key==='Enter'&&(e.ctrlKey||e.metaKey)&&hasInput&&!busy){e.preventDefault();void process(value);}}}/></>}
-    {error&&<p role="alert" className="everyday-error">{error}</p>}
+    {fields?<div className={'everyday-fields'+(liveConfig?' everyday-live-fields':'')}>{fields.map((field,i)=>{const slider=liveConfig?.sliders[i];const val=Number(canonicalParts[i]);return <div className="everyday-field" key={field.name}><label>{field.name}<input type={field.mode==='date'?'date':'text'} inputMode={field.mode==='decimal'?'decimal':undefined} maxLength={field.mode==='decimal'?48:undefined} autoComplete="off" aria-invalid={!!visibleError} value={parts[i]??''} onChange={e=>changePart(i,e.target.value)}/></label>{slider&&<><input className="everyday-range" type="range" aria-label={field.name+' slider'} min={slider.min} max={slider.max} step={slider.step} value={Number.isFinite(val)?Math.max(slider.min,Math.min(slider.max,val)):slider.min} onChange={e=>changePart(i,e.target.value)}/><div className="everyday-range-labels" aria-hidden="true"><span>{slider.min.toLocaleString('en-IN')}</span><span>{slider.max.toLocaleString('en-IN')}</span></div></>}{gst&&i===1&&<div className="everyday-filters everyday-gst-rates" role="group" aria-label="Example GST rates">{[0,5,18,40].map(example=><button type="button" key={example} aria-pressed={Number.isFinite(val)&&val===example&&!!parts[1]?.trim()} onClick={()=>changePart(1,String(example))}>{example}%</button>)}</div>}</div>;})}</div>:
+     <>{settings.length>0&&<div className="everyday-fields everyday-table-settings">{settings.map((name,i)=><div className="everyday-field" key={name}><label>{name}<input type="text" value={parts[i]??''} maxLength={512} autoComplete="off" spellCheck={false} onChange={e=>changePart(i,e.target.value)}/></label></div>)}</div>}<label htmlFor="everyday-input">{tool.label}</label><textarea id="everyday-input" aria-invalid={!!error} maxLength={maxInput} spellCheck={tool.category==='Text'} value={input} onChange={e=>change(e.target.value)} placeholder="Type or paste here" onKeyDown={e=>{if(e.key==='Enter'&&(e.ctrlKey||e.metaKey)&&hasInput&&!busy){e.preventDefault();void process(value);}}}/></>}
+    {visibleError&&<p role="alert" className="everyday-error">{visibleError}</p>}
     </div>
     <div className="everyday-pane-actions">
-     {canImport&&<><input ref={fileRef} type="file" hidden accept=".txt,.csv,.json,.tsv,.md,.log,.xml,.html,.yaml,.yml,.css,text/plain" onChange={e=>{void importFile(e.target.files?.[0]);e.target.value='';}}/><button className="everyday-button" type="button" onClick={()=>fileRef.current?.click()}><FileUp size={16} aria-hidden="true"/> Open text file</button></>}
+     {canImport&&<><input ref={fileRef} type="file" hidden accept={table?'.csv,.txt,text/csv,text/plain':'.txt,.csv,.json,.tsv,.md,.log,.xml,.html,.yaml,.yml,.css,text/plain'} onChange={e=>{void importFile(e.target.files?.[0]);e.target.value='';}}/><button className="everyday-button" type="button" onClick={()=>fileRef.current?.click()}><FileUp size={16} aria-hidden="true"/> {table?'Open CSV file':'Open text file'}</button></>}
      <button className="everyday-button everyday-clear" type="button" disabled={!canClear} onClick={()=>{change('');setParts([]);}}><RotateCcw size={16} aria-hidden="true"/> Clear</button>
-     <button className="everyday-button everyday-run" type="submit" disabled={busy||!hasInput}>{busy?'Processing…':action} <ArrowRight size={18} aria-hidden="true"/></button>
+     {print?<span className="everyday-privacy">Updates as you type.</span>:<button className="everyday-button everyday-run" type="submit" disabled={busy||!hasInput}>{busy?'Processing…':action} <ArrowRight size={18} aria-hidden="true"/></button>}
     </div>
    </div>
    <div ref={resultPane} className="everyday-pane everyday-output" aria-busy={busy}>
     <div className="everyday-pane-header"><span className="everyday-step" aria-hidden="true">02</span><h2><label htmlFor="everyday-output">Result</label></h2></div>
-    <div className="everyday-pane-content"><textarea ref={outputRef} id="everyday-output" value={output} readOnly placeholder={done?'No output for this input.':'Your result will appear here.'}/></div>
-    <div className="everyday-pane-actions"><button type="button" className="everyday-button" disabled={!outputActions} onClick={()=>void copy()}><Clipboard size={16} aria-hidden="true"/> Copy result</button><button type="button" className="everyday-button" disabled={!outputActions} onClick={download}><Download size={16} aria-hidden="true"/> Download text</button></div>
+    <div className="everyday-pane-content everyday-result-stack">{liveConfig&&<LiveCalculatorResult slug={slug} tool={tool} parts={canonicalParts}/>}<textarea ref={outputRef} id="everyday-output" value={visibleOutput} readOnly placeholder={done?'No output for this input.':'Your result will appear here.'}/></div>
+    <div className="everyday-pane-actions"><button type="button" className="everyday-button" disabled={!outputActions} onClick={()=>void copy()}><Clipboard size={16} aria-hidden="true"/> Copy result</button><button type="button" className="everyday-button" disabled={!outputActions} onClick={download}><Download size={16} aria-hidden="true"/> {extension==='md'?'Download Markdown':extension==='txt'?'Download text':'Download '+extension.toUpperCase()}</button></div>
    </div>
   </form>
   <p role="status" className="everyday-notice">{notice||(done?(output?'Result ready.':'Nothing matched this input.'):'')}</p>
-  {slug==='json-to-csv'&&<p className="everyday-privacy">If your spreadsheet treats cells as formulas, import untrusted values as text.</p>}
+  {(csvOutput||table?.format==='csv')&&<p className="everyday-privacy">If your spreadsheet treats cells as formulas, import untrusted values as text.</p>}
   {slug==='jwt-decoder'&&<p className="everyday-privacy">Decoding does not verify authenticity. Do not use decoded claims as proof of identity or permission.</p>}
   <p className="everyday-privacy">Input and output stay in this browser.{tool.category==='Calculators'?' Calculators provide estimates; check important results independently.':''}</p>
-  <nav className="everyday-related" aria-label="Related utilities"><h2>More {tool.category.toLowerCase()} tools</h2>{related.map(t=><Link key={t.slug} href={'/utilities/'+t.slug}>{t.title} <ArrowRight size={16} aria-hidden="true"/></Link>)}</nav>
  </section>;
 }

@@ -16,7 +16,8 @@ export async function generateMetadata({
     g = imageGuides.find((g) => g.slug === slug);
   if (!g) return {};
   const title = g.title + " | PDF Studio Lab",
-    meta = pageMeta("/lab/guides/" + slug, title, g.description),
+    desc = (g.description + " Free and private, in your browser.").length <= 160 ? g.description + " Free and private, in your browser." : g.description,
+    meta = pageMeta("/lab/guides/" + slug, title, desc),
     image = {
       url: "/social/image-studio.png",
       width: 1200,
@@ -36,7 +37,7 @@ export async function generateMetadata({
     twitter: {
       card: "summary_large_image",
       title,
-      description: g.description,
+      description: desc,
       images: [image.url],
     },
   };

@@ -1,4 +1,4 @@
-export type Utility = {slug:string;title:string;category:string;description:string;sample:string;label:string;run:(input:string)=>string|Promise<string>};
+export type Utility = {slug:string;title:string;category:string;description:string;sample:string;label:string;run:(input:string)=>string|Promise<string>;table?:{settings:string[];format:TableFormat};printFields?:string[]};
 const list:Utility[]=[];
 function add(slug:string,title:string,category:string,description:string,sample:string,run:Utility['run'],label='Input'){list.push({slug,title,category,description,sample,label,run});}
 const lines=(s:string)=>s.replace(/\r\n?/g,'\n').split('\n');
@@ -84,6 +84,73 @@ dev('jwt-decoder','JWT decoder','Decode JWT header and payload without verifying
 
 function nums(s:string,count:number){const p=s.trim().split(/[\s,]+/).map(Number);if(!s.trim()||p.length!==count||!p.every(Number.isFinite))throw Error('Enter '+count+' numbers separated by spaces.');return p;}
 function calc(slug:string,title:string,desc:string,sample:string,count:number,fn:(n:number[])=>number){add(slug,title,'Calculators',desc,sample,s=>fmt(fn(nums(s,count))),'Numbers in the order described');}
+// Print planning estimates from user-provided dimensions. No printer or portal requirements are inferred.
+function printTool(slug:string,title:string,description:string,fields:string[],sample:string,calculate:(values:number[])=>string){
+ list.push({slug,title,description,category:'Design',sample,label:'Print dimensions and settings',printFields:fields,run:(value)=>{
+  const tokens=value.trim().split(/\s+/);
+  if(tokens.length!==fields.length||tokens.some(t=>!/^[-+]?(?:\d+(?:\.\d*)?|\.\d+)$/.test(t)))throw Error('Enter a number in each field. Use a dot for decimals.');
+  const values=tokens.map(Number);
+  if(values.some(n=>!Number.isFinite(n)||n<0||n>1000000))throw Error('Use values from 0 to 1,000,000.');
+  return calculate(values);
+ }});
+}
+const printPositive=(n:number)=>{if(n<.001)throw Error('Width, height, resolution, and stock thickness must be at least 0.001.');return n;};
+const printCount=(n:number)=>{if(!Number.isSafeInteger(n)||n<1)throw Error('Enter a positive whole number for pages, copies or sheets.');return n;};
+const printSides=(n:number)=>{if(n!==1&&n!==2)throw Error('Use 1 for single-sided or 2 for double-sided.');return n;};
+const displayMM=(n:number)=>fmt(n)+' mm';
+function countFit(area:number,piece:number,gap:number){return Math.floor((area+gap)/(piece+gap)+1e-10);}
+printTool('print-pixel-dimensions','Print pixel dimensions','Find the raster pixel width and height needed for a physical print size at your chosen sampling resolution. Rounds up to whole pixels.',['Print width (mm)','Print height (mm)','Target PPI'],'210 297 300',([w,h,p])=>{
+ const width=Math.ceil(printPositive(w)*printPositive(p)/25.4),height=Math.ceil(printPositive(h)*p/25.4);
+ return 'Image width: '+width+' px\nImage height: '+height+' px\nTarget resolution: '+fmt(p)+' PPI\nThis is a dimension estimate, not a file-size estimate.';
+});
+printTool('effective-print-resolution','Effective print resolution','Find pixels per inch on each axis for an existing image printed at a specified physical size. Unequal results show a mismatch in proportions.',['Image width (px)','Image height (px)','Print width (mm)','Print height (mm)'],'2480 3508 210 297',([w,h,pw,ph])=>{
+ printCount(w);printCount(h);
+ const x=w*25.4/printPositive(pw),y=h*25.4/printPositive(ph);
+ return 'Horizontal: '+x.toFixed(2)+' PPI\nVertical: '+y.toFixed(2)+' PPI\nLower axis resolution: '+Math.min(x,y).toFixed(2)+' PPI';
+});
+printTool('print-bleed-calculator','Print bleed calculator','Add the same bleed on all four edges. Shows the finished trim size and the larger artwork size before trimming.',['Trim width (mm)','Trim height (mm)','Bleed per edge (mm)'],'210 297 3',([w,h,b])=>{
+ return 'Finished trim: '+displayMM(printPositive(w))+' × '+displayMM(printPositive(h))+'\nArtwork with bleed: '+displayMM(w+2*b)+' × '+displayMM(h+2*b)+'\nBleed per edge: '+displayMM(b)+'\nConfirm the required bleed with your print provider.';
+});
+printTool('poster-tile-count','Poster tile count planner','Estimate how many sheets a large poster needs after overlap, using the printable width and height of each sheet. Does not create a PDF.',['Poster width (mm)','Poster height (mm)','Printable tile width (mm)','Printable tile height (mm)','Overlap (mm)'],'1000 750 190 277 10',([w,h,tw,th,o])=>{
+ printPositive(w);printPositive(h);printPositive(tw);printPositive(th);
+ if(o>=tw||o>=th)throw Error('Overlap must be smaller than both printable tile dimensions.');
+ const across=Math.max(1,Math.ceil((w-o)/(tw-o)-1e-10)),down=Math.max(1,Math.ceil((h-o)/(th-o)-1e-10));
+ const count=across*down;if(!Number.isSafeInteger(count))throw Error('The overlap leaves too little printable area per sheet.');
+ const sheets=(n:number)=>n+(n===1?' sheet':' sheets');
+ return 'Across: '+sheets(across)+'\nDown: '+sheets(down)+'\nTotal: '+sheets(count)+'\nPaper must have at least the printable dimensions entered.';
+});
+printTool('print-sheet-yield','Print sheet yield planner','Compare two uniform grid orientations for labels, cards or photos. Exact margins and gutters are used; mixed orientations are not tested.',['Sheet width (mm)','Sheet height (mm)','Piece width (mm)','Piece height (mm)','Margin per edge (mm)','Gap between pieces (mm)'],'210 297 90 50 5 2',([w,h,pw,ph,m,gap])=>{
+ const aw=printPositive(w)-2*m,ah=printPositive(h)-2*m;printPositive(pw);printPositive(ph);
+ if(aw<=0||ah<=0)throw Error('The margins must leave positive width and height.');
+ const across=countFit(aw,pw,gap),down=countFit(ah,ph,gap),rotAcross=countFit(aw,ph,gap),rotDown=countFit(ah,pw,gap);
+ const count=across*down,rot=rotAcross*rotDown;
+ if(!Number.isSafeInteger(Math.max(count,rot)))throw Error('The piece size is too small for a reliable sheet count.');
+ return 'Original: '+across+' × '+down+' = '+count+' pieces\nRotated: '+rotAcross+' × '+rotDown+' = '+rot+' pieces\nBest uniform grid: '+Math.max(count,rot)+' pieces per sheet';
+});
+printTool('print-run-paper-count','Print run paper count','Estimate the sheets for a document run with separate copies and optional spoilage. An odd last page does not share a sheet with the next copy.',['Pages per copy','Number of copies','Printed sides per sheet (1 or 2)','Extra stock (%)'],'17 100 2 5',([pages,copies,sides,extra])=>{
+ if(extra>100)throw Error('Use extra stock from 0 to 100 percent.');
+ const each=Math.ceil(printCount(pages)/printSides(sides)),base=each*printCount(copies),spares=Math.ceil(base*extra/100);
+ return 'Sheets per copy: '+each+'\nBase sheets: '+base+'\nExtra sheets: '+spares+'\nStock to prepare: '+(base+spares)+' sheets';
+});
+printTool('paper-stack-weight','Paper stack weight','Estimate unboxed paper weight from sheet dimensions, grams per square metre, and number of sheets. Excludes packaging, ink and moisture changes.',['Sheet width (mm)','Sheet height (mm)','Paper weight (gsm)','Number of sheets'],'210 297 80 500',([w,h,g,n])=>{
+ const gramsEach=printPositive(w)*printPositive(h)*printPositive(g)/1000000,grams=gramsEach*printCount(n);
+ return 'Weight per sheet: '+fmt(gramsEach)+' g\nStack weight: '+fmt(grams/1000)+' kg\nExcludes packaging.';
+});
+printTool('frame-mat-opening','Frame mat opening calculator','Calculate a centered picture-mat opening from its outer size, the artwork size, and the overlap on each edge. No cut or bevel allowance added.',['Mat outer width (mm)','Mat outer height (mm)','Artwork width (mm)','Artwork height (mm)','Overlap per edge (mm)'],'300 400 210 297 3',([w,h,pw,ph,o])=>{
+ printPositive(w);printPositive(h);printPositive(pw);printPositive(ph);
+ if(pw>w||ph>h||pw<=2*o||ph<=2*o)throw Error('The artwork must fit, and overlap must leave a positive opening.');
+ const a=pw-2*o,b=ph-2*o;
+ return 'Opening: '+displayMM(a)+' × '+displayMM(b)+'\nSide borders: '+displayMM((w-a)/2)+' each\nTop and bottom borders: '+displayMM((h-b)/2)+' each';
+});
+printTool('print-proof-scaling','Print proof scaling percentage','Compare the desired size against a measured print proof. Reports width and height corrections independently and flags when a single scale cannot match both.',['Measured width (mm)','Measured height (mm)','Desired width (mm)','Desired height (mm)'],'95 190 100 200',([m,n,w,h])=>{
+ const x=printPositive(w)/printPositive(m)*100,y=printPositive(h)/printPositive(n)*100;
+ return 'Width scale: '+x.toFixed(2)+'%\nHeight scale: '+y.toFixed(2)+'%\n'+(Math.abs(x-y)<=.05?'A single scale is close on both axes. Reprint and measure.':'The axes differ. Check printer scaling or artwork proportions before applying one percentage.');
+});
+printTool('book-spine-estimate','Book spine thickness estimate','Estimate book-block thickness from pages, printed sides, sheet caliper and two cover leaves. Does not include glue, folding swell or binding tolerance.',['Pages in the book block','Printed sides per sheet (1 or 2)','One sheet thickness (mm)','One cover thickness (mm)'],'240 2 0.09 0.35',([p,s,caliper,cover])=>{
+ const sheets=Math.ceil(printCount(p)/printSides(s)),block=printPositive(caliper)*sheets;
+ return 'Book-block sheets: '+sheets+'\nBook-block thickness: '+displayMM(block)+'\nWith both covers: '+displayMM(block+2*cover)+'\nConfirm the production spine size with your binder.';
+});
+
 function positive(n:number){if(n<=0)throw Error('Use a positive value.');return n;}
 function nonnegative(n:number){if(n<0)throw Error('Use a nonnegative value.');return n;}
 calc('percentage-calculator','Percentage calculator','Enter percentage and base amount.','15 200',2,([p,x])=>p*x/100);
@@ -189,7 +256,7 @@ stats('harmonic-mean','Harmonic mean','Find the harmonic mean of positive number
 calc('percentage-of-total','Percentage of total','Enter part and positive total. Returns percentage.','25 80',2,([p,t])=>p/positive(t)*100);
 calc('sales-tax','Sales tax amount','Enter pretax price and tax percent. Returns tax only.','120 8',2,([p,r])=>nonnegative(p)*nonnegative(r)/100);
 calc('split-bill','Split bill','Enter total and number of people. Returns equal share.','1865 5',2,([p,n])=>{if(!Number.isSafeInteger(n)||n<1)throw Error('Enter a positive whole number of people.');return nonnegative(p)/n;});
-calc('sip-calculator','Monthly investment estimate','Enter monthly contribution, annual percentage and months. Assumes end-of-month contributions and monthly compounding.','5000 8 60',3,([p,r,m])=>{if(!Number.isSafeInteger(m)||m<1)throw Error('Enter a positive whole month count.');const i=nonnegative(r)/1200;return nonnegative(p)*(i===0?m:Math.expm1(m*Math.log1p(i))/i);});
+calc('sip-calculator','SIP calculator','Enter monthly contribution, annual percentage and months. Assumes end-of-month contributions and monthly compounding.','5000 8 60',3,([p,r,m])=>{if(!Number.isSafeInteger(m)||m<1)throw Error('Enter a positive whole month count.');const i=nonnegative(r)/1200;return nonnegative(p)*(i===0?m:Math.expm1(m*Math.log1p(i))/i);});
 calc('loan-total-interest','Loan interest estimate','Enter principal, annual percentage and months. Returns amortizing-loan interest, excluding fees.','100000 10 12',3,([p,r,m])=>{if(!Number.isSafeInteger(m)||m<1)throw Error('Enter positive whole months.');const i=nonnegative(r)/1200;return i===0?0:nonnegative(p)*i/(-Math.expm1(-m*Math.log1p(i)))*m-p;});
 calc('sphere-volume','Sphere volume','Enter radius. Returns cubic units.','5',1,([r])=>4*Math.PI*nonnegative(r)**3/3);
 calc('sphere-surface-area','Sphere surface area','Calculate the exterior surface area of a sphere from its radius.','5',1,([r])=>4*Math.PI*nonnegative(r)**2);
@@ -316,6 +383,299 @@ color('color-grayscale','Color to grayscale','Convert HEX to a grayscale HEX usi
 color('color-mix','Mix two colors','Enter two HEX colors and percentage of the second color (0–100).','#ff0000 #0000ff 50',s=>{const p=s.trim().split(/\s+/),n=Number(p[2]);if(p.length!==3||!Number.isFinite(n)||n<0||n>100)throw Error('Enter two HEX colors and a percentage.');const a=hexRgb(p[0]),b=hexRgb(p[1]);return hexString(a.map((v,i)=>v+(b[i]-v)*n/100));});
 color('hex-to-css-rgba','HEX to RGBA','Enter a HEX color and alpha from 0 to 1.','#6a4dff 0.5',s=>{const p=s.trim().split(/\s+/),a=Number(p[1]);if(p.length!==2||!Number.isFinite(a)||a<0||a>1)throw Error('Enter a HEX color and alpha from 0 to 1.');return 'rgba('+hexRgb(p[0]).join(', ')+', '+a+')';});
 color('css-box-shadow','CSS box shadow generator','Enter x, y, blur and spread in pixels followed by a HEX color.','0 4 16 0 #222222',s=>{const p=s.trim().split(/\s+/);if(p.length!==5)throw Error('Enter four numbers and a HEX color.');const [x,y,b,spread]=nums(p.slice(0,4).join(' '),4);return [x,y,nonnegative(b),spread].map(n=>fmt(n)+'px').join(' ')+' '+hexString(hexRgb(p[4]));});
+
+calc('fd-calculator','Fixed deposit calculator','Enter deposit, annual interest percent, months and compounding periods per year. Returns maturity before tax.','100000 7 36 4',4,([p,r,m,n])=>{if(!Number.isSafeInteger(m)||m<1||m>600||![1,2,4,12].includes(n)||m*n%12!==0)throw Error('Use 1–600 months and 1, 2, 4 or 12 compounding periods per year, with a whole number of periods.');return nonnegative(p)*Math.exp(m*n/12*Math.log1p(nonnegative(r)/(100*n)));});
+calc('bmi-calculator','Adult BMI calculator','Enter weight in kilograms and height in centimetres. Returns adult BMI, a screening measure, not a diagnosis.','70 175',2,([w,h])=>positive(w)/(positive(h)/100)**2);
+calc('take-home-salary','Take-home salary estimate','Enter monthly gross pay, monthly income tax and all other monthly payroll deductions. Does not calculate tax or statutory contributions.','50000 2500 3000',3,([p,t,d])=>{const net=nonnegative(p)-nonnegative(t)-nonnegative(d);if(net<0)throw Error('Deductions exceed gross pay.');return net;});
+// Tax Year 2026–27 (1 April 2026–31 March 2027). Resident individuals,
+// ordinary salary income only; no special-rate income or surcharge cases.
+// Income-tax Act 2025, sections 19, 156 and 202; Finance Act 2026, section 3.
+export function indiaSalaryTax2026(gross:number,otherEligibleDeduction:number){
+ if(!Number.isFinite(gross)||gross<0||gross>5075000||!Number.isFinite(otherEligibleDeduction)||otherEligibleDeduction<0)throw Error('Use salary up to ₹50.75 lakh and nonnegative eligible deductions.');
+ const standard=Math.min(gross,75000);
+ if(otherEligibleDeduction>gross-standard)throw Error('Eligible deductions cannot exceed salary after the standard deduction.');
+ const taxable=Math.round((gross-standard-otherEligibleDeduction)/10)*10;
+ if(taxable>5000000)throw Error('This calculator excludes surcharge cases above ₹50 lakh of taxable income.');
+ const brackets=[[400000,0],[800000,.05],[1200000,.1],[1600000,.15],[2000000,.2],[2400000,.25],[Infinity,.3]];
+ let lower=0,slabTax=0;
+ for(const [upper,rate] of brackets){slabTax+=Math.max(0,Math.min(upper,taxable)-lower)*rate;lower=upper;}
+ const rebate=taxable<=1200000?Math.min(slabTax,60000):0;
+ const marginalRelief=taxable>1200000?Math.max(0,slabTax-(taxable-1200000)):0;
+ const netTax=Math.max(0,slabTax-rebate-marginalRelief),cess=netTax*.04;
+ const tax=Math.round((netTax+cess)/10)*10;
+ return {gross,standard,otherEligibleDeduction,taxable,slabTax,rebate,marginalRelief,cess,tax,monthlyTax:tax/12};
+}
+calc('income-tax-india-2026-27','India income tax calculator · TY 2026–27','Estimate new-regime tax for resident individuals with ordinary salary income only. Enter annual salary before standard deduction and other eligible new-regime deductions; excludes special-rate income and surcharge.','1500000 0',2,([gross,d])=>indiaSalaryTax2026(gross,d).tax);
+calc('rd-calculator','Recurring deposit estimate','Enter monthly deposit, annual interest percent and months. Monthly compounding, deposits at month-end; actual bank RD terms may differ.','5000 7 24',3,([p,r,m])=>{if(!Number.isSafeInteger(m)||m<1||m>600)throw Error('Use 1–600 whole months.');const i=nonnegative(r)/1200;return nonnegative(p)*(i===0?m:Math.expm1(m*Math.log1p(i))/i);});
+calc('cagr-calculator','CAGR calculator','Enter starting value, ending value and years. Returns compounded annual growth percentage, excluding interim cash flows.','100000 200000 5',3,([a,b,y])=>Math.expm1(Math.log(positive(b)/positive(a))/positive(y))*100);
+calc('inflation-calculator','Inflation calculator','Enter current price, annual inflation percentage and years. Returns estimated future price.','100000 6 10',3,([p,r,y])=>nonnegative(p)*Math.exp(nonnegative(y)*Math.log1p(nonnegative(r)/100)));
+calc('purchasing-power','Future purchasing power','Enter future amount, annual inflation percentage and years. Returns its equivalent in today’s money.','100000 6 10',3,([p,r,y])=>nonnegative(p)*Math.exp(-nonnegative(y)*Math.log1p(nonnegative(r)/100)));
+calc('daily-interest-estimate','Daily interest estimate','Enter principal and annual interest percentage. Simple interest per day using a 365-day year, before tax.','100000 5.5',2,([p,r])=>nonnegative(p)*nonnegative(r)/36500);
+
+
+// SEO utilities inspect or generate supplied content only. No crawling or network requests.
+const seo=(slug:string,title:string,desc:string,sample:string,run:Utility['run'],label='Input')=>add(slug,title,'SEO & websites',desc,sample,run,label);
+const escapeAttribute=(s:string)=>s.replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]!));
+function webUrl(value:string){let u:URL;try{u=new URL(value.trim());}catch{throw Error('Enter an absolute HTTP or HTTPS URL.');}if(!['http:','https:'].includes(u.protocol)||u.username||u.password)throw Error('Use an HTTP or HTTPS URL without credentials.');return u;}
+function readFields(s:string,min:number,max=min){const v=lines(s).map(x=>x.trim());if(v.length<min||v.length>max||v.slice(0,min).some(x=>!x))throw Error('Enter '+min+(max===min?'':'–'+max)+' lines as described.');return v;}
+seo('seo-title-description','SEO snippet preview','First line: page title. Second line: meta description. Third line: page URL. Reports character counts and a plain-text preview; search engines may rewrite snippets.','Free PDF Tools\nEdit and convert PDFs privately in your browser.\nhttps://example.com/tools',s=>{const [title,description,url]=readFields(s,3);return pretty({title,description,url:webUrl(url).href,titleCharacters:chars(title).length,descriptionCharacters:chars(description).length,preview:title+'\n'+webUrl(url).href+'\n'+description});});
+seo('meta-tag-generator','Meta tag generator','Enter a page title and description on separate lines. Generate escaped HTML title and description tags.','Free PDF tools\nEdit & convert PDFs locally.',s=>{const [title,description]=readFields(s,2);return '<title>'+escapeAttribute(title)+'</title>\n<meta name="description" content="'+escapeAttribute(description)+'">';});
+seo('canonical-tag-generator','Canonical tag generator','Generate a canonical link element from an absolute page URL, excluding the fragment.','https://example.com/tools#section',s=>{const u=webUrl(s);u.hash='';return '<link rel="canonical" href="'+escapeAttribute(u.href)+'">';},'Canonical URL');
+seo('open-graph-generator','Open Graph tag generator','Enter title, description, page URL and image URL on four lines. Generate escaped Open Graph metadata.','Free PDF tools\nProcess documents locally.\nhttps://example.com/tools\nhttps://example.com/social.png',s=>{const [title,description,url,img]=readFields(s,4);return [['og:type','website'],['og:title',title],['og:description',description],['og:url',webUrl(url).href],['og:image',webUrl(img).href]].map(([k,v])=>'<meta property="'+k+'" content="'+escapeAttribute(v)+'">').join('\n');});
+seo('social-card-tags','Social card tag generator','Enter title, description and image URL on three lines. Generate X/Twitter summary-large-image metadata.','Free PDF tools\nFast and private.\nhttps://example.com/social.png',s=>{const [title,description,image]=readFields(s,3);return [['twitter:card','summary_large_image'],['twitter:title',title],['twitter:description',description],['twitter:image',webUrl(image).href]].map(([k,v])=>'<meta name="'+k+'" content="'+escapeAttribute(v)+'">').join('\n');});
+seo('utm-link-builder','UTM campaign URL builder','Enter URL, source, medium, campaign, then optional term and content on separate lines. Replaces existing matching UTM parameters.','https://example.com/tools?lang=en\nnewsletter\nemail\nwinter-launch',s=>{const [url,source,medium,campaign,term,content]=readFields(s,4,6),u=webUrl(url);for(const [k,v] of Object.entries({utm_source:source,utm_medium:medium,utm_campaign:campaign,utm_term:term,utm_content:content})){if(v)u.searchParams.set(k,v);else u.searchParams.delete(k);}return u.href;});
+seo('remove-tracking-parameters','Remove common tracking parameters','Remove UTM parameters and common click IDs from an absolute URL while retaining other parameters and the fragment.','https://example.com/?q=pdf&utm_source=email&gclid=123#top',s=>{const u=webUrl(s);for(const k of [...u.searchParams.keys()])if(/^utm_/i.test(k)||['gclid','dclid','fbclid','msclkid','ttclid','twclid','igshid','mc_cid','mc_eid','yclid','gbraid','wbraid'].includes(k.toLowerCase()))u.searchParams.delete(k);return u.href;},'Page URL');
+seo('robots-meta-generator','Robots meta tag generator','Enter comma-separated index/noindex, follow/nofollow, nosnippet, noarchive or noimageindex directives. Generates a tag, not a ranking guarantee.','noindex, follow',s=>{const v=[...new Set(s.toLowerCase().split(',').map(x=>x.trim()).filter(Boolean))];if(!v.length||v.some(x=>!['index','noindex','follow','nofollow','nosnippet','noarchive','noimageindex'].includes(x))||v.includes('index')&&v.includes('noindex')||v.includes('follow')&&v.includes('nofollow'))throw Error('Use supported, noncontradictory directives.');return '<meta name="robots" content="'+v.join(', ')+'">';});
+seo('robots-txt-generator','Robots.txt generator','First line: sitemap URL. Remaining lines: optional disallowed root-relative paths, one per line. Generates a rule group for all crawlers.','https://example.com/sitemap.xml\n/private/\n/admin/',s=>{const [url,...paths]=lines(s).map(x=>x.trim()),u=webUrl(url);if(u.hash)throw Error('Use a sitemap URL without a fragment.');const rules=paths.filter(Boolean);if(rules.some(x=>!x.startsWith('/')||/[\s#]/.test(x)))throw Error('Disallowed paths must start with / and have no spaces or #. Encode literal spaces as %20.');return 'User-agent: *\n'+(rules.length?rules.map(p=>'Disallow: '+p).join('\n'):'Disallow:')+'\n\nSitemap: '+u.href+'\n';});
+seo('xml-sitemap-generator','XML sitemap generator','Enter up to 1,000 absolute URLs from the same origin, one per line. Deduplicate and generate escaped XML; does not verify indexing.','https://example.com/\nhttps://example.com/tools?q=a&lang=en',s=>{const entries=lines(s).map(x=>x.trim()).filter(Boolean);if(!entries.length||entries.length>1000)throw Error('Enter 1–1,000 URLs.');const urls=entries.map(webUrl),origin=urls[0].origin;if(urls.some(u=>u.origin!==origin||u.hash))throw Error('Use one origin and omit URL fragments.');return '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'+[...new Set(urls.map(u=>u.href))].map(u=>'  <url><loc>'+escapeAttribute(u)+'</loc></url>').join('\n')+'\n</urlset>';},'One page URL per line');
+seo('hreflang-generator','Hreflang tag generator','Enter language tag and absolute URL per line, separated by whitespace. Supports x-default. Does not verify reciprocal links.','en https://example.com/en/\nte https://example.com/te/\nx-default https://example.com/',s=>{const items=lines(s).map(x=>x.trim()).filter(Boolean);if(!items.length||items.length>100)throw Error('Enter 1–100 language/URL pairs.');const seen=new Set<string>();return items.map(l=>{const p=l.split(/\s+/);if(p.length!==2)throw Error('Use one language tag and one URL per line.');let lang=p[0];if(lang.toLowerCase()==='x-default')lang='x-default';else{if(!/^[a-z]{2,3}(?:-[a-z]{4})?(?:-[a-z]{2})?$/i.test(lang))throw Error('Use language, optional script and country codes (e.g. en-IN).');lang=Intl.getCanonicalLocales(lang)[0];}if(seen.has(lang))throw Error('Each language tag must be unique.');seen.add(lang);return '<link rel="alternate" hreflang="'+lang+'" href="'+escapeAttribute(webUrl(p[1]).href)+'">';}).join('\n');});
+seo('keyword-frequency','Keyword frequency checker','First line: keyword or exact phrase. Remaining lines: page text. Counts Unicode whole-word phrase matches, not SEO ranking.','pdf tools\nFree PDF tools are useful. Local PDF tools work offline.',s=>{const [keyword,body]=pairInput(s),q=words(keyword.normalize('NFC').toLowerCase()),w=words(body.normalize('NFC').toLowerCase());if(!q.length||q.length>20)throw Error('Enter a phrase of 1–20 words.');let hits=0;for(let i=0;i<=w.length-q.length;i++){if(q.every((v,j)=>w[i+j]===v)){hits++;i+=q.length-1;}}return pretty({keyword,words:w.length,matches:hits,matchedWordPercentage:w.length?Number((hits*q.length/w.length*100).toFixed(2)):0});});
+seo('url-list-deduplicator','URL list deduplicator','Normalize absolute HTTP URLs and remove repeated URLs; keeps distinct paths, query strings and fragments.','https://example.com/\nhttps://EXAMPLE.com/\nhttps://example.com/tools',s=>{const entries=lines(s).map(x=>x.trim()).filter(Boolean);if(!entries.length||entries.length>5000)throw Error('Enter 1–5,000 URLs.');return [...new Set(entries.map(v=>webUrl(v).href))].join('\n');},'One URL per line');
+seo('breadcrumb-jsonld','Breadcrumb JSON-LD generator','Enter breadcrumb name and absolute URL per line separated by a tab. Generates JSON-LD BreadcrumbList data.','Home\thttps://example.com/\nTools\thttps://example.com/tools',s=>{const items=lines(s).filter(x=>x.trim());if(items.length<2||items.length>50)throw Error('Enter 2–50 breadcrumb entries.');return pretty({'@context':'https://schema.org','@type':'BreadcrumbList',itemListElement:items.map((l,i)=>{const p=l.split('\t');if(p.length!==2||!p[0].trim())throw Error('Separate each name and URL with a tab.');return {'@type':'ListItem',position:i+1,name:p[0].trim(),item:webUrl(p[1]).href};})}).replace(/</g,'\\u003c');});
+seo('faq-jsonld-generator','FAQ JSON-LD generator','Enter question and answer pairs separated by a tab, one pair per line. Generates FAQPage data; rich result eligibility is not guaranteed.','Is it free?\tYes, the basic tools are free.\nAre files uploaded?\tNo, processing is local.',s=>{const items=lines(s).filter(x=>x.trim());if(!items.length||items.length>100)throw Error('Enter 1–100 question and answer pairs.');return pretty({'@context':'https://schema.org','@type':'FAQPage',mainEntity:items.map(l=>{const p=l.split('\t');if(p.length!==2||!p[0].trim()||!p[1].trim())throw Error('Separate each question and answer with a tab.');return {'@type':'Question',name:p[0].trim(),acceptedAnswer:{'@type':'Answer',text:p[1].trim()}};})}).replace(/</g,'\\u003c');});
+
+
+// Data preparation: preserve CSV cell strings and never evaluate formulas.
+const dataTool=(slug:string,title:string,description:string,sample:string,run:Utility['run'])=>add(slug,title,'Data & spreadsheets',description,sample,run);
+function tableRows(input:string){const [head,...rows]=csvRows(input);if(!head.length||head.some(h=>!h.trim())||new Set(head).size!==head.length||rows.some(r=>r.length!==head.length))throw Error('Use a CSV header with distinct nonempty names and equal-width rows.');return {head,rows};}
+function csvString(rows:string[][]){return rows.map(row=>row.map(quoteCsv).join(',')).join('\n');}
+function columnNumber(head:string[],key:string){const i=head.indexOf(key);if(i<0)throw Error('Column not found: '+key);return i;}
+function numericCell(s:string){if(!/^[+-]?(?:\d+(?:\.\d*)?|\.\d+)(?:e[+-]?\d+)?$/i.test(s.trim())||!Number.isFinite(Number(s)))throw Error('Numeric columns must contain finite numbers, without grouping separators.');return Number(s);}
+dataTool('csv-deduplicate-rows','Deduplicate CSV rows','Remove identical data records, keeping the header and first occurrence of each row.','name,score\nAlice,10\nBob,20\nAlice,10',s=>{const {head,rows}=tableRows(s),seen=new Set<string>();return csvString([head,...rows.filter(r=>{const k=JSON.stringify(r);if(seen.has(k))return false;seen.add(k);return true;})]);});
+dataTool('csv-remove-blank-rows','Remove blank CSV rows','Remove records whose cells are all blank or whitespace, retaining other rows.','name,score\nAlice,10\n,\nBob,20',s=>{const {head,rows}=tableRows(s);return csvString([head,...rows.filter(r=>r.some(c=>c.trim()))]);});
+dataTool('csv-trim-cells','Trim CSV cells','Trim surrounding whitespace in data cells, preserving header names and quoted content.','name,score\n Alice , 10 \n" Bob ",20',s=>{const {head,rows}=tableRows(s);return csvString([head,...rows.map(r=>r.map(v=>v.trim()))]);});
+dataTool('csv-select-columns','Select CSV columns','First line: comma-separated exact column names in desired order. Remaining lines: CSV.','score,name\nname,score,city\nAlice,10,Hyderabad\nBob,20,Delhi',s=>{const [selection,body]=pairInput(s),{head,rows}=tableRows(body),keys=csvRows(selection)[0];if(!keys.length||new Set(keys).size!==keys.length)throw Error('Select distinct column names.');const indexes=keys.map(k=>columnNumber(head,k));return csvString([keys,...rows.map(r=>indexes.map(i=>r[i]))]);});
+dataTool('csv-rename-column','Rename CSV column','First line: old header. Second line: new header. Remaining lines: CSV.','name\ncustomer\nname,score\nAlice,10',s=>{const [old,rest]=pairInput(s),[next,body]=pairInput(rest),{head,rows}=tableRows(body),i=columnNumber(head,old);if(!next.trim()||head.some((h,j)=>j!==i&&h===next))throw Error('Choose a unique nonempty header.');head[i]=next;return csvString([head,...rows]);});
+dataTool('csv-filter-equals','Filter CSV by value','First line: column name. Second line: exact cell value. Remaining lines: CSV.','city\nHyderabad\nname,city\nAlice,Hyderabad\nBob,Delhi',s=>{const [key,rest]=pairInput(s),[value,body]=pairInput(rest),{head,rows}=tableRows(body),i=columnNumber(head,key);return csvString([head,...rows.filter(r=>r[i]===value)]);});
+dataTool('csv-column-statistics','CSV numeric column statistics','First line: numeric column name. Remaining lines: CSV. Report count, sum, mean, min and max.','score\nname,score\nAlice,10\nBob,20',s=>{const [key,body]=pairInput(s),{head,rows}=tableRows(body),i=columnNumber(head,key),v=rows.map(r=>numericCell(r[i]));if(!v.length)throw Error('Provide at least one data row.');const sum=v.reduce((a,b)=>a+b,0);return pretty({count:v.length,sum:Number(fmt(sum)),mean:Number(fmt(sum/v.length)),min:v.reduce((a,b)=>Math.min(a,b)),max:v.reduce((a,b)=>Math.max(a,b))});});
+dataTool('csv-group-count','CSV group count','First line: column name. Remaining lines: CSV. Count records by exact cell value.','city\nname,city\nAlice,Delhi\nBob,Delhi\nCara,Mumbai',s=>{const [key,body]=pairInput(s),{head,rows}=tableRows(body),i=columnNumber(head,key),counts=new Map<string,number>();for(const r of rows)counts.set(r[i],(counts.get(r[i])??0)+1);return csvString([[key,key==='count'?'row_count':'count'],...[...counts].map(([k,v])=>[k,String(v)])]);});
+dataTool('csv-group-sum','CSV group sum','First line: grouping column. Second line: numeric value column. Remaining lines: CSV.','city\namount\ncity,amount\nDelhi,10\nDelhi,20\nMumbai,5',s=>{const [key,rest]=pairInput(s),[value,body]=pairInput(rest),{head,rows}=tableRows(body),i=columnNumber(head,key),j=columnNumber(head,value),sums=new Map<string,number>();for(const r of rows)sums.set(r[i],(sums.get(r[i])??0)+numericCell(r[j]));const label='sum_'+value;return csvString([[key,key===label?'group_sum':label],...[...sums].map(([k,v])=>[k,fmt(v)])]);});
+dataTool('csv-add-row-number','Add CSV row numbers','Add a one-based record number column without replacing existing headers.','name,score\nAlice,10\nBob,20',s=>{const {head,rows}=tableRows(s);let label='row_number',i=2;const used=new Set(head);while(used.has(label))label='row_number_'+i++;return csvString([[label,...head],...rows.map((r,j)=>[String(j+1),...r])]);});
+dataTool('csv-missing-values','CSV missing value report','Count blank or whitespace-only cells for each column, including quoted empty fields.','name,score\nAlice,\n,20\nBob,30',s=>{const {head,rows}=tableRows(s),missing=head.map(()=>0);for(const row of rows)row.forEach((c,i)=>{if(!c.trim())missing[i]++;});return pretty({rows:rows.length,columns:head.map((column,i)=>({column,missing:missing[i],present:rows.length-missing[i]}))});});
+dataTool('csv-to-html-table','CSV to HTML table','Generate an escaped HTML table with accessible column headers from CSV data.','name,score\nAlice,10\nBob,20',s=>{const {head,rows}=tableRows(s);return '<table>\n<thead><tr>'+head.map(h=>'<th scope="col">'+escapeAttribute(h)+'</th>').join('')+'</tr></thead>\n<tbody>\n'+rows.map(r=>'<tr>'+r.map(v=>'<td>'+escapeAttribute(v)+'</td>').join('')+'</tr>').join('\n')+'\n</tbody>\n</table>';});
+dataTool('spreadsheet-column-label','Spreadsheet column label','Convert a one-based column number from 1 to 16,384 into an Excel-style column label.','702',s=>{let n=Number(s.trim());if(!/^\d+$/.test(s.trim())||!Number.isInteger(n)||n<1||n>16384)throw Error('Enter a column number from 1 to 16384.');let out='';while(n){n--;out=String.fromCharCode(65+n%26)+out;n=Math.floor(n/26);}return out;});
+dataTool('spreadsheet-column-index','Spreadsheet column index','Convert an Excel-style column label A–XFD into a one-based index.','AA',s=>{const k=s.trim().toUpperCase();if(!/^[A-Z]{1,3}$/.test(k))throw Error('Enter a column label A–XFD.');const n=Array.from(k).reduce((a,c)=>a*26+c.charCodeAt(0)-64,0);if(n>16384)throw Error('Enter a column label A–XFD.');return String(n);});
+
+// Each table tool handles a distinct job and shares the existing quoted CSV parser.
+type TableFormat='csv'|'md';
+function tableTool(slug:string,title:string,description:string,settings:string[],sample:string,run:Utility['run'],format:TableFormat='csv'){
+ list.push({slug,title,description,category:'Data & spreadsheets',sample,label:'CSV with headers',run,table:{settings,format}});
+}
+function tableParts(s:string,count:number){
+ const settings:string[]=[];
+ for(let i=0;i<count;i++){
+  const end=s.indexOf('\n');
+  if(end<0)throw Error('Enter the settings and then a CSV table.');
+  settings.push(s.slice(0,end).replace(/\r$/,''));s=s.slice(end+1);
+ }
+ return {settings,csv:s};
+}
+function readTable(s:string,n=0){
+ const {settings,csv}=tableParts(s,n);
+ const [headers,...rows]=csvRows(csv.replace(/^\uFEFF/,''));
+ if(headers.length>256||rows.length>10000)throw Error('Use at most 256 columns and 10,000 data rows.');
+ if(headers.some(x=>!x.trim())||new Set(headers).size!==headers.length)throw Error('Use distinct, nonempty column headers.');
+ for(const [i,row] of rows.entries())if(row.length!==headers.length)throw Error('Data row '+(i+1)+' has '+row.length+' fields; expected '+headers.length+'.');
+ return {settings,headers,rows};
+}
+function column(headers:string[],name:string){
+ const exact=headers.indexOf(name),i=exact<0?headers.indexOf(name.trim()):exact;
+ if(i<0)throw Error(name.trim()?'No column named “'+name+'”. Check the header spelling and case.':'Enter a column header.');
+ return i;
+}
+function columns(headers:string[],list:string){
+ const names=csvRows(list);
+ if(names.length!==1||names[0].some(x=>!x.trim()))throw Error('Enter one or more comma-separated headers.');
+ const positions=names[0].map(h=>column(headers,h));
+ if(new Set(positions).size!==positions.length)throw Error('List each column only once.');
+ return positions;
+}
+function writeTable(headers:string[],rows:string[][]){
+ const lines:string[]=[];let size=0;
+ for(const row of [headers,...rows]){
+  const line=row.length===1&&row[0]===''?'""':row.map(quoteCsv).join(',');size+=line.length+2;
+  if(size>400002)throw Error('The output is too large. Use a smaller table.');
+  lines.push(line);
+ }
+ return lines.join('\r\n');
+}
+const starterTable='team,name,amount\nOps,Asha,10.25\nSales,Devi,4.10\nOps,Ravi,2.75';
+tableTool('csv-dedupe-keys','Remove duplicate CSV rows by key','Keep the first row for each combination of selected keys. Key values are compared exactly, including blanks and case.',['Key headers'],'team\n'+starterTable,s=>{
+ const {settings:[names],headers,rows}=readTable(s,1),indices=columns(headers,names),seen=new Set<string>();
+ return writeTable(headers,rows.filter(row=>{const key=JSON.stringify(indices.map(i=>row[i]));if(seen.has(key))return false;seen.add(key);return true;}));
+});
+tableTool('csv-fill-blanks','Fill blank cells in a CSV column','Replace empty and whitespace-only cells in one column. Other columns and nonblank values stay unchanged.',['Column header','Replacement value'],'city\nUnknown\nname,city\nAsha,\nDevi,Delhi',s=>{
+ const {settings:[name,value],headers,rows}=readTable(s,2),i=column(headers,name);
+ if(!value.trim())throw Error('Enter a replacement value.');
+ return writeTable(headers,rows.map(row=>row.map((x,j)=>j===i&&!x.trim()?value:x)));
+});
+tableTool('csv-mask-columns','Mask selected CSV columns','Replace the values in named columns with “[masked]” in a new CSV. Other columns can still identify someone; review before sharing.',['Columns to mask'],'email\nname,email,team\nAsha,asha@example.com,Ops',s=>{
+ const {settings:[names],headers,rows}=readTable(s,1),indices=new Set(columns(headers,names));
+ return writeTable(headers,rows.map(row=>row.map((value,j)=>indices.has(j)&&value!==''?'[masked]':value)));
+});
+tableTool('csv-required-values','Find missing required CSV values','List data record numbers and which required fields are empty. The first record below the header is data row 1.',['Required column headers'],'name,amount\nname,amount\nAsha,\n,5',s=>{
+ const {settings:[names],headers,rows}=readTable(s,1),indices=columns(headers,names);
+ const issues=rows.flatMap((row,i)=>{const missing=indices.filter(j=>!row[j].trim()).map(j=>headers[j]);return missing.length ? [[String(i+1),missing.map(quoteCsv).join(',')]]:[];});
+ return writeTable(['Data row','Missing columns'],issues);
+});
+tableTool('csv-to-markdown-table','CSV to Markdown table','Make a Markdown table for a README or note. Escapes Markdown formatting and shows cell line breaks as spaces. Output is for display, not lossless conversion.',[],'name,notes\nAsha,"Uses A | B"\nDevi,"A note, with commas"',s=>{
+ const {headers,rows}=readTable(s);
+ const cell=(x:string)=>x.replace(/[\r\n\t]+/g,' ').replace(/[&<>]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'}[c]!)).replace(/[\\|`*_\[\]~]/g,c=>'\\'+c);
+ const line=(row:string[])=>'| '+row.map(cell).join(' | ')+' |';
+ const output=[line(headers),line(headers.map(()=> '---')),...rows.map(line)].join('\n');
+ if(output.length>400000)throw Error('The output is too large. Use a smaller table.');
+ return output;
+},'md');
+function unusedHeader(headers:string[],base:string){
+ let name=base,suffix=2;while(headers.includes(name))name=base+' '+suffix++;return name;
+}
+tableTool('csv-add-constant-column','Add a constant CSV column','Append a new column with the same supplied value on each row. Existing headers and cells are not replaced.',['New column header','Fixed value'],'Region\nSouth\nname,amount\nAsha,10',s=>{
+ const {settings:[name,value],headers,rows}=readTable(s,2);
+ if(!name.trim()||headers.includes(name))throw Error('Enter a distinct, nonempty header.');
+ return writeTable([...headers,name],rows.map(row=>[...row,value]));
+});
+tableTool('csv-fill-down','Fill down CSV values','Fill blank cells from the most recent nonblank value above in one column. Leading blank cells stay blank.',['Column header'],'team\nteam,name\n,Asha\nOps,Devi\n,Ravi',s=>{
+ const {settings:[name],headers,rows}=readTable(s,1),i=column(headers,name);let previous:string|undefined;
+ return writeTable(headers,rows.map(row=>{if(row[i].trim())previous=row[i];else if(previous!==undefined)row[i]=previous;return row;}));
+});
+tableTool('csv-merge-two-columns','Combine two CSV columns','Append a new column joining two selected cells with a literal, nonblank separator. The two source columns stay intact.',['First column','Second column','Separator'],'first\nlast\n / \nfirst,last\nAsha,Rao',s=>{
+ const {settings:[first,second,separator],headers,rows}=readTable(s,3),a=column(headers,first),b=column(headers,second);
+ if(a===b||!separator.trim())throw Error('Choose two different columns and a nonblank separator.');
+ return writeTable([...headers,unusedHeader(headers,'Combined')],rows.map(row=>[...row,row[a]+separator+row[b]]));
+});
+tableTool('csv-column-differences','Compare CSV columns row by row','Report record numbers where two columns differ, with both original values. Exact comparisons preserve case and leading zeroes.',['First column','Second column'],'expected\nactual\nexpected,actual\n01,1\n2,2',s=>{
+ const {settings:[first,second],headers,rows}=readTable(s,2),a=column(headers,first),b=column(headers,second);
+ if(a===b)throw Error('Choose two different columns.');
+ return writeTable(['Data row','First value','Second value'],rows.flatMap((row,i)=>row[a]===row[b]?[]:[[String(i+1),row[a],row[b]]]));
+});
+tableTool('csv-pivot-count','Build a CSV count pivot table','Count combinations of two columns in a cross-tab. Both sets of group values stay in first-seen order. A blank value is its own group.',['Row group column','Column group column'],'team\nshift\nteam,shift\nOps,Day\nOps,Day\nSales,Night',s=>{
+ const {settings:[rowName,colName],headers,rows}=readTable(s,2),a=column(headers,rowName),b=column(headers,colName);
+ if(a===b)throw Error('Choose two different columns.');
+ const ys=new Set<string>(),grid=new Map<string,Map<string,number>>();
+ for(const row of rows){const x=row[a],y=row[b];ys.add(y);let counts=grid.get(x);if(!counts){counts=new Map();grid.set(x,counts);}counts.set(y,(counts.get(y)??0)+1);
+  if(ys.size>100||grid.size>200)throw Error('Use at most 100 column groups and 200 row groups.');}
+ const groups=[...ys], labels=groups.map(y=>'Count: '+y);
+ return writeTable([unusedHeader(labels,headers[a]),...labels],[...grid].map(([x,c])=>[x,...groups.map(y=>String(c.get(y)??0))]));
+});
+tableTool('csv-split-column-first','Split a CSV column in two','Append left and right columns split at the first occurrence of a literal delimiter. Values without the delimiter stay on the left.',['Source column','Split at'],'code\n/\ncode,id\nAB/C/D,7\nXYZ,8',s=>{
+ const {settings:[name,divider],headers,rows}=readTable(s,2),idx=column(headers,name);
+ if(!divider.trim())throw Error('Enter a nonblank delimiter.');
+ const left=unusedHeader(headers,headers[idx]+' left'),right=unusedHeader([...headers,left],headers[idx]+' right');
+ return writeTable([...headers,left,right],rows.map(row=>{const value=row[idx],at=value.indexOf(divider);return at<0?[...row,value,'']:[...row,value.slice(0,at),value.slice(at+divider.length)];}));
+});
+tableTool('csv-unpivot-columns','Unpivot CSV columns into records','Turn selected wide columns into Identifier, Field, Value records. Keeps empty values and original row and field order.',['Identifier column','Columns to unpivot'],'team\nJan,Feb\nteam,Jan,Feb\nOps,01,\nSales,3,4',s=>{
+ const {settings:[name,fields],headers,rows}=readTable(s,2),id=column(headers,name),indices=columns(headers,fields);
+ if(indices.includes(id))throw Error('Do not list the identifier among the columns to unpivot.');
+ if(rows.length*indices.length>10000)throw Error('The result exceeds 10,000 records. Select fewer columns or rows.');
+ return writeTable(['Identifier','Field','Value'],rows.flatMap(row=>indices.map(i=>[row[id],headers[i],row[i]])));
+});
+
+
+
+
+// Advanced tabular tasks reuse the same bounded CSV workspace.
+tableTool('csv-row-range','Extract CSV row range','Keep an inclusive range of one-based data records and retain the header.',['First data row','Last data row'],'2\n3\nname,score\nA,10\nB,20\nC,30',s=>{
+ const {settings:[first,last],headers,rows}=readTable(s,2),a=Number(first),b=Number(last);
+ if(!/^\d+$/.test(first.trim())||!/^\d+$/.test(last.trim())||a<1||b<a||b>rows.length)throw Error('Choose an inclusive row range within the data records.');
+ return writeTable(headers,rows.slice(a-1,b));
+});
+tableTool('csv-drop-columns','Remove CSV columns','Drop selected columns, keeping all remaining fields and their original order.',['Columns to remove'],'email\nname,email,team\nAsha,a@example.com,Ops',s=>{
+ const {settings:[names],headers,rows}=readTable(s,1),removed=new Set(columns(headers,names));
+ const keep=headers.map((_,i)=>i).filter(i=>!removed.has(i));if(!keep.length)throw Error('Keep at least one column.');
+ return writeTable(keep.map(i=>headers[i]),rows.map(row=>keep.map(i=>row[i])));
+});
+tableTool('csv-reverse-rows','Reverse CSV records','Reverse the order of data records without moving the header or changing cell text.',[],'name,score\nA,10\nB,20',s=>{
+ const {headers,rows}=readTable(s);return writeTable(headers,rows.reverse());
+});
+tableTool('csv-filter-numeric-range','Filter CSV numeric range','Keep rows whose selected numeric field is between inclusive minimum and maximum values.',['Numeric column','Minimum','Maximum'],'score\n10\n20\nname,score\nA,5\nB,15\nC,20',s=>{
+ const {settings:[name,low,high],headers,rows}=readTable(s,3),i=column(headers,name),a=numericCell(low),b=numericCell(high);
+ if(b<a)throw Error('Maximum must be at least the minimum.');
+ return writeTable(headers,rows.filter(row=>{const x=numericCell(row[i]);return x>=a&&x<=b;}));
+});
+tableTool('csv-group-average','CSV group average','Calculate the arithmetic mean of a numeric column for each exact group value. Floating-point results are rounded to 12 significant digits.',['Group column','Numeric column'],'team\namount\nteam,amount\nOps,10\nSales,4\nOps,20',s=>{
+ const {settings:[key,value],headers,rows}=readTable(s,2),i=column(headers,key),j=column(headers,value),groups=new Map<string,{sum:number;count:number}>();
+ for(const row of rows){const g=groups.get(row[i])??{sum:0,count:0};g.sum+=numericCell(row[j]);g.count++;groups.set(row[i],g);}
+ return writeTable([headers[i],unusedHeader([headers[i]],'Average '+headers[j]),unusedHeader([headers[i],'Average '+headers[j]],'Count')],[...groups].map(([key,g])=>[key,fmt(g.sum/g.count),String(g.count)]));
+});
+tableTool('csv-running-total','CSV running total','Append a cumulative sum of a numeric column in current record order. Floating-point results are rounded to 12 significant digits.',['Numeric column'],'amount\nname,amount\nA,10\nB,-3\nC,5',s=>{
+ const {settings:[name],headers,rows}=readTable(s,1),i=column(headers,name);let total=0;
+ return writeTable([...headers,unusedHeader(headers,'Running total')],rows.map(row=>{total+=numericCell(row[i]);return [...row,fmt(total)];}));
+});
+tableTool('csv-sort-numeric','Sort CSV by numeric column','Sort records by a finite numeric field in ascending order, keeping the original cell text.',['Numeric column'],'score\nname,score\nA,10\nB,2\nC,-5',s=>{
+ const {settings:[name],headers,rows}=readTable(s,1),i=column(headers,name),ordered=rows.map(row=>({row,value:numericCell(row[i])})).sort((a,b)=>a.value-b.value);
+ return writeTable(headers,ordered.map(x=>x.row));
+});
+tableTool('csv-column-lengths','CSV cell length column','Append the Unicode code-point count of each selected cell, including spaces and line breaks.',['Source column'],'name\nname,score\nతెలుగు,10\nA🌍,20',s=>{
+ const {settings:[name],headers,rows}=readTable(s,1),i=column(headers,name);
+ return writeTable([...headers,unusedHeader(headers,'Character count')],rows.map(row=>[...row,String(Array.from(row[i]).length)]));
+});
+tableTool('csv-unique-values','List unique CSV column values','Produce one record per distinct exact cell value in first-seen order, including blank values.',['Source column'],'team\nname,team\nA,Ops\nB,Sales\nC,Ops',s=>{
+ const {settings:[name],headers,rows}=readTable(s,1),i=column(headers,name);
+ return writeTable([headers[i]],[...new Set(rows.map(row=>row[i]))].map(value=>[value]));
+});
+
+// Offline IPv4 arithmetic. No requests to external hosts.
+function ipv4Number(input:string){
+ const p=input.trim().split('.');if(p.length!==4||!p.every(x=>/^(0|[1-9]\d{0,2})$/.test(x)&&Number(x)<=255))throw Error('Enter a valid dotted-decimal IPv4 address.');
+ return p.reduce((a,x)=>a*256+Number(x),0);
+}
+function ipv4Text(n:number){return [24,16,8,0].map(k=>(n>>>k)&255).join('.');}
+function ipv4Prefix(raw:string){const n=Number(raw);if(!/^\d{1,2}$/.test(raw)||n<0||n>32)throw Error('Use an IPv4 prefix length from 0 to 32.');return n;}
+function cidrInfo(raw:string){
+ const p=raw.trim().split('/');if(p.length!==2)throw Error('Use address/prefix, for example 192.168.1.25/24.');
+ const ip=ipv4Number(p[0]),prefix=ipv4Prefix(p[1]),size=2**(32-prefix),network=Math.floor(ip/size)*size,last=network+size-1;
+ return {prefix,size,network,last,mask:4294967296-size};
+}
+dev('ipv4-cidr-info','IPv4 CIDR calculator','Calculate network range, subnet mask and total address count from an IPv4 CIDR prefix.','192.168.1.25/24',s=>{
+ const r=cidrInfo(s);return pretty({network:ipv4Text(r.network)+'/'+r.prefix,firstAddress:ipv4Text(r.network),lastAddress:ipv4Text(r.last),subnetMask:ipv4Text(r.mask),totalAddresses:r.size,note:'Total addresses include all endpoints; usable hosts depend on network configuration and prefix.'});
+});
+dev('ipv4-cidr-membership','IPv4 subnet membership','First line: CIDR prefix. Second line: IPv4 address. Check whether the address lies inside the range.','192.168.1.0/24\n192.168.1.50',s=>{
+ const [prefix,address]=pairInput(s),r=cidrInfo(prefix),ip=ipv4Number(address);return ip>=r.network&&ip<=r.last?'Address is within the CIDR range':'Address is outside the CIDR range';
+});
+dev('ipv4-range-count','IPv4 address range count','Enter two IPv4 addresses on separate lines; count the inclusive address range.','192.168.1.10\n192.168.1.20',s=>{
+ const [a,b]=pairInput(s),start=ipv4Number(a),end=ipv4Number(b);if(end<start)throw Error('The last address must be at least the first address.');return String(end-start+1);
+});
+dev('ipv4-prefix-to-mask','IPv4 prefix to subnet mask','Convert an IPv4 prefix length from 0 to 32 into a dotted-decimal subnet mask.','24',s=>ipv4Text(4294967296-2**(32-ipv4Prefix(s.trim()))));
+dev('ipv4-mask-to-prefix','IPv4 subnet mask to prefix','Convert a contiguous dotted-decimal subnet mask into its prefix length; reject noncontiguous masks.','255.255.255.0',s=>{
+ const bits=ipv4Number(s).toString(2).padStart(32,'0');if(!/^1*0*$/.test(bits))throw Error('Subnet mask bits must be contiguous.');return String(bits.replace(/0/g,'').length);
+});
+dev('ipv4-range-to-cidr','IPv4 range to CIDR blocks','Cover an inclusive IPv4 range exactly with the smallest aligned CIDR blocks. Enter first and last addresses on separate lines.','192.168.1.10\n192.168.1.20',s=>{
+ const [a,b]=pairInput(s);let start=ipv4Number(a);const end=ipv4Number(b),blocks:string[]=[];if(end<start)throw Error('The last address must be at least the first address.');
+ while(start<=end){let size=1;while(size<4294967296&&start%(size*2)===0&&start+size*2-1<=end)size*=2;blocks.push(ipv4Text(start)+'/'+(32-Math.log2(size)));start+=size;}return blocks.join('\n');
+});
+dev('json-structure-report','JSON structure report','Count object, array and primitive nodes, object properties and maximum nesting depth. The root has depth zero.','{"name":"Studio","items":[1,true,null,{"id":2}]}',s=>{
+ const root=json(s),stack:[unknown,number][]=[[root,0]];let objects=0,arrays=0,primitives=0,properties=0,maxDepth=0;
+ while(stack.length){const [v,depth]=stack.pop()!;maxDepth=Math.max(maxDepth,depth);
+ if(Array.isArray(v)){arrays++;for(const x of v)stack.push([x,depth+1]);}else if(v!==null&&typeof v==='object'){objects++;const values=Object.values(v);properties+=values.length;for(const x of values)stack.push([x,depth+1]);}else primitives++;}
+ return pretty({objects,arrays,primitives,objectProperties:properties,maximumDepth:maxDepth,note:'Duplicate object keys are interpreted using JSON.parse semantics.'});
+});
+dev('json-pointer-list','JSON pointer path list','List RFC 6901 JSON Pointers for every parsed node, including the root as an empty string; output is a JSON array of strings.','{"a/b":{"~key":[1,2]}}',s=>{
+ const stack:[unknown,string][]=[[json(s),'']],paths:string[]=[];let size=4,scheduled=1;
+ while(stack.length){const [v,path]=stack.pop()!;paths.push(path);
+ if(v!==null&&typeof v==='object'){const entries=Object.entries(v);for(let i=entries.length-1;i>=0;i--){const [k,x]=entries[i],next=path+'/'+k.replace(/~/g,'~0').replace(/\//g,'~1');size+=JSON.stringify(next).length+1;scheduled++;if(next.length>10000||size>200000||scheduled>10000)throw Error('Too many or too-long JSON paths. Use a smaller document.');stack.push([x,next]);}}}
+ return JSON.stringify(paths);
+});
+dev('json-pointer-type','JSON pointer type inspector','First line: JSON Pointer (empty line means root). Remaining lines: JSON. Report the selected value type, without rewriting the value.','/items/0\n{"items":[42]}',s=>{
+ const [pointer,body]=pairInput(s);let v=json(body);
+ if(pointer&&(!pointer.startsWith('/')||/~(?![01])/g.test(pointer)))throw Error('Use a valid JSON Pointer starting with / and escape ~ as ~0 and / as ~1.');
+ for(const raw of pointer?pointer.slice(1).split('/'):[]){const k=raw.replace(/~1/g,'/').replace(/~0/g,'~');if(v===null||typeof v!=='object'||(Array.isArray(v)&&!/^(0|[1-9]\d*)$/.test(k))||!Object.hasOwn(v,k))throw Error('JSON Pointer does not identify an existing value.');v=(v as Record<string,unknown>)[k];}
+ return v===null?'null':Array.isArray(v)?'array':typeof v;
+});
+
+
+// Numerical summaries using strict decimal input and bounded paired datasets.
+const statTool=(slug:string,title:string,description:string,sample:string,run:Utility['run'])=>add(slug,title,'Statistics',description,sample,run);
+function decimalSeries(input:string){const parts=input.trim().split(/[\s,]+/);if(!input.trim()||parts.length>50000||parts.some(p=>!/^[-+]?(?:\d+(?:\.\d*)?|\.\d+)(?:e[-+]?\d+)?$/i.test(p)))throw Error('Enter up to 50,000 decimal numbers separated by spaces or commas.');const values=parts.map(Number);if(values.some(v=>!Number.isFinite(v)||Math.abs(v)>1e100))throw Error('Use finite values within ±1e100.');return values;}
+function percentileValue(sorted:number[],p:number){const index=(sorted.length-1)*p,lo=Math.floor(index);return sorted[lo]+(sorted[Math.min(lo+1,sorted.length-1)]-sorted[lo])*(index-lo);}
+function pairedStats(input:string){const rows=lines(input).filter(l=>l.trim());if(rows.length<2||rows.length>10000)throw Error('Enter 2–10,000 paired observations, one x,y pair per line.');const pairs=rows.map(row=>{const v=decimalSeries(row);if(v.length!==2)throw Error('Each line must contain exactly two numbers.');return v;});let mx=0,my=0,xx=0,yy=0,xy=0,k=0;for(const [x,y] of pairs){k++;const dx=x-mx,dy=y-my;mx+=dx/k;my+=dy/k;xx+=dx*(x-mx);yy+=dy*(y-my);xy+=dx*(y-my);}return {count:k,mx,my,xx,yy,xy};}
+statTool('percentile-calculator','Percentile calculator','First line: percentile from 0 to 100. Remaining text: numeric dataset. Uses linear interpolation.','90\n10 20 30 40 50',s=>{const [p,body]=pairInput(s),q=decimalSeries(p);if(q.length!==1||q[0]<0||q[0]>100)throw Error('Enter one percentile between 0 and 100.');return fmt(percentileValue(decimalSeries(body).sort((a,b)=>a-b),q[0]/100));});
+statTool('five-number-summary','Five-number summary','Report minimum, quartiles, median and maximum using linear-interpolated percentiles.','1 2 3 4 5 6 7 8',s=>{const v=decimalSeries(s).sort((a,b)=>a-b);return pretty({count:v.length,minimum:v[0],q1:Number(fmt(percentileValue(v,.25))),median:Number(fmt(percentileValue(v,.5))),q3:Number(fmt(percentileValue(v,.75))),maximum:v[v.length-1]});});
+statTool('median-absolute-deviation','Median absolute deviation','Calculate unscaled median absolute deviation, a robust spread measure.','1 2 2 3 100',s=>{const v=decimalSeries(s).sort((a,b)=>a-b),m=percentileValue(v,.5),d=v.map(x=>Math.abs(x-m)).sort((a,b)=>a-b);return fmt(percentileValue(d,.5));});
+statTool('pearson-correlation','Pearson correlation calculator','Enter one numeric x,y pair per line. Calculate linear Pearson correlation for nonconstant variables.','1,2\n2,4\n3,6\n4,8',s=>{const {xx,yy,xy,count}=pairedStats(s);if(xx<=0||yy<=0)throw Error('Both variables must have nonzero variation.');return pretty({count,correlation:Number(fmt(Math.max(-1,Math.min(1,xy/Math.sqrt(xx)/Math.sqrt(yy)))))});});
+statTool('sample-covariance','Sample covariance calculator','Enter paired x,y observations, one pair per line. Calculate covariance with denominator n−1.','1,2\n2,4\n3,6',s=>{const {xy,count}=pairedStats(s);return fmt(xy/(count-1));});
+statTool('linear-regression-fit','Simple linear regression','Fit y = intercept + slope × x to paired observations by ordinary least squares.','1,3\n2,5\n3,7\n4,9',s=>{const {xx,yy,xy,mx,my,count}=pairedStats(s);if(xx<=0)throw Error('x values must have nonzero variation.');const slope=xy/xx,intercept=my-slope*mx,r=yy>0?Math.max(-1,Math.min(1,xy/Math.sqrt(xx)/Math.sqrt(yy))):null;return pretty({count,slope:Number(fmt(slope)),intercept:Number(fmt(intercept)),rSquared:r===null?null:Number(fmt(r*r)),note:r===null?'R² is undefined for constant y.':'A linear fit describes association, not causation.'});});
+statTool('weighted-mean','Weighted mean calculator','Enter value,weight pairs on separate lines with nonnegative weights and positive total weight.','70,2\n90,3',s=>{const rows=lines(s).filter(l=>l.trim());if(!rows.length||rows.length>10000)throw Error('Enter 1–10,000 value,weight pairs.');let sum=0,total=0;for(const row of rows){const pair=decimalSeries(row);if(pair.length!==2||pair[1]<0)throw Error('Each line needs one value and a nonnegative weight.');sum+=pair[0]*pair[1];total+=pair[1];}if(total<=0)throw Error('Total weight must be positive.');return fmt(sum/total);});
+statTool('tukey-outlier-checker','Tukey outlier checker','Flag values beyond 1.5 times the interquartile range using linear-interpolated quartiles.','1 2 3 4 5 6 100',s=>{const v=decimalSeries(s).sort((a,b)=>a-b);if(v.length<4)throw Error('Enter at least four observations.');const q1=percentileValue(v,.25),q3=percentileValue(v,.75),iqr=q3-q1,lower=q1-1.5*iqr,upper=q3+1.5*iqr,outliers=v.filter(x=>x<lower||x>upper);return pretty({q1:Number(fmt(q1)),q3:Number(fmt(q3)),lowerFence:Number(fmt(lower)),upperFence:Number(fmt(upper)),outlierCount:outliers.length,outliers,note:'Flagged points are not automatically errors; review context.'});});
 
 export const everydayTools:readonly Utility[]=list;
 export const everydayCategories=[...new Set(list.map(t=>t.category))];

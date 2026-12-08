@@ -1,5 +1,5 @@
 import {reviseArticle,type WorkedExample} from './article-worked-examples';
-export type Article={workedExample?:WorkedExample;slug:string;title:string;category:string;tool:string;summary:string;steps:string[];check:string;limit:string;toolId?:string;toolNumber?:number;cta?:string;sections?:{heading:string;paragraphs:string[]}[];tips?:string[];faq?:{question:string;answer:string}[];intent?:string;published?:string;updated?:string;tags?:string[];evidence?:{inputs?:{href:string;label:string}[];id:string;input:string;output:string;date:string;environment:string;check:string;scope:string;options:Record<string,unknown>;preview?:{input:string;output:string}};hero?:{input:string;output:string}};
+export type Article={kind?:'story';series?:{name:string;part:number;nextTitle?:string;nextHook?:string};workedExample?:WorkedExample;slug:string;title:string;category:string;tool:string;summary:string;steps:string[];check:string;limit:string;toolId?:string;toolNumber?:number;cta?:string;sections?:{heading:string;paragraphs:string[]}[];tips?:string[];faq?:{question:string;answer:string}[];intent?:string;published?:string;updated?:string;tags?:string[];evidence?:{inputs?:{href:string;label:string}[];id:string;input:string;output:string;date:string;environment:string;check:string;scope:string;options:Record<string,unknown>;preview?:{input:string;output:string}};hero?:{input:string;output:string}};
 const articleDrafts:Article[]=
 [
   {
@@ -1392,7 +1392,7 @@ const articleDrafts:Article[]=
     "slug": "fit-a-document-to-a4",
     "title": "Fit mixed page sizes onto A4 sheets",
     "category": "Pages",
-    "tool": "resize-to-a4",
+    "tool": "resize-pages",
     "summary": "Choose fit or fill deliberately and review the output.",
     "steps": [
       "Choose the supported source file or files from your device.",
@@ -8219,7 +8219,7 @@ const articleDrafts:Article[]=
     "slug": "fit-a-mixed-size-document-onto-a4-pages",
     "title": "Fit a mixed-size document onto A4 pages",
     "category": "Pages",
-    "tool": "resize-to-a4",
+    "tool": "resize-pages",
     "toolId": "resize",
     "toolNumber": 26,
     "summary": "A pack includes US Letter and smaller pages but must print on A4.",
@@ -8323,7 +8323,7 @@ const articleDrafts:Article[]=
     "slug": "resize-to-a4-common-problems-and-how-to-fix-them",
     "title": "Resize to A4: common problems and how to fix them",
     "category": "Pages",
-    "tool": "resize-to-a4",
+    "tool": "resize-pages",
     "toolId": "resize",
     "toolNumber": 26,
     "summary": "Resolve content is tiny with large margins and edges are clipped. Understand the limits before retrying.",
@@ -19068,6 +19068,189 @@ const articleDrafts:Article[]=
       "input": "Original PDF page",
       "output": "Drawn notes and highlights"
     }
-  }
+  },
+{
+    "slug": "fix-the-pages-you-already-have-before-writing-new-ones",
+    "title": "Fix the Pages You Already Have Before Writing New Ones",
+    "summary": "I audited every tool page on PDF Studio and found most of them nearly empty. Here is what I changed, what I left alone and why I stopped writing new pages first.",
+    "kind": "story",
+    "series": {
+        "name": "Building PDF Studio",
+        "part": 1,
+        "nextTitle": "Why PDF Studio never uploads your files, and what that cost me",
+        "nextHook": "Part 2 is about the decision that shaped everything else on the site: keeping every file on your device, and the trade-offs I did not see coming."
+    },
+    "steps": [],
+    "sections": [
+        {
+            "heading": "The audit I did not want to run",
+            "paragraphs": [
+                "For weeks my plan was simple: keep adding pages. More tools, more guides, more blog posts. Every new URL felt like progress.",
+                "Then I crawled my own site and counted the words on each tool page. The typical page had 78 words of its own. Seventy-one pages had fewer than 150. A visitor who lands on a page like that gets a file picker and nothing else. A search engine gets even less.",
+                "I had been building a bigger site. I had not been building a better one."
+            ]
+        },
+        {
+            "heading": "What I changed first",
+            "paragraphs": [
+                "I did not write anything new. I made the existing pages explain themselves. Each tool page now renders its own text under the tool: what it does, what to check afterwards and where it stops working. The typical page went from 78 words to 306. Pages under 150 words went from 71 to 5.",
+                "I also checked that no two pages said the same thing in different words. Near-duplicate pages compete with each other, so I merged or rewrote until none were left.",
+                "> Don't add pages to hide thin pages. Don't copy one paragraph across forty tools. Don't count URLs as progress."
+            ]
+        },
+        {
+            "heading": "Search the way your user searches",
+            "paragraphs": [
+                "People rarely search for a tool name. They search for the wall they just hit. A job portal that takes 100 KB. A form that rejects a WebP. A scan that needs one file, not six.",
+                "So I added pages that open already set to that situation. Compress PDF to 50 KB, 100 KB and 200 KB start with the target preset and step up the compression until the file fits. JPG to PDF and PNG to PDF came back as real pages, and WebP to PDF is new. The titles now lead with the promise people want to check first: free, no sign-up, no watermark.",
+                "Those changes are small. None of them took more than an evening. Together they matter more than another twenty articles would have."
+            ]
+        },
+        {
+            "heading": "What I am not claiming",
+            "paragraphs": [
+                "Google started indexing the site in early December. I do not have click data yet, because I am still waiting on Search Console. Impressions can look good while clicks stay flat, and I do not want to tell you a story the numbers have not earned.",
+                "So here is my rule for the next round. Before I write a page, I look at what already ranks for that question. Before I call a page a win, I look at clicks, not impressions. Before I publish, I ask whether an existing page should be fixed instead."
+            ]
+        }
+    ],
+    "check": "",
+    "limit": "",
+    "tips": [],
+    "faq": [],
+    "category": "Behind the build",
+    "tool": "compress-pdf-to-100kb",
+    "toolId": "compress",
+    "cta": "Open Compress PDF to 100 KB →",
+    "published": "2026-12-08",
+    "updated": "2026-12-08",
+    "tags": [
+        "seo",
+        "building in public",
+        "tool pages",
+        "content"
+    ]
+},
+{
+    "slug": "why-pdf-studio-never-uploads-your-files",
+    "title": "Why PDF Studio Never Uploads Your Files, and What It Cost Me",
+    "summary": "I made PDF Studio process every document on your device. Here is why, the limits that follow from it and the problems I hit when a server got involved anyway.",
+    "kind": "story",
+    "series": {
+        "name": "Building PDF Studio",
+        "part": 2,
+        "nextTitle": "The weekly PDF workflow I stopped doing by hand",
+        "nextHook": "Part 3 is practical: the exact chain I use to turn photos and scans into one small, safe PDF, without touching a server."
+    },
+    "steps": [],
+    "sections": [
+        {
+            "heading": "The decision, in one sentence",
+            "paragraphs": [
+                "Your PDF never leaves your phone or laptop. The pages are read, merged, compressed and redacted by code running in your browser. I do not receive the file, its name or its text.",
+                "I did not choose that because it sounds good on a landing page. I chose it because I would not want to upload my own ID scans, bank statements or offer letters to a site I had never heard of."
+            ]
+        },
+        {
+            "heading": "What on-device really costs",
+            "paragraphs": [
+                "It costs me convenience. A server has far more memory than your phone, so the hard limit on how large a file you can process is your phone's memory, not a number I set. I do not set a file-size block, and compression copes with documents of thousands of pages, but a cheap phone will still run out of room before a laptop does.",
+                "It costs me features. Some conversions are simply not possible without heavy server software, so I leave them out instead of faking them. PDF to Word brings the text over, not the exact layout, and the tool says so.",
+                "It also costs me honesty work. If a tool has limits, the page has to say so, in plain words, before you spend time on it."
+            ]
+        },
+        {
+            "heading": "When a server crept back in",
+            "paragraphs": [
+                "The pages themselves are still served from the cloud. For a while, a share of visits failed with a worker resource error. I fixed it by cutting the work each request did in code, and the failures stopped on retest. The lesson was not about PDFs. Privacy by design does not remove the boring operational work.",
+                "> Don't promise privacy you cannot explain. Don't hide limits in the fine print. Don't call a tool done until a real file has gone through it."
+            ]
+        },
+        {
+            "heading": "A check you can run yourself",
+            "paragraphs": [
+                "You should not have to trust me. Open the developer tools in your browser, watch the network tab while you merge two files, and see that no document bytes go out. The privacy scanner is built the same way: it reads your PDF locally and flags emails, phone numbers and ID-like numbers for you to review before you share it.",
+                "It only flags what it can recognise. It is a second pair of eyes, not a guarantee."
+            ]
+        }
+    ],
+    "check": "",
+    "limit": "",
+    "tips": [],
+    "faq": [],
+    "category": "Behind the build",
+    "tool": "privacy-scanner",
+    "toolId": "privacy",
+    "cta": "Scan a PDF for private info →",
+    "published": "2026-12-08",
+    "updated": "2026-12-08",
+    "tags": [
+        "privacy",
+        "on-device",
+        "building in public"
+    ]
+},
+{
+    "slug": "the-weekly-pdf-workflow-i-stopped-doing-by-hand",
+    "title": "The Weekly PDF Workflow I Stopped Doing by Hand",
+    "summary": "Photos in, one small and safe PDF out. This is the chain I run every week to scan, order, shrink and clean a document before it goes to anyone else.",
+    "kind": "story",
+    "series": {
+        "name": "Building PDF Studio",
+        "part": 3,
+        "nextTitle": "How to tell if a PDF is safe to share",
+        "nextHook": "Part 4 goes deeper on the last step of this chain: what a PDF can still give away after you think it is clean, and how to check."
+    },
+    "steps": [],
+    "sections": [
+        {
+            "heading": "The problem",
+            "paragraphs": [
+                "Every week I send documents that start as phone photos: receipts, forms, a signed page. And every week the same things went wrong. Pages in the wrong order. A file too big for the portal. A scan that still carried my phone's details.",
+                "I used to fix each of these by hand, in a different place, in a different order. Now it is one chain, and I do the steps in the same order every time."
+            ]
+        },
+        {
+            "heading": "The chain",
+            "paragraphs": [
+                "1. Photos to one PDF. Put the images in order in Images to PDF. Order matters here, because it is the cheapest place to fix it.",
+                "2. Merge with anything else. If the pack also needs a cover letter or a certificate, add it with Merge PDF, and read the numbered cards before you press the button.",
+                "3. Make it searchable only if you need to. If the pages are scans and the recipient has to search them, run OCR, then read the text it found. OCR makes mistakes with names and dates.",
+                "4. Shrink last. Compress after the order and content are final, and check that text is still sharp. If a portal gives a limit, use the size-target page for it.",
+                "5. Clean before sending. Remove metadata, and scan for private information. Protect with a password only if the recipient needs one.",
+                "The order is the point. Compressing before you reorder means compressing twice. Cleaning before you merge means cleaning twice."
+            ]
+        },
+        {
+            "heading": "Save it as a workflow",
+            "paragraphs": [
+                "Steps that repeat can live in a workflow. You choose a preset or arrange the supported steps in your own order, run it on the next batch and download one result. Your document contents are not stored, and your original files stay in the workspace.",
+                "> Don't compress first. Don't trust the scan. Don't send before you check the pages."
+            ]
+        },
+        {
+            "heading": "What still needs your eyes",
+            "paragraphs": [
+                "No tool can tell that page three is the wrong certificate. Before you send, open the final file in the reader you normally use, scroll through every page and check the first and last page of each source. It takes two minutes. It has saved me from sending the wrong file more than once."
+            ]
+        }
+    ],
+    "check": "",
+    "limit": "",
+    "tips": [],
+    "faq": [],
+    "category": "Behind the build",
+    "tool": "pdf-workflows",
+    "toolId": "workflow",
+    "cta": "Build a PDF workflow →",
+    "published": "2026-12-08",
+    "updated": "2026-12-08",
+    "tags": [
+        "workflow",
+        "images to pdf",
+        "compress",
+        "merge"
+    ]
+}
 ];
 export const articles:Article[]=articleDrafts.map(reviseArticle);

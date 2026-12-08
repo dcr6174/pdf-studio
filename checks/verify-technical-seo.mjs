@@ -116,7 +116,8 @@ for(const [Component,heading,mainCount] of [[seo.HandwritingStudio,'h1',1],[seo.
 const home=await readFile('app/page.tsx','utf8');
 assert(home.includes('<HomeExplorer'),'homepage renders the explorer');
 const explorer=await readFile('components/home-explorer.tsx','utf8');
-assert(explorer.includes('<h1>Everything you need to work with PDFs.</h1>'),'homepage keeps one visible h1');
+const homeHeading=explorer.match(/<h1\b[^>]*>([^]*?)<\/h1>/)?.[1].replace(/<[^>]*>/g,'').trim();
+assert.equal(homeHeading,'Tools for your everyday work.','homepage keeps its visible cross-category heading');
 assert.equal((explorer.match(/<h1/g)||[]).length,1,'no duplicate h1 in the homepage explorer');
 
 const sitemap=await readFile('public/sitemap.xml','utf8');

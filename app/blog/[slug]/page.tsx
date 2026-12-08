@@ -2,6 +2,7 @@ import {ToolArticle} from '@/components/tool-article';
 import {MergeArticle} from '@/components/merge-article';
 import {InterleaveCompanionArticle} from '@/components/interleave-companion-article';
 import {InterleaveArticle} from '@/components/interleave-article';
+import {StoryArticle} from '@/components/story-article';
 import {notFound} from 'next/navigation';
 import {pageMeta} from '@/lib/page-meta';
 import {articles} from '@/lib/articles';
@@ -16,7 +17,7 @@ export async function generateMetadata({params}:{params:Promise<{slug:string}>})
 export default async function Article({params}:{params:Promise<{slug:string}>}){
  const {slug}=await params,a=articles.find(a=>a.slug===slug);
  if(!a)notFound();
- const Content=a.toolId==='merge'?MergeArticle:a.slug==='how-to-alternate-and-mix'?InterleaveArticle:['combine-front-and-back-pdf-scans','fix-alternating-pdf-page-order'].includes(a.slug)?InterleaveCompanionArticle:ToolArticle;
+ const Content=a.kind==='story'?StoryArticle:a.toolId==='merge'?MergeArticle:a.slug==='how-to-alternate-and-mix'?InterleaveArticle:['combine-front-and-back-pdf-scans','fix-alternating-pdf-page-order'].includes(a.slug)?InterleaveCompanionArticle:ToolArticle;
  const breadcrumbs={'@context':'https://schema.org','@type':'BreadcrumbList',itemListElement:[
   {'@type':'ListItem',position:1,name:'PDF Studio',item:'https://pdf-studio.in/'},
   {'@type':'ListItem',position:2,name:'Learn',item:'https://pdf-studio.in/blog'},

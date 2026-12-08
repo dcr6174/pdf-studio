@@ -1,3 +1,7 @@
+export const homeMetadata = {
+ title: 'PDF Studio | Free PDF, image and everyday tools',
+ description: 'Edit PDFs and photos, format code, work with audio and video, or run a calculator. Explore free browser tools with on-device file processing and no sign-up.',
+};
 export type NavigationMetadata={title:string;description:string;url:string;image:string};
 /** Keep history-based workspace navigation consistent with direct route metadata. */
 export function syncNavigationMetadata(meta:NavigationMetadata){

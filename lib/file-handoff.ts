@@ -1,16 +1,79 @@
-/** Hands one file from the homepage to the tool page that opens next. Stored only in this browser (IndexedDB), used once, expires after three minutes. */
-const DB='pdf-studio-handoff',STORE='f',KEY='next',FLAG='pdf-studio.handoff',TTL=3*60*1000;
-function open():Promise<IDBDatabase>{return new Promise((res,rej)=>{const r=indexedDB.open(DB,1);r.onupgradeneeded=()=>r.result.createObjectStore(STORE);r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error);});}
-export async function putHandoff(file:File){
- const db=await open();
- await new Promise<void>((res,rej)=>{const tx=db.transaction(STORE,'readwrite');tx.objectStore(STORE).put({file,at:Date.now()},KEY);tx.oncomplete=()=>res();tx.onerror=()=>rej(tx.error);});
- db.close();try{sessionStorage.setItem(FLAG,String(Date.now()));}catch{/* private mode */}
+/** One-shot, browser-local file transfers. The file is keyed by a random ID in
+ * shared IndexedDB; only the sending tab's session keeps its destination and ID.
+ */
+import {canonicalPublicPath} from './canonical-routes';
+
+const DB='pdf-studio-handoff', STORE='f', FLAG='pdf-studio.handoff', TTL=3*60*1000;
+export const HANDOFF_READY='pdf-studio:handoff-ready';
+type Ticket={id:string;path:string;expiresAt:number;extension?:string;mime?:string};
+type Row={file:File;expiresAt:number};
+
+function open():Promise<IDBDatabase>{
+ return new Promise((resolve,reject)=>{
+  const req=indexedDB.open(DB,2);
+  let blocked=false;
+  req.onupgradeneeded=()=>{
+   const store=req.result.objectStoreNames.contains(STORE)
+    ? req.transaction!.objectStore(STORE) : req.result.createObjectStore(STORE);
+   store.delete('next'); // A legacy shared transfer cannot be safely assigned to any tab.
+   store.createIndex('expiresAt','expiresAt');
+  };
+  req.onsuccess=()=>{if(blocked)req.result.close();else resolve(req.result);};
+  req.onerror=()=>reject(req.error);
+  req.onblocked=()=>{blocked=true;reject(new Error('PDF transfer storage is busy'));};
+ });
 }
-export function hasHandoff(){try{const t=Number(sessionStorage.getItem(FLAG));return !!t&&Date.now()-t<TTL;}catch{return false;}}
-export async function takeHandoff():Promise<File|null>{
- try{sessionStorage.removeItem(FLAG);}catch{/* ignore */}
+
+export async function putHandoff(file:File,destination:string, mime=file.type):Promise<Ticket>{
+ const ticket={extension:file.name.match(/\.[a-z0-9]+$/i)?.[0].toLowerCase() ?? '',mime:mime.toLowerCase(),id:crypto.randomUUID(),path:canonicalPublicPath(destination.split(/[?#]/,1)[0]),expiresAt:Date.now()+TTL};
  const db=await open();
- const row=await new Promise<{file:File;at:number}|undefined>((res,rej)=>{const tx=db.transaction(STORE,'readwrite'),s=tx.objectStore(STORE),g=s.get(KEY);g.onsuccess=()=>{s.delete(KEY);res(g.result);};g.onerror=()=>rej(g.error);});
- db.close();
- return row&&Date.now()-row.at<TTL?row.file:null;
+ try{
+  await new Promise<void>((resolve,reject)=>{
+   const tx=db.transaction(STORE,'readwrite'),store=tx.objectStore(STORE);
+   tx.oncomplete=()=>resolve();
+   tx.onabort=()=>reject(tx.error);
+   const expired=store.index('expiresAt').openKeyCursor(IDBKeyRange.upperBound(Date.now()));
+   expired.onsuccess=()=>{const cursor=expired.result;if(cursor){store.delete(cursor.primaryKey);cursor.continue();}};
+   store.add({file,expiresAt:ticket.expiresAt} satisfies Row,ticket.id);
+  });
+ }finally{db.close();}
+ return ticket;
+}
+
+export function activateHandoff(ticket:Ticket){
+ if(ticket.expiresAt<=Date.now())return;
+ sessionStorage.setItem(FLAG,JSON.stringify(ticket));
+}
+
+export function notifyHandoffReady(){
+ window.dispatchEvent(new Event(HANDOFF_READY));
+}
+
+function pendingTicket():Ticket|null{
+ try{
+  const ticket=JSON.parse(sessionStorage.getItem(FLAG)??'null') as Ticket|null;
+  return ticket&&typeof ticket.id==='string'&&typeof ticket.path==='string'&&ticket.expiresAt>Date.now()?ticket:null;
+ }catch{return null;}
+}
+
+export function handoffForPath(path:string):Ticket|null{
+ const ticket=pendingTicket();
+ return ticket?.path===canonicalPublicPath(path)?ticket:null;
+}
+
+export async function takeHandoff(ticket:Ticket):Promise<File|null>{
+ if(pendingTicket()?.id!==ticket.id)return null;
+ const db=await open();
+ try{
+  const row=await new Promise<Row|undefined>((resolve,reject)=>{
+   const tx=db.transaction(STORE,'readwrite'),store=tx.objectStore(STORE);
+   const get=store.get(ticket.id);
+   get.onsuccess=()=>{if(get.result)store.delete(ticket.id);};
+   tx.oncomplete=()=>resolve(get.result);
+   tx.onabort=()=>reject(tx.error);
+  });
+  if(pendingTicket()?.id!==ticket.id)return null;
+  sessionStorage.removeItem(FLAG);
+  return row&&row.expiresAt>Date.now()?row.file:null;
+ }finally{db.close();}
 }

@@ -302,16 +302,24 @@ async function processPDFUnchecked(id: string, files: Loaded[], items: PageItem[
     if(id==='word'){const {wordSource}=await import('./word-source');const {convertWord}=await import('./word-conversion');return convertWord(await wordSource(files,items,marks,signal),(first?.name??'document').replace(/\.[^.]+$/,''),o,progress,signal,items.length||first.pages);}
     if(['text','html','epub','csv','xlsx','audio','privacy','encrypt'].includes(id)&&items.length){const d=await assemble(files,items,signal);await applyMarks(d,items,marks,signal);const bytes=await d.save();first={...first,bytes,doc:d,pages:d.getPageCount(),size:bytes.length};}
     const filename = (first?.name ?? 'document').replace(/\.[^.]+$/, '');
-    if (['create', 'markdown', 'docx', 'sheet', 'ebook'].includes(id)) {
+    if (id === 'sheet') {
+        const {spreadsheetPrintSheets,renderSpreadsheetPDF}=await import('./spreadsheet-pdf');
+        const {sheets,formulasWithoutValues}=await spreadsheetPrintSheets(first.bytes,o.sheetNames);
+        signal?.throwIfAborted();
+        progress(35);
+        const font=await fetch('/fonts/NotoSans-Regular.ttf',{signal});
+        if(!font.ok)throw Error('The spreadsheet PDF font could not load. Retry when online.');
+        const data=await renderSpreadsheetPDF(sheets,new Uint8Array(await font.arrayBuffer()),signal);
+        progress(100);
+        const warnings=['Selected sheets are printed as searchable tables. Formulas are not recalculated; charts, images and original styling are not reproduced.'];
+        if(formulasWithoutValues)warnings.push(formulasWithoutValues+' formulas did not have saved results; those cells are marked in the PDF.');
+        return {...result(data,`${filename}.pdf`),warnings};
+    }
+    if (['create', 'markdown', 'docx', 'ebook'].includes(id)) {
         let txt = o.text;
         if (id === 'docx') {
             const mammoth = await import('mammoth/mammoth.browser.js');
             txt = (await mammoth.extractRawText({ arrayBuffer: first.bytes.slice().buffer as ArrayBuffer })).value;
-        }
-        if (id === 'sheet') {
-            const x = await import('xlsx');
-            const w = x.read(first.bytes);
-            const names=o.sheetNames??w.SheetNames; if(!names.length||names.some(name=>!w.SheetNames.includes(name)))throw new Error('Choose at least one valid spreadsheet sheet.');txt=names.map(name=>`${name}\n${x.utils.sheet_to_csv(w.Sheets[name])}`).join('\n\n');
         }
         if (id === 'ebook') {
             const z = await JSZip.loadAsync(first.bytes);
@@ -335,7 +343,7 @@ async function processPDFUnchecked(id: string, files: Loaded[], items: PageItem[
         }
         if (!txt.trim())
             throw new Error('Add some text or choose a document with readable text.');
-        return {...result(await plainPDF(txt, id === 'markdown'), `${filename}.pdf`),...(['docx','sheet','ebook'].includes(id)?{warnings:[id==='docx'?'Text-only conversion: images, tables and original page layout are not preserved.':id==='sheet'?'Selected sheets are exported as text rows. Charts, images, formulas and spreadsheet layout are not reconstructed.':'EPUB text is reflowed. Images, styles and original page layout are not preserved.']}:{} )};
+        return {...result(await plainPDF(txt, id === 'markdown'), `${filename}.pdf`),...(['docx','ebook'].includes(id)?{warnings:[id==='docx'?'Text-only conversion: images, tables and original page layout are not preserved.':'EPUB text is reflowed. Images, styles and original page layout are not preserved.']}:{} )};
     }
     if (id === 'hash') {
         const h = await crypto.subtle.digest('SHA-256', first.bytes.slice().buffer as ArrayBuffer);

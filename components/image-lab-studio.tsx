@@ -44,7 +44,8 @@ const initial = (mode: ImageToolSlug): ImageSettings => ({
     : mode === "image-to-webp"
       ? "webp"
       : "png",
-  amount: ["image-adjustments", "image-grayscale"].includes(mode) ? 100 : 30,
+  amount: mode === "image-threshold" ? 128 : mode === "image-posterize" ? 4 : mode === "image-gamma" ? 150 : mode === "image-border" ? 12 : mode === "image-vignette" ? 60 : ["image-adjustments", "image-grayscale", "image-invert", "image-sepia"].includes(mode) ? 100 : 30,
+  detail: mode === "image-tint" ? "#6a4dff" : defaultImageSettings.detail,
   backgroundSelected: false,
   metadataMode: "preserve",
   signaturePadding: 8,
@@ -76,6 +77,18 @@ const actionNames: Partial<Record<ImageToolSlug, string>> = {
   "image-sharpen": "Sharpen images",
   "image-metadata-remover": "Remove metadata",
   "image-color-picker": "Export color",
+  "image-invert": "Invert colors",
+  "image-threshold": "Apply threshold",
+  "image-posterize": "Posterize images",
+  "image-sepia": "Apply sepia",
+  "image-gamma": "Apply gamma correction",
+  "image-vignette": "Apply vignette",
+  "image-border": "Add borders",
+  "image-tint": "Apply tint",
+  "image-trim-transparent": "Trim transparent edges",
+  "image-solid-background": "Apply solid background",
+  "image-pad-canvas": "Pad image",
+  "image-split-grid": "Create PNG tiles",
 };
 export function ImageLabStudio({ mode }: { mode: ImageToolSlug }) {
   const slug = mode,
@@ -423,6 +436,7 @@ export function ImageLabStudio({ mode }: { mode: ImageToolSlug }) {
               files.map((x) => x.file),
               settings,
             );
+          else if (slug === "image-split-grid") rendered = renderImage(source, slug, settings);
           else if (
             ["image-secret-message", "image-color-picker"].includes(slug) ||
             restore
@@ -670,6 +684,7 @@ export function ImageLabStudio({ mode }: { mode: ImageToolSlug }) {
               slug,
               effective(s, canvas),
               logo.current ?? undefined,
+              controller.signal,
             );
             add(
               packageImageOutputs(

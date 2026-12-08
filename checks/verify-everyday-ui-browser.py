@@ -32,7 +32,7 @@ def verify(browser):
     page = desktop.new_page()
     ready(page, "/utilities")
     source_html = page.request.get(origin + "/utilities").text()
-    assert len(set(re.findall(r'href="/utilities/([a-z0-9-]+)"', source_html))) >= 615
+    assert len(set(re.findall(r'href="/utilities/([a-z0-9-]+)"', source_html))) >= 707
     save(page, "PDF-Studio-Utilities-Desktop.png")
     expect(page.get_by_role("button", name="Previous")).to_be_disabled()
     page.get_by_role("button", name="Next", exact=True).click()
@@ -76,7 +76,7 @@ def verify(browser):
     expect(result).to_have_value("")
     page.goto(origin + "/")
     page.wait_for_load_state("networkidle")
-    home_search = page.get_by_label("Search PDF tools and everyday utilities")
+    home_search = page.get_by_label("Search tools")
     home_search.fill("JSON key sorter")
     home_search.press("Enter")
     page.wait_for_url("**/utilities/json-sort-keys")
@@ -88,15 +88,67 @@ def verify(browser):
     ready(page, "/utilities/find-replace-text")
     page.get_by_role("button", name="Try sample").click()
     expect(page.get_by_role("textbox", name="Result")).to_have_value("A dog and a dog.")
+    ready(page, "/utilities/csv-deduplicate-rows")
+    page.locator("main input[type=file]").set_input_files(
+        {"name": "records.csv", "mimeType": "text/csv", "buffer": b"name,id\nAlice,001\nAlice,001\nBob,002"}
+    )
+    expect(page.get_by_role("textbox", name="Input", exact=True)).to_have_value("name,id\nAlice,001\nAlice,001\nBob,002")
+    page.get_by_role("button", name="Run tool").click()
+    expect(page.get_by_role("textbox", name="Result")).to_have_value("name,id\nAlice,001\nBob,002")
+    with page.expect_download() as csv_download:
+        page.get_by_role("button", name="Download CSV").click()
+    assert csv_download.value.suggested_filename == "pdf-studio-csv-deduplicate-rows.csv"
+    assert Path(csv_download.value.path()).read_text() == "name,id\nAlice,001\nBob,002"
+    ready(page, "/utilities/file-sha-256")
+    page.locator("main input[type=file]").set_input_files(
+        {"name": "abc.txt", "mimeType": "text/plain", "buffer": b"abc"}
+    )
+    page.get_by_role("button", name="Run tool").click()
+    expect(page.get_by_role("textbox", name="Result")).to_have_value(
+        "ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad"
+    )
+    ready(page, "/utilities/base64-to-file")
+    page.get_by_role("button", name="Try sample").click()
+    expect(page.get_by_role("button", name="Download file")).to_be_enabled()
+    with page.expect_download() as file:
+        page.get_by_role("button", name="Download file").click()
+    assert Path(file.value.path()).read_bytes() == b"Hello"
+    assert file.value.suggested_filename == "pdf-studio-decoded.bin"
+    ready(page, "/utilities/csv-running-total")
+    page.get_by_label("Numeric column", exact=True).fill("amount")
+    page.get_by_role("textbox", name="CSV with headers", exact=True).fill("name,amount\nA,10\nB,-3")
+    page.get_by_role("button", name="Run tool").click()
+    expect(page.get_by_role("textbox", name="Result")).to_have_value("name,amount,Running total\nA,10,10\nB,-3,7")
+    with page.expect_download() as csv_download:
+        page.get_by_role("button", name="Download CSV").click()
+    assert Path(csv_download.value.path()).read_bytes() == b"name,amount,Running total\r\nA,10,10\r\nB,-3,7"
+    ready(page, "/utilities/ipv4-cidr-info")
+    page.get_by_role("button", name="Try sample").click()
+    expect(page.get_by_role("textbox", name="Result")).to_have_value(re.compile("192.168.1.0/24"))
     desktop.close()
 
     mobile = browser.new_context(viewport={"width": 375, "height": 812}, is_mobile=True, has_touch=True)
     page = mobile.new_page()
     ready(page, "/utilities/gst-inclusive")
-    page.get_by_label("Price before GST").fill("1000")
-    page.get_by_label("GST rate (%)").fill("18")
+    page.get_by_label("Price before GST", exact=True).fill("1,00,000")
+    page.get_by_role("button", name="5%", exact=True).click()
+    expect(page.get_by_role("textbox", name="Result")).to_have_value("105000")
+    expect(page.get_by_role("button", name="Copy result")).to_be_enabled()
+    page.get_by_label("Price before GST", exact=True).fill("1,180")
+    page.get_by_role("button", name="18%", exact=True).click()
+    page.get_by_role("button", name="Remove GST", exact=True).click()
+    expect(page.get_by_label("Price including GST", exact=True)).to_have_value("1,180")
+    expect(page.get_by_label("GST rate (%)", exact=True)).to_have_value("18")
+    expect(page.get_by_role("textbox", name="Result")).to_have_value("1000")
+    expect(page.locator(".everyday-mobile-live")).to_contain_text("₹1,000.00")
+    assert page.locator(".everyday-mobile-live").bounding_box()["y"] < page.locator(".everyday-fields").bounding_box()["y"]
+    assert page.url.endswith("/utilities/gst-inclusive")
+    page.get_by_label("Price including GST", exact=True).fill("100,0")
+    expect(page.get_by_role("button", name="Copy result")).to_be_disabled()
+    ready(page, "/utilities/gst-exclusive")
+    expect(page.get_by_role("button", name="Remove GST", exact=True)).to_have_attribute("aria-pressed", "true")
+    expect(page.get_by_role("textbox", name="Result")).to_have_value("1000")
     page.get_by_role("button", name="Calculate").click()
-    expect(page.get_by_role("textbox", name="Result")).to_have_value("1180")
     expect(page.get_by_role("button", name="Copy result")).to_be_in_viewport()
     save(page, "PDF-Studio-Utility-Mobile.png")
     assert page.locator(".everyday-output").bounding_box()["y"] > page.locator(".everyday-pane").first.bounding_box()["y"]
@@ -112,6 +164,29 @@ def verify(browser):
     page.get_by_label("Second integer").fill("36")
     page.get_by_role("button", name="Calculate").click()
     expect(page.get_by_role("textbox", name="Result")).to_have_value("12")
+    ready(page, "/utilities/sip-calculator")
+    expect(page.locator(".everyday-live-number")).to_be_visible()
+    page.get_by_label("Monthly contribution", exact=True).fill("10000")
+    page.get_by_label("Annual rate (%)", exact=True).fill("0")
+    page.get_by_label("Months", exact=True).fill("12")
+    expect(page.locator(".everyday-live-number")).to_contain_text("1,20,000")
+    page.get_by_role("button", name="Calculate").click()
+    expect(page.get_by_role("textbox", name="Result")).to_have_value("120000")
+    ready(page, "/utilities/income-tax-india-2026-27")
+    page.get_by_label("Annual gross salary (₹)", exact=True).fill("1275000")
+    page.get_by_label("Other eligible annual deductions (₹)", exact=True).fill("0")
+    expect(page.locator(".everyday-live-number")).to_contain_text("₹0")
+    page.get_by_label("Annual gross salary (₹)", exact=True).fill("1285000")
+    expect(page.locator(".everyday-live-number")).to_contain_text("10,400")
+    page.get_by_role("button", name="Calculate").click()
+    expect(page.get_by_role("textbox", name="Result")).to_have_value("10400")
+    ready(page, "/utilities/utm-link-builder")
+    page.get_by_role("button", name="Try sample").click()
+    expect(page.get_by_role("textbox", name="Result")).to_have_value(re.compile("utm_source=newsletter"))
+    ready(page, "/utilities/robots-meta-generator")
+    page.get_by_role("textbox", name="Input", exact=True).fill("index,noindex")
+    page.get_by_role("button", name="Run tool").click()
+    expect(page.get_by_role("alert")).to_be_visible()
     mobile.close()
 
 
