@@ -28,6 +28,61 @@ function identify(b:Uint8Array){
 const report=(summary:string):FileResult=>({summary});
 const out=(summary:string,data:BlobPart,type:string,filename:string):FileResult=>({summary,download:new Blob([data],{type}),filename});
 function tool(slug:string,title:string,description:string,run:FileUtility['run'],options:Partial<Pick<FileUtility,'sample'|'count'|'maxBytes'>>={}):FileUtility{return {slug,title,description,category:'Files',count:1,maxBytes:16*MiB,sample:standard,run,...options};}
+
+type SubtitleCue={start:number;end:number;text:string;settings:boolean};
+type SubtitleDocument={format:'SRT'|'WebVTT';cues:SubtitleCue[];ignored:number};
+const srtSample='1\n00:00:00,500 --> 00:00:02,000\nHello, world!\n\n2\n00:00:02,500 --> 00:00:04,000\nతెలుగు subtitles.\n';
+const vttSample='WEBVTT\n\n00:00:00.500 --> 00:00:02.000\nHello, world!\n\n00:00:02.500 --> 00:00:04.000\nతెలుగు subtitles.\n';
+function subtitleTime(s:string,vtt:boolean){
+ const m=(vtt?/^(?:(\d{2,4}):)?([0-5]\d):([0-5]\d)\.(\d{3})$/:/^(\d{2,4}):([0-5]\d):([0-5]\d),(\d{3})$/).exec(s);
+ if(!m)throw Error('Invalid subtitle timestamp: '+s);
+ return ((Number(m[1]??0)*60+Number(m[2]))*60+Number(m[3]))*1000+Number(m[4]);
+}
+function stamp(ms:number,vtt:boolean){
+ const pad=(n:number,d=2)=>String(n).padStart(d,'0');
+ return pad(Math.floor(ms/3600000))+':'+pad(Math.floor(ms/60000)%60)+':'+pad(Math.floor(ms/1000)%60)+(vtt?'.':',')+pad(ms%1000,3);
+}
+function parseSubtitle(source:string):SubtitleDocument{
+ const clean=source.replace(/^\uFEFF/,'').replace(/\r\n?/g,'\n').trim();
+ const vtt=/^WEBVTT(?:[ \t][^\n]*)?(?:\n|$)/.test(clean);
+ const blocks=clean.split(/\n[ \t]*\n(?:[ \t]*\n)*/);
+ let ignored=0;
+ if(vtt){const header=blocks.shift()??'';if(header.includes('-->'))throw Error('WebVTT needs a blank line after its header.');if(header.includes('\n'))ignored++;}
+ const cues:SubtitleCue[]=[];
+ for(const block of blocks){
+  if(vtt&&/^(?:NOTE(?:[ \t]|\n|$)|STYLE(?:\n|$)|REGION(?:\n|$))/.test(block)){ignored++;continue;}
+  const rows=block.split('\n');
+  if(!rows[0].includes('-->')){if(!vtt&&!/^\d+$/.test(rows[0].trim()))throw Error('Expected an SRT cue number.');rows.shift();}
+  else if(!vtt)throw Error('SRT cues must have numeric cue identifiers.');
+  const timing=rows.shift()??'',m=/^(\S+)[ \t]+-->[ \t]+(\S+)(?:[ \t]+(.+))?$/.exec(timing);
+  if(!m||(!vtt&&m[3]))throw Error('Invalid cue timing line.');
+  const start=subtitleTime(m[1],vtt),end=subtitleTime(m[2],vtt);
+  if(end<=start)throw Error('Each cue must end after it starts.');
+  if(!rows.length||!rows.join('\n').trim())throw Error('A cue is missing its text.');
+  if(cues.length>=10000)throw Error('Use a subtitle file with at most 10,000 cues.');
+  cues.push({start,end,text:rows.join('\n'),settings:!!m[3]});
+ }
+ if(!cues.length)throw Error('No subtitle cues found.');
+ return {format:vtt?'WebVTT':'SRT',cues,ignored};
+}
+async function readSubtitle(file:File){return parseSubtitle(textDecoder().decode(await bytes(file)));}
+function plainCue(text:string,format:SubtitleDocument['format']){
+ // Keep conversion conservative: unsupported formatting must not disappear silently.
+ if(/<[^>\n]*>/.test(text))throw Error('This converter supports plain-text cues only. Remove cue markup before converting.');
+ if(format==='SRT')return text;
+ const entities:Record<string,string>={amp:'&',lt:'<',gt:'>',nbsp:'\u00a0',lrm:'\u200e',rlm:'\u200f'};
+ return text.replace(/&([a-zA-Z]+|#(?:x[0-9a-fA-F]+|\d+));/g,(match,key:string)=>{if(!Object.hasOwn(entities,key))throw Error('Unsupported WebVTT entity: '+match);return entities[key];});
+}
+function convertSubtitle(doc:SubtitleDocument,vtt:boolean){
+ const text=doc.cues.map((cue,i)=>{
+  const raw=plainCue(cue.text,doc.format),body=vtt?raw.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;'):raw;
+  return (vtt?'':String(i+1)+'\n')+stamp(cue.start,vtt)+' --> '+stamp(cue.end,vtt)+'\n'+body;
+ }).join('\n\n');
+ return (vtt?'WEBVTT\n\n':'')+text+'\n';
+}
+const subtitleOptions={maxBytes:2*MiB,sample:()=>[make(srtSample,'sample.srt')]};
+const webvttOptions={maxBytes:2*MiB,sample:()=>[make(vttSample,'sample.vtt')]};
+
 export const fileTools:readonly FileUtility[]=[
  ...(['SHA-256','SHA-384','SHA-512'] as const).map(algorithm=>tool('file-'+algorithm.toLowerCase(),algorithm+' file checksum','Calculate a '+algorithm+' digest of the exact bytes of any local file.',async([f])=>report(hex(new Uint8Array(await crypto.subtle.digest(algorithm,await f.arrayBuffer())))))),
  tool('file-compare','Compare two files','Check whether two files are byte-for-byte identical, regardless of filenames.',async([a,b])=>{if(a.size!==b.size)return report('Different files: byte counts differ ('+a.size+' vs '+b.size+').');const x=await bytes(a),y=await bytes(b);for(let i=0;i<x.length;i++)if(x[i]!==y[i])return report('Different files: first unequal byte at offset '+i+' (zero-based).');return report('Identical: all '+x.length+' bytes match.');},{count:2,sample:()=>[make('same content','first.txt'),make('same content','second.txt')]}),
@@ -39,6 +94,11 @@ export const fileTools:readonly FileUtility[]=[
  tool('remove-utf8-bom','Remove UTF-8 BOM','Remove an initial UTF-8 byte order mark while preserving every remaining byte.',async([f])=>{const b=await bytes(f);textDecoder().decode(b);const has=b[0]===0xef&&b[1]===0xbb&&b[2]===0xbf;return out(has?'Removed the three-byte UTF-8 BOM.':'No UTF-8 BOM found; bytes are unchanged.',has?b.subarray(3):b,'text/plain;charset=utf-8','pdf-studio-no-bom.txt');},{sample:()=>[make('\uFEFFHello\n')]}),
  tool('normalize-file-newlines','Normalize text file line endings','Convert CRLF and lone CR line endings to LF in a valid UTF-8 file.',async([f])=>{const s=textDecoder().decode(await bytes(f));const matches=s.match(/\r\n?/g)?.length??0;return out('Normalized '+matches+' CRLF or CR line endings to LF.',s.replace(/\r\n?/g,'\n'),'text/plain;charset=utf-8','pdf-studio-lf.txt');},{sample:()=>[make('one\r\ntwo\rthree\n')]}),
  tool('file-information','File information','Show the selected file name, byte count, size units and browser-reported media type.',async([f])=>report(JSON.stringify({name:f.name,bytes:f.size,KiB:f.size/1024,MiB:f.size/MiB,browserReportedType:f.type||'Unknown',lastModified:new Date(f.lastModified).toISOString()},null,2)))
+ ,tool('srt-to-vtt','SRT to WebVTT','Convert numbered plain-text SRT subtitle cues to WebVTT while retaining millisecond timing.',async([f])=>{const doc=await readSubtitle(f);if(doc.format!=='SRT')throw Error('Choose an SRT subtitle file.');return out('Converted '+doc.cues.length+' cues to WebVTT. Timing and plain text retained.',convertSubtitle(doc,true),'text/vtt;charset=utf-8','pdf-studio-subtitles.vtt');},subtitleOptions)
+ ,tool('vtt-to-srt','WebVTT to SRT','Convert plain-text WebVTT captions to numbered SRT cues; positioning and non-cue blocks are omitted.',async([f])=>{const doc=await readSubtitle(f);if(doc.format!=='WebVTT')throw Error('Choose a WebVTT subtitle file.');return out('Converted '+doc.cues.length+' cues to SRT. Omitted '+doc.ignored+' non-cue blocks and '+doc.cues.filter(c=>c.settings).length+' cue positioning settings. Cue identifiers are renumbered.',convertSubtitle(doc,false),'text/plain;charset=utf-8','pdf-studio-subtitles.srt');},webvttOptions)
+ ,tool('subtitle-transcript','Extract subtitle transcript','Read plain-text SRT or WebVTT cues and download their text in file order, without timestamps.',async([f])=>{const doc=await readSubtitle(f);return out('Extracted text from '+doc.cues.length+' cues. Repeated captions are retained.',doc.cues.map(c=>plainCue(c.text,doc.format)).join('\n\n')+'\n','text/plain;charset=utf-8','pdf-studio-transcript.txt');},subtitleOptions)
+ ,tool('subtitle-timing-report','Subtitle timing inspector','Inspect SRT or WebVTT cue count, final end time, overlapping cues and out-of-order start times.',async([f])=>{const doc=await readSubtitle(f);let latest=0,previousStart=-1,outOfOrder=0;for(const c of doc.cues){if(c.start<previousStart)outOfOrder++;previousStart=c.start;latest=Math.max(latest,c.end);}let overlap=0,maxEnd=-1;for(const c of [...doc.cues].sort((a,b)=>a.start-b.start)){if(c.start<maxEnd)overlap++;maxEnd=Math.max(maxEnd,c.end);}return report(JSON.stringify({format:doc.format,cueCount:doc.cues.length,lastEnd:stamp(latest,true),cuesOverlappingEarlierCue:overlap,outOfOrderStarts:outOfOrder,ignoredNonCueBlocks:doc.ignored,cuesWithPositioning:doc.cues.filter(c=>c.settings).length},null,2));},webvttOptions)
+
 ];
 const index=new Map(fileTools.map(t=>[t.slug,t]));
 export function getFileTool(slug:string){return index.get(slug);}
