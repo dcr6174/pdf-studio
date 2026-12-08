@@ -64,6 +64,6 @@ export function VideoWorkspace({slug}:{slug:string}){
     {notice&&<p role="status">{notice}</p>}
    </section>
   </div>
-  <p className="audio-footnote">Files stay on your device. Decoding depends on your browser's supported codecs. GIF exports are silent, limited to 8 seconds, and use a reduced color palette. No original video is changed.</p>
+  <p className="audio-footnote">Files stay on your device. Decoding depends on the codecs supported by your browser. GIF exports are silent, limited to 8 seconds, and use a reduced color palette. No original video is changed.</p>
  </main>;
 }
