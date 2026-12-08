@@ -35,3 +35,7 @@
 .audio-original-download{display:inline-flex;align-items:center;min-height:44px;color:var(--primary);font-size:13px;font-weight:650;text-decoration:underline}
 .audio-filename{overflow-wrap:anywhere;min-width:0}
 .audio-panel audio{min-height:48px}
+.audio-fields select{box-sizing:border-box;width:100%;min-width:0;padding:10px 12px;border:1px solid var(--border);border-radius:8px;background:var(--card);color:var(--foreground);font:inherit;min-height:44px}
+.audio-join-list{margin:14px 0;padding-inline-start:24px}
+.audio-join-list li{padding:4px 0;border-bottom:1px solid var(--border)}
+.audio-join-list li p{margin:6px 0}

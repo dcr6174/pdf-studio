@@ -68,6 +68,8 @@ const videoSource=await readFile(new URL('lib/video-tools.ts',root),'utf8');
 const {videoTools}=await import(asModule(videoSource));
 pages.push({path:'/media',content:audioSource+videoSource+(await readFile(new URL('app/media/page.tsx',root),'utf8'))});
 pages.push(...audioTools.map(t=>({path:'/media/'+t.slug,content:JSON.stringify(t)})));
+const {audioJoinGuides}=await import(asModule(await readFile(new URL('lib/audio-join-guides.ts',root),'utf8')));
+pages.push(...audioJoinGuides.map(g=>({path:'/media/guides/'+g.slug,content:JSON.stringify(g)})));
 pages.push(...videoTools.map(t=>({path:'/media/'+t.slug,content:JSON.stringify(t)})));
 const planningSource=await readFile(new URL('lib/planning-tools.ts',root),'utf8');
 const {planningTools}=await import(asModule(planningSource));

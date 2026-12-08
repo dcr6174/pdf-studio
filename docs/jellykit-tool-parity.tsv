@@ -12,7 +12,7 @@ https://jellykit.site/tools/aspect-ratio/	design,utilities	/utilities/aspect-rat
 https://jellykit.site/tools/audio-converter/	media		needs-review
 https://jellykit.site/tools/audio-fade/	media		needs-review
 https://jellykit.site/tools/audio-inspector/	media		needs-review
-https://jellykit.site/tools/audio-joiner/	media		needs-review
+https://jellykit.site/tools/audio-joiner/	media	/media/audio-joiner	staged-not-live
 https://jellykit.site/tools/audio-pitch/	media		needs-review
 https://jellykit.site/tools/audio-spectrogram/	media	/media/wav-spectrogram	partial
 https://jellykit.site/tools/audio-speed/	media		needs-review

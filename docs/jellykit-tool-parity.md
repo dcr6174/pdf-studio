@@ -31,3 +31,18 @@ gaps without promising layout fidelity or sending documents to a server. Expand
 beyond Office with true image and media format support, archive handling, business
 documents and social graphics. Check type decoding and real downloaded bytes for
 each new format; use distinct routes only for distinct work.
+
+## Current release queue
+
+Both public sitemaps were compared on December 8. JellyKit still lists 548
+distinct top-level tool routes. Registry aliases, translated routes and repeated
+category links are not additional tools. The PDF Studio sitemap is only a route
+discovery aid; existing formats and results still have to be compared.
+
+- Audio Joiner: absent from the public PDF Studio catalog. The next batch
+  stages a local stereo WAV export from 2–12 browser-decodable clips,
+  with reorder, silent gaps and crossfades. This is not a live parity claim.
+- Audio Fade: the live PCM16 WAV fade-in and fade-out are separate tools;
+  compare accepted formats and the ability to set both ends in a single run.
+- Audio Tempo: the current WAV speed tool changes pitch along with speed.
+  Pitch-preserving tempo is a separate workflow and remains open.

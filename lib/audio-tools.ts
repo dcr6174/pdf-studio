@@ -2,6 +2,7 @@ export type AudioField={id:string;label:string;min:number;max:number;step:number
 export type AudioTool={slug:string;title:string;description:string;fields:AudioField[];analysis?:true};
 const field=(id:string,label:string,min:number,max:number,step:number,initial:number):AudioField=>({id,label,min,max,step,initial});
 export const audioTools:AudioTool[]=[
+ {slug:"audio-joiner",title:"Join audio clips",description:"Reorder audio clips, insert silence or crossfade, then save a single WAV on your device.",fields:[]},
  {slug:'wav-spectrogram',title:'WAV spectrogram',description:'See how frequencies change through a WAV recording and save a labeled PNG.',fields:[],analysis:true},
  {slug:'wav-trim',title:'Trim WAV audio',description:'Keep the interval between two times in seconds.',fields:[field('start','Start (seconds)',0,3600,.01,.25),field('end','End (seconds)',.01,3600,.01,1.75)]},
  {slug:'wav-reverse',title:'Reverse WAV audio',description:'Reverse audio frames without swapping stereo channels.',fields:[]},
