@@ -48,7 +48,7 @@ jobs:
         run: npm run verify:compression && node checks/verify-image-size.mjs
       - name: Image-only Studio Lab outputs
         if: ${{ !cancelled() && steps.install.outcome == 'success' }}
-        run: node checks/verify-image-lab.mjs
+        run: node checks/verify-image-lab.mjs && node checks/verify-design-canvas.mjs
       - name: Image Studio articles and sitemap
         if: ${{ !cancelled() && steps.install.outcome == 'success' }}
         run: npm run generate:site-assets && node checks/verify-image-guides.mjs
@@ -67,6 +67,9 @@ jobs:
       - name: Fillable form page assembly and appearance
         if: ${{ !cancelled() && steps.install.outcome == 'success' }}
         run: node checks/verify-form-appearance.mjs
+      - name: Spreadsheet to PDF output regressions
+        if: ${{ !cancelled() && steps.install.outcome == 'success' }}
+        run: node checks/verify-spreadsheet-pdf.mjs
       - name: PDF to Word output regressions
         if: ${{ !cancelled() && steps.install.outcome == 'success' }}
         run: node checks/verify-word-conversion.mjs && node checks/verify-word-source.mjs && node checks/verify-word-layout.mjs
@@ -96,6 +99,9 @@ jobs:
       - name: Planning calculator regressions
         if: ${{ !cancelled() && steps.install.outcome == 'success' }}
         run: node --experimental-strip-types checks/verify-planning-tools.mjs
+      - name: Browser-local business document arithmetic and output
+        if: ${{ !cancelled() && steps.install.outcome == 'success' }}
+        run: node --experimental-strip-types checks/verify-business-documents.mjs
       - name: Scientific calculator regressions
         if: ${{ !cancelled() && steps.install.outcome == 'success' }}
         run: node --experimental-strip-types checks/verify-scientific-calculator.mjs

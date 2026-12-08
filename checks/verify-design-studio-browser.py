@@ -17,6 +17,7 @@ with sync_playwright() as p:
     desktop.get_by_label("Window title",exact=True).fill("Customer preview")
     desktop.get_by_role("combobox",name="Backdrop",exact=True).select_option("ocean")
     expect(desktop.get_by_role("link",name="Help for this tool")).to_have_attribute("href","/lab/guides/screenshot-studio")
+    expect(desktop.get_by_role("link",name="Prepare a support screenshot")).to_have_attribute("href","/lab/guides/prepare-screenshot-support-ticket")
     with desktop.expect_download() as screen:
         desktop.get_by_role("button",name="Download PNG").click()
     assert screen.value.suggested_filename=="pdf-studio-screenshot-studio.png"
@@ -33,6 +34,7 @@ with sync_playwright() as p:
     phone=browser.new_page(viewport={"width":360,"height":790},is_mobile=True,has_touch=True,accept_downloads=True)
     phone.goto(origin+"/lab/social-image-maker")
     phone.wait_for_load_state("networkidle")
+    expect(phone.get_by_role("link",name="Design a link preview")).to_have_attribute("href","/lab/guides/create-link-preview-image")
     phone.get_by_label("Headline",exact=True).fill("Take the scenic route")
     phone.get_by_label("Supporting line",exact=True).fill("A weekend without a timetable")
     phone.get_by_role("combobox",name="Canvas size",exact=True).select_option("story")

@@ -97,6 +97,6 @@ export function DesignCanvasStudio({mode}:{mode:DesignMode}){
     <p className="design-status" role="status">{notice}</p>
    </section>
   </div>
-  <nav className="design-related" aria-label="More design tools"><Link href={'/lab/guides/'+mode}>Help for this tool →</Link><Link href={screenshot?'/lab/social-image-maker':'/lab/screenshot-studio'}>{screenshot?'Social Image Maker':'Screenshot Studio'} →</Link><Link href="/lab/image-crop">Image Crop →</Link><Link href="/lab/image-compressor">Image Compressor →</Link></nav>
+  <nav className="design-related" aria-label="More design tools"><Link href={'/lab/guides/'+mode}>Help for this tool →</Link><Link href={screenshot?'/lab/guides/prepare-screenshot-support-ticket':'/lab/guides/create-link-preview-image'}>{screenshot?'Prepare a support screenshot':'Design a link preview'} →</Link><Link href={screenshot?'/lab/social-image-maker':'/lab/screenshot-studio'}>{screenshot?'Social Image Maker':'Screenshot Studio'} →</Link><Link href="/lab/image-crop">Image Crop →</Link><Link href="/lab/image-compressor">Image Compressor →</Link></nav>
  </main></SiteFrame>;
 }

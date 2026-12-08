@@ -53,7 +53,7 @@ export const tools:Tool[] = [
 ['create','Text to PDF','Turn typed text or a text file into a PDF.','Convert','plus'],
 ['markdown','Markdown to PDF','Headings, lists and readable text.','Convert','code','Basic Markdown formatting; complex tables and embedded images are not supported.'],
 ['docx','Word to PDF','Convert DOCX text into a PDF.','Convert','text','Reflows text; original Word layout, images and styling are not preserved. Legacy .doc is not supported.'],
-['sheet','Spreadsheet to PDF','Print spreadsheet rows to a PDF.','Convert','grid','Choose which sheets to include. Text rows are exported; charts, images and original styling are not preserved.'],
+['sheet','Spreadsheet to PDF','Print selected sheets as searchable PDF tables.','Convert','grid','Keeps a readable row and column grid. Charts, images and original styling are not preserved; formulas are not recalculated.'],
 ['ebook','EPUB to PDF','Turn book text into a document.','Convert','book','Reflows text; ebook styling and illustrations are not preserved.'],
 ['grayscale','Grayscale PDF','Make pages black and white.','Convert','droplet','Rebuilds pages as images. Text search, links and forms are lost.'],
 ['invert','Invert colours','Create a dark version of your PDF.','Convert','moon','Rebuilds pages as images. Text search, links and forms are lost.'],

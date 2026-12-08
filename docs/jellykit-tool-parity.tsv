@@ -518,7 +518,7 @@ https://jellykit.site/tools/video-rotate/	media		needs-review
 https://jellykit.site/tools/video-speed/	media		needs-review
 https://jellykit.site/tools/video-thumbnails/	media	/media/video-contact-sheet	source-match
 https://jellykit.site/tools/video-to-gif/	media	/media/video-to-gif	slug-match-needs-review
-https://jellykit.site/tools/video-trim/	media		needs-review
+https://jellykit.site/tools/video-trim/	media	/media/video-trim	partial
 https://jellykit.site/tools/viewport-calculator/	developer,design,utilities		needs-review
 https://jellykit.site/tools/vignette-effect/	images		needs-review
 https://jellykit.site/tools/voice-recorder/	media		needs-review
