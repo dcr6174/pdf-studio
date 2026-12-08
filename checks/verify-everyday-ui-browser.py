@@ -32,7 +32,7 @@ def verify(browser):
     page = desktop.new_page()
     ready(page, "/utilities")
     source_html = page.request.get(origin + "/utilities").text()
-    assert len(set(re.findall(r'href="/utilities/([a-z0-9-]+)"', source_html))) >= 639
+    assert len(set(re.findall(r'href="/utilities/([a-z0-9-]+)"', source_html))) >= 653
     save(page, "PDF-Studio-Utilities-Desktop.png")
     expect(page.get_by_role("button", name="Previous")).to_be_disabled()
     page.get_by_role("button", name="Next", exact=True).click()
@@ -88,6 +88,17 @@ def verify(browser):
     ready(page, "/utilities/find-replace-text")
     page.get_by_role("button", name="Try sample").click()
     expect(page.get_by_role("textbox", name="Result")).to_have_value("A dog and a dog.")
+    ready(page, "/utilities/csv-deduplicate-rows")
+    page.locator("main input[type=file]").set_input_files(
+        {"name": "records.csv", "mimeType": "text/csv", "buffer": b"name,id\nAlice,001\nAlice,001\nBob,002"}
+    )
+    expect(page.get_by_role("textbox", name="Input", exact=True)).to_have_value("name,id\nAlice,001\nAlice,001\nBob,002")
+    page.get_by_role("button", name="Run tool").click()
+    expect(page.get_by_role("textbox", name="Result")).to_have_value("name,id\nAlice,001\nBob,002")
+    with page.expect_download() as csv_download:
+        page.get_by_role("button", name="Download CSV").click()
+    assert csv_download.value.suggested_filename == "pdf-studio-csv-deduplicate-rows.csv"
+    assert Path(csv_download.value.path()).read_text() == "name,id\nAlice,001\nBob,002"
     desktop.close()
 
     mobile = browser.new_context(viewport={"width": 375, "height": 812}, is_mobile=True, has_touch=True)
