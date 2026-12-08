@@ -6,6 +6,7 @@ import {defaultAudioValues,getAudioTool} from '@/lib/audio-tools';
 import {decodeWav,encodeWav,MAX_WAV_BYTES,sampleWav,wavInfo,type WavAudio} from '@/lib/wav-audio';
 import './audio-studio.css';
 import type {WavJob,WavReply} from '@/lib/wav-edit-worker';
+import workerURL from '@/lib/wav-edit-worker.ts?worker&url';
 
 type Loaded={audio:WavAudio;name:string;url:string;info:ReturnType<typeof wavInfo>};
 type Output=Omit<Loaded,'audio'>&{clipped:number;note?:string};
@@ -50,7 +51,7 @@ export function AudioWorkspace({slug}:{slug:string}){
   if(!source||busy)return;const id=++sequence.current.current;setBusy(true);setError('');clearOutput();
   const failed=(message:string)=>{if(id!==sequence.current.current)return;stopWorker();setError(message);setBusy(false);};
   try{
-   const worker=new Worker(new URL('../lib/wav-edit-worker.ts',import.meta.url),{type:'module'});
+   const worker=new Worker(new URL(workerURL,window.location.origin),{type:'module'});
    workerRef.current.active=worker;
    worker.onmessage=(event:MessageEvent<WavReply>)=>{
     if(id!==sequence.current.current)return;
