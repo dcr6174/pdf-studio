@@ -22,6 +22,8 @@ export function EverydayWorkspace({slug}:{slug:string}){
    <div><label htmlFor="everyday-output">Result</label><textarea id="everyday-output" value={output} readOnly placeholder="Your result appears here"/><div className="everyday-actions"><button type="button" disabled={!done} onClick={()=>void copy()}>Copy result</button><button type="button" disabled={!done} onClick={download}>Download text</button></div></div>
   </div>
   {error&&<p role="alert" className="everyday-error">{error}</p>}<p role="status">{notice||(done?'Result ready.':'')}</p>
+  {slug==='json-to-csv'&&<p className="everyday-privacy">CSV values are preserved. If your spreadsheet treats cells as formulas, import untrusted data as text.</p>}
+  {slug==='jwt-decoder'&&<p className="everyday-privacy">Decoding does not verify authenticity. Do not use decoded claims as proof of identity or permission.</p>}
   <p className="everyday-privacy">Input and output are processed in this browser. Calculators provide estimates; check important results independently.</p>
  </section>;
 }
