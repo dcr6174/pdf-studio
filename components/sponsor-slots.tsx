@@ -13,7 +13,7 @@ export function SponsorSlots({side}:{side:'left'|'right'}){
    {placements[side].map(slot=><article className="studio-sponsor-card" key={slot} data-sponsor-slot={slot}>
     <div className="studio-sponsor-meta"><span>Sponsor slot</span><span>0{slot}</span></div>
     <h3>Your brand here</h3>
-    <p>Available for sponsorship</p>
+    <p>Available</p>
     <a href={mailtoLink('sponsorship', 'Interested in sponsorship slot '+slot)} aria-label={'Enquire about sponsorship slot '+slot}>Enquire <span aria-hidden="true">↗</span></a>
    </article>)}
   </div>
