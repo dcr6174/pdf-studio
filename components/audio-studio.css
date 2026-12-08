@@ -30,3 +30,8 @@
 .audio-card p{font-size:14px;margin:0}
 .audio-directory{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr));gap:12px;margin-top:24px}
 @media(max-width:700px){.audio-grid{grid-template-columns:1fr}.audio-heading{flex-direction:column;gap:8px}.audio-page{padding:20px 14px 90px}.audio-panel{padding:16px}}
+
+.audio-waveform{display:block;width:100%;height:86px;color:var(--primary);background:var(--card);border:1px solid var(--border);border-radius:10px;margin:10px 0;box-sizing:border-box}
+.audio-original-download{display:inline-flex;align-items:center;min-height:44px;color:var(--primary);font-size:13px;font-weight:650;text-decoration:underline}
+.audio-filename{overflow-wrap:anywhere;min-width:0}
+.audio-panel audio{min-height:48px}
