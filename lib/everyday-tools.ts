@@ -662,6 +662,54 @@ dev('json-pointer-type','JSON pointer type inspector','First line: JSON Pointer 
  return v===null?'null':Array.isArray(v)?'array':typeof v;
 });
 
+
+// Bounded descriptive statistics and paired-data analysis. These are not inferential claims.
+function strictData(s:string){
+ const tokens=s.trim().split(/[\s,]+/);
+ if(!s.trim()||tokens.length>50000||tokens.some(t=>!/^[-+]?(?:\d+(?:\.\d*)?|\.\d+)(?:e[-+]?\d+)?$/i.test(t)))throw Error('Enter up to 50,000 decimal numbers, separated by spaces or commas.');
+ const values=tokens.map(Number);if(values.some(n=>!Number.isFinite(n)||Math.abs(n)>1e100))throw Error('Use finite numbers with absolute value at most 1e100.');
+ return values;
+}
+function stableAverage(x:number[]){return x.reduce((a,b)=>a+b/x.length,0);}
+function quantileSorted(x:number[],p:number){const i=(x.length-1)*p,k=Math.floor(i);return x[k]+(x[Math.min(k+1,x.length-1)]-x[k])*(i-k);}
+function pairedSeries(s:string){
+ const rows=lines(s).filter(r=>r.trim());if(rows.length!==2)throw Error('Enter two series on separate lines.');
+ const x=strictData(rows[0]),y=strictData(rows[1]);if(x.length!==y.length||x.length<2)throw Error('Use equal-length series with at least two values each.');
+ return {x,y};
+}
+function pairMoments(s:string){
+ const {x,y}=pairedSeries(s),mx=stableAverage(x),my=stableAverage(y);let xx=0,yy=0,xy=0;
+ for(let i=0;i<x.length;i++){const dx=x[i]-mx,dy=y[i]-my;xx+=dx*dx;yy+=dy*dy;xy+=dx*dy;}
+ return {n:x.length,mx,my,xx,yy,xy};
+}
+function statsExtra(slug:string,title:string,desc:string,sample:string,run:(s:string)=>string){add(slug,title,'Statistics',desc,sample,run,'Numbers as described');}
+statsExtra('five-number-summary','Five-number summary','Calculate minimum, Q1, median, Q3 and maximum using linear interpolation.','1 2 3 4 5',s=>{const x=strictData(s).sort((a,b)=>a-b);return pretty({minimum:x[0],q1:quantileSorted(x,.25),median:quantileSorted(x,.5),q3:quantileSorted(x,.75),maximum:x[x.length-1]});});
+statsExtra('percentile-calculator','Percentile calculator','First line: percentile from 0 to 100. Second line: data. Uses linear interpolation.','90\n10 20 30 40 50',s=>{const rows=lines(s).filter(r=>r.trim());if(rows.length!==2)throw Error('Enter a percentile and data on separate lines.');const p=strictData(rows[0]);if(p.length!==1||p[0]<0||p[0]>100)throw Error('Percentile must be from 0 to 100.');return fmt(quantileSorted(strictData(rows[1]).sort((a,b)=>a-b),p[0]/100));});
+statsExtra('median-absolute-deviation','Median absolute deviation','Find the median of absolute deviations from the data median, without a normal-distribution scaling factor.','1 2 3 4 100',s=>{const x=strictData(s).sort((a,b)=>a-b),m=quantileSorted(x,.5);return fmt(quantileSorted(x.map(n=>Math.abs(n-m)).sort((a,b)=>a-b),.5));});
+statsExtra('mean-absolute-deviation','Mean absolute deviation','Calculate the arithmetic mean of absolute deviations from the arithmetic mean.','1 2 3 4 5',s=>{const x=strictData(s),m=stableAverage(x);return fmt(stableAverage(x.map(n=>Math.abs(n-m))));});
+statsExtra('standard-error-mean','Standard error of the mean','Estimate the standard error as sample standard deviation divided by square root of sample size. Requires at least two observations.','1 2 3 4 5',s=>{const x=strictData(s);if(x.length<2)throw Error('Enter at least two values.');const m=stableAverage(x);return fmt(Math.sqrt(x.reduce((a,n)=>a+(n-m)**2,0)/(x.length-1)/x.length));});
+statsExtra('weighted-mean','Weighted mean calculator','First line: values. Second line: corresponding nonnegative weights; at least one must be positive.','10 20 30\n1 2 1',s=>{const {x,y}=pairedSeries(s);if(y.some(n=>n<0))throw Error('Weights must be nonnegative.');const w=y.reduce((a,b)=>a+b,0);if(!w)throw Error('At least one weight must be positive.');return fmt(x.reduce((a,n,i)=>a+n*(y[i]/w),0));});
+statsExtra('population-z-scores','Population z-score calculator','Standardize each value using the data mean and population standard deviation. Constant data cannot be standardized.','1 2 3',s=>{const x=strictData(s),m=stableAverage(x),sd=Math.sqrt(stableAverage(x.map(n=>(n-m)**2)));if(!sd)throw Error('Standard deviation must be positive.');return x.map(n=>fmt((n-m)/sd)).join('\n');});
+statsExtra('pearson-correlation','Pearson correlation coefficient','Enter paired series on separate lines. Measures linear association, not causation.','1 2 3\n2 4 6',s=>{const {xx,yy,xy}=pairMoments(s);if(!xx||!yy)throw Error('Both series must vary.');return fmt(Math.max(-1,Math.min(1,xy/Math.sqrt(xx)/Math.sqrt(yy))));});
+statsExtra('sample-covariance','Sample covariance calculator','Enter two paired series on separate lines. Uses the n−1 denominator.','1 2 3\n2 4 6',s=>{const {n,xy}=pairMoments(s);return fmt(xy/(n-1));});
+statsExtra('linear-regression-fit','Simple linear regression','First line: x values. Second line: y values. Fit y = intercept + slope × x by least squares.','1 2 3\n3 5 7',s=>{const {mx,my,xx,xy,yy}=pairMoments(s);if(!xx)throw Error('The x values must vary.');const slope=xy/xx;return pretty({slope:Number(fmt(slope)),intercept:Number(fmt(my-slope*mx)),rSquared:yy?Number(fmt(Math.min(1,(xy/Math.sqrt(xx)/Math.sqrt(yy))**2))):null});});
+statsExtra('tukey-outlier-report','Tukey outlier report','Find observations outside Q1 − 1.5×IQR and Q3 + 1.5×IQR, using interpolated quartiles.','1 2 3 4 100',s=>{const x=strictData(s),sorted=x.slice().sort((a,b)=>a-b),q1=quantileSorted(sorted,.25),q3=quantileSorted(sorted,.75),iqr=q3-q1,lower=q1-1.5*iqr,upper=q3+1.5*iqr;return pretty({lower,upper,outliers:x.flatMap((value,i)=>value<lower||value>upper?[{position:i+1,value}]:[])});});
+statsExtra('min-max-normalization','Min-max normalization','Rescale data to the range 0 to 1, preserving order. Requires nonconstant data.','10 20 30',s=>{const x=strictData(s),lo=x.reduce((a,b)=>Math.min(a,b)),hi=x.reduce((a,b)=>Math.max(a,b));if(lo===hi)throw Error('Use at least two distinct values.');return x.map(n=>fmt((n-lo)/(hi-lo))).join('\n');});
+statsExtra('mean-absolute-error','Mean absolute error','First line: actual values. Second line: predicted values. Calculate mean absolute prediction error.','10 20 30\n12 18 30',s=>{const {x,y}=pairedSeries(s);return fmt(stableAverage(x.map((n,i)=>Math.abs(n-y[i]))));});
+statsExtra('root-mean-square-error','Root mean square error','Compare actual and predicted series on separate lines. Compute the square root of the mean squared error.','1 2 3\n2 2 2',s=>{const {x,y}=pairedSeries(s);return fmt(Math.sqrt(stableAverage(x.map((n,i)=>(n-y[i])**2))));});
+statsExtra('moving-average','Simple moving average','First line: integer window size. Second line: ordered data. Returns complete trailing windows only.','3\n1 2 3 4 5',s=>{const rows=lines(s).filter(r=>r.trim());if(rows.length!==2)throw Error('Enter window size and data on separate lines.');const w=strictData(rows[0]),x=strictData(rows[1]);if(w.length!==1||!Number.isInteger(w[0])||w[0]<1||w[0]>x.length)throw Error('Window size must be an integer within the data length.');const k=w[0];let sum=0;const out:string[]=[];for(let i=0;i<x.length;i++){if(i>=k)sum-=x[i-k]/k;sum+=x[i]/k;if(i>=k-1)out.push(fmt(sum));}return out.join('\n');});
+// Independent geometry and practical calculations; all dimensions use consistent units.
+calc('annulus-area','Annulus area','Enter outer radius and inner radius in the same units.','5 3',2,([r,i])=>{positive(r);nonnegative(i);if(i>=r)throw Error('Outer radius must exceed inner radius.');return Math.PI*(r-i)*(r+i);});
+calc('cylinder-surface-area','Cylinder total surface area','Enter radius and height of a closed cylinder.','3 4',2,([r,h])=>2*Math.PI*positive(r)*(r+positive(h)));
+calc('cone-surface-area','Cone total surface area','Enter base radius and perpendicular height of a closed right cone.','3 4',2,([r,h])=>Math.PI*positive(r)*(r+Math.hypot(r,positive(h))));
+calc('frustum-volume','Conical frustum volume','Enter two nonnegative radii and perpendicular height; at least one radius must be positive.','5 3 6',3,([r,s,h])=>{nonnegative(r);nonnegative(s);positive(r+s);return Math.PI*positive(h)*(r*r+r*s+s*s)/3;});
+calc('regular-polygon-area','Regular polygon area','Enter number of equal sides (integer 3–10000) and side length.','6 4',2,([n,a])=>{if(!Number.isInteger(n)||n<3||n>10000)throw Error('Use 3–10,000 sides.');return n*positive(a)**2/(4*Math.tan(Math.PI/n));});
+calc('coordinate-distance','Two-dimensional coordinate distance','Enter x1, y1, x2 and y2. Returns straight-line distance in coordinate units.','0 0 3 4',4,([x,y,a,b])=>Math.hypot(a-x,b-y));
+calc('degrees-to-radians','Degrees to radians','Convert an angle in degrees to radians.','180',1,([d])=>d/180*Math.PI);
+calc('radians-to-degrees','Radians to degrees','Convert an angle in radians to degrees.','3.141592653589793',1,([r])=>r/Math.PI*180);
+calc('gear-ratio','Gear ratio calculator','Enter tooth counts for the driving and driven gears. Returns driven teeth divided by driving teeth.','20 60',2,([a,b])=>{if(!Number.isSafeInteger(a)||!Number.isSafeInteger(b))throw Error('Enter positive whole tooth counts.');return positive(b)/positive(a);});
+calc('paint-coverage-estimate','Paint quantity estimate','Enter surface area (m²), coverage (m² per litre per coat), and number of coats. Returns litres before waste allowance.','48 12 2',3,([a,c,n])=>{if(!Number.isInteger(n)||n<1||n>100)throw Error('Use 1–100 whole coats.');return nonnegative(a)/positive(c)*n;});
+
 export const everydayTools:readonly Utility[]=list;
 export const everydayCategories=[...new Set(list.map(t=>t.category))];
 const utilityBySlug=new Map(list.map(tool=>[tool.slug,tool]));
