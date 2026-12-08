@@ -2019,3 +2019,11 @@
 }
 
 .iw-studio-destinations{display:flex;flex-wrap:wrap;gap:8px;padding:0 22px}.iw-studio-destinations a{display:inline-flex;align-items:center;min-height:44px;padding:8px 12px;border:1px solid #dce0e8;border-radius:8px;font-size:14px!important;text-decoration:none}
+
+/* Full-screen image workspaces provide a dedicated mobile action bar and back link.
+   The site navigation must not overlap processing and download controls. */
+@media (max-width: 720px) {
+  body:has(.iw-root) .bottom-nav {
+    display: none;
+  }
+}
