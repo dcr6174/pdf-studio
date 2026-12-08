@@ -11,7 +11,7 @@ with sync_playwright() as p:
     try:
         page = browser.new_page(viewport={"width": 1366, "height": 768}, accept_downloads=True)
         page.goto(origin + "/planning")
-        expect(page.locator("a.planning-card")).to_have_count(70)
+        expect(page.locator("a.planning-card")).to_have_count(79)
         page.get_by_role("link", name="Weighted grade calculator").click()
         page.wait_for_load_state("networkidle")
         expect(page.locator(".planning-value")).to_have_text("85%")

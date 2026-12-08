@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import {compileScientific,scientificValue,scientificFormat,searchScientificTool} from '../lib/scientific-calculator.ts';
+import {compileScientific,scientificValue,scientificFormat,searchScientificTool,numericalDerivative,numericalIntegral} from '../lib/scientific-calculator.ts';
 const ctx={angle:'deg',ans:12,memory:7};
 const run=(s,c={})=>scientificValue(s,{...ctx,...c});
 const near=(s,value,c={})=>assert.ok(Math.abs(run(s,c)-value)<1e-10,s);
@@ -40,3 +40,17 @@ assert.equal(scientificFormat(1.25),'1.25');assert.equal(scientificFormat(0),'0'
 assert.equal(searchScientificTool('scientific calculator').length,1);
 assert.equal(searchScientificTool('scientific','Text').length,0);
 console.log('PASS: scientific calculator precedence, scientific functions, real-domain errors, bounded input and graph evaluation.');
+
+const derivative=numericalDerivative('x^3',2,.0001,ctx);
+assert.ok(Math.abs(derivative.value-12)<1e-7);
+assert.ok(Math.abs(numericalDerivative('sin(x)',0,.0001,{...ctx,angle:'rad'}).value-1)<1e-8);
+assert.ok(Math.abs(numericalDerivative('sin(x)',0,.0001,ctx).value-Math.PI/180)<1e-10);
+assert.throws(()=>numericalDerivative('sqrt(x)',0,.001,ctx));
+assert.throws(()=>numericalDerivative('x',1,0,ctx));
+assert.ok(Math.abs(numericalIntegral('x^3',0,2,400,ctx).value-4)<1e-10);
+assert.ok(Math.abs(numericalIntegral('x^3',2,0,400,ctx).value+4)<1e-10);
+assert.ok(Math.abs(numericalIntegral('sin(x)',0,Math.PI,400,{...ctx,angle:'rad'}).value-2)<1e-8);
+assert.equal(numericalIntegral('x',1,1,400,ctx).value,0);
+assert.throws(()=>numericalIntegral('1/x',-1,1,400,ctx));
+assert.throws(()=>numericalIntegral('x',0,1,3,ctx));
+console.log('PASS: numerical calculus, angle modes, reversed bounds and domain errors.');

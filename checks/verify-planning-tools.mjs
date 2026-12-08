@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import {planningTools,planningDefaults,calculatePlanning} from '../lib/planning-tools.ts';
-assert.equal(planningTools.length,70);
+assert.equal(planningTools.length,79);
 assert.equal(new Set(planningTools.map(t=>t.slug)).size,planningTools.length);
 const run=(slug,patch={})=>{const tool=planningTools.find(t=>t.slug===slug);return calculatePlanning(slug,{...planningDefaults(tool),...patch});};
 for(const t of planningTools){const r=run(t.slug);assert.ok(r.label&&r.value&&r.details.length,t.slug);assert.ok(!/NaN|Infinity/.test(JSON.stringify(r)));assert.throws(()=>calculatePlanning(t.slug,{}));}
@@ -204,3 +204,25 @@ assert.equal(run('binomial-probability',{probability:'100',successes:'10'}).valu
 assert.equal(details('binomial-probability',{probability:'100',successes:'9'},'P(X ≤ k)'),'0%');
 assert.throws(()=>run('binomial-probability',{successes:'11'}),/exceed/);
 console.log('PASS: twelve advanced math calculators, exact fractions, matrices, complex numbers, vectors and binomial boundaries.');
+
+assert.equal(run('z-score-calculator').value,'1.5');
+assert.equal(run('z-score-calculator',{x:'70'}).value,'0');
+assert.throws(()=>run('z-score-calculator',{sd:'0'}));
+assert.equal(run('standard-error-mean').value,'2');
+assert.throws(()=>run('standard-error-mean',{count:'1'}));
+assert.equal(run('normal-confidence-interval').value,'[97.06, 102.94]');
+assert.equal(run('proportion-sample-size').value,'385');
+assert.throws(()=>run('proportion-sample-size',{p:'100'}));
+assert.equal(run('poisson-probability').value,'22.40418077%');
+assert.equal(run('poisson-probability',{lambda:'0',k:'0'}).value,'100%');
+assert.equal(run('poisson-probability',{lambda:'0',k:'1'}).value,'0%');
+assert.equal(run('geometric-probability').value,'10.24%');
+assert.equal(run('geometric-probability',{p:'100',k:'1'}).value,'100%');
+assert.equal(run('geometric-probability',{p:'100',k:'2'}).value,'0%');
+assert.equal(run('exponential-waiting-time').value,'86.46647168%');
+assert.equal(run('exponential-waiting-time',{time:'0'}).value,'0%');
+assert.equal(run('bayes-theorem-two-events').value,'66.66666667%');
+assert.throws(()=>run('bayes-theorem-two-events',{yes:'0',no:'0'}),/zero probability/);
+assert.equal(run('independent-event-probability').value,'12%');
+assert.equal(details('independent-event-probability',{},'P(neither)'),'42%');
+console.log('PASS: nine statistical inference and probability calculators.');
