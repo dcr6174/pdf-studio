@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import {indiaSalaryTax2026,everydayTools, everydayCategories, runEverydayTool, searchEverydayTools} from '../lib/everyday-tools.ts';
 import {PDF_TOOL_COUNT} from '../lib/tools.ts';
-assert.equal(everydayTools.length,717,'registered utility inventory');
+assert.equal(everydayTools.length,725,'registered utility inventory');
 assert.equal(new Set(everydayTools.map(t=>t.slug)).size,everydayTools.length,'unique utility routes');
 assert.equal(new Set(everydayTools.map(t=>t.description)).size,everydayTools.length,'distinct utility descriptions');
 assert.ok(PDF_TOOL_COUNT+everydayTools.length>=600,'combined PDF and utility catalogue reaches 600');
@@ -295,6 +295,24 @@ await assert.rejects(()=>run('print-run-paper-count','17.2 100 2 5'),/whole numb
 await assert.rejects(()=>run('print-run-paper-count','17 100 3 5'),/single-sided/);
 await assert.rejects(()=>run('frame-mat-opening','300 400 210 297 150'),/positive opening/);
 console.log('PASS: ten distinct print planning tools, aspect-aware results, odd duplex pages, exact boundaries and invalid input.');
+
+assert.equal(await run('percentile-calculator','90\n10 20 30 40 50'),'46');
+assert.equal(await run('percentile-calculator','100\n1 2 3'),'3');
+await assert.rejects(()=>run('percentile-calculator','101\n1 2 3'));
+assert.deepEqual(JSON.parse(await run('five-number-summary','1 2 3 4 5')), {count:5,minimum:1,q1:2,median:3,q3:4,maximum:5});
+assert.equal(await run('median-absolute-deviation','1 2 2 3 100'),'1');
+assert.equal(JSON.parse(await run('pearson-correlation','1,3\n2,2\n3,1')).correlation,-1);
+await assert.rejects(()=>run('pearson-correlation','1,2\n1,3'));
+assert.equal(await run('sample-covariance','1,2\n2,4\n3,6'),'2');
+assert.equal(JSON.parse(await run('linear-regression-fit','1,3\n2,5\n3,7')).slope,2);
+assert.equal(JSON.parse(await run('linear-regression-fit','1,3\n2,5\n3,7')).intercept,1);
+assert.equal(JSON.parse(await run('linear-regression-fit','1,2\n2,2')).rSquared,null);
+assert.equal(await run('weighted-mean','70,2\n90,3'),'82');
+await assert.rejects(()=>run('weighted-mean','1,0\n2,0'));
+await assert.rejects(()=>run('weighted-mean','1,-1'));
+assert.deepEqual(JSON.parse(await run('tukey-outlier-checker','1 2 3 4 5 6 100')).outliers,[100]);
+await assert.rejects(()=>run('five-number-summary','0x10 2'));
+console.log('PASS: eight statistical dataset tools, known results and invalid data.');
 
 assert.equal(await run('hsl-to-hex','240 100 50'),'#0000ff');
 assert.equal(await run('hsl-to-hex','360 100 50'),'#ff0000');

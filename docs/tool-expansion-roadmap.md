@@ -42,3 +42,16 @@ For the 1,200-tool goal, track independently usable tasks first. Report the 424 
 - Audio and captions: sample playback checks before new releases, clipping detection, loudness reports, subtitle timing repair, and waveform markers.
 - Accessibility: text contrast alternatives, reading-order checks, accessible HTML table captions, and keyboard-first workflows.
 - Planning: rolling work-hour totals, weighted shortlist scoring, and study review dates. Keep any finance or statutory figures source-verified and clearly dated.
+
+## Practical planning batch
+
+Eight local calculators cover job estimation, weighted shortlists, production
+yield, carton packing, review dates, exam pacing, agendas and shift handovers.
+Inputs are editable and the workspace can export each calculated result. Carton
+packing compares uniform 3D orientations (not mixed packing or load safety).
+Study dates use calendar days, and recurring shift overlap ignores time-zone or
+daylight-saving differences. No portal, employment or exam compliance is implied.
+
+Future guide pairs: compare board-game packing vs shipping cartons; plan late-night
+handover vs recurring morning coverage; set up a leap-day review plan vs revision
+before a semester break. Treat these as distinct tasks with examples, not SEO variants.
