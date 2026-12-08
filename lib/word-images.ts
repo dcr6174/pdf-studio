@@ -1,9 +1,27 @@
 import {ImageKind,type PDFPageProxy} from 'pdfjs-dist';
 export async function canvasPNG(canvas:HTMLCanvasElement):Promise<Uint8Array>{const blob=await new Promise<Blob>((resolve,reject)=>canvas.toBlob(b=>b?resolve(b):reject(new Error('Could not export PDF artwork.')),'image/png'));return new Uint8Array(await blob.arrayBuffer());}
 /** Use decoded source pixels for simple images; composite/rotated/clipped artwork uses a rendered crop. */
-export async function decodedImage(page:PDFPageProxy,id:unknown):Promise<Uint8Array|undefined>{
+export async function decodedImage(page:PDFPageProxy,id:unknown,deadline:number,signal?:AbortSignal):Promise<Uint8Array|undefined>{
+ signal?.throwIfAborted();
  const store=typeof id==='string'&&id.startsWith('g_')?page.commonObjs:page.objs;
- const image=typeof id==='string'?(store.has(id)?store.get(id):undefined):id;
+ let image:unknown=id;
+ if(typeof id==='string'){
+  if(store.has(id))image=store.get(id);
+  else{
+   // The geometry list can reference a different PDF.js image object than the render intent.
+   // Its pixels may arrive later; wait only within the page's shared budget, then use the crop.
+   const remaining=deadline-performance.now();
+   if(remaining<=0)return;
+   image=await new Promise<unknown>(resolve=>{
+    const abort=()=>finish(undefined);
+    const finish=(value:unknown)=>{clearTimeout(timer);signal?.removeEventListener('abort',abort);resolve(value);};
+    const timer=setTimeout(abort,remaining);
+    signal?.addEventListener('abort',abort,{once:true});
+    store.get(id,finish);
+   });
+   signal?.throwIfAborted();
+  }
+ }
  if(!image||typeof image!=='object')return;
  const {width,height,bitmap,data,kind}=image as {width:number;height:number;bitmap?:ImageBitmap;data?:Uint8Array;kind?:number};
  if(!Number.isInteger(width)||!Number.isInteger(height)||width<=0||height<=0||width*height>16000000)return;
