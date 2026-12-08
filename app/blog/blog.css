@@ -91,3 +91,5 @@
 @keyframes buddy-guide-paper{0%,100%{translate:0 0}50%{translate:0 -5px;rotate:3deg}}
 @media(max-width:640px){.buddy-guide-story{padding:20px 16px;border-radius:18px}.buddy-guide-heading{gap:12px;align-items:start}.buddy-guide-heading h2{font-size:1.25rem}.buddy-guide-heading>button{padding:10px;flex:none}.buddy-guide-heading>button>span{display:none}.buddy-guide-scenes{display:flex;overflow-x:auto;gap:8px;padding:4px 3px 12px;margin-bottom:16px}.buddy-guide-scenes button{flex:none;width:124px}.buddy-guide-panel{grid-template-columns:1fr;gap:16px;min-height:0}.buddy-guide-picture{min-height:160px;max-width:240px;margin:auto}.buddy-guide-picture>.article-buddy{width:135px}.buddy-guide-success{bottom:10px;right:-12px}.buddy-guide-caption h3{margin:8px 0 12px}.buddy-guide-bottom{gap:8px}.buddy-guide-bottom button{font-size:.85rem;padding:10px}.buddy-guide-caption p{font-size:1rem}}
 @media(prefers-reduced-motion:reduce){.buddy-guide-story *{animation:none!important;scroll-behavior:auto!important}}
+
+.story-main .story-beat{font-size:1.15rem;line-height:1.5;margin:1.25rem 0;padding-left:1rem;border-left:4px solid currentColor}
