@@ -33,5 +33,9 @@ export const imageTools = [
  {"slug":"image-vignette","title":"Photo Vignette","description":"Darken the edges smoothly while preserving the center.","category":"Edit"},
  {"slug":"image-border","title":"Add Image Border","description":"Add a colored frame outside the image without cropping.","category":"Edit"},
  {"slug":"image-tint","title":"Tint Image","description":"Blend a chosen solid color into the existing pixels.","category":"Edit"},
+ {slug:'image-trim-transparent',title:'Trim Transparent Edges',description:'Crop fully transparent outer rows and columns without trimming translucent pixels.',category:'Edit'},
+ {slug:'image-solid-background',title:'Flatten Image Transparency',description:'Replace transparent and translucent pixels with a chosen solid background.',category:'Edit'},
+ {slug:'image-pad-canvas',title:'Pad Image to a Fixed Canvas',description:'Center your image on an exact-size canvas without stretching or scaling it.',category:'Edit'},
+ {slug:'image-split-grid',title:'Slice Image into a Grid',description:'Split one image into labeled PNG tiles without scaling or dropping edge pixels.',category:'Create'},
 ] as const;
 export type ImageToolSlug=(typeof imageTools)[number]['slug'];

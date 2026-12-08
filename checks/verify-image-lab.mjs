@@ -73,3 +73,37 @@ for(const [slug,amount] of [['image-invert',100],['image-threshold',128],['image
  const image=await decode(result[0].blob);assert.deepEqual([image.width,image.height],[400,240],slug);
 }
 console.log('PASS: 8 new photo tools, exact RGB results, alpha preservation, PNG decoding and border dimensions.');
+
+const icon=createCanvas(7,5),iconCtx=icon.getContext('2d');
+iconCtx.fillStyle='rgba(255,0,0,0.25)';iconCtx.fillRect(1,1,1,1);
+iconCtx.fillStyle='#ff0000';iconCtx.fillRect(2,2,3,2);
+const iconFile=new File([icon.toBuffer('image/png')],'transparent.png',{type:'image/png'});
+const trim=(await lab.imageOutputs(icon,iconFile,'image-trim-transparent',{...settings,format:'jpeg'}))[0];
+assert.equal(trim.blob.type,'image/png');
+assert.deepEqual([trim.width,trim.height],[4,3]);
+const inspectCanvas=createCanvas(15,15),pixelCtx=inspectCanvas.getContext('2d');
+pixelCtx.drawImage(await decode(trim.blob),0,0);
+assert.equal(pixelCtx.getImageData(0,0,1,1).data[3],63,'translucent edge is retained');
+await assert.rejects(()=>lab.imageOutputs(createCanvas(3,3),iconFile,'image-trim-transparent',settings),/fully transparent/);
+const flattened=lab.renderImage(icon,'image-solid-background',{...settings,background:'#0000ff'});
+const fc=flattened.getContext('2d');
+assert.deepEqual([...fc.getImageData(0,0,1,1).data],[0,0,255,255]);
+assert.deepEqual([...fc.getImageData(2,2,1,1).data],[255,0,0,255]);
+assert.equal(fc.getImageData(1,1,1,1).data[3],255);
+const padded=lab.renderImage(icon,'image-pad-canvas',{...settings,width:11,height:7});
+assert.deepEqual([padded.width,padded.height],[11,7]);
+assert.equal(padded.getContext('2d').getImageData(4,3,1,1).data[0],255);
+assert.throws(()=>lab.renderImage(icon,'image-pad-canvas',{...settings,width:6,height:7}),/at least as wide/);
+assert.throws(()=>lab.renderImage(icon,'image-pad-canvas',{...settings,width:8192,height:8192}),/24 megapixels/);
+const tiles=await lab.imageOutputs(icon,iconFile,'image-split-grid',{...settings,columns:3,gridRows:2});
+assert.deepEqual(tiles.map(o=>[o.name,o.width,o.height]),[
+ ['transparent-tile-1-1.png',2,2],['transparent-tile-1-2.png',2,2],['transparent-tile-1-3.png',3,2],
+ ['transparent-tile-2-1.png',2,3],['transparent-tile-2-2.png',2,3],['transparent-tile-2-3.png',3,3],
+]);
+const composite=createCanvas(7,5),compositeCtx=composite.getContext('2d');
+for(const [i,r] of lab.imageGrid(7,5,3,2).entries())compositeCtx.drawImage(await decode(tiles[i].blob),r.x,r.y);
+assert.deepEqual([...compositeCtx.getImageData(0,0,7,5).data],[...iconCtx.getImageData(0,0,7,5).data]);
+assert.throws(()=>lab.imageGrid(2,3,3,1),/one pixel/);
+const aborted=AbortSignal.abort();
+await assert.rejects(()=>lab.imageOutputs(icon,iconFile,'image-split-grid',{...settings,columns:3,gridRows:2},undefined,aborted),/abort/i);
+console.log('PASS: transparent trim retains soft edges, solid fills, exact canvas sizing, grid reconstruction, bounds and cancellation.');

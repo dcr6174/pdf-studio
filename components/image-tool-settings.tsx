@@ -49,6 +49,8 @@ export function ImageToolSettings(p: Props) {
         "favicon-generator",
         "image-color-picker",
         "image-contact-sheet",
+        "image-trim-transparent",
+        "image-split-grid",
       ].includes(slug) ||
       (slug === "image-metadata-remover" && s.metadataMode === "preserve");
   const number = (
@@ -57,6 +59,7 @@ export function ImageToolSettings(p: Props) {
       | "width"
       | "height"
       | "columns"
+      | "gridRows"
       | "mmWidth"
       | "mmHeight"
       | "dpi"
@@ -70,7 +73,7 @@ export function ImageToolSettings(p: Props) {
         type="number"
         min={min}
         max={max}
-        value={s[key] ?? 8}
+        value={s[key] ?? (key === "gridRows" ? 2 : 8)}
         onChange={(e) => {
           const n = Math.max(
             min,
@@ -159,6 +162,29 @@ export function ImageToolSettings(p: Props) {
             </select>
           </label>
         )}
+      {slug === "image-pad-canvas" && (
+        <>
+          <div className="iw-pair">
+            {number("Canvas width (px)", "width", 1, 8192)}
+            {number("Canvas height (px)", "height", 1, 8192)}
+          </div>
+          <label className="iw-check">
+            <input type="checkbox" checked={s.transparent} disabled={s.format === "jpeg"} onChange={(e)=>update({transparent:e.target.checked})}/>
+            Keep the new canvas transparent
+          </label>
+          <p className="iw-hint">The image stays at its original size. JPG exports always use a solid background.</p>
+        </>
+      )}
+      {(slug === "image-solid-background" || (slug === "image-pad-canvas" && (!s.transparent || s.format === "jpeg"))) && (
+        <label>Solid fill color<input type="color" value={s.background} onChange={(e)=>update({background:e.target.value})}/></label>
+      )}
+      {slug === "image-trim-transparent" && <p className="iw-hint">Keeps all pixels with any opacity, including soft edges. Downloads as PNG.</p>}
+      {slug === "image-split-grid" && (
+        <>
+          <div className="iw-pair">{number("Tile columns", "columns", 1, 5)}{number("Tile rows", "gridRows", 1, 5)}</div>
+          <p className="iw-hint">Preview shows the top-left tile. Export all tiles as PNG, with filenames numbered by row and column.</p>
+        </>
+      )}
       {dimension && (
         <>
           <div className="iw-pair">
@@ -843,7 +869,7 @@ export function ImageToolSettings(p: Props) {
                   Transparent background
                 </label>
               )}
-              {(s.format === "jpeg" ||
+              {((s.format === "jpeg" && !["image-solid-background","image-pad-canvas"].includes(slug)) ||
                 [
                   "png-to-jpg",
                   "passport-photo",
