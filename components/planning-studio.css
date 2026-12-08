@@ -1,0 +1,41 @@
+.planning-page{--plan-bg:#fff;--plan-soft:#f3f1ff;--plan-border:#dcdff0;--plan-text:#1d243c;--plan-muted:#515b74;--plan-accent:#4637c9;box-sizing:border-box;color:var(--plan-text);width:100%;max-width:1200px;margin:0 auto;padding:clamp(16px,4vw,40px) clamp(14px,3vw,32px) 88px}
+[data-theme=dark] .planning-page{--plan-bg:#172033;--plan-soft:#242441;--plan-border:#3c4462;--plan-text:#edf0ff;--plan-muted:#b7c0da;--plan-accent:#c4baff}
+.planning-page h1,.planning-page h2,.planning-page h3{color:var(--plan-text);margin:0;line-height:1.15}
+.planning-page p{color:var(--plan-muted);line-height:1.55;overflow-wrap:anywhere}
+.planning-head{display:flex;justify-content:space-between;align-items:flex-start;gap:18px;margin:20px 0 26px}
+.planning-head h1{font-size:clamp(30px,4vw,52px);letter-spacing:-.045em;margin:8px 0}
+.planning-page .planning-eyebrow{color:var(--plan-accent);font-size:12px;font-weight:750;letter-spacing:.08em;text-transform:uppercase}
+.planning-back,.planning-private,.planning-page button{display:inline-flex;align-items:center;gap:8px}
+.planning-back,.planning-related a{color:var(--plan-accent);font-weight:650;min-height:44px}
+.planning-private{border:1px solid var(--plan-border);border-radius:999px;padding:10px 12px;font-size:12px;white-space:nowrap}
+.planning-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
+.planning-panel,.planning-card{min-width:0;border:1px solid var(--plan-border);background:var(--plan-bg);border-radius:20px;padding:clamp(14px,2.5vw,24px)}
+.planning-panel-head{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:20px}
+.planning-panel-head h2{font-size:18px}
+.planning-fields{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,185px),1fr));gap:16px}
+.planning-fields label{display:grid;gap:8px;font-size:14px;font-weight:650;min-width:0}
+.planning-fields input{box-sizing:border-box;min-width:0;width:100%;min-height:48px;border:1px solid var(--plan-border);border-radius:10px;background:var(--plan-bg);color:var(--plan-text);padding:10px;font:inherit;font-size:16px}
+.planning-page button{border:1px solid var(--plan-border);border-radius:10px;padding:10px 13px;min-height:44px;font-weight:650;background:var(--plan-bg);color:var(--plan-text);cursor:pointer;justify-content:center}
+.planning-page button:disabled{opacity:.5;cursor:not-allowed}
+.planning-page .planning-primary{background:#5240ce;border-color:transparent;color:white}
+.planning-result{background:var(--plan-soft)}
+.planning-live{font-size:12px;color:var(--plan-accent);font-weight:700}
+.planning-output{min-height:180px;overflow-wrap:anywhere}
+.planning-output>p{font-size:14px}
+.planning-value{display:block;font-size:clamp(27px,4vw,46px);font-weight:780;letter-spacing:-.03em;font-variant-numeric:tabular-nums;margin:8px 0 24px}
+.planning-output dl{margin:0;display:grid;gap:10px}
+.planning-output dl div{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;border-bottom:1px solid var(--plan-border);padding-bottom:10px;font-size:14px}
+.planning-output dd{margin:0;font-weight:650;font-variant-numeric:tabular-nums}
+.planning-actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:22px}
+.planning-page .planning-note{font-size:13px;line-height:1.5;margin:16px 0 0}
+.planning-error{border-left:3px solid #bd4160;padding-left:10px}
+.planning-related{border-top:1px solid var(--plan-border);padding-top:22px;margin-top:24px;display:flex;flex-wrap:wrap;gap:8px 18px}
+.planning-related h2{width:100%;font-size:18px}
+.planning-related a{display:inline-flex;align-items:center}
+.planning-directory{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr));gap:12px;margin:16px 0 32px}
+.planning-card{display:block;text-decoration:none;color:var(--plan-text)}
+.planning-card h3{font-size:17px;margin:12px 0 4px}
+.planning-card p{font-size:14px;margin:0}
+.planning-card:hover{border-color:var(--plan-accent)}
+.planning-page :is(a,button,input):focus-visible{outline:3px solid var(--plan-accent);outline-offset:3px}
+@media(max-width:710px){.planning-grid{grid-template-columns:minmax(0,1fr)}.planning-head{flex-direction:column;gap:8px}}

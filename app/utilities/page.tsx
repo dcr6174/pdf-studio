@@ -4,7 +4,7 @@ import {EverydayDirectory} from '@/components/everyday-directory';
 import Link from '@/components/browser-link';
 import {everydayCategories,everydayTools} from '@/lib/everyday-tools';
 export const metadata=pageMeta('/utilities','Free everyday utilities','Local text, developer, calculator and conversion tools. No account required.');
-export default function Utilities(){return <SiteFrame><main className="everyday-page"><EverydayDirectory/><nav className="everyday-index" aria-labelledby="utility-index-title">
+export default function Utilities(){return <SiteFrame><main className="everyday-page"><EverydayDirectory/><p className="planning-directory-link"><Link href="/planning">Explore interactive study, work and business planning calculators →</Link></p><nav className="everyday-index" aria-labelledby="utility-index-title">
  <h2 id="utility-index-title">Browse all utilities by category</h2>
  <p>Expand a category to see every tool and preset.</p>
  {everydayCategories.map(category=>{
