@@ -8,7 +8,7 @@ import {scientificTool,searchScientificTool} from '@/lib/scientific-calculator';
 import './everyday-tools.css';
 
 const pageSize=24;
-const featured=['scientific-calculator-pro','json-formatter','word-counter','gst-inclusive','celsius-to-fahrenheit'];
+const featured=['premium-scientific-calculator','json-formatter','word-counter','gst-inclusive','celsius-to-fahrenheit'];
 const groups=['All','Text','Developer','Calculators','Statistics','Design','Dates & time','SEO & websites','Data & spreadsheets','Files','Unit conversions'];
 const icons={Text:Type,Developer:Code2,Calculators:Calculator,Statistics:ChartColumn,Design:Palette,'Dates & time':CalendarDays,'SEO & websites':Search,'Data & spreadsheets':Layers3};
 function ToolCard({tool:t}:{tool:Pick<Utility,'slug'|'title'|'description'|'category'>}){
