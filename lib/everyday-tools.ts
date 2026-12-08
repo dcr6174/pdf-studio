@@ -38,8 +38,31 @@ text('snake-case','Snake case','Convert words to snake_case.',s=>words(s.replace
 text('camel-case','Camel case','Convert words to lower camelCase.',s=>words(s.replace(/(\p{Ll})(\p{Lu})/gu,'$1 $2')).map((w,i)=>i?w[0].toUpperCase()+w.slice(1).toLowerCase():w.toLowerCase()).join(''),'my new project');
 
 const dev=(slug:string,title:string,desc:string,sample:string,run:Utility['run'])=>add(slug,title,'Developer',desc,sample,run);
-dev('json-formatter','JSON formatter','Parse and pretty-print JSON.','{"name":"Studio","count":3}',s=>pretty(json(s)));
-dev('json-minifier','JSON minifier','Parse JSON and remove insignificant whitespace.','{ "name": "Studio" }',s=>JSON.stringify(json(s))??'');
+function formatJsonText(source:string,indent:boolean){
+ JSON.parse(source); // Check syntax, but don't reserialize JS numbers or drop duplicate keys.
+ const tokens=source.match(/"(?:[^"\\]|\\.)*"|[^\s{}\[\],:]+|[{}\[\],:]/g)??[];
+ if(!indent)return tokens.join('');
+ let depth=0,result='';
+ const newline=()=> '\n'+'  '.repeat(depth);
+ for(let i=0;i<tokens.length;i++){
+  const token=tokens[i],prev=tokens[i-1];
+  if(token==='{'||token==='['){
+   if(++depth>256)throw Error('JSON is nested too deeply to format. Try the minifier.');
+   result+=token;
+   if(tokens[i+1]!== (token==='{'?'}':']'))result+=newline();
+  }else if(token==='}'||token===']'){
+   depth--;
+   if(prev!== (token==='}'?'{':'['))result+=newline();
+   result+=token;
+  }else if(token===',')result+=','+newline();
+  else if(token===':')result+=': ';
+  else result+=token;
+  if(result.length>2000000)throw Error('Formatted output is too large. Try the minifier.');
+ }
+ return result;
+}
+dev('json-formatter','JSON formatter','Validate and pretty-print JSON without changing its values.','{"name":"Studio","count":3}',s=>formatJsonText(s,true));
+dev('json-minifier','JSON minifier','Validate JSON and remove insignificant whitespace.','{ "name": "Studio" }',s=>formatJsonText(s,false));
 dev('json-validator','JSON validator','Check JSON syntax.','{"ok":true}',s=>{json(s);return 'Valid JSON';});
 function sortKeys(x:unknown):unknown{if(Array.isArray(x))return x.map(sortKeys);if(x&&typeof x==='object')return Object.fromEntries(Object.entries(x).sort(([a],[b])=>a.localeCompare(b)).map(([k,v])=>[k,sortKeys(v)]));return x;}
 dev('json-sort-keys','JSON key sorter','Sort object keys recursively.','{"z":1,"a":{"z":2,"a":1}}',s=>pretty(sortKeys(json(s))));
@@ -76,7 +99,7 @@ calc('emi-calculator','Loan EMI','Enter loan amount, annual percent and whole nu
 calc('tip-calculator','Tip calculator','Enter bill and tip percentage. Returns tip amount.','850 10',2,([p,r])=>nonnegative(p)*nonnegative(r)/100);
 calc('fuel-cost','Fuel cost calculator','Enter distance in km, mileage in km/L and price per litre.','250 18 105',3,([d,m,p])=>nonnegative(d)/positive(m)*nonnegative(p));
 calc('rectangle-area','Rectangle area','Enter length and width in the same unit.','12 5',2,([a,b])=>nonnegative(a)*nonnegative(b));
-calc('circle-area','Circle area','Enter radius. Returns square units.','5',1,([r])=>Math.PI*nonnegative(r)**2);
+calc('circle-area','Circle area','Calculate the area inside a circle from its radius.','5',1,([r])=>Math.PI*nonnegative(r)**2);
 calc('triangle-area','Triangle area','Enter base and perpendicular height.','8 5',2,([b,h])=>nonnegative(b)*nonnegative(h)/2);
 calc('cylinder-volume','Cylinder volume','Enter radius and height.','3 10',2,([r,h])=>Math.PI*nonnegative(r)**2*nonnegative(h));
 calc('aspect-ratio','Aspect ratio calculator','Enter width, height and target width. Returns target height.','1920 1080 1280',3,([w,h,t])=>positive(h)/positive(w)*positive(t));
@@ -169,7 +192,7 @@ calc('split-bill','Split bill','Enter total and number of people. Returns equal 
 calc('sip-calculator','Monthly investment estimate','Enter monthly contribution, annual percentage and months. Assumes end-of-month contributions and monthly compounding.','5000 8 60',3,([p,r,m])=>{if(!Number.isSafeInteger(m)||m<1)throw Error('Enter a positive whole month count.');const i=nonnegative(r)/1200;return nonnegative(p)*(i===0?m:Math.expm1(m*Math.log1p(i))/i);});
 calc('loan-total-interest','Loan interest estimate','Enter principal, annual percentage and months. Returns amortizing-loan interest, excluding fees.','100000 10 12',3,([p,r,m])=>{if(!Number.isSafeInteger(m)||m<1)throw Error('Enter positive whole months.');const i=nonnegative(r)/1200;return i===0?0:nonnegative(p)*i/(-Math.expm1(-m*Math.log1p(i)))*m-p;});
 calc('sphere-volume','Sphere volume','Enter radius. Returns cubic units.','5',1,([r])=>4*Math.PI*nonnegative(r)**3/3);
-calc('sphere-surface-area','Sphere surface area','Enter radius. Returns square units.','5',1,([r])=>4*Math.PI*nonnegative(r)**2);
+calc('sphere-surface-area','Sphere surface area','Calculate the exterior surface area of a sphere from its radius.','5',1,([r])=>4*Math.PI*nonnegative(r)**2);
 calc('pythagorean-calculator','Right triangle hypotenuse','Enter the two perpendicular side lengths.','3 4',2,([a,b])=>Math.hypot(nonnegative(a),nonnegative(b)));
 calc('speed-calculator','Average speed','Enter distance in km and time in hours. Returns km/h.','120 2',2,([d,t])=>nonnegative(d)/positive(t));
 calc('travel-time','Travel time','Enter distance in km and speed in km/h. Returns hours.','120 60',2,([d,v])=>nonnegative(d)/positive(v));
@@ -183,8 +206,8 @@ function rgbInput(s:string){const values=nums(s,3);if(values.some(n=>!Number.isI
 function hexRgb(s:string){let h=s.trim().replace(/^#/,'');if(/^[0-9a-f]{3}$/i.test(h))h=chars(h).map(c=>c+c).join('');if(!/^[0-9a-f]{6}$/i.test(h))throw Error('Enter a 3- or 6-digit hexadecimal color.');return h.match(/../g)!.map(x=>parseInt(x,16));}
 function color(slug:string,title:string,desc:string,sample:string,run:Utility['run']){add(slug,title,'Design',desc,sample,run);}
 color('hex-to-rgb','HEX to RGB','Convert a hexadecimal color to RGB.','#6a4dff',s=>'rgb('+hexRgb(s).join(', ')+')');
-color('rgb-to-hex','RGB to HEX','Enter red, green and blue integer values.','106 77 255',s=>'#'+rgbInput(s).map(n=>n.toString(16).padStart(2,'0')).join(''));
-color('rgb-to-hsl','RGB to HSL','Enter red, green and blue integer values.','106 77 255',s=>{const [r,g,b]=rgbInput(s).map(n=>n/255),max=Math.max(r,g,b),min=Math.min(r,g,b),d=max-min,l=(max+min)/2;const sat=d===0?0:d/(1-Math.abs(2*l-1));const h=d===0?0:60*(max===r?((g-b)/d+6)%6:max===g?(b-r)/d+2:(r-g)/d+4);return 'hsl('+fmt(h)+' '+fmt(sat*100)+'% '+fmt(l*100)+'%)';});
+color('rgb-to-hex','RGB to HEX','Convert red, green and blue integers into a hexadecimal color code.','106 77 255',s=>'#'+rgbInput(s).map(n=>n.toString(16).padStart(2,'0')).join(''));
+color('rgb-to-hsl','RGB to HSL','Convert red, green and blue integers into hue, saturation and lightness.','106 77 255',s=>{const [r,g,b]=rgbInput(s).map(n=>n/255),max=Math.max(r,g,b),min=Math.min(r,g,b),d=max-min,l=(max+min)/2;const sat=d===0?0:d/(1-Math.abs(2*l-1));const h=d===0?0:60*(max===r?((g-b)/d+6)%6:max===g?(b-r)/d+2:(r-g)/d+4);return 'hsl('+fmt(h)+' '+fmt(sat*100)+'% '+fmt(l*100)+'%)';});
 color('color-contrast','Color contrast checker','Enter two HEX colors. Calculate WCAG contrast ratio and text thresholds.','#ffffff #111111',s=>{const pair=s.trim().split(/\s+/);if(pair.length!==2)throw Error('Enter two HEX colors.');const lum=(h:string)=>hexRgb(h).map(x=>x/255).map(x=>x<=.04045?x/12.92:((x+.055)/1.055)**2.4).reduce((a,x,i)=>a+x*[.2126,.7152,.0722][i],0);const a=lum(pair[0]),b=lum(pair[1]),ratio=(Math.max(a,b)+.05)/(Math.min(a,b)+.05);return pretty({ratio:Number(ratio.toFixed(3)),AA_normal:ratio>=4.5,AA_large:ratio>=3,AAA_normal:ratio>=7,AAA_large:ratio>=4.5});});
 color('complementary-color','Complementary RGB color','Invert each RGB channel of a HEX color.','#6a4dff',s=>'#'+hexRgb(s).map(n=>(255-n).toString(16).padStart(2,'0')).join(''));
 color('css-linear-gradient','CSS gradient generator','Enter angle in degrees and two HEX colors.','135 #6a4dff #22c55e',s=>{const p=s.trim().split(/\s+/);if(p.length!==3||!Number.isFinite(Number(p[0])))throw Error('Enter angle and two HEX colors.');return 'linear-gradient('+fmt(Number(p[0]))+'deg, #'+hexRgb(p[1]).map(n=>n.toString(16).padStart(2,'0')).join('')+', #'+hexRgb(p[2]).map(n=>n.toString(16).padStart(2,'0')).join('')+')';});
@@ -236,11 +259,17 @@ add('kelvin-to-fahrenheit','Kelvin to Fahrenheit','Temperature','Convert K to °
 
 export const everydayTools:readonly Utility[]=list;
 export const everydayCategories=[...new Set(list.map(t=>t.category))];
-export function getEverydayTool(slug:string){return everydayTools.find(t=>t.slug===slug);}
+const utilityBySlug=new Map(list.map(tool=>[tool.slug,tool]));
+const conversionCategories=new Set([...families.map(family=>family.category),'Temperature']);
+export function isConversionCategory(category:string){return conversionCategories.has(category);}
+export function getEverydayTool(slug:string){return utilityBySlug.get(slug);}
 export async function runEverydayTool(slug:string,input:string){const tool=getEverydayTool(slug);if(!tool)throw Error('Unknown utility.');if(input.length>200000)throw Error('Use up to 200,000 input characters.');return await tool.run(input);}
 
-
+function searchText(value:string){
+ return value.toLowerCase().normalize('NFKD').replace(/\p{M}/gu,'').replace(/([a-z])met(er|re)(s?)(?=\b)/g,'$1metre$3').replace(/\bmet(er|re)(s?)\b/g,'metre$2').replace(/\blit(er|re)(s?)\b/g,'litre$2').replace(/[-–→]+/g,' ');
+}
+const utilitySearchIndex=list.map(tool=>({tool,haystack:searchText([tool.title,tool.description,tool.slug,tool.category,tool.label].join(' '))}));
 export function searchEverydayTools(query:string,category='All'){
- const terms=query.trim().toLowerCase().split(/\s+/).filter(Boolean);
- return everydayTools.filter(t=>(category==='All'||t.category===category)&&terms.every(q=>(t.title+' '+t.description+' '+t.slug.replaceAll('-',' ')+' '+t.category).toLowerCase().includes(q)));
+ const terms=searchText(query).trim().split(/\s+/).filter(Boolean);
+ return utilitySearchIndex.filter(({tool,haystack})=>(category==='All'||tool.category===category)&&terms.every(term=>haystack.includes(term))).map(({tool})=>tool);
 }

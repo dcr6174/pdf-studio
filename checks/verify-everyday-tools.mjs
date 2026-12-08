@@ -3,6 +3,7 @@ import {everydayTools, everydayCategories, runEverydayTool, searchEverydayTools}
 import {PDF_TOOL_COUNT} from '../lib/tools.ts';
 assert.equal(everydayTools.length,564,'registered utility inventory');
 assert.equal(new Set(everydayTools.map(t=>t.slug)).size,everydayTools.length,'unique utility routes');
+assert.equal(new Set(everydayTools.map(t=>t.description)).size,everydayTools.length,'distinct utility descriptions');
 assert.ok(PDF_TOOL_COUNT+everydayTools.length>=600,'combined PDF and utility catalogue reaches 600');
 assert.ok(everydayCategories.length>=10);
 for(const t of everydayTools){
@@ -23,6 +24,11 @@ assert.equal(await run('hex-to-text',await run('text-to-hex','తెలుగు
 assert.equal(await run('binary-to-text',await run('text-to-binary','తెలుగు 🌍')),'తెలుగు 🌍');
 assert.equal(await run('hexadecimal-to-decimal','ffffffffffffffff'),'18446744073709551615');
 assert.equal(await run('json-validator','{"a":1}'),'Valid JSON');
+const faithful='{"n":9007199254740993,"tiny":1e-400,"n":12,"text":"a b","empty":[]}';
+const formatted=await run('json-formatter',faithful);
+assert.match(formatted,/9007199254740993/);
+assert.equal(await run('json-minifier',formatted),faithful);
+await assert.rejects(()=>run('json-formatter','{broken'));
 await assert.rejects(()=>run('json-validator','{broken'));
 assert.deepEqual(JSON.parse(await run('csv-to-json','name,note\r\nAlice,"a,b"\r\nBob,"two\nlines"')), [{name:'Alice',note:'a,b'},{name:'Bob',note:'two\nlines'}]);
 assert.deepEqual(JSON.parse(await run('csv-to-json',await run('json-to-csv','[{"name":"A,B","note":"line\\n2"}]'))),[{name:'A,B',note:'line\n2'}]);
@@ -53,6 +59,8 @@ assert.equal((await run('password-generator','24')).length,24);
 assert.equal((await run('uuid-generator','3')).split('\n').length,3);
 await assert.rejects(()=>run('unknown-tool','anything'));
 await assert.rejects(()=>run('word-counter','x'.repeat(200001)));
+assert.ok(searchEverydayTools('kilometers-to-miles').some(t=>t.slug==='km-to-miles'));
+assert.ok(searchEverydayTools('liters').some(t=>t.slug==='litres-to-us-gallons'));
 assert.ok(searchEverydayTools('gst').some(t=>t.slug==='gst-inclusive'));
 assert.ok(searchEverydayTools('length','Length').every(t=>t.category==='Length'));
 assert.equal(searchEverydayTools('nonsense-no-result').length,0);

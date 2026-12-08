@@ -51,6 +51,11 @@ export function HomeExplorer({onNavigate}:{onNavigate:(id:string)=>void}){
  const toolResults=useMemo(()=>toolQuery.trim()?searchToolsDetailed(toolQuery).tools.filter(t=>!dropActions.includes(t.id)):[],[toolQuery]);
  const shown=searching?found.tools:tools;
  const utilityMatches=useMemo(()=>searching?searchEverydayTools(query):[],[searching,query]);
+ const searchTerm=query.trim().toLowerCase();
+ const exactPdf=searching?shown.find(t=>t.name.toLowerCase()===searchTerm):undefined;
+ const exactUtility=utilityMatches.find(t=>t.title.toLowerCase()===searchTerm||t.slug===searchTerm);
+ const keyboardUtility=exactPdf?undefined:exactUtility??(!shown.length?utilityMatches[0]:undefined);
+ const keyboardPdf=keyboardUtility||!searching?undefined:exactPdf??shown[0];
  const open=(id:string)=>onNavigate(id);
  const follow=(e:React.MouseEvent<HTMLAnchorElement>,t:Tool)=>{if(e.button!==0||e.ctrlKey||e.metaKey||e.shiftKey||e.altKey)return;e.preventDefault();open(t.id);};
  const star=(e:React.MouseEvent,id:string)=>{e.preventDefault();e.stopPropagation();setFavourites(toggleFavourite(id));};
@@ -96,10 +101,10 @@ export function HomeExplorer({onNavigate}:{onNavigate:(id:string)=>void}){
     <label className="sr-only" htmlFor="mobile-home-search">Search PDF tools and everyday utilities</label>
     <input ref={input} id="mobile-home-search" type="search" value={query} placeholder="What would you like to do?" autoComplete="off"
      onChange={e=>setQuery(e.target.value)}
-     onKeyDown={e=>{if(e.key==='Enter'&&searching&&(shown.length||utilityMatches.length)){e.preventDefault();if(shown.length)open(shown[0].id);else window.location.assign('/utilities/'+utilityMatches[0].slug);}if(e.key==='Escape')setQuery('');}}/>
+     onKeyDown={e=>{if(e.key==='Enter'&&(keyboardPdf||keyboardUtility)){e.preventDefault();if(keyboardUtility)window.location.assign(new URL('/utilities/'+keyboardUtility.slug,window.location.origin).href);else if(keyboardPdf)open(keyboardPdf.id);}if(e.key==='Escape')setQuery('');}}/>
     {query&&<button type="button" className="hx-clear" onClick={()=>{setQuery('');input.current?.focus();}}>Clear</button>}
    </div>
-   <p className="sr-only" role="status">{searching?`${shown.length} PDF tools and ${utilityMatches.length} utilities found.`:''}</p>
+   <p className="sr-only" role="status">{searching?`${shown.length} PDF tools and ${utilityMatches.length} utilities found.${keyboardUtility||keyboardPdf?` Press Enter to open ${keyboardUtility?.title??keyboardPdf?.name}.`:''}`:''}</p>
    {!searching&&<div className="hx-popular-actions">{quickIds.map(id=>{const t=tools.find(t=>t.id===id)!;return <Link key={id} href={href(t)} onClick={e=>follow(e,t)}>{t.name}<ArrowRight size={14} aria-hidden="true"/></Link>;})}</div>}
   </section>
 

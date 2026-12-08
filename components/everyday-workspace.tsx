@@ -1,29 +1,137 @@
 'use client';
-import {useRef,useState} from 'react';
+import {useEffect,useRef,useState} from 'react';
+import {ArrowLeft,ArrowRight,Clipboard,Download,FileUp,FlaskConical,LockKeyhole,RotateCcw} from 'lucide-react';
 import Link from '@/components/browser-link';
-import {getEverydayTool,runEverydayTool} from '@/lib/everyday-tools';
+import {everydayTools,getEverydayTool,isConversionCategory,runEverydayTool} from '@/lib/everyday-tools';
 import './everyday-tools.css';
 
+type Field={name:string;mode?:'date'|'decimal'};
+const decimal=(...names:string[]):Field[]=>names.map(name=>({name,mode:'decimal'}));
+const fieldsByTool:Record<string,Field[]>={
+ 'percentage-calculator':decimal('Percentage (%)','Base amount'),
+ 'percentage-change':decimal('Original amount','New amount'),
+ 'percentage-of-total':decimal('Part','Total'),
+ 'discount-calculator':decimal('Original price','Discount (%)'),
+ 'gst-inclusive':decimal('Price before GST','GST rate (%)'),
+ 'gst-exclusive':decimal('Price including GST','GST rate (%)'),
+ 'sales-tax':decimal('Price before tax','Tax rate (%)'),
+ 'profit-margin':decimal('Selling price','Cost'),
+ 'markup-calculator':decimal('Cost','Markup (%)'),
+ 'simple-interest':decimal('Principal','Annual rate (%)','Years'),
+ 'compound-interest':decimal('Principal','Annual rate (%)','Years'),
+ 'emi-calculator':decimal('Loan amount','Annual rate (%)','Months'),
+ 'loan-total-interest':decimal('Principal','Annual rate (%)','Months'),
+ 'sip-calculator':decimal('Monthly contribution','Annual rate (%)','Months'),
+ 'tip-calculator':decimal('Bill amount','Tip (%)'),
+ 'split-bill':decimal('Bill amount','Number of people'),
+ 'fuel-cost':decimal('Distance (km)','Mileage (km/L)','Price per litre'),
+ 'rectangle-area':decimal('Length','Width'),
+ 'circle-area':decimal('Radius'),
+ 'triangle-area':decimal('Base','Perpendicular height'),
+ 'cylinder-volume':decimal('Radius','Height'),
+ 'sphere-volume':decimal('Radius'),
+ 'sphere-surface-area':decimal('Radius'),
+ 'pythagorean-calculator':decimal('First perpendicular side','Second perpendicular side'),
+ 'aspect-ratio':decimal('Original width','Original height','New width'),
+ 'speed-calculator':decimal('Distance (km)','Time (hours)'),
+ 'travel-time':decimal('Distance (km)','Speed (km/h)'),
+ 'distance-calculator':decimal('Speed (km/h)','Time (hours)'),
+ 'electricity-cost':decimal('Power (watts)','Time (hours)','Price per kWh'),
+ 'ppi-calculator':decimal('Width (pixels)','Height (pixels)','Diagonal (inches)'),
+ 'print-size':decimal('Width (pixels)','Print resolution (PPI)'),
+ 'pace-calculator':decimal('Time (minutes)','Distance (km)'),
+ 'day-of-week':[{name:'Date',mode:'date'}],
+ 'days-between':[{name:'Start date',mode:'date'},{name:'End date',mode:'date'}],
+ 'add-days':[{name:'Start date',mode:'date'},{name:'Days to add',mode:'decimal'}],
+ 'leap-year':decimal('Year'),
+ 'duration-to-seconds':decimal('Days','Hours','Minutes','Seconds'),
+ 'seconds-to-duration':decimal('Seconds'),
+ 'uuid-generator':decimal('How many IDs?'),
+ 'password-generator':decimal('Password length'),
+};
+const maxInput=200000;
 export function EverydayWorkspace({slug}:{slug:string}){
  const tool=getEverydayTool(slug);
- const [input,setInput]=useState(''),[output,setOutput]=useState(''),[error,setError]=useState(''),[done,setDone]=useState(false),[busy,setBusy]=useState(false),[notice,setNotice]=useState('');
- const request=useRef(0);
+ const [input,setInput]=useState(''),[parts,setParts]=useState<string[]>([]),[output,setOutput]=useState(''),[error,setError]=useState(''),[done,setDone]=useState(false),[busy,setBusy]=useState(false),[notice,setNotice]=useState('');
+ const request=useRef(0),outputRef=useRef<HTMLTextAreaElement>(null),resultPane=useRef<HTMLDivElement>(null),fileRef=useRef<HTMLInputElement>(null);
+ useEffect(()=>{
+  if(done&&window.matchMedia('(max-width: 710px)').matches)resultPane.current?.scrollIntoView({block:'nearest'});
+ },[done]);
  if(!tool)return null;
- function change(s:string){request.current++;setInput(s);setOutput('');setDone(false);setError('');setNotice('');setBusy(false);}
- async function process(){const current=++request.current;setBusy(true);setError('');setNotice('');setDone(false);setOutput('');try{const result=await runEverydayTool(slug,input);if(request.current===current){setOutput(result);setDone(true);}}catch(e){if(request.current===current)setError(e instanceof Error?e.message:'Could not process input.');}finally{if(request.current===current)setBusy(false);}}
- async function copy(){try{await navigator.clipboard.writeText(output);setNotice('Copied.');}catch{setNotice('Clipboard unavailable. Select the result to copy manually.');}}
- function download(){const url=URL.createObjectURL(new Blob([output],{type:'text/plain;charset=utf-8'}));const a=document.createElement('a');a.href=url;a.download='pdf-studio-'+slug+'.txt';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);}
- return <section className="everyday-workspace">
-  <Link href="/utilities">← All utilities</Link>
-  <p className="everyday-eyebrow">{tool.category} · On-device processing</p>
-  <h1>{tool.title}</h1><p>{tool.description}</p>
-  <div className="everyday-editor">
-   <div><label htmlFor="everyday-input">{tool.label}</label><textarea id="everyday-input" maxLength={200000} value={input} onChange={e=>change(e.target.value)} placeholder={tool.sample}/><div className="everyday-actions"><button type="button" onClick={()=>change(tool.sample)}>Try sample</button><button type="button" onClick={()=>change('')}>Clear</button><button className="primary" type="button" disabled={busy} onClick={()=>void process()}>{busy?'Processing…':'Run tool'}</button></div></div>
-   <div><label htmlFor="everyday-output">Result</label><textarea id="everyday-output" value={output} readOnly placeholder="Your result appears here"/><div className="everyday-actions"><button type="button" disabled={!done} onClick={()=>void copy()}>Copy result</button><button type="button" disabled={!done} onClick={download}>Download text</button></div></div>
-  </div>
-  {error&&<p role="alert" className="everyday-error">{error}</p>}<p role="status">{notice||(done?'Result ready.':'')}</p>
-  {slug==='json-to-csv'&&<p className="everyday-privacy">CSV values are preserved. If your spreadsheet treats cells as formulas, import untrusted data as text.</p>}
+ const isConversion=isConversionCategory(tool.category);
+ const fields=fieldsByTool[slug]??(isConversion?decimal(tool.label):undefined);
+ const canImport=!fields&&['Text','Developer','Statistics'].includes(tool.category);
+ const value=fields?fields.map((_,i)=>parts[i]??'').join(' '):input;
+ const hasInput=fields?fields.every((_,i)=>!!parts[i]?.trim()):!!input.trim();
+ const canClear=!!input||parts.some(Boolean)||done||!!error;
+ const action=isConversion?'Convert':tool.category==='Calculators'?'Calculate':'Run tool';
+ const related=everydayTools.filter(t=>t.category===tool.category&&t.slug!==slug).slice(0,3);
+ function resetResult(){request.current++;setOutput('');setDone(false);setError('');setNotice('');setBusy(false);}
+ function change(s:string){resetResult();setInput(s);}
+ async function process(raw:string){
+  const current=++request.current;
+  setBusy(true);setError('');setNotice('');setDone(false);setOutput('');
+  try{
+   if(fields&&fields.some((field,i)=>field.mode==='decimal'&&!/^[+\-]?(?:\d+(?:\.\d*)?|\.\d+)(?:e[+\-]?\d+)?$/i.test(raw.trim().split(/\s+/)[i]??'')))throw Error('Enter a valid number in each number field. Use a dot for decimals.');
+   const result=await runEverydayTool(slug,raw);
+   if(request.current===current){setOutput(result);setDone(true);}
+  }catch(e){if(request.current===current)setError(e instanceof Error?e.message:'Could not process input.');}
+  finally{if(request.current===current)setBusy(false);}
+ }
+ function sample(){if(!tool)return;if(fields)setParts(tool.sample.split(/\s+/));else setInput(tool.sample);void process(tool.sample);}
+ async function importFile(file:File|undefined){
+  if(!file)return;
+  const current=++request.current;
+  setBusy(false);
+  try{
+   if(file.size>maxInput*4)throw Error('Choose a text file with up to 200,000 characters.');
+   const text=await file.text();
+   if(text.length>maxInput)throw Error('Choose a text file with up to 200,000 characters.');
+   if(text.includes('\0'))throw Error('This file does not look like plain text.');
+   if(request.current===current)change(text);
+  }catch(e){if(request.current===current)setError(e instanceof Error?e.message:'Could not read this file.');}
+ }
+ async function copy(){
+  const current=request.current;
+  try{await navigator.clipboard.writeText(output);if(current===request.current)setNotice('Result copied.');}
+  catch{if(current===request.current){outputRef.current?.focus();outputRef.current?.select();setNotice('Result selected. Copy it using your device.');}}
+ }
+ function download(){
+  const url=URL.createObjectURL(new Blob([output],{type:'text/plain;charset=utf-8'}));
+  const a=document.createElement('a');a.href=url;a.download='pdf-studio-'+slug+'.txt';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);
+  setNotice('Download started.');
+ }
+ const outputActions=done&&output!=='';
+ return <section className="everyday-workspace" aria-labelledby="utility-title">
+  <Link className="everyday-back" href="/utilities"><ArrowLeft size={19} aria-hidden="true"/> All utilities</Link>
+  <header className="everyday-workspace-head">
+   <div><p className="everyday-eyebrow">{tool.category} / Utility</p><h1 id="utility-title">{tool.title}</h1><p>{tool.description}</p></div>
+   <span className="everyday-local"><LockKeyhole size={16} aria-hidden="true"/> Runs on this device</span>
+  </header>
+  <form className="everyday-editor" data-structured={!!fields} onSubmit={e=>{e.preventDefault();if(hasInput&&!busy)void process(value);}}>
+   <div className="everyday-pane">
+    <div className="everyday-pane-header"><span className="everyday-step" aria-hidden="true">01</span><h2>{fields?'Enter your values':'Your input'}</h2><button className="everyday-button everyday-sample" type="button" onClick={sample}><FlaskConical size={16} aria-hidden="true"/> Try sample</button></div>
+    <div className="everyday-pane-content">
+    {fields?<div className="everyday-fields">{fields.map((field,i)=><label key={field.name}>{field.name}<input type={field.mode==='date'?'date':'text'} inputMode={field.mode==='decimal'?'decimal':undefined} maxLength={field.mode==='decimal'?48:undefined} autoComplete="off" aria-invalid={!!error} value={parts[i]??''} onChange={e=>{const next=parts.slice();next[i]=e.target.value;resetResult();setParts(next);}}/></label>)}</div>:
+     <><label htmlFor="everyday-input">{tool.label}</label><textarea id="everyday-input" aria-invalid={!!error} maxLength={maxInput} spellCheck={tool.category==='Text'} value={input} onChange={e=>change(e.target.value)} placeholder="Type or paste here" onKeyDown={e=>{if(e.key==='Enter'&&(e.ctrlKey||e.metaKey)&&hasInput&&!busy){e.preventDefault();void process(value);}}}/></>}
+    {error&&<p role="alert" className="everyday-error">{error}</p>}
+    </div>
+    <div className="everyday-pane-actions">
+     {canImport&&<><input ref={fileRef} type="file" hidden accept=".txt,.csv,.json,.tsv,.md,.log,.xml,.html,.yaml,.yml,.css,text/plain" onChange={e=>{void importFile(e.target.files?.[0]);e.target.value='';}}/><button className="everyday-button" type="button" onClick={()=>fileRef.current?.click()}><FileUp size={16} aria-hidden="true"/> Open text file</button></>}
+     <button className="everyday-button everyday-clear" type="button" disabled={!canClear} onClick={()=>{change('');setParts([]);}}><RotateCcw size={16} aria-hidden="true"/> Clear</button>
+     <button className="everyday-button everyday-run" type="submit" disabled={busy||!hasInput}>{busy?'Processing…':action} <ArrowRight size={18} aria-hidden="true"/></button>
+    </div>
+   </div>
+   <div ref={resultPane} className="everyday-pane everyday-output" aria-busy={busy}>
+    <div className="everyday-pane-header"><span className="everyday-step" aria-hidden="true">02</span><h2><label htmlFor="everyday-output">Result</label></h2></div>
+    <div className="everyday-pane-content"><textarea ref={outputRef} id="everyday-output" value={output} readOnly placeholder={done?'No output for this input.':'Your result will appear here.'}/></div>
+    <div className="everyday-pane-actions"><button type="button" className="everyday-button" disabled={!outputActions} onClick={()=>void copy()}><Clipboard size={16} aria-hidden="true"/> Copy result</button><button type="button" className="everyday-button" disabled={!outputActions} onClick={download}><Download size={16} aria-hidden="true"/> Download text</button></div>
+   </div>
+  </form>
+  <p role="status" className="everyday-notice">{notice||(done?(output?'Result ready.':'Nothing matched this input.'):'')}</p>
+  {slug==='json-to-csv'&&<p className="everyday-privacy">If your spreadsheet treats cells as formulas, import untrusted values as text.</p>}
   {slug==='jwt-decoder'&&<p className="everyday-privacy">Decoding does not verify authenticity. Do not use decoded claims as proof of identity or permission.</p>}
-  <p className="everyday-privacy">Input and output are processed in this browser. Calculators provide estimates; check important results independently.</p>
+  <p className="everyday-privacy">Input and output stay in this browser.{tool.category==='Calculators'?' Calculators provide estimates; check important results independently.':''}</p>
+  <nav className="everyday-related" aria-label="Related utilities"><h2>More {tool.category.toLowerCase()} tools</h2>{related.map(t=><Link key={t.slug} href={'/utilities/'+t.slug}>{t.title} <ArrowRight size={16} aria-hidden="true"/></Link>)}</nav>
  </section>;
 }
