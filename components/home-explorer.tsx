@@ -112,6 +112,11 @@ export function HomeExplorer({onNavigate}:{onNavigate:(id:string)=>void}){
     <div className="hx-grid hx-grid-3">{popularIds.map(id=>{const t=tools.find(t=>t.id===id);return t?card(t):null;})}</div>
    </section>
 
+   <div className="hx-sponsor-zone">
+    <div className="hx-sponsor-mobile-heading"><h2>Sponsored placements</h2><Link href="/contact#sponsorship">Advertise here</Link></div>
+    <SponsorSlots side="left"/><SponsorSlots side="right"/>
+   </div>
+
    <section className="hx-section" aria-labelledby="hx-categories-title">
     <div className="hx-section-head"><h2 id="hx-categories-title">Browse by category</h2><p>{PDF_TOOL_COUNT} tools, grouped by the job they do.</p></div>
     <div className="hx-categories">
@@ -144,6 +149,5 @@ export function HomeExplorer({onNavigate}:{onNavigate:(id:string)=>void}){
 
   </>}
  </div>
- {!searching&&<><SponsorSlots side="left"/><SponsorSlots side="right"/></>}
  </div>;
 }
