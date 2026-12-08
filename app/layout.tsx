@@ -27,7 +27,6 @@ import "./tools-directory.css";
 import "./future.css";
 import "./material-buttons.css";
 import "./file-buttons.css";
-import "./ui-polish.css";
 
 export const viewport: Viewport = {width:"device-width",initialScale:1,viewportFit:"cover",interactiveWidget:"resizes-content"};
 
