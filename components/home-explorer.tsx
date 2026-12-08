@@ -134,7 +134,7 @@ export function HomeExplorer({onNavigate}:{onNavigate:(id:string)=>void}){
    </div>
    <ul className="hx-proof" aria-label="PDF Studio community and next milestone">
     <li><Users size={17} aria-hidden="true"/><span><strong>300K+</strong><span>users and counting</span></span></li>
-    <li><Flag size={17} aria-hidden="true"/><span><strong>1,000 tools</strong><span>Goal by Eid</span></span></li>
+    <li><Flag size={17} aria-hidden="true"/><span><strong>1,000 tools</strong><span>Next milestone</span></span></li>
    </ul>
    <p className="sr-only" role="status">{searching?`${shown.length} PDF tools and ${utilityMatches.length} utilities found.${keyboardUtility||keyboardPdf?` Press Enter to open ${keyboardUtility?.title??keyboardPdf?.name}.`:''}`:''}</p>
    </div>

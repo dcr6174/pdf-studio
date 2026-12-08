@@ -32,7 +32,7 @@ def verify(browser):
     expect(proof.get_by_text("300K+", exact=True)).to_be_visible()
     expect(proof.get_by_text("users and counting", exact=True)).to_be_visible()
     goal = proof.get_by_role("listitem").filter(has_text="1,000 tools")
-    expect(goal.get_by_text("Goal by Eid", exact=True)).to_be_visible()
+    expect(goal.get_by_text("Next milestone", exact=True)).to_be_visible()
     hero_effect = page.locator(".hx-hero").evaluate("(hero) => getComputedStyle(hero, '::before').animationName")
     assert hero_effect == "none", hero_effect
     expect(page.get_by_role("button", name="Choose PDF", exact=True)).to_have_count(1)
@@ -50,7 +50,7 @@ def verify(browser):
     cpu.send("Emulation.setCPUThrottlingRate", {"rate": 1})
     search.press("Enter")
     page.wait_for_url("**/utilities/json-sort-keys")
-    expect(page.get_by_role("heading", name="JSON key sorter")).to_be_visible()
+    expect(page.get_by_role("heading", name="JSON key sorter", exact=True)).to_be_visible()
 
     home(page)
     popular = page.get_by_role("region", name="Popular PDF tools")

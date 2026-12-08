@@ -4,9 +4,15 @@ import {everydayTools,getEverydayTool} from '@/lib/everyday-tools';
 import {EverydayWorkspace} from '@/components/everyday-workspace';
 import {UtilityNotes} from '@/components/utility-notes';
 import {notFound} from 'next/navigation';
+/** Adds the missing noun, so "Celsius to Fahrenheit" reads as a converter and "Uppercase" as a tool. */
+function utilityNoun(title:string){
+ const t=title.toLowerCase();
+ if(/\b(calculator|counter|converter|generator|picker|formatter|checker|validator|estimator|tool)\b/.test(t))return t;
+ return /\bto\b|→/.test(t)?t+' converter':t+' tool';
+}
 /** Meta description: the task, the promise and the privacy point, kept under 160 characters. */
 function utilityDescription(title:string,description:string){
- const base=description.replace(/\.$/,'')+'. Free online '+title.toLowerCase()+' that runs in your browser, with no upload or sign-up.';
+ const base=description.replace(/\.$/,'')+'. Free online '+utilityNoun(title)+' that runs in your browser, with no upload or sign-up.';
  return base.length<=160?base:description.replace(/\.$/,'')+'. Free, runs in your browser, no upload.';
 }
 export function generateStaticParams(){return everydayTools.map(t=>({slug:t.slug}));}
