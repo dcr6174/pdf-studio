@@ -152,4 +152,3 @@ export function HomeExplorer({onNavigate}: {onNavigate: (id: string) => void}) {
     </div>
   </div>;
 }
-import './home-bold.css';
