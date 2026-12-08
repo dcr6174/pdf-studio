@@ -24,7 +24,7 @@ export function HandwritingStudio({mode,embedded=false}:{mode:CreativeMode;embed
  const [tab,setTab]=useState('page'),[zoom,setZoom]=useState(100),[downloaded,setDownloaded]=useState(false),[dragging,setDragging]=useState(false);
  const input=useRef<HTMLInputElement>(null),fontInput=useRef<HTMLInputElement>(null),importJob=useRef<AbortController|null>(null),buildJob=useRef<AbortController|null>(null),dirty=useRef(false),forceBuild=useRef(false),lastImport=useRef('');
  const [buildTick,setBuildTick]=useState(0);
- const {prepare,visible:resultVisible,screen:resultScreen}=useExportScreen(()=>{dirty.current=false;setDownloaded(true);});
+ const {prepare,visible:resultVisible,screen:resultScreen}=useExportScreen(()=>{dirty.current=false;setDownloaded(true);},mode==='pdf-to-handwriting');
  const tool=creativeTools.find(t=>t.slug===mode)!;
  const ready=!!result&&result.text===text&&result.options===options&&result.font===customFont;
  const change=<K extends keyof HandwritingOptions>(key:K,value:HandwritingOptions[K])=>{dirty.current=true;setOptions(old=>({...old,[key]:value}));};
