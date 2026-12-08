@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import {indiaSalaryTax2026,everydayTools, everydayCategories, runEverydayTool, searchEverydayTools} from '../lib/everyday-tools.ts';
 import {PDF_TOOL_COUNT} from '../lib/tools.ts';
-assert.equal(everydayTools.length,693,'registered utility inventory');
+assert.equal(everydayTools.length,718,'registered utility inventory');
 assert.equal(new Set(everydayTools.map(t=>t.slug)).size,everydayTools.length,'unique utility routes');
 assert.equal(new Set(everydayTools.map(t=>t.description)).size,everydayTools.length,'distinct utility descriptions');
 assert.ok(PDF_TOOL_COUNT+everydayTools.length>=600,'combined PDF and utility catalogue reaches 600');
@@ -295,3 +295,28 @@ await assert.rejects(()=>run('print-run-paper-count','17.2 100 2 5'),/whole numb
 await assert.rejects(()=>run('print-run-paper-count','17 100 3 5'),/single-sided/);
 await assert.rejects(()=>run('frame-mat-opening','300 400 210 297 150'),/positive opening/);
 console.log('PASS: ten distinct print planning tools, aspect-aware results, odd duplex pages, exact boundaries and invalid input.');
+
+assert.deepEqual(JSON.parse(await run('five-number-summary','1 2 3 4 5')),{minimum:1,q1:2,median:3,q3:4,maximum:5});
+assert.equal(await run('percentile-calculator','90\n10 20 30 40 50'),'46');
+assert.equal(await run('percentile-calculator','0\n3 7 9'),'3');
+assert.equal(await run('percentile-calculator','100\n3 7 9'),'9');
+assert.equal(await run('median-absolute-deviation','1 2 3 4 100'),'1');
+assert.equal(await run('mean-absolute-deviation','1 2 3 4 5'),'1.2');
+assert.equal(await run('standard-error-mean','1 2 3 4 5'),'0.707106781187');
+assert.equal(await run('weighted-mean','10 20 30\n1 2 1'),'20');
+assert.equal(await run('weighted-mean','9\n1'),'9');
+assert.equal(await run('population-z-scores','1 2 3'),'-1.22474487139\n0\n1.22474487139');
+assert.equal(await run('pearson-correlation','1 2 3\n6 4 2'),'-1');
+assert.equal(await run('sample-covariance','1 2 3\n2 4 6'),'2');
+assert.deepEqual(JSON.parse(await run('linear-regression-fit','1 2 3\n3 5 7')),{slope:2,intercept:1,rSquared:1});
+assert.deepEqual(JSON.parse(await run('linear-regression-fit','1 2 3\n5 5 5')),{slope:0,intercept:5,rSquared:null});
+assert.deepEqual(JSON.parse(await run('tukey-outlier-report','1 2 3 4 100')).outliers,[{position:5,value:100}]);
+assert.equal(await run('min-max-normalization','10 20 30'),'0\n0.5\n1');
+assert.equal(await run('mean-absolute-error','10 20 30\n12 18 30'),'1.33333333333');
+assert.equal(await run('root-mean-square-error','1 2 3\n2 2 2'),'0.816496580928');
+assert.equal(await run('root-mean-square-error','5\n2'),'3');
+assert.equal(await run('moving-average','3\n1 2 3 4 5'),'2\n3\n4');
+assert.equal(await run('moving-average','1\n1 2 3'),'1\n2\n3');
+for(const [slug,input] of [['percentile-calculator','101\n1 2'],['weighted-mean','1 2\n0 0'],['weighted-mean','1 2\n-1 2'],['pearson-correlation','1 1 1\n2 3 4'],['pearson-correlation','1 2\n1 2 3'],['population-z-scores','7 7 7 7 7 7 7'],['min-max-normalization','2 2'],['linear-regression-fit','2 2\n1 3'],['standard-error-mean','1'],['moving-average','4\n1 2 3'],['five-number-summary','0xFF 1'],['five-number-summary','1e101 1'],['annulus-area','3 5'],['frustum-volume','0 0 2'],['regular-polygon-area','3.5 4'],['torus-volume','1 2'],['spherical-cap-volume','1 3'],['gear-ratio','3.5 5'],['paint-coverage-estimate','40 0 2']])await assert.rejects(()=>run(slug,input),slug);
+for(const [slug,input,expected] of [['annulus-area','5 3',16*Math.PI],['cylinder-surface-area','3 4',42*Math.PI],['cone-surface-area','3 4',24*Math.PI],['frustum-volume','5 3 6',98*Math.PI],['regular-polygon-area','4 3',9],['coordinate-distance','0 0 3 4',5],['torus-volume','5 2',40*Math.PI**2],['spherical-cap-volume','5 10',4*Math.PI*125/3],['gear-ratio','20 60',3],['paint-coverage-estimate','48 12 2',8]])assert.ok(Math.abs(Number(await run(slug,input))-expected)<1e-8,slug);
+console.log('PASS: 25 distinct statistics and geometry utilities, known numeric answers, single-pair data, constant-series errors, and geometry limits.');
