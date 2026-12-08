@@ -68,3 +68,13 @@ const filter=edit('wav-low-pass',[0,1000,1000],{frequency:'1000'});
 assert.ok(filter.audio.samples[1]>0&&filter.audio.samples[1]<filter.audio.samples[2]&&filter.audio.samples[2]<1000);
 assert.throws(()=>edit('wav-low-pass',[1,2],{frequency:'5000'}));
 console.log('PASS: additional WAV editing, signal processing and duration checks.');
+
+const {readFile}=await import('node:fs/promises');
+const policy=await readFile(new URL('../lib/security-headers.ts',import.meta.url),'utf8');
+assert.match(policy,/media-src 'self' blob:;/,'local generated audio must be permitted by CSP');
+const info=wavInfo(sample);
+assert.equal(info.peaks.length,64);
+assert.equal(info.peaks[0],0);
+assert.ok(Math.max(...info.peaks)>0.2);
+assert.ok(info.peaks.every(p=>Number.isFinite(p)&&p>=0&&p<=1));
+console.log('PASS: sample waveform and local-media CSP regression.');
