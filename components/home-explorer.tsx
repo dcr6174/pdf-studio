@@ -1,7 +1,7 @@
 'use client';
 import {useCallback,useEffect,useMemo,useRef,useState} from 'react';
 import Link from '@/components/browser-link';
-import {Search,UploadCloud,X,ArrowRight,ChevronDown,Star,Clock3,ShieldCheck,LockKeyhole,BadgeCheck,Zap,FileText,Grid2X2,PenLine,Repeat2,Coffee,ArrowUpRight,Calculator,Code2,ImageIcon,Layers3,Type} from 'lucide-react';
+import {Search,UploadCloud,X,ArrowRight,ChevronDown,Star,Clock3,ShieldCheck,LockKeyhole,BadgeCheck,Zap,FileText,Grid2X2,PenLine,Repeat2,Coffee,ArrowUpRight,Calculator,Code2,ImageIcon,Layers3,Type,Users,Flag,Mail} from 'lucide-react';
 import {tools,PDF_TOOL_COUNT,type Tool} from '@/lib/tools';
 import {fileTools,searchFileTools} from '@/lib/file-tools';
 import {everydayTools,getEverydayTool,searchEverydayTools} from '@/lib/everyday-tools';
@@ -133,6 +133,14 @@ export function HomeExplorer({onNavigate}:{onNavigate:(id:string)=>void}){
     {!query&&<kbd className="hx-keyhint" aria-hidden="true">Ctrl / ⌘ K</kbd>}
     {query&&<button type="button" className="hx-clear" onClick={()=>{setQuery('');input.current?.focus();}}>Clear</button>}
    </div>
+   <ul className="hx-proof" aria-label="PDF Studio community and next milestone">
+    <li><Users size={17} aria-hidden="true"/><span><strong>300K+</strong><span>users and counting</span></span></li>
+    <li><Flag size={17} aria-hidden="true"/><span><strong>1,000 tools</strong><span>Next milestone</span></span></li>
+   </ul>
+   <div className="hx-support-links hx-hero-support" aria-label="Support and contact">
+    <a className="hx-coffee" href="https://buymeacoffee.com/dcr6174" target="_blank" rel="noopener noreferrer"><Coffee size={16} aria-hidden="true"/>Buy me a coffee</a>
+    <Link className="hx-support-contact" href="/contact"><Mail size={16} aria-hidden="true"/>Contact me</Link>
+   </div>
    <p className="sr-only" role="status">{searching?`${shown.length} PDF tools and ${utilityMatches.length} utilities found.${keyboardUtility||keyboardPdf?` Press Enter to open ${keyboardUtility?.title??keyboardPdf?.name}.`:''}`:''}</p>
    </div>
    <div className="hx-hero-upload">
@@ -213,7 +221,6 @@ export function HomeExplorer({onNavigate}:{onNavigate:(id:string)=>void}){
     <ol>{howSteps.map(([title,text],i)=><li key={title}><span aria-hidden="true">{String(i+1).padStart(2,'0')}</span><div><b>{title}</b><p>{text}</p></div></li>)}</ol>
    </section>
 
-   <div className="hx-support-links"><a className="hx-coffee" href="https://buymeacoffee.com/dcr6174" target="_blank" rel="noopener noreferrer"><Coffee size={18} aria-hidden="true"/>Buy me a coffee</a><Link className="hx-support-contact" href="/contact">Contact<ArrowRight size={15} aria-hidden="true"/></Link></div>
 
 
   </>}

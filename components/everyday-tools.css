@@ -134,6 +134,7 @@
 .everyday-live-note,.everyday-live-problem{font-size:.8rem;line-height:1.5;margin:16px 0 0}
 .everyday-live-problem{border-left:3px solid #b13a50;padding-left:9px}
 
+.everyday-table-settings{margin-bottom:16px}
 .everyday-file-picker{display:grid;justify-items:center;gap:10px;width:100%;min-height:150px;padding:24px 12px;border:2px dashed var(--ek-border);border-radius:14px;background:var(--ek-wash);color:var(--ek-text);cursor:pointer;font:inherit}
 .everyday-file-picker:hover{border-color:var(--ek-accent)}
 .everyday-file-picker svg{color:var(--ek-accent)}
