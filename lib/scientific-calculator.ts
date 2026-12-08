@@ -89,5 +89,5 @@ function evaluate(node:Node,ctx:CalcContext):number{
 }
 export function scientificValue(input:string,ctx:CalcContext){return compileScientific(input)(ctx);}
 export function scientificFormat(value:number){return finite(value).toPrecision(12).replace(/(?:\.0+|(\.\d*?[1-9])0+)(?=e|$)/,'$1');}
-export const scientificTool={slug:'scientific-calculator-pro',title:'Scientific Calculator Pro',category:'Calculators',description:'Advanced scientific calculator with trigonometry, logarithms, powers, factorials, combinations, memory, history and function graphs.'} as const;
+export const scientificTool={slug:'premium-scientific-calculator',title:'Premium Scientific Calculator',category:'Calculators',description:'Advanced scientific calculator with trigonometry, logarithms, powers, factorials, combinations, memory, history and function graphs.'} as const;
 export function searchScientificTool(query:string,category='All'){const haystack=(scientificTool.title+' '+scientificTool.description+' '+scientificTool.slug).toLowerCase().replace(/-/g,' ');return (category==='All'||category==='Calculators')&&query.toLowerCase().trim().split(/\s+/).filter(Boolean).every(t=>haystack.includes(t))?[scientificTool]:[];}
