@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import {indiaSalaryTax2026,everydayTools, everydayCategories, runEverydayTool, searchEverydayTools} from '../lib/everyday-tools.ts';
 import {PDF_TOOL_COUNT} from '../lib/tools.ts';
-assert.equal(everydayTools.length,639,'registered utility inventory');
+assert.equal(everydayTools.length,653,'registered utility inventory');
 assert.equal(new Set(everydayTools.map(t=>t.slug)).size,everydayTools.length,'unique utility routes');
 assert.equal(new Set(everydayTools.map(t=>t.description)).size,everydayTools.length,'distinct utility descriptions');
 assert.ok(PDF_TOOL_COUNT+everydayTools.length>=600,'combined PDF and utility catalogue reaches 600');
@@ -182,3 +182,28 @@ assert.equal(JSON.parse(await run('breadcrumb-jsonld','Home\thttps://example.com
 const faq=await run('faq-jsonld-generator','Example?\t</script>');
 assert.ok(!faq.includes('<'));assert.equal(JSON.parse(faq).mainEntity[0].acceptedAnswer.text,'</script>');
 console.log('PASS: 15 SEO tools, escaping, URL validation, deduplication and invalid input tests.');
+
+assert.equal(await run('csv-deduplicate-rows','name,id\nAlice,001\nAlice,001\nAlice,1'),'name,id\nAlice,001\nAlice,1');
+assert.equal(await run('csv-remove-blank-rows','a,b\n,\n" ",\n0,0'),'a,b\n0,0');
+assert.equal(await run('csv-trim-cells','a,b\n" A,B ", 001 '),'a,b\n"A,B",001');
+assert.equal(await run('csv-select-columns','b,a\na,b,c\n1,2,3'),'b,a\n2,1');
+await assert.rejects(()=>run('csv-select-columns','x\na,b\n1,2'));
+assert.equal(await run('csv-rename-column','a\nname\na,b\n1,2'),'name,b\n1,2');
+await assert.rejects(()=>run('csv-rename-column','a\nb\na,b\n1,2'));
+assert.equal(await run('csv-filter-equals','city\nHyderabad\nname,city\nతెలుగు,Hyderabad\nBob,Delhi'),'name,city\nతెలుగు,Hyderabad');
+assert.deepEqual(JSON.parse(await run('csv-column-statistics','score\nscore\n10\n20\n30')),{count:3,sum:60,mean:20,min:10,max:30});
+await assert.rejects(()=>run('csv-column-statistics','score\nscore\nNaN'));
+assert.equal(await run('csv-group-count','city\ncity\nDelhi\nDelhi\nMumbai'),'city,count\nDelhi,2\nMumbai,1');
+assert.equal(await run('csv-group-sum','city\namount\ncity,amount\nDelhi,10\nDelhi,-2\nMumbai,5'),'city,sum_amount\nDelhi,8\nMumbai,5');
+assert.equal(await run('csv-add-row-number','row_number,a\n001,x'),'row_number_2,row_number,a\n1,001,x');
+assert.deepEqual(JSON.parse(await run('csv-missing-values','a,b\n,0\nx,')),{rows:2,columns:[{column:'a',missing:1,present:1},{column:'b',missing:1,present:1}]});
+assert.match(await run('csv-to-html-table','a,b\n<script>,x&y'),/&lt;script&gt;.*x&amp;y/);
+assert.equal(await run('spreadsheet-column-label','16384'),'XFD');
+assert.equal(await run('spreadsheet-column-index','XFD'),'16384');
+assert.equal(await run('spreadsheet-column-label','702'),'ZZ');
+assert.equal(await run('spreadsheet-column-index','AA'),'27');
+await assert.rejects(()=>run('spreadsheet-column-index','XFE'));
+await assert.rejects(()=>run('csv-deduplicate-rows','a,b\n1'));
+await assert.rejects(()=>run('csv-trim-cells','a,a\n1,2'));
+assert.equal(await run('csv-deduplicate-rows','a,b\n"two\nlines",1\n"two\nlines",1'),'a,b\n"two\nlines",1');
+console.log('PASS: 14 data tools, CSV quoting, Unicode, exact cell values and spreadsheet column bounds.');
