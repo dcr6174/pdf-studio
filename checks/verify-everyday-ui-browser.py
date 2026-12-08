@@ -32,7 +32,7 @@ def verify(browser):
     page = desktop.new_page()
     ready(page, "/utilities")
     source_html = page.request.get(origin + "/utilities").text()
-    assert len(set(re.findall(r'href="/utilities/([a-z0-9-]+)"', source_html))) >= 624
+    assert len(set(re.findall(r'href="/utilities/([a-z0-9-]+)"', source_html))) >= 639
     save(page, "PDF-Studio-Utilities-Desktop.png")
     expect(page.get_by_role("button", name="Previous")).to_be_disabled()
     page.get_by_role("button", name="Next", exact=True).click()
@@ -128,6 +128,13 @@ def verify(browser):
     expect(page.locator(".everyday-live-number")).to_contain_text("10,400")
     page.get_by_role("button", name="Calculate").click()
     expect(page.get_by_role("textbox", name="Result")).to_have_value("10400")
+    ready(page, "/utilities/utm-link-builder")
+    page.get_by_role("button", name="Try sample").click()
+    expect(page.get_by_role("textbox", name="Result")).to_have_value(re.compile("utm_source=newsletter"))
+    ready(page, "/utilities/robots-meta-generator")
+    page.get_by_role("textbox", name="Input", exact=True).fill("index,noindex")
+    page.get_by_role("button", name="Run tool").click()
+    expect(page.get_by_role("alert")).to_be_visible()
     mobile.close()
 
 
