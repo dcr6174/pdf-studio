@@ -4,6 +4,12 @@
 
 [PDF Studio](https://pdf-studio.in/) provides free browser-based PDF tools with no account required and no added watermark. The current catalogue contains **100+ free PDF tools** (generated from the registry via PDF_TOOL_COUNT, never hardcoded), with separate Image Studio and creative utilities in Studio Lab. Documents are processed on the visitor’s device.
 
+## Everyday utilities
+
+The separate `/utilities` directory includes browser-only text, developer, data, calculator, date, design and unit-conversion tools. The registry in `lib/everyday-tools.ts` is the source of truth for the count and the available routes. Each directional unit converter is a distinct preset using shared conversion logic, not a separately maintained engine. Search is available from the homepage and utility directory. Tools include a sample, result copy, and text download. No account or external processing API is required.
+
+Run `node --experimental-strip-types checks/verify-everyday-tools.mjs` to validate all registered samples and targeted regression cases. The existing PDF catalogue count remains separate.
+
 ## Features
 
 - Merge, split, organize, rotate, reverse and duplicate pages; alternate pages from different PDFs; manage local bookmarks and page links.
