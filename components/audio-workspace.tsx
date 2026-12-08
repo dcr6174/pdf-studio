@@ -1,0 +1,72 @@
+'use client';
+import {useEffect,useRef,useState} from 'react';
+import {ArrowLeft,Download,FileAudio,FlaskConical,LockKeyhole,UploadCloud} from 'lucide-react';
+import Link from '@/components/browser-link';
+import {defaultAudioValues,getAudioTool} from '@/lib/audio-tools';
+import {decodeWav,encodeWav,MAX_WAV_BYTES,processWav,sampleWav,wavInfo,type WavAudio} from '@/lib/wav-audio';
+import './audio-studio.css';
+
+type Loaded={audio:WavAudio;name:string;url:string;info:ReturnType<typeof wavInfo>};
+type Output=Loaded&{clipped:number;note?:string};
+const errorText=(e:unknown)=>e instanceof Error?e.message:'The audio could not be processed.';
+const makeUrl=(audio:WavAudio)=>URL.createObjectURL(new Blob([encodeWav(audio)],{type:'audio/wav'}));
+const db=(value:number|null)=>value===null?'Silent':value.toFixed(2)+' dBFS';
+
+export function AudioWorkspace({slug}:{slug:string}){
+ const tool=getAudioTool(slug);
+ const [source,setSource]=useState<Loaded|null>(null),[output,setOutput]=useState<Output|null>(null);
+ const [values,setValues]=useState<Record<string,string>>(()=>tool?defaultAudioValues(tool):{});
+ const [busy,setBusy]=useState(false),[error,setError]=useState(''),[notice,setNotice]=useState('');
+ const input=useRef<HTMLInputElement>(null),sequence=useRef(0),urls=useRef(new Set<string>());
+ useEffect(()=>{const owned=urls.current;return()=>{sequence.current++;for(const url of owned)URL.revokeObjectURL(url);owned.clear();};},[]);
+ if(!tool)return null;
+ function dispose(url:string|undefined){if(url){URL.revokeObjectURL(url);urls.current.delete(url);}}
+ function clearOutput(){dispose(output?.url);setOutput(null);setNotice('');}
+ function replaceSource(audio:WavAudio,name:string){
+  const info=wavInfo(audio),url=makeUrl(audio);urls.current.add(url);
+  dispose(source?.url);clearOutput();setSource({audio,name,url,info});
+  const defaults=defaultAudioValues(tool!);
+  if(slug==='wav-trim'){defaults.start='0';defaults.end=String(info.seconds);}
+  if(slug==='wav-fade-in'||slug==='wav-fade-out')defaults.duration=String(Math.min(.5,info.seconds));
+  setValues(defaults);
+ }
+ async function load(file:File|undefined){
+  if(!file||busy)return;const id=++sequence.current;setBusy(true);setError('');setNotice('');
+  try{if(file.size>MAX_WAV_BYTES)throw Error('Choose a WAV file of up to 32 MiB.');
+   const bytes=await file.arrayBuffer();if(id!==sequence.current)return;
+   replaceSource(decodeWav(bytes),file.name);
+  }catch(e){if(id===sequence.current)setError(errorText(e));}
+  finally{if(id===sequence.current)setBusy(false);}
+ }
+ function example(){if(busy)return;setError('');try{replaceSource(sampleWav(),'Example stereo.wav');setValues(defaultAudioValues(tool!));}catch(e){setError(errorText(e));}}
+ function reset(){sequence.current++;dispose(source?.url);clearOutput();setSource(null);setValues(defaultAudioValues(tool!));setError('');setBusy(false);}
+ async function run(){
+  if(!source||busy)return;const id=++sequence.current;setBusy(true);setError('');clearOutput();
+  try{
+   await new Promise<void>(resolve=>setTimeout(resolve,0));if(id!==sequence.current)return;
+   const result=processWav(source.audio,slug,values),info=wavInfo(result.audio),url=makeUrl(result.audio);
+   urls.current.add(url);setOutput({audio:result.audio,info,url,name:'pdf-studio-'+slug+'.wav',clipped:result.clipped,note:result.note});setNotice('Audio ready. Preview or download your WAV file.');
+  }catch(e){if(id===sequence.current)setError(errorText(e));}
+  finally{if(id===sequence.current)setBusy(false);}
+ }
+ return <main className="audio-page">
+  <Link className="audio-back" href="/media"><ArrowLeft size={18} aria-hidden="true"/> Media Studio</Link>
+  <header className="audio-heading"><div><p className="audio-eyebrow">MEDIA STUDIO / WAV AUDIO</p><h1>{tool.title}</h1><p>{tool.description}</p></div><span className="audio-local"><LockKeyhole size={16} aria-hidden="true"/> On your device</span></header>
+  <div className="audio-grid">
+   <section className="audio-panel"><h2>01 · Original audio</h2>
+    <input ref={input} type="file" hidden accept=".wav,audio/wav,audio/x-wav" onChange={e=>{void load(e.target.files?.[0]);e.target.value='';}}/>
+    <button type="button" className="audio-drop" disabled={busy} onClick={()=>input.current?.click()} onDragOver={e=>e.preventDefault()} onDrop={e=>{e.preventDefault();void load(e.dataTransfer.files[0]);}}><UploadCloud size={28} aria-hidden="true"/><strong>{source?'Choose another WAV':'Choose or drop a WAV'}</strong><span>PCM 16-bit · mono or stereo · up to 32 MiB</span></button>
+    <div className="audio-actions"><button type="button" disabled={busy} onClick={example}><FlaskConical size={16} aria-hidden="true"/> Try sample</button><button type="button" disabled={!source||busy} onClick={reset}>Clear</button></div>
+    {source&&<><p className="audio-filename"><FileAudio size={17} aria-hidden="true"/> {source.name}</p><audio controls preload="metadata" src={source.url} aria-label="Original audio"/><p className="audio-meta">{source.info.seconds.toFixed(3)} s · {source.info.rate.toLocaleString()} Hz · {source.info.channels===1?'Mono':'Stereo'} · Peak {db(source.info.peakDb)}</p></>}
+    <form onSubmit={e=>{e.preventDefault();void run();}}><div className="audio-fields">{tool.fields.map(f=><label key={f.id}>{f.label}<input type="number" step="any" min={f.min} max={f.max} required disabled={busy} value={values[f.id]??''} onChange={e=>{clearOutput();setError('');setValues(v=>({...v,[f.id]:e.target.value}));}}/></label>)}</div>
+    <button className="audio-primary" type="submit" disabled={!source||busy}>{busy?'Processing…':'Process audio'}</button></form>
+   </section>
+   <section className="audio-panel audio-output" aria-busy={busy}><h2>02 · Result</h2>
+    {output?<><audio controls preload="metadata" src={output.url} aria-label="Processed audio"/><p className="audio-meta">{output.info.seconds.toFixed(3)} s · {output.info.rate.toLocaleString()} Hz · {output.info.channels===1?'Mono':'Stereo'} · Peak {db(output.info.peakDb)}</p>
+    {output.clipped>0&&<p role="alert">Warning: {output.clipped.toLocaleString()} samples clipped. Reduce gain to avoid distortion.</p>}{output.note&&<p>{output.note}</p>}
+    <a className="audio-primary audio-download" href={output.url} download={output.name}><Download size={18} aria-hidden="true"/> Download WAV</a></>:<div className="audio-empty"><FileAudio size={36} aria-hidden="true"/><p>Your processed audio will appear here.</p></div>}
+    {error&&<p role="alert" className="audio-error">{error}</p>}<p role="status">{notice}</p>
+   </section>
+  </div><p className="audio-footnote">All audio stays in this browser. This tool supports uncompressed little-endian 16-bit PCM WAV only. Output retains the source sample rate and discards ancillary metadata. Other codecs are not supported by this workspace.</p>
+ </main>;
+}
