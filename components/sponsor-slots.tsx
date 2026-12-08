@@ -1,21 +1,21 @@
 import {mailtoLink} from '@/lib/contact';
 import './sponsor-slots.css';
 
-const slots=[1,2,3] as const;
+const placements={left:[1,2,3,4],right:[5,6,7,8]} as const;
 
-export function SponsorSlots(){
- return <section className="studio-sponsors" aria-labelledby="studio-sponsors-title">
+export function SponsorSlots({side}:{side:'left'|'right'}){
+ return <aside className={'studio-sponsors studio-sponsors-'+side} aria-label={side==='left'?'Left sponsorship placements':'Right sponsorship placements'}>
   <div className="studio-sponsors-heading">
-   <div><p className="studio-sponsors-kicker">Direct sponsorship</p><h2 id="studio-sponsors-title">Support independent tools</h2><p>Help keep PDF Studio free and accessible.</p></div>
-   <a className="studio-sponsors-contact" href="/contact#sponsorship">Sponsorship enquiries</a>
+   <p className="studio-sponsors-kicker">Sponsorship</p>
+   <a className="studio-sponsors-contact" href="/contact#sponsorship">Advertise here</a>
   </div>
   <div className="studio-sponsors-grid">
-   {slots.map(slot=><article className="studio-sponsor-card" key={slot}>
-    <div className="studio-sponsor-meta"><span>Sponsor placement</span><span>0{slot}</span></div>
+   {placements[side].map(slot=><article className="studio-sponsor-card" key={slot} data-sponsor-slot={slot}>
+    <div className="studio-sponsor-meta"><span>Sponsor slot</span><span>0{slot}</span></div>
     <h3>Your brand here</h3>
-    <p>Available for direct sponsorship.</p>
-    <a href={mailtoLink('sponsorship', 'Interested in sponsorship slot '+slot)} aria-label={'Enquire about sponsorship slot '+slot}>Enquire about this slot <span aria-hidden="true">↗</span></a>
+    <p>Available for sponsorship</p>
+    <a href={mailtoLink('sponsorship', 'Interested in sponsorship slot '+slot)} aria-label={'Enquire about sponsorship slot '+slot}>Enquire <span aria-hidden="true">↗</span></a>
    </article>)}
   </div>
- </section>;
+ </aside>;
 }
