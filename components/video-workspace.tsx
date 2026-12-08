@@ -2,6 +2,7 @@
 import {useEffect,useRef,useState} from 'react';
 import {ArrowLeft,Download,Film,LockKeyhole,UploadCloud} from 'lucide-react';
 import Link from '@/components/browser-link';
+import BrowserImage from '@/components/browser-image';
 import {getVideoTool,defaultVideoValues} from '@/lib/video-tools';
 import {openLocalVideo,processVideo,type VideoSource,type VideoResult} from '@/lib/video-frame-engine';
 import './audio-studio.css';
@@ -49,7 +50,7 @@ export function VideoWorkspace({slug}:{slug:string}){
    <section className="audio-panel"><h2>01 · Original video</h2>
     <input ref={input} type="file" hidden accept="video/*,.mp4,.webm,.mov" onChange={e=>{void load(e.target.files?.[0]);e.target.value='';}}/>
     <button type="button" className="audio-drop" disabled={busy} onClick={()=>input.current?.click()} onDragOver={e=>e.preventDefault()} onDrop={e=>{e.preventDefault();void load(e.dataTransfer.files[0]);}}><UploadCloud size={28} aria-hidden="true"/><strong>{source?'Choose another video':'Choose or drop a video'}</strong><span>Browser-supported video · up to 64 MiB</span></button>
-    {source&&<><p className="audio-filename"><Film size={16} aria-hidden="true"/>{source.info.name}</p><video className="video-preview" controls playsInline preload="metadata" src={source.url}/><p className="audio-meta">{source.info.width} × {source.info.height} px · {source.info.duration.toFixed(3)} seconds · {(source.info.bytes/1048576).toFixed(2)} MiB</p></>}
+    {source&&<><p className="audio-filename"><Film size={16} aria-hidden="true"/>{source.info.name}</p><video className="video-preview" aria-label="Original video" controls playsInline preload="metadata" src={source.url}/><p className="audio-meta">{source.info.width} × {source.info.height} px · {source.info.duration.toFixed(3)} seconds · {(source.info.bytes/1048576).toFixed(2)} MiB</p></>}
     <div className="audio-actions"><button type="button" disabled={busy||!source} onClick={reset}>Clear</button></div>
     {tool.fields.length>0&&<div className="audio-fields">{tool.fields.map(f=><label key={f.id}>{f.label}<input type="number" value={values[f.id]??''} min={f.min} max={f.max} step={f.step} disabled={busy} onChange={e=>update(f.id,e.target.value)}/></label>)}</div>}
     <button type="button" className="audio-primary" disabled={!source||busy} onClick={()=>void run()}>{busy?'Processing…':'Run tool'}</button>
@@ -58,7 +59,7 @@ export function VideoWorkspace({slug}:{slug:string}){
     {error&&<p role="alert" className="audio-error">{error}</p>}
    </section>
    <section className="audio-panel" aria-busy={busy}><h2>02 · Result</h2>
-    {output?<><p role="status">{output.summary}</p>{output.kind==='image'&&output.url&&<><img className="video-result" src={output.url} alt="Processed video frame output"/><p className="audio-meta">{output.width} × {output.height} pixels</p></>}
+    {output?<><p role="status">{output.summary}</p>{output.kind==='image'&&output.url&&<><BrowserImage className="video-result" src={output.url} alt="Processed video frame output"/><p className="audio-meta">{output.width} × {output.height} pixels</p></>}
      <a className="audio-primary audio-download" href={output.url} download={output.filename??'pdf-studio-video-information.txt'}><Download size={18} aria-hidden="true"/> Download {output.filename?.endsWith('.gif')?'GIF':output.kind==='image'?'PNG':'report'}</a></>:<div className="audio-empty"><Film size={32} aria-hidden="true"/><p>Your result will appear here.</p></div>}
     {notice&&<p role="status">{notice}</p>}
    </section>
