@@ -91,6 +91,8 @@ jobs:
       - name: Local PCM WAV audio regressions
         if: ${{ !cancelled() && steps.install.outcome == 'success' }}
         run: node --experimental-strip-types checks/verify-wav-audio.mjs
+      - name: Video frame and GIF planning regressions
+        run: node --experimental-strip-types checks/verify-video-frames.mjs
       - name: Planning calculator regressions
         if: ${{ !cancelled() && steps.install.outcome == 'success' }}
         run: node --experimental-strip-types checks/verify-planning-tools.mjs
