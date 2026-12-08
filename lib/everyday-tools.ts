@@ -1,0 +1,275 @@
+export type Utility = {slug:string;title:string;category:string;description:string;sample:string;label:string;run:(input:string)=>string|Promise<string>};
+const list:Utility[]=[];
+function add(slug:string,title:string,category:string,description:string,sample:string,run:Utility['run'],label='Input'){list.push({slug,title,category,description,sample,label,run});}
+const lines=(s:string)=>s.replace(/\r\n?/g,'\n').split('\n');
+const words=(s:string)=>s.match(/[\p{L}\p{M}\p{N}]+(?:['’][\p{L}\p{M}]+)*/gu)??[];
+const chars=(s:string)=>Array.from(s);
+const json=(s:string):unknown=>JSON.parse(s);
+const pretty=(x:unknown)=>JSON.stringify(x,null,2)??'';
+const enc=new TextEncoder();
+const fmt=(n:number)=>{if(!Number.isFinite(n))throw Error('Result is outside the supported numeric range.');return Number(n.toPrecision(12)).toString();};
+const textSample='Hello world!\nPDF Studio is free.\nHello world!';
+const text=(slug:string,title:string,desc:string,run:Utility['run'],sample=textSample)=>add(slug,title,'Text',desc,sample,run);
+text('word-counter','Word counter','Count Unicode words.',s=>String(words(s).length));
+text('character-counter','Character counter','Count Unicode code points and UTF-8 bytes.',s=>pretty({characters:chars(s).length,withoutWhitespace:chars(s.replace(/\s/gu,'')).length,bytes:enc.encode(s).length}));
+text('line-counter','Line counter','Count total and non-empty lines.',s=>pretty({lines:s?lines(s).length:0,nonEmpty:lines(s).filter(x=>x.trim()).length}));
+text('reading-time','Reading time','Estimate reading and speaking time at 200 and 130 words/minute.',s=>pretty({words:words(s).length,readingMinutes:Math.ceil(words(s).length/200),speakingMinutes:Math.ceil(words(s).length/130)}));
+text('uppercase','Uppercase','Convert text to upper case.',s=>s.toUpperCase());
+text('lowercase','Lowercase','Convert text to lower case.',s=>s.toLowerCase());
+text('title-case','Title case','Capitalize the first letter of each word.',s=>s.toLowerCase().replace(/(^|[^\p{L}\p{M}\p{N}])(\p{L})/gu,(_,p:string,c:string)=>p+c.toUpperCase()));
+text('sentence-case','Sentence case','Capitalize text after sentence punctuation.',s=>s.toLowerCase().replace(/(^|[.!?]\s+)(\p{L})/gu,(_,p:string,c:string)=>p+c.toUpperCase()));
+text('remove-duplicate-lines','Remove duplicate lines','Keep the first exact occurrence of each line.',s=>[...new Set(lines(s))].join('\n'));
+text('remove-empty-lines','Remove empty lines','Remove blank and whitespace-only lines.',s=>lines(s).filter(l=>l.trim()).join('\n'));
+text('sort-lines','Sort lines','Sort lines alphabetically.',s=>lines(s).sort((a,b)=>a.localeCompare(b)).join('\n'));
+text('reverse-lines','Reverse lines','Reverse the line order.',s=>lines(s).reverse().join('\n'));
+text('reverse-text','Reverse text','Reverse grapheme clusters without splitting emoji.',s=>Array.from(new Intl.Segmenter(undefined,{granularity:'grapheme'}).segment(s),x=>x.segment).reverse().join(''));
+text('trim-lines','Trim lines','Remove leading and trailing whitespace from each line.',s=>lines(s).map(l=>l.trim()).join('\n'));
+text('normalize-spaces','Normalize spaces','Collapse spaces and tabs within each line.',s=>lines(s).map(l=>l.replace(/[ \t]+/g,' ').trim()).join('\n'));
+text('number-lines','Number lines','Prefix each line with its line number.',s=>lines(s).map((l,i)=>(i+1)+'. '+l).join('\n'));
+text('join-lines','Join lines','Join nonempty lines with spaces.',s=>lines(s).map(l=>l.trim()).filter(Boolean).join(' '));
+text('remove-punctuation','Remove punctuation','Remove Unicode punctuation characters.',s=>s.replace(/\p{P}/gu,''));
+text('extract-emails','Extract emails','List distinct email addresses found in text.',s=>[...new Set(s.match(/[\w.!#$%&'*+/=?^_{}|~-]+@[\w.-]+\.[A-Za-z]{2,}/g)??[])].join('\n'),'Contact hello@example.com or help@example.org');
+text('extract-urls','Extract URLs','List HTTP and HTTPS URLs in text.',s=>[...new Set((s.match(/https?:\/\/[^\s<>"']+/gi)??[]).map(x=>x.replace(/[.,;!?]+$/,'')))].join('\n'),'Visit https://example.com and https://pdf-studio.in/');
+text('extract-hashtags','Extract hashtags','Find unique Unicode hashtags.',s=>[...new Set(s.match(/#[\p{L}\p{M}\p{N}_]+/gu)??[])].join('\n'),'#PDF #tools #తెలుగు');
+text('word-frequency','Word frequency','Count words, most frequent first.',s=>{const counts=new Map<string,number>();for(const w of words(s.toLowerCase()))counts.set(w,(counts.get(w)??0)+1);return [...counts].sort((a,b)=>b[1]-a[1]||a[0].localeCompare(b[0])).map(([w,n])=>w+'\t'+n).join('\n');});
+text('slug-generator','URL slug generator','Create a lowercase, hyphen-separated Unicode slug.',s=>s.normalize('NFC').toLowerCase().replace(/[^\p{L}\p{M}\p{N}]+/gu,'-').replace(/^-+|-+$/g,''),'My New Project!');
+text('unicode-normalizer','Unicode normalizer','Normalize Unicode text to NFC.',s=>s.normalize('NFC'),'Cafe\u0301');
+text('snake-case','Snake case','Convert words to snake_case.',s=>words(s.replace(/(\p{Ll})(\p{Lu})/gu,'$1 $2')).map(w=>w.toLowerCase()).join('_'),'myNew Project');
+text('camel-case','Camel case','Convert words to lower camelCase.',s=>words(s.replace(/(\p{Ll})(\p{Lu})/gu,'$1 $2')).map((w,i)=>i?w[0].toUpperCase()+w.slice(1).toLowerCase():w.toLowerCase()).join(''),'my new project');
+
+const dev=(slug:string,title:string,desc:string,sample:string,run:Utility['run'])=>add(slug,title,'Developer',desc,sample,run);
+function formatJsonText(source:string,indent:boolean){
+ JSON.parse(source); // Check syntax, but don't reserialize JS numbers or drop duplicate keys.
+ const tokens=source.match(/"(?:[^"\\]|\\.)*"|[^\s{}\[\],:]+|[{}\[\],:]/g)??[];
+ if(!indent)return tokens.join('');
+ let depth=0,result='';
+ const newline=()=> '\n'+'  '.repeat(depth);
+ for(let i=0;i<tokens.length;i++){
+  const token=tokens[i],prev=tokens[i-1];
+  if(token==='{'||token==='['){
+   if(++depth>256)throw Error('JSON is nested too deeply to format. Try the minifier.');
+   result+=token;
+   if(tokens[i+1]!== (token==='{'?'}':']'))result+=newline();
+  }else if(token==='}'||token===']'){
+   depth--;
+   if(prev!== (token==='}'?'{':'['))result+=newline();
+   result+=token;
+  }else if(token===',')result+=','+newline();
+  else if(token===':')result+=': ';
+  else result+=token;
+  if(result.length>2000000)throw Error('Formatted output is too large. Try the minifier.');
+ }
+ return result;
+}
+dev('json-formatter','JSON formatter','Validate and pretty-print JSON without changing its values.','{"name":"Studio","count":3}',s=>formatJsonText(s,true));
+dev('json-minifier','JSON minifier','Validate JSON and remove insignificant whitespace.','{ "name": "Studio" }',s=>formatJsonText(s,false));
+dev('json-validator','JSON validator','Check JSON syntax.','{"ok":true}',s=>{json(s);return 'Valid JSON';});
+function sortKeys(x:unknown):unknown{if(Array.isArray(x))return x.map(sortKeys);if(x&&typeof x==='object')return Object.fromEntries(Object.entries(x).sort(([a],[b])=>a.localeCompare(b)).map(([k,v])=>[k,sortKeys(v)]));return x;}
+dev('json-sort-keys','JSON key sorter','Sort object keys recursively.','{"z":1,"a":{"z":2,"a":1}}',s=>pretty(sortKeys(json(s))));
+dev('base64-encode','Base64 encoder','Encode UTF-8 text as Base64.','Hello 🌍',s=>btoa(Array.from(enc.encode(s),b=>String.fromCharCode(b)).join('')));
+dev('base64-decode','Base64 decoder','Decode Base64 into UTF-8 text.','SGVsbG8=',s=>new TextDecoder('utf-8',{fatal:true}).decode(Uint8Array.from(atob(s.trim()),c=>c.charCodeAt(0))));
+dev('url-encode','URL encoder','Percent-encode a URL component.','hello world & more',encodeURIComponent);
+dev('url-decode','URL decoder','Decode a percent-encoded URL component.','hello%20world%20%26%20more',decodeURIComponent);
+dev('url-parser','URL parser','Inspect an absolute HTTP or HTTPS URL.','https://example.com/path?q=hello#top',s=>{const u=new URL(s.trim());if(!['http:','https:'].includes(u.protocol))throw Error('Enter an HTTP or HTTPS URL.');return pretty({origin:u.origin,hostname:u.hostname,port:u.port,pathname:u.pathname,query:[...u.searchParams.entries()],fragment:u.hash});});
+dev('html-escape','HTML encoder','Escape five HTML-sensitive characters.','<p>Hello & goodbye</p>',s=>s.replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]!)));
+dev('html-unescape','HTML decoder','Decode common named and numeric HTML entities without executing markup.','&lt;p&gt;Hello &amp; goodbye&lt;/p&gt;',s=>s.replace(/&(#x[0-9a-f]+|#\d+|amp|lt|gt|quot|apos);/gi,(m,k:string)=>{if(k[0]==='#'){const n=k[1].toLowerCase()==='x'?parseInt(k.slice(2),16):Number(k.slice(1));return n>0&&n<=0x10ffff&&!(n>=0xd800&&n<=0xdfff)?String.fromCodePoint(n):m;}return ({amp:'&',lt:'<',gt:'>',quot:'"',apos:"'"} as Record<string,string>)[k.toLowerCase()]??m;}));
+dev('text-to-hex','Text to hex','Convert UTF-8 bytes into hexadecimal.','Hello',s=>Array.from(enc.encode(s),b=>b.toString(16).padStart(2,'0')).join(' '));
+dev('hex-to-text','Hex to text','Decode hexadecimal UTF-8 bytes.','48 65 6c 6c 6f',s=>{const h=s.replace(/\s/g,'');if(!/^(?:[0-9a-f]{2})+$/i.test(h))throw Error('Enter complete hexadecimal byte pairs.');return new TextDecoder('utf-8',{fatal:true}).decode(Uint8Array.from(h.match(/../g)!,x=>parseInt(x,16)));});
+dev('unicode-code-points','Unicode code points','List each character and its Unicode code point.','PDF తెలుగు 🌍',s=>chars(s).map(c=>'U+'+c.codePointAt(0)!.toString(16).toUpperCase().padStart(4,'0')+'\t'+JSON.stringify(c)).join('\n'));
+dev('uuid-generator','UUID generator','Generate 1–100 cryptographically random UUID v4 values.','5',s=>{const n=Number(s);if(!Number.isInteger(n)||n<1||n>100)throw Error('Enter a whole number from 1 to 100.');return Array.from({length:n},()=>crypto.randomUUID()).join('\n');});
+for(const algorithm of ['SHA-256','SHA-384','SHA-512'] as const)dev(algorithm.toLowerCase(),algorithm+' hash','Calculate a hexadecimal '+algorithm+' digest.','hello',async s=>Array.from(new Uint8Array(await crypto.subtle.digest(algorithm,enc.encode(s))),x=>x.toString(16).padStart(2,'0')).join(''));
+dev('unix-to-iso','Unix timestamp to ISO','Convert Unix seconds to UTC ISO 8601.','1700000000',s=>{if(!s.trim())throw Error('Enter seconds.');return new Date(Number(s)*1000).toISOString();});
+dev('iso-to-unix','ISO to Unix timestamp','Convert an ISO date-time with explicit timezone to Unix seconds.','2026-01-01T00:00:00Z',s=>{if(!/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}(?::\d{2}(?:\.\d+)?)?(?:Z|[+-]\d{2}:\d{2})$/i.test(s.trim()))throw Error('Include a date, time and timezone.');return fmt(Date.parse(s.trim())/1000);});
+dev('jwt-decoder','JWT decoder','Decode JWT header and payload without verifying its signature.','eyJhbGciOiJub25lIn0.eyJzdWIiOiJzYW1wbGUifQ.',s=>{const p=s.trim().split('.');if(p.length!==3)throw Error('Enter a three-part JWT.');const d=(x:string)=>JSON.parse(new TextDecoder('utf-8',{fatal:true}).decode(Uint8Array.from(atob(x.replace(/-/g,'+').replace(/_/g,'/')),c=>c.charCodeAt(0))));return pretty({verified:false,header:d(p[0]),payload:d(p[1])});});
+
+function nums(s:string,count:number){const p=s.trim().split(/[\s,]+/).map(Number);if(!s.trim()||p.length!==count||!p.every(Number.isFinite))throw Error('Enter '+count+' numbers separated by spaces.');return p;}
+function calc(slug:string,title:string,desc:string,sample:string,count:number,fn:(n:number[])=>number){add(slug,title,'Calculators',desc,sample,s=>fmt(fn(nums(s,count))),'Numbers in the order described');}
+function positive(n:number){if(n<=0)throw Error('Use a positive value.');return n;}
+function nonnegative(n:number){if(n<0)throw Error('Use a nonnegative value.');return n;}
+calc('percentage-calculator','Percentage calculator','Enter percentage and base amount.','15 200',2,([p,x])=>p*x/100);
+calc('percentage-change','Percentage change','Enter original and new amount.','100 125',2,([a,b])=>(b-a)/positive(a)*100);
+calc('discount-calculator','Discount calculator','Enter price and discount percentage (0–100).','999 20',2,([p,d])=>{if(d<0||d>100)throw Error('Discount must be 0–100.');return nonnegative(p)*(1-d/100);});
+calc('gst-inclusive','Add GST','Enter pre-tax price and GST percent.','1000 18',2,([p,r])=>nonnegative(p)*(1+nonnegative(r)/100));
+calc('gst-exclusive','Remove GST','Enter tax-inclusive price and GST percent.','1180 18',2,([p,r])=>nonnegative(p)/(1+nonnegative(r)/100));
+calc('profit-margin','Profit margin','Enter selling price and cost. Returns percent.','150 100',2,([s,c])=>(positive(s)-nonnegative(c))/s*100);
+calc('markup-calculator','Markup calculator','Enter cost and markup percentage. Returns selling price.','100 25',2,([c,m])=>nonnegative(c)*(1+nonnegative(m)/100));
+calc('simple-interest','Simple interest','Enter principal, annual percent and years. Returns interest only.','10000 7 2',3,([p,r,y])=>nonnegative(p)*nonnegative(r)*nonnegative(y)/100);
+calc('compound-interest','Compound growth','Enter principal, annual percent and years; annual compounding. Returns final amount.','10000 7 5',3,([p,r,y])=>nonnegative(p)*Math.pow(1+nonnegative(r)/100,nonnegative(y)));
+calc('emi-calculator','Loan EMI','Enter loan amount, annual percent and whole number of months. Excludes fees.','100000 10 12',3,([p,r,m])=>{if(!Number.isInteger(m)||m<1)throw Error('Enter a positive whole month count.');const i=nonnegative(r)/1200;return i===0?nonnegative(p)/m:nonnegative(p)*i/(-Math.expm1(-m*Math.log1p(i)));});
+calc('tip-calculator','Tip calculator','Enter bill and tip percentage. Returns tip amount.','850 10',2,([p,r])=>nonnegative(p)*nonnegative(r)/100);
+calc('fuel-cost','Fuel cost calculator','Enter distance in km, mileage in km/L and price per litre.','250 18 105',3,([d,m,p])=>nonnegative(d)/positive(m)*nonnegative(p));
+calc('rectangle-area','Rectangle area','Enter length and width in the same unit.','12 5',2,([a,b])=>nonnegative(a)*nonnegative(b));
+calc('circle-area','Circle area','Calculate the area inside a circle from its radius.','5',1,([r])=>Math.PI*nonnegative(r)**2);
+calc('triangle-area','Triangle area','Enter base and perpendicular height.','8 5',2,([b,h])=>nonnegative(b)*nonnegative(h)/2);
+calc('cylinder-volume','Cylinder volume','Enter radius and height.','3 10',2,([r,h])=>Math.PI*nonnegative(r)**2*nonnegative(h));
+calc('aspect-ratio','Aspect ratio calculator','Enter width, height and target width. Returns target height.','1920 1080 1280',3,([w,h,t])=>positive(h)/positive(w)*positive(t));
+
+const conversions:[string,string,string,number][]=[
+ ['km-to-miles','Kilometres','miles',1/1.609344],['miles-to-km','Miles','kilometres',1.609344],
+ ['cm-to-inches','Centimetres','inches',1/2.54],['inches-to-cm','Inches','centimetres',2.54],
+ ['meters-to-feet','Metres','feet',1/0.3048],['feet-to-meters','Feet','metres',0.3048],
+ ['kg-to-lbs','Kilograms','pounds',1/0.45359237],['lbs-to-kg','Pounds','kilograms',0.45359237],
+ ['litres-to-us-gallons','Litres','US gallons',1/3.785411784],['us-gallons-to-litres','US gallons','litres',3.785411784],
+ ['sqft-to-sqm','Square feet','square metres',0.09290304],['sqm-to-sqft','Square metres','square feet',1/0.09290304],
+ ['acres-to-hectares','Acres','hectares',0.40468564224],['hectares-to-acres','Hectares','acres',1/0.40468564224],
+ ['kph-to-mph','Kilometres/hour','miles/hour',1/1.609344],['mph-to-kph','Miles/hour','kilometres/hour',1.609344],
+ ['hours-to-seconds','Hours','seconds',3600],['seconds-to-hours','Seconds','hours',1/3600],
+ ['bytes-to-mib','Bytes','MiB',1/1048576],['mib-to-bytes','MiB','bytes',1048576],
+ ['kwh-to-joules','kWh','joules',3600000],['joules-to-kwh','Joules','kWh',1/3600000],
+ ['bar-to-psi','Bar','psi',100000/6894.757293168],['psi-to-bar','PSI','bar',6894.757293168/100000]
+];
+for(const [slug,from,to,factor] of conversions)add(slug,from+' to '+to,'Converters','Convert '+from.toLowerCase()+' to '+to+'.','10',s=>fmt(nums(s,1)[0]*factor),from);
+add('celsius-to-fahrenheit','Celsius to Fahrenheit','Converters','Convert °C to °F.','25',s=>fmt((nonnegative(nums(s,1)[0]+273.15)-273.15)*9/5+32),'Celsius');
+add('fahrenheit-to-celsius','Fahrenheit to Celsius','Converters','Convert °F to °C.','77',s=>fmt(nonnegative((nums(s,1)[0]-32)*5/9+273.15)-273.15),'Fahrenheit');
+add('celsius-to-kelvin','Celsius to kelvin','Converters','Convert °C to K.','25',s=>fmt(nonnegative(nums(s,1)[0]+273.15)),'Celsius');
+add('kelvin-to-celsius','Kelvin to Celsius','Converters','Convert K to °C.','298.15',s=>fmt(nonnegative(nums(s,1)[0])-273.15),'Kelvin');
+
+// Additional high-frequency tasks, kept separate from the PDF engine.
+text('kebab-case','Kebab case','Convert words to lowercase hyphen-separated names.',s=>words(s.replace(/(\p{Ll})(\p{Lu})/gu,'$1 $2')).map(w=>w.toLowerCase()).join('-'),'myNew Project');
+text('pascal-case','Pascal case','Capitalize and join words for identifiers.',s=>words(s.replace(/(\p{Ll})(\p{Lu})/gu,'$1 $2')).map(w=>w[0].toUpperCase()+w.slice(1).toLowerCase()).join(''),'my new project');
+text('swap-case','Swap case','Swap upper and lower case letters.',s=>chars(s).map(c=>c===c.toUpperCase()?c.toLowerCase():c.toUpperCase()).join(''));
+text('remove-digits','Remove digits','Remove Unicode decimal digits.',s=>s.replace(/\p{Nd}/gu,''),'Invoice 123 / ౧౨౩');
+text('extract-numbers','Extract numbers','List signed decimal numbers in text.',s=>(s.match(/[+-]?(?:\d+(?:\.\d+)?|\.\d+)/g)??[]).join('\n'),'Total 123.45, refund -10.50');
+text('remove-whitespace','Remove whitespace','Remove all whitespace characters.',s=>s.replace(/\s/gu,''));
+text('sort-lines-numeric','Numeric line sorter','Sort one finite number per line.',s=>lines(s).filter(l=>l.trim()).map(l=>{const n=Number(l);if(!Number.isFinite(n))throw Error('Use one number per line.');return n;}).sort((a,b)=>a-b).join('\n'),'10\n2\n-3');
+text('line-frequency','Line frequency','Count exact repeated lines.',s=>{const counts=new Map<string,number>();for(const l of lines(s))counts.set(l,(counts.get(l)??0)+1);return [...counts].sort((a,b)=>b[1]-a[1]).map(([l,n])=>n+'\t'+l).join('\n');});
+text('extract-mentions','Extract mentions','Find distinct @handles in text.',s=>[...new Set(s.match(/@[\p{L}\p{M}\p{N}_]+/gu)??[])].join('\n'),'Thanks @studio and @example');
+text('rot13','ROT13','Rotate ASCII letters by 13 positions.',s=>s.replace(/[a-z]/gi,c=>String.fromCharCode(c.charCodeAt(0)+(c.toLowerCase()<'n'?13:-13))),'Hello world');
+text('text-to-lines','Words to lines','Put each Unicode word on a separate line.',s=>words(s).join('\n'));
+text('remove-diacritics','Remove diacritics','Remove combining marks after decomposition. May change meaning in some scripts.',s=>s.normalize('NFD').replace(/\p{M}/gu,'').normalize('NFC'),'Café résumé');
+
+function csvRows(s:string):string[][] {
+ const rows:string[][]=[];let row:string[]=[],field='',quoted=false,closed=false;
+ const pushField=()=>{row.push(field);field='';closed=false;};
+ const pushRow=()=>{pushField();rows.push(row);row=[];};
+ for(let i=0;i<s.length;i++){const ch=s[i];
+  if(quoted){if(ch==='"'){if(s[i+1]==='"'){field+='"';i++;}else{quoted=false;closed=true;}}else field+=ch;continue;}
+  if(ch===','){pushField();continue;}
+  if(ch==='\r'||ch==='\n'){if(ch==='\r'&&s[i+1]==='\n')i++;pushRow();continue;}
+  if(closed)throw Error('Unexpected text after a quoted CSV field.');
+  if(ch==='"'){if(field)throw Error('Quotes must start at the beginning of a field.');quoted=true;}else field+=ch;
+ }
+ if(quoted)throw Error('Unclosed CSV quote.');
+ if(row.length||field||closed||!rows.length)pushRow();
+ return rows;
+}
+const quoteCsv=(s:string)=>/[,"\r\n]/.test(s)?'"'+s.replace(/"/g,'""')+'"':s;
+function csvObjects(s:string){const [headers,...rows]=csvRows(s);if(headers.some(h=>!h.trim())||new Set(headers).size!==headers.length)throw Error('Use distinct nonempty column headers.');return rows.map(row=>{if(row.length!==headers.length)throw Error('Every row must match the header column count.');return Object.fromEntries(headers.map((h,i)=>[h,row[i]]));});}
+dev('csv-to-json','CSV to JSON','Convert CSV with a header row into JSON objects.','name,amount\nAlice,10\nBob,20',s=>pretty(csvObjects(s)));
+dev('json-to-csv','JSON to CSV','Convert an array of flat JSON objects to CSV.','[{"name":"Alice","amount":10},{"name":"Bob","amount":20}]',s=>{const x=json(s);if(!Array.isArray(x)||!x.length||x.some(o=>!o||typeof o!=='object'||Array.isArray(o)))throw Error('Enter a nonempty array of objects.');const rows=x as Record<string,unknown>[];const keys=[...new Set(rows.flatMap(Object.keys))];return [keys.map(quoteCsv).join(','),...rows.map(o=>keys.map(k=>{const v=Object.hasOwn(o,k)?o[k]:'';if(v!==null&&typeof v==='object')throw Error('Use flat values, not nested objects.');return quoteCsv(v==null?'':String(v));}).join(','))].join('\n');});
+dev('csv-preview','CSV inspector','Count CSV rows and columns and flag irregular rows.','name,amount\nAlice,10\nBob,20',s=>{const r=csvRows(s);return pretty({rows:r.length,columns:r[0].length,irregularRows:r.flatMap((x,i)=>x.length===r[0].length?[]:[i+1])});});
+dev('json-keys','JSON object keys','List top-level JSON object keys.','{"name":"Studio","count":3}',s=>{const x=json(s);if(!x||typeof x!=='object'||Array.isArray(x))throw Error('Enter a JSON object.');return Object.keys(x).join('\n');});
+dev('json-string-escape','JSON string encoder','Escape plain text as a JSON string literal.','Hello "world"',s=>JSON.stringify(s));
+dev('json-string-unescape','JSON string decoder','Decode a JSON string literal.','"Hello\\nworld"',s=>{const x=json(s);if(typeof x!=='string')throw Error('Enter a JSON string literal.');return x;});
+dev('text-to-binary','Text to binary','Convert UTF-8 bytes to eight-bit binary groups.','Hello',s=>Array.from(enc.encode(s),b=>b.toString(2).padStart(8,'0')).join(' '));
+dev('binary-to-text','Binary to text','Decode complete eight-bit UTF-8 binary groups.','01001000 01101001',s=>{const b=s.replace(/\s/g,'');if(!/^(?:[01]{8})+$/.test(b))throw Error('Enter complete eight-bit binary groups.');return new TextDecoder('utf-8',{fatal:true}).decode(Uint8Array.from(b.match(/.{8}/g)!,x=>parseInt(x,2)));});
+function baseNumber(s:string,from:number,to:number){const clean=s.trim();const pattern=from===2?/^[01]+$/:from===8?/^[0-7]+$/:from===10?/^\d+$/:/^[0-9a-f]+$/i;if(clean.length>4096||!pattern.test(clean))throw Error('Enter a valid unsigned integer in base '+from+'.');const n=BigInt((from===2?'0b':from===8?'0o':from===16?'0x':'')+clean);return n.toString(to);}
+for(const [from,label] of [[2,'binary'],[8,'octal'],[10,'decimal'],[16,'hexadecimal']] as const)for(const [to,target] of [[2,'binary'],[8,'octal'],[10,'decimal'],[16,'hexadecimal']] as const){if(from===to)continue;dev(label+'-to-'+target,label[0].toUpperCase()+label.slice(1)+' to '+target,'Convert an unsigned base '+from+' integer to base '+to+'.',from===2?'101010':from===8?'52':from===16?'2a':'42',s=>baseNumber(s,from,to));}
+dev('query-string-parser','Query string parser','Decode URL query parameters while retaining repeated keys.','q=hello+world&tag=a&tag=b',s=>pretty([...new URLSearchParams(s.trim()).entries()]));
+dev('password-generator','Password generator','Generate a random password of 12–128 characters using Web Crypto.','24',s=>{const n=Number(s);if(!Number.isInteger(n)||n<12||n>128)throw Error('Enter a whole length from 12 to 128.');const alphabet='ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789!@#$%^&*_-+=';let result='';const limit=256-(256%alphabet.length);while(result.length<n){for(const b of crypto.getRandomValues(new Uint8Array(128))){if(b<limit)result+=alphabet[b%alphabet.length];if(result.length===n)break;}}return result;});
+dev('random-hex','Random hex generator','Generate 1–128 cryptographically random bytes as hex.','16',s=>{const n=Number(s);if(!Number.isInteger(n)||n<1||n>128)throw Error('Enter a whole number from 1 to 128.');return Array.from(crypto.getRandomValues(new Uint8Array(n)),b=>b.toString(16).padStart(2,'0')).join('');});
+dev('random-number','Random integer generator','Enter inclusive integer minimum and maximum, range up to one million.','1 100',s=>{const [a,b]=nums(s,2),range=b-a+1;if(!Number.isSafeInteger(a)||!Number.isSafeInteger(b)||range<1||range>1000000)throw Error('Enter safe integers spanning at most one million values.');const limit=Math.floor(4294967296/range)*range;let r:number;do{r=crypto.getRandomValues(new Uint32Array(1))[0];}while(r>=limit);return String(a+r%range);});
+dev('css-unit-rem','Pixels to rem','Enter pixel size and root font size in pixels.','24 16',s=>{const [p,root]=nums(s,2);return fmt(p/positive(root))+'rem';});
+dev('css-unit-px','Rem to pixels','Enter rem value and root font size in pixels.','1.5 16',s=>{const [r,root]=nums(s,2);return fmt(r*positive(root))+'px';});
+
+function dataNumbers(s:string){const values=s.trim().split(/[\s,]+/).map(Number);if(!s.trim()||values.length>50000||!values.every(Number.isFinite))throw Error('Enter up to 50,000 finite numbers separated by spaces or commas.');return values;}
+function stats(slug:string,title:string,description:string,run:(values:number[])=>number){add(slug,title,'Statistics',description,'10 20 30 40 50',s=>fmt(run(dataNumbers(s))),'Numbers separated by spaces or commas');}
+const mean=(x:number[])=>x.reduce((a,b)=>a+b,0)/x.length;
+stats('sum','Sum calculator','Add all numbers.',x=>x.reduce((a,b)=>a+b,0));
+stats('average','Average calculator','Find the arithmetic mean.',mean);
+stats('median','Median calculator','Find the middle value of sorted numbers.',x=>{x.sort((a,b)=>a-b);const m=Math.floor(x.length/2);return x.length%2?x[m]:(x[m-1]+x[m])/2;});
+stats('minimum','Minimum calculator','Find the smallest number.',x=>x.reduce((a,b)=>Math.min(a,b)));
+stats('maximum','Maximum calculator','Find the largest number.',x=>x.reduce((a,b)=>Math.max(a,b)));
+stats('range','Range calculator','Find maximum minus minimum.',x=>x.reduce((a,b)=>Math.max(a,b))-x.reduce((a,b)=>Math.min(a,b)));
+stats('population-variance','Population variance','Calculate population variance.',x=>{const m=mean(x);return mean(x.map(n=>(n-m)**2));});
+stats('population-standard-deviation','Population standard deviation','Calculate population standard deviation.',x=>{const m=mean(x);return Math.sqrt(mean(x.map(n=>(n-m)**2)));});
+stats('sample-standard-deviation','Sample standard deviation','Calculate sample standard deviation (n−1).',x=>{if(x.length<2)throw Error('Enter at least two numbers.');const m=mean(x);return Math.sqrt(x.reduce((sum,n)=>sum+(n-m)**2,0)/(x.length-1));});
+stats('geometric-mean','Geometric mean','Find the geometric mean of positive numbers.',x=>Math.exp(mean(x.map(n=>Math.log(positive(n))))));
+stats('harmonic-mean','Harmonic mean','Find the harmonic mean of positive numbers.',x=>1/mean(x.map(n=>1/positive(n))));
+calc('percentage-of-total','Percentage of total','Enter part and positive total. Returns percentage.','25 80',2,([p,t])=>p/positive(t)*100);
+calc('sales-tax','Sales tax amount','Enter pretax price and tax percent. Returns tax only.','120 8',2,([p,r])=>nonnegative(p)*nonnegative(r)/100);
+calc('split-bill','Split bill','Enter total and number of people. Returns equal share.','1865 5',2,([p,n])=>{if(!Number.isSafeInteger(n)||n<1)throw Error('Enter a positive whole number of people.');return nonnegative(p)/n;});
+calc('sip-calculator','Monthly investment estimate','Enter monthly contribution, annual percentage and months. Assumes end-of-month contributions and monthly compounding.','5000 8 60',3,([p,r,m])=>{if(!Number.isSafeInteger(m)||m<1)throw Error('Enter a positive whole month count.');const i=nonnegative(r)/1200;return nonnegative(p)*(i===0?m:Math.expm1(m*Math.log1p(i))/i);});
+calc('loan-total-interest','Loan interest estimate','Enter principal, annual percentage and months. Returns amortizing-loan interest, excluding fees.','100000 10 12',3,([p,r,m])=>{if(!Number.isSafeInteger(m)||m<1)throw Error('Enter positive whole months.');const i=nonnegative(r)/1200;return i===0?0:nonnegative(p)*i/(-Math.expm1(-m*Math.log1p(i)))*m-p;});
+calc('sphere-volume','Sphere volume','Enter radius. Returns cubic units.','5',1,([r])=>4*Math.PI*nonnegative(r)**3/3);
+calc('sphere-surface-area','Sphere surface area','Calculate the exterior surface area of a sphere from its radius.','5',1,([r])=>4*Math.PI*nonnegative(r)**2);
+calc('pythagorean-calculator','Right triangle hypotenuse','Enter the two perpendicular side lengths.','3 4',2,([a,b])=>Math.hypot(nonnegative(a),nonnegative(b)));
+calc('speed-calculator','Average speed','Enter distance in km and time in hours. Returns km/h.','120 2',2,([d,t])=>nonnegative(d)/positive(t));
+calc('travel-time','Travel time','Enter distance in km and speed in km/h. Returns hours.','120 60',2,([d,v])=>nonnegative(d)/positive(v));
+calc('distance-calculator','Travel distance','Enter speed in km/h and time in hours. Returns km.','60 2',2,([v,t])=>nonnegative(v)*nonnegative(t));
+calc('electricity-cost','Electricity cost estimate','Enter device watts, hours used and price per kWh.','1000 5 8',3,([w,h,p])=>nonnegative(w)*nonnegative(h)*nonnegative(p)/1000);
+calc('ppi-calculator','Display PPI','Enter pixel width, pixel height and diagonal inches.','1920 1080 24',3,([w,h,d])=>Math.hypot(positive(w),positive(h))/positive(d));
+calc('print-size','Print width calculator','Enter pixel width and pixels per inch. Returns inches.','3000 300',2,([w,p])=>positive(w)/positive(p));
+calc('pace-calculator','Running pace','Enter minutes and distance in km. Returns minutes per km.','30 5',2,([m,d])=>nonnegative(m)/positive(d));
+
+function rgbInput(s:string){const values=nums(s,3);if(values.some(n=>!Number.isInteger(n)||n<0||n>255))throw Error('Enter three whole RGB values from 0 to 255.');return values;}
+function hexRgb(s:string){let h=s.trim().replace(/^#/,'');if(/^[0-9a-f]{3}$/i.test(h))h=chars(h).map(c=>c+c).join('');if(!/^[0-9a-f]{6}$/i.test(h))throw Error('Enter a 3- or 6-digit hexadecimal color.');return h.match(/../g)!.map(x=>parseInt(x,16));}
+function color(slug:string,title:string,desc:string,sample:string,run:Utility['run']){add(slug,title,'Design',desc,sample,run);}
+color('hex-to-rgb','HEX to RGB','Convert a hexadecimal color to RGB.','#6a4dff',s=>'rgb('+hexRgb(s).join(', ')+')');
+color('rgb-to-hex','RGB to HEX','Convert red, green and blue integers into a hexadecimal color code.','106 77 255',s=>'#'+rgbInput(s).map(n=>n.toString(16).padStart(2,'0')).join(''));
+color('rgb-to-hsl','RGB to HSL','Convert red, green and blue integers into hue, saturation and lightness.','106 77 255',s=>{const [r,g,b]=rgbInput(s).map(n=>n/255),max=Math.max(r,g,b),min=Math.min(r,g,b),d=max-min,l=(max+min)/2;const sat=d===0?0:d/(1-Math.abs(2*l-1));const h=d===0?0:60*(max===r?((g-b)/d+6)%6:max===g?(b-r)/d+2:(r-g)/d+4);return 'hsl('+fmt(h)+' '+fmt(sat*100)+'% '+fmt(l*100)+'%)';});
+color('color-contrast','Color contrast checker','Enter two HEX colors. Calculate WCAG contrast ratio and text thresholds.','#ffffff #111111',s=>{const pair=s.trim().split(/\s+/);if(pair.length!==2)throw Error('Enter two HEX colors.');const lum=(h:string)=>hexRgb(h).map(x=>x/255).map(x=>x<=.04045?x/12.92:((x+.055)/1.055)**2.4).reduce((a,x,i)=>a+x*[.2126,.7152,.0722][i],0);const a=lum(pair[0]),b=lum(pair[1]),ratio=(Math.max(a,b)+.05)/(Math.min(a,b)+.05);return pretty({ratio:Number(ratio.toFixed(3)),AA_normal:ratio>=4.5,AA_large:ratio>=3,AAA_normal:ratio>=7,AAA_large:ratio>=4.5});});
+color('complementary-color','Complementary RGB color','Invert each RGB channel of a HEX color.','#6a4dff',s=>'#'+hexRgb(s).map(n=>(255-n).toString(16).padStart(2,'0')).join(''));
+color('css-linear-gradient','CSS gradient generator','Enter angle in degrees and two HEX colors.','135 #6a4dff #22c55e',s=>{const p=s.trim().split(/\s+/);if(p.length!==3||!Number.isFinite(Number(p[0])))throw Error('Enter angle and two HEX colors.');return 'linear-gradient('+fmt(Number(p[0]))+'deg, #'+hexRgb(p[1]).map(n=>n.toString(16).padStart(2,'0')).join('')+', #'+hexRgb(p[2]).map(n=>n.toString(16).padStart(2,'0')).join('')+')';});
+
+function dateOnly(s:string){if(!/^\d{4}-\d{2}-\d{2}$/.test(s))throw Error('Use YYYY-MM-DD.');const d=new Date(s+'T00:00:00Z');if(!Number.isFinite(+d)||d.toISOString().slice(0,10)!==s)throw Error('Enter a valid calendar date.');return d;}
+add('days-between','Days between dates','Dates & time','Enter two YYYY-MM-DD dates. Returns signed calendar days.','2026-01-01 2026-02-01',s=>{const p=s.trim().split(/\s+/);if(p.length!==2)throw Error('Enter two dates.');return String((+dateOnly(p[1])-+dateOnly(p[0]))/86400000);});
+add('add-days','Add days to a date','Dates & time','Enter YYYY-MM-DD and an integer number of days, positive or negative.','2026-01-01 30',s=>{const p=s.trim().split(/\s+/);if(p.length!==2||!Number.isSafeInteger(Number(p[1])))throw Error('Enter a date and whole number of days.');return new Date(+dateOnly(p[0])+Number(p[1])*86400000).toISOString().slice(0,10);});
+add('day-of-week','Day of week','Dates & time','Find the weekday for a calendar date.','2026-12-08',s=>['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'][dateOnly(s.trim()).getUTCDay()]);
+add('leap-year','Leap year checker','Dates & time','Check a Gregorian calendar year.','2028',s=>{const y=nums(s,1)[0];if(!Number.isInteger(y)||y<1||y>9999)throw Error('Enter a year from 1 to 9999.');return y%4===0&&(y%100!==0||y%400===0)?'Leap year':'Not a leap year';});
+add('seconds-to-duration','Seconds to duration','Dates & time','Convert nonnegative integer seconds to days, hours, minutes and seconds.','90061',s=>{const n=nums(s,1)[0];if(!Number.isSafeInteger(n)||n<0)throw Error('Enter nonnegative whole seconds.');return Math.floor(n/86400)+'d '+Math.floor(n%86400/3600)+'h '+Math.floor(n%3600/60)+'m '+n%60+'s';});
+add('duration-to-seconds','Duration to seconds','Dates & time','Enter days, hours, minutes, seconds as nonnegative whole numbers.','1 1 1 1',s=>{const v=nums(s,4);if(v.some(n=>!Number.isSafeInteger(n)||n<0))throw Error('Enter four nonnegative whole numbers.');return fmt(v[0]*86400+v[1]*3600+v[2]*60+v[3]);});
+
+// Each direction is a usable, preconfigured converter; all share one tested conversion engine.
+type Unit = readonly [id:string,label:string,baseFactor:number];
+type Family = {category:string;units:readonly Unit[]};
+const families:Family[]=[
+ {category:'Length',units:[['millimetres','Millimetres',.001],['centimetres','Centimetres',.01],['metres','Metres',1],['kilometres','Kilometres',1000],['inches','Inches',.0254],['feet','Feet',.3048],['yards','Yards',.9144],['miles','Miles',1609.344],['nautical-miles','Nautical miles',1852]]},
+ {category:'Mass',units:[['milligrams','Milligrams',.000001],['grams','Grams',.001],['kilograms','Kilograms',1],['tonnes','Metric tonnes',1000],['ounces','Ounces (avoirdupois)',.028349523125],['pounds','Pounds (avoirdupois)',.45359237],['stone','Stone',6.35029318]]},
+ {category:'Area',units:[['square-centimetres','Square centimetres',.0001],['square-metres','Square metres',1],['square-kilometres','Square kilometres',1e6],['square-inches','Square inches',.00064516],['square-feet','Square feet',.09290304],['square-yards','Square yards',.83612736],['acres','Acres',4046.8564224],['hectares','Hectares',10000]]},
+ {category:'Volume',units:[['millilitres','Millilitres',.001],['litres','Litres',1],['cubic-metres','Cubic metres',1000],['us-fluid-ounces','US fluid ounces',.0295735295625],['us-cups','US customary cups',.2365882365],['us-pints','US liquid pints',.473176473],['us-quarts','US liquid quarts',.946352946],['us-gallons','US liquid gallons',3.785411784]]},
+ {category:'Time units',units:[['milliseconds','Milliseconds',.001],['seconds','Seconds',1],['minutes','Minutes',60],['hours','Hours',3600],['days','Days',86400],['weeks','Weeks',604800]]},
+ {category:'Digital storage',units:[['bits','Bits',.125],['bytes','Bytes',1],['kb','Kilobytes (KB)',1000],['mb','Megabytes (MB)',1e6],['gb','Gigabytes (GB)',1e9],['kib','Kibibytes (KiB)',1024],['mib','Mebibytes (MiB)',1048576],['gib','Gibibytes (GiB)',1073741824]]},
+ {category:'Speed',units:[['metres-per-second','Metres per second',1],['kilometres-per-hour','Kilometres per hour',1/3.6],['miles-per-hour','Miles per hour',.44704],['feet-per-second','Feet per second',.3048],['knots','Knots',1852/3600]]},
+ {category:'Pressure',units:[['pascals','Pascals',1],['kilopascals','Kilopascals',1000],['bar','Bar',100000],['psi','Pounds per square inch (psi)',6894.757293168],['atmospheres','Standard atmospheres',101325],['torr','Torr',101325/760]]},
+ {category:'Energy',units:[['joules','Joules',1],['kilojoules','Kilojoules',1000],['watt-hours','Watt-hours',3600],['kilowatt-hours','Kilowatt-hours',3600000],['kilocalories','Thermochemical kilocalories',4184]]},
+ {category:'Power',units:[['watts','Watts',1],['kilowatts','Kilowatts',1000],['megawatts','Megawatts',1e6],['mechanical-horsepower','Mechanical horsepower',745.6998715822702]]},
+ {category:'Angles',units:[['degrees','Degrees',Math.PI/180],['radians','Radians',1],['gradians','Gradians',Math.PI/200],['turns','Turns',2*Math.PI]]},
+ {category:'Frequency',units:[['hz','Hertz',1],['khz','Kilohertz',1000],['mhz','Megahertz',1e6],['ghz','Gigahertz',1e9]]},
+];
+// Retain existing public slugs for their equivalent directions, rather than count aliases twice.
+const earlier:Record<string,string>={
+ 'kilometres-to-miles':'km-to-miles','miles-to-kilometres':'miles-to-km',
+ 'centimetres-to-inches':'cm-to-inches','inches-to-centimetres':'inches-to-cm',
+ 'metres-to-feet':'meters-to-feet','feet-to-metres':'feet-to-meters',
+ 'kilograms-to-pounds':'kg-to-lbs','pounds-to-kilograms':'lbs-to-kg',
+ 'square-feet-to-square-metres':'sqft-to-sqm','square-metres-to-square-feet':'sqm-to-sqft',
+ 'kilometres-per-hour-to-miles-per-hour':'kph-to-mph','miles-per-hour-to-kilometres-per-hour':'mph-to-kph',
+ 'kilowatt-hours-to-joules':'kwh-to-joules','joules-to-kilowatt-hours':'joules-to-kwh',
+};
+for(const family of families)for(const from of family.units)for(const to of family.units){
+ if(from[0]===to[0])continue;
+ const slug=from[0]+'-to-'+to[0],existing=list.find(t=>t.slug===(earlier[slug]??slug));
+ if(existing){existing.category=family.category;continue;}
+ add(slug,from[1]+' to '+to[1].toLowerCase(),family.category,'Convert '+from[1].toLowerCase()+' to '+to[1].toLowerCase()+'.','10',s=>fmt(nums(s,1)[0]*from[2]/to[2]),from[1]);
+}
+for(const t of list)if(t.category==='Converters')t.category='Temperature';
+add('fahrenheit-to-kelvin','Fahrenheit to kelvin','Temperature','Convert °F to K.','77',s=>fmt(nonnegative((nums(s,1)[0]-32)*5/9+273.15)),'Fahrenheit');
+add('kelvin-to-fahrenheit','Kelvin to Fahrenheit','Temperature','Convert K to °F.','298.15',s=>fmt(nonnegative(nums(s,1)[0])*9/5-459.67),'Kelvin');
+
+export const everydayTools:readonly Utility[]=list;
+export const everydayCategories=[...new Set(list.map(t=>t.category))];
+const utilityBySlug=new Map(list.map(tool=>[tool.slug,tool]));
+const conversionCategories=new Set([...families.map(family=>family.category),'Temperature']);
+export function isConversionCategory(category:string){return conversionCategories.has(category);}
+export function getEverydayTool(slug:string){return utilityBySlug.get(slug);}
+export async function runEverydayTool(slug:string,input:string){const tool=getEverydayTool(slug);if(!tool)throw Error('Unknown utility.');if(input.length>200000)throw Error('Use up to 200,000 input characters.');return await tool.run(input);}
+
+function searchText(value:string){
+ return value.toLowerCase().normalize('NFKD').replace(/\p{M}/gu,'').replace(/([a-z])met(er|re)(s?)(?=\b)/g,'$1metre$3').replace(/\bmet(er|re)(s?)\b/g,'metre$2').replace(/\blit(er|re)(s?)\b/g,'litre$2').replace(/[-–→]+/g,' ');
+}
+const utilitySearchIndex=list.map(tool=>({tool,haystack:searchText([tool.title,tool.description,tool.slug,tool.category,tool.label].join(' '))}));
+export function searchEverydayTools(query:string,category='All'){
+ const terms=searchText(query).trim().split(/\s+/).filter(Boolean);
+ return utilitySearchIndex.filter(({tool,haystack})=>(category==='All'||tool.category===category)&&terms.every(term=>haystack.includes(term))).map(({tool})=>tool);
+}

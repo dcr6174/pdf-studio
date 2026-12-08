@@ -3,6 +3,7 @@ import {useEffect,useMemo,useRef,useState} from 'react';
 import Link from '@/components/browser-link';
 import {Search,UploadCloud,X,ArrowRight,ChevronDown,Star,Clock3,ShieldCheck,LockKeyhole,BadgeCheck,Zap,FileText,Grid2X2,PenLine,Repeat2,Coffee} from 'lucide-react';
 import {tools,PDF_TOOL_COUNT,type Tool} from '@/lib/tools';
+import {everydayTools,searchEverydayTools} from '@/lib/everyday-tools';
 import {seoTools} from '@/lib/seo-tools';
 import {toolIcons} from '@/lib/tool-icons';
 import {searchToolsDetailed} from '@/lib/tool-search';
@@ -50,6 +51,12 @@ export function HomeExplorer({onNavigate}:{onNavigate:(id:string)=>void}){
  const found=useMemo(()=>searchToolsDetailed(query),[query]);
  const toolResults=useMemo(()=>toolQuery.trim()?searchToolsDetailed(toolQuery).tools.filter(t=>!dropActions.includes(t.id)):[],[toolQuery]);
  const shown=searching?found.tools:tools;
+ const utilityMatches=useMemo(()=>searching?searchEverydayTools(query):[],[searching,query]);
+ const searchTerm=query.trim().toLowerCase();
+ const exactPdf=searching?shown.find(t=>t.name.toLowerCase()===searchTerm):undefined;
+ const exactUtility=utilityMatches.find(t=>t.title.toLowerCase()===searchTerm||t.slug===searchTerm);
+ const keyboardUtility=exactPdf?undefined:exactUtility??(!shown.length?utilityMatches[0]:undefined);
+ const keyboardPdf=keyboardUtility||!searching?undefined:exactPdf??shown[0];
  const open=(id:string)=>onNavigate(id);
  const follow=(e:React.MouseEvent<HTMLAnchorElement>,t:Tool)=>{if(e.button!==0||e.ctrlKey||e.metaKey||e.shiftKey||e.altKey)return;e.preventDefault();open(t.id);};
  const star=(e:React.MouseEvent,id:string)=>{e.preventDefault();e.stopPropagation();setFavourites(toggleFavourite(id));};
@@ -93,19 +100,20 @@ export function HomeExplorer({onNavigate}:{onNavigate:(id:string)=>void}){
    </div>
    <div className="hx-search">
     <Search size={21} aria-hidden="true"/>
-    <label className="sr-only" htmlFor="mobile-home-search">Search PDF tools</label>
+    <label className="sr-only" htmlFor="mobile-home-search">Search PDF tools and everyday utilities</label>
     <input ref={input} id="mobile-home-search" type="search" value={query} placeholder="What would you like to do?" autoComplete="off"
      onChange={e=>setQuery(e.target.value)}
-     onKeyDown={e=>{if(e.key==='Enter'&&searching&&shown.length){e.preventDefault();open(shown[0].id);}if(e.key==='Escape')setQuery('');}}/>
+     onKeyDown={e=>{if(e.key==='Enter'&&(keyboardPdf||keyboardUtility)){e.preventDefault();if(keyboardUtility)window.location.assign(new URL('/utilities/'+keyboardUtility.slug,window.location.origin).href);else if(keyboardPdf)open(keyboardPdf.id);}if(e.key==='Escape')setQuery('');}}/>
     {query&&<button type="button" className="hx-clear" onClick={()=>{setQuery('');input.current?.focus();}}>Clear</button>}
    </div>
-   <p className="sr-only" role="status">{searching?shown.length?`${shown.length} ${shown.length===1?'tool':'tools'} found. Press Enter to open ${shown[0].name}.`:'No tools found. Try merge, compress or sign.':''}</p>
+   <p className="sr-only" role="status">{searching?`${shown.length} PDF tools and ${utilityMatches.length} utilities found.${keyboardUtility||keyboardPdf?` Press Enter to open ${keyboardUtility?.title??keyboardPdf?.name}.`:''}`:''}</p>
    {!searching&&<div className="hx-popular-actions">{quickIds.map(id=>{const t=tools.find(t=>t.id===id)!;return <Link key={id} href={href(t)} onClick={e=>follow(e,t)}>{t.name}<ArrowRight size={14} aria-hidden="true"/></Link>;})}</div>}
   </section>
 
   {searching?<section className="hx-results" aria-label="Search results">
    <div className="hx-grid">{shown.map(t=>card(t))}</div>
-   {!shown.length&&<p className="hx-empty">No tools found. Try “merge”, “compress” or “sign”.</p>}
+   {utilityMatches.length>0&&<div className="hx-section"><div className="hx-section-head"><h2>Everyday utilities <span className="hx-count">{utilityMatches.length}</span></h2></div><div className="hx-grid">{utilityMatches.slice(0,12).map(t=><Link className="hx-card" key={t.slug} href={'/utilities/'+t.slug}><span className="hx-card-icon" aria-hidden="true"><Grid2X2 size={20}/></span><span className="hx-card-text"><b>{t.title}</b><span>{t.description}</span></span></Link>)}</div><Link className="hx-directory" href="/utilities">Browse all utilities<ArrowRight size={18} aria-hidden="true"/></Link></div>}
+   {!shown.length&&!utilityMatches.length&&<p className="hx-empty">No tools found. Try “merge”, “compress”, “JSON” or “GST”.</p>}
   </section>:<>
    <section className="hx-section" aria-labelledby="hx-popular-title">
     <div className="hx-section-head"><h2 id="hx-popular-title">Popular tools <span className="hx-count">{popularIds.length}</span></h2><p>Everyday favourites.</p></div>
@@ -144,7 +152,8 @@ export function HomeExplorer({onNavigate}:{onNavigate:(id:string)=>void}){
     <ol>{howSteps.map(([title,text],i)=><li key={title}><span aria-hidden="true">{String(i+1).padStart(2,'0')}</span><div><b>{title}</b><p>{text}</p></div></li>)}</ol>
    </section>
 
-   <Link className="hx-directory" href="/tools">Explore all {PDF_TOOL_COUNT} tools<ArrowRight size={18} aria-hidden="true"/></Link>
+   <Link className="hx-directory" href="/utilities">Explore {everydayTools.length} everyday utilities<ArrowRight size={18} aria-hidden="true"/></Link>
+   <Link className="hx-directory" href="/tools">Explore all {PDF_TOOL_COUNT} PDF tools<ArrowRight size={18} aria-hidden="true"/></Link>
 
 
   </>}

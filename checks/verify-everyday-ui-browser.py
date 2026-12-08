@@ -1,0 +1,112 @@
+"""Run on local PDF Studio: python checks/verify-everyday-ui-browser.py [origin].
+Requires Playwright and Chromium. Optionally set CHROMIUM_PATH and SCREENSHOT_DIR.
+"""
+import os
+from pathlib import Path
+import re
+import sys
+
+from playwright.sync_api import expect, sync_playwright
+
+origin = (sys.argv[1] if len(sys.argv) > 1 else "http://localhost:5173").rstrip("/")
+shots = os.environ.get("SCREENSHOT_DIR")
+
+
+def ready(page, target):
+    page.goto(origin + target)
+    # The utility pages are SSR; interact only once React has hydrated.
+    page.wait_for_load_state("networkidle")
+    expect(page.locator("main.everyday-page h1")).to_be_visible()
+
+
+def save(page, name):
+    if shots:
+        page.screenshot(path=str(Path(shots) / name), animations="disabled")
+
+
+def verify(browser):
+    desktop = browser.new_context(
+        viewport={"width": 1440, "height": 1080}, accept_downloads=True,
+        permissions=["clipboard-read", "clipboard-write"],
+    )
+    page = desktop.new_page()
+    ready(page, "/utilities")
+    source_html = page.request.get(origin + "/utilities").text()
+    assert len(set(re.findall(r'href="/utilities/([a-z0-9-]+)"', source_html))) >= 564
+    save(page, "PDF-Studio-Utilities-Desktop.png")
+    expect(page.get_by_role("button", name="Previous")).to_be_disabled()
+    page.get_by_role("button", name="Next", exact=True).click()
+    expect(page.get_by_text("Page 2 of", exact=False)).to_be_visible()
+    page.get_by_role("button", name="Unit conversions").click()
+    page.get_by_label("Measurement type").select_option("Temperature")
+    expect(page.locator(".everyday-result-count")).to_have_text("6 results")
+    expect(page.get_by_role("link", name=re.compile("Celsius to Fahrenheit",re.I))).to_be_visible()
+    page.get_by_role("searchbox", name="Search utilities").fill("nothing matches this")
+    expect(page.get_by_role("heading", name="No matching tools")).to_be_visible()
+    page.get_by_role("button", name="Reset filters").click()
+    search = page.get_by_role("searchbox", name="Search utilities")
+    search.fill("json formatter")
+    expect(page.locator(".everyday-result-count")).to_have_text("1 result")
+    page.get_by_role("link", name=re.compile("JSON formatter",re.I)).click()
+    page.wait_for_load_state("networkidle")
+    source = page.get_by_role("textbox", name="Input", exact=True)
+    result = page.get_by_role("textbox", name="Result", exact=True)
+    page.get_by_role("button", name="Try sample").click()
+    expect(result).to_have_value('{\n  "name": "Studio",\n  "count": 3\n}')
+    save(page, "PDF-Studio-Utility-Workspace.png")
+    page.get_by_role("button", name="Copy result").click()
+    expect(page.locator(".everyday-notice")).to_have_text("Result copied.")
+    assert page.evaluate("navigator.clipboard.readText()") == result.input_value()
+    with page.expect_download() as file:
+        page.get_by_role("button", name="Download text").click()
+    assert file.value.suggested_filename == "pdf-studio-json-formatter.txt"
+    assert Path(file.value.path()).read_text() == result.input_value()
+    source.fill("{broken")
+    source.press("Control+Enter")
+    expect(page.get_by_role("alert")).to_be_visible()
+    expect(page.get_by_role("button", name="Copy result")).to_be_disabled()
+    page.locator("main input[type=file]").set_input_files(
+        {"name": "example.json", "mimeType": "application/json", "buffer": b'{"v":2}'}
+    )
+    expect(source).to_have_value('{"v":2}')
+    page.get_by_role("button", name="Run tool").click()
+    expect(result).to_have_value('{\n  "v": 2\n}')
+    page.get_by_role("button", name="Clear", exact=True).click()
+    expect(source).to_have_value("")
+    expect(result).to_have_value("")
+    page.goto(origin + "/")
+    page.wait_for_load_state("networkidle")
+    home_search = page.get_by_label("Search PDF tools and everyday utilities")
+    home_search.fill("JSON key sorter")
+    home_search.press("Enter")
+    page.wait_for_url("**/utilities/json-sort-keys")
+    expect(page.locator("main.everyday-page h1")).to_have_text("JSON key sorter")
+    desktop.close()
+
+    mobile = browser.new_context(viewport={"width": 375, "height": 812}, is_mobile=True, has_touch=True)
+    page = mobile.new_page()
+    ready(page, "/utilities/gst-inclusive")
+    page.get_by_label("Price before GST").fill("1000")
+    page.get_by_label("GST rate (%)").fill("18")
+    page.get_by_role("button", name="Calculate").click()
+    expect(page.get_by_role("textbox", name="Result")).to_have_value("1180")
+    expect(page.get_by_role("button", name="Copy result")).to_be_in_viewport()
+    save(page, "PDF-Studio-Utility-Mobile.png")
+    assert page.locator(".everyday-output").bounding_box()["y"] > page.locator(".everyday-pane").first.bounding_box()["y"]
+    for path in ("/utilities/celsius-to-fahrenheit", "/utilities"):
+        ready(page, path)
+        assert page.evaluate("document.documentElement.scrollWidth === window.innerWidth"), path
+        if "celsius" in path:
+            page.get_by_label("Celsius", exact=True).fill("180")
+            page.get_by_role("button", name="Convert", exact=True).click()
+            expect(page.get_by_role("textbox", name="Result")).to_have_value("356")
+    mobile.close()
+
+
+with sync_playwright() as p:
+    browser = p.chromium.launch(executable_path=os.environ.get("CHROMIUM_PATH"), args=["--no-sandbox"])
+    try:
+        verify(browser)
+    finally:
+        browser.close()
+print("PASS: index links, desktop search and pagination, sample, validation, import, copy, download and homepage keyboard navigation; mobile GST, temperature and no overflow.")
