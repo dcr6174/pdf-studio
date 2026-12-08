@@ -75,7 +75,7 @@ def verify(browser):
 
     for pixels, factor, rails in ((1280, 1.25, True), (1366, 1.25, True), (1440, 1.25, True), (390, 1, False), (320, 1, False)):
         width = int(pixels / factor)
-        page = browser.new_page(viewport={"width": width, "height": 850},device_scale_factor=factor,is_mobile=pixels<500,has_touch=pixels<500)
+        page = browser.new_page(viewport={"width": width, "height": 812},device_scale_factor=factor,is_mobile=pixels<500,has_touch=pixels<500)
         home(page)
         expect(page.locator(".studio-sponsor-card")).to_have_count(8)
         state = page.evaluate("""() => {
@@ -83,7 +83,7 @@ def verify(browser):
           return {pageWidth:innerWidth,scrollWidth:document.documentElement.scrollWidth,hero:rect('.hx-hero'),
             left:rect('.studio-sponsors-left'),right:rect('.studio-sponsors-right'),popular:rect('[aria-labelledby=hx-popular-title]'),
             position:getComputedStyle(document.querySelector('.studio-sponsors-left')).position,
-            drop:rect('.hx-drop'),search:rect('.hx-search')};
+            drop:rect('.hx-drop'),search:rect('.hx-search'),choose:rect('.hx-drop-btn')};
         }""")
         assert state["scrollWidth"] <= state["pageWidth"]+1, state
         if rails:
@@ -92,6 +92,7 @@ def verify(browser):
             assert state["position"]=="static" and state["left"]["top"]>=state["popular"]["bottom"]-1, state
             assert state["drop"]["top"]>=state["search"]["bottom"], state
             if pixels==390:
+                assert state["choose"]["bottom"]<745,state
                 save(page, "PDF-Studio-Homepage-Mobile.png")
         page.close()
 

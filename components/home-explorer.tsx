@@ -107,8 +107,6 @@ export function HomeExplorer({onNavigate}:{onNavigate:(id:string)=>void}){
     {query&&<button type="button" className="hx-clear" onClick={()=>{setQuery('');input.current?.focus();}}>Clear</button>}
    </div>
    <p className="sr-only" role="status">{searching?`${shown.length} PDF tools and ${utilityMatches.length} utilities found.${keyboardUtility||keyboardPdf?` Press Enter to open ${keyboardUtility?.title??keyboardPdf?.name}.`:''}`:''}</p>
-   {!searching&&<div className="hx-popular-actions">{quickIds.map(id=>{const t=tools.find(t=>t.id===id)!;return <Link key={id} href={href(t)} onClick={e=>follow(e,t)}>{t.name}<ArrowRight size={14} aria-hidden="true"/></Link>;})}</div>}
-    <div className="hx-hero-index"><Link href="/tools">All PDF tools <ArrowUpRight size={15} aria-hidden="true"/></Link><Link href="/utilities">Browse utilities <ArrowUpRight size={15} aria-hidden="true"/></Link></div>
    </div>
    <div className="hx-hero-upload">
     <div className="hx-jelly-art" aria-hidden="true"><i/><i/><i/></div>
@@ -129,6 +127,10 @@ export function HomeExplorer({onNavigate}:{onNavigate:(id:string)=>void}){
     <span className="hx-privacy"><ShieldCheck size={15} aria-hidden="true"/>Files stay on this device.</span>
     {dropError&&<span className="hx-drop-error" role="alert">{dropError}</span>}
    </div>
+   </div>
+   <div className="hx-hero-shortcuts">
+   {!searching&&<div className="hx-popular-actions">{quickIds.map(id=>{const t=tools.find(t=>t.id===id)!;return <Link key={id} href={href(t)} onClick={e=>follow(e,t)}>{t.name}<ArrowRight size={14} aria-hidden="true"/></Link>;})}</div>}
+    <div className="hx-hero-index"><Link href="/tools">All PDF tools <ArrowUpRight size={15} aria-hidden="true"/></Link><Link href="/utilities">Browse utilities <ArrowUpRight size={15} aria-hidden="true"/></Link></div>
    </div>
   </section>
 
