@@ -27,6 +27,8 @@ export function AudioWorkspace({slug}:{slug:string}){
   dispose(source?.url);clearOutput();setSource({audio,name,url,info});
   const defaults=defaultAudioValues(tool!);
   if(slug==='wav-trim'){defaults.start='0';defaults.end=String(info.seconds);}
+  if(slug==='wav-cut-section'){defaults.start=String(info.seconds/4);defaults.end=String(info.seconds/2);}
+  if(slug==='wav-speed-pitch')defaults.speed=String(Math.min(1.25,192000/info.rate));
   if(slug==='wav-fade-in'||slug==='wav-fade-out')defaults.duration=String(Math.min(.5,info.seconds));
   setValues(defaults);
  }
@@ -58,15 +60,15 @@ export function AudioWorkspace({slug}:{slug:string}){
     <button type="button" className="audio-drop" disabled={busy} onClick={()=>input.current?.click()} onDragOver={e=>e.preventDefault()} onDrop={e=>{e.preventDefault();void load(e.dataTransfer.files[0]);}}><UploadCloud size={28} aria-hidden="true"/><strong>{source?'Choose another WAV':'Choose or drop a WAV'}</strong><span>PCM 16-bit · mono or stereo · up to 32 MiB</span></button>
     <div className="audio-actions"><button type="button" disabled={busy} onClick={example}><FlaskConical size={16} aria-hidden="true"/> Try sample</button><button type="button" disabled={!source||busy} onClick={reset}>Clear</button></div>
     {source&&<><p className="audio-filename"><FileAudio size={17} aria-hidden="true"/> {source.name}</p><audio controls preload="metadata" src={source.url} aria-label="Original audio"/><p className="audio-meta">{source.info.seconds.toFixed(3)} s · {source.info.rate.toLocaleString()} Hz · {source.info.channels===1?'Mono':'Stereo'} · Peak {db(source.info.peakDb)}</p></>}
-    <form onSubmit={e=>{e.preventDefault();void run();}}><div className="audio-fields">{tool.fields.map(f=><label key={f.id}>{f.label}<input type="number" step="any" min={f.min} max={f.max} required disabled={busy} value={values[f.id]??''} onChange={e=>{clearOutput();setError('');setValues(v=>({...v,[f.id]:e.target.value}));}}/></label>)}</div>
+    <form onSubmit={e=>{e.preventDefault();void run();}}><div className="audio-fields">{tool.fields.map(f=><label key={f.id}>{f.label}<input type="number" step="any" min={f.min} max={f.id==='frequency'&&source?Math.min(f.max,source.info.rate/2):f.max} required disabled={busy} value={values[f.id]??''} onChange={e=>{clearOutput();setError('');setValues(v=>({...v,[f.id]:e.target.value}));}}/></label>)}</div>
     <button className="audio-primary" type="submit" disabled={!source||busy}>{busy?'Processing…':'Process audio'}</button></form>
    </section>
    <section className="audio-panel audio-output" aria-busy={busy}><h2>02 · Result</h2>
     {output?<><audio controls preload="metadata" src={output.url} aria-label="Processed audio"/><p className="audio-meta">{output.info.seconds.toFixed(3)} s · {output.info.rate.toLocaleString()} Hz · {output.info.channels===1?'Mono':'Stereo'} · Peak {db(output.info.peakDb)}</p>
-    {output.clipped>0&&<p role="alert">Warning: {output.clipped.toLocaleString()} samples clipped. Reduce gain to avoid distortion.</p>}{output.note&&<p>{output.note}</p>}
+    {output.clipped>0&&<p role="alert">Warning: {output.clipped.toLocaleString()} samples clipped. Adjust the settings to reduce distortion.</p>}{output.note&&<p>{output.note}</p>}
     <a className="audio-primary audio-download" href={output.url} download={output.name}><Download size={18} aria-hidden="true"/> Download WAV</a></>:<div className="audio-empty"><FileAudio size={36} aria-hidden="true"/><p>Your processed audio will appear here.</p></div>}
     {error&&<p role="alert" className="audio-error">{error}</p>}<p role="status">{notice}</p>
    </section>
-  </div><p className="audio-footnote">All audio stays in this browser. This tool supports uncompressed little-endian 16-bit PCM WAV only. Output retains the source sample rate and discards ancillary metadata. Other codecs are not supported by this workspace.</p>
+  </div><p className="audio-footnote">All audio stays in this browser. This tool supports uncompressed little-endian 16-bit PCM WAV only. Output discards ancillary metadata. Sample rate is retained except when changing playback speed. Other codecs are not supported by this workspace.</p>
  </main>;
 }
