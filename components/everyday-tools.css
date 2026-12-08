@@ -111,3 +111,25 @@
  .everyday-pane-header .everyday-sample{font-size:.76rem;padding-inline:7px}
 }
 @media(prefers-reduced-motion:reduce){.everyday-card{transition:none}.everyday-card:hover{transform:none}}
+
+/* Live calculator controls preserve precise keyboard entry and offer convenient sliders. */
+.everyday-fields.everyday-live-fields{grid-template-columns:minmax(0,1fr);gap:18px}
+.everyday-pane-content .everyday-range{display:block;padding:0;border:0;min-height:36px;height:36px;background:transparent;accent-color:var(--ek-accent);cursor:pointer}
+.everyday-range-labels{display:flex;justify-content:space-between;color:var(--ek-muted);font-size:.75rem}
+.everyday-output .everyday-result-stack{flex-direction:column;gap:16px}
+.everyday-live-result{border:1px solid var(--ek-border);border-radius:16px;background:var(--ek-panel);padding:17px;min-width:0}
+.everyday-live-kicker{display:flex;gap:7px;align-items:center;font-size:.74rem;font-weight:750;text-transform:uppercase;letter-spacing:.04em;margin:0 0 16px}
+.everyday-live-kicker span{width:8px;height:8px;border-radius:50%;background:#16865b}
+.everyday-live-label{font-size:.88rem;margin:0 0 5px}
+.everyday-live-number{display:block;color:var(--ek-text);font-size:clamp(1.6rem,4vw,2.6rem);font-weight:800;letter-spacing:-.035em;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+.everyday-breakdown-bar{display:flex;overflow:hidden;border-radius:999px;height:14px;margin:20px 0 12px}
+.everyday-breakdown-bar span,.everyday-breakdown i{background:var(--ek-accent-2)}
+.everyday-breakdown-bar span[data-part="1"],.everyday-breakdown i[data-part="1"]{background:#16865b}
+.everyday-breakdown-bar span[data-part="2"],.everyday-breakdown i[data-part="2"]{background:#d48a34}
+.everyday-breakdown{display:grid;gap:10px;margin:0}
+.everyday-breakdown>div{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;font-size:.86rem}
+.everyday-breakdown dt{display:flex;align-items:center;gap:7px}
+.everyday-breakdown i{width:9px;height:9px;border-radius:3px;flex:none}
+.everyday-breakdown dd{margin:0;font-weight:700;font-variant-numeric:tabular-nums}
+.everyday-live-note,.everyday-live-problem{font-size:.8rem;line-height:1.5;margin:16px 0 0}
+.everyday-live-problem{border-left:3px solid #b13a50;padding-left:9px}

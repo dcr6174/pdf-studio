@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import {everydayTools, everydayCategories, runEverydayTool, searchEverydayTools} from '../lib/everyday-tools.ts';
 import {PDF_TOOL_COUNT} from '../lib/tools.ts';
-assert.equal(everydayTools.length,615,'registered utility inventory');
+assert.equal(everydayTools.length,618,'registered utility inventory');
 assert.equal(new Set(everydayTools.map(t=>t.slug)).size,everydayTools.length,'unique utility routes');
 assert.equal(new Set(everydayTools.map(t=>t.description)).size,everydayTools.length,'distinct utility descriptions');
 assert.ok(PDF_TOOL_COUNT+everydayTools.length>=600,'combined PDF and utility catalogue reaches 600');
@@ -132,3 +132,11 @@ assert.equal(await run('css-box-shadow','0 4 16 0 #222222'),'0px 4px 16px 0px #2
 await assert.rejects(()=>run('css-box-shadow','0 4 -1 0 #fff'));
 
 console.log('PASS: '+everydayTools.length+' utility samples, '+PDF_TOOL_COUNT+' PDF tools, '+(everydayTools.length+PDF_TOOL_COUNT)+' combined, plus focused regression checks.');
+
+assert.equal(await run('fd-calculator','100000 0 12 4'),'100000');
+assert.ok(Math.abs(Number(await run('fd-calculator','100000 8 12 4'))-108243.216)<0.0001);
+await assert.rejects(()=>run('fd-calculator','100000 8 1 4'));
+assert.ok(Math.abs(Number(await run('bmi-calculator','70 175'))-22.857142857)<1e-8);
+await assert.rejects(()=>run('bmi-calculator','70 0'));
+assert.equal(await run('take-home-salary','50000 2500 3000'),'44500');
+await assert.rejects(()=>run('take-home-salary','50000 60000 0'));
