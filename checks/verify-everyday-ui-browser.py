@@ -172,6 +172,15 @@ def verify(browser):
     page.get_by_role("textbox", name="Input", exact=True).fill("index,noindex")
     page.get_by_role("button", name="Run tool").click()
     expect(page.get_by_role("alert")).to_be_visible()
+    ready(page, "/utilities/annulus-area")
+    page.get_by_label("Outer radius", exact=True).fill("5")
+    page.get_by_label("Inner radius", exact=True).fill("3")
+    page.get_by_role("button", name="Calculate").click()
+    expect(page.get_by_role("textbox", name="Result")).to_have_value("50.2654824574")
+    ready(page, "/utilities/pearson-correlation")
+    page.get_by_role("button", name="Try sample").click()
+    expect(page.get_by_role("textbox", name="Result")).to_have_value("1")
+    assert page.evaluate("document.documentElement.scrollWidth === window.innerWidth")
     mobile.close()
 
 
