@@ -3,13 +3,14 @@ import {useEffect,useMemo,useRef,useState} from 'react';
 import {ArrowDown,ArrowRight,ArrowUpRight,CalendarDays,Calculator,ChartColumn,Code2,Layers3,LockKeyhole,Palette,Search,Type,X} from 'lucide-react';
 import Link from '@/components/browser-link';
 import {everydayCategories,everydayTools,getEverydayTool,isConversionCategory,searchEverydayTools,type Utility} from '@/lib/everyday-tools';
+import {fileTools,searchFileTools} from '@/lib/file-tools';
 import './everyday-tools.css';
 
 const pageSize=24;
 const featured=['json-formatter','word-counter','gst-inclusive','celsius-to-fahrenheit'];
-const groups=['All','Text','Developer','Calculators','Statistics','Design','Dates & time','SEO & websites','Data & spreadsheets','Unit conversions'];
+const groups=['All','Text','Developer','Calculators','Statistics','Design','Dates & time','SEO & websites','Data & spreadsheets','Files','Unit conversions'];
 const icons={Text:Type,Developer:Code2,Calculators:Calculator,Statistics:ChartColumn,Design:Palette,'Dates & time':CalendarDays,'SEO & websites':Search,'Data & spreadsheets':Layers3};
-function ToolCard({tool:t}:{tool:Utility}){
+function ToolCard({tool:t}:{tool:Pick<Utility,'slug'|'title'|'description'|'category'>}){
  const Icon=icons[t.category as keyof typeof icons]??Layers3;
  return <Link href={'/utilities/'+t.slug} className="everyday-card" data-kind={t.category}>
   <div className="everyday-card-top"><span className="everyday-tile-icon"><Icon size={19} aria-hidden="true"/></span><ArrowUpRight size={17} aria-hidden="true"/></div>
@@ -20,7 +21,7 @@ function ToolCard({tool:t}:{tool:Utility}){
 export function EverydayDirectory(){
  const [query,setQuery]=useState(''),[group,setGroup]=useState('All'),[unit,setUnit]=useState('All'),[page,setPage]=useState(0);
  const search=useRef<HTMLInputElement>(null),results=useRef<HTMLHeadingElement>(null),focusResults=useRef(false);
- const shown=useMemo(()=>searchEverydayTools(query,group==='Unit conversions'?unit:group)
+ const shown=useMemo(()=>[...searchEverydayTools(query,group==='Unit conversions'?unit:group),...(group==='All'||group==='Files'?searchFileTools(query):[])]
   .filter(tool=>group!=='Unit conversions'||isConversionCategory(tool.category))
   .sort((a,b)=>group==='All'&&!query.trim()?Number(isConversionCategory(a.category))-Number(isConversionCategory(b.category)):0),[query,group,unit]);
  const lastPage=Math.max(0,Math.ceil(shown.length/pageSize)-1),current=Math.min(page,lastPage);
@@ -38,7 +39,7 @@ export function EverydayDirectory(){
      <input ref={search} aria-label="Search utilities" type="search" value={query} onChange={e=>{setQuery(e.target.value);setPage(0);}} placeholder="Try JSON, GST or kilograms"/>
      {query?<button aria-label="Clear search" type="button" onClick={()=>{setQuery('');setPage(0);search.current?.focus();}}><X size={18}/></button>:null}
     </div>
-    <p className="everyday-hero-note"><LockKeyhole size={15} aria-hidden="true"/> No uploads or sign-ups <span aria-hidden="true">·</span> {everydayTools.length} tools and presets</p>
+    <p className="everyday-hero-note"><LockKeyhole size={15} aria-hidden="true"/> No uploads or sign-ups <span aria-hidden="true">·</span> {everydayTools.length+fileTools.length} tools and presets</p>
    </div>
    <div className="everyday-orbit" aria-hidden="true"><span/><span/><span/><b><Layers3/></b></div>
   </header>
