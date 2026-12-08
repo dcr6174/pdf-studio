@@ -59,6 +59,10 @@ pages.push({path:'/lab/image-studio',content:await Promise.all(['app/lab/image-s
 pages.push({path:'/lab/creative-studio',content:(await readFile(new URL('app/lab/creative-studio/page.tsx',root),'utf8'))+(await readFile(new URL('components/creative-directory.tsx',root),'utf8'))+(await readFile(new URL('lib/lab-studios.ts',root),'utf8'))});
 pages.push({path:'/utilities',content:everydaySource+(await readFile(new URL('app/utilities/page.tsx',root),'utf8'))});
 pages.push(...everydayTools.map(t=>({path:'/utilities/'+t.slug,content:JSON.stringify(t)+t.run.toString()})));
+const audioSource=await readFile(new URL('lib/audio-tools.ts',root),'utf8');
+const {audioTools}=await import(asModule(audioSource));
+pages.push({path:'/media',content:audioSource+(await readFile(new URL('app/media/page.tsx',root),'utf8'))});
+pages.push(...audioTools.map(t=>({path:'/media/'+t.slug,content:JSON.stringify(t)})));
 const entries=pages.map(page=>{const hash=createHash('sha256').update(page.content).digest('hex');state[page.path]={hash,lastmod:old[page.path]?.hash===hash?old[page.path].lastmod:today};return {path:page.path,lastmod:state[page.path].lastmod};});
 entries.push(...[...imageTools,...creativeTools].map(t=>({path:'/lab/'+t.slug})));
 entries.push(...['/about','/contact','/check-it-yourself','/help','/terms','/faq'].map(path=>({path})));
