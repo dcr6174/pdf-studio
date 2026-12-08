@@ -1,7 +1,7 @@
 /** Local binary utilities. File contents never leave the browser. */
 export type FileResult={summary:string;download?:Blob;filename?:string};
 export type FileField={id:string;label:string;initial:string;min?:number;max?:number;choices?:string[]};
-export type FileUtility={slug:string;title:string;description:string;category:'Files';count:1|2;maxCount?:number;maxBytes:number;maxBatchBytes?:number;fields?:FileField[];sample:()=>File[];run:(files:File[],values:Record<string,string>)=>Promise<FileResult>};
+export type FileUtility={slug:string;title:string;description:string;category:'Files';count:1|2;maxCount?:number;maxBytes:number;maxBatchBytes?:number;browserOnly?:boolean;fields?:FileField[];sample:()=>File[];run:(files:File[],values:Record<string,string>)=>Promise<FileResult>};
 const MiB=1024*1024;
 const make=(text:string,name='sample.txt')=>new File([text],name,{type:'text/plain'});
 const standard=()=>[make('Hello, PDF Studio! తెలుగు\n')];
@@ -28,7 +28,7 @@ function identify(b:Uint8Array){
 }
 const report=(summary:string):FileResult=>({summary});
 const out=(summary:string,data:BlobPart,type:string,filename:string):FileResult=>({summary,download:new Blob([data],{type}),filename});
-function tool(slug:string,title:string,description:string,run:FileUtility['run'],options:Partial<Pick<FileUtility,'sample'|'count'|'maxCount'|'maxBytes'|'maxBatchBytes'|'fields'>>={}):FileUtility{return {slug,title,description,category:'Files',count:1,maxBytes:16*MiB,sample:standard,run,...options};}
+function tool(slug:string,title:string,description:string,run:FileUtility['run'],options:Partial<Pick<FileUtility,'sample'|'count'|'maxCount'|'maxBytes'|'maxBatchBytes'|'browserOnly'|'fields'>>={}):FileUtility{return {slug,title,description,category:'Files',count:1,maxBytes:16*MiB,sample:standard,run,...options};}
 
 type SubtitleCue={start:number;end:number;text:string;settings:boolean};
 type SubtitleDocument={format:'SRT'|'WebVTT';cues:SubtitleCue[];ignored:number};
@@ -197,6 +197,17 @@ export const fileTools:readonly FileUtility[]=[
    ...(first.length?['First '+first.length+' over-limit line numbers: '+first.join(', ')]:[]),
    'Counts Unicode code points, not visual columns. CRLF counts as one line break; a trailing newline does not add an empty line.'].join('\n'));
  },{maxBytes:4*MiB,sample:()=>[make('short\r\nthis line is longer\nతెలుగు 🌍\r')],fields:[wholeField('limit','Maximum characters per line',10,1,1000000)]})
+
+ ,tool('pptx-text-to-pdf','PowerPoint text to PDF','Turn readable text in PPTX slides into a searchable PDF in presentation order. Slide design and images are not preserved.',async([file])=>{
+  const {readPowerPointText}=await import('./powerpoint-text');
+  const slides=await readPowerPointText(await bytes(file));
+  const font=await fetch('/fonts/NotoSans-Regular.ttf');
+  if(!font.ok)throw Error('The PDF font could not load. Try again when online.');
+  const {textToPDF}=await import('./text-document');
+  const text=slides.map((slide,i)=>'Slide '+(i+1)+'\n'+(slide||'[No readable text on this slide]')).join('\n\n');
+  const pdf=await textToPDF(text,new Uint8Array(await font.arrayBuffer()));
+  return out('Converted text from '+slides.length+' slides in presentation order. Images, charts, animations, speaker notes and original layout are not preserved.',new Uint8Array(pdf),'application/pdf','pdf-studio-slides-text.pdf');
+ },{browserOnly:true,maxBytes:8*MiB,sample:()=>[new File([Uint8Array.from(atob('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'),c=>c.charCodeAt(0))],'sample-slides.pptx')]})
 
 ];
 const index=new Map(fileTools.map(t=>[t.slug,t]));

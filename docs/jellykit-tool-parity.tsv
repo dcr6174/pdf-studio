@@ -1,0 +1,549 @@
+reference_url	categories	pdf_studio_path	status
+https://jellykit.site/tools/add-caption/	images,social		needs-review
+https://jellykit.site/tools/add-days/	utilities	/utilities/add-days	slug-match-needs-review
+https://jellykit.site/tools/add-text-to-image/	images		needs-review
+https://jellykit.site/tools/age-calculator/	utilities		needs-review
+https://jellykit.site/tools/amount-in-words/	utilities,business		needs-review
+https://jellykit.site/tools/app-icon-generator/	images,developer		needs-review
+https://jellykit.site/tools/area-converter/	utilities		needs-review
+https://jellykit.site/tools/ascii-converter/	developer		needs-review
+https://jellykit.site/tools/ascii-table/	developer		needs-review
+https://jellykit.site/tools/aspect-ratio/	design,utilities	/utilities/aspect-ratio	slug-match-needs-review
+https://jellykit.site/tools/audio-converter/	media		needs-review
+https://jellykit.site/tools/audio-fade/	media		needs-review
+https://jellykit.site/tools/audio-inspector/	media		needs-review
+https://jellykit.site/tools/audio-joiner/	media		needs-review
+https://jellykit.site/tools/audio-pitch/	media		needs-review
+https://jellykit.site/tools/audio-spectrogram/	media		priority-gap
+https://jellykit.site/tools/audio-speed/	media		needs-review
+https://jellykit.site/tools/audio-tempo/	media		needs-review
+https://jellykit.site/tools/audio-trimmer/	media	/media/wav-trim	partial
+https://jellykit.site/tools/audio-volume/	media	/media/wav-gain	partial
+https://jellykit.site/tools/audio-waveform/	media		needs-review
+https://jellykit.site/tools/average-calculator/	utilities		needs-review
+https://jellykit.site/tools/avif-to-jpg/	images		needs-review
+https://jellykit.site/tools/avif-to-png/	images		needs-review
+https://jellykit.site/tools/axios-generator/	developer		needs-review
+https://jellykit.site/tools/background-generator/	images,design		needs-review
+https://jellykit.site/tools/barcode-generator/	utilities,business		needs-review
+https://jellykit.site/tools/base32-encoder/	developer		needs-review
+https://jellykit.site/tools/base64-decode/	developer	/utilities/base64-decode	slug-match-needs-review
+https://jellykit.site/tools/base64/	developer,security		needs-review
+https://jellykit.site/tools/batch-compress/	images		needs-review
+https://jellykit.site/tools/batch-convert/	images		needs-review
+https://jellykit.site/tools/batch-crop/	images		needs-review
+https://jellykit.site/tools/batch-images/	images,files		needs-review
+https://jellykit.site/tools/batch-rename/	files		priority-gap
+https://jellykit.site/tools/batch-resize/	images		needs-review
+https://jellykit.site/tools/batch-rotate/	images		needs-review
+https://jellykit.site/tools/bill-generator/	business		needs-review
+https://jellykit.site/tools/binary-converter/	developer		needs-review
+https://jellykit.site/tools/binaural-beats/	media		needs-review
+https://jellykit.site/tools/blur-image/	images		needs-review
+https://jellykit.site/tools/bmi-calculator/	utilities	/utilities/bmi-calculator	slug-match-needs-review
+https://jellykit.site/tools/bmp-to-png/	images		needs-review
+https://jellykit.site/tools/bold-text-generator/	text,social		needs-review
+https://jellykit.site/tools/border-radius/	design		needs-review
+https://jellykit.site/tools/break-even-calculator/	business		needs-review
+https://jellykit.site/tools/browser-info/	developer		needs-review
+https://jellykit.site/tools/browser-mockup/	images		needs-review
+https://jellykit.site/tools/bubble-text/	text,social		needs-review
+https://jellykit.site/tools/bytes-converter/	utilities		needs-review
+https://jellykit.site/tools/cagr-calculator/	utilities	/utilities/cagr-calculator	slug-match-needs-review
+https://jellykit.site/tools/calorie-calculator/	utilities		needs-review
+https://jellykit.site/tools/camel-case/	developer,text	/utilities/camel-case	slug-match-needs-review
+https://jellykit.site/tools/caption-formatter/	social		needs-review
+https://jellykit.site/tools/case-converter/	text		needs-review
+https://jellykit.site/tools/character-counter/	text	/utilities/character-counter	slug-match-needs-review
+https://jellykit.site/tools/chmod-calculator/	developer		needs-review
+https://jellykit.site/tools/cidr-splitter/	developer		needs-review
+https://jellykit.site/tools/circle-crop/	images		needs-review
+https://jellykit.site/tools/clamp-generator/	developer,design		needs-review
+https://jellykit.site/tools/code-point-converter/	developer		needs-review
+https://jellykit.site/tools/code-to-image/	developer,design,social		needs-review
+https://jellykit.site/tools/color-blindness-simulator/	images,design		needs-review
+https://jellykit.site/tools/color-extractor/	images,design		needs-review
+https://jellykit.site/tools/color-tools/	developer,design		needs-review
+https://jellykit.site/tools/colorize-image/	images		needs-review
+https://jellykit.site/tools/commission-calculator/	business		needs-review
+https://jellykit.site/tools/compound-interest/	utilities	/utilities/compound-interest	slug-match-needs-review
+https://jellykit.site/tools/constant-case/	developer,text		needs-review
+https://jellykit.site/tools/contact-sheet/	images,files		needs-review
+https://jellykit.site/tools/contrast-checker/	developer,design		needs-review
+https://jellykit.site/tools/conventional-commit/	developer		needs-review
+https://jellykit.site/tools/conversion-rate/	business		needs-review
+https://jellykit.site/tools/countdown-timer/	utilities		needs-review
+https://jellykit.site/tools/cpc-calculator/	business		needs-review
+https://jellykit.site/tools/cpm-calculator/	business		needs-review
+https://jellykit.site/tools/credit-note/	business		needs-review
+https://jellykit.site/tools/cron-helper/	developer		needs-review
+https://jellykit.site/tools/css-blob-generator/	design		needs-review
+https://jellykit.site/tools/css-button-generator/	design		needs-review
+https://jellykit.site/tools/css-formatter/	developer,design		needs-review
+https://jellykit.site/tools/css-minifier/	developer		needs-review
+https://jellykit.site/tools/css-noise-generator/	design		needs-review
+https://jellykit.site/tools/css-pattern-generator/	images,design		needs-review
+https://jellykit.site/tools/css-playground/	developer,design		needs-review
+https://jellykit.site/tools/css-shadow/	design		needs-review
+https://jellykit.site/tools/csv-analyzer/	data		needs-review
+https://jellykit.site/tools/csv-chart/	data		needs-review
+https://jellykit.site/tools/csv-cleaner/	data		needs-review
+https://jellykit.site/tools/csv-delimiter-converter/	data		needs-review
+https://jellykit.site/tools/csv-duplicates/	data		needs-review
+https://jellykit.site/tools/csv-formatter/	data		needs-review
+https://jellykit.site/tools/csv-merge-columns/	data		needs-review
+https://jellykit.site/tools/csv-missing/	data		needs-review
+https://jellykit.site/tools/csv-sort-filter/	data		needs-review
+https://jellykit.site/tools/csv-split-column/	data		needs-review
+https://jellykit.site/tools/csv-studio/	data		split-across-existing-utilities
+https://jellykit.site/tools/csv-to-json/	data	/utilities/csv-to-json	slug-match-needs-review
+https://jellykit.site/tools/csv-to-sql/	data,developer		needs-review
+https://jellykit.site/tools/csv-to-tsv/	data	/utilities/csv-to-tsv	slug-match-needs-review
+https://jellykit.site/tools/csv-validator/	data		needs-review
+https://jellykit.site/tools/ctr-calculator/	business		needs-review
+https://jellykit.site/tools/curl-converter/	developer		needs-review
+https://jellykit.site/tools/curl-generator/	developer		needs-review
+https://jellykit.site/tools/cursive-text-generator/	text,social		needs-review
+https://jellykit.site/tools/date-difference/	utilities		needs-review
+https://jellykit.site/tools/decrypt-file/	files,security		needs-review
+https://jellykit.site/tools/decrypt-text/	text,security		needs-review
+https://jellykit.site/tools/dice-roller/	utilities		needs-review
+https://jellykit.site/tools/diff-checker/	developer		needs-review
+https://jellykit.site/tools/discount-calculator/	utilities	/utilities/discount-calculator	slug-match-needs-review
+https://jellykit.site/tools/docx-to-pdf/	pdf	/tools/word-to-pdf	partial
+https://jellykit.site/tools/dot-case/	developer,text		needs-review
+https://jellykit.site/tools/dpi-calculator/	design,utilities		needs-review
+https://jellykit.site/tools/dtmf-generator/	media		needs-review
+https://jellykit.site/tools/duotone-generator/	images		needs-review
+https://jellykit.site/tools/duplicate-files/	files	/utilities/find-duplicate-files	source-match
+https://jellykit.site/tools/duplicate-word-finder/	text		needs-review
+https://jellykit.site/tools/duration-calculator/	utilities		needs-review
+https://jellykit.site/tools/ean-barcode/	utilities		needs-review
+https://jellykit.site/tools/edge-detection/	images		needs-review
+https://jellykit.site/tools/electricity-cost-calculator/	utilities		needs-review
+https://jellykit.site/tools/emboss-image/	images		needs-review
+https://jellykit.site/tools/emi-calculator/	utilities	/utilities/emi-calculator	slug-match-needs-review
+https://jellykit.site/tools/encrypt-file/	files,security		needs-review
+https://jellykit.site/tools/encrypt-text/	text,security		needs-review
+https://jellykit.site/tools/exif-remover/	security		needs-review
+https://jellykit.site/tools/exif-viewer/	security		needs-review
+https://jellykit.site/tools/expense-report/	business		needs-review
+https://jellykit.site/tools/exponent-calculator/	utilities		needs-review
+https://jellykit.site/tools/extract-audio/	media		needs-review
+https://jellykit.site/tools/extract-emails/	text	/utilities/extract-emails	slug-match-needs-review
+https://jellykit.site/tools/extract-hashtags/	text,social	/utilities/extract-hashtags	slug-match-needs-review
+https://jellykit.site/tools/extract-mentions/	text,social	/utilities/extract-mentions	slug-match-needs-review
+https://jellykit.site/tools/extract-numbers/	text	/utilities/extract-numbers	slug-match-needs-review
+https://jellykit.site/tools/extract-phone-numbers/	text		needs-review
+https://jellykit.site/tools/extract-urls/	text	/utilities/extract-urls	slug-match-needs-review
+https://jellykit.site/tools/factorial-calculator/	utilities		needs-review
+https://jellykit.site/tools/fancy-text-generator/	text,social		needs-review
+https://jellykit.site/tools/fancy-to-plain-text/	text		needs-review
+https://jellykit.site/tools/favicon-generator/	images,developer,design	/lab/favicon-generator	slug-match-needs-review
+https://jellykit.site/tools/fetch-generator/	developer		needs-review
+https://jellykit.site/tools/file-compare/	files	/utilities/file-compare	slug-match-needs-review
+https://jellykit.site/tools/file-hash/	developer,files,security		needs-review
+https://jellykit.site/tools/file-inspector/	files,security		needs-review
+https://jellykit.site/tools/file-size-analyzer/	files		needs-review
+https://jellykit.site/tools/file-type-detector/	files		needs-review
+https://jellykit.site/tools/film-grain/	images		needs-review
+https://jellykit.site/tools/find-replace/	text		needs-review
+https://jellykit.site/tools/folder-inspector/	files		needs-review
+https://jellykit.site/tools/font-inspector/	design		needs-review
+https://jellykit.site/tools/font-pairing/	design		needs-review
+https://jellykit.site/tools/fraction-calculator/	utilities		needs-review
+https://jellykit.site/tools/freelance-rate-calculator/	utilities,business		needs-review
+https://jellykit.site/tools/frequency-sweep/	media		needs-review
+https://jellykit.site/tools/fuel-cost-calculator/	utilities		needs-review
+https://jellykit.site/tools/gamma-correction/	images		needs-review
+https://jellykit.site/tools/gcd-lcm/	utilities		needs-review
+https://jellykit.site/tools/gif-frames/	images,media		needs-review
+https://jellykit.site/tools/gif-maker-media/	media		needs-review
+https://jellykit.site/tools/gif-maker/	images,media		needs-review
+https://jellykit.site/tools/gif-to-png/	images		needs-review
+https://jellykit.site/tools/git-branch-name/	developer		needs-review
+https://jellykit.site/tools/git-commands/	developer		needs-review
+https://jellykit.site/tools/github-url-parser/	developer		needs-review
+https://jellykit.site/tools/gitignore-generator/	developer		needs-review
+https://jellykit.site/tools/glassmorphism-generator/	design		needs-review
+https://jellykit.site/tools/golden-ratio/	developer,design,utilities		needs-review
+https://jellykit.site/tools/gradient-generator/	design		needs-review
+https://jellykit.site/tools/grayscale-image/	images		needs-review
+https://jellykit.site/tools/green-screen-remover/	images		needs-review
+https://jellykit.site/tools/grid-calculator/	developer,design,utilities		needs-review
+https://jellykit.site/tools/halftone-generator/	images		needs-review
+https://jellykit.site/tools/hash-generator/	developer,security		needs-review
+https://jellykit.site/tools/hashtag-formatter/	social		needs-review
+https://jellykit.site/tools/hex-decoder/	developer		needs-review
+https://jellykit.site/tools/hex-encoder/	developer		needs-review
+https://jellykit.site/tools/hex-viewer/	developer,files		needs-review
+https://jellykit.site/tools/html-decode/	developer		needs-review
+https://jellykit.site/tools/html-entities/	developer		needs-review
+https://jellykit.site/tools/html-formatter/	developer		needs-review
+https://jellykit.site/tools/html-minifier/	developer		needs-review
+https://jellykit.site/tools/html-playground/	developer		needs-review
+https://jellykit.site/tools/html-to-markdown/	text		needs-review
+https://jellykit.site/tools/html-to-pdf/	pdf,developer		needs-review
+https://jellykit.site/tools/http-client/	developer		needs-review
+https://jellykit.site/tools/http-headers-reference/	developer		needs-review
+https://jellykit.site/tools/http-status/	developer		needs-review
+https://jellykit.site/tools/httpie-generator/	developer		needs-review
+https://jellykit.site/tools/hue-shift/	images		needs-review
+https://jellykit.site/tools/image-border/	images	/lab/image-border	slug-match-needs-review
+https://jellykit.site/tools/image-color-blindness/	images		needs-review
+https://jellykit.site/tools/image-combine/	images		needs-review
+https://jellykit.site/tools/image-compare/	images		needs-review
+https://jellykit.site/tools/image-compress/	images		needs-review
+https://jellykit.site/tools/image-convert/	images		needs-review
+https://jellykit.site/tools/image-crop/	images	/lab/image-crop	slug-match-needs-review
+https://jellykit.site/tools/image-dimensions/	images	/utilities/image-requirements-audit	partial
+https://jellykit.site/tools/image-effects/	images		needs-review
+https://jellykit.site/tools/image-filters/	images		needs-review
+https://jellykit.site/tools/image-flip/	images		needs-review
+https://jellykit.site/tools/image-metadata/	images,security		needs-review
+https://jellykit.site/tools/image-optimizer/	images		needs-review
+https://jellykit.site/tools/image-palette/	images,design		needs-review
+https://jellykit.site/tools/image-pixelate/	images	/lab/image-pixelate	slug-match-needs-review
+https://jellykit.site/tools/image-redact/	images,security		needs-review
+https://jellykit.site/tools/image-resize/	images		needs-review
+https://jellykit.site/tools/image-rotate/	images	/lab/image-rotate	slug-match-needs-review
+https://jellykit.site/tools/image-split/	images		needs-review
+https://jellykit.site/tools/image-to-ascii/	images,text		needs-review
+https://jellykit.site/tools/image-to-base64/	images,developer		needs-review
+https://jellykit.site/tools/image-to-ico/	images		needs-review
+https://jellykit.site/tools/image-transform/	images		needs-review
+https://jellykit.site/tools/image-viewer/	images		needs-review
+https://jellykit.site/tools/image-watermark/	images	/lab/image-watermark	slug-match-needs-review
+https://jellykit.site/tools/images-to-pdf/	images,pdf	/tools/images-to-pdf	slug-match-needs-review
+https://jellykit.site/tools/inflation-calculator/	utilities	/utilities/inflation-calculator	slug-match-needs-review
+https://jellykit.site/tools/instagram-post-image/	social		needs-review
+https://jellykit.site/tools/instagram-story-image/	social		needs-review
+https://jellykit.site/tools/invert-image/	images		needs-review
+https://jellykit.site/tools/invoice-generator/	business		priority-gap
+https://jellykit.site/tools/invoice-hours/	business		needs-review
+https://jellykit.site/tools/ip-converter/	developer		needs-review
+https://jellykit.site/tools/ip-range-to-cidr/	developer		needs-review
+https://jellykit.site/tools/ipv6-calculator/	developer		needs-review
+https://jellykit.site/tools/iso-8601-formatter/	utilities		needs-review
+https://jellykit.site/tools/italic-text-generator/	text,social		needs-review
+https://jellykit.site/tools/javascript-playground/	developer		needs-review
+https://jellykit.site/tools/jpg-to-png/	images	/lab/jpg-to-png	slug-match-needs-review
+https://jellykit.site/tools/jpg-to-webp/	images		needs-review
+https://jellykit.site/tools/json-diff/	data,developer		needs-review
+https://jellykit.site/tools/json-escape/	data,developer		needs-review
+https://jellykit.site/tools/json-flatten/	data,developer		needs-review
+https://jellykit.site/tools/json-formatter/	data,developer	/utilities/json-formatter	slug-match-needs-review
+https://jellykit.site/tools/json-minifier/	data,developer	/utilities/json-minifier	slug-match-needs-review
+https://jellykit.site/tools/json-path/	data,developer		needs-review
+https://jellykit.site/tools/json-schema/	data,developer		needs-review
+https://jellykit.site/tools/json-sort-keys/	data,developer	/utilities/json-sort-keys	slug-match-needs-review
+https://jellykit.site/tools/json-studio/	data,developer	/utilities/json-formatter	partial
+https://jellykit.site/tools/json-to-csv/	data	/utilities/json-to-csv	slug-match-needs-review
+https://jellykit.site/tools/json-to-sql/	data,developer		needs-review
+https://jellykit.site/tools/json-to-typescript/	data,developer		needs-review
+https://jellykit.site/tools/json-unescape/	data,developer		needs-review
+https://jellykit.site/tools/json-unflatten/	data,developer		needs-review
+https://jellykit.site/tools/json-validator/	data,developer	/utilities/json-validator	slug-match-needs-review
+https://jellykit.site/tools/json-viewer/	data,developer		needs-review
+https://jellykit.site/tools/jwt-decoder/	developer,security	/utilities/jwt-decoder	slug-match-needs-review
+https://jellykit.site/tools/jwt-generator/	developer,security		needs-review
+https://jellykit.site/tools/jwt-inspect/	security		needs-review
+https://jellykit.site/tools/kebab-case/	developer,text	/utilities/kebab-case	slug-match-needs-review
+https://jellykit.site/tools/key-pair-generator/	developer,security		needs-review
+https://jellykit.site/tools/keyboard-tester/	developer		needs-review
+https://jellykit.site/tools/laptop-mockup/	images		needs-review
+https://jellykit.site/tools/latex-editor/	pdf,text		needs-review
+https://jellykit.site/tools/length-converter/	utilities		needs-review
+https://jellykit.site/tools/line-break-formatter/	social		needs-review
+https://jellykit.site/tools/line-counter/	text	/utilities/line-counter	slug-match-needs-review
+https://jellykit.site/tools/line-numbers/	text		needs-review
+https://jellykit.site/tools/linkedin-banner-image/	social		needs-review
+https://jellykit.site/tools/linkedin-post-image/	social		needs-review
+https://jellykit.site/tools/loan-calculator/	utilities		needs-review
+https://jellykit.site/tools/logarithm-calculator/	utilities		needs-review
+https://jellykit.site/tools/lorem-ipsum/	text,design		needs-review
+https://jellykit.site/tools/lowercase/	developer,text	/utilities/lowercase	slug-match-needs-review
+https://jellykit.site/tools/macos-window-frame/	images		needs-review
+https://jellykit.site/tools/markdown-diff/	text		needs-review
+https://jellykit.site/tools/markdown-editor/	text		needs-review
+https://jellykit.site/tools/markdown-formatter/	text		needs-review
+https://jellykit.site/tools/markdown-link-extractor/	text		needs-review
+https://jellykit.site/tools/markdown-preview/	text		needs-review
+https://jellykit.site/tools/markdown-to-html/	text		needs-review
+https://jellykit.site/tools/markdown-to-pdf/	pdf,text	/tools/markdown-to-pdf	slug-match-needs-review
+https://jellykit.site/tools/markdown-toc/	text		needs-review
+https://jellykit.site/tools/markup-calculator/	business	/utilities/markup-calculator	slug-match-needs-review
+https://jellykit.site/tools/meme-generator/	images,social		needs-review
+https://jellykit.site/tools/mesh-gradient-generator/	images,design		needs-review
+https://jellykit.site/tools/metronome/	utilities,media		needs-review
+https://jellykit.site/tools/mime-lookup/	developer,files		needs-review
+https://jellykit.site/tools/mock-csv/	data,developer		needs-review
+https://jellykit.site/tools/mock-data-generator/	data,developer		needs-review
+https://jellykit.site/tools/mock-json/	developer		needs-review
+https://jellykit.site/tools/modulo-calculator/	utilities		needs-review
+https://jellykit.site/tools/morse-code/	developer		needs-review
+https://jellykit.site/tools/mortgage-calculator/	utilities,business		needs-review
+https://jellykit.site/tools/mute-video/	media		needs-review
+https://jellykit.site/tools/nanoid-generator/	developer		needs-review
+https://jellykit.site/tools/neo-brutalism-generator/	design		needs-review
+https://jellykit.site/tools/neumorphism-generator/	design		needs-review
+https://jellykit.site/tools/noise-generator/	utilities,media		needs-review
+https://jellykit.site/tools/noise-texture-generator/	images,design		needs-review
+https://jellykit.site/tools/normalize-audio/	media		needs-review
+https://jellykit.site/tools/number-base-converter/	developer,utilities		needs-review
+https://jellykit.site/tools/number-to-words/	utilities		needs-review
+https://jellykit.site/tools/octal-converter/	developer		needs-review
+https://jellykit.site/tools/og-image-maker/	developer,social		needs-review
+https://jellykit.site/tools/pace-calculator/	utilities	/utilities/pace-calculator	slug-match-needs-review
+https://jellykit.site/tools/packing-slip/	business		priority-gap
+https://jellykit.site/tools/palette-generator/	design		needs-review
+https://jellykit.site/tools/paragraph-counter/	text	/utilities/paragraph-counter	slug-match-needs-review
+https://jellykit.site/tools/pascal-case/	developer,text	/utilities/pascal-case	slug-match-needs-review
+https://jellykit.site/tools/passphrase-generator/	security		needs-review
+https://jellykit.site/tools/password-generator/	security	/utilities/password-generator	slug-match-needs-review
+https://jellykit.site/tools/path-case/	developer,text		needs-review
+https://jellykit.site/tools/pattern-generator/	images,design		needs-review
+https://jellykit.site/tools/pdf-add-date/	pdf		needs-review
+https://jellykit.site/tools/pdf-annotate/	pdf		needs-review
+https://jellykit.site/tools/pdf-attachments/	pdf		needs-review
+https://jellykit.site/tools/pdf-bates/	pdf		needs-review
+https://jellykit.site/tools/pdf-booklet/	pdf	/tools/pdf-booklet	slug-match-needs-review
+https://jellykit.site/tools/pdf-change-password/	pdf,security		needs-review
+https://jellykit.site/tools/pdf-color-space/	pdf		needs-review
+https://jellykit.site/tools/pdf-compare/	pdf		needs-review
+https://jellykit.site/tools/pdf-compress/	pdf	/tools/compress-pdf	source-match
+https://jellykit.site/tools/pdf-crop/	pdf		needs-review
+https://jellykit.site/tools/pdf-delete-blank/	pdf		needs-review
+https://jellykit.site/tools/pdf-delete-pages/	pdf		needs-review
+https://jellykit.site/tools/pdf-duplicate/	pdf		needs-review
+https://jellykit.site/tools/pdf-editor/	pdf		needs-review
+https://jellykit.site/tools/pdf-extract-odd-even/	pdf		needs-review
+https://jellykit.site/tools/pdf-extract/	pdf		needs-review
+https://jellykit.site/tools/pdf-flatten/	pdf		needs-review
+https://jellykit.site/tools/pdf-fonts/	pdf		needs-review
+https://jellykit.site/tools/pdf-header-footer/	pdf		needs-review
+https://jellykit.site/tools/pdf-images/	images,pdf		needs-review
+https://jellykit.site/tools/pdf-inspector/	pdf		needs-review
+https://jellykit.site/tools/pdf-interleave/	pdf		needs-review
+https://jellykit.site/tools/pdf-margins/	pdf		needs-review
+https://jellykit.site/tools/pdf-merge/	pdf	/tools/merge-pdf	source-match
+https://jellykit.site/tools/pdf-n-up/	pdf		needs-review
+https://jellykit.site/tools/pdf-organizer/	pdf	/tools/organize-pdf	source-match
+https://jellykit.site/tools/pdf-page-counter/	pdf		needs-review
+https://jellykit.site/tools/pdf-page-dimensions/	pdf		needs-review
+https://jellykit.site/tools/pdf-page-numbers/	pdf		needs-review
+https://jellykit.site/tools/pdf-presentation/	pdf		needs-review
+https://jellykit.site/tools/pdf-protect/	pdf,security		needs-review
+https://jellykit.site/tools/pdf-redact/	pdf,security		needs-review
+https://jellykit.site/tools/pdf-remove-metadata/	pdf,security		needs-review
+https://jellykit.site/tools/pdf-reorder/	pdf		needs-review
+https://jellykit.site/tools/pdf-resize/	pdf		needs-review
+https://jellykit.site/tools/pdf-restrict/	pdf,security		needs-review
+https://jellykit.site/tools/pdf-reverse/	pdf		needs-review
+https://jellykit.site/tools/pdf-rotate/	pdf	/tools/rotate-pdf	source-match
+https://jellykit.site/tools/pdf-screenshot/	pdf		needs-review
+https://jellykit.site/tools/pdf-sign/	pdf	/tools/sign-pdf	source-match
+https://jellykit.site/tools/pdf-size-analyzer/	pdf		needs-review
+https://jellykit.site/tools/pdf-split/	pdf	/tools/split-pdf	source-match
+https://jellykit.site/tools/pdf-structure/	pdf		needs-review
+https://jellykit.site/tools/pdf-studio/	pdf		needs-review
+https://jellykit.site/tools/pdf-to-html/	pdf	/tools/pdf-to-html	slug-match-needs-review
+https://jellykit.site/tools/pdf-to-images/	images,pdf		needs-review
+https://jellykit.site/tools/pdf-to-jpg/	pdf	/tools/pdf-to-jpg	slug-match-needs-review
+https://jellykit.site/tools/pdf-to-png/	pdf	/tools/pdf-to-png	slug-match-needs-review
+https://jellykit.site/tools/pdf-to-text/	pdf,text	/tools/extract-text	source-match
+https://jellykit.site/tools/pdf-to-webp/	pdf	/tools/pdf-to-webp	slug-match-needs-review
+https://jellykit.site/tools/pdf-unlock/	pdf,security		needs-review
+https://jellykit.site/tools/pdf-version/	pdf		needs-review
+https://jellykit.site/tools/pdf-viewer/	pdf	/tools/pdf-reader	source-match
+https://jellykit.site/tools/pdf-watermark/	pdf		needs-review
+https://jellykit.site/tools/pdf-word-counter/	pdf	/tools/pdf-word-counter	slug-match-needs-review
+https://jellykit.site/tools/percentage-calculator/	utilities	/utilities/percentage-calculator	slug-match-needs-review
+https://jellykit.site/tools/percentage-change/	utilities	/utilities/percentage-change	slug-match-needs-review
+https://jellykit.site/tools/percentile-calculator/	data		needs-review
+https://jellykit.site/tools/phone-mockup/	images		needs-review
+https://jellykit.site/tools/photo-editor/	images		needs-review
+https://jellykit.site/tools/photo-to-sketch/	images		needs-review
+https://jellykit.site/tools/pin-generator/	security		needs-review
+https://jellykit.site/tools/pixel-art-maker/	images		needs-review
+https://jellykit.site/tools/placeholder-image/	images,developer,design		needs-review
+https://jellykit.site/tools/png-to-jpg/	images	/lab/png-to-jpg	slug-match-needs-review
+https://jellykit.site/tools/png-to-webp/	images		needs-review
+https://jellykit.site/tools/pomodoro-timer/	utilities		needs-review
+https://jellykit.site/tools/posterize-image/	images		needs-review
+https://jellykit.site/tools/pptx-to-pdf/	pdf	/utilities/pptx-text-to-pdf	partial-text-only
+https://jellykit.site/tools/prime-checker/	utilities		needs-review
+https://jellykit.site/tools/profile-picture-maker/	social		needs-review
+https://jellykit.site/tools/profit-margin/	business	/utilities/profit-margin	slug-match-needs-review
+https://jellykit.site/tools/proforma-invoice/	business		needs-review
+https://jellykit.site/tools/proportion-calculator/	utilities		needs-review
+https://jellykit.site/tools/purchase-order/	business		needs-review
+https://jellykit.site/tools/px-to-rem/	developer,design,utilities		needs-review
+https://jellykit.site/tools/qr-generator/	utilities,business,social		needs-review
+https://jellykit.site/tools/qr-scanner/	utilities		needs-review
+https://jellykit.site/tools/quadratic-solver/	utilities		needs-review
+https://jellykit.site/tools/query-string-builder/	developer	/utilities/query-string-builder	slug-match-needs-review
+https://jellykit.site/tools/query-string-parser/	developer	/utilities/query-string-parser	slug-match-needs-review
+https://jellykit.site/tools/quote-generator/	business		needs-review
+https://jellykit.site/tools/random-base64/	security		needs-review
+https://jellykit.site/tools/random-color/	utilities		needs-review
+https://jellykit.site/tools/random-hex/	security	/utilities/random-hex	slug-match-needs-review
+https://jellykit.site/tools/random-name/	utilities		needs-review
+https://jellykit.site/tools/random-number/	utilities	/utilities/random-number	slug-match-needs-review
+https://jellykit.site/tools/random-picker/	utilities		needs-review
+https://jellykit.site/tools/random-string/	developer,security		needs-review
+https://jellykit.site/tools/ratio-calculator/	utilities		needs-review
+https://jellykit.site/tools/reading-time/	text	/utilities/reading-time	slug-match-needs-review
+https://jellykit.site/tools/receipt-generator/	business		priority-gap
+https://jellykit.site/tools/regex-escape/	developer		needs-review
+https://jellykit.site/tools/regex-library/	developer		needs-review
+https://jellykit.site/tools/regex-match-extractor/	developer		needs-review
+https://jellykit.site/tools/regex-splitter/	developer		needs-review
+https://jellykit.site/tools/regex-tester/	developer		needs-review
+https://jellykit.site/tools/relative-time/	utilities		needs-review
+https://jellykit.site/tools/remove-background/	images		needs-review
+https://jellykit.site/tools/remove-duplicate-lines/	text	/utilities/remove-duplicate-lines	slug-match-needs-review
+https://jellykit.site/tools/remove-empty-lines/	text	/utilities/remove-empty-lines	slug-match-needs-review
+https://jellykit.site/tools/remove-extra-spaces/	text		needs-review
+https://jellykit.site/tools/remove-metadata/	images,security		needs-review
+https://jellykit.site/tools/remove-silence/	media		needs-review
+https://jellykit.site/tools/remove-white-background/	images		needs-review
+https://jellykit.site/tools/repeated-phrase-finder/	text		needs-review
+https://jellykit.site/tools/resolution-calculator/	utilities		needs-review
+https://jellykit.site/tools/responsive-font-calculator/	design		needs-review
+https://jellykit.site/tools/revenue-calculator/	business		needs-review
+https://jellykit.site/tools/reverse-audio/	media		needs-review
+https://jellykit.site/tools/reverse-lines/	text	/utilities/reverse-lines	slug-match-needs-review
+https://jellykit.site/tools/roas-calculator/	business		needs-review
+https://jellykit.site/tools/roi-calculator/	utilities,business		needs-review
+https://jellykit.site/tools/roman-numerals/	utilities		needs-review
+https://jellykit.site/tools/rot13/	developer	/utilities/rot13	slug-match-needs-review
+https://jellykit.site/tools/rounded-corners/	images		needs-review
+https://jellykit.site/tools/rsa-key-generator/	developer,security		needs-review
+https://jellykit.site/tools/rule-of-72/	utilities		needs-review
+https://jellykit.site/tools/salary-calculator/	utilities,business		needs-review
+https://jellykit.site/tools/savings-goal/	utilities		needs-review
+https://jellykit.site/tools/scientific-calculator-pro/	utilities		needs-review
+https://jellykit.site/tools/scientific-calculator/	utilities		needs-review
+https://jellykit.site/tools/screen-recorder/	media		needs-review
+https://jellykit.site/tools/screenshot-stitch-horizontal/	images		needs-review
+https://jellykit.site/tools/screenshot-stitch-vertical/	images		needs-review
+https://jellykit.site/tools/screenshot-studio/	images		priority-gap
+https://jellykit.site/tools/secret-generator/	developer,security		needs-review
+https://jellykit.site/tools/semver-calculator/	developer		needs-review
+https://jellykit.site/tools/semver-parser/	developer		needs-review
+https://jellykit.site/tools/sentence-case/	developer,text	/utilities/sentence-case	slug-match-needs-review
+https://jellykit.site/tools/sentence-counter/	text	/utilities/sentence-counter	slug-match-needs-review
+https://jellykit.site/tools/sepia-filter/	images		needs-review
+https://jellykit.site/tools/sharpen-image/	images		needs-review
+https://jellykit.site/tools/shuffle-lines/	text		needs-review
+https://jellykit.site/tools/signature-extractor/	images,business		needs-review
+https://jellykit.site/tools/simple-interest/	utilities,business	/utilities/simple-interest	slug-match-needs-review
+https://jellykit.site/tools/sip-calculator/	utilities	/utilities/sip-calculator	slug-match-needs-review
+https://jellykit.site/tools/slug-generator/	developer,text	/utilities/slug-generator	slug-match-needs-review
+https://jellykit.site/tools/small-caps-text/	text,social		needs-review
+https://jellykit.site/tools/smart-quotes/	text		needs-review
+https://jellykit.site/tools/snake-case/	developer,text	/utilities/snake-case	slug-match-needs-review
+https://jellykit.site/tools/social-character-counter/	social		needs-review
+https://jellykit.site/tools/social-image-maker/	social		priority-gap
+https://jellykit.site/tools/social-image-resizer/	social		needs-review
+https://jellykit.site/tools/solarize-image/	images		needs-review
+https://jellykit.site/tools/sort-lines/	text	/utilities/sort-lines	slug-match-needs-review
+https://jellykit.site/tools/spacing-calculator/	design		needs-review
+https://jellykit.site/tools/speed-converter/	utilities		needs-review
+https://jellykit.site/tools/split-bill/	utilities	/utilities/split-bill	slug-match-needs-review
+https://jellykit.site/tools/sprite-sheet-generator/	images,developer,design		needs-review
+https://jellykit.site/tools/sql-formatter/	developer		needs-review
+https://jellykit.site/tools/sql-in-clause/	developer		needs-review
+https://jellykit.site/tools/sql-insert-generator/	developer		needs-review
+https://jellykit.site/tools/sql-minifier/	developer		needs-review
+https://jellykit.site/tools/ssh-key-generator/	developer,security		needs-review
+https://jellykit.site/tools/standard-deviation/	data		needs-review
+https://jellykit.site/tools/statistics-calculator/	data,utilities		needs-review
+https://jellykit.site/tools/stereo-to-mono/	media		needs-review
+https://jellykit.site/tools/stopwatch/	utilities		needs-review
+https://jellykit.site/tools/strikethrough-text/	text,social		needs-review
+https://jellykit.site/tools/strip-html-tags/	text		needs-review
+https://jellykit.site/tools/subnet-calculator/	developer		needs-review
+https://jellykit.site/tools/svg-inspector/	design		needs-review
+https://jellykit.site/tools/svg-optimizer/	design		needs-review
+https://jellykit.site/tools/svg-to-png/	images,design		needs-review
+https://jellykit.site/tools/svg-tools/	design		needs-review
+https://jellykit.site/tools/temperature-converter/	utilities		needs-review
+https://jellykit.site/tools/text-analyzer/	text		needs-review
+https://jellykit.site/tools/text-cleaner/	text		needs-review
+https://jellykit.site/tools/text-diff/	text		needs-review
+https://jellykit.site/tools/text-favicon/	images,design		needs-review
+https://jellykit.site/tools/text-redactor/	text,security		needs-review
+https://jellykit.site/tools/text-shadow-generator/	design		needs-review
+https://jellykit.site/tools/text-to-pdf/	pdf,text		needs-review
+https://jellykit.site/tools/thread-splitter/	social		needs-review
+https://jellykit.site/tools/threshold-image/	images		needs-review
+https://jellykit.site/tools/time-calculator/	utilities		needs-review
+https://jellykit.site/tools/timer/	utilities		needs-review
+https://jellykit.site/tools/timestamp-converter/	developer,utilities		needs-review
+https://jellykit.site/tools/timezone-converter/	utilities		needs-review
+https://jellykit.site/tools/tip-calculator/	utilities	/utilities/tip-calculator	slug-match-needs-review
+https://jellykit.site/tools/title-case/	developer,text	/utilities/title-case	slug-match-needs-review
+https://jellykit.site/tools/tone-generator/	utilities,media		needs-review
+https://jellykit.site/tools/totp-generator/	developer,security		needs-review
+https://jellykit.site/tools/trim-whitespace/	text		needs-review
+https://jellykit.site/tools/tsv-to-csv/	data	/utilities/tsv-to-csv	slug-match-needs-review
+https://jellykit.site/tools/type-scale/	design		needs-review
+https://jellykit.site/tools/unicode-converter/	developer		needs-review
+https://jellykit.site/tools/unicode-inspector/	developer,text		needs-review
+https://jellykit.site/tools/unit-converter/	utilities		needs-review
+https://jellykit.site/tools/unit-price/	utilities		needs-review
+https://jellykit.site/tools/unix-timestamp/	developer,utilities		needs-review
+https://jellykit.site/tools/upc-barcode/	utilities		needs-review
+https://jellykit.site/tools/uppercase/	developer,text	/utilities/uppercase	slug-match-needs-review
+https://jellykit.site/tools/upside-down-text/	text,social		needs-review
+https://jellykit.site/tools/url-cleaner/	developer,social,security		needs-review
+https://jellykit.site/tools/url-decoder/	developer		needs-review
+https://jellykit.site/tools/url-encoder/	developer		needs-review
+https://jellykit.site/tools/url-parser/	developer	/utilities/url-parser	slug-match-needs-review
+https://jellykit.site/tools/user-agent/	developer		needs-review
+https://jellykit.site/tools/utm-builder/	developer,business,social		needs-review
+https://jellykit.site/tools/utm-cleaner/	developer		needs-review
+https://jellykit.site/tools/uuid-generator/	developer,security	/utilities/uuid-generator	slug-match-needs-review
+https://jellykit.site/tools/vat-calculator/	utilities,business		needs-review
+https://jellykit.site/tools/vcard-qr/	utilities,business		needs-review
+https://jellykit.site/tools/video-compress/	media		needs-review
+https://jellykit.site/tools/video-converter/	media		needs-review
+https://jellykit.site/tools/video-crop/	media		needs-review
+https://jellykit.site/tools/video-frames/	media	/media/video-frame-capture	partial
+https://jellykit.site/tools/video-inspector/	media		needs-review
+https://jellykit.site/tools/video-resize/	media		needs-review
+https://jellykit.site/tools/video-rotate/	media		needs-review
+https://jellykit.site/tools/video-speed/	media		needs-review
+https://jellykit.site/tools/video-thumbnails/	media	/media/video-contact-sheet	source-match
+https://jellykit.site/tools/video-to-gif/	media	/media/video-to-gif	slug-match-needs-review
+https://jellykit.site/tools/video-trim/	media		needs-review
+https://jellykit.site/tools/viewport-calculator/	developer,design,utilities		needs-review
+https://jellykit.site/tools/vignette-effect/	images		needs-review
+https://jellykit.site/tools/voice-recorder/	media		needs-review
+https://jellykit.site/tools/volume-converter/	utilities		needs-review
+https://jellykit.site/tools/webcam-photo/	images,media		needs-review
+https://jellykit.site/tools/webcam-recorder/	media		needs-review
+https://jellykit.site/tools/webp-to-jpg/	images		needs-review
+https://jellykit.site/tools/webp-to-png/	images		needs-review
+https://jellykit.site/tools/week-number/	utilities		needs-review
+https://jellykit.site/tools/weight-converter/	utilities		needs-review
+https://jellykit.site/tools/weighted-average/	utilities		needs-review
+https://jellykit.site/tools/whitespace-visualizer/	developer,text		needs-review
+https://jellykit.site/tools/wifi-qr/	utilities		needs-review
+https://jellykit.site/tools/windows-window-frame/	images		needs-review
+https://jellykit.site/tools/word-counter/	text	/utilities/word-counter	slug-match-needs-review
+https://jellykit.site/tools/working-days/	utilities		needs-review
+https://jellykit.site/tools/world-clock/	utilities		needs-review
+https://jellykit.site/tools/x-header-image/	social		needs-review
+https://jellykit.site/tools/x-post-image/	social		needs-review
+https://jellykit.site/tools/xml-formatter/	developer		needs-review
+https://jellykit.site/tools/xml-validator/	developer		needs-review
+https://jellykit.site/tools/yaml-formatter/	developer		needs-review
+https://jellykit.site/tools/yaml-json/	data,developer		needs-review
+https://jellykit.site/tools/youtube-banner-image/	social		needs-review
+https://jellykit.site/tools/youtube-thumbnail-image/	social		needs-review
+https://jellykit.site/tools/zip-browser/	files		priority-gap
+https://jellykit.site/tools/zip-create/	files		needs-review
+https://jellykit.site/tools/zip-tool/	files		priority-gap

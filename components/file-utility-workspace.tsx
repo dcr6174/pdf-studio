@@ -2,7 +2,7 @@
 import {useEffect,useRef,useState} from 'react';
 import {ArrowLeft,ArrowRight,Clipboard,Download,FileUp,FlaskConical,LockKeyhole,RotateCcw} from 'lucide-react';
 import Link from '@/components/browser-link';
-import {defaultFileValues,fileCountLabel,fileTools,getFileTool,runFileTool,validFileCount,type FileResult} from '@/lib/file-tools';
+import {defaultFileValues,fileCountLabel,getFileTool,runFileTool,validFileCount,type FileResult} from '@/lib/file-tools';
 import './everyday-tools.css';
 
 export function FileUtilityWorkspace({slug}:{slug:string}){
@@ -51,6 +51,5 @@ export function FileUtilityWorkspace({slug}:{slug:string}){
   </form>
   <p role="status" className="everyday-notice">{notice||(result?'Result ready.':'')}</p>
   <p className="everyday-privacy">Files are read locally. No file content or filename is uploaded. A matching signature or checksum does not establish whether a file is safe.</p>
-  <nav className="everyday-related" aria-label="Related file utilities"><h2>More file tools</h2>{fileTools.filter(t=>t.slug!==slug).slice(0,3).map(t=><Link key={t.slug} href={'/utilities/'+t.slug}>{t.title} <ArrowRight size={16} aria-hidden="true"/></Link>)}</nav>
  </section>;
 }
