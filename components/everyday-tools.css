@@ -1,0 +1,21 @@
+.everyday-page{width:100%;max-width:1120px;margin:0 auto;padding:32px 20px 100px;box-sizing:border-box;color:var(--foreground)}
+.everyday-page h1{font-size:clamp(28px,4vw,44px);line-height:1.15;margin:12px 0}
+.everyday-page p{line-height:1.6;color:var(--muted)}
+.everyday-search,.everyday-editor label{display:grid;gap:8px;font-weight:600}
+.everyday-search input,.everyday-editor textarea{box-sizing:border-box;width:100%;min-width:0;border:1px solid var(--border);border-radius:12px;background:var(--card);color:var(--foreground);padding:12px;font:inherit}
+.everyday-categories,.everyday-actions{display:flex;flex-wrap:wrap;gap:8px;margin:14px 0}
+.everyday-categories button,.everyday-actions button:not(.primary){min-height:44px;border:1px solid var(--border);background:var(--card);color:var(--foreground);border-radius:9px;padding:8px 14px;cursor:pointer}
+.everyday-categories button[aria-pressed=true]{border-color:var(--primary);color:var(--primary)}
+.everyday-actions button:disabled{opacity:.5;cursor:not-allowed}
+.everyday-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,230px),1fr));gap:12px}
+.everyday-card{display:block;padding:18px;border:1px solid var(--border);border-radius:14px;color:var(--foreground);background:var(--card);text-decoration:none;min-width:0}
+.everyday-card:hover{border-color:var(--primary)}
+.everyday-card span,.everyday-eyebrow{font-size:12px;font-weight:600;color:var(--muted)}
+.everyday-card h2{font-size:17px;margin:8px 0}
+.everyday-card p{font-size:14px;margin:0}
+.everyday-editor{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:20px;margin-top:24px}
+.everyday-editor textarea{display:block;min-height:240px;resize:vertical;margin-top:8px;font-family:ui-monospace,monospace}
+.everyday-page .everyday-error{color:var(--foreground);border-left:3px solid #e05252;padding-left:12px}
+.everyday-privacy{font-size:13px}
+.everyday-page :is(a,button,input,textarea):focus-visible{outline:2px solid var(--primary);outline-offset:3px}
+@media(max-width:700px){.everyday-editor{grid-template-columns:1fr}.everyday-page{padding-inline:16px}.everyday-editor textarea{min-height:180px}}
