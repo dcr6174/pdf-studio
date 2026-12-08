@@ -292,7 +292,7 @@ function App({initialTool='home',initialHeading,initialOptions,initialActionLabe
         }) => { if (!tools.some(t => t.id === input.toolId))
             throw new Error('Unknown tool'); if (queue.current || busy || loading)
             throw new Error('The workspace is busy'); if(view==='native-text'&&textDirty&&input.toolId!==view)throw new Error('Keep or discard text edits before switching tools.'); navigate(input.toolId); return { opened: input.toolId }; } }, { signal: life.signal })).catch(() => { }); return () => life.abort(); }, [busy, loading,view,textDirty,navigate]);
-    useEffect(()=>{searchAction.current=()=>{if(busy||loading||(view==='native-text'&&textDirty)){toast('Finish processing or keep your text edits before searching.');return;}if(view==='home'&&matchMedia('(max-width:767px)').matches){document.getElementById('mobile-home-search')?.focus();return;}setSearchOpen(true);};});
+    useEffect(()=>{searchAction.current=()=>{if(busy||loading||(view==='native-text'&&textDirty)){toast('Finish processing or keep your text edits before searching.');return;}if(view==='home'){const homeSearch=document.getElementById('mobile-home-search');if(homeSearch){homeSearch.focus();return;}}setSearchOpen(true);};});
     async function ingest(list: File[], target = view, confirmed=false, openMode:'auto'|'replace'|'append'='append') {
       if(target==='scan'||target==='images')list=list.map(normalizeCameraFile);
       const appends=openMode==='append'||(openMode==='auto'&&(isMulti(target)||batchMode||target==='home'));
