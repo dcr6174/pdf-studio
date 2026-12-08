@@ -85,6 +85,9 @@ jobs:
       - name: Site maintenance regressions
         if: ${{ !cancelled() && steps.install.outcome == 'success' }}
         run: node checks/verify-site-maintenance.mjs && node checks/verify-responsive-layout.mjs && node checks/verify-device-layout.mjs
+      - name: Everyday utility engine regressions
+        if: ${{ !cancelled() && steps.install.outcome == 'success' }}
+        run: node --experimental-strip-types checks/verify-everyday-tools.mjs
       - name: Production build
         if: ${{ !cancelled() && steps.install.outcome == 'success' }}
         run: npm run build:public
