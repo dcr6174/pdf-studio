@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
-import {everydayTools, everydayCategories, runEverydayTool, searchEverydayTools} from '../lib/everyday-tools.ts';
+import {indiaSalaryTax2026,everydayTools, everydayCategories, runEverydayTool, searchEverydayTools} from '../lib/everyday-tools.ts';
 import {PDF_TOOL_COUNT} from '../lib/tools.ts';
-assert.equal(everydayTools.length,618,'registered utility inventory');
+assert.equal(everydayTools.length,624,'registered utility inventory');
 assert.equal(new Set(everydayTools.map(t=>t.slug)).size,everydayTools.length,'unique utility routes');
 assert.equal(new Set(everydayTools.map(t=>t.description)).size,everydayTools.length,'distinct utility descriptions');
 assert.ok(PDF_TOOL_COUNT+everydayTools.length>=600,'combined PDF and utility catalogue reaches 600');
@@ -140,3 +140,18 @@ assert.ok(Math.abs(Number(await run('bmi-calculator','70 175'))-22.857142857)<1e
 await assert.rejects(()=>run('bmi-calculator','70 0'));
 assert.equal(await run('take-home-salary','50000 2500 3000'),'44500');
 await assert.rejects(()=>run('take-home-salary','50000 60000 0'));
+
+assert.equal(indiaSalaryTax2026(1275000,0).tax,0);
+assert.equal(indiaSalaryTax2026(1285000,0).tax,10400);
+assert.equal(indiaSalaryTax2026(1285000,0).marginalRelief,51500);
+assert.equal(indiaSalaryTax2026(1500000,0).tax,97500);
+assert.equal(indiaSalaryTax2026(50000,0).standard,50000);
+assert.equal(indiaSalaryTax2026(1500000,225000).tax,0);
+assert.equal(await run('income-tax-india-2026-27','1500000 0'),'97500');
+await assert.rejects(()=>run('income-tax-india-2026-27','5075010 0'));
+await assert.rejects(()=>run('income-tax-india-2026-27','100000 50000'));
+assert.equal(await run('rd-calculator','5000 0 24'),'120000');
+assert.ok(Math.abs(Number(await run('cagr-calculator','100 121 2'))-10)<1e-9);
+assert.equal(await run('inflation-calculator','100 10 2'),'121');
+assert.equal(await run('purchasing-power','121 10 2'),'100');
+assert.equal(await run('daily-interest-estimate','36500 10'),'10');
