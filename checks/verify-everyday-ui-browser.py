@@ -32,7 +32,7 @@ def verify(browser):
     page = desktop.new_page()
     ready(page, "/utilities")
     source_html = page.request.get(origin + "/utilities").text()
-    assert len(set(re.findall(r'href="/utilities/([a-z0-9-]+)"', source_html))) >= 564
+    assert len(set(re.findall(r'href="/utilities/([a-z0-9-]+)"', source_html))) >= 615
     save(page, "PDF-Studio-Utilities-Desktop.png")
     expect(page.get_by_role("button", name="Previous")).to_be_disabled()
     page.get_by_role("button", name="Next", exact=True).click()
@@ -81,6 +81,13 @@ def verify(browser):
     home_search.press("Enter")
     page.wait_for_url("**/utilities/json-sort-keys")
     expect(page.locator("main.everyday-page h1")).to_have_text("JSON key sorter")
+    ready(page, "/utilities/csv-transpose")
+    page.get_by_role("textbox", name="Input", exact=True).fill("a,b\n1,2")
+    page.get_by_role("button", name="Run tool").click()
+    expect(page.get_by_role("textbox", name="Result")).to_have_value("a,1\nb,2")
+    ready(page, "/utilities/find-replace-text")
+    page.get_by_role("button", name="Try sample").click()
+    expect(page.get_by_role("textbox", name="Result")).to_have_value("A dog and a dog.")
     desktop.close()
 
     mobile = browser.new_context(viewport={"width": 375, "height": 812}, is_mobile=True, has_touch=True)
@@ -100,6 +107,11 @@ def verify(browser):
             page.get_by_label("Celsius", exact=True).fill("180")
             page.get_by_role("button", name="Convert", exact=True).click()
             expect(page.get_by_role("textbox", name="Result")).to_have_value("356")
+    ready(page, "/utilities/greatest-common-divisor")
+    page.get_by_label("First integer").fill("24")
+    page.get_by_label("Second integer").fill("36")
+    page.get_by_role("button", name="Calculate").click()
+    expect(page.get_by_role("textbox", name="Result")).to_have_value("12")
     mobile.close()
 
 
