@@ -52,7 +52,7 @@ function canvas(w:number,h:number){if(!Number.isInteger(w)||!Number.isInteger(h)
 async function seek(source:VideoSource,t:number,signal:AbortSignal){
  signal.throwIfAborted();const v=source.element;
  if(!Number.isFinite(t)||t<0||t>=source.info.duration)throw Error('Choose a time from zero to just before the video ends.');
- if(Math.abs(v.currentTime-t)<.0001&&v.readyState>=2&&!v.seeking)return;
+ if(Math.abs(v.currentTime-t)<.0001){if(v.seeking)await waitEvent(v,'seeked',signal);else if(v.readyState<2)await waitEvent(v,'loadeddata',signal);return;}
  await waitEvent(v,'seeked',signal,()=>{v.currentTime=t;});
  signal.throwIfAborted();if(v.readyState<2)await waitEvent(v,'loadeddata',signal);
 }
