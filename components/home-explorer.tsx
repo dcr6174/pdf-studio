@@ -10,6 +10,7 @@ import {getRecent} from '@/lib/recent-tools';
 import {getFavourites,toggleFavourite} from '@/lib/favourite-tools';
 import {putHandoff} from '@/lib/file-handoff';
 import './home-explorer.css';
+import {SponsorSlots} from './sponsor-slots';
 
 const popularIds=['merge','compress','split','edit','sign','word','jpg','rotate','organize'];
 const dropActions=['compress','split','merge','rotate','sign','edit','word','jpg','organize','numbers','encrypt','ocr'];
@@ -126,6 +127,8 @@ export function HomeExplorer({onNavigate}:{onNavigate:(id:string)=>void}){
 
    {recent.length>0&&chipRow(recent.slice(0,4),'Recent activity',Clock3)}
    {favourites.length>0&&chipRow(favourites,'Favorites',Star)}
+
+   <SponsorSlots/>
 
    <section className="hx-section hx-why" aria-labelledby="hx-why-title">
     <div className="hx-section-head"><h2 id="hx-why-title">Why PDF Studio</h2></div>
