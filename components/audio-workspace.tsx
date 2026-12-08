@@ -17,8 +17,8 @@ export function AudioWorkspace({slug}:{slug:string}){
  const [source,setSource]=useState<Loaded|null>(null),[output,setOutput]=useState<Output|null>(null);
  const [values,setValues]=useState<Record<string,string>>(()=>tool?defaultAudioValues(tool):{});
  const [busy,setBusy]=useState(false),[error,setError]=useState(''),[notice,setNotice]=useState('');
- const input=useRef<HTMLInputElement>(null),sequence=useRef(0),urls=useRef(new Set<string>());
- useEffect(()=>{const owned=urls.current;return()=>{sequence.current++;for(const url of owned)URL.revokeObjectURL(url);owned.clear();};},[]);
+ const input=useRef<HTMLInputElement>(null),sequence=useRef({current:0}),urls=useRef(new Set<string>());
+ useEffect(()=>{const owned=urls.current, jobs=sequence.current;return()=>{jobs.current++;for(const url of owned)URL.revokeObjectURL(url);owned.clear();};},[]);
  if(!tool)return null;
  function dispose(url:string|undefined){if(url){URL.revokeObjectURL(url);urls.current.delete(url);}}
  function clearOutput(){dispose(output?.url);setOutput(null);setNotice('');}
@@ -31,23 +31,23 @@ export function AudioWorkspace({slug}:{slug:string}){
   setValues(defaults);
  }
  async function load(file:File|undefined){
-  if(!file||busy)return;const id=++sequence.current;setBusy(true);setError('');setNotice('');
+  if(!file||busy)return;const id=++sequence.current.current;setBusy(true);setError('');setNotice('');
   try{if(file.size>MAX_WAV_BYTES)throw Error('Choose a WAV file of up to 32 MiB.');
-   const bytes=await file.arrayBuffer();if(id!==sequence.current)return;
+   const bytes=await file.arrayBuffer();if(id!==sequence.current.current)return;
    replaceSource(decodeWav(bytes),file.name);
-  }catch(e){if(id===sequence.current)setError(errorText(e));}
-  finally{if(id===sequence.current)setBusy(false);}
+  }catch(e){if(id===sequence.current.current)setError(errorText(e));}
+  finally{if(id===sequence.current.current)setBusy(false);}
  }
  function example(){if(busy)return;setError('');try{replaceSource(sampleWav(),'Example stereo.wav');setValues(defaultAudioValues(tool!));}catch(e){setError(errorText(e));}}
- function reset(){sequence.current++;dispose(source?.url);clearOutput();setSource(null);setValues(defaultAudioValues(tool!));setError('');setBusy(false);}
+ function reset(){sequence.current.current++;dispose(source?.url);clearOutput();setSource(null);setValues(defaultAudioValues(tool!));setError('');setBusy(false);}
  async function run(){
-  if(!source||busy)return;const id=++sequence.current;setBusy(true);setError('');clearOutput();
+  if(!source||busy)return;const id=++sequence.current.current;setBusy(true);setError('');clearOutput();
   try{
-   await new Promise<void>(resolve=>setTimeout(resolve,0));if(id!==sequence.current)return;
+   await new Promise<void>(resolve=>setTimeout(resolve,0));if(id!==sequence.current.current)return;
    const result=processWav(source.audio,slug,values),info=wavInfo(result.audio),url=makeUrl(result.audio);
    urls.current.add(url);setOutput({audio:result.audio,info,url,name:'pdf-studio-'+slug+'.wav',clipped:result.clipped,note:result.note});setNotice('Audio ready. Preview or download your WAV file.');
-  }catch(e){if(id===sequence.current)setError(errorText(e));}
-  finally{if(id===sequence.current)setBusy(false);}
+  }catch(e){if(id===sequence.current.current)setError(errorText(e));}
+  finally{if(id===sequence.current.current)setBusy(false);}
  }
  return <main className="audio-page">
   <Link className="audio-back" href="/media"><ArrowLeft size={18} aria-hidden="true"/> Media Studio</Link>
