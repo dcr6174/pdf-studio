@@ -50,16 +50,42 @@ function blurPixels(data:ImageData,radius:number){
  for(let y=0;y<h;y++)for(let c=0;c<4;c++){let sum=0;for(let x=-r;x<=r;x++)sum+=source[(y*w+Math.max(0,Math.min(w-1,x)))*4+c];for(let x=0;x<w;x++){tmp[(y*w+x)*4+c]=sum/(r*2+1);sum+=source[(y*w+Math.min(w-1,x+r+1))*4+c]-source[(y*w+Math.max(0,x-r))*4+c];}}
  for(let x=0;x<w;x++)for(let c=0;c<4;c++){let sum=0;for(let y=-r;y<=r;y++)sum+=tmp[(Math.max(0,Math.min(h-1,y))*w+x)*4+c];for(let y=0;y<h;y++){data.data[(y*w+x)*4+c]=sum/(r*2+1);sum+=tmp[(Math.min(h-1,y+r+1)*w+x)*4+c]-tmp[(Math.max(0,y-r)*w+x)*4+c];}}return data;
 }
+const effectModes=new Set<ImageToolSlug>(['image-invert','image-threshold','image-posterize','image-sepia','image-gamma','image-vignette','image-tint']);
+/** In-place RGB processing; alpha is preserved. Amount ranges are shared with the controls. */
+export function applyPhotoEffect(pixels:ImageData,slug:ImageToolSlug,amount:number,tint='#ffffff'){
+ if(!effectModes.has(slug))throw Error('Choose a supported photo effect.');
+ if(!Number.isFinite(amount))throw Error('Enter a valid effect strength.');
+ const {data:d,width:w,height:h}=pixels;
+ const strength=Math.max(0,Math.min(1,amount/100)),levels=Math.max(2,Math.min(16,Math.round(amount))),threshold=Math.max(0,Math.min(255,amount)),gamma=Math.max(.1,Math.min(3,amount/100));
+ const lut=new Uint8ClampedArray(256);
+ if(slug==='image-gamma')for(let i=0;i<256;i++)lut[i]=255*Math.pow(i/255,1/gamma);
+ if(slug==='image-posterize')for(let i=0;i<256;i++)lut[i]=Math.round(i*(levels-1)/255)*255/(levels-1);
+ if(slug==='image-tint'&&!/^#[0-9a-f]{6}$/i.test(tint))throw Error('Choose a valid tint color.');
+ const tr=parseInt(tint.slice(1,3),16),tg=parseInt(tint.slice(3,5),16),tb=parseInt(tint.slice(5,7),16);
+ for(let y=0;y<h;y++)for(let x=0;x<w;x++){
+  const i=(y*w+x)*4,r=d[i],g=d[i+1],b=d[i+2];
+  if(slug==='image-threshold'){const v=.2126*r+.7152*g+.0722*b>=threshold?255:0;d[i]=d[i+1]=d[i+2]=v;}
+  else if(slug==='image-gamma'||slug==='image-posterize'){d[i]=lut[r];d[i+1]=lut[g];d[i+2]=lut[b];}
+  else if(slug==='image-invert'){d[i]=r+(255-2*r)*strength;d[i+1]=g+(255-2*g)*strength;d[i+2]=b+(255-2*b)*strength;}
+  else if(slug==='image-sepia'){d[i]=r+(Math.min(255,.393*r+.769*g+.189*b)-r)*strength;d[i+1]=g+(Math.min(255,.349*r+.686*g+.168*b)-g)*strength;d[i+2]=b+(Math.min(255,.272*r+.534*g+.131*b)-b)*strength;}
+  else if(slug==='image-tint'){d[i]=r+(tr-r)*strength;d[i+1]=g+(tg-g)*strength;d[i+2]=b+(tb-b)*strength;}
+  else if(slug==='image-vignette'){const nx=w>1?(2*x/(w-1)-1):0,ny=h>1?(2*y/(h-1)-1):0,rad=Math.min(1,(nx*nx+ny*ny)/2),factor=1-strength*rad;d[i]=r*factor;d[i+1]=g*factor;d[i+2]=b*factor;}
+ }
+ return pixels;
+}
 export function renderImage(source:HTMLCanvasElement,slug:ImageToolSlug,s:ImageSettings,logo?:HTMLCanvasElement){
  const rect=clampRect(s.rect,source.width,source.height);let w=source.width,h=source.height;
  if(['image-resizer','svg-to-image'].includes(slug)){w=s.width;h=s.height;}
+ const border=slug==='image-border'?Math.max(1,Math.min(100,Math.round(s.amount))):0;
+ if(border){w+=2*border;h+=2*border;}
  if(slug==='image-crop'){w=rect.width;h=rect.height;}
  if(slug==='passport-photo'){w=Math.round(s.mmWidth*s.dpi/25.4);h=Math.round(s.mmHeight*s.dpi/25.4);}
  if(slug==='image-id-card'){w=1011;h=638;}
  if(slug==='image-rotate'){const angle=s.angle*Math.PI/180;w=Math.max(1,Math.ceil(Math.abs(source.width*Math.cos(angle))+Math.abs(source.height*Math.sin(angle))-1e-8));h=Math.max(1,Math.ceil(Math.abs(source.width*Math.sin(angle))+Math.abs(source.height*Math.cos(angle))-1e-8));}
  const canvas=makeCanvas(w,h),ctx=context(canvas);ctx.imageSmoothingQuality='high';
  if(!s.transparent||s.format==='jpeg'||['png-to-jpg','passport-photo','image-id-card'].includes(slug)){ctx.fillStyle=s.background;ctx.fillRect(0,0,w,h);}
- if(slug==='image-crop')ctx.drawImage(source,rect.x,rect.y,rect.width,rect.height,0,0,w,h);
+ if(slug==='image-border'){ctx.fillStyle=s.background;ctx.fillRect(0,0,w,h);if(s.transparent&&s.format!=='jpeg')ctx.clearRect(border,border,source.width,source.height);ctx.drawImage(source,border,border);}
+ else if(slug==='image-crop')ctx.drawImage(source,rect.x,rect.y,rect.width,rect.height,0,0,w,h);
  else if(slug==='image-rotate'){ctx.save();ctx.translate(w/2,h/2);ctx.rotate(s.angle*Math.PI/180);ctx.scale(s.flipX?-1:1,s.flipY?-1:1);ctx.drawImage(source,-source.width/2,-source.height/2);ctx.restore();}
  else if(slug==='passport-photo'){const cropW=Math.min(rect.width,rect.height*w/h),cropH=Math.min(rect.height,rect.width*h/w);ctx.drawImage(source,rect.x+(rect.width-cropW)/2,rect.y+(rect.height-cropH)/2,cropW,cropH,0,0,w,h);}
  else if(slug==='image-id-card'){ctx.fillStyle='#f2f0ff';ctx.fillRect(0,0,w,h);drawFit(ctx,source,48,70,320,460,'cover');ctx.fillStyle='#31276a';const fitted=(text:string,max:number,y:number,bold=false)=>{let size=max;ctx.font=(bold?'bold ':'')+size+'px system-ui';while(size>12&&ctx.measureText(text).width>550){size--;ctx.font=(bold?'bold ':'')+size+'px system-ui';}ctx.fillText(text,410,y,550);};fitted(s.text,42,245,true);fitted(s.detail,26,300);ctx.font='20px system-ui';ctx.fillText('MEMBERSHIP',410,160);}
@@ -72,6 +98,7 @@ export function renderImage(source:HTMLCanvasElement,slug:ImageToolSlug,s:ImageS
   ctx.putImageData(pixels,0,0);
   if(slug==='signature-cleaner'){restorePixels(ctx,source,s.restoreStrokes);pixels=ctx.getImageData(0,0,w,h);const restored=pixels.data;let minX=w,minY=h,maxX=-1,maxY=-1;for(let y=0;y<h;y++)for(let x=0;x<w;x++){const i=(y*w+x)*4;if(restored[i+3]>0&&Math.min(...restored.slice(i,i+3))<200){minX=Math.min(minX,x);minY=Math.min(minY,y);maxX=Math.max(maxX,x);maxY=Math.max(maxY,y);}}if(maxX<0)throw Error('No signature was found. Lower Paper cleanup or choose a clearer scan.');const pad=s.signaturePadding??8,left=Math.max(0,minX-pad),top=Math.max(0,minY-pad),r=clampRect({x:left,y:top,width:Math.min(w,maxX+pad+1)-left,height:Math.min(h,maxY+pad+1)-top},w,h),cropped=makeCanvas(r.width,r.height);context(cropped).drawImage(canvas,r.x,r.y,r.width,r.height,0,0,r.width,r.height);if(s.format==='jpeg'){const c=context(cropped);c.globalCompositeOperation='destination-over';c.fillStyle=s.background;c.fillRect(0,0,r.width,r.height);c.globalCompositeOperation='source-over';}canvas.width=0;return cropped;}
  }
+ if(effectModes.has(slug))ctx.putImageData(applyPhotoEffect(ctx.getImageData(0,0,w,h),slug,s.amount,s.background),0,0);
  if(slug==='image-blur'){ctx.putImageData(blurPixels(ctx.getImageData(rect.x,rect.y,rect.width,rect.height),s.amount/4),rect.x,rect.y);}
  if(slug==='image-pixelate'){const block=Math.max(2,s.amount),tiny=makeCanvas(Math.max(1,Math.ceil(rect.width/block)),Math.max(1,Math.ceil(rect.height/block)));context(tiny).drawImage(source,rect.x,rect.y,rect.width,rect.height,0,0,tiny.width,tiny.height);ctx.imageSmoothingEnabled=false;ctx.drawImage(tiny,rect.x,rect.y,rect.width,rect.height);tiny.width=0;}
  if(slug==='image-watermark'){
