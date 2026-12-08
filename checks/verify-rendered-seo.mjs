@@ -122,7 +122,10 @@ try{
   assert(types.includes('BreadcrumbList'),'article breadcrumb structured data: '+row.path);
  }
  const revised=(await loadArticles()).filter(a=>a.workedExample);
- assert.equal(revised.length,6,'prioritized editorial batch stays bounded');
+ assert.deepEqual(revised.map(a=>a.workedExample.id).sort(),[
+  'invoice-groups','reverse-backs','reverse-basics','reverse-misplaced',
+  'rotate-saved-copy','rotate-selected-page','select-chapter','selection-order',
+ ],'each registered worked example has a unique scenario and verified assets');
  for(const article of revised){
   const response=await worker.fetch('/blog/'+article.slug),html=await response.text();
   assert(html.includes('id="worked-example"'),'real worked-example target: '+article.slug);
@@ -138,7 +141,7 @@ try{
   const action=await(await worker.fetch('/tools/'+slug)).text();
   assert(!action.includes('/examples/guide-intent/'),'teaching samples stay off action pages');
  }
- console.log(`PASS: ${urls.length} built HTTP pages, unique metadata, canonical/social URLs, one H1, valid JSON-LD, no HTML-orphan pages; ${Object.keys(aliases).length} permanent redirects, ${gonePaths.length} permanently removed addresses and ${missingPaths.length} unknown noindex 404s; six distinct worked examples, all assets and three guide/action boundaries.`);
+ console.log(`PASS: ${urls.length} built HTTP pages, unique metadata, canonical/social URLs, one H1, valid JSON-LD, no HTML-orphan pages; ${Object.keys(aliases).length} permanent redirects, ${gonePaths.length} permanently removed addresses and ${missingPaths.length} unknown noindex 404s; ${revised.length} distinct worked examples, all assets and three guide/action boundaries.`);
 }finally{
  await worker.stop();
 }

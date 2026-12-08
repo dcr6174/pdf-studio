@@ -2,6 +2,7 @@ import type {Article} from './articles';
 
 export type WorkedExample={
  id:string;
+ tested?:{date:string;environment:string;scope:string};
  inputLabel:string;
  outputLabel:string;
  settings:string;
@@ -11,10 +12,45 @@ export type WorkedExample={
 };
 const root='/examples/guide-intent/';
 const example=(id:string,inputLabel:string,outputLabel:string,settings:string,expected:string):WorkedExample=>({id,inputLabel,outputLabel,settings,expected});
-type Revision=Pick<Article,'summary'|'steps'|'check'|'limit'|'sections'|'tips'|'faq'|'hero'>&{workedExample:WorkedExample};
+type Revision=Partial<Pick<Article,'title'|'updated'>>&Pick<Article,'summary'|'steps'|'check'|'limit'|'sections'|'tips'|'faq'|'hero'>&{workedExample:WorkedExample};
 
-// Six editorial revisions, not a generator for the rest of the catalogue.
+// Individually authored revisions, not a generator for the rest of the catalogue.
+const rotateEvidence={date:'8 December 2026',environment:'Node 24.22.3, pdf-lib and Poppler',scope:'Fresh synthetic export-engine checks verified saved PDF rotation, selectable page labels and page order. Browser and real-phone runs are not claimed.'};
+
 export const articleRevisions:Record<string,Revision>={
+ 'fix-sideways-pdf-pages':{
+  title:'How to rotate a PDF and save the new view',
+  updated:'2026-12-08',
+  summary:'Make a sideways scan open upright for the next person. The key is saving a new PDF, not just turning the view in your reader.',
+  steps:['Open Rotate PDF and choose rotate-saved-copy-input.pdf. The Cover and Receipt both open sideways.','Choose Rotate all pages 90° once. On a phone, look under More rotation options. Confirm both headings now read left to right.','Choose Save rotated PDF, then Download PDF. Close the workspace and open the downloaded file, not the original.'],
+  sections:[
+   {heading:'A rotated view is not necessarily a saved file',paragraphs:['A reader’s view rotation can make a scan comfortable to read without changing the document you attach. If the file still opens sideways for the recipient, save a rotated copy and send that copy. Storing the opening orientation in the PDF is different from remembering a view setting in your own app.']},
+   {heading:'Check whether the whole stack needs the same turn',paragraphs:['In the two-page sample, both pages need one clockwise quarter turn. Rotate all pages 90° applies that turn to both together. If one page is already upright, do not use the bulk control. Use the individual page button instead.']},
+   {heading:'Verify the file you are about to send',paragraphs:['Open the downloaded copy in a different reader if possible. Check that Cover is still first, Receipt is still second, and both labels are upright. In the checked example, the output labels also remained extractable as text. Rotating a scanned image does not add text where none existed.']}
+  ],
+  check:'The saved file contains Cover, then Receipt, upright in a newly opened reader. The input remains sideways.',
+  limit:'Rotation changes page orientation without rearranging pages. It does not straighten a slanted scan, run OCR, or promise that a digital signature remains valid.',
+  tips:['Save with a different name so you do not attach the original by mistake.','For a digitally signed source, keep the original and confirm the recipient will accept a separate reading copy.'],
+  faq:[{question:'Why does the attachment still open sideways?',answer:'First check that you attached the downloaded copy. A reader’s temporary view rotation does not necessarily change the PDF file.'},{question:'Will this make a photo scan searchable?',answer:'No. Use the separate OCR tool if you need to recognize text.'}],
+  hero:{input:'Both pages sideways',output:'Saved upright copy'},
+  workedExample:{...example('rotate-saved-copy','Two sideways pages','Saved upright PDF','Rotate all pages 90° once; Save rotated PDF','Cover → Receipt, both upright when reopened.'),tested:rotateEvidence}
+ },
+ 'fix-one-sideways-page-in-an-otherwise-upright-pdf':{
+  updated:'2026-12-08',
+  summary:'Turn only the sideways receipt in a three-page file. Leave the upright cover and totals page exactly where they are.',
+  steps:['Open Rotate PDF and choose rotate-selected-page-input.pdf. Find the sideways Receipt on the card marked Page 2.','Tap Rotate on Page 2 once. Leave Page 1 and Page 3 alone. With several affected pages, use More rotation options and type their physical positions, then choose Rotate these pages 90°.','Choose Save rotated PDF and then Download PDF. Reopen the copy and read Cover, Receipt and Total in that order.'],
+  sections:[
+   {heading:'Use the number on the card, not a footer',paragraphs:['The workspace counts sheets from the start of the current PDF. A receipt or appendix may print “1” on its own page, but if it sits after the cover it is Page 2 here. Match both the thumbnail content and its position before making the turn.']},
+   {heading:'Do not rotate the two pages that are already right',paragraphs:['Use the small Rotate button under the sideways thumbnail, not Rotate all pages 90°. If you turn the wrong page, choose Undo rotation before continuing. Review the thumbnails: you should be able to read the first line of all three.']},
+   {heading:'Make a second check after downloading',paragraphs:['The example keeps the same three page labels in the same order. Only the Receipt’s rotation changes. If the receipt is now missing or in a different position, you are looking at a different file or used a page-selection or reorder operation instead.']}
+  ],
+  check:'Three pages: Cover, Receipt, Total. Only Receipt changes orientation; none are dropped or moved.',
+  limit:'Each press is a clockwise 90° turn. It cannot correct a few degrees of scan skew or detect automatically which pages are upside down.',
+  tips:['Use individual page controls for one or two corrections.','For several pages, enter a range like 3-5 only when every page in that range needs the same turn.'],
+  faq:[{question:'How do I turn just one page the other way?',answer:'Each press goes clockwise. Three clockwise quarter turns equal one counterclockwise quarter turn. Use the thumbnail to confirm the result.'},{question:'Can I fix a single page without making a separate one-page PDF?',answer:'Yes. Rotating a page leaves the other pages in the same file and position.'}],
+  hero:{input:'Page 2 sideways',output:'Only page 2 turned'},
+  workedExample:{...example('rotate-selected-page','Three-page mixed-orientation sample','Three-page PDF with receipt corrected','Rotate 90° on the Page 2 card only; Save rotated PDF','Cover → Receipt → Total. Only Receipt changes orientation.'),tested:rotateEvidence}
+ },
  'save-only-selected-pages':{
   summary:'Select a chapter by its physical PDF positions, distinguish one-file output from ZIP modes, and avoid confusing printed page numbers with file positions.',
   steps:['Open Split PDF and choose select-chapter-input.pdf from the sample below.','In Pages to extract, enter 3-4 using a normal hyphen. Under Save extracted pages as, choose One PDF.','Choose Extract selected pages and download the result. It must contain Chapter 1 followed by Chapter 2, not the cover or contents.'],
@@ -113,7 +149,7 @@ export function reviseArticle(input:Article):Article{
  const revision=articleRevisions[article.slug];
  if(!revision)return article;
  // Historical generic evidence does not establish this new scenario.
- return {...article,...revision,evidence:undefined,updated:'2026-10-30'};
+ return {...article,...revision,evidence:undefined,updated:revision.updated??'2026-10-30'};
 }
 
 /**
