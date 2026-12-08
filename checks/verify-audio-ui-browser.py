@@ -19,15 +19,15 @@ with sync_playwright() as p:
             expect(page.get_by_role("img", name="Audio waveform preview")).to_have_count(1)
             original = page.locator('audio[aria-label="Original audio"]')
             expect(original).to_be_visible()
-            page.wait_for_function("document.querySelector('audio').readyState >= 2")
+            page.wait_for_function("() => document.querySelector('audio').readyState >= 2")
             assert abs(original.evaluate("(a) => a.duration") - 2) < .02
             original.evaluate("(a) => a.play()")
-            page.wait_for_function("document.querySelector('audio').currentTime > 0.1")
+            page.wait_for_function("() => document.querySelector('audio').currentTime > 0.1")
             original.evaluate("(a) => a.pause()")
             page.get_by_role("button", name="Process audio").click()
             result = page.locator('audio[aria-label="Processed audio"]')
             expect(result).to_be_visible(timeout=30000)
-            page.wait_for_function("document.querySelectorAll('audio')[1]?.readyState >= 2")
+            page.wait_for_function("() => document.querySelectorAll('audio')[1]?.readyState >= 2")
             assert abs(result.evaluate("(a) => a.duration") - 4) < .02
             with page.expect_download() as dl:
                 page.get_by_role("link", name="Download WAV", exact=True).click()
@@ -37,7 +37,7 @@ with sync_playwright() as p:
                 assert wav.getnframes() == 64000
             page.get_by_role("button", name="Try sample").click()
             expect(result).to_have_count(0)
-            page.wait_for_function("document.querySelector('audio').readyState >= 2")
+            page.wait_for_function("() => document.querySelector('audio').readyState >= 2")
             page.close()
     finally:
         browser.close()
