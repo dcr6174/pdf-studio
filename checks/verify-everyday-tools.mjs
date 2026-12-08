@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import {indiaSalaryTax2026,everydayTools, everydayCategories, runEverydayTool, searchEverydayTools} from '../lib/everyday-tools.ts';
 import {PDF_TOOL_COUNT} from '../lib/tools.ts';
-assert.equal(everydayTools.length,665,'registered utility inventory');
+assert.equal(everydayTools.length,675,'registered utility inventory');
 assert.equal(new Set(everydayTools.map(t=>t.slug)).size,everydayTools.length,'unique utility routes');
 assert.equal(new Set(everydayTools.map(t=>t.description)).size,everydayTools.length,'distinct utility descriptions');
 assert.ok(PDF_TOOL_COUNT+everydayTools.length>=600,'combined PDF and utility catalogue reaches 600');
@@ -226,3 +226,27 @@ assert.equal(await run('csv-split-column-first','code\n/\ncode,id\nAB/C/D,7\nXYZ
 assert.equal(await run('csv-unpivot-columns','team\nJan,Feb\nteam,Jan,Feb\nOps,01,\nSales,3,4'),'Identifier,Field,Value\r\nOps,Jan,01\r\nOps,Feb,\r\nSales,Jan,3\r\nSales,Feb,4');
 await assert.rejects(()=>run('csv-unpivot-columns','team\nteam,Jan\nteam,Jan\nOps,01'),/identifier/);
 console.log('PASS: 12 additional table tools with known outputs, Unicode, quoted compound keys, bounds and no duplicate routes.');
+
+assert.equal(everydayTools.filter(t=>t.printFields).length,10);
+assert.equal(await run('print-pixel-dimensions','210 297 300'),'Image width: 2481 px\nImage height: 3508 px\nTarget resolution: 300 PPI\nThis is a dimension estimate, not a file-size estimate.');
+assert.match(await run('effective-print-resolution','2540 1270 254 127'),/Horizontal: 254\.00 PPI\nVertical: 254\.00 PPI/);
+assert.match(await run('print-bleed-calculator','210 297 3'),/Artwork with bleed: 216 mm × 303 mm/);
+assert.match(await run('print-bleed-calculator','100 200 0'),/Artwork with bleed: 100 mm × 200 mm/);
+assert.match(await run('poster-tile-count','1000 750 190 277 10'),/Across: 6 sheets\nDown: 3 sheets\nTotal: 18 sheets/);
+assert.match(await run('poster-tile-count','190 277 190 277 10'),/Total: 1 sheet/);
+assert.match(await run('print-sheet-yield','210 297 90 50 5 2'),/Best uniform grid: 10 pieces/);
+assert.match(await run('print-sheet-yield','100 50 51 50 0 0'),/Best uniform grid: 1 pieces/);
+assert.match(await run('print-run-paper-count','17 100 2 5'),/Sheets per copy: 9\nBase sheets: 900\nExtra sheets: 45\nStock to prepare: 945 sheets/);
+assert.match(await run('paper-stack-weight','210 297 80 500'),/Stack weight: 2\.4948 kg/);
+assert.match(await run('frame-mat-opening','300 400 210 297 3'),/Opening: 204 mm × 291 mm\nSide borders: 48 mm each/);
+assert.match(await run('print-proof-scaling','95 190 100 200'),/Width scale: 105\.26%\nHeight scale: 105\.26%\nA single scale is close/);
+assert.match(await run('print-proof-scaling','90 200 100 200'),/The axes differ/);
+assert.match(await run('book-spine-estimate','240 2 .09 .35'),/Book-block thickness: 10\.8 mm\nWith both covers: 11\.5 mm/);
+await assert.rejects(()=>run('print-bleed-calculator','210 0 3'),/at least 0.001/);
+await assert.rejects(()=>run('print-pixel-dimensions','210 297 0xFF'),/Use a dot/);
+await assert.rejects(()=>run('poster-tile-count','1000 750 190 277 190'),/Overlap/);
+await assert.rejects(()=>run('print-sheet-yield','210 297 90 50 105 2'),/margins/);
+await assert.rejects(()=>run('print-run-paper-count','17.2 100 2 5'),/whole number/);
+await assert.rejects(()=>run('print-run-paper-count','17 100 3 5'),/single-sided/);
+await assert.rejects(()=>run('frame-mat-opening','300 400 210 297 150'),/positive opening/);
+console.log('PASS: ten distinct print planning tools, aspect-aware results, odd duplex pages, exact boundaries and invalid input.');

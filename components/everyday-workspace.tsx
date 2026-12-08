@@ -82,14 +82,21 @@ export function EverydayWorkspace({slug}:{slug:string}){
  },[done]);
  if(!tool)return null;
  const isConversion=isConversionCategory(tool.category);
- const fields=fieldsByTool[slug]??(isConversion?decimal(tool.label):undefined);
+ const print=tool.printFields;
+ const fields=fieldsByTool[slug]??(print?decimal(...print):isConversion?decimal(tool.label):undefined);
  const table=tool.table, settings=table?.settings??[];
  const canImport=!fields&&['Text','Developer','Statistics','SEO & websites','Data & spreadsheets'].includes(tool.category);
  const value=fields?fields.map((_,i)=>parts[i]??'').join(' '):settings.length?[...settings.map((_,i)=>parts[i]??''),input].join('\n'):input;
  const hasInput=fields?fields.every((_,i)=>!!parts[i]?.trim()):!!input.trim()&&settings.every((_,i)=>!!parts[i]?.trim());
+ let printValue='',printError='';
+ if(print&&hasInput){
+  try{const result=tool.run(value);if(typeof result==='string')printValue=result;}
+  catch(e){printError=e instanceof Error?e.message:'Check the entered values.';}
+ }
+ const visibleOutput=print?printValue:output,visibleError=print?printError:error;
  const canClear=!!input||parts.some(Boolean)||done||!!error;
  const action=isConversion?'Convert':tool.category==='Calculators'?'Calculate':'Run tool';
- const related=everydayTools.filter(t=>t.category===tool.category&&t.slug!==slug).slice(0,3);
+ const related=everydayTools.filter(t=>t.category===tool.category&&t.slug!==slug&&(!print||!!t.printFields)).slice(0,3);
  function resetResult(){request.current++;setOutput('');setDone(false);setError('');setNotice('');setBusy(false);}
  function change(s:string){resetResult();setInput(s);}
  async function process(raw:string){
@@ -102,7 +109,7 @@ export function EverydayWorkspace({slug}:{slug:string}){
   }catch(e){if(request.current===current)setError(e instanceof Error?e.message:'Could not process input.');}
   finally{if(request.current===current)setBusy(false);}
  }
- function sample(){if(!tool)return;if(fields)setParts(tool.sample.split(/\s+/));else if(settings.length){const values=tool.sample.split('\n');setParts(values.splice(0,settings.length));setInput(values.join('\n'));}else setInput(tool.sample);void process(tool.sample);}
+ function sample(){if(!tool)return;if(print)resetResult();if(fields)setParts(tool.sample.split(/\s+/));else if(settings.length){const values=tool.sample.split('\n');setParts(values.splice(0,settings.length));setInput(values.join('\n'));}else setInput(tool.sample);if(!print)void process(tool.sample);}
  async function importFile(file:File|undefined){
   if(!file)return;
   const current=++request.current;
@@ -117,7 +124,7 @@ export function EverydayWorkspace({slug}:{slug:string}){
  }
  async function copy(){
   const current=request.current;
-  try{await navigator.clipboard.writeText(output);if(current===request.current)setNotice('Result copied.');}
+  try{await navigator.clipboard.writeText(visibleOutput);if(current===request.current)setNotice('Result copied.');}
   catch{if(current===request.current){outputRef.current?.focus();outputRef.current?.select();setNotice('Result selected. Copy it using your device.');}}
  }
  const csvOutput=['json-to-csv','tsv-to-csv','csv-transpose','csv-sort-rows','csv-deduplicate-rows','csv-remove-blank-rows','csv-trim-cells','csv-select-columns','csv-rename-column','csv-filter-equals','csv-group-count','csv-group-sum','csv-add-row-number'].includes(slug);
@@ -125,11 +132,11 @@ export function EverydayWorkspace({slug}:{slug:string}){
  function download(){
   const format=extension;
   const mime=format==='csv'?'text/csv':format==='md'?'text/markdown':format==='json'?'application/json':'text/plain';
-  const url=URL.createObjectURL(new Blob([output],{type:mime+';charset=utf-8'}));
+  const url=URL.createObjectURL(new Blob([visibleOutput],{type:mime+';charset=utf-8'}));
   const a=document.createElement('a');a.href=url;a.download='pdf-studio-'+slug+'.'+format;a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);
   setNotice('Download started.');
  }
- const outputActions=done&&output!=='';
+ const outputActions=print?!!visibleOutput:done&&output!=='';
  function changePart(i:number,v:string){const next=parts.slice();next[i]=v;resetResult();setParts(next);}
  return <section className="everyday-workspace" aria-labelledby="utility-title">
   <Link className="everyday-back" href="/utilities"><ArrowLeft size={19} aria-hidden="true"/> All utilities</Link>
@@ -137,23 +144,23 @@ export function EverydayWorkspace({slug}:{slug:string}){
    <div><p className="everyday-eyebrow">{tool.category} / Utility</p><h1 id="utility-title">{tool.title}</h1><p>{tool.description}</p></div>
    <span className="everyday-local"><LockKeyhole size={16} aria-hidden="true"/> Runs on this device</span>
   </header>
-  <form className="everyday-editor" data-structured={!!fields} onSubmit={e=>{e.preventDefault();if(hasInput&&!busy)void process(value);}}>
+  <form className="everyday-editor" data-structured={!!fields} onSubmit={e=>{e.preventDefault();if(!print&&hasInput&&!busy)void process(value);}}>
    <div className="everyday-pane">
     <div className="everyday-pane-header"><span className="everyday-step" aria-hidden="true">01</span><h2>{fields?'Enter your values':'Your input'}</h2><button className="everyday-button everyday-sample" type="button" onClick={sample}><FlaskConical size={16} aria-hidden="true"/> Try sample</button></div>
     <div className="everyday-pane-content">
-    {fields?<div className={'everyday-fields'+(liveConfig?' everyday-live-fields':'')}>{fields.map((field,i)=>{const slider=liveConfig?.sliders[i];const val=Number(parts[i]);return <div className="everyday-field" key={field.name}><label>{field.name}<input type={field.mode==='date'?'date':'text'} inputMode={field.mode==='decimal'?'decimal':undefined} maxLength={field.mode==='decimal'?48:undefined} autoComplete="off" aria-invalid={!!error} value={parts[i]??''} onChange={e=>changePart(i,e.target.value)}/></label>{slider&&<><input className="everyday-range" type="range" aria-label={field.name+' slider'} min={slider.min} max={slider.max} step={slider.step} value={Number.isFinite(val)?Math.max(slider.min,Math.min(slider.max,val)):slider.min} onChange={e=>changePart(i,e.target.value)}/><div className="everyday-range-labels" aria-hidden="true"><span>{slider.min.toLocaleString('en-IN')}</span><span>{slider.max.toLocaleString('en-IN')}</span></div></>}</div>;})}</div>:
+    {fields?<div className={'everyday-fields'+(liveConfig?' everyday-live-fields':'')}>{fields.map((field,i)=>{const slider=liveConfig?.sliders[i];const val=Number(parts[i]);return <div className="everyday-field" key={field.name}><label>{field.name}<input type={field.mode==='date'?'date':'text'} inputMode={field.mode==='decimal'?'decimal':undefined} maxLength={field.mode==='decimal'?48:undefined} autoComplete="off" aria-invalid={!!visibleError} value={parts[i]??''} onChange={e=>changePart(i,e.target.value)}/></label>{slider&&<><input className="everyday-range" type="range" aria-label={field.name+' slider'} min={slider.min} max={slider.max} step={slider.step} value={Number.isFinite(val)?Math.max(slider.min,Math.min(slider.max,val)):slider.min} onChange={e=>changePart(i,e.target.value)}/><div className="everyday-range-labels" aria-hidden="true"><span>{slider.min.toLocaleString('en-IN')}</span><span>{slider.max.toLocaleString('en-IN')}</span></div></>}</div>;})}</div>:
      <>{settings.length>0&&<div className="everyday-fields everyday-table-settings">{settings.map((name,i)=><div className="everyday-field" key={name}><label>{name}<input type="text" value={parts[i]??''} maxLength={512} autoComplete="off" spellCheck={false} onChange={e=>changePart(i,e.target.value)}/></label></div>)}</div>}<label htmlFor="everyday-input">{tool.label}</label><textarea id="everyday-input" aria-invalid={!!error} maxLength={maxInput} spellCheck={tool.category==='Text'} value={input} onChange={e=>change(e.target.value)} placeholder="Type or paste here" onKeyDown={e=>{if(e.key==='Enter'&&(e.ctrlKey||e.metaKey)&&hasInput&&!busy){e.preventDefault();void process(value);}}}/></>}
-    {error&&<p role="alert" className="everyday-error">{error}</p>}
+    {visibleError&&<p role="alert" className="everyday-error">{visibleError}</p>}
     </div>
     <div className="everyday-pane-actions">
      {canImport&&<><input ref={fileRef} type="file" hidden accept={table?'.csv,.txt,text/csv,text/plain':'.txt,.csv,.json,.tsv,.md,.log,.xml,.html,.yaml,.yml,.css,text/plain'} onChange={e=>{void importFile(e.target.files?.[0]);e.target.value='';}}/><button className="everyday-button" type="button" onClick={()=>fileRef.current?.click()}><FileUp size={16} aria-hidden="true"/> {table?'Open CSV file':'Open text file'}</button></>}
      <button className="everyday-button everyday-clear" type="button" disabled={!canClear} onClick={()=>{change('');setParts([]);}}><RotateCcw size={16} aria-hidden="true"/> Clear</button>
-     <button className="everyday-button everyday-run" type="submit" disabled={busy||!hasInput}>{busy?'Processing…':action} <ArrowRight size={18} aria-hidden="true"/></button>
+     {print?<span className="everyday-privacy">Updates as you type.</span>:<button className="everyday-button everyday-run" type="submit" disabled={busy||!hasInput}>{busy?'Processing…':action} <ArrowRight size={18} aria-hidden="true"/></button>}
     </div>
    </div>
    <div ref={resultPane} className="everyday-pane everyday-output" aria-busy={busy}>
     <div className="everyday-pane-header"><span className="everyday-step" aria-hidden="true">02</span><h2><label htmlFor="everyday-output">Result</label></h2></div>
-    <div className="everyday-pane-content everyday-result-stack">{liveConfig&&<LiveCalculatorResult slug={slug} tool={tool} parts={parts}/>}<textarea ref={outputRef} id="everyday-output" value={output} readOnly placeholder={done?'No output for this input.':'Your result will appear here.'}/></div>
+    <div className="everyday-pane-content everyday-result-stack">{liveConfig&&<LiveCalculatorResult slug={slug} tool={tool} parts={parts}/>}<textarea ref={outputRef} id="everyday-output" value={visibleOutput} readOnly placeholder={done?'No output for this input.':'Your result will appear here.'}/></div>
     <div className="everyday-pane-actions"><button type="button" className="everyday-button" disabled={!outputActions} onClick={()=>void copy()}><Clipboard size={16} aria-hidden="true"/> Copy result</button><button type="button" className="everyday-button" disabled={!outputActions} onClick={download}><Download size={16} aria-hidden="true"/> {extension==='md'?'Download Markdown':extension==='txt'?'Download text':'Download '+extension.toUpperCase()}</button></div>
    </div>
   </form>
