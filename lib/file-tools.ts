@@ -1,6 +1,7 @@
 /** Local binary utilities. File contents never leave the browser. */
 export type FileResult={summary:string;download?:Blob;filename?:string};
-export type FileUtility={slug:string;title:string;description:string;category:'Files';count:1|2;maxBytes:number;sample:()=>File[];run:(files:File[])=>Promise<FileResult>};
+export type FileField={id:string;label:string;initial:string;min?:number;max?:number;choices?:string[]};
+export type FileUtility={slug:string;title:string;description:string;category:'Files';count:1|2;maxCount?:number;maxBytes:number;maxBatchBytes?:number;fields?:FileField[];sample:()=>File[];run:(files:File[],values:Record<string,string>)=>Promise<FileResult>};
 const MiB=1024*1024;
 const make=(text:string,name='sample.txt')=>new File([text],name,{type:'text/plain'});
 const standard=()=>[make('Hello, PDF Studio! తెలుగు\n')];
@@ -27,7 +28,7 @@ function identify(b:Uint8Array){
 }
 const report=(summary:string):FileResult=>({summary});
 const out=(summary:string,data:BlobPart,type:string,filename:string):FileResult=>({summary,download:new Blob([data],{type}),filename});
-function tool(slug:string,title:string,description:string,run:FileUtility['run'],options:Partial<Pick<FileUtility,'sample'|'count'|'maxBytes'>>={}):FileUtility{return {slug,title,description,category:'Files',count:1,maxBytes:16*MiB,sample:standard,run,...options};}
+function tool(slug:string,title:string,description:string,run:FileUtility['run'],options:Partial<Pick<FileUtility,'sample'|'count'|'maxCount'|'maxBytes'|'maxBatchBytes'|'fields'>>={}):FileUtility{return {slug,title,description,category:'Files',count:1,maxBytes:16*MiB,sample:standard,run,...options};}
 
 type SubtitleCue={start:number;end:number;text:string;settings:boolean};
 type SubtitleDocument={format:'SRT'|'WebVTT';cues:SubtitleCue[];ignored:number};
@@ -83,6 +84,44 @@ function convertSubtitle(doc:SubtitleDocument,vtt:boolean){
 const subtitleOptions={maxBytes:2*MiB,sample:()=>[make(srtSample,'sample.srt')]};
 const webvttOptions={maxBytes:2*MiB,sample:()=>[make(vttSample,'sample.vtt')]};
 
+const wholeField=(id:string,label:string,initial:number,min:number,max:number):FileField=>({id,label,initial:String(initial),min,max});
+function setting(values:Record<string,string>,id:string){return Number(values[id]);}
+function imageHeader(b:Uint8Array,fileSize:number):{format:'PNG'|'JPEG';width:number;height:number}{
+ const header=identify(b),view=new DataView(b.buffer,b.byteOffset,b.length);
+ let width=0,height=0;
+ if(header==='PNG'&&b.length>=33&&view.getUint32(8)===13&&String.fromCharCode(...b.subarray(12,16))==='IHDR'){
+  width=view.getUint32(16);height=view.getUint32(20);
+ }else if(header==='JPEG'){
+  const sof=new Set([0xc0,0xc1,0xc2,0xc3,0xc5,0xc6,0xc7,0xc9,0xca,0xcb,0xcd,0xce,0xcf]);
+  let i=2;
+  while(i+3<b.length&&b[i]===0xff){
+   while(b[i]===0xff)i++;
+   const marker=b[i++];
+   if(marker===0xd9||marker===0xda||i+2>b.length)break;
+   const length=view.getUint16(i);
+   if(length<2||i+length>fileSize||i+length>b.length)break;
+   if(sof.has(marker)&&length>=11&&length===8+3*b[i+7]){
+    height=view.getUint16(i+3);width=view.getUint16(i+5);break;
+   }
+   i+=length;
+  }
+ }
+ if(!width||!height||width>0x7fffffff||height>0x7fffffff)throw Error('Could not read PNG or JPEG dimensions within the first 256 KiB.');
+ return {format:header as 'PNG'|'JPEG',width,height};
+}
+const pngSample=()=>new File([Uint8Array.from(atob('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+aDCcAAAAASUVORK5CYII='),c=>c.charCodeAt(0))],'sample-photo.png',{type:'image/png'});
+const safeFileLabel=(f:File)=>JSON.stringify(f.name);
+const batchLimits={maxCount:20,maxBatchBytes:64*MiB};
+async function equalFiles(a:File,b:File){
+ if(a.size!==b.size)return false;
+ for(let offset=0;offset<a.size;offset+=MiB){
+  const [x,y]=await Promise.all([a.slice(offset,offset+MiB).arrayBuffer(),b.slice(offset,offset+MiB).arrayBuffer()]);
+  const xx=new Uint8Array(x),yy=new Uint8Array(y);
+  if(xx.some((v,i)=>v!==yy[i]))return false;
+ }
+ return true;
+}
+
 export const fileTools:readonly FileUtility[]=[
  ...(['SHA-256','SHA-384','SHA-512'] as const).map(algorithm=>tool('file-'+algorithm.toLowerCase(),algorithm+' file checksum','Calculate a '+algorithm+' digest of the exact bytes of any local file.',async([f])=>report(hex(new Uint8Array(await crypto.subtle.digest(algorithm,await f.arrayBuffer())))))),
  tool('file-compare','Compare two files','Check whether two files are byte-for-byte identical, regardless of filenames.',async([a,b])=>{if(a.size!==b.size)return report('Different files: byte counts differ ('+a.size+' vs '+b.size+').');const x=await bytes(a),y=await bytes(b);for(let i=0;i<x.length;i++)if(x[i]!==y[i])return report('Different files: first unequal byte at offset '+i+' (zero-based).');return report('Identical: all '+x.length+' bytes match.');},{count:2,sample:()=>[make('same content','first.txt'),make('same content','second.txt')]}),
@@ -98,9 +137,84 @@ export const fileTools:readonly FileUtility[]=[
  ,tool('vtt-to-srt','WebVTT to SRT','Convert plain-text WebVTT captions to numbered SRT cues; positioning and non-cue blocks are omitted.',async([f])=>{const doc=await readSubtitle(f);if(doc.format!=='WebVTT')throw Error('Choose a WebVTT subtitle file.');return out('Converted '+doc.cues.length+' cues to SRT. Omitted '+doc.ignored+' non-cue blocks and '+doc.cues.filter(c=>c.settings).length+' cue positioning settings. Cue identifiers are renumbered.',convertSubtitle(doc,false),'text/plain;charset=utf-8','pdf-studio-subtitles.srt');},webvttOptions)
  ,tool('subtitle-transcript','Extract subtitle transcript','Read plain-text SRT or WebVTT cues and download their text in file order, without timestamps.',async([f])=>{const doc=await readSubtitle(f);return out('Extracted text from '+doc.cues.length+' cues. Repeated captions are retained.',doc.cues.map(c=>plainCue(c.text,doc.format)).join('\n\n')+'\n','text/plain;charset=utf-8','pdf-studio-transcript.txt');},subtitleOptions)
  ,tool('subtitle-timing-report','Subtitle timing inspector','Inspect SRT or WebVTT cue count, final end time, overlapping cues and out-of-order start times.',async([f])=>{const doc=await readSubtitle(f);let latest=0,previousStart=-1,outOfOrder=0;for(const c of doc.cues){if(c.start<previousStart)outOfOrder++;previousStart=c.start;latest=Math.max(latest,c.end);}let overlap=0,maxEnd=-1;for(const c of [...doc.cues].sort((a,b)=>a.start-b.start)){if(c.start<maxEnd)overlap++;maxEnd=Math.max(maxEnd,c.end);}return report(JSON.stringify({format:doc.format,cueCount:doc.cues.length,lastEnd:stamp(latest,true),cuesOverlappingEarlierCue:overlap,outOfOrderStarts:outOfOrder,ignoredNonCueBlocks:doc.ignored,cuesWithPositioning:doc.cues.filter(c=>c.settings).length},null,2));},webvttOptions)
+ ,tool('image-requirements-audit','Photo requirements checker','Compare stored PNG or JPEG dimensions, format and file size against limits you enter. Does not certify portal acceptance.',async([f],v)=>{
+  const image=imageHeader(new Uint8Array(await f.slice(0,256*1024).arrayBuffer()),f.size);
+  const width=setting(v,'width'),height=setting(v,'height'),limit=setting(v,'limit')*1024,format=v.format;
+  const mismatches:string[]=[];
+  if(width&&width!==image.width)mismatches.push('Stored width does not match '+width+' px.');
+  if(height&&height!==image.height)mismatches.push('Stored height does not match '+height+' px.');
+  if(limit&&f.size>limit)mismatches.push('File exceeds '+limit+' bytes.');
+  if(format!=='Either'&&format!==image.format)mismatches.push('Expected '+format+', found '+image.format+'.');
+  return report([mismatches.length?'Does not match the entered limits':width||height||limit||format!=='Either'?'Matches the entered limits':'No limits entered; showing file measurements',image.format+' · '+image.width+' × '+image.height+' px · '+f.size+' bytes',...mismatches,'Header check only. Stored dimensions ignore EXIF rotation; this does not validate image pixels or portal acceptance.'].join('\n'));
+ },{sample:()=>[pngSample()],fields:[
+  {id:'format',label:'Required file format',initial:'Either',choices:['Either','PNG','JPEG']},
+  wholeField('width','Required width (px; 0 to skip)',0,0,100000),wholeField('height','Required height (px; 0 to skip)',0,0,100000),
+  wholeField('limit','Max file size (KiB; 0 to skip)',0,0,16384)
+ ]})
+ ,tool('attachment-size-budget','Attachment size budget','Check a batch against both total and per-file attachment size limits before sending it.',async(files,v)=>{
+  const each=setting(v,'each')*1024,totalLimit=setting(v,'total')*1024;
+  const total=files.reduce((sum,f)=>sum+f.size,0),tooLarge=files.filter(f=>f.size>each);
+  const totalLine=total>totalLimit?'Over the total limit by '+(total-totalLimit)+' bytes.':'Total space remaining: '+(totalLimit-total)+' bytes.';
+  return report([!tooLarge.length&&total<=totalLimit?'Within both limits':'Over one or more entered limits','Files: '+files.length+' · Total: '+total+' bytes',totalLine,'Files over their individual limit: '+tooLarge.length,...files.map(f=>safeFileLabel(f)+' · '+f.size+' bytes'+(f.size>each?' · Over limit':'')),'Uses binary KiB (1,024 bytes). Some email providers count encoded message size; that overhead is not included.'].join('\n'));
+ },{...batchLimits,sample:()=>[make('x'.repeat(1200),'one.txt'),make('y'.repeat(400),'two.txt')],fields:[wholeField('total','Total limit (KiB)',2,1,1048576),wholeField('each','Each file limit (KiB)',1,1,1048576)]})
+ ,tool('find-duplicate-files','Find exact duplicate files','Group 2–20 files with identical bytes, even when their names differ. Nothing is deleted.',async(files)=>{
+  const buckets=new Map<string,File[][]>();
+  for(const f of files){
+   const digest=hex(new Uint8Array(await crypto.subtle.digest('SHA-256',await f.arrayBuffer())));
+   const key=f.size+':'+digest,existing=buckets.get(key)??[];
+   let matched=false;
+   for(const group of existing)if(await equalFiles(group[0],f)){group.push(f);matched=true;break;}
+   if(!matched)existing.push([f]);
+   buckets.set(key,existing);
+  }
+  const dups=[...buckets.values()].flat().filter(group=>group.length>1);
+  const count=dups.reduce((sum,g)=>sum+g.length-1,0);
+  return report([dups.length+' duplicate group'+(dups.length===1?'':'s')+' · '+count+' additional '+(count===1?'copy':'copies'),
+   ...dups.map((g,i)=>'Group '+(i+1)+' ('+g[0].size+' bytes): '+g.map(safeFileLabel).join(', ')),
+   'Groups use exact bytes, not visual similarity. No files are modified or deleted.'].join('\n'));
+ },{...batchLimits,count:2,sample:()=>[make('same','first.txt'),make('same','renamed.txt'),make('different','third.txt')]})
+ ,tool('utf16-to-utf8-file','Convert UTF-16 file to UTF-8','Convert UTF-16 LE or BE text with a byte-order mark to UTF-8 without changing line endings.',async([f])=>{
+  const b=await bytes(f),le=b[0]===0xff&&b[1]===0xfe,be=b[0]===0xfe&&b[1]===0xff;
+  if(!le&&!be||le&&b[2]===0&&b[3]===0)throw Error('Choose a UTF-16 text file with a UTF-16 byte-order mark, not UTF-32.');
+  let text:string;
+  try{text=new TextDecoder(le?'utf-16le':'utf-16be',{fatal:true,ignoreBOM:true}).decode(b.subarray(2));}
+  catch{throw Error('Invalid UTF-16 text after the byte-order mark.');}
+  const converted=new TextEncoder().encode(text);
+  return out('Converted UTF-16 '+(le?'LE':'BE')+' to '+converted.length+' UTF-8 bytes. Line endings retained.',converted,'text/plain;charset=utf-8','pdf-studio-utf8.txt');
+ },{maxBytes:4*MiB,sample:()=>[new File([Uint8Array.of(255,254,72,0,105,0,13,0,10,0)],'utf16-sample.txt')]})
+ ,tool('text-file-line-length-audit','Text file line length audit','Find which lines in a UTF-8 file exceed your character limit without printing the text itself.',async([f],v)=>{
+  const source=textDecoder().decode(await bytes(f)).replace(/^\uFEFF/,'');
+  const limit=setting(v,'limit'),first:number[]=[];
+  let count=0,lines=0,longest=0,length=0,ended=false;
+  function finish(){lines++;longest=Math.max(longest,length);if(length>limit){count++;if(first.length<40)first.push(lines);}length=0;}
+  for(let i=0;i<source.length;i++){
+   const cp=source.codePointAt(i)!;
+   if(cp===13||cp===10){finish();ended=true;if(cp===13&&source[i+1]==='\n')i++;}
+   else{length++;ended=false;if(cp>0xffff)i++;}
+  }
+  if(source.length&&!ended)finish();
+  return report(['Lines over '+limit+' characters: '+count+' of '+lines,'Longest line: '+longest+' characters',
+   ...(first.length?['First '+first.length+' over-limit line numbers: '+first.join(', ')]:[]),
+   'Counts Unicode code points, not visual columns. CRLF counts as one line break; a trailing newline does not add an empty line.'].join('\n'));
+ },{maxBytes:4*MiB,sample:()=>[make('short\r\nthis line is longer\nతెలుగు 🌍\r')],fields:[wholeField('limit','Maximum characters per line',10,1,1000000)]})
 
 ];
 const index=new Map(fileTools.map(t=>[t.slug,t]));
 export function getFileTool(slug:string){return index.get(slug);}
 export function searchFileTools(query:string){const terms=query.toLowerCase().replace(/-/g,' ').trim().split(/\s+/).filter(Boolean);return fileTools.filter(t=>terms.every(term=>(t.title+' '+t.slug.replace(/-/g,' ')+' '+t.description+' '+t.category).toLowerCase().replace(/-/g,' ').includes(term)));}
-export async function runFileTool(slug:string,files:File[]){const t=getFileTool(slug);if(!t)throw Error('Unknown file utility.');if(files.length!==t.count)throw Error('Choose exactly '+t.count+' file'+(t.count===1?'':'s')+'.');if(files.some(f=>f.size>t.maxBytes))throw Error('Each file must be '+(t.maxBytes/MiB)+' MiB or smaller.');return t.run(files);}
+export function defaultFileValues(t:FileUtility){return Object.fromEntries((t.fields??[]).map(f=>[f.id,f.initial]));}
+export function validFileCount(t:FileUtility,count:number){return count>=t.count&&count<=(t.maxCount??t.count);}
+export function fileCountLabel(t:FileUtility){return t.maxCount?t.count+'–'+t.maxCount+' files':t.count===1?'a file':'two files';}
+export async function runFileTool(slug:string,files:File[],patch:Record<string,string>={}){
+ const t=getFileTool(slug);if(!t)throw Error('Unknown file utility.');
+ if(!validFileCount(t,files.length))throw Error('Choose '+(t.maxCount?fileCountLabel(t):'exactly '+t.count+' file'+(t.count===1?'':'s'))+'.');
+ if(files.some(f=>f.size>t.maxBytes))throw Error('Each file must be '+(t.maxBytes/MiB)+' MiB or smaller.');
+ if(t.maxBatchBytes&&files.reduce((sum,f)=>sum+f.size,0)>t.maxBatchBytes)throw Error('Selected files must total '+(t.maxBatchBytes/MiB)+' MiB or less.');
+ const values={...defaultFileValues(t),...patch};
+ for(const field of t.fields??[]){
+  const value=values[field.id];
+  if(field.choices){if(!field.choices.includes(value))throw Error('Choose a valid '+field.label.toLowerCase()+'.');}
+  else if(!/^\d+$/.test(value)||Number(value)<field.min!||Number(value)>field.max!)throw Error(field.label+' must be a whole number from '+field.min+' to '+field.max+'.');
+ }
+ return t.run(files,values);
+}
