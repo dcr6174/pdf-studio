@@ -7,8 +7,8 @@ import './everyday-tools.css';
 
 const pageSize=24;
 const featured=['json-formatter','word-counter','gst-inclusive','celsius-to-fahrenheit'];
-const groups=['All','Text','Developer','Calculators','Statistics','Design','Dates & time','Unit conversions'];
-const icons={Text:Type,Developer:Code2,Calculators:Calculator,Statistics:ChartColumn,Design:Palette,'Dates & time':CalendarDays};
+const groups=['All','Text','Developer','Calculators','Statistics','Design','Dates & time','SEO & websites','Unit conversions'];
+const icons={Text:Type,Developer:Code2,Calculators:Calculator,Statistics:ChartColumn,Design:Palette,'Dates & time':CalendarDays,'SEO & websites':Search};
 function ToolCard({tool:t}:{tool:Utility}){
  const Icon=icons[t.category as keyof typeof icons]??Layers3;
  return <Link href={'/utilities/'+t.slug} className="everyday-card" data-kind={t.category}>

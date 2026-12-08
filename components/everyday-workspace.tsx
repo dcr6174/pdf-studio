@@ -83,7 +83,7 @@ export function EverydayWorkspace({slug}:{slug:string}){
  if(!tool)return null;
  const isConversion=isConversionCategory(tool.category);
  const fields=fieldsByTool[slug]??(isConversion?decimal(tool.label):undefined);
- const canImport=!fields&&['Text','Developer','Statistics'].includes(tool.category);
+ const canImport=!fields&&['Text','Developer','Statistics','SEO & websites'].includes(tool.category);
  const value=fields?fields.map((_,i)=>parts[i]??'').join(' '):input;
  const hasInput=fields?fields.every((_,i)=>!!parts[i]?.trim()):!!input.trim();
  const canClear=!!input||parts.some(Boolean)||done||!!error;
