@@ -1,25 +1,23 @@
 'use client';
-import {useEffect, useMemo, useRef, useState, type MouseEvent} from 'react';
+import {useCallback, useEffect, useMemo, useRef, useState, type MouseEvent} from 'react';
 import {
-  AudioLines, Braces, Calculator, ChevronDown, Clock3, Coffee, FileStack,
-  FolderOpen, Grid2X2, ImageIcon, LayoutGrid, Mail, MessageSquare, Palette, PanelLeftClose,
-  PanelLeftOpen, Search, ShieldCheck, Sparkles, Star, X,
+  Archive, ReceiptText, AudioLines, Braces, Calculator, ChevronDown, Coffee, FileStack,
+  ImageIcon, LayoutGrid, Mail, MessageSquare, Palette, Search, ShieldCheck, Star, X,
 } from 'lucide-react';
 import Link from '@/components/browser-link';
 import {collections, featuredTools, findHomeTools, homeTools, pdfEntries, type Collection, type HomeTool} from '@/lib/home-catalog';
 import {CONTACT_EMAIL} from '@/lib/contact';
+import {COFFEE_URL} from '@/lib/coffee-nudge';
 import {getFavourites, toggleFavourite} from '@/lib/favourite-tools';
 import {getRecent} from '@/lib/recent-tools';
 import {toolIcons} from '@/lib/tool-icons';
-import {PDF_TOOL_COUNT} from '@/lib/tools';
 import {HomePdfIntake} from './home-pdf-intake';
-import {DocumentConverters, CollectionDirectory} from './home-collections';
+import {DocumentConverters} from './home-collections';
 import {SponsorSlots} from './sponsor-slots';
 import './home-explorer.css';
 
-const icons = {pdf: FileStack, image: ImageIcon, utilities: Braces, media: AudioLines, planning: Calculator, creative: Palette};
+const icons = {pdf: FileStack, image: ImageIcon, utilities: Braces, media: AudioLines, planning: Calculator, creative: Palette, archives: Archive, business: ReceiptText};
 const collectionIds = Object.keys(collections) as Collection[];
-const collectionCounts = Object.fromEntries(collectionIds.map(id => [id, homeTools.filter(t => t.collection === id).length]));
 const quickFilters = [
   ['featured','Essentials'], ['converters','Converters'], ['pdf','Documents'],
   ['image','Images'], ['media','Audio & video'], ['utilities','Utilities'],
@@ -34,21 +32,19 @@ export function HomeExplorer({onNavigate}: {onNavigate: (id: string) => void}) {
   const [query, setQuery] = useState('');
   const [view, setView] = useState<View>('featured');
   const [limit, setLimit] = useState(12);
-  const [collapsed, setCollapsed] = useState(false);
-  const [mobileOpen, setMobileOpen] = useState(false);
   const [favourites, setFavourites] = useState<string[]>([]);
   const [recent, setRecent] = useState<string[]>([]);
   const firstResult = useRef<HTMLAnchorElement>(null);
   const input = useRef<HTMLInputElement>(null);
   const heading = useRef<HTMLHeadingElement>(null);
-  const mobileToggle = useRef<HTMLButtonElement>(null);
+  const selectedFileAction = useRef<((tool: HomeTool) => boolean) | null>(null);
+  const registerFileAction = useCallback((handler: ((tool: HomeTool) => boolean) | null) => { selectedFileAction.current = handler; }, []);
   useEffect(() => {
     let active = true;
     queueMicrotask(() => {
       if (!active) return;
       setFavourites(getFavourites());
       setRecent(getRecent());
-      try { setCollapsed(localStorage.getItem('pdf-studio-sitemap-collapsed') === 'yes'); } catch { /* optional preference */ }
     });
     return () => { active = false; };
   }, []);
@@ -67,69 +63,36 @@ export function HomeExplorer({onNavigate}: {onNavigate: (id: string) => void}) {
   }, [view, searching, matches, favourites, recent]);
   const sectionTitle = searching ? 'Search results' : view === 'featured' ? 'Quick tools'
     : view === 'all' ? 'All tools' : view === 'converters' ? 'Converters' : view === 'favorites' ? 'Favorites' : view === 'recent' ? 'Recent tools' : collections[view].label;
-  const selectView = (next: View) => {
+  const selectView = (next: View, focus = true) => {
     setQuery('');
     setView(next);
     setLimit(12);
-    setMobileOpen(false);
-    requestAnimationFrame(() => heading.current?.focus());
+    if (focus) requestAnimationFrame(() => heading.current?.focus());
   };
   const changeQuery = (value: string) => { setQuery(value); setLimit(12); };
   const follow = (event: MouseEvent<HTMLAnchorElement>, item: HomeTool) => {
-    if (item.pdfId && event.button === 0 && !(event.ctrlKey || event.metaKey || event.shiftKey || event.altKey)) {
-      event.preventDefault();
-      onNavigate(item.pdfId);
-    }
+    if (event.button !== 0 || event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
+    if (selectedFileAction.current?.(item)) { event.preventDefault(); return; }
+    if (item.pdfId) { event.preventDefault(); onNavigate(item.pdfId); }
   };
-  const sidebarItem = (target: View, title: string, Icon: typeof Grid2X2, count?: number) =>
-    <button type="button" key={target} data-collection={target} title={title}
-      aria-pressed={!searching && view === target} onClick={() => selectView(target)}>
-      <Icon size={18} aria-hidden="true"/><span>{title}</span>{count !== undefined && <small>{count}</small>}
-    </button>;
-
-  return <div className={'tool-desk' + (collapsed ? ' rail-closed' : '') + (mobileOpen ? ' mobile-sitemap-open' : '')}>
-    <aside className="desk-sidebar" aria-label="Tool sitemap" onKeyDown={e => {
-      if (e.key === 'Escape' && mobileOpen) { setMobileOpen(false); mobileToggle.current?.focus(); }
-    }}>
-      <div className="desk-rail-head"><span>Sitemap</span>
-        <button type="button" className="desk-desktop-toggle" aria-controls="desk-sitemap" aria-expanded={!collapsed}
-          aria-label={collapsed ? 'Expand sitemap' : 'Collapse sitemap'} title={collapsed ? 'Expand sitemap' : 'Collapse sitemap'}
-          onClick={() => {
-            setCollapsed(!collapsed);
-            try { localStorage.setItem('pdf-studio-sitemap-collapsed', collapsed ? 'no' : 'yes'); } catch { /* optional preference */ }
-          }}>{collapsed ? <PanelLeftOpen size={18}/> : <PanelLeftClose size={18}/>}</button>
-        <button ref={mobileToggle} type="button" className="desk-mobile-toggle" aria-expanded={mobileOpen} aria-controls="desk-sitemap"
-          onClick={() => setMobileOpen(!mobileOpen)}><LayoutGrid size={18}/>Tool sitemap<ChevronDown size={16}/></button>
-      </div>
-      <nav id="desk-sitemap" className="desk-sitemap" aria-label="Homepage sitemap">
-        {sidebarItem('featured', 'Discover', Sparkles)}
-        {sidebarItem('all', 'All tools', LayoutGrid, homeTools.length)}
-        <h2>Collections</h2>
-        {collectionIds.map(id => sidebarItem(id, collections[id].label, icons[id], id === 'pdf' ? PDF_TOOL_COUNT : collectionCounts[id]))}
-        <h2>Your workspace</h2>
-        {sidebarItem('favorites', 'Favorites', Star)}
-        {sidebarItem('recent', 'Recent tools', Clock3)}
-        <Link href="/#shelf"><FolderOpen size={18}/>My files</Link>
-
-      </nav>
-    </aside>
+  return <div className="tool-desk single-navigation">
     <div className="desk-main">
       <section className="desk-hero" aria-labelledby="desk-title">
         <div className="desk-hero-left">
           <ul className="desk-proof" aria-label="Community, catalog and privacy">
             <li><i className="desk-pulse" aria-hidden="true"/><span><b>300K+</b> users</span></li>
-            <li><span><b>1,000+ tools</b> {homeTools.length >= 1000 ? 'available' : 'goal'}</span></li>
+            <li><span><b>{homeTools.length >= 1000 ? '1,000+' : homeTools.length.toLocaleString('en-US')}</b> tools &amp; presets</span></li>
             <li><ShieldCheck size={15} aria-hidden="true"/><Link href="/privacy">Privacy focused</Link></li>
           </ul>
           <div className="desk-hero-copy">
             <h1 id="desk-title">Tools for your <em>everyday work.</em></h1>
             <p>Convert documents, edit media or run a calculation.</p>
           </div>
-          <HomePdfIntake onNavigate={onNavigate}/>
+          <HomePdfIntake onNavigate={onNavigate} onBrowseAll={() => selectView('all')} onFileSelected={() => selectView('all', false)} registerFileAction={registerFileAction}/>
         </div>
         <SponsorSlots/>
       </section>
-      <section className="desk-library" aria-labelledby="hx-popular-title" id="desk-results">
+      <section className="desk-library" aria-labelledby="hx-popular-title" id="desk-results" data-catalog-size={homeTools.length}>
         <div className="desk-section-head">
           <h2 id="hx-popular-title" tabIndex={-1} ref={heading}>{sectionTitle}</h2>
           {view === 'featured' && !searching ? <button type="button" onClick={() => selectView('all')}>Browse all tools <LayoutGrid size={15}/></button>
@@ -147,6 +110,14 @@ export function HomeExplorer({onNavigate}: {onNavigate: (id: string) => void}) {
           {query ? <button type="button" aria-label="Clear search" onClick={() => { changeQuery(''); input.current?.focus(); }}><X size={18}/></button>
             : <kbd aria-hidden="true">Ctrl / ⌘ K</kbd>}
         </div>
+        <label className="desk-catalog-filter">Browse by category
+          <select value={searching ? '' : view} onChange={e=>selectView(e.target.value as View,false)} aria-label="Browse by category">
+            {searching && <option value="" disabled>Search results</option>}
+            <optgroup label="Discover"><option value="featured">Quick tools</option><option value="all">All {homeTools.length.toLocaleString('en-US')} tools &amp; presets</option><option value="converters">Converters</option></optgroup>
+            <optgroup label="Tool categories">{collectionIds.map(id=><option key={id} value={id}>{collections[id].label}</option>)}</optgroup>
+            <optgroup label="Your workspace"><option value="favorites">Favorites</option><option value="recent">Recent tools</option></optgroup>
+          </select>
+        </label>
         <div className="desk-filters" aria-label="Filter quick tools">
           {quickFilters.map(([id, label]) =>
             <button key={id} type="button" aria-pressed={!searching && view === id}
@@ -172,9 +143,9 @@ export function HomeExplorer({onNavigate}: {onNavigate: (id: string) => void}) {
           view === 'favorites' ? 'Star a PDF tool to keep it here.' : 'PDF tools you open will appear here.'}</p><button onClick={() => selectView('featured')}>Explore popular tools</button></div>}
         {items.length > limit && <button className="desk-more" type="button" onClick={() => setLimit(limit + 24)}>Show more tools <ChevronDown size={16}/></button>}
       </section>
-      {!searching && <><DocumentConverters/><CollectionDirectory/></>}
+      {!searching && <DocumentConverters/>}
       <nav className="desk-support" aria-label="Support and contact">
-        <a className="coffee-link" href="https://buymeacoffee.com/dcr6174" target="_blank" rel="noopener noreferrer"><Coffee size={16} aria-hidden="true"/>Buy me a coffee</a>
+        <a className="coffee-link" href={COFFEE_URL} target="_blank" rel="noopener noreferrer"><Coffee size={16} aria-hidden="true"/>Buy me a coffee</a>
         <Link href="/contact"><MessageSquare size={16} aria-hidden="true"/>Contact me</Link>
         <a href={'mailto:' + CONTACT_EMAIL} aria-label={'Email me at ' + CONTACT_EMAIL}><Mail size={16} aria-hidden="true"/>{CONTACT_EMAIL}</a>
       </nav>
