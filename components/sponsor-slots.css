@@ -32,3 +32,12 @@
 .hx-hero .hx-pill i{display:inline-block;width:9px;height:9px;border-radius:50%;background:#22c55e;box-shadow:0 0 0 4px rgba(34,197,94,.16);flex-shrink:0;animation:studio-growth-pulse 2.6s ease-out infinite}
 @keyframes studio-growth-pulse{0%,100%{box-shadow:0 0 0 3px rgba(34,197,94,.16)}50%{box-shadow:0 0 0 6px rgba(34,197,94,.06)}} 
 @media(prefers-reduced-motion:reduce){.hx-hero .hx-pill i{animation:none}}
+
+/* A lightweight support link, not a third-party widget or primary upload action. */
+.hx-support-links{display:flex;justify-content:center;align-items:center;gap:10px;flex-wrap:wrap;margin:0 auto 20px}
+.hx-support-links a{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:44px;padding:9px 16px;border-radius:10px;font-size:14px;line-height:1.4;font-weight:650;text-decoration:none}
+.hx-support-links .hx-coffee{background:#ffdd00;color:#201c00;border:1px solid #e0be00}
+.hx-support-links .hx-coffee:hover{background:#f5cf00}
+.hx-support-contact{background:var(--card);color:var(--foreground);border:1px solid var(--border)}
+.hx-support-contact:hover{border-color:var(--primary);color:var(--primary)}
+.hx-support-links a:focus-visible{outline:2px solid var(--primary);outline-offset:3px}
