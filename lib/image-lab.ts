@@ -3,7 +3,7 @@ import {stripImageMetadata} from './image-metadata';
 import type {ImageToolSlug} from './image-tools';
 export type Rect={x:number;y:number;width:number;height:number};
 export type RestoreStroke={x:number;y:number;radius:number};
-export type ImageSettings={width:number;height:number;fit:'contain'|'cover'|'stretch';format:'png'|'jpeg'|'webp';quality:number;amount:number;contrast:number;saturation:number;angle:number;flipX:boolean;flipY:boolean;rect:Rect;point:{x:number;y:number};background:string;text:string;detail:string;opacity:number;tiled:boolean;transparent:boolean;columns:number;mmWidth:number;mmHeight:number;dpi:number;password:string;extract:boolean;backgroundSelected?:boolean;restoreStrokes?:RestoreStroke[];fontFamily?:'system-ui'|'serif'|'monospace';signaturePadding?:number;labels?:boolean;metadataMode?:'preserve'|'reencode'};
+export type ImageSettings={width:number;height:number;fit:'contain'|'cover'|'stretch';format:'png'|'jpeg'|'webp';quality:number;amount:number;contrast:number;saturation:number;angle:number;flipX:boolean;flipY:boolean;rect:Rect;point:{x:number;y:number};background:string;text:string;detail:string;opacity:number;tiled:boolean;transparent:boolean;columns:number;mmWidth:number;mmHeight:number;dpi:number;password:string;extract:boolean;backgroundSelected?:boolean;restoreStrokes?:RestoreStroke[];fontFamily?:'system-ui'|'serif'|'monospace';signaturePadding?:number;labels?:boolean;gridRows?:number;metadataMode?:'preserve'|'reencode'};
 export const defaultImageSettings:ImageSettings={width:1080,height:1080,fit:'contain',format:'png',quality:90,amount:30,contrast:100,saturation:100,angle:0,flipX:false,flipY:false,rect:{x:0,y:0,width:100,height:100},point:{x:0,y:0},background:'#ffffff',text:'Made by me',detail:'Member · 001',opacity:60,tiled:false,transparent:true,columns:3,mmWidth:35,mmHeight:45,dpi:300,password:'',extract:false};
 export type ImageOutput={blob:Blob;name:string;width?:number;height?:number;note?:string};
 export function makeCanvas(width:number,height:number){
@@ -73,8 +73,46 @@ export function applyPhotoEffect(pixels:ImageData,slug:ImageToolSlug,amount:numb
  }
  return pixels;
 }
+/** Each source pixel belongs to exactly one tile, even with uneven dimensions. */
+export function imageGrid(width:number,height:number,columns:number,rows:number):Rect[]{
+ if(![columns,rows].every(n=>Number.isInteger(n)&&n>=1&&n<=5)||columns>width||rows>height)throw Error('Use 1–5 rows and columns, with at least one pixel per tile.');
+ if(columns*rows<2)throw Error('Choose at least two tiles.');
+ return Array.from({length:rows*columns},(_,i)=>{
+  const yIndex=Math.floor(i/columns),xIndex=i%columns;
+  const x=Math.floor(xIndex*width/columns),y=Math.floor(yIndex*height/rows);
+  return {x,y,width:Math.floor((xIndex+1)*width/columns)-x,height:Math.floor((yIndex+1)*height/rows)-y};
+ });
+}
+function copyRect(source:HTMLCanvasElement,rect:Rect){
+ const out=makeCanvas(rect.width,rect.height);context(out).drawImage(source,rect.x,rect.y,rect.width,rect.height,0,0,rect.width,rect.height);return out;
+}
+function alphaBounds(source:HTMLCanvasElement):Rect{
+ const w=source.width,h=source.height,ctx=context(source);let x0=w,y0=h,x1=-1,y1=-1;
+ // Read fixed-size strips so edge detection does not allocate a full second image buffer.
+ const stripe=Math.max(1,Math.floor(65536/w));
+ for(let top=0;top<h;top+=stripe){
+  const height=Math.min(stripe,h-top),pixels=ctx.getImageData(0,top,w,height).data;
+  for(let y=0;y<height;y++)for(let x=0;x<w;x++)if(pixels[(y*w+x)*4+3]!==0){
+   x0=Math.min(x0,x);x1=Math.max(x1,x);y0=Math.min(y0,top+y);y1=Math.max(y1,top+y);
+  }
+ }
+ if(x1<0)throw Error('This image is fully transparent. There are no visible pixels to keep.');
+ return {x:x0,y:y0,width:x1-x0+1,height:y1-y0+1};
+}
 export function renderImage(source:HTMLCanvasElement,slug:ImageToolSlug,s:ImageSettings,logo?:HTMLCanvasElement){
  const rect=clampRect(s.rect,source.width,source.height);let w=source.width,h=source.height;
+ if(slug==='image-trim-transparent')return copyRect(source,alphaBounds(source));
+ if(slug==='image-split-grid')return copyRect(source,imageGrid(w,h,s.columns,s.gridRows??2)[0]);
+ if(slug==='image-pad-canvas'||slug==='image-solid-background'){
+  const pad=slug==='image-pad-canvas',width=pad?s.width:w,height=pad?s.height:h;
+  if(width<w||height<h)throw Error('The canvas must be at least as wide and as tall as the image.');
+  const fill=!pad||!s.transparent||s.format==='jpeg';
+  if(fill&&!/^#[0-9a-f]{6}$/i.test(s.background))throw Error('Choose a valid background color.');
+  const out=makeCanvas(width,height),ctx=context(out);
+  if(fill){ctx.fillStyle=s.background;ctx.fillRect(0,0,width,height);}
+  ctx.drawImage(source,Math.floor((width-w)/2),Math.floor((height-h)/2));return out;
+ }
+
  if(['image-resizer','svg-to-image'].includes(slug)){w=s.width;h=s.height;}
  const border=slug==='image-border'?Math.max(1,Math.min(100,Math.round(s.amount))):0;
  if(border){w+=2*border;h+=2*border;}
@@ -116,14 +154,26 @@ async function passwordKey(password:string,salt:Uint8Array){if(!password)throw E
 export async function encryptText(text:string,password:string){if(!text)throw Error('Enter a message first.');const salt=crypto.getRandomValues(new Uint8Array(16)),iv=crypto.getRandomValues(new Uint8Array(12)),key=await passwordKey(password,salt);const encrypted=new Uint8Array(await crypto.subtle.encrypt({name:'AES-GCM',iv},key,new TextEncoder().encode(text)));const result=new Uint8Array(28+encrypted.length);result.set(salt);result.set(iv,16);result.set(encrypted,28);return result;}
 export async function decryptText(payload:Uint8Array,password:string){if(payload.length<44)throw Error('The hidden message is damaged.');const key=await passwordKey(password,payload.slice(0,16));try{const plain=await crypto.subtle.decrypt({name:'AES-GCM',iv:payload.slice(16,28)},key,payload.slice(28));return new TextDecoder().decode(plain);}catch{throw Error('The password is incorrect or the message has been modified.');}}
 export function icoFile(images:Uint8Array[],sizes:number[]){const length=6+16*images.length+images.reduce((n,a)=>n+a.length,0),bytes=new Uint8Array(length),view=new DataView(bytes.buffer);view.setUint16(2,1,true);view.setUint16(4,images.length,true);let offset=6+16*images.length;images.forEach((img,i)=>{const at=6+i*16;bytes[at]=sizes[i]===256?0:sizes[i];bytes[at+1]=bytes[at];view.setUint16(at+4,1,true);view.setUint16(at+6,32,true);view.setUint32(at+8,img.length,true);view.setUint32(at+12,offset,true);bytes.set(img,offset);offset+=img.length;});return new Blob([bytes],{type:'image/x-icon'});}
-export async function imageOutputs(source:HTMLCanvasElement,file:File,slug:ImageToolSlug,s:ImageSettings,logo?:HTMLCanvasElement):Promise<ImageOutput[]>{
+export async function imageOutputs(source:HTMLCanvasElement,file:File,slug:ImageToolSlug,s:ImageSettings,logo?:HTMLCanvasElement,signal?:AbortSignal):Promise<ImageOutput[]>{
  const stem=file.name.replace(/\.[^.]+$/,'');
+ if(slug==='image-split-grid'){
+  const rects=imageGrid(source.width,source.height,s.columns,s.gridRows??2),outputs:ImageOutput[]=[];
+  for(const [i,rect] of rects.entries()){
+   signal?.throwIfAborted();const tile=copyRect(source,rect);
+   try{
+    const blob=await encodeCanvas(tile,'png');
+    outputs.push({blob,name:stem+'-tile-'+(Math.floor(i/s.columns)+1)+'-'+(i%s.columns+1)+'.png',width:rect.width,height:rect.height});
+   }finally{tile.width=0;}
+  }
+  signal?.throwIfAborted();return outputs;
+ }
+
  if(slug==='image-metadata-remover'&&s.metadataMode==='preserve'){const blob=await stripImageMetadata(file),extension=blob.type==='image/jpeg'?'jpg':blob.type.split('/')[1];return[{blob,name:stem+'-metadata-clean.'+extension,width:source.width,height:source.height,note:'EXIF, GPS, descriptive tags and thumbnails removed; compressed image data and color profile preserved.'}];}
  if(slug==='svg-to-image'&&file.type!=='image/svg+xml'&&!/\.svg$/i.test(file.name))throw Error('Choose an SVG file for this tool.');
  if(slug==='svg-cleaner'){if(file.type!=='image/svg+xml'&&!/\.svg$/i.test(file.name))throw Error('Choose an SVG file for this tool.');return[{blob:new Blob([cleanSVG(await file.text())],{type:'image/svg+xml'}),name:stem+'-clean.svg',note:'Conservative cleanup; paths are preserved. External resources are removed.'}];}
  if(slug==='image-secret-message'){const canvas=makeCanvas(source.width,source.height),ctx=context(canvas);ctx.drawImage(source,0,0);const pixels=ctx.getImageData(0,0,canvas.width,canvas.height);try{if(s.extract){const text=await decryptText(extractMessage(pixels),s.password);return[{blob:new Blob([text],{type:'text/plain'}),name:stem+'-message.txt',note:text}];}ctx.putImageData(embedMessage(pixels,await encryptText(s.text,s.password)),0,0);return[{blob:await encodeCanvas(canvas),name:stem+'-secret.png',width:canvas.width,height:canvas.height,note:'Keep this PNG unchanged. Resizing or JPEG conversion destroys the hidden message.'}];}finally{canvas.width=0;}}
  if(slug==='favicon-generator'){const outputs:ImageOutput[]=[],icoImages:Uint8Array[]=[],icoSizes=[16,32,48,256];for(const size of [16,32,48,180,192,256,512]){const c=makeCanvas(size,size);drawFit(context(c),source,0,0,size,size,'contain');const blob=await encodeCanvas(c);outputs.push({blob,name:'icon-'+size+'.png',width:size,height:size});if(icoSizes.includes(size))icoImages.push(new Uint8Array(await blob.arrayBuffer()));c.width=0;}outputs.push({blob:icoFile(icoImages,icoSizes),name:'favicon.ico'},{blob:new Blob([JSON.stringify({name:s.text,icons:[192,512].map(size=>({src:'icon-'+size+'.png',sizes:size+'x'+size,type:'image/png'}))},null,2)],{type:'application/manifest+json'}),name:'site.webmanifest'},{blob:new Blob(['<link rel="icon" href="favicon.ico">\n<link rel="apple-touch-icon" href="icon-180.png">\n<link rel="manifest" href="site.webmanifest">'],{type:'text/plain'}),name:'head-snippet.txt'});return outputs;}
- const canvas=renderImage(source,slug,s,logo);try{const format=slug==='jpg-to-png'?'png':slug==='png-to-jpg'?'jpeg':slug==='image-to-webp'?'webp':s.format;const blob=await encodeCanvas(canvas,format,s.quality);const outputs:ImageOutput[]=[{blob,name:stem+'-'+slug+'.'+(format==='jpeg'?'jpg':format),width:canvas.width,height:canvas.height,note:slug==='image-metadata-remover'?'Pixels re-encoded: source EXIF, GPS and camera metadata are not copied. Color profiles and animation are not preserved.':undefined}];if(slug==='passport-photo'){const sheet=makeCanvas(Math.round(6*s.dpi),Math.round(4*s.dpi)),c=context(sheet);try{c.fillStyle=s.background;c.fillRect(0,0,sheet.width,sheet.height);const gap=Math.round(s.dpi*.1);for(let y=gap;y+canvas.height<=sheet.height;y+=canvas.height+gap)for(let x=gap;x+canvas.width<=sheet.width;x+=canvas.width+gap)c.drawImage(canvas,x,y);if(canvas.width+gap>sheet.width||canvas.height+gap>sheet.height)throw Error('This photo does not fit a 6 × 4 inch sheet. Reduce its millimeter dimensions.');outputs.push({blob:await encodeCanvas(sheet),name:stem+'-sheet-6x4.png',width:sheet.width,height:sheet.height,note:'Print at 6 × 4 inches. PNG DPI metadata is not changed; verify the authority’s current requirements.'});}finally{sheet.width=0;}}return outputs;}finally{canvas.width=0;}
+ const canvas=renderImage(source,slug,s,logo);try{const format=['jpg-to-png','image-trim-transparent'].includes(slug)?'png':slug==='png-to-jpg'?'jpeg':slug==='image-to-webp'?'webp':s.format;const blob=await encodeCanvas(canvas,format,s.quality);const outputs:ImageOutput[]=[{blob,name:stem+'-'+slug+'.'+(format==='jpeg'?'jpg':format),width:canvas.width,height:canvas.height,note:slug==='image-metadata-remover'?'Pixels re-encoded: source EXIF, GPS and camera metadata are not copied. Color profiles and animation are not preserved.':undefined}];if(slug==='passport-photo'){const sheet=makeCanvas(Math.round(6*s.dpi),Math.round(4*s.dpi)),c=context(sheet);try{c.fillStyle=s.background;c.fillRect(0,0,sheet.width,sheet.height);const gap=Math.round(s.dpi*.1);for(let y=gap;y+canvas.height<=sheet.height;y+=canvas.height+gap)for(let x=gap;x+canvas.width<=sheet.width;x+=canvas.width+gap)c.drawImage(canvas,x,y);if(canvas.width+gap>sheet.width||canvas.height+gap>sheet.height)throw Error('This photo does not fit a 6 × 4 inch sheet. Reduce its millimeter dimensions.');outputs.push({blob:await encodeCanvas(sheet),name:stem+'-sheet-6x4.png',width:sheet.width,height:sheet.height,note:'Print at 6 × 4 inches. PNG DPI metadata is not changed; verify the authority’s current requirements.'});}finally{sheet.width=0;}}return outputs;}finally{canvas.width=0;}
 }
 export async function contactSheet(files:File[],s:ImageSettings,signal?:AbortSignal):Promise<ImageOutput>{const cols=Math.max(1,Math.min(6,Math.round(s.columns))),cell=Math.max(100,Math.min(1200,Math.round(s.width))),labelHeight=s.labels===false?0:32,rows=Math.ceil(files.length/cols),canvas=makeCanvas(cols*cell,rows*(cell+labelHeight)),ctx=context(canvas);ctx.fillStyle=s.background;ctx.fillRect(0,0,canvas.width,canvas.height);try{for(let i=0;i<files.length;i++){signal?.throwIfAborted();const source=await openImage(files[i]);try{const x=(i%cols)*cell,y=Math.floor(i/cols)*(cell+labelHeight);drawFit(ctx,source,x+8,y+8,cell-16,cell-16,'contain');if(s.labels!==false){ctx.fillStyle='#242234';ctx.font='14px system-ui';ctx.fillText(files[i].name.slice(0,45),x+8,y+cell+20,cell-16);}}finally{source.width=0;}}signal?.throwIfAborted();return{blob:await encodeCanvas(canvas),name:'contact-sheet.png',width:canvas.width,height:canvas.height};}finally{canvas.width=0;}}
 export function packageImageOutputs(outputs:ImageOutput[],slug:ImageToolSlug,file:File,index:number,total:number){const folder=String(index+1).padStart(2,'0')+'-'+file.name.replace(/\.[^.]+$/,'').replace(/[\/\\:*?"<>|\u0000-\u001f]/g,'-');return outputs.map(o=>({...o,name:total>1?(slug==='favicon-generator'?folder+'/'+o.name:String(index+1).padStart(2,'0')+'-'+o.name):o.name}));}

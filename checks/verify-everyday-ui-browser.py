@@ -32,7 +32,7 @@ def verify(browser):
     page = desktop.new_page()
     ready(page, "/utilities")
     source_html = page.request.get(origin + "/utilities").text()
-    assert len(set(re.findall(r'href="/utilities/([a-z0-9-]+)"', source_html))) >= 667
+    assert len(set(re.findall(r'href="/utilities/([a-z0-9-]+)"', source_html))) >= 707
     save(page, "PDF-Studio-Utilities-Desktop.png")
     expect(page.get_by_role("button", name="Previous")).to_be_disabled()
     page.get_by_role("button", name="Next", exact=True).click()
@@ -99,9 +99,36 @@ def verify(browser):
         page.get_by_role("button", name="Download CSV").click()
     assert csv_download.value.suggested_filename == "pdf-studio-csv-deduplicate-rows.csv"
     assert Path(csv_download.value.path()).read_text() == "name,id\nAlice,001\nBob,002"
-    ready(page, "/utilities/ipv4-subnet-calculator")
+    ready(page, "/utilities/file-sha-256")
+    page.locator("main input[type=file]").set_input_files(
+        {"name": "abc.txt", "mimeType": "text/plain", "buffer": b"abc"}
+    )
+    page.get_by_role("button", name="Run tool").click()
+    expect(page.get_by_role("textbox", name="Result")).to_have_value(
+        "ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad"
+    )
+    ready(page, "/utilities/base64-to-file")
     page.get_by_role("button", name="Try sample").click()
-    expect(page.get_by_role("textbox", name="Result")).to_have_value(re.compile(r'"network": "192\.168\.1\.0/24"'))
+    expect(page.get_by_role("button", name="Download file")).to_be_enabled()
+    with page.expect_download() as file:
+        page.get_by_role("button", name="Download file").click()
+    assert Path(file.value.path()).read_bytes() == b"Hello"
+    assert file.value.suggested_filename == "pdf-studio-decoded.bin"
+    ready(page, "/utilities/csv-running-total")
+    page.get_by_label("Numeric column", exact=True).fill("amount")
+    page.get_by_role("textbox", name="CSV with headers", exact=True).fill("name,amount\nA,10\nB,-3")
+    page.get_by_role("button", name="Run tool").click()
+    expect(page.get_by_role("textbox", name="Result")).to_have_value("name,amount,Running total\nA,10,10\nB,-3,7")
+    with page.expect_download() as csv_download:
+        page.get_by_role("button", name="Download CSV").click()
+    assert Path(csv_download.value.path()).read_bytes() == b"name,amount,Running total\r\nA,10,10\r\nB,-3,7"
+    ready(page, "/utilities/ipv4-cidr-info")
+    page.get_by_role("button", name="Try sample").click()
+    expect(page.get_by_role("textbox", name="Result")).to_have_value(re.compile("192.168.1.0/24"))
+    ready(page, "/utilities/ipv4-cidr-membership")
+    page.get_by_role("textbox", name="Input", exact=True).fill("192.0.2.0/24\n192.0.2.1\n192.0.3.1")
+    page.get_by_role("button", name="Run tool").click()
+    expect(page.get_by_role("textbox", name="Result")).to_have_value(re.compile(r'"inSubnet": true[\s\S]*"inSubnet": false'))
     ready(page, "/utilities/literal-text-redactor")
     page.get_by_role("textbox", name="Input", exact=True).fill("secret\nA secret and another secret")
     page.get_by_role("button", name="Run tool").click()

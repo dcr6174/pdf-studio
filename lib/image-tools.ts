@@ -1,5 +1,10 @@
 /** Image-only Studio Lab catalog. No PDF routes or engine dependencies. */
 export const imageTools = [
+ {slug:'add-text-to-photo',title:'Add Text to a Photo',description:'Put text on a photo or add a separate caption bar above or below. Export a PNG without uploads.',category:'Create'},
+ {slug:'gif-frame-extractor',title:'GIF Frame Extractor',description:'Download individual GIF frames as PNGs, or a range with playback timings in a ZIP.',category:'Convert'},
+ {slug:'app-icon-generator',title:'App Icon Generator',description:'Turn one image into a ZIP with iOS Xcode assets, Android launcher icons and adaptive foregrounds.',category:'Create'},
+ {slug:'screenshot-studio',title:'Screenshot Studio',description:'Add a window frame, colored backdrop and padding to a screenshot. Export a PNG without cropping it to a different aspect ratio.',category:'Create'},
+ {slug:'social-image-maker',title:'Social Image Maker',description:'Build a square, portrait, story or landscape PNG with a headline and optional background photo.',category:'Create'},
  {slug:'image-size-reducer',title:'Photo & Signature Size Reducer',description:'Fit an image below your form’s maximum KB limit.',category:'Optimize'},
  {slug:'image-compressor',title:'Image Compressor',description:'Compress a batch by quality, with actual output sizes.',category:'Optimize'},
  {slug:'image-resizer',title:'Image Resizer',description:'Resize by pixels with fit, fill or stretch.',category:'Edit'},
@@ -9,8 +14,8 @@ export const imageTools = [
  {slug:'image-pixelate',title:'Image Pixelate',description:'Obscure a selected area with adjustable pixel blocks.',category:'Edit'},
  {slug:'image-grayscale',title:'Grayscale',description:'Dial in a black-and-white finish.',category:'Edit'},
  {slug:'image-background-remover',title:'Plain Background Remover',description:'Click a plain background to erase connected matching pixels.',category:'Edit'},
- {slug:'jpg-to-png',title:'JPG to PNG',description:'Convert JPG pixels to PNG without removing the background.',category:'Convert'},
- {slug:'png-to-jpg',title:'PNG to JPG',description:'Make a JPG with your chosen background color.',category:'Convert'},
+ {slug:'jpg-to-png',title:'JPG to PNG',description:'Convert JPG, AVIF and other supported still images to PNG.',category:'Convert'},
+ {slug:'png-to-jpg',title:'PNG to JPG',description:'Convert PNG, AVIF and other supported still images to JPG with your chosen background color.',category:'Convert'},
  {slug:'image-to-webp',title:'Image to WebP',description:'Create lightweight WebP images with a quality setting.',category:'Convert'},
  {slug:'svg-to-image',title:'SVG to Image',description:'Render a self-contained SVG at your chosen dimensions.',category:'Convert'},
  {slug:'svg-cleaner',title:'SVG Cleaner',description:'Remove comments, metadata and unsafe external content.',category:'Optimize'},
@@ -33,5 +38,9 @@ export const imageTools = [
  {"slug":"image-vignette","title":"Photo Vignette","description":"Darken the edges smoothly while preserving the center.","category":"Edit"},
  {"slug":"image-border","title":"Add Image Border","description":"Add a colored frame outside the image without cropping.","category":"Edit"},
  {"slug":"image-tint","title":"Tint Image","description":"Blend a chosen solid color into the existing pixels.","category":"Edit"},
+ {slug:'image-trim-transparent',title:'Trim Transparent Edges',description:'Crop fully transparent outer rows and columns without trimming translucent pixels.',category:'Edit'},
+ {slug:'image-solid-background',title:'Flatten Image Transparency',description:'Replace transparent and translucent pixels with a chosen solid background.',category:'Edit'},
+ {slug:'image-pad-canvas',title:'Pad Image to a Fixed Canvas',description:'Center your image on an exact-size canvas without stretching or scaling it.',category:'Edit'},
+ {slug:'image-split-grid',title:'Slice Image into a Grid',description:'Split one image into labeled PNG tiles without scaling or dropping edge pixels.',category:'Create'},
 ] as const;
 export type ImageToolSlug=(typeof imageTools)[number]['slug'];

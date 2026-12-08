@@ -111,7 +111,7 @@ description: "Weave pages from several PDFs into one, for example front sides an
  "markdown-to-pdf": {title: "Markdown to PDF: Headings, Lists, Plain Text", description: 
 "Convert Markdown into a readable PDF. Basic formatting only: complex tables and embedded images are not supported."},
  "word-to-pdf": {title: "Word (DOCX) to PDF: Text Conversion", description: "Turn a DOCX file into a PDF. Text is reflowed, so original Word layout, images and styling are not kept. Old .doc is not supported."},
- "spreadsheet-to-pdf": {title: "Spreadsheet to PDF: XLSX, XLS, CSV", description: "Print the first sheet of a spreadsheet to a PDF as text. Complex styling and charts are not kept. Free, in your browser."},
+ "spreadsheet-to-pdf": {title: "Spreadsheet to PDF: XLSX, XLS, CSV", description: "Print selected XLSX, XLS or CSV sheets as searchable PDF tables. Original styling and charts are not kept. Free, in your browser."},
  "epub-to-pdf": {title: "EPUB to PDF: Turn Book Text Into a PDF", description: "Convert EPUB book text into a PDF. Text is reflowed, and styling and illustrations are not preserved."},
  "grayscale-pdf": {title: "Convert PDF to Grayscale (Black and White)", description: "Make every page grayscale for printing. Pages become images, so text search, links and forms are lost. Free, in your browser."},
  "invert-colours": {title: "Invert PDF Colors: Dark Mode PDF", description: "Create a dark version of a PDF for night reading. Pages become images, so text search, links and forms are lost."},

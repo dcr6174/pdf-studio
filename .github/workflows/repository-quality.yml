@@ -48,7 +48,7 @@ jobs:
         run: npm run verify:compression && node checks/verify-image-size.mjs
       - name: Image-only Studio Lab outputs
         if: ${{ !cancelled() && steps.install.outcome == 'success' }}
-        run: node checks/verify-image-lab.mjs
+        run: node checks/verify-image-lab.mjs && node checks/verify-design-canvas.mjs && node checks/verify-app-icons.mjs && node checks/verify-photo-caption.mjs && node checks/verify-gif-extractor.mjs
       - name: Image Studio articles and sitemap
         if: ${{ !cancelled() && steps.install.outcome == 'success' }}
         run: npm run generate:site-assets && node checks/verify-image-guides.mjs
@@ -67,6 +67,9 @@ jobs:
       - name: Fillable form page assembly and appearance
         if: ${{ !cancelled() && steps.install.outcome == 'success' }}
         run: node checks/verify-form-appearance.mjs
+      - name: Spreadsheet to PDF output regressions
+        if: ${{ !cancelled() && steps.install.outcome == 'success' }}
+        run: node checks/verify-spreadsheet-pdf.mjs
       - name: PDF to Word output regressions
         if: ${{ !cancelled() && steps.install.outcome == 'success' }}
         run: node checks/verify-word-conversion.mjs && node checks/verify-word-source.mjs && node checks/verify-word-layout.mjs
@@ -87,13 +90,21 @@ jobs:
         run: node checks/verify-site-maintenance.mjs && node checks/verify-responsive-layout.mjs && node checks/verify-device-layout.mjs
       - name: Everyday utility engine regressions
         if: ${{ !cancelled() && steps.install.outcome == 'success' }}
-        run: node --experimental-strip-types checks/verify-everyday-tools.mjs
+        run: node --experimental-strip-types checks/verify-everyday-tools.mjs && node --experimental-strip-types checks/verify-file-tools.mjs
       - name: Local PCM WAV audio regressions
         if: ${{ !cancelled() && steps.install.outcome == 'success' }}
         run: node --experimental-strip-types checks/verify-wav-audio.mjs
+      - name: Video frame and GIF planning regressions
+        run: node --experimental-strip-types checks/verify-video-frames.mjs
       - name: Planning calculator regressions
         if: ${{ !cancelled() && steps.install.outcome == 'success' }}
         run: node --experimental-strip-types checks/verify-planning-tools.mjs
+      - name: Browser-local business document arithmetic and output
+        if: ${{ !cancelled() && steps.install.outcome == 'success' }}
+        run: node --experimental-strip-types checks/verify-business-documents.mjs
+      - name: Scientific calculator regressions
+        if: ${{ !cancelled() && steps.install.outcome == 'success' }}
+        run: node --experimental-strip-types checks/verify-scientific-calculator.mjs
       - name: Production build
         if: ${{ !cancelled() && steps.install.outcome == 'success' }}
         run: npm run build:public

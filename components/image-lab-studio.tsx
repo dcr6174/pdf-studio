@@ -85,6 +85,10 @@ const actionNames: Partial<Record<ImageToolSlug, string>> = {
   "image-vignette": "Apply vignette",
   "image-border": "Add borders",
   "image-tint": "Apply tint",
+  "image-trim-transparent": "Trim transparent edges",
+  "image-solid-background": "Apply solid background",
+  "image-pad-canvas": "Pad image",
+  "image-split-grid": "Create PNG tiles",
 };
 export function ImageLabStudio({ mode }: { mode: ImageToolSlug }) {
   const slug = mode,
@@ -432,6 +436,7 @@ export function ImageLabStudio({ mode }: { mode: ImageToolSlug }) {
               files.map((x) => x.file),
               settings,
             );
+          else if (slug === "image-split-grid") rendered = renderImage(source, slug, settings);
           else if (
             ["image-secret-message", "image-color-picker"].includes(slug) ||
             restore
@@ -679,6 +684,7 @@ export function ImageLabStudio({ mode }: { mode: ImageToolSlug }) {
               slug,
               effective(s, canvas),
               logo.current ?? undefined,
+              controller.signal,
             );
             add(
               packageImageOutputs(
