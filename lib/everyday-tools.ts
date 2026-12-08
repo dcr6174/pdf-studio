@@ -296,8 +296,8 @@ function gcd(a:number,b:number){while(b){const r=a%b;a=b;b=r;}return a;}
 calc('greatest-common-divisor','Greatest common divisor','Enter two nonnegative whole numbers, not both zero.','24 36',2,([a,b])=>{if(!a&&!b)throw Error('At least one value must be positive.');return gcd(whole(a),whole(b));});
 calc('least-common-multiple','Least common multiple','Enter two nonnegative whole numbers.','12 18',2,([a,b])=>{whole(a);whole(b);return !a||!b?0:a/gcd(a,b)*b;});
 calc('factorial','Factorial calculator','Enter a whole number from 0 to 170. Result is rounded to 12 significant digits.','10',1,([n])=>{whole(n,170);let p=1;for(let i=2;i<=n;i++)p*=i;return p;});
-calc('permutation-count','Permutation count','Enter n and r (0 ≤ r ≤ n ≤ 170).','10 3',2,([n,r])=>{whole(n,170);whole(r,n);let p=1;for(let i=0;i<r;i++)p*=n-i;return p;});
-calc('combination-count','Combination count','Enter n and r (0 ≤ r ≤ n ≤ 170).','10 3',2,([n,r])=>{whole(n,170);whole(r,n);const k=Math.min(r,n-r);let p=1;for(let i=1;i<=k;i++)p=p*(n-i+1)/i;return Math.round(p);});
+calc('permutation-count','Permutation count','Count ordered selections of r items from n distinct items (0 ≤ r ≤ n ≤ 170).','10 3',2,([n,r])=>{whole(n,170);whole(r,n);let p=1;for(let i=0;i<r;i++)p*=n-i;return p;});
+calc('combination-count','Combination count','Count unordered selections of r items from n distinct items (0 ≤ r ≤ n ≤ 170).','10 3',2,([n,r])=>{whole(n,170);whole(r,n);const k=Math.min(r,n-r);let p=1;for(let i=1;i<=k;i++)p=p*(n-i+1)/i;return Math.round(p);});
 calc('trapezoid-area','Trapezoid area','Enter two parallel sides and perpendicular height.','6 10 4',3,([a,b,h])=>(nonnegative(a)+nonnegative(b))*nonnegative(h)/2);
 calc('ellipse-area','Ellipse area','Enter semimajor and semiminor radii.','5 3',2,([a,b])=>Math.PI*nonnegative(a)*nonnegative(b));
 calc('cone-volume','Cone volume','Enter radius and perpendicular height.','3 9',2,([r,h])=>Math.PI*nonnegative(r)**2*nonnegative(h)/3);
