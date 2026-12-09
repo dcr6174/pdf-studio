@@ -5,8 +5,7 @@ import Link from '@/components/browser-link';
 import {Download, LockKeyhole, QrCode} from 'lucide-react';
 import {makeQr,qrPayload,qrSvg,qrPath,QR_MARGIN,type QrMode,type QrValues} from '@/lib/qr-generate';
 import {qrGenerator,qrGeneratorGuides} from '@/lib/qr-generator-info';
-import './audio-studio.css';
-import './qr-scan.css';
+import './qr-generator.css';
 
 const modes:Record<QrMode,string>={link:'Web link',text:'Text',wifi:'Wi-Fi',contact:'Contact'};
 const defaults:QrValues={security:'WPA'};
@@ -33,7 +32,7 @@ export function QrGeneratorWorkspace(){
   return <label>{label}<input name={key} type={type} value={values[key]??''} maxLength={maxLength} onChange={e=>edit(key,e.target.value)} autoComplete="off"/></label>;
  }
  const size=(grid?.length??0)+QR_MARGIN*2;
- return <main className="audio-page qr-page">
+ return <main className="qrg-page">
   <Link className="audio-back" href="/utilities">Back to utilities</Link>
   <header className="audio-heading"><div><p className="audio-eyebrow">PDF STUDIO / UTILITIES</p><h1>{qrGenerator.title}</h1><p>{qrGenerator.description}</p></div><span className="audio-local"><LockKeyhole size={16} aria-hidden="true"/> On your device</span></header>
   <div className="audio-grid">

@@ -1,0 +1,24 @@
+.qrg-page{box-sizing:border-box;width:100%;max-width:1100px;margin:0 auto;padding:28px 20px 96px;color:var(--foreground)}
+.qrg-page h1{font-size:clamp(28px,4.5vw,48px);line-height:1.15;margin:8px 0;letter-spacing:-.035em}
+.qrg-page p{color:var(--muted);line-height:1.5;overflow-wrap:anywhere}
+.qrg-page .audio-back{font-weight:650;color:var(--primary);text-decoration:none;min-height:44px}
+.qrg-page .audio-heading{display:flex;align-items:flex-start;justify-content:space-between;gap:20px;margin:18px 0 30px}
+.qrg-page .audio-eyebrow{font-size:12px;font-weight:700;letter-spacing:.07em}
+.qrg-page .audio-local{font-size:12px;border:1px solid var(--border);padding:9px 12px;border-radius:999px;white-space:nowrap}
+.qrg-page .audio-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px}
+.qrg-page .audio-panel,.qrg-page .audio-card{border:1px solid var(--border);border-radius:18px;background:var(--card);min-width:0;padding:20px}
+.qrg-page .audio-panel h2{font-size:17px;margin:0 0 18px}
+.qrg-page .audio-actions{display:flex;gap:8px;flex-wrap:wrap;margin:12px 0}
+.qrg-page .audio-actions button{background:var(--card);color:var(--foreground);border:1px solid var(--border);border-radius:9px;padding:8px 12px;min-height:44px;cursor:pointer}
+.qrg-page .audio-fields{display:grid;gap:12px;margin:18px 0}
+.qrg-page .audio-fields label{display:grid;gap:6px;font-weight:600;font-size:14px}
+.qrg-page .audio-fields input{box-sizing:border-box;width:100%;min-width:0;padding:10px 12px;border:1px solid var(--border);border-radius:8px;background:var(--card);color:var(--foreground);font:inherit;min-height:44px}
+.qrg-page .audio-primary{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;min-height:48px;padding:10px;border:0;border-radius:10px;background:var(--primary);color:white;font-weight:700;cursor:pointer;text-decoration:none;box-sizing:border-box}
+.qrg-page button:disabled{opacity:.5;cursor:not-allowed}
+.qrg-page :is(button,a,input):focus-visible{outline:2px solid var(--primary);outline-offset:3px}
+.qrg-page .audio-error{border-left:3px solid #dc4545;padding-left:10px}
+.qrg-page .audio-fields select{box-sizing:border-box;width:100%;min-width:0;padding:10px 12px;border:1px solid var(--border);border-radius:8px;background:var(--card);color:var(--foreground);font:inherit;min-height:44px}
+.qrg-page .audio-back,.qrg-page .audio-local,.qrg-page .audio-actions button{display:inline-flex;align-items:center;gap:8px}
+.qrg-page textarea{box-sizing:border-box;width:100%;min-height:120px;padding:12px;resize:vertical;border-radius:10px;border:1px solid var(--border);color:var(--foreground);background:var(--card);font:inherit}
+.qrg-page .qr-generated{display:block;width:min(100%,260px);aspect-ratio:1;image-rendering:pixelated;border:1px solid var(--border);border-radius:10px}
+@media(max-width:700px){.qrg-page .audio-grid{grid-template-columns:1fr}.qrg-page .audio-heading{flex-direction:column;gap:8px}.qrg-page{padding:20px 14px 50px}.qrg-page .audio-panel{padding:16px}}
