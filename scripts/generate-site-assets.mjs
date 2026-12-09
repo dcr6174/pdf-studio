@@ -73,6 +73,8 @@ const planningSource=await readFile(new URL('lib/planning-tools.ts',root),'utf8'
 const {planningTools}=await import(asModule(planningSource));
 pages.push({path:'/planning',content:planningSource+(await readFile(new URL('app/planning/page.tsx',root),'utf8'))});
 pages.push(...planningTools.map(t=>({path:'/planning/'+t.slug,content:JSON.stringify(t)+t.calculate.toString()})));
+const {practicalPlanningGuides}=await import(asModule(await readFile(new URL('lib/practical-planning-guides.ts',root),'utf8')));
+pages.push(...practicalPlanningGuides.map(g=>({path:'/planning/guides/'+g.slug,content:JSON.stringify(g)})));
 const archiveSource=await readFile(new URL('lib/archive-tools.ts',root),'utf8');
 const {archiveTools}=await import(asModule(archiveSource));
 pages.push({path:'/archives',content:archiveSource+(await readFile(new URL('app/archives/page.tsx',root),'utf8'))});
