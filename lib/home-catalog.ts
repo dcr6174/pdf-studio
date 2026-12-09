@@ -9,6 +9,8 @@ import {audioTools} from './audio-tools';
 import {videoTools} from './video-tools';
 import {scientificTool, searchScientificTool} from './scientific-calculator';
 import {planningTools} from './planning-tools';
+import {archiveTools} from './archive-tools';
+import {businessDocuments} from './business-documents';
 
 export const collections = {
   pdf: {label: 'PDF tools', href: '/tools'},
@@ -17,6 +19,8 @@ export const collections = {
   planning: {label: 'Planning tools', href: '/planning'},
   media: {label: 'Audio & video', href: '/media'},
   creative: {label: 'Creative tools', href: '/lab/creative-studio'},
+  archives: {label: 'ZIP & archive tools', href: '/archives'},
+  business: {label: 'Business documents', href: '/business'},
 } as const;
 export type Collection = keyof typeof collections;
 type NamedTool = {slug: string; title: string; description: string};
@@ -35,7 +39,9 @@ const entry = (tool: NamedTool, collection: Collection, prefix: string): HomeToo
 export const pdfEntries: HomeTool[] = tools.map(tool => ({
   title: tool.name, description: tool.description, collection: 'pdf', href: pdfHref(tool), pdfId: tool.id,
 }));
-const mediaAndPlanning = [
+const categoryTools = [
+  ...archiveTools.map(t => entry(t, 'archives', '/archives/')),
+  ...businessDocuments.map(t => entry(t, 'business', '/business/')),
   ...planningTools.map(t => entry(t, 'planning', '/planning/')),
   ...[...audioTools, ...videoTools].map(t => entry(t, 'media', '/media/')),
 ];
@@ -46,7 +52,7 @@ const entries: HomeTool[] = [
     collection: t.studio === 'images' ? 'image' : 'creative',
   })),
   ...[...everydayTools, ...fileTools, scientificTool].map(t => entry(t, 'utilities', '/utilities/')),
-  ...mediaAndPlanning,
+  ...categoryTools,
 ];
 const byHref = new Map<string, HomeTool>();
 for (const tool of entries) if (!byHref.has(tool.href)) byHref.set(tool.href, tool);
@@ -66,7 +72,7 @@ export function findHomeTools(query: string) {
     ...searchScientificTool(term).map(t => '/utilities/' + t.slug),
     ...searchFileTools(term).map(t => '/utilities/' + t.slug),
     ...findLabEntries(term).filter(t => t.kind === 'tool').map(t => canonicalPublicPath(t.href)),
-    ...mediaAndPlanning.filter(t => words.every(w => (t.title + ' ' + t.description + ' ' + t.href).toLowerCase().includes(w))).map(t => t.href),
+    ...categoryTools.filter(t => words.every(w => (t.title + ' ' + t.description + ' ' + t.href).toLowerCase().includes(w))).map(t => t.href),
   ]);
   const matches = [...hrefs].map(href => byHref.get(href)).filter((t): t is HomeTool => !!t);
   const rank = (t: HomeTool) => {

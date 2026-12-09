@@ -1,6 +1,6 @@
 'use client';
 import {useCallback, useEffect, useMemo, useRef, useState, type MouseEvent} from 'react';
-import {ArrowRight, FileText, LockKeyhole, Search, Upload, X} from 'lucide-react';
+import {ArrowRight, LayoutGrid, FileText, LockKeyhole, Search, Upload, X} from 'lucide-react';
 import {type HomeTool, pdfEntries} from '@/lib/home-catalog';
 import {actionsForFile, fileKind} from '@/lib/home-file-actions';
 import {searchToolsDetailed} from '@/lib/tool-search';
@@ -8,9 +8,13 @@ import {accepted} from '@/lib/tools';
 import {activateHandoff, HANDOFF_READY, handoffForPath, notifyHandoffReady, putHandoff, takeHandoff} from '@/lib/file-handoff';
 import {filesFromClipboard, isEditableTarget} from '@/lib/paste';
 
-export function HomePdfIntake({onNavigate}: {onNavigate: (id: string) => void}) {
+type Props = {onNavigate: (id: string) => void; onBrowseAll: () => void; onFileSelected: () => void;
+  registerFileAction: (handler: ((tool: HomeTool) => boolean) | null) => void};
+export function HomePdfIntake({onNavigate,onBrowseAll,onFileSelected,registerFileAction}: Props) {
   const fileInput = useRef<HTMLInputElement>(null);
   const transferState = useRef({version: 0});
+  const notifySelection = useRef(onFileSelected);
+  useEffect(() => {notifySelection.current = onFileSelected;}, [onFileSelected]);
   const [file, setFile] = useState<File | null>(null);
   const [drag, setDrag] = useState(false);
   const [query, setQuery] = useState('');
@@ -18,6 +22,7 @@ export function HomePdfIntake({onNavigate}: {onNavigate: (id: string) => void}) 
   const pick = useCallback((next: File | null) => {
     transferState.current.version++;
     setFile(next); setQuery(''); setError('');
+    if (next) notifySelection.current();
   }, []);
   useEffect(() => {
     const paste = (event: ClipboardEvent) => {
@@ -50,7 +55,7 @@ export function HomePdfIntake({onNavigate}: {onNavigate: (id: string) => void}) 
       .flatMap(t => pdfEntries.find(entry => entry.pdfId === t.id) ?? []).slice(0,6);
   }, [options, query]);
 
-  async function open(tool: HomeTool) {
+  const open = useCallback(async (tool: HomeTool) => {
     if (!file) return;
     const version = ++transferState.current.version;
     try {
@@ -63,7 +68,18 @@ export function HomePdfIntake({onNavigate}: {onNavigate: (id: string) => void}) 
     }
     if (tool.pdfId) { onNavigate(tool.pdfId); notifyHandoffReady(); }
     else window.location.assign(tool.href);
-  }
+  }, [file,onNavigate]);
+  useEffect(() => {
+    if (!file || !options || error) { registerFileAction(null); return; }
+    registerFileAction(tool => {
+      const directlySupported = options.actions.some(a => a.href === tool.href);
+      const acceptsPDF = options.isPdf && tool.pdfId && accepted(tool.pdfId).split(',').some(format => ['.pdf','application/pdf'].includes(format.trim()));
+      if (!directlySupported && !acceptsPDF) return false;
+      void open(tool);
+      return true;
+    });
+    return () => registerFileAction(null);
+  }, [file,options,error,open,registerFileAction]);
   function transfer(event: MouseEvent<HTMLAnchorElement>, tool: HomeTool) {
     if (error || event.button !== 0 || event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
     event.preventDefault(); void open(tool);
@@ -79,12 +95,13 @@ export function HomePdfIntake({onNavigate}: {onNavigate: (id: string) => void}) 
     {file && options ? <>
       <div className="hx-file"><FileText size={23} aria-hidden="true"/><div className="hx-file-name"><b title={file.name}>{file.name}</b><span>{options.label} · {Intl.NumberFormat('en', {maximumFractionDigits: 1}).format(file.size / 1024)} KB</span></div>
         <button type="button" className="hx-file-x" aria-label="Remove this file" onClick={() => pick(null)}><X size={18}/></button></div>
-      <span className="hx-drop-sub">Choose an action for this file</span>
+      <span className="hx-drop-sub">Recommended for this file</span>
       <div className="hx-actions">{options.actions.map(action)}</div>
       {options.isPdf && <div className="hx-toolfind"><Search size={16} aria-hidden="true"/>
         <input aria-label="Find another tool for this file" placeholder="Find another PDF tool" value={query} onChange={e => setQuery(e.target.value)}
           onKeyDown={e => {if (e.key === 'Enter' && matches[0]) {e.preventDefault(); void open(matches[0]);}}}/></div>}
       {query.trim() && <div className="hx-toolfind-results">{matches.length ? matches.map(action) : 'No matching tools.'}</div>}
+      <button type="button" className="hx-choose-pdf" onClick={onBrowseAll}><LayoutGrid size={15} aria-hidden="true"/> Browse all tools</button>
       {error && <span role="alert">{error}</span>}
     </> : <>
       <div className="drop-main"><span className="hx-drop-icon"><Upload size={22} aria-hidden="true"/></span>
