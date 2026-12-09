@@ -49,3 +49,7 @@ discovery aid; existing formats and results still have to be compared.
 - QR Code Scanner: the live catalog did not offer this reader. Staging supports
   photos and screenshots, an optional camera preview, and plain-text copy/download.
   The tool stops the camera when it reads a code and never navigates to decoded URLs.
+- Waveform Viewer: processing pages already showed small previews, but did not
+  export a standalone waveform. The new workflow renders separate stereo
+  channels with time labels and saves a configurable PNG. No upload; decoding
+  uses browser codecs. This is not a spectrogram or a loudness meter.

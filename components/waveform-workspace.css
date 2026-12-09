@@ -1,0 +1,3 @@
+.wave-canvas{display:block;width:100%;height:auto;background:white;border:1px solid var(--border);border-radius:12px;box-sizing:border-box}
+.wave-workspace .wave-transparency{display:flex;align-items:center;gap:10px;min-height:44px}
+.wave-workspace .wave-transparency input{width:20px;min-height:0;height:20px}

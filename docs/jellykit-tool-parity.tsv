@@ -19,7 +19,7 @@ https://jellykit.site/tools/audio-speed/	media		needs-review
 https://jellykit.site/tools/audio-tempo/	media		needs-review
 https://jellykit.site/tools/audio-trimmer/	media	/media/wav-trim	partial
 https://jellykit.site/tools/audio-volume/	media	/media/wav-gain	partial
-https://jellykit.site/tools/audio-waveform/	media		needs-review
+https://jellykit.site/tools/audio-waveform/	media	/media/audio-waveform	staged-not-live
 https://jellykit.site/tools/average-calculator/	utilities		needs-review
 https://jellykit.site/tools/avif-to-jpg/	images	/lab/png-to-jpg	partial
 https://jellykit.site/tools/avif-to-png/	images	/lab/jpg-to-png	partial
