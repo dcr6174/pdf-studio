@@ -62,6 +62,9 @@ pages.push({path:'/lab/creative-studio',content:(await readFile(new URL('app/lab
 pages.push({path:'/utilities',content:everydaySource+fileSource+(await readFile(new URL('app/utilities/page.tsx',root),'utf8'))});
 pages.push(...everydayTools.map(t=>({path:'/utilities/'+t.slug,content:JSON.stringify(t)+t.run.toString()})));
 pages.push(...fileTools.map(t=>({path:'/utilities/'+t.slug,content:JSON.stringify(t)+t.run.toString()})));
+const {qrScanner,qrScannerGuides}=await import(asModule(await readFile(new URL('lib/qr-scanner.ts',root),'utf8')));
+pages.push({path:'/utilities/'+qrScanner.slug,content:JSON.stringify(qrScanner)});
+pages.push(...qrScannerGuides.map(g=>({path:'/utilities/qr-guides/'+g.slug,content:JSON.stringify(g)})));
 const audioSource=await readFile(new URL('lib/audio-tools.ts',root),'utf8');
 const {audioTools}=await import(asModule(audioSource));
 const videoSource=await readFile(new URL('lib/video-tools.ts',root),'utf8');

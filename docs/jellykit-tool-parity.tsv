@@ -380,7 +380,7 @@ https://jellykit.site/tools/proportion-calculator/	utilities		needs-review
 https://jellykit.site/tools/purchase-order/	business		needs-review
 https://jellykit.site/tools/px-to-rem/	developer,design,utilities		needs-review
 https://jellykit.site/tools/qr-generator/	utilities,business,social		needs-review
-https://jellykit.site/tools/qr-scanner/	utilities		needs-review
+https://jellykit.site/tools/qr-scanner/	utilities	/utilities/qr-scanner	staged-not-live
 https://jellykit.site/tools/quadratic-solver/	utilities		needs-review
 https://jellykit.site/tools/query-string-builder/	developer	/utilities/query-string-builder	slug-match-needs-review
 https://jellykit.site/tools/query-string-parser/	developer	/utilities/query-string-parser	slug-match-needs-review

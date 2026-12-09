@@ -4,6 +4,7 @@ import {canonicalPublicPath} from './canonical-routes';
 import {searchToolsDetailed} from './tool-search';
 import {everydayTools, searchEverydayTools} from './everyday-tools';
 import {fileTools, searchFileTools} from './file-tools';
+import {qrScanner} from './qr-scanner';
 import {findLabEntries, labEntries} from './lab-studios';
 import {audioTools} from './audio-tools';
 import {videoTools} from './video-tools';
@@ -40,6 +41,7 @@ export const pdfEntries: HomeTool[] = tools.map(tool => ({
   title: tool.name, description: tool.description, collection: 'pdf', href: pdfHref(tool), pdfId: tool.id,
 }));
 const categoryTools = [
+  entry(qrScanner, 'utilities', '/utilities/'),
   ...archiveTools.map(t => entry(t, 'archives', '/archives/')),
   ...businessDocuments.map(t => entry(t, 'business', '/business/')),
   ...planningTools.map(t => entry(t, 'planning', '/planning/')),

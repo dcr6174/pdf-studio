@@ -46,3 +46,6 @@ discovery aid; existing formats and results still have to be compared.
   compare accepted formats and the ability to set both ends in a single run.
 - Audio Tempo: the current WAV speed tool changes pitch along with speed.
   Pitch-preserving tempo is a separate workflow and remains open.
+- QR Code Scanner: the live catalog did not offer this reader. Staging supports
+  photos and screenshots, an optional camera preview, and plain-text copy/download.
+  The tool stops the camera when it reads a code and never navigates to decoded URLs.
