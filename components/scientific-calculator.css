@@ -5,9 +5,6 @@
 .sci-head{display:flex;justify-content:space-between;align-items:flex-start;gap:20px;padding:0 0 24px}
 .sci-head h1{font-size:clamp(32px,4.6vw,52px);letter-spacing:-.045em;margin:9px 0}
 .sci-head h1 span{color:var(--sci-accent)}
-.sci-head .sci-eyebrow{font-size:12px;letter-spacing:.09em;font-weight:750;color:var(--sci-accent);margin-top:18px}
-.sci-back{display:inline-flex;align-items:center;min-height:44px;font-weight:650;color:var(--sci-accent)!important}
-.sci-private{display:inline-flex;align-items:center;gap:8px;border:1px solid var(--sci-border);border-radius:999px;padding:10px 12px;white-space:nowrap;font-size:12px;margin-top:8px}
 .sci-toolbar{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:16px}
 .sci-segment{display:inline-flex;gap:4px;background:var(--sci-surface);border:1px solid var(--sci-border);padding:4px;border-radius:12px}
 .sci-page button{font:inherit;color:var(--sci-text);cursor:pointer;background:var(--sci-bg);border:1px solid var(--sci-border);border-radius:10px;min-height:44px;box-sizing:border-box}
@@ -70,13 +67,10 @@
 .sci-calculus-modes{margin-bottom:16px;max-width:100%;flex-wrap:wrap}.sci-page .sci-calculus-run{width:100%;background:#5140d2;color:white;border-color:#5140d2;font-weight:700;margin:4px 0 14px}.sci-page .sci-calculus-run:hover{background:#4233b4;color:white}.sci-calculus-result{border:1px solid var(--sci-border);background:var(--sci-surface);padding:16px;border-radius:12px;margin-bottom:16px;overflow-wrap:anywhere}.sci-calculus-result output{display:block;font-size:clamp(24px,4vw,38px);font-weight:750;letter-spacing:-.03em;margin:8px 0}.sci-calculus-result p{font-size:13px}.sci-toolbar .sci-segment{flex-wrap:wrap;max-width:100%}
 
 /* Use the real available width rather than shrinking every control at desktop zoom. */
-.everyday-page.sci-wide-page{width:100%;max-width:none;box-sizing:border-box;padding:clamp(10px,1.5vw,22px) clamp(12px,2.2vw,36px) 60px}
+.everyday-page.sci-wide-page{width:100%;max-width:none;box-sizing:border-box;padding:8px clamp(12px,2.2vw,36px) 60px}
 .sci-wide-page .sci-page{max-width:none;width:100%;container-type:inline-size}
-.sci-wide-page .sci-head{padding-bottom:12px;gap:12px}
-.sci-wide-page .sci-head h1{font-size:clamp(26px,3vw,40px);margin:3px 0 4px}
-.sci-wide-page .sci-head .sci-eyebrow{margin-top:3px}
-.sci-wide-page .sci-back{min-height:32px;font-size:13px}
-.sci-wide-page .sci-head>div>p:last-child{font-size:13px}
+.sci-wide-page .sci-head{padding:0 0 8px;gap:0;display:block}
+.sci-wide-page .sci-head h1{font-size:clamp(24px,2.6vw,36px);margin:0;line-height:1.12}
 .sci-wide-page .sci-toolbar{margin-bottom:10px;gap:8px}
 .sci-wide-page .sci-toolbar button{min-height:36px;padding:6px 12px}
 .sci-wide-page .sci-calculator-panel{padding:12px 14px}
