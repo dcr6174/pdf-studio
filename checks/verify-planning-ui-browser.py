@@ -79,6 +79,18 @@ with sync_playwright() as p:
         expect(page.locator(".planning-value")).to_have_text("x = 4")
         page.get_by_label("Coefficient a", exact=True).fill("0")
         expect(page.locator(".planning-value")).to_have_text("No solution")
+        page.goto(origin + "/planning/floor-tile-count")
+        page.wait_for_load_state("networkidle")
+        guides = page.get_by_role("navigation", name="Worked calculator guides")
+        expect(guides.get_by_role("link")).to_have_count(2)
+        guides.get_by_role("link", name="Allow for cuts on a floor with square tiles").click()
+        expect(page.get_by_role("heading", name="Allow for cuts on a floor with square tiles")).to_be_visible()
+        assert page.locator("article strong").inner_text() == "62"
+        page.get_by_role("link", name="Compare rectangular tile packs by net area").click()
+        expect(page.get_by_role("heading", name="Compare rectangular tile packs by net area")).to_be_visible()
+        assert page.locator("article strong").inner_text() == "67"
+        page.get_by_role("link", name="Open Floor tile quantity estimate").click()
+        expect(page.locator(".planning-value")).to_have_text("62")
         mobile = browser.new_page(viewport={"width": 375, "height": 812}, is_mobile=True, has_touch=True)
         mobile.goto(origin + "/planning/shift-hours")
         mobile.wait_for_load_state("networkidle")
