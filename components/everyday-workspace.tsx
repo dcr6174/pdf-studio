@@ -159,7 +159,7 @@ export function EverydayWorkspace({slug}:{slug:string}){
    </div>
    <div ref={resultPane} className="everyday-pane everyday-output" aria-busy={busy}>
     <div className="everyday-pane-header"><span className="everyday-step" aria-hidden="true">02</span><h2><label htmlFor="everyday-output">Result</label></h2></div>
-    <div className="everyday-pane-content everyday-result-stack">{liveConfig&&<LiveCalculatorResult slug={slug} tool={tool} parts={parts}/>}<textarea ref={outputRef} id="everyday-output" value={visibleOutput} readOnly placeholder={done?'No output for this input.':'Your result will appear here.'}/></div>
+    <div className="everyday-pane-content everyday-result-stack">{liveConfig&&<LiveCalculatorResult slug={slug} tool={tool} parts={parts}/>}{(!(liveConfig||print)||visibleOutput!==''||done)&&<textarea ref={outputRef} id="everyday-output" value={visibleOutput} readOnly placeholder={done?'No output for this input.':'Your result will appear here.'}/>}</div>
     <div className="everyday-pane-actions"><button type="button" className="everyday-button" disabled={!outputActions} onClick={()=>void copy()}><Clipboard size={16} aria-hidden="true"/> Copy result</button><button type="button" className="everyday-button" disabled={!outputActions} onClick={download}><Download size={16} aria-hidden="true"/> {extension==='md'?'Download Markdown':extension==='txt'?'Download text':'Download '+extension.toUpperCase()}</button></div>
    </div>
   </form>

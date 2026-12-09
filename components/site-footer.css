@@ -52,3 +52,9 @@
  .pdf-site-footer.pdf-site-footer .footer-bottom{align-items:center;text-align:center}
  .pdf-site-footer.pdf-site-footer .footer-legal{justify-content:center}
 }
+
+/* Phones: legal links (Terms, Privacy, preferences) get a 44px tap area in both directions. Desktop is unchanged. */
+@media(max-width:767px){
+ .pdf-site-footer.pdf-site-footer.site-footer .footer-legal{gap:0 4px}
+ .pdf-site-footer.pdf-site-footer.site-footer .footer-legal>a,.pdf-site-footer.pdf-site-footer.site-footer .footer-legal>button{min-width:44px;min-height:44px;padding:8px 12px;justify-content:center;box-sizing:border-box}
+}
