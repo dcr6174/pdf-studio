@@ -57,3 +57,7 @@ discovery aid; existing formats and results still have to be compared.
   Link, Unicode text, guest Wi-Fi and vCard modes share one workflow and export
   PNG or SVG. Compare JellyKit’s separate Wi-Fi/contact routes as modes,
   not additional PDF Studio tools. A Wi-Fi code can reveal the credentials.
+- Sprite Sheet Generator: staging assembles still PNG, JPEG and WebP inputs
+  locally without rescaling them and exports the PNG plus optional JSON/CSS
+  coordinates as a ZIP. Exact feature equivalence with the reference remains
+  open; no live parity is claimed.

@@ -1,5 +1,6 @@
 /** Image-only Studio Lab catalog. No PDF routes or engine dependencies. */
 export const imageTools = [
+ {slug:'sprite-sheet-generator',title:'Sprite Sheet Generator',description:'Arrange still images on one transparent PNG sheet and export matching JSON coordinates and CSS.',category:'Create'},
  {slug:'add-text-to-photo',title:'Add Text to a Photo',description:'Put text on a photo or add a separate caption bar above or below. Export a PNG without uploads.',category:'Create'},
  {slug:'gif-frame-extractor',title:'GIF Frame Extractor',description:'Download individual GIF frames as PNGs, or a range with playback timings in a ZIP.',category:'Convert'},
  {slug:'app-icon-generator',title:'App Icon Generator',description:'Turn one image into a ZIP with iOS Xcode assets, Android launcher icons and adaptive foregrounds.',category:'Create'},

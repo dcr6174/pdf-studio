@@ -452,7 +452,7 @@ https://jellykit.site/tools/sort-lines/	text	/utilities/sort-lines	slug-match-ne
 https://jellykit.site/tools/spacing-calculator/	design		needs-review
 https://jellykit.site/tools/speed-converter/	utilities		needs-review
 https://jellykit.site/tools/split-bill/	utilities	/utilities/split-bill	slug-match-needs-review
-https://jellykit.site/tools/sprite-sheet-generator/	images,developer,design		needs-review
+https://jellykit.site/tools/sprite-sheet-generator/	images,developer,design	/lab/sprite-sheet-generator	partial
 https://jellykit.site/tools/sql-formatter/	developer		needs-review
 https://jellykit.site/tools/sql-in-clause/	developer		needs-review
 https://jellykit.site/tools/sql-insert-generator/	developer		needs-review
