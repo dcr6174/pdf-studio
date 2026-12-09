@@ -53,3 +53,7 @@ discovery aid; existing formats and results still have to be compared.
   export a standalone waveform. The new workflow renders separate stereo
   channels with time labels and saves a configurable PNG. No upload; decoding
   uses browser codecs. This is not a spectrogram or a loudness meter.
+- QR Code Generator: standalone generation complements the staged scanner.
+  Link, Unicode text, guest Wi-Fi and vCard modes share one workflow and export
+  PNG or SVG. Compare JellyKit’s separate Wi-Fi/contact routes as modes,
+  not additional PDF Studio tools. A Wi-Fi code can reveal the credentials.

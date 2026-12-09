@@ -62,6 +62,7 @@
     "pdf-lib": "^1.17.1",
     "pdfjs-dist": "^4.10.38",
     "pptxgenjs": "^4.0.1",
+    "qrcode-generator": "2.0.4",
     "radix-ui": "^1.6.7",
     "react": "19.3.1",
     "react-day-picker": "^10.0.1",

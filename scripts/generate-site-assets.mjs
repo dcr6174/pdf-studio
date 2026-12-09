@@ -63,8 +63,9 @@ pages.push({path:'/utilities',content:everydaySource+fileSource+(await readFile(
 pages.push(...everydayTools.map(t=>({path:'/utilities/'+t.slug,content:JSON.stringify(t)+t.run.toString()})));
 pages.push(...fileTools.map(t=>({path:'/utilities/'+t.slug,content:JSON.stringify(t)+t.run.toString()})));
 const {qrScanner,qrScannerGuides}=await import(asModule(await readFile(new URL('lib/qr-scanner.ts',root),'utf8')));
-pages.push({path:'/utilities/'+qrScanner.slug,content:JSON.stringify(qrScanner)});
-pages.push(...qrScannerGuides.map(g=>({path:'/utilities/qr-guides/'+g.slug,content:JSON.stringify(g)})));
+const {qrGenerator,qrGeneratorGuides}=await import(asModule(await readFile(new URL('lib/qr-generator-info.ts',root),'utf8')));
+pages.push(...[qrScanner,qrGenerator].map(t=>({path:'/utilities/'+t.slug,content:JSON.stringify(t)})));
+pages.push(...[...qrScannerGuides,...qrGeneratorGuides].map(g=>({path:'/utilities/qr-guides/'+g.slug,content:JSON.stringify(g)})));
 const audioSource=await readFile(new URL('lib/audio-tools.ts',root),'utf8');
 const {audioTools}=await import(asModule(audioSource));
 const videoSource=await readFile(new URL('lib/video-tools.ts',root),'utf8');
@@ -79,6 +80,8 @@ const planningSource=await readFile(new URL('lib/planning-tools.ts',root),'utf8'
 const {planningTools}=await import(asModule(planningSource));
 pages.push({path:'/planning',content:planningSource+(await readFile(new URL('app/planning/page.tsx',root),'utf8'))});
 pages.push(...planningTools.map(t=>({path:'/planning/'+t.slug,content:JSON.stringify(t)+t.calculate.toString()})));
+const {practicalPlanningGuides}=await import(asModule(await readFile(new URL('lib/practical-planning-guides.ts',root),'utf8')));
+pages.push(...practicalPlanningGuides.map(g=>({path:'/planning/guides/'+g.slug,content:JSON.stringify(g)})));
 const archiveSource=await readFile(new URL('lib/archive-tools.ts',root),'utf8');
 const {archiveTools}=await import(asModule(archiveSource));
 pages.push({path:'/archives',content:archiveSource+(await readFile(new URL('app/archives/page.tsx',root),'utf8'))});
