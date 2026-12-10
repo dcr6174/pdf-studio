@@ -64,8 +64,11 @@ pages.push(...everydayTools.map(t=>({path:'/utilities/'+t.slug,content:JSON.stri
 pages.push(...fileTools.map(t=>({path:'/utilities/'+t.slug,content:JSON.stringify(t)+t.run.toString()})));
 const {qrScanner,qrScannerGuides}=await import(asModule(await readFile(new URL('lib/qr-scanner.ts',root),'utf8')));
 const {qrGenerator,qrGeneratorGuides}=await import(asModule(await readFile(new URL('lib/qr-generator-info.ts',root),'utf8')));
+const {qrLabelSheet,qrLabelSheetGuides}=await import(asModule(await readFile(new URL('lib/qr-label-sheet-info.ts',root),'utf8')));
 pages.push(...[qrScanner,qrGenerator].map(t=>({path:'/utilities/'+t.slug,content:JSON.stringify(t)})));
-pages.push(...[...qrScannerGuides,...qrGeneratorGuides].map(g=>({path:'/utilities/qr-guides/'+g.slug,content:JSON.stringify(g)})));
+const qrLabelSource=await Promise.all(['components/qr-label-sheet-workspace.tsx','lib/qr-label-sheet.ts','app/utilities/qr-label-sheet/page.tsx','app/utilities/qr-label-sheet/sheet.css'].map(file=>readFile(new URL(file,root),'utf8')));
+pages.push({path:'/utilities/'+qrLabelSheet.slug,content:JSON.stringify(qrLabelSheet)+qrLabelSource.join('')});
+pages.push(...[...qrScannerGuides,...qrGeneratorGuides,...qrLabelSheetGuides].map(g=>({path:'/utilities/qr-guides/'+g.slug,content:JSON.stringify(g)})));
 const audioSource=await readFile(new URL('lib/audio-tools.ts',root),'utf8');
 const {audioTools}=await import(asModule(audioSource));
 const videoSource=await readFile(new URL('lib/video-tools.ts',root),'utf8');
@@ -74,7 +77,8 @@ pages.push({path:'/media',content:audioSource+videoSource+(await readFile(new UR
 pages.push(...audioTools.map(t=>({path:'/media/'+t.slug,content:JSON.stringify(t)})));
 const {audioJoinGuides}=await import(asModule(await readFile(new URL('lib/audio-join-guides.ts',root),'utf8')));
 const {waveformGuides}=await import(asModule(await readFile(new URL('lib/waveform-guides.ts',root),'utf8')));
-pages.push(...[...audioJoinGuides,...waveformGuides].map(g=>({path:'/media/guides/'+g.slug,content:JSON.stringify(g)})));
+const {audioInspectorGuides}=await import(asModule(await readFile(new URL('lib/audio-inspector-guides.ts',root),'utf8')));
+pages.push(...[...audioJoinGuides,...waveformGuides,...audioInspectorGuides].map(g=>({path:'/media/guides/'+g.slug,content:JSON.stringify(g)})));
 pages.push(...videoTools.map(t=>({path:'/media/'+t.slug,content:JSON.stringify(t)})));
 const planningSource=await readFile(new URL('lib/planning-tools.ts',root),'utf8');
 const {planningTools}=await import(asModule(planningSource));

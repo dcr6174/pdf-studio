@@ -1,3 +1,4 @@
+import {AudioInspectorWorkspace} from '@/components/audio-inspector-workspace';
 import {SiteFrame} from '@/components/site-frame';
 import {pageMeta} from '@/lib/page-meta';
 import {audioTools,getAudioTool} from '@/lib/audio-tools';
@@ -10,4 +11,4 @@ import {AudioWorkspace} from '@/components/audio-workspace';
 import {notFound} from 'next/navigation';
 export function generateStaticParams(){return [...audioTools,...videoTools].map(t=>({slug:t.slug}));}
 export async function generateMetadata({params}:{params:Promise<{slug:string}>}){const {slug}=await params;const t=getAudioTool(slug)??getVideoTool(slug);return t?pageMeta('/media/'+slug,t.title+' — free online',t.description):{};}
-export default async function MediaTool({params}:{params:Promise<{slug:string}>}){const {slug}=await params;const video=getVideoTool(slug),audio=getAudioTool(slug);if(!video&&!audio)notFound();return <SiteFrame>{video?<VideoWorkspace slug={slug} key={slug}/>:slug==="audio-waveform"?<WaveformWorkspace/>:slug==="audio-joiner"?<AudioJoinWorkspace/>:audio?.analysis?<SpectrogramWorkspace/>:<AudioWorkspace slug={slug} key={slug}/>}</SiteFrame>;}
+export default async function MediaTool({params}:{params:Promise<{slug:string}>}){const {slug}=await params;const video=getVideoTool(slug),audio=getAudioTool(slug);if(!video&&!audio)notFound();return <SiteFrame>{video?<VideoWorkspace slug={slug} key={slug}/>:slug==="audio-inspector"?<AudioInspectorWorkspace/>:slug==="audio-waveform"?<WaveformWorkspace/>:slug==="audio-joiner"?<AudioJoinWorkspace/>:audio?.analysis?<SpectrogramWorkspace/>:<AudioWorkspace slug={slug} key={slug}/>}</SiteFrame>;}

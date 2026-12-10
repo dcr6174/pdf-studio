@@ -62,6 +62,11 @@ discovery aid; existing formats and results still have to be compared.
   coordinates as a ZIP. Exact feature equivalence with the reference remains
   open; no live parity is claimed.
 
+- Audio Inspector: staged, read-only WAV/MP3 metadata and structured JSON.
+  It reports supported tags and encoded audio properties; it does not preview a
+  waveform. The separate Waveform Viewer supplies visual analysis. JellyKit
+  feature parity is partial, and neither staged route is live.
+
 ## Existing PDF workflows to test
 
 December 10 audit: the TSV now maps 19 reference jobs to existing PDF Studio
@@ -90,3 +95,12 @@ remain unverified against the reference.
   fixtures for tagging, encryption and fast web view. Treat color-space
   inspection as a candidate gap, not a new tool until existing inspection
   behavior has been checked.
+
+### ToolAdda gap covered in part
+
+- [ToolAdda’s QR & Barcode Label Sheets](https://tooladda.online/qr-barcode-label-sheet-generator.html)
+  maps to the staged QR Label Sheet Maker at `/utilities/qr-label-sheet`.
+  It prints multiple QR values or copies into a vector PDF on A4 or US Letter,
+  with three cut-out layouts. One-dimensional barcode layouts and CSV file
+  import are not implemented. Count the multi-label print job once, separately
+  from the single-code generator. The physical output still needs a print proof.

@@ -1,0 +1,22 @@
+.qr-sheet { margin-inline: auto; padding: clamp(14px, 3vw, 40px); max-width: 1440px; }
+.qr-sheet-header { margin-block: 8px 24px; }
+.qr-sheet-header h1 { font-size: clamp(32px, 5vw, 54px); line-height: 1.12; margin-block: 8px; }
+.qr-sheet-header p, .qr-sheet-panel p { line-height: 1.6; }
+.qr-sheet-layout { display: grid; grid-template-columns: minmax(0, .95fr) minmax(0, 1.05fr); gap: 20px; align-items: start; }
+.qr-sheet-panel { min-width: 0; margin: 0; padding: clamp(14px, 3vw, 30px); border: 1px solid var(--line, #a5acc1); border-radius: 22px; }
+.qr-sheet-panel h2, .qr-sheet-guides h2 { font-size: 1.16rem; margin-block: 0 12px; }
+.qr-sheet-panel h2:not(:first-child) { margin-top: 22px; }
+.qr-sheet-panel label { display: block; font-weight: 650; }
+.qr-sheet-panel textarea, .qr-sheet-panel select, .qr-sheet-panel input { display: block; width: 100%; min-height: 44px; padding: 10px; color: inherit; background: transparent; border: 1px solid var(--line, #a5acc1); border-radius: 10px; font: inherit; margin-block: 6px; box-sizing: border-box; }
+.qr-sheet-panel textarea { resize: vertical; }
+.qr-sheet-options { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 126px), 1fr)); gap: 10px; }
+.qr-sheet button { min-height: 44px; padding: 8px 14px; border: 1px solid var(--line, #a5acc1); border-radius: 12px; font: inherit; font-weight: 650; color: inherit; background: transparent; cursor: pointer; }
+.qr-sheet button:disabled { opacity: .58; cursor: default; }
+.qr-sheet button.qr-sheet-primary { background: #3831a5; color: #fff; border-color: transparent; margin-block: 8px; }
+.qr-sheet :is(input, textarea, button, select, a):focus-visible { outline: 2px solid currentColor; outline-offset: 3px; }
+.qr-sheet-actions, .qr-sheet-pages { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; }
+.qr-sheet-paper { display: block; width: 100%; max-width: 510px; height: auto; margin: 12px auto; border: 1px solid #a5acc1; fill: #000; }
+.qr-sheet-error { font-weight: 650; }
+.qr-sheet-guides { margin-block: 24px; display: grid; gap: 4px; }
+.qr-sheet-guides a { width: fit-content; min-height: 44px; display: flex; align-items: center; }
+@media (max-width: 760px) { .qr-sheet-layout { grid-template-columns: minmax(0, 1fr); } .qr-sheet-primary { width: 100%; } }

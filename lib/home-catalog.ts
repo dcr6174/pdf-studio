@@ -5,6 +5,7 @@ import {searchToolsDetailed} from './tool-search';
 import {everydayTools, searchEverydayTools} from './everyday-tools';
 import {fileTools, searchFileTools} from './file-tools';
 import {qrGenerator} from './qr-generator-info';
+import {qrLabelSheet} from './qr-label-sheet-info';
 import {qrScanner} from './qr-scanner';
 import {findLabEntries, labEntries} from './lab-studios';
 import {audioTools} from './audio-tools';
@@ -44,6 +45,7 @@ export const pdfEntries: HomeTool[] = tools.map(tool => ({
 const categoryTools = [
   entry(qrScanner, 'utilities', '/utilities/'),
   entry(qrGenerator, 'utilities', '/utilities/'),
+  entry(qrLabelSheet, 'utilities', '/utilities/'),
   ...archiveTools.map(t => entry(t, 'archives', '/archives/')),
   ...businessDocuments.map(t => entry(t, 'business', '/business/')),
   ...planningTools.map(t => entry(t, 'planning', '/planning/')),
