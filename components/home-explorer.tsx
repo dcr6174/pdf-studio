@@ -1,10 +1,11 @@
 'use client';
 import {useCallback, useEffect, useMemo, useRef, useState, type MouseEvent} from 'react';
 import {
-  Archive, ReceiptText, AudioLines, Braces, Calculator, ChevronDown, Coffee, FileStack,
+  ArrowDown, ArrowUpRight, Archive, ReceiptText, AudioLines, Braces, Calculator, ChevronDown, Coffee, FileStack,
   ImageIcon, LayoutGrid, Mail, MessageSquare, Palette, Search, ShieldCheck, Star, X,
 } from 'lucide-react';
 import Link from '@/components/browser-link';
+import {ToolThumb} from './tool-thumb';
 import {collections, featuredTools, findHomeTools, homeTools, pdfEntries, type Collection, type HomeTool} from '@/lib/home-catalog';
 import {CONTACT_EMAIL} from '@/lib/contact';
 import {COFFEE_URL} from '@/lib/coffee-nudge';
@@ -13,7 +14,7 @@ import {getRecent} from '@/lib/recent-tools';
 import {toolIcons} from '@/lib/tool-icons';
 import {HomePdfIntake} from './home-pdf-intake';
 import {DocumentConverters} from './home-collections';
-import {ToolThumb} from './tool-thumb';
+import {PaperStudy} from './paper-study';
 import {SponsorSlots} from './sponsor-slots';
 import './home-explorer.css';
 
@@ -80,18 +81,22 @@ export function HomeExplorer({onNavigate}: {onNavigate: (id: string) => void}) {
     <div className="desk-main">
       <section className="desk-hero" aria-labelledby="desk-title">
         <div className="desk-hero-left">
+          <div className="desk-hero-copy">
+            <span className="folio-kicker"><i aria-hidden="true"/> Your private file studio</span>
+            <h1 id="desk-title">Paperwork, <em>in motion.</em></h1>
+            <p>Merge, edit and convert PDFs right in your browser. One workspace for documents, images and media. No account needed.</p>
+          </div>
+          <HomePdfIntake onNavigate={onNavigate} onBrowseAll={() => selectView('all')} onFileSelected={() => selectView('all', false)} registerFileAction={registerFileAction}/>
+        </div>
+        <PaperStudy onOpen={follow}/>
+        <div className="hero-foot">
           <ul className="desk-proof" aria-label="Community, catalog and privacy">
             <li><i className="desk-pulse" aria-hidden="true"/><span><b>300K+</b> users</span></li>
             <li><span><b>{homeTools.length >= 1000 ? '1,000+' : homeTools.length.toLocaleString('en-US')}</b> tools &amp; presets</span></li>
             <li><ShieldCheck size={15} aria-hidden="true"/><Link href="/privacy">Privacy focused</Link></li>
           </ul>
-          <div className="desk-hero-copy">
-            <h1 id="desk-title">Tools for your <em>everyday work.</em></h1>
-            <p>Convert documents, edit media or run a calculation.</p>
-          </div>
-          <HomePdfIntake onNavigate={onNavigate} onBrowseAll={() => selectView('all')} onFileSelected={() => selectView('all', false)} registerFileAction={registerFileAction}/>
+          <a className="explore-link" href="#desk-results">Explore tools <ArrowDown size={15} aria-hidden="true"/></a>
         </div>
-        <SponsorSlots/>
       </section>
       <section className="desk-library" aria-labelledby="hx-popular-title" id="desk-results" data-catalog-size={homeTools.length}>
         <div className="desk-section-head">
@@ -131,8 +136,8 @@ export function HomeExplorer({onNavigate}: {onNavigate: (id: string) => void}) {
             const Icon = (item.pdfId ? toolIcons[item.pdfId] : undefined) ?? icons[item.collection];
             return <article key={item.href} className="desk-card" data-collection={item.collection}>
               <a ref={index === 0 ? firstResult : undefined} href={item.href} onClick={e => follow(e, item)}>
-                <ToolThumb kind={item.collection} Icon={Icon}/><span className="desk-card-meta">{collections[item.collection].label}</span>
-                <h3>{item.title}</h3><p>{item.description}</p>
+                <ToolThumb Icon={Icon}/><span className="desk-card-meta">{collections[item.collection].label}</span>
+                <h3>{item.title}</h3><p>{item.description}</p><ArrowUpRight className="tool-open" size={16} aria-hidden="true"/>
               </a>
               {item.pdfId && <button className="desk-star" type="button" aria-pressed={favourites.includes(item.pdfId)}
                 aria-label={favourites.includes(item.pdfId) ? 'Remove ' + item.title + ' from favourites' : 'Save ' + item.title + ' as a favourite'}
@@ -145,6 +150,7 @@ export function HomeExplorer({onNavigate}: {onNavigate: (id: string) => void}) {
         {items.length > limit && <button className="desk-more" type="button" onClick={() => setLimit(limit + 24)}>Show more tools <ChevronDown size={16}/></button>}
       </section>
       {!searching && <DocumentConverters/>}
+      <SponsorSlots/>
       <nav className="desk-support" aria-label="Support and contact">
         <a className="coffee-link" href={COFFEE_URL} target="_blank" rel="noopener noreferrer"><Coffee size={16} aria-hidden="true"/>Buy me a coffee</a>
         <Link href="/contact"><MessageSquare size={16} aria-hidden="true"/>Contact me</Link>

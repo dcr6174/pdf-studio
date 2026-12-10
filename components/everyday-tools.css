@@ -170,3 +170,12 @@
 .utility-example pre{padding:12px;border-radius:10px;background:var(--ek-output)}
 .utility-browse-strip{display:flex;flex-wrap:wrap;gap:2px 18px}
 @media(max-width:710px){.utility-link-grid{grid-template-columns:minmax(0,1fr)}.utility-browse-strip{gap:0 12px}}
+
+.everyday-gst-modes{margin-top:15px;margin-bottom:0}
+.everyday-gst-rates{margin:7px 0 0}
+
+.everyday-mobile-live{display:none}
+@media(max-width:710px){
+ .everyday-page .everyday-mobile-live{display:flex;justify-content:space-between;align-items:baseline;gap:8px 16px;flex-wrap:wrap;line-height:1.4;margin:12px 0 0;padding:10px 12px;border:1px solid var(--ek-border);border-radius:13px;background:var(--ek-output);color:var(--ek-text);overflow-wrap:anywhere}
+ .everyday-mobile-live strong{font-size:1.2rem;font-variant-numeric:tabular-nums}
+}

@@ -11,8 +11,8 @@ import './everyday-tools.css';
 const pageSize=24;
 const folderMatches=(query:string)=>query.trim().toLowerCase().split(/\s+/).every(word=>(folderInspector.title+' '+folderInspector.description+' directory file tree size extension').toLowerCase().includes(word));
 const featured=['premium-scientific-calculator','json-formatter','word-counter','gst-inclusive','celsius-to-fahrenheit'];
-const groups=['All','Text','Developer','Calculators','Statistics','Design','Dates & time','SEO & websites','Data & spreadsheets','Files','Unit conversions'];
-const icons={Text:Type,Developer:Code2,Calculators:Calculator,Statistics:ChartColumn,Design:Palette,'Dates & time':CalendarDays,'SEO & websites':Search,'Data & spreadsheets':Layers3};
+const groups=['All','Text','Developer','Calculators','Statistics','Design','Dates & time','SEO & websites','Data & spreadsheets','Files','Network','Privacy & security','Unit conversions'];
+const icons={Text:Type,Developer:Code2,Calculators:Calculator,Statistics:ChartColumn,Design:Palette,'Dates & time':CalendarDays,'SEO & websites':Search,'Data & spreadsheets':Layers3,Network:Code2,'Privacy & security':LockKeyhole};
 function ToolCard({tool:t}:{tool:Pick<Utility,'slug'|'title'|'description'|'category'>}){
  const Icon=icons[t.category as keyof typeof icons]??Layers3;
  return <Link href={'/utilities/'+t.slug} className="everyday-card" data-kind={t.category}>

@@ -6,12 +6,15 @@ import {actionsForFile, fileKind} from '@/lib/home-file-actions';
 import {searchToolsDetailed} from '@/lib/tool-search';
 import {accepted} from '@/lib/tools';
 import {activateHandoff, HANDOFF_READY, handoffForPath, notifyHandoffReady, putHandoff, takeHandoff} from '@/lib/file-handoff';
+import {pointerMotion, resetMotion} from './paper-study';
 import {filesFromClipboard, isEditableTarget} from '@/lib/paste';
 
 type Props = {onNavigate: (id: string) => void; onBrowseAll: () => void; onFileSelected: () => void;
   registerFileAction: (handler: ((tool: HomeTool) => boolean) | null) => void};
 export function HomePdfIntake({onNavigate,onBrowseAll,onFileSelected,registerFileAction}: Props) {
   const fileInput = useRef<HTMLInputElement>(null);
+  const chooseButton = useRef<HTMLButtonElement>(null);
+  const removeButton = useRef<HTMLButtonElement>(null);
   const transferState = useRef({version: 0});
   const notifySelection = useRef(onFileSelected);
   useEffect(() => {notifySelection.current = onFileSelected;}, [onFileSelected]);
@@ -91,10 +94,11 @@ export function HomePdfIntake({onNavigate,onBrowseAll,onFileSelected,registerFil
     onDragOver={e => {e.preventDefault(); setDrag(true);}}
     onDragLeave={e => {if (!e.currentTarget.contains(e.relatedTarget as Node | null)) setDrag(false);}}
     onDrop={e => {e.preventDefault(); e.stopPropagation(); setDrag(false); if (e.dataTransfer.files[0]) pick(e.dataTransfer.files[0]);}}>
-    <input ref={fileInput} type="file" hidden onChange={e => {if (e.target.files?.[0]) pick(e.target.files[0]); e.target.value='';}}/>
+    <input ref={fileInput} type="file" aria-label="Choose a local file" hidden onChange={e => {if (e.target.files?.[0]) { pick(e.target.files[0]); requestAnimationFrame(() => removeButton.current?.focus()); } e.target.value='';}}/>
+    <span className="sr-only" role="status">{file && options ? file.name + '. ' + options.actions.length + ' recommended tools.' : ''}</span>
     {file && options ? <>
       <div className="hx-file"><FileText size={23} aria-hidden="true"/><div className="hx-file-name"><b title={file.name}>{file.name}</b><span>{options.label} · {Intl.NumberFormat('en', {maximumFractionDigits: 1}).format(file.size / 1024)} KB</span></div>
-        <button type="button" className="hx-file-x" aria-label="Remove this file" onClick={() => pick(null)}><X size={18}/></button></div>
+        <button ref={removeButton} type="button" className="hx-file-x" aria-label="Remove this file" onClick={() => { pick(null); requestAnimationFrame(() => chooseButton.current?.focus()); }}><X size={18}/></button></div>
       <span className="hx-drop-sub">Recommended for this file</span>
       <div className="hx-actions">{options.actions.map(action)}</div>
       {options.isPdf && <div className="hx-toolfind"><Search size={16} aria-hidden="true"/>
@@ -104,10 +108,12 @@ export function HomePdfIntake({onNavigate,onBrowseAll,onFileSelected,registerFil
       <button type="button" className="hx-choose-pdf" onClick={onBrowseAll}><LayoutGrid size={15} aria-hidden="true"/> Browse all tools</button>
       {error && <span role="alert">{error}</span>}
     </> : <>
-      <div className="drop-main"><span className="hx-drop-icon"><Upload size={22} aria-hidden="true"/></span>
-        <div className="upload-copy"><b>Start with a file</b><span>Drop or paste it here to see matching tools.</span></div>
-        <button type="button" className="hx-choose-pdf" onClick={() => fileInput.current?.click()}>Choose a file</button></div>
-      <div className="drop-details"><span><LockKeyhole size={13} aria-hidden="true"/>Stays on this device</span><span>PDF · Word · Excel · PowerPoint · Image · Audio · Video</span></div>
+      <div className="drop-main">
+        <button ref={chooseButton} type="button" className="hx-choose-pdf" onClick={() => fileInput.current?.click()}
+          onPointerMove={pointerMotion} onPointerLeave={resetMotion}><span><Upload size={18} aria-hidden="true"/>Choose a file</span></button>
+        <span className="drop-hint">or drop or paste it here</span>
+      </div>
+      <div className="drop-details"><span><LockKeyhole size={14} aria-hidden="true"/>Files stay on this device</span></div>
     </>}
   </div>;
 }

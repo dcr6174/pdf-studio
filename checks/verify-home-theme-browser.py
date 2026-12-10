@@ -43,7 +43,7 @@ STATE = """() => {
   const footer = document.querySelector('.pdf-site-footer');
   const group = '.footer-group';
   const footerRect = footer.getBoundingClientRect();
-  const deskRect = document.querySelector('.tool-desk').getBoundingClientRect();
+  const deskRect = document.querySelector('.desk-library').getBoundingClientRect();
   const targetHeights = [...footer.querySelectorAll('a,button')]
     .filter(el => el.getBoundingClientRect().width > 0)
     .map(el => el.getBoundingClientRect().height);

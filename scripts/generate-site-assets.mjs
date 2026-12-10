@@ -26,6 +26,7 @@ const everydaySource=await readFile(new URL('lib/everyday-tools.ts',root),'utf8'
 const {everydayTools}=await import(asModule(everydaySource));
 const {designCalendarGuides}=await import(asModule(await readFile(new URL('lib/design-calendar-guides.ts',root),'utf8')));
 const {practicalUtilityGuides}=await import(asModule(await readFile(new URL('lib/practical-utility-guides.ts',root),'utf8')));
+const {privacyNetworkGuides}=await import(asModule(await readFile(new URL('lib/privacy-network-guides.ts',root),'utf8')));
 const fileSource=await readFile(new URL('lib/file-tools.ts',root),'utf8');
 const {fileTools}=await import(asModule(fileSource));
 const {creativeTools}=await import(asModule((await readFile(new URL('lib/lab-studios.ts',root),'utf8')).replace('"./image-tools"',JSON.stringify(imageToolsModule))));
@@ -64,7 +65,7 @@ pages.push({path:'/lab/creative-studio',content:(await readFile(new URL('app/lab
 pages.push({path:'/utilities',content:everydaySource+fileSource+(await readFile(new URL('app/utilities/page.tsx',root),'utf8'))});
 pages.push(...everydayTools.map(t=>({path:'/utilities/'+t.slug,content:JSON.stringify(t)+t.run.toString()})));
 const {csvPseudonymizerGuides}=await import(asModule(await readFile(new URL('lib/csv-pseudonymizer-guides.ts',root),'utf8')));
-pages.push(...[...designCalendarGuides,...practicalUtilityGuides,...csvPseudonymizerGuides].map(g=>({path:'/utilities/guides/'+g.slug,content:JSON.stringify(g)})));
+pages.push(...[...designCalendarGuides,...practicalUtilityGuides,...csvPseudonymizerGuides,...privacyNetworkGuides].map(g=>({path:'/utilities/guides/'+g.slug,content:JSON.stringify(g)})));
 pages.push(...fileTools.map(t=>({path:'/utilities/'+t.slug,content:JSON.stringify(t)+t.run.toString()})));
 const {folderInspector,folderExamples}=await import(asModule(await readFile(new URL('lib/folder-inspector.ts',root),'utf8')));
 const folderSources=await Promise.all(['lib/folder-inspector.ts','components/folder-inspector.tsx','app/utilities/folder-inspector/page.tsx','app/utilities/folder-inspector/folder.css'].map(file=>readFile(new URL(file,root),'utf8')));
