@@ -2,14 +2,16 @@ import {csvHeaderGuides} from '../lib/csv-header-guides.ts';
 import {subtitleRepairGuides} from '../lib/subtitle-repair-guides.ts';
 import assert from 'node:assert/strict';
 import './verify-subtitle-offset.mjs';
+import './verify-png-metadata-audit.mjs';
+import './verify-pdf-print-bleed.mjs';
 import {fileTools,runFileTool,searchFileTools} from '../lib/file-tools.ts';
 import {everydayTools} from '../lib/everyday-tools.ts';
 const make=(value,name='sample.txt')=>new File([value],name);
 const run=runFileTool;
-assert.equal(fileTools.length,27);
+assert.equal(fileTools.length,31);
 assert.equal(new Set([...fileTools,...everydayTools].map(t=>t.slug)).size,fileTools.length+everydayTools.length,'all utility routes unique');
 assert.equal(new Set([...fileTools,...everydayTools].map(t=>t.description)).size,fileTools.length+everydayTools.length,'all descriptions unique');
-for(const t of fileTools){if(t.browserOnly){assert.ok(['pptx-text-to-pdf','pptx-visual-to-pdf'].includes(t.slug));assert.ok(t.sample()[0].name.endsWith('.pptx'));continue;}const r=await run(t.slug,t.sample());assert.ok(r.summary,t.slug);if(r.download){assert.ok(r.filename?.startsWith('pdf-studio-'),t.slug);assert.ok(r.download instanceof Blob);}}
+for(const t of fileTools){if(t.browserOnly){assert.ok(['pptx-text-to-pdf','pptx-visual-to-pdf','docx-page-setup-audit'].includes(t.slug));assert.ok(t.sample()[0].name.endsWith(t.slug==='docx-page-setup-audit'?'.docx':'.pptx'));continue;}const r=await run(t.slug,t.sample());assert.ok(r.summary,t.slug);if(r.download){assert.ok(r.filename?.startsWith('pdf-studio-'),t.slug);assert.ok(r.download instanceof Blob);}}
 assert.equal((await run('file-sha-256',[make('abc')])).summary,'ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad');
 assert.equal((await run('file-sha-384',[make('abc')])).summary,'cb00753f45a35e8bb5a03d699ac65007272c32ab0eded1631a8b605a43ff5bed8086072ba1e7cc2358baeca134c825a7');
 assert.equal((await run('file-sha-512',[make('abc')])).summary,'ddaf35a193617abacc417349ae20413112e6fa4e89a97ea20a9eeee64b55d39a2192992a274fc1a836ba3c23a3feebbd454d4423643ce80e2a9ac94fa54ca49f');
@@ -129,3 +131,38 @@ for(const g of csvHeaderGuides){
 const binaryRow=new Uint8Array([105,100,10,255]);
 assert.equal((await hdr('id',binaryRow)).match,true,'row bytes are not decoded or checked');
 await assert.rejects(()=>hdr('a,b','"'+('x'.repeat(65540))),/first 64 KiB/);
+
+const {readFile}=await import('node:fs/promises');
+const {srtReadingLoadGuides}=await import('../lib/srt-reading-load-guides.ts');
+const audit=async(input,threshold)=>run('srt-reading-load',[make(input,'private-cut.srt')],threshold===undefined?{}:{threshold});
+const auditReports=[];
+for(const [i,g] of srtReadingLoadGuides.entries()){
+ const bytes=await readFile(new URL('../public'+g.sampleAsset,import.meta.url));
+ const result=await audit(bytes,['18','14'][i]);
+ assert.equal(result.summary,g.expected,g.slug);
+ assert.equal(result.filename,'pdf-studio-srt-reading-load.json');
+ assert.equal(result.download.type,'application/json');
+ const output=await result.download.text();
+ for(const privateValue of ['Look left.','private-cut.srt','👩‍💻','<i>','&amp;'])assert.ok(!output.includes(privateValue));
+ auditReports.push(JSON.parse(output));
+}
+assert.deepEqual(auditReports[0],{thresholdClustersPerSecond:18,cueCount:2,cuesAboveLimit:1,highestClustersPerSecond:20,cues:[
+ {cue:1,start:'00:00:01,000',end:'00:00:01,500',durationMs:500,graphemes:10,clustersPerSecond:20,aboveLimit:true},
+ {cue:2,start:'00:00:02,000',end:'00:00:03,000',durationMs:1000,graphemes:5,clustersPerSecond:5,aboveLimit:false},
+]});
+assert.deepEqual(auditReports[1].cues.map(c=>[c.graphemes,c.clustersPerSecond,c.aboveLimit]),[[7,14,false],[3,3,false]]);
+const sample=body=>'1\n00:00:00,000 --> 00:00:01,000\n'+body;
+await assert.rejects(()=>audit(sample('ok'),'0'),/1 to 100/);
+await assert.rejects(()=>audit(sample('ok'),'18.5'),/whole number/);
+await assert.rejects(()=>audit(sample('<blink>A</blink>')),/balanced b, i, u or s/);
+await assert.rejects(()=>audit(sample('<b><i>A</b></i>')),/close style tags/);
+await assert.rejects(()=>audit(sample('<b>A')),/close each style/);
+await assert.rejects(()=>audit(sample('&#x1F30D;')),/unsupported entities/);
+await assert.rejects(()=>audit(sample('<b> </b>')),/no text to measure/);
+await assert.rejects(()=>audit(sample('x'.repeat(8193))),/8,192/);
+await assert.rejects(()=>audit(new Uint8Array(2*1024*1024+1)),/2 MiB/);
+await assert.rejects(()=>audit(new Uint8Array([255])),/UTF-8/);
+await assert.rejects(()=>audit('WEBVTT\n\n00:00.000 --> 00:01.000\nCaption'),/not WebVTT/);
+assert.equal(JSON.parse(await (await audit('\uFEFF'+sample('A\u0301').replaceAll('\n','\r\n'))).download.text()).cues[0].graphemes,1);
+assert.equal(JSON.parse(await (await audit(sample('<s>Hi</s> &lt;3'))).download.text()).cues[0].graphemes,5);
+console.log('PASS: SRT reading load verifies visible clusters, exact duration and threshold, private JSON, malformed/over-limit input and both original guide samples.');

@@ -9,6 +9,8 @@ import {fileTools, searchFileTools} from './file-tools';
 import {qrGenerator} from './qr-generator-info';
 import {csvChart} from './csv-chart-info';
 import {markdownPngTool} from './markdown-png-guides';
+import {textFaviconTool} from './text-favicon-guides';
+import {imageCompareTool} from './image-compare-info';
 import {csvKeyReconcile} from './csv-key-reconcile-info';
 import {qrLabelSheet} from './qr-label-sheet-info';
 import {linearBarcodeTool} from './linear-barcode-info';
@@ -23,6 +25,7 @@ import {scientificTool, searchScientificTool} from './scientific-calculator';
 import {planningTools} from './planning-tools';
 import {archiveTools} from './archive-tools';
 import {rentReceiptTool} from './rent-receipt-info';
+import {expenseReportTool} from './expense-report-info';
 import {salarySlipTool} from './salary-slip-info';
 import {businessDocuments} from './business-documents';
 
@@ -69,10 +72,13 @@ const categoryTools = [
   entry(csvChart, 'utilities', '/utilities/'),
   entry(csvKeyReconcile, 'utilities', '/utilities/'),
   entry(markdownPngTool, 'utilities', '/utilities/'),
+  entry(textFaviconTool, 'utilities', '/utilities/'),
+  entry(imageCompareTool, 'utilities', '/utilities/'),
   entry(qrGenerator, 'utilities', '/utilities/'),
   entry(qrLabelSheet, 'utilities', '/utilities/'),
   ...archiveTools.map(t => entry(t, 'archives', '/archives/')),
   entry(salarySlipTool, 'business', '/business/'),
+  entry(expenseReportTool, 'business', '/business/'),
   entry(rentReceiptTool, 'business', '/business/'),
   ...businessDocuments.map(t => entry(t, 'business', '/business/')),
   ...planningTools.map(t => entry(t, 'planning', '/planning/')),

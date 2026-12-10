@@ -1,3 +1,4 @@
+import './verify-expense-report.mjs';
 import assert from 'node:assert/strict';
 import {businessDocuments,prepareBusinessDocument,sampleBusinessDraft,freshBusinessDraft} from '../lib/business-documents.ts';
 const run=(slug,patch={})=>prepareBusinessDocument(slug,{...sampleBusinessDraft(),...patch});

@@ -1,8 +1,10 @@
 import assert from 'node:assert/strict';
+import ts from 'typescript';
+import {localDataGuides} from '../lib/local-data-guides.ts';
 import {csvPseudonymizerGuides} from '../lib/csv-pseudonymizer-guides.ts';
 import {indiaSalaryTax2026,everydayTools, everydayCategories, runEverydayTool, searchEverydayTools} from '../lib/everyday-tools.ts';
 import {PDF_TOOL_COUNT} from '../lib/tools.ts';
-assert.equal(everydayTools.length,772,'registered utility inventory');
+assert.equal(everydayTools.length,779,'registered utility inventory');
 assert.equal(new Set(everydayTools.map(t=>t.slug)).size,everydayTools.length,'unique utility routes');
 assert.equal(new Set(everydayTools.map(t=>t.description)).size,everydayTools.length,'distinct utility descriptions');
 assert.ok(PDF_TOOL_COUNT+everydayTools.length>=600,'combined PDF and utility catalogue reaches 600');
@@ -16,6 +18,70 @@ for(const t of everydayTools){
  assert.ok(!/^(NaN|Infinity|-Infinity|undefined)$/.test(result),t.slug+' has a valid sample output');
 }
 const run=runEverydayTool;
+{
+ for(const guide of localDataGuides)assert.equal(await run(guide.tool,guide.input),guide.expected,guide.slug);
+ const duplicate=input=>run('json-duplicate-key-audit',input).then(JSON.parse);
+ const jsonLines=input=>run('json-lines-audit',input).then(JSON.parse);
+ const chapter=input=>run('webvtt-chapter-maker',input);
+ const clean=input=>run('link-tracking-cleaner',input);
+ assert.equal(await clean('https://example.com/?q=a+b&q=a%20b&%75tm_source=x&fbclid=abc#utm_source=keep'),'https://example.com/?q=a+b&q=a%20b#utm_source=keep');
+ assert.equal(await clean('https://example.com/?UTM_Source=x#part'),'https://example.com/#part');
+ assert.equal(await clean('https://example.com/#section?utm_source=x'),'https://example.com/#section?utm_source=x');
+ assert.equal(await clean('https://example.com/?ref=keep&unknown=keep'),'https://example.com/?ref=keep&unknown=keep');
+ for(const url of ['https://example.com/?X-Amz-Credential=x&utm_source=x','https://example.com/?%73ig=x','https://example.com/?access_token=synthetic'])await assert.rejects(()=>clean(url),/signed or private/);
+ await assert.rejects(()=>clean('https://user@example.com/?utm_source=x'),/embedded username/);
+ await assert.rejects(()=>clean('javascript:alert(1)'),/HTTP or HTTPS/);
+ await assert.rejects(()=>clean('https://example.com/?utm_%=bad'),/malformed/);
+ await assert.rejects(()=>clean('https://example.com/?'+Array(302).fill('x').join('&')),/300 query/);
+
+ const sessions=input=>run('billable-session-summary',input).then(JSON.parse);
+ const row=(start,end,project='Demo',rate='1.50',date='2026-12-10')=>[date,start,end,project,rate].join(' | ');
+ assert.equal((await sessions(row('23:59','24:00'))).amount,'0.03');
+ assert.equal((await sessions(row('09:00','09:01')+'\n'+row('09:01','09:02'))).amount,'0.05');
+ await assert.rejects(()=>sessions(row('09:00','10:00')+'\n'+row('09:59','11:00','Other')),/overlap/);
+ await assert.rejects(()=>sessions(row('22:00','01:00')),/same date/);
+ await assert.rejects(()=>sessions(row('09:00','10:00','Demo','1','2026-02-29')),/valid YYYY-MM-DD/);
+ await assert.rejects(()=>sessions(row('11:00','12:00','Demo','1.234')),/two decimals/);
+
+ const diff=input=>run('json-structural-diff',input).then(JSON.parse);
+ const sampleType=input=>run('json-to-typescript',input);
+ assert.equal((await diff('{"a":true,"b":[1e1],"s":"x"}\n---\n{"s":"\\u0078","b":[1e1],"a":true}')).changes,0);
+ assert.deepEqual((await diff('{"a":{"lost":1},"a-b":1}\n---\n{"a-b":2}')).details.map(({path})=>path),['/a','/a-b']);
+ assert.deepEqual((await diff('{"a":[1,2]}\n---\n{"a":[2,1]}')).details.map(({path})=>path),['/a/0','/a/1']);
+ assert.equal((await diff('{"x":1}\n---\n[]')).changes,1);
+ await assert.rejects(()=>diff('{"x":1,"x":2}\n---\n{}'),/First document: Remove duplicate/);
+ await assert.rejects(()=>diff('{"x":1}\n---\n{broken'),/Second document: Enter one/);
+ await assert.rejects(()=>diff('{"x":1}'),/Separate two JSON/);
+ assert.equal(await sampleType('[]'),'export type Sample = Array<unknown>;\n');
+ assert.equal(await sampleType('{}'),'export type Sample = Record<string, unknown>;\n');
+ assert.match(await sampleType('{"__proto__":{"prop":2}}'),/"__proto__":/);
+ await assert.rejects(()=>sampleType('{"x":1,"x":2}'),/Remove duplicate/);
+ await assert.rejects(()=>sampleType('['.repeat(26)+'0'+']'.repeat(26)),/25 nested/);
+ for(const guide of localDataGuides.filter(g=>g.tool==='json-to-typescript')){
+  const parsed=ts.createSourceFile('sample.ts',await sampleType(guide.input),ts.ScriptTarget.ESNext,true,ts.ScriptKind.TS);
+  assert.deepEqual(parsed.parseDiagnostics,[],guide.slug);
+  assert.ok(ts.isTypeAliasDeclaration(parsed.statements[0]));
+ }
+
+ assert.deepEqual((await duplicate('{"a/b~c":[{"__proto__":1,"__proto__":2}, {"__proto__":1}]}')).findings,[{objectPath:'/a~1b~0c/0',key:'__proto__',line:1,column:26}]);
+ assert.equal((await duplicate('{\r\n "a": 0,\r "a": 1\n}')).findings[0].line,3);
+ assert.equal((await duplicate('{"a":1,"A":2,"items":[{"a":1},{"a":2}]}')).duplicateOccurrences,0);
+ const many=await duplicate('{'+Array(120).fill('"a":0').join(',')+'}');
+ assert.equal(many.duplicateOccurrences,119);
+ assert.equal(many.omittedFindings,19);
+ await assert.rejects(()=>duplicate('{"x":}'),/syntactically valid/);
+ await assert.rejects(()=>duplicate('['.repeat(99)+'0'+']'.repeat(99)),/96 levels/);
+ await assert.rejects(()=>duplicate(' '.repeat(200001)),/200,000/);
+ assert.equal((await jsonLines('123\r\ntrue\r\n"తెలుగు"\r\n')).validRecords,3);
+ assert.equal((await jsonLines('123\n\n')).invalidLines,1);
+ assert.equal((await jsonLines('7\r8')).invalidLines,1);
+ assert.equal((await jsonLines('{"secret":}')).problems[0].issue,'Not a complete JSON value');
+ await assert.rejects(()=>jsonLines('\uFEFF{"a":1}'),/byte order mark/);
+ await assert.rejects(()=>jsonLines('1\n'.repeat(10001)),/10,000/);
+ assert.match(await chapter('00:00:02\n00:00:00\tతెలుగు'),/తెలుగు/);
+ for (const value of ['00:00:01\n00:00:03 | Late','00:00:03\n00:00:01 | Late','00:00:03\n00:00:00 | A\n00:00:00 | B','00:00:03\n00:00:00 | Comment --> arrow','00:00:03\n00:60:00 | Invalid','00:00:03\n00:00:00 | '])await assert.rejects(()=>chapter(value));
+}
+
 {
 const run=input=>runEverydayTool('csv-pseudonymizer',input);
 const guides=csvPseudonymizerGuides;

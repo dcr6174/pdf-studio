@@ -2,6 +2,7 @@ export type AudioField={id:string;label:string;min:number;max:number;step:number
 export type AudioTool={slug:string;title:string;description:string;fields:AudioField[];analysis?:true};
 const field=(id:string,label:string,min:number,max:number,step:number,initial:number):AudioField=>({id,label,min,max,step,initial});
 export const audioTools:AudioTool[]=[
+ {slug:"wav-quiet-audit",title:"WAV Pause Finder",description:"Find internal quiet passages in a mono or stereo WAV. Set a threshold and minimum duration, then export exact frame ranges.",fields:[],analysis:true},
  {slug:"wav-stereo-audit",title:"WAV Stereo & Mono Check",description:"Compare left and right correlation and the level of an averaged mono fold-down. Export a local JSON report.",fields:[],analysis:true},
  {slug:"wav-peak-audit",title:"WAV Peak & Clipping Audit",description:"Check WAV channels for sample peak, RMS and digital rail runs, with a local JSON report.",fields:[],analysis:true},
  {slug:"audio-tempo",title:"Change Audio Tempo",description:"Make a PCM16 WAV faster or slower without shifting its pitch. Preview and download the result locally.",fields:[]},

@@ -121,7 +121,7 @@ export function EverydayWorkspace({slug:routeSlug}:{slug:string}){
  const print=tool.printFields;
  const fields=fieldsByTool[slug]??(print?decimal(...print):isConversion?decimal(tool.label):undefined);
  const table=tool.table, settings=table?.settings??[];
- const canImport=!fields&&['Text','Developer','Statistics','SEO & websites','Data & spreadsheets'].includes(tool.category);
+ const canImport=!fields&&(slug==='billable-session-summary'||['Text','Developer','Statistics','SEO & websites','Data & spreadsheets'].includes(tool.category));
  const canonicalParts=instantRupeeResult?parts.map((part,i)=>i===0?normalizeRupees(part??''):part):parts;
  const value=fields?fields.map((_,i)=>canonicalParts[i]??'').join(' '):settings.length?[...settings.map((_,i)=>parts[i]??''),input].join('\n'):input;
  const hasInput=fields?fields.every((_,i)=>!!parts[i]?.trim()):!!input.trim()&&settings.every((_,i)=>!!parts[i]?.trim());
@@ -152,17 +152,17 @@ export function EverydayWorkspace({slug:routeSlug}:{slug:string}){
  async function importFile(file:File|undefined){
   if(!file)return;
   const pseudonymizer=slug==='csv-pseudonymizer';
-  if(pseudonymizer)change('');
+  if(pseudonymizer||['json-lines-audit','json-duplicate-key-audit','json-structural-diff','json-to-typescript'].includes(slug))change('');
   const current=++request.current;
   setBusy(false);
   try{
    if(file.size>maxInput*4)throw Error('Choose a text file with up to 200,000 characters.');
    if(pseudonymizer&&file.size>200000)throw Error('Choose a UTF-8 CSV file with up to 200,000 bytes.');
    let text:string;
-   if(pseudonymizer){
+   if(pseudonymizer||slug==='json-lines-audit'||slug==='json-duplicate-key-audit'||slug==='json-structural-diff'||slug==='json-to-typescript'){
     const data=await file.arrayBuffer();
-    try{text=new TextDecoder('utf-8',{fatal:true}).decode(data);}
-    catch{throw Error('This file is not UTF-8 CSV. Export as UTF-8 and try again.');}
+    try{text=new TextDecoder('utf-8',{fatal:true,ignoreBOM:slug==='json-lines-audit'}).decode(data);}
+    catch{throw Error(pseudonymizer?'This file is not UTF-8 CSV. Export as UTF-8 and try again.':'This file is not UTF-8 text. Export as UTF-8 and try again.');}
    }else text=await file.text();
    if(text.length>maxInput)throw Error('Choose a text file with up to 200,000 characters.');
    if(text.includes('\0'))throw Error('This file does not look like plain text.');
@@ -175,10 +175,10 @@ export function EverydayWorkspace({slug:routeSlug}:{slug:string}){
   catch{if(current===request.current){outputRef.current?.focus();outputRef.current?.select();setNotice('Result selected. Copy it using your device.');}}
  }
  const csvOutput=['json-to-csv','tsv-to-csv','csv-transpose','csv-sort-rows','csv-deduplicate-rows','csv-remove-blank-rows','csv-trim-cells','csv-select-columns','csv-rename-column','csv-filter-equals','csv-group-count','csv-group-sum','csv-add-row-number'].includes(slug);
- const extension=table?.format??(csvOutput?'csv':['csv-column-statistics','csv-missing-values','csv-to-json'].includes(slug)?'json':slug==='csv-to-html-table'?'html':'txt');
+ const extension=table?.format??(csvOutput?'csv':['csv-column-statistics','csv-missing-values','csv-to-json','json-duplicate-key-audit','json-lines-audit','json-structural-diff','billable-session-summary'].includes(slug)?'json':slug==='csv-to-html-table'?'html':slug==='webvtt-chapter-maker'?'vtt':slug==='json-to-typescript'?'ts':'txt');
  function download(){
   const format=extension;
-  const mime=format==='csv'?'text/csv':format==='md'?'text/markdown':format==='json'?'application/json':'text/plain';
+  const mime=format==='csv'?'text/csv':format==='md'?'text/markdown':format==='json'?'application/json':format==='vtt'?'text/vtt':'text/plain';
   const url=URL.createObjectURL(new Blob([visibleOutput],{type:mime+';charset=utf-8'}));
   const a=document.createElement('a');a.href=url;a.download='pdf-studio-'+slug+'.'+format;a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);
   setNotice('Download started.');
@@ -205,7 +205,7 @@ export function EverydayWorkspace({slug:routeSlug}:{slug:string}){
     {visibleError&&<p role="alert" className="everyday-error">{visibleError}</p>}
     </div>
     <div className="everyday-pane-actions">
-     {canImport&&<><input ref={fileRef} type="file" hidden accept={table?'.csv,.txt,text/csv,text/plain':'.txt,.csv,.json,.tsv,.md,.log,.xml,.html,.yaml,.yml,.css,text/plain'} onChange={e=>{void importFile(e.target.files?.[0]);e.target.value='';}}/><button className="everyday-button" type="button" onClick={()=>fileRef.current?.click()}><FileUp size={16} aria-hidden="true"/> {table?'Open CSV file':'Open text file'}</button></>}
+     {canImport&&<><input ref={fileRef} type="file" hidden accept={table?'.csv,.txt,text/csv,text/plain':'.txt,.csv,.json,.jsonl,.ndjson,.tsv,.md,.log,.xml,.html,.yaml,.yml,.css,text/plain'} onChange={e=>{void importFile(e.target.files?.[0]);e.target.value='';}}/><button className="everyday-button" type="button" onClick={()=>fileRef.current?.click()}><FileUp size={16} aria-hidden="true"/> {table?'Open CSV file':'Open text file'}</button></>}
      <button className="everyday-button everyday-clear" type="button" disabled={!canClear} onClick={()=>{change('');setParts([]);}}><RotateCcw size={16} aria-hidden="true"/> Clear</button>
      {print?<span className="everyday-privacy">Updates as you type.</span>:<button className="everyday-button everyday-run" type="submit" disabled={busy||!hasInput}>{busy?'Processing…':action} <ArrowRight size={18} aria-hidden="true"/></button>}
     </div>

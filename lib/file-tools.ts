@@ -85,6 +85,26 @@ function plainCue(text:string,format:SubtitleDocument['format']){
  const entities:Record<string,string>={amp:'&',lt:'<',gt:'>',nbsp:'\u00a0',lrm:'\u200e',rlm:'\u200f'};
  return text.replace(/&([a-zA-Z]+|#(?:x[0-9a-fA-F]+|\d+));/g,(match,key:string)=>{if(!Object.hasOwn(entities,key))throw Error('Unsupported WebVTT entity: '+match);return entities[key];});
 }
+function captionReadingText(source:string,cue:number){
+ // SRT renderers do not all agree on style extensions. Count a documented subset.
+ const style:string[]=[];
+ const plain=source.replace(/<[^<>\n]*>/g,tag=>{
+  const match=/^<(\/?)([bius])>$/i.exec(tag);
+  if(!match)throw Error('Cue '+cue+': use plain text or balanced b, i, u or s styling only.');
+  const kind=match[2].toLowerCase();
+  if(match[1]){
+   if(style.pop()!==kind)throw Error('Cue '+cue+': close style tags in order.');
+  }else style.push(kind);
+  return '';
+ });
+ if(style.length)throw Error('Cue '+cue+': close each style tag.');
+ if(plain.includes('<'))throw Error('Cue '+cue+': encode a literal opening angle bracket as &lt;.');
+ const entities:Record<string,string>={amp:'&',lt:'<',gt:'>',quot:'"',apos:"'",nbsp:' '};
+ return plain.replace(/&([a-zA-Z][a-zA-Z0-9]*|#[a-zA-Z0-9]+);/g,(_match,key:string)=>{
+  if(!Object.hasOwn(entities,key))throw Error('Cue '+cue+': replace unsupported entities with UTF-8 text.');
+  return entities[key];
+ }).replace(/\s+/gu,' ').trim();
+}
 function shiftSrt(source:string,offset:number){
  // Split around line endings so that every non-timestamp byte stays unchanged.
  const lines=source.split(/(\r\n|\n|\r)/);
@@ -201,6 +221,11 @@ async function firstCsvHeader(file:File){
  return cells;
 }
 export const fileTools:readonly FileUtility[]=[
+ tool('docx-page-setup-audit','Word page setup audit','Check the paper size, orientation, margins, columns and explicit break markers stored in a DOCX. Does not reflow or render the document.',async([file])=>{
+  const {auditDocxPageSetup,summarizeDocxPageSetup}=await import('./docx-page-setup');
+  const audit=await auditDocxPageSetup(await bytes(file));
+  return out(summarizeDocxPageSetup(audit),JSON.stringify(audit,null,2)+'\n','application/json','pdf-studio-word-page-setup.json');
+ },{browserOnly:true,maxBytes:16*MiB,sample:()=>[new File([Uint8Array.from(atob('UEsDBBQAAAAIAAAAIQDNTRryzgAAAMUBAAATAAAAW0NvbnRlbnRfVHlwZXNdLnhtbK2Ru27CQBBFe77C2hbhsVKkQJgG0iYp8gOj9dhesS/tDI/8PWMSXNBEkSh37+NcaTZf35m4ugQfuTWjSF4DsB0pINcpU1SlTyWg6LMMkNEecCB4aZpXsCkKRVnJ1GG2i82eejx6qd4u+s8uxdYU8myq3Y9zgrUGc/bOoqgOp9g9YFa/iFqTNw+PLvNSDQYU8XGiUlxH1ScWecegfXBOpYMu2WNQRj05/wVMfe8szfmpLZdkidnFIfh6VgK6+PcQJhEN8vOH3JvnDXC73vYKUEsDBBQAAAAIAAAAIQBhey9DiQAAAPIAAAALAAAAX3JlbHMvLnJlbHONzzsOAiEQBuCrEA6ws1pYGKCy2dZ4AQLDIy6PDBj19lJYrMbCcuaffH9GnHHVPZbcQqyNPdKam+Sh93oEaCZg0m0qFfNIXKGk+xjJQ9Xmqj3Cfp4PQFuDK7E12WIlp8XuOLs8K/5jF+eiwVMxt4S5/6j4uhiyJo9d8nshC/a9ngbLQQn4eFG9AFBLAwQUAAAACAAAACEACslnx0sBAAAqAwAAEQAAAHdvcmQvZG9jdW1lbnQueG1svVPLcoMwDPwVhg+oCU3TlAm5tbfOZKZfYIx5zIDlkZWS9Osrm1cOyaGXXoSWlWTvCg5DVoI699pQdOk747IhjxsimwnhVKN76Z7AasNcBdhLYoi1GABLi6C0c62p+06kSbITvWxNfDwMWQHl1T+tD+gDHT9aRS0Y2UVgCpBYcmNkgLQ7CM/7iCHapdWeQrPTisaMrlZHQ/Ytuzw2+kInWetYhNL664cZvv1m85bsYs4bznf7573PAVuWmMcWkFC2NDd9SmSWwHLtdpv4UmzrhlZYABH0K+50dcM2WpYa8/g1DbACFrTC+kwBJuNxCjrHb83Zj/O8s1LpsVoE6bNSsWif3Hs3ZTTfPaoQeF28DB7+2LzQWQR57BpLX7y6XUYnTemUZFsRSN6d9kf7X/aTNZyn6ZjP9i+n3fF/8uyB/RP7X+6PX7BY/47jL1BLAwQUAAAACAAAACEAxC5agYcAAADnAAAAHAAAAHdvcmQvX3JlbHMvZG9jdW1lbnQueG1sLnJlbHONzz0KAjEQBeCrhBxgZ7WwkCSVzbbiBUJ28oObHzIj6O1NI6xgYTnvwfcYdcXNcqqFYmoknnkrpGVkbmcAchGzpak2LKPxtWfL4+wBmnV3GxCO83yCvjekUXtTLKuWfVkPUtxeDf+xq/fJ4aW6R8bCPyaAkDmVQMO0PSBr+UmmYUkwCr7+Mm9QSwMEFAAAAAgAAAAhAM0JtrZTAAAAYAAAABEAAAB3b3JkL3NldHRpbmdzLnhtbEWMQQqAIBAAvxI+oJUOHcT8i5ip4KrsLtjz89ZxGGbsNBxFSku8vVgbm3mpLDIMAIcc0fPeR2zLPZ3Qy0JKMDvdg3qIzCvFCofWJ6AvTTkL/9N9UEsBAhQDFAAAAAgAAAAhAM1NGvLOAAAAxQEAABMAAAAAAAAAAAAAAIABAAAAAFtDb250ZW50X1R5cGVzXS54bWxQSwECFAMUAAAACAAAACEAYXsvQ4kAAADyAAAACwAAAAAAAAAAAAAAgAH/AAAAX3JlbHMvLnJlbHNQSwECFAMUAAAACAAAACEACslnx0sBAAAqAwAAEQAAAAAAAAAAAAAAgAGxAQAAd29yZC9kb2N1bWVudC54bWxQSwECFAMUAAAACAAAACEAxC5agYcAAADnAAAAHAAAAAAAAAAAAAAAgAErAwAAd29yZC9fcmVscy9kb2N1bWVudC54bWwucmVsc1BLAQIUAxQAAAAIAAAAIQDNCba2UwAAAGAAAAARAAAAAAAAAAAAAACAAewDAAB3b3JkL3NldHRpbmdzLnhtbFBLBQYAAAAABQAFAEIBAABuBAAAAAA='),c=>c.charCodeAt(0))],'word-mixed-page-shapes-v1.docx')]}),
  ...(['SHA-256','SHA-384','SHA-512'] as const).map(algorithm=>tool('file-'+algorithm.toLowerCase(),algorithm+' file checksum','Calculate a '+algorithm+' digest of the exact bytes of any local file.',async([f])=>report(hex(new Uint8Array(await crypto.subtle.digest(algorithm,await f.arrayBuffer())))))),
  tool('file-compare','Compare two files','Check whether two files are byte-for-byte identical, regardless of filenames.',async([a,b])=>{if(a.size!==b.size)return report('Different files: byte counts differ ('+a.size+' vs '+b.size+').');const x=await bytes(a),y=await bytes(b);for(let i=0;i<x.length;i++)if(x[i]!==y[i])return report('Different files: first unequal byte at offset '+i+' (zero-based).');return report('Identical: all '+x.length+' bytes match.');},{count:2,sample:()=>[make('same content','first.txt'),make('same content','second.txt')]}),
  tool('file-signature','File signature inspector','Inspect common file signatures without trusting the filename or MIME label.',async([f])=>{const b=new Uint8Array(await f.slice(0,64).arrayBuffer());return report(identify(b)+'\nFirst bytes: '+hex(b.subarray(0,16))+'\nHeader match only; this does not validate the whole file or establish safety.');},{sample:()=>[new File(['%PDF-1.7\n'],'header-sample.txt')]}),
@@ -215,6 +240,36 @@ export const fileTools:readonly FileUtility[]=[
  ,tool('vtt-to-srt','WebVTT to SRT','Convert plain-text WebVTT captions to numbered SRT cues; positioning and non-cue blocks are omitted.',async([f])=>{const doc=await readSubtitle(f);if(doc.format!=='WebVTT')throw Error('Choose a WebVTT subtitle file.');return out('Converted '+doc.cues.length+' cues to SRT. Omitted '+doc.ignored+' non-cue blocks and '+doc.cues.filter(c=>c.settings).length+' cue positioning settings. Cue identifiers are renumbered.',convertSubtitle(doc,false),'text/plain;charset=utf-8','pdf-studio-subtitles.srt');},webvttOptions)
  ,tool('subtitle-transcript','Extract subtitle transcript','Read plain-text SRT or WebVTT cues and download their text in file order, without timestamps.',async([f])=>{const doc=await readSubtitle(f);return out('Extracted text from '+doc.cues.length+' cues. Repeated captions are retained.',doc.cues.map(c=>plainCue(c.text,doc.format)).join('\n\n')+'\n','text/plain;charset=utf-8','pdf-studio-transcript.txt');},subtitleOptions)
  ,tool('subtitle-timing-report','Subtitle timing inspector','Inspect SRT or WebVTT cue count, final end time, overlapping cues and out-of-order start times.',async([f])=>{const doc=await readSubtitle(f);let latest=0,previousStart=-1,outOfOrder=0;for(const c of doc.cues){if(c.start<previousStart)outOfOrder++;previousStart=c.start;latest=Math.max(latest,c.end);}let overlap=0,maxEnd=-1;for(const c of [...doc.cues].sort((a,b)=>a.start-b.start)){if(c.start<maxEnd)overlap++;maxEnd=Math.max(maxEnd,c.end);}return report(JSON.stringify({format:doc.format,cueCount:doc.cues.length,lastEnd:stamp(latest,true),cuesOverlappingEarlierCue:overlap,outOfOrderStarts:outOfOrder,ignoredNonCueBlocks:doc.ignored,cuesWithPositioning:doc.cues.filter(c=>c.settings).length},null,2));},webvttOptions)
+ ,tool('srt-reading-load','SRT caption reading-load checker','Find fast SRT cues. Count text clusters per second against your own limit, then download JSON without caption text.',async([file],values)=>{
+  const threshold=Number(values.threshold);
+  let source:string;
+  try{source=textDecoder().decode(await bytes(file));}catch{throw Error('Save the SRT as UTF-8 before checking it.');}
+  if(/[\u0000-\u0008\u000B\u000C\u000E-\u001F\u007F]/u.test(source))throw Error('Remove unsupported control characters from the SRT.');
+  const document=parseSubtitle(source);
+  if(document.format!=='SRT')throw Error('Choose a numbered SRT file, not WebVTT.');
+  if(typeof Intl.Segmenter!=='function')throw Error('This browser cannot count grapheme clusters. Try a current browser.');
+  const segmenter=new Intl.Segmenter(undefined,{granularity:'grapheme'});
+  let total=0,count=0,maxRate=0;
+  const flagged:number[]=[];
+  const cues=document.cues.map((cue,i)=>{
+   const position=i+1;
+   const text=captionReadingText(cue.text,position);
+   if(text.length>8192)throw Error('Cue '+position+' exceeds 8,192 plain-text code units.');
+   let graphemes=0;
+   for(const _ of segmenter.segment(text)){void _;graphemes++;}
+   if(!graphemes)throw Error('Cue '+position+' has no text to measure.');
+   total+=graphemes;
+   if(total>200000)throw Error('Use at most 200,000 text clusters per report.');
+   const durationMs=cue.end-cue.start,rate=graphemes*1000/durationMs,aboveLimit=graphemes*1000>threshold*durationMs;
+   maxRate=Math.max(maxRate,rate);
+   if(aboveLimit){count++;if(flagged.length<12)flagged.push(position);}
+   return {cue:position,start:stamp(cue.start,false),end:stamp(cue.end,false),durationMs,graphemes,clustersPerSecond:Number(rate.toFixed(3)),aboveLimit};
+  });
+  const highest=Number(maxRate.toFixed(3));
+  const output={thresholdClustersPerSecond:threshold,cueCount:cues.length,cuesAboveLimit:count,highestClustersPerSecond:highest,cues};
+  const summary=count+' of '+cues.length+' cues over '+threshold+' text clusters/s. Highest: '+highest+' clusters/s.'+(flagged.length?'\nReview cue positions in file order: '+flagged.join(', ')+(count>flagged.length?' (see report for all).':'.'):'')+'\nThis is a review aid, not an accessibility pass or a subtitle edit.';
+  return out(summary,JSON.stringify(output,null,2)+'\n','application/json','pdf-studio-srt-reading-load.json');
+ },{...subtitleOptions,sample:()=>[make('1\n00:00:01,000 --> 00:00:01,500\nLook left.\n\n2\n00:00:02,000 --> 00:00:03,000\nReady\n','reading-load.srt')],fields:[wholeField('threshold','Review limit (text clusters per second)',18,1,100)]})
  ,tool('subtitle-offset','Shift SRT subtitle timing','Move every caption earlier or later by the same number of milliseconds. Keep durations, text and SRT position settings. Use a negative number for earlier or positive for later.',async([f],v)=>{
   const value=v.offset??'',offset=Number(value);
   if(!/^[+-]?\d+$/.test(value)||!Number.isInteger(offset)||Math.abs(offset)>86_400_000)throw Error('Enter a whole number from −86400000 to 86400000 ms.');
@@ -257,6 +312,12 @@ export const fileTools:readonly FileUtility[]=[
   const json=JSON.stringify(data,null,2);
   return out((data.match?'Headers match exactly.':'Headers differ.')+' Names are case- and space-sensitive. Data rows were not compared.\n'+json,json+'\n','application/json;charset=utf-8','pdf-studio-csv-header-comparison.json');
  },{count:2,maxBytes:32*MiB,sample:()=>[make('id,name,notes\n1,Sample,Example\n','reference.csv'),make('name,id,team\nSample,1,A\n','candidate.csv')]})
+ ,tool('png-metadata-audit','Inspect PNG metadata','Find text, EXIF, color and animation chunks in a PNG without opening their contents.',async([f])=>{
+  const {auditPngMetadata}=await import('./png-metadata-audit.ts');
+  const audit=await auditPngMetadata(f);
+  const json=JSON.stringify(audit,null,2);
+  return out(json,json+'\n','application/json;charset=utf-8','pdf-studio-png-metadata-report.json');
+ },{sample:()=>[new File([Uint8Array.from(atob('iVBORw0KGgoAAAANSUhEUgAAAAgAAAAGCAIAAABxZ0isAAAAInRFWHRDb21tZW50AEZpY3Rpb25hbCBzYW1wbGUgbm90ZSBvbmx5is5JswAAABlJREFUeJxj+FArGVAriUkyYBUFkgx00AEAIkU6IX5BbsQAAAAWaVRYdFRpdGxlAAAAAABEcmFmdCBjb2xvcnM8BSB7AAAAAElFTkSuQmCC'),c=>c.charCodeAt(0))],'png-metadata-note-sample-v1.png',{type:'image/png'})]})
  ,tool('jpeg-exif-audit','Inspect JPEG EXIF','Check a JPEG for an EXIF GPS directory, camera tags and orientation. Coordinates are not exported.',async([f])=>{
   const {auditJpegExif}=await import('./jpeg-exif-audit.ts');
   const audit=await auditJpegExif(f);
@@ -340,6 +401,20 @@ export const fileTools:readonly FileUtility[]=[
   const pdf=await textToPDF(text,new Uint8Array(await font.arrayBuffer()));
   return out('Converted text from '+slides.length+' slides in presentation order. Images, charts, animations, speaker notes and original layout are not preserved.',new Uint8Array(pdf),'application/pdf','pdf-studio-slides-text.pdf');
  },{browserOnly:true,maxBytes:8*MiB,sample:()=>[new File([Uint8Array.from(atob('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'),c=>c.charCodeAt(0))],'sample-slides.pptx')]})
+
+ ,tool('pdf-print-bleed-audit','PDF Print Bleed Audit','Measure the bleed declared around the trim edge of each PDF page. Compare all four sides to your target in millimetres.',async([file],values)=>{
+  const minimum=Number(values.bleed);
+  const result=typeof window==='undefined'
+   ?await (await import('./pdf-print-bleed-audit.ts')).auditPdfPrintBleed(file,minimum)
+   :await (await import('./pdf-print-bleed-client')).readPdfBleedInWorker(file,minimum);
+  const numberFormat=new Intl.NumberFormat('en',{maximumFractionDigits:3});
+  const lines=result.pages.slice(0,25).map(page=>{
+   const row=page.bleedMm?'L '+numberFormat.format(page.bleedMm.left)+' · B '+numberFormat.format(page.bleedMm.bottom)+' · R '+numberFormat.format(page.bleedMm.right)+' · T '+numberFormat.format(page.bleedMm.top)+' mm':'Bleed cannot be measured';
+   return 'Page '+page.page+': '+row+'\n'+[...page.findings,...page.notes].join('; ');
+  });
+  const summary=result.needsReview+' of '+result.pageCount+' pages need review for a '+minimum+' mm minimum. Printed artwork was not checked.\n\n'+lines.join('\n\n')+(result.pageCount>25?'\n\nDownload the JSON report for the remaining pages.':'');
+  return out(summary,JSON.stringify(result,null,2)+'\n','application/json','pdf-studio-print-bleed-audit.json');
+ },{maxBytes:8*MiB,sample:()=>[new File([Uint8Array.from(atob('JVBERi0xLjcKJeLjz9MKMSAwIG9iago8PAovUHJvZHVjZXIgKHB5cGRmKQo+PgplbmRvYmoKMiAwIG9iago8PAovVHlwZSAvUGFnZXMKL0NvdW50IDIKL0tpZHMgWyA0IDAgUiA1IDAgUiBdCj4+CmVuZG9iagozIDAgb2JqCjw8Ci9UeXBlIC9DYXRhbG9nCi9QYWdlcyAyIDAgUgo+PgplbmRvYmoKNCAwIG9iago8PAovVHlwZSAvUGFnZQovUmVzb3VyY2VzIDw8Cj4+Ci9NZWRpYUJveCBbIDAuMCAwLjAgMzYwIDUwNCBdCi9QYXJlbnQgMiAwIFIKL0Nyb3BCb3ggWyAyMCAyMCAzNDAgNDg0IF0KL1RyaW1Cb3ggWyAyNCAyNCAzMzYgNDgwIF0KL0JsZWVkQm94IFsgMTIgMTIgMzQ4IDQ5MiBdCj4+CmVuZG9iago1IDAgb2JqCjw8Ci9UeXBlIC9QYWdlCi9SZXNvdXJjZXMgPDwKPj4KL01lZGlhQm94IFsgMC4wIDAuMCAzNjAgNTA0IF0KL1BhcmVudCAyIDAgUgovVHJpbUJveCBbIDI0IDI0IDMzNiA0ODAgXQovQmxlZWRCb3ggWyAxOSAxMiAzNDggNDkyIF0KPj4KZW5kb2JqCnhyZWYKMCA2CjAwMDAwMDAwMDAgNjU1MzUgZiAKMDAwMDAwMDAxNSAwMDAwMCBuIAowMDAwMDAwMDU0IDAwMDAwIG4gCjAwMDAwMDAxMTkgMDAwMDAgbiAKMDAwMDAwMDE2OCAwMDAwMCBuIAowMDAwMDAwMzQ0IDAwMDAwIG4gCnRyYWlsZXIKPDwKL1NpemUgNgovUm9vdCAzIDAgUgovSW5mbyAxIDAgUgo+PgpzdGFydHhyZWYKNDkzCiUlRU9GCg=='),c=>c.charCodeAt(0))],'sample-print-bleed.pdf',{type:'application/pdf'})],fields:[wholeField('bleed','Minimum bleed on each edge (mm)',3,0,50)]})
 
 ];
 const index=new Map(fileTools.map(t=>[t.slug,t]));

@@ -26,11 +26,16 @@ const everydaySource=await readFile(new URL('lib/everyday-tools.ts',root),'utf8'
 const {everydayTools}=await import(asModule(everydaySource));
 const {designCalendarGuides}=await import(asModule(await readFile(new URL('lib/design-calendar-guides.ts',root),'utf8')));
 const {practicalUtilityGuides}=await import(asModule(await readFile(new URL('lib/practical-utility-guides.ts',root),'utf8')));
+const {localDataGuides}=await import(asModule(await readFile(new URL('lib/local-data-guides.ts',root),'utf8')));
 const {privacyNetworkGuides}=await import(asModule(await readFile(new URL('lib/privacy-network-guides.ts',root),'utf8')));
 const {subtitleOffsetGuides}=await import(asModule(await readFile(new URL('lib/subtitle-offset-guides.ts',root),'utf8')));
+const {srtReadingLoadGuides}=await import(asModule(await readFile(new URL('lib/srt-reading-load-guides.ts',root),'utf8')));
 const {subtitleRepairGuides}=await import(asModule(await readFile(new URL('lib/subtitle-repair-guides.ts',root),'utf8')));
+const {pngMetadataGuides}=await import(asModule(await readFile(new URL('lib/png-metadata-guides.ts',root),'utf8')));
+const {docxPageSetupGuides}=await import(asModule(await readFile(new URL('lib/docx-page-setup-guides.ts',root),'utf8')));
 const {powerpointVisualGuides}=await import(asModule(await readFile(new URL('lib/powerpoint-visual-guides.ts',root),'utf8')));
 const {csvHeaderGuides}=await import(asModule(await readFile(new URL('lib/csv-header-guides.ts',root),'utf8')));
+const {pdfPrintBleedGuides}=await import(asModule(await readFile(new URL('lib/pdf-print-bleed-guides.ts',root),'utf8')));
 const fileSource=await readFile(new URL('lib/file-tools.ts',root),'utf8');
 const {fileTools}=await import(asModule(fileSource));
 const {creativeTools}=await import(asModule((await readFile(new URL('lib/lab-studios.ts',root),'utf8')).replace('"./image-tools"',JSON.stringify(imageToolsModule))));
@@ -70,8 +75,16 @@ pages.push({path:'/utilities',content:everydaySource+fileSource+(await readFile(
 pages.push(...everydayTools.map(t=>({path:'/utilities/'+t.slug,content:JSON.stringify(t)+t.run.toString()})));
 const {csvPseudonymizerGuides}=await import(asModule(await readFile(new URL('lib/csv-pseudonymizer-guides.ts',root),'utf8')));
 const {jpegExifGuides}=await import(asModule(await readFile(new URL('lib/jpeg-exif-guides.ts',root),'utf8')));
-pages.push(...[...designCalendarGuides,...practicalUtilityGuides,...csvPseudonymizerGuides,...privacyNetworkGuides,...subtitleRepairGuides,...subtitleOffsetGuides,...csvHeaderGuides,...jpegExifGuides,...powerpointVisualGuides].map(g=>({path:'/utilities/guides/'+g.slug,content:JSON.stringify(g)})));
-pages.push(...fileTools.map(t=>({path:'/utilities/'+t.slug,content:JSON.stringify(t)+t.run.toString()})));
+pages.push(...[...designCalendarGuides,...practicalUtilityGuides,...csvPseudonymizerGuides,...privacyNetworkGuides,...subtitleRepairGuides,...subtitleOffsetGuides,...csvHeaderGuides,...jpegExifGuides,...powerpointVisualGuides,...localDataGuides,...docxPageSetupGuides,...pngMetadataGuides,...srtReadingLoadGuides,...pdfPrintBleedGuides].map(g=>({path:'/utilities/guides/'+g.slug,content:JSON.stringify(g)})));
+const fileEnginePaths={
+ 'pdf-print-bleed-audit':['lib/pdf-print-bleed-audit.ts','lib/pdf-print-bleed-client.ts','lib/pdf-print-bleed.worker.ts'],
+ 'png-metadata-audit':['lib/png-metadata-audit.ts'],
+ 'docx-page-setup-audit':['lib/docx-page-setup.ts'],
+};
+for(const t of fileTools){
+ const sources=await Promise.all((fileEnginePaths[t.slug]??[]).map(path=>readFile(new URL(path,root),'utf8')));
+ pages.push({path:'/utilities/'+t.slug,content:JSON.stringify(t)+t.run.toString()+sources.join('')});
+}
 const {filenameAudit,filenameGuides}=await import(asModule(await readFile(new URL('lib/filename-collision-audit.ts',root),'utf8')));
 const filenameSources=await Promise.all(['lib/filename-collision-audit.ts','components/filename-audit-workspace.tsx','app/utilities/filename-collision-audit/page.tsx','app/utilities/filename-collision-audit/filename.css'].map(file=>readFile(new URL(file,root),'utf8')));
 const filenameGuideSource=await readFile(new URL('app/utilities/filename-collision-audit/guides/[slug]/page.tsx',root),'utf8');
@@ -82,6 +95,16 @@ const mdpngSources=await Promise.all(["lib/markdown-png.ts","lib/markdown-png-gu
 const mdpngGuideSource=await readFile(new URL("app/utilities/markdown-to-png/guides/[slug]/page.tsx",root),"utf8");
 pages.push({path:"/utilities/"+markdownPngTool.slug,content:mdpngSources.join("")});
 pages.push(...markdownPngGuides.map(g=>({path:"/utilities/"+markdownPngTool.slug+"/guides/"+g.slug,content:JSON.stringify(g)+mdpngGuideSource})));
+const {textFaviconTool,textFaviconGuides}=await import(asModule(await readFile(new URL("lib/text-favicon-guides.ts",root),"utf8")));
+const tfavSources=await Promise.all(["lib/text-favicon.ts","lib/text-favicon-guides.ts","components/text-favicon-workspace.tsx","app/utilities/text-favicon/page.tsx","app/utilities/text-favicon/text-favicon.css"].map(file=>readFile(new URL(file,root),"utf8")));
+const tfavGuideSource=await readFile(new URL("app/utilities/text-favicon/guides/[slug]/page.tsx",root),"utf8");
+pages.push({path:"/utilities/"+textFaviconTool.slug,content:tfavSources.join("")});
+pages.push(...textFaviconGuides.map(g=>({path:"/utilities/"+textFaviconTool.slug+"/guides/"+g.slug,content:JSON.stringify(g)+tfavGuideSource})));
+const {imageCompareTool,imageCompareGuides}=await import(asModule(await readFile(new URL("lib/image-compare-info.ts",root),"utf8")));
+const imcmpSources=await Promise.all(["lib/image-compare.ts","lib/image-compare-info.ts","components/image-compare-workspace.tsx","app/utilities/image-compare/page.tsx","app/utilities/image-compare/image-compare.css"].map(file=>readFile(new URL(file,root),"utf8")));
+const imcmpGuideSource=await readFile(new URL("app/utilities/image-compare/guides/[slug]/page.tsx",root),"utf8");
+pages.push({path:"/utilities/"+imageCompareTool.slug,content:imcmpSources.join("")});
+pages.push(...imageCompareGuides.map(g=>({path:"/utilities/"+imageCompareTool.slug+"/guides/"+g.slug,content:JSON.stringify(g)+imcmpGuideSource})));
 const {xlsxInventory,workbookGuides}=await import(asModule(await readFile(new URL('lib/xlsx-inventory-info.ts',root),'utf8')));
 const inventorySource=await Promise.all(['lib/xlsx-inventory.ts','components/xlsx-inventory-workspace.tsx','app/utilities/xlsx-sheet-inventory/page.tsx','app/utilities/xlsx-sheet-inventory/inventory.css'].map(file=>readFile(new URL(file,root),'utf8')));
 const inventoryGuideSource=await readFile(new URL('app/utilities/xlsx-sheet-inventory/guides/[slug]/page.tsx',root),'utf8');
@@ -140,9 +163,10 @@ const {audioJoinGuides}=await import(asModule(await readFile(new URL('lib/audio-
 const {waveformGuides}=await import(asModule(await readFile(new URL('lib/waveform-guides.ts',root),'utf8')));
 const {audioInspectorGuides}=await import(asModule(await readFile(new URL('lib/audio-inspector-guides.ts',root),'utf8')));
 const {audioTempoGuides}=await import(asModule(await readFile(new URL('lib/audio-tempo-guides.ts',root),'utf8')));
+const {quietAuditGuides}=await import(asModule(await readFile(new URL('lib/wav-quiet-audit-guides.ts',root),'utf8')));
 const {stereoAuditGuides}=await import(asModule(await readFile(new URL('lib/wav-stereo-audit-guides.ts',root),'utf8')));
 const {peakAuditGuides}=await import(asModule(await readFile(new URL('lib/wav-peak-audit-guides.ts',root),'utf8')));
-pages.push(...[...audioJoinGuides,...waveformGuides,...audioInspectorGuides,...audioTempoGuides,...peakAuditGuides,...stereoAuditGuides].map(g=>({path:'/media/guides/'+g.slug,content:JSON.stringify(g)})));
+pages.push(...[...audioJoinGuides,...waveformGuides,...audioInspectorGuides,...audioTempoGuides,...peakAuditGuides,...stereoAuditGuides,...quietAuditGuides].map(g=>({path:'/media/guides/'+g.slug,content:JSON.stringify(g)})));
 pages.push(...videoTools.map(t=>({path:'/media/'+t.slug,content:JSON.stringify(t)})));
 const planningSource=await readFile(new URL('lib/planning-tools.ts',root),'utf8');
 const {planningTools}=await import(asModule(planningSource));
@@ -171,6 +195,11 @@ const salarySlipSource=await Promise.all(['lib/salary-slip.ts','components/salar
 const payGuideSource=await readFile(new URL('app/business/salary-slip/guides/[slug]/page.tsx',root),'utf8');
 pages.push({path:'/business/'+salarySlipTool.slug,content:JSON.stringify(salarySlipTool)+salarySlipSource.join('')});
 pages.push(...salarySlipGuides.map(guide=>({path:'/business/salary-slip/guides/'+guide.slug,content:JSON.stringify(guide)+payGuideSource})));
+const {expenseReportTool,expenseReportGuides}=await import(asModule(await readFile(new URL('lib/expense-report-info.ts',root),'utf8')));
+const expenseReportSource=await Promise.all(['lib/expense-report.ts','components/expense-report-workspace.tsx','app/business/expense-report/page.tsx'].map(file=>readFile(new URL(file,root),'utf8')));
+const expenseReportGuideSource=await readFile(new URL('app/business/expense-report/guides/[slug]/page.tsx',root),'utf8');
+pages.push({path:'/business/'+expenseReportTool.slug,content:JSON.stringify(expenseReportTool)+expenseReportSource.join('')});
+pages.push(...expenseReportGuides.map(guide=>({path:'/business/expense-report/guides/'+guide.slug,content:JSON.stringify(guide)+expenseReportGuideSource})));
 const poGuideSource=await readFile(new URL('app/business/guides/[slug]/page.tsx',root),'utf8');
 pages.push(...purchaseOrderGuides.map(guide=>({path:'/business/guides/'+guide.slug,content:JSON.stringify(guide)+poGuideSource})));
 pages.push(...businessDocuments.map(t=>({path:'/business/'+t.slug,content:JSON.stringify(t)+businessSource+businessWorkspace})));
