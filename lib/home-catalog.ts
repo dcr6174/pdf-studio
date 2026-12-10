@@ -3,11 +3,16 @@ import {seoTools} from './seo-tools';
 import {canonicalPublicPath} from './canonical-routes';
 import {searchToolsDetailed} from './tool-search';
 import {folderInspector} from './folder-inspector';
+import {xlsxInventory} from './xlsx-inventory-info';
 import {everydayTools, searchEverydayTools} from './everyday-tools';
 import {fileTools, searchFileTools} from './file-tools';
 import {qrGenerator} from './qr-generator-info';
 import {csvChart} from './csv-chart-info';
+import {markdownPngTool} from './markdown-png-guides';
+import {csvKeyReconcile} from './csv-key-reconcile-info';
 import {qrLabelSheet} from './qr-label-sheet-info';
+import {linearBarcodeTool} from './linear-barcode-info';
+import {retailSheetTool} from './retail-label-info';
 import {qrScanner} from './qr-scanner';
 import {seatingTool} from './exam-seating-info';
 import {omrSheet} from './omr-sheet-info';
@@ -17,6 +22,8 @@ import {videoTools} from './video-tools';
 import {scientificTool, searchScientificTool} from './scientific-calculator';
 import {planningTools} from './planning-tools';
 import {archiveTools} from './archive-tools';
+import {rentReceiptTool} from './rent-receipt-info';
+import {salarySlipTool} from './salary-slip-info';
 import {businessDocuments} from './business-documents';
 
 export const collections = {
@@ -53,13 +60,20 @@ const categoryTools = [
     description: 'Compare extracted PDF text order with tag-tree order on your device.',
   }, 'pdf', '/tools/'),
   entry(qrScanner, 'utilities', '/utilities/'),
+  entry(linearBarcodeTool, 'utilities', '/utilities/'),
+  entry(retailSheetTool, 'utilities', '/utilities/'),
   entry(seatingTool, 'utilities', '/utilities/'),
   entry(folderInspector, 'utilities', '/utilities/'),
+  entry(xlsxInventory, 'utilities', '/utilities/'),
   entry(omrSheet, 'utilities', '/utilities/'),
   entry(csvChart, 'utilities', '/utilities/'),
+  entry(csvKeyReconcile, 'utilities', '/utilities/'),
+  entry(markdownPngTool, 'utilities', '/utilities/'),
   entry(qrGenerator, 'utilities', '/utilities/'),
   entry(qrLabelSheet, 'utilities', '/utilities/'),
   ...archiveTools.map(t => entry(t, 'archives', '/archives/')),
+  entry(salarySlipTool, 'business', '/business/'),
+  entry(rentReceiptTool, 'business', '/business/'),
   ...businessDocuments.map(t => entry(t, 'business', '/business/')),
   ...planningTools.map(t => entry(t, 'planning', '/planning/')),
   ...[...audioTools, ...videoTools].map(t => entry(t, 'media', '/media/')),

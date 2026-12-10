@@ -1,4 +1,6 @@
 /** Local binary utilities. File contents never leave the browser. */
+// Synthetic 32 × 24 JPEG with fictional example tags, also available in the guide.
+const jpegExifSample = '/9j/4AAQSkZJRgABAQAAAQABAAD/4QD4RXhpZgAATU0AKgAAAAgABQEPAAIAAAAMAAAASgEQAAIAAAAOAAAAVgESAAMAAAABAAYAAIdpAAQAAAABAAAAZIglAAQAAAABAAAAigAAAABTdHVkaW8gRGVtbwBQb2NrZXQgQ2FtZXJhAAABkAMAAgAAABQAAAB2AAAAADIwMjQ6MDY6MTUgMDk6MzA6MDAAAAQAAQACAAAAAk4AAAAAAgAFAAAAAwAAAMAAAwACAAAAAkUAAAAABAAFAAAAAwAAANgAAAAAAAAADAAAAAEAAAAiAAAAAQAAAAAAAAABAAAAOAAAAAEAAAAHAAAAAQAAAAAAAAAB/9sAQwAIBgYHBgUIBwcHCQkICgwUDQwLCwwZEhMPFB0aHx4dGhwcICQuJyAiLCMcHCg3KSwwMTQ0NB8nOT04MjwuMzQy/9sAQwEJCQkMCwwYDQ0YMiEcITIyMjIyMjIyMjIyMjIyMjIyMjIyMjIyMjIyMjIyMjIyMjIyMjIyMjIyMjIyMjIyMjIy/8AAEQgAGAAgAwEiAAIRAQMRAf/EAB8AAAEFAQEBAQEBAAAAAAAAAAABAgMEBQYHCAkKC//EALUQAAIBAwMCBAMFBQQEAAABfQECAwAEEQUSITFBBhNRYQcicRQygZGhCCNCscEVUtHwJDNicoIJChYXGBkaJSYnKCkqNDU2Nzg5OkNERUZHSElKU1RVVldYWVpjZGVmZ2hpanN0dXZ3eHl6g4SFhoeIiYqSk5SVlpeYmZqio6Slpqeoqaqys7S1tre4ubrCw8TFxsfIycrS09TV1tfY2drh4uPk5ebn6Onq8fLz9PX29/j5+v/EAB8BAAMBAQEBAQEBAQEAAAAAAAABAgMEBQYHCAkKC//EALURAAIBAgQEAwQHBQQEAAECdwABAgMRBAUhMQYSQVEHYXETIjKBCBRCkaGxwQkjM1LwFWJy0QoWJDThJfEXGBkaJicoKSo1Njc4OTpDREVGR0hJSlNUVVZXWFlaY2RlZmdoaWpzdHV2d3h5eoKDhIWGh4iJipKTlJWWl5iZmqKjpKWmp6ipqrKztLW2t7i5usLDxMXGx8jJytLT1NXW19jZ2uLj5OXm5+jp6vLz9PX29/j5+v/aAAwDAQACEQMRAD8Alooor6Y6wooooAKKKKACiiigD//Z';
 export type FileResult={summary:string;download?:Blob;filename?:string};
 export type FileField={id:string;label:string;initial:string;min?:number;max?:number;choices?:string[]};
 export type FileUtility={slug:string;title:string;description:string;category:'Files';count:1|2;maxCount?:number;maxBytes:number;maxBatchBytes?:number;browserOnly?:boolean;fields?:FileField[];sample:()=>File[];run:(files:File[],values:Record<string,string>)=>Promise<FileResult>};
@@ -30,7 +32,7 @@ const report=(summary:string):FileResult=>({summary});
 const out=(summary:string,data:BlobPart,type:string,filename:string):FileResult=>({summary,download:new Blob([data],{type}),filename});
 function tool(slug:string,title:string,description:string,run:FileUtility['run'],options:Partial<Pick<FileUtility,'sample'|'count'|'maxCount'|'maxBytes'|'maxBatchBytes'|'browserOnly'|'fields'>>={}):FileUtility{return {slug,title,description,category:'Files',count:1,maxBytes:16*MiB,sample:standard,run,...options};}
 
-type SubtitleCue={start:number;end:number;text:string;settings:boolean};
+type SubtitleCue={start:number;end:number;text:string;settings:boolean;id?:string};
 type SubtitleDocument={format:'SRT'|'WebVTT';cues:SubtitleCue[];ignored:number};
 const srtSample='1\n00:00:00,500 --> 00:00:02,000\nHello, world!\n\n2\n00:00:02,500 --> 00:00:04,000\nతెలుగు subtitles.\n';
 const vttSample='WEBVTT\n\n00:00:00.500 --> 00:00:02.000\nHello, world!\n\n00:00:02.500 --> 00:00:04.000\nతెలుగు subtitles.\n';
@@ -43,8 +45,16 @@ function stamp(ms:number,vtt:boolean){
  const pad=(n:number,d=2)=>String(n).padStart(d,'0');
  return pad(Math.floor(ms/3600000))+':'+pad(Math.floor(ms/60000)%60)+':'+pad(Math.floor(ms/1000)%60)+(vtt?'.':',')+pad(ms%1000,3);
 }
-function parseSubtitle(source:string):SubtitleDocument{
- const clean=source.replace(/^\uFEFF/,'').replace(/\r\n?/g,'\n').trim();
+function parseSubtitle(source:string,preserveText=false):SubtitleDocument{
+ const normalized=source.replace(/^\uFEFF/,'').replace(/\r\n?/g,'\n');
+ let clean=normalized;
+ if(preserveText){
+  const rows=normalized.split('\n');
+  let first=0,last=rows.length;
+  while(first<last&&!rows[first].trim())first++;
+  while(last>first&&!rows[last-1].trim())last--;
+  clean=rows.slice(first,last).join('\n');
+ }else clean=normalized.trim();
  const vtt=/^WEBVTT(?:[ \t][^\n]*)?(?:\n|$)/.test(clean);
  const blocks=clean.split(/\n[ \t]*\n(?:[ \t]*\n)*/);
  let ignored=0;
@@ -53,7 +63,8 @@ function parseSubtitle(source:string):SubtitleDocument{
  for(const block of blocks){
   if(vtt&&/^(?:NOTE(?:[ \t]|\n|$)|STYLE(?:\n|$)|REGION(?:\n|$))/.test(block)){ignored++;continue;}
   const rows=block.split('\n');
-  if(!rows[0].includes('-->')){if(!vtt&&!/^\d+$/.test(rows[0].trim()))throw Error('Expected an SRT cue number.');rows.shift();}
+  let id:string|undefined;
+  if(!rows[0].includes('-->')){if(!vtt&&!/^\d+$/.test(rows[0].trim()))throw Error('Expected an SRT cue number.');id=rows.shift()?.trim();}
   else if(!vtt)throw Error('SRT cues must have numeric cue identifiers.');
   const timing=rows.shift()??'',m=/^(\S+)[ \t]+-->[ \t]+(\S+)(?:[ \t]+(.+))?$/.exec(timing);
   if(!m||(!vtt&&m[3]))throw Error('Invalid cue timing line.');
@@ -61,18 +72,52 @@ function parseSubtitle(source:string):SubtitleDocument{
   if(end<=start)throw Error('Each cue must end after it starts.');
   if(!rows.length||!rows.join('\n').trim())throw Error('A cue is missing its text.');
   if(cues.length>=10000)throw Error('Use a subtitle file with at most 10,000 cues.');
-  cues.push({start,end,text:rows.join('\n'),settings:!!m[3]});
+  cues.push({start,end,text:rows.join('\n'),settings:!!m[3],id});
  }
  if(!cues.length)throw Error('No subtitle cues found.');
  return {format:vtt?'WebVTT':'SRT',cues,ignored};
 }
-async function readSubtitle(file:File){return parseSubtitle(textDecoder().decode(await bytes(file)));}
+async function readSubtitle(file:File,preserveText=false){return parseSubtitle(textDecoder().decode(await bytes(file)),preserveText);}
 function plainCue(text:string,format:SubtitleDocument['format']){
  // Keep conversion conservative: unsupported formatting must not disappear silently.
  if(/<[^>\n]*>/.test(text))throw Error('This converter supports plain-text cues only. Remove cue markup before converting.');
  if(format==='SRT')return text;
  const entities:Record<string,string>={amp:'&',lt:'<',gt:'>',nbsp:'\u00a0',lrm:'\u200e',rlm:'\u200f'};
  return text.replace(/&([a-zA-Z]+|#(?:x[0-9a-fA-F]+|\d+));/g,(match,key:string)=>{if(!Object.hasOwn(entities,key))throw Error('Unsupported WebVTT entity: '+match);return entities[key];});
+}
+function shiftSrt(source:string,offset:number){
+ // Split around line endings so that every non-timestamp byte stays unchanged.
+ const lines=source.split(/(\r\n|\n|\r)/);
+ const timing=/^([ \t]*)(\d{2,4}:[0-5]\d:[0-5]\d,\d{3})([ \t]+-->[ \t]+)(\d{2,4}:[0-5]\d:[0-5]\d,\d{3})([ \t].*)?$/;
+ const limit=36_000_000_000;
+ const format=(ms:number,original:string)=>stamp(ms,false).padStart(original.length,'0');
+ let state:'id'|'timing'|'text'='id', body=false, count=0, earliest=limit;
+ for(let i=0;i<lines.length;i+=2){
+  const line=lines[i], check=i===0?line.replace(/^\uFEFF/,''):line;
+  if(state==='text'){
+   if(check.trim()){body=true;continue;}
+   if(!body)throw Error('Cue '+count+' is missing its caption text.');
+   state='id';
+  }
+  if(state==='id'){
+   if(!check.trim())continue;
+   if(!/^\d+$/.test(check.trim()))throw Error('Expected a numbered SRT cue. Choose a UTF-8 .srt file, not WebVTT.');
+   state='timing';continue;
+  }
+  const m=timing.exec(line);
+  if(!m)throw Error('Cue '+(count+1)+' has an invalid SRT timing line.');
+  const start=subtitleTime(m[2],false),end=subtitleTime(m[4],false);
+  if(end<=start)throw Error('Cue '+(count+1)+' must end after it starts.');
+  earliest=Math.min(earliest,start);
+  if(start+offset<0)throw Error('The shift moves cue '+(count+1)+' before 00:00:00,000. Use a smaller advance. Nothing was changed.');
+  if(end+offset>=limit)throw Error('The shift moves cue '+(count+1)+' beyond the supported 9,999-hour range.');
+  if(++count>10_000)throw Error('Use an SRT file with at most 10,000 cues.');
+  lines[i]=m[1]+format(start+offset,m[2])+m[3]+format(end+offset,m[4])+(m[5]??'');
+  state='text';body=false;
+ }
+ if(state==='timing'||(state==='text'&&!body))throw Error('The last cue is missing its timing or caption text.');
+ if(!count)throw Error('No SRT subtitle cues found.');
+ return {text:lines.join(''),count,earliest};
 }
 function convertSubtitle(doc:SubtitleDocument,vtt:boolean){
  const text=doc.cues.map((cue,i)=>{
@@ -122,6 +167,39 @@ async function equalFiles(a:File,b:File){
  return true;
 }
 
+// Observe only the first logical CSV record, including quoted multiline names.
+async function firstCsvHeader(file:File){
+ const limit=64*1024;
+ const slice=new Uint8Array(await file.slice(0,limit).arrayBuffer());
+ let boundary=slice.length,quoted=false,hasTerminator=false;
+ for(let i=0;i<slice.length;i++){
+  if(slice[i]===34){if(quoted&&slice[i+1]===34)i++;else quoted=!quoted;}
+  else if(!quoted&&(slice[i]===10||slice[i]===13)){boundary=i+1;hasTerminator=true;break;}
+ }
+ if(!hasTerminator&&file.size>limit)throw Error('The complete header must fit within the first 64 KiB.');
+ const source=textDecoder().decode(slice.subarray(0,boundary)).replace(/^\uFEFF/,'');
+ const cells:string[]=[];
+ let cell='',state:'start'|'plain'|'quote'|'closed'='start';
+ const push=()=>{if(!cell.trim()||/[\x00-\x08\x0B\x0C\x0E-\x1F\x7F]/.test(cell)||cell.length>256)throw Error('Use nonblank header names of at most 256 characters without control codes.');if(cells.length===500)throw Error('Use up to 500 header columns.');cells.push(cell);cell='';state='start';};
+ let finished=false;
+ for(let i=0;i<source.length;i++){
+  const ch=source[i];
+  if(state==='quote'){
+   if(ch==='"'){if(source[i+1]==='"'){cell+='"';i++;}else state='closed';}else cell+=ch;
+  }else if(ch===','){push();}
+  else if(ch==='\n'||ch==='\r'){push();finished=true;break;}
+  else if(state==='closed')throw Error('A quoted header must end at a comma or line break.');
+  else if(ch==='"'){if(state!=='start')throw Error('A quoted header must start with a quotation mark.');state='quote';}
+  else{cell+=ch;state='plain';}
+  if(cell.length>256)throw Error('Use header names of at most 256 characters.');
+ }
+ if(!finished){
+  if(state==='quote')throw Error('Close the quoted header name.');
+  push();
+ }
+ if(new Set(cells).size!==cells.length)throw Error('Use unique column names in each file.');
+ return cells;
+}
 export const fileTools:readonly FileUtility[]=[
  ...(['SHA-256','SHA-384','SHA-512'] as const).map(algorithm=>tool('file-'+algorithm.toLowerCase(),algorithm+' file checksum','Calculate a '+algorithm+' digest of the exact bytes of any local file.',async([f])=>report(hex(new Uint8Array(await crypto.subtle.digest(algorithm,await f.arrayBuffer())))))),
  tool('file-compare','Compare two files','Check whether two files are byte-for-byte identical, regardless of filenames.',async([a,b])=>{if(a.size!==b.size)return report('Different files: byte counts differ ('+a.size+' vs '+b.size+').');const x=await bytes(a),y=await bytes(b);for(let i=0;i<x.length;i++)if(x[i]!==y[i])return report('Different files: first unequal byte at offset '+i+' (zero-based).');return report('Identical: all '+x.length+' bytes match.');},{count:2,sample:()=>[make('same content','first.txt'),make('same content','second.txt')]}),
@@ -137,6 +215,55 @@ export const fileTools:readonly FileUtility[]=[
  ,tool('vtt-to-srt','WebVTT to SRT','Convert plain-text WebVTT captions to numbered SRT cues; positioning and non-cue blocks are omitted.',async([f])=>{const doc=await readSubtitle(f);if(doc.format!=='WebVTT')throw Error('Choose a WebVTT subtitle file.');return out('Converted '+doc.cues.length+' cues to SRT. Omitted '+doc.ignored+' non-cue blocks and '+doc.cues.filter(c=>c.settings).length+' cue positioning settings. Cue identifiers are renumbered.',convertSubtitle(doc,false),'text/plain;charset=utf-8','pdf-studio-subtitles.srt');},webvttOptions)
  ,tool('subtitle-transcript','Extract subtitle transcript','Read plain-text SRT or WebVTT cues and download their text in file order, without timestamps.',async([f])=>{const doc=await readSubtitle(f);return out('Extracted text from '+doc.cues.length+' cues. Repeated captions are retained.',doc.cues.map(c=>plainCue(c.text,doc.format)).join('\n\n')+'\n','text/plain;charset=utf-8','pdf-studio-transcript.txt');},subtitleOptions)
  ,tool('subtitle-timing-report','Subtitle timing inspector','Inspect SRT or WebVTT cue count, final end time, overlapping cues and out-of-order start times.',async([f])=>{const doc=await readSubtitle(f);let latest=0,previousStart=-1,outOfOrder=0;for(const c of doc.cues){if(c.start<previousStart)outOfOrder++;previousStart=c.start;latest=Math.max(latest,c.end);}let overlap=0,maxEnd=-1;for(const c of [...doc.cues].sort((a,b)=>a.start-b.start)){if(c.start<maxEnd)overlap++;maxEnd=Math.max(maxEnd,c.end);}return report(JSON.stringify({format:doc.format,cueCount:doc.cues.length,lastEnd:stamp(latest,true),cuesOverlappingEarlierCue:overlap,outOfOrderStarts:outOfOrder,ignoredNonCueBlocks:doc.ignored,cuesWithPositioning:doc.cues.filter(c=>c.settings).length},null,2));},webvttOptions)
+ ,tool('subtitle-offset','Shift SRT subtitle timing','Move every caption earlier or later by the same number of milliseconds. Keep durations, text and SRT position settings. Use a negative number for earlier or positive for later.',async([f],v)=>{
+  const value=v.offset??'',offset=Number(value);
+  if(!/^[+-]?\d+$/.test(value)||!Number.isInteger(offset)||Math.abs(offset)>86_400_000)throw Error('Enter a whole number from −86400000 to 86400000 ms.');
+  if(f.size>subtitleOptions.maxBytes)throw Error('Choose an SRT file up to 2 MiB.');
+  let source:string;
+  try{source=textDecoder().decode(await bytes(f));}catch{throw Error('The file is not valid UTF-8. Save it as UTF-8 SRT and try again.');}
+  const result=shiftSrt(source,offset);
+  const movement=offset===0?'kept at the same time':String(Math.abs(offset))+' ms '+(offset<0?'earlier':'later');
+  return out(result.count+' cue'+(result.count===1?'':'s')+' '+movement+'. Earliest start: '+stamp(result.earliest+offset,false)+'. Durations and captions kept.',result.text,'application/x-subrip;charset=utf-8','pdf-studio-shifted-subtitles.srt');
+ },{...subtitleOptions,fields:[wholeField('offset','Offset in milliseconds (negative = earlier, positive = later)',750,-86_400_000,86_400_000)]})
+ ,tool('subtitle-trim-overlaps','Trim overlapping SRT captions','Shorten earlier caption ends without moving any start times. Keep overlaps that cannot be fixed without making a caption too short.',async([f],v)=>{
+  const doc=await readSubtitle(f,true);
+  if(doc.format!=='SRT')throw Error('Choose a UTF-8 SRT file. WebVTT is not supported by this tool.');
+  const minimum=Number(v.minimum);
+  if(!/^\d+$/.test(v.minimum??'')||!Number.isInteger(minimum)||minimum<100||minimum>5000)throw Error('Set a minimum caption duration from 100 to 5,000 ms.');
+  const cues=doc.cues;
+  if(cues.some((cue,i)=>i>0&&cue.start<cues[i-1].start))throw Error('Cue start times must be in chronological order. Sort them in your caption editor first.');
+  let shortened=0,remaining=0,latest=-1;
+  const output=cues.map((cue,i)=>{
+   const next=cues[i+1]?.start;
+   const change=next!==undefined&&next<cue.end&&next-cue.start>=minimum;
+   const end=change?next:cue.end;
+   if(change)shortened++;
+   if(cue.start<latest)remaining++;
+   latest=Math.max(latest,end);
+   return cue.id+'\n'+stamp(cue.start,false)+' --> '+stamp(end,false)+'\n'+cue.text;
+  }).join('\n\n')+'\n';
+  const overlapNote=remaining===1?'1 cue still overlaps an earlier cue.':remaining+' cues still overlap an earlier cue.';
+  return out('Shortened '+shortened+' of '+cues.length+' cues. '+overlapNote+' Start times, captions and cue numbers were kept. Line endings were standardized. Review the result with your video.',output,'application/x-subrip;charset=utf-8','pdf-studio-trimmed-subtitles.srt');
+ },{...subtitleOptions,sample:()=>[make('1\n00:00:00,500 --> 00:00:02,200\nFirst line\n\n2\n00:00:01,800 --> 00:00:03,000\nతెలుగు captions\n','overlap.srt')],fields:[wholeField('minimum','Minimum duration after trimming (ms)',500,100,5000)]})
+ ,tool('csv-header-compare','Compare CSV headers','Compare two CSV header rows to find added, removed and reordered columns. Set the reference and candidate, then compare.',async([first,second])=>{
+  let reference:string[],candidate:string[];
+  try{reference=await firstCsvHeader(first);}catch(e){throw Error('Reference file: '+(e instanceof TypeError?'Use UTF-8 CSV.':e instanceof Error?e.message:'Could not read the header.'));}
+  try{candidate=await firstCsvHeader(second);}catch(e){throw Error('Candidate file: '+(e instanceof TypeError?'Use UTF-8 CSV.':e instanceof Error?e.message:'Could not read the header.'));}
+  const original=new Set(reference),current=new Set(candidate);
+  const added=candidate.filter(x=>!original.has(x)),removed=reference.filter(x=>!current.has(x));
+  const oldShared=reference.filter(x=>current.has(x)),newShared=candidate.filter(x=>original.has(x));
+  const sharedOrderChanged=oldShared.some((x,i)=>x!==newShared[i]);
+  const data={match:!added.length&&!removed.length&&!sharedOrderChanged,referenceColumns:reference.length,candidateColumns:candidate.length,added,removed,sharedOrderChanged};
+  const json=JSON.stringify(data,null,2);
+  return out((data.match?'Headers match exactly.':'Headers differ.')+' Names are case- and space-sensitive. Data rows were not compared.\n'+json,json+'\n','application/json;charset=utf-8','pdf-studio-csv-header-comparison.json');
+ },{count:2,maxBytes:32*MiB,sample:()=>[make('id,name,notes\n1,Sample,Example\n','reference.csv'),make('name,id,team\nSample,1,A\n','candidate.csv')]})
+ ,tool('jpeg-exif-audit','Inspect JPEG EXIF','Check a JPEG for an EXIF GPS directory, camera tags and orientation. Coordinates are not exported.',async([f])=>{
+  const {auditJpegExif}=await import('./jpeg-exif-audit.ts');
+  const audit=await auditJpegExif(f);
+  const data={...audit,scope:'First JPEG header only. GPS directory presence does not verify coordinates. XMP contents, maker notes, thumbnails and image pixels were not checked.'};
+  const json=JSON.stringify(data,null,2);
+  return out(json,json+'\n','application/json;charset=utf-8','pdf-studio-jpeg-exif-report.json');
+ },{maxBytes:32*MiB,sample:()=>[new File([Uint8Array.from(atob(jpegExifSample),c=>c.charCodeAt(0))],'exif-camera-sample-v1.jpg',{type:'image/jpeg'})]})
  ,tool('image-requirements-audit','Photo requirements checker','Compare stored PNG or JPEG dimensions, format and file size against limits you enter. Does not certify portal acceptance.',async([f],v)=>{
   const image=imageHeader(new Uint8Array(await f.slice(0,256*1024).arrayBuffer()),f.size);
   const width=setting(v,'width'),height=setting(v,'height'),limit=setting(v,'limit')*1024,format=v.format;
@@ -198,6 +325,11 @@ export const fileTools:readonly FileUtility[]=[
    'Counts Unicode code points, not visual columns. CRLF counts as one line break; a trailing newline does not add an empty line.'].join('\n'));
  },{maxBytes:4*MiB,sample:()=>[make('short\r\nthis line is longer\nతెలుగు 🌍\r')],fields:[wholeField('limit','Maximum characters per line',10,1,1000000)]})
 
+ ,tool('pptx-visual-to-pdf','Simple PowerPoint slides to PDF','Export basic blank-layout PPTX slides with plain shapes, pictures and text. Rejects unsupported deck features.',async([file])=>{
+  const {renderVisualPptx}=await import('./powerpoint-visual');
+  const pdf=await renderVisualPptx(await bytes(file));
+  return out('Created a PDF with one page for each slide. Review the PDF before sharing; Helvetica replaces source fonts.',new Uint8Array(pdf),'application/pdf','pdf-studio-visual-slides.pdf');
+ },{browserOnly:true,maxBytes:8*MiB,sample:()=>[new File([Uint8Array.from(atob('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'),c=>c.charCodeAt(0))],'field-notes.pptx')]})
  ,tool('pptx-text-to-pdf','PowerPoint text to PDF','Turn readable text in PPTX slides into a searchable PDF in presentation order. Slide design and images are not preserved.',async([file])=>{
   const {readPowerPointText}=await import('./powerpoint-text');
   const slides=await readPowerPointText(await bytes(file));
@@ -225,7 +357,7 @@ export async function runFileTool(slug:string,files:File[],patch:Record<string,s
  for(const field of t.fields??[]){
   const value=values[field.id];
   if(field.choices){if(!field.choices.includes(value))throw Error('Choose a valid '+field.label.toLowerCase()+'.');}
-  else if(!/^\d+$/.test(value)||Number(value)<field.min!||Number(value)>field.max!)throw Error(field.label+' must be a whole number from '+field.min+' to '+field.max+'.');
+  else if(!(field.min!<0?/^[+-]?\d+$/:/^\d+$/).test(value)||Number(value)<field.min!||Number(value)>field.max!)throw Error(field.label+' must be a whole number from '+field.min+' to '+field.max+'.');
  }
  return t.run(files,values);
 }

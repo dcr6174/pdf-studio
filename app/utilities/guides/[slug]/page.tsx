@@ -1,6 +1,7 @@
 import Link from '@/components/browser-link';
 import {SiteFrame} from '@/components/site-frame';
 import {utilityWorkedGuides} from '@/lib/utility-worked-guides';
+import {getFileTool} from '@/lib/file-tools';
 import {getEverydayTool} from '@/lib/everyday-tools';
 import {pageMeta} from '@/lib/page-meta';
 import {notFound} from 'next/navigation';
@@ -14,14 +15,18 @@ export async function generateMetadata({params}:{params:Promise<{slug:string}>})
  return g?pageMeta(base+g.slug,g.title,g.interpretation):{};
 }
 export default async function EverydayGuide({params}:{params:Promise<{slug:string}>}){
- const g=getGuide((await params).slug),tool=g&&getEverydayTool(g.tool);
+ const g=getGuide((await params).slug),tool=g&&(getEverydayTool(g.tool)??getFileTool(g.tool));
  if(!g||!tool)notFound();
  const related=utilityWorkedGuides.find(next=>next.tool===g.tool&&next.slug!==g.slug);
  return <SiteFrame><main className="design-guide-page"><article className="utility-guide">
   <p className="design-guide-kicker">Worked example</p><h1>{g.title}</h1>
   <p>{tool.description}</p>
   <p><Link className="design-guide-link" href={'/utilities/'+tool.slug}>Open {tool.title}</Link></p>
-  <h2>Enter these values</h2><pre>{g.input}</pre>
+  <h2>{'input2' in g?'Save the first CSV file':('minimum' in g||'offset' in g)?'Save this sample as an SRT file':'sampleAsset' in g?'Get the sample file':'Enter these values'}</h2><pre>{g.input}</pre>
+  {'sampleAsset' in g&&typeof g.sampleAsset==='string'&&<p><a className="design-guide-link" href={g.sampleAsset} download>{'sampleLabel' in g&&typeof g.sampleLabel==='string'?g.sampleLabel:'Download sample'}</a></p>}
+  {'input2' in g&&typeof g.input2==='string'&&<><h2>Save the second CSV file</h2><pre>{g.input2}</pre></>}
+  {'minimum' in g&&typeof g.minimum==='string'&&<p>Minimum duration after trimming: {g.minimum} ms.</p>}
+  {'offset' in g&&typeof g.offset==='string'&&<p>Offset: {g.offset} ms.</p>}
   <h2>Check the result</h2><pre>{g.expected}</pre><p>{g.interpretation}</p>
   {related&&<p><Link className="design-guide-link" href={base+related.slug}>{related.title}</Link></p>}
  </article></main></SiteFrame>;

@@ -1,0 +1,20 @@
+.key-reconcile{max-width:72rem;width:100%;box-sizing:border-box;margin:0 auto;padding:clamp(1rem,4vw,3rem);display:grid;gap:1rem}
+.key-reconcile h1,.key-reconcile h2{line-height:1.15;margin:.4em 0}
+.key-reconcile header a,.key-reconcile nav a{text-decoration:underline;text-underline-offset:.2em}
+.key-card{min-width:0;padding:clamp(.85rem,3vw,1.6rem);border:1px solid var(--border,#b7b0ca);border-radius:1.15rem;background:var(--card,#fff);color:var(--foreground,#181624)}
+.key-inputs{display:grid;gap:.8rem;grid-template-columns:repeat(auto-fit,minmax(min(100%,16rem),1fr))}
+.key-field{min-width:0;border:1px solid color-mix(in srgb,currentColor 30%,transparent);border-radius:.8rem;padding:.85rem;display:grid;gap:.65rem}
+.key-field label{display:grid;gap:.4rem;font-weight:600;width:100%}
+.key-field input,.key-field select{min-width:0;max-width:100%;box-sizing:border-box;font:inherit;min-height:44px;border:1px solid currentColor;padding:.35rem;border-radius:.45rem;color:inherit;background:transparent}
+.key-filename{overflow-wrap:anywhere}
+.key-actions{display:flex;flex-wrap:wrap;gap:.65rem;margin-top:1rem}
+.key-reconcile button{background:transparent;cursor:pointer;color:inherit;font:inherit;min-height:44px;padding:.45rem .9rem;border:1px solid currentColor;border-radius:.7rem}
+.key-reconcile button.key-primary{background:#5332a9;color:white;font-weight:700;border-color:transparent}
+.key-reconcile button:disabled{opacity:.55;cursor:not-allowed}
+.key-reconcile button:focus-visible,.key-field :focus-visible,.key-table:focus-visible{outline:3px solid #8154d7;outline-offset:3px}
+.key-error{color:var(--danger,#a22435)}
+[data-theme=dark] .key-reconcile .key-error{color:#ffb6c4}
+.key-table{overflow:auto;max-height:30rem;margin:.8em 0}
+.key-table table{border-collapse:collapse;width:100%;font-variant-numeric:tabular-nums}
+.key-table td,.key-table th{border-bottom:1px solid color-mix(in srgb,currentColor 25%,transparent);padding:.4rem;text-align:left}
+.key-table th[scope=row]{overflow-wrap:anywhere;white-space:pre-wrap;min-width:3rem;max-width:16rem}

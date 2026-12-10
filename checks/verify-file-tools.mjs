@@ -1,12 +1,15 @@
+import {csvHeaderGuides} from '../lib/csv-header-guides.ts';
+import {subtitleRepairGuides} from '../lib/subtitle-repair-guides.ts';
 import assert from 'node:assert/strict';
+import './verify-subtitle-offset.mjs';
 import {fileTools,runFileTool,searchFileTools} from '../lib/file-tools.ts';
 import {everydayTools} from '../lib/everyday-tools.ts';
 const make=(value,name='sample.txt')=>new File([value],name);
 const run=runFileTool;
-assert.equal(fileTools.length,22);
+assert.equal(fileTools.length,27);
 assert.equal(new Set([...fileTools,...everydayTools].map(t=>t.slug)).size,fileTools.length+everydayTools.length,'all utility routes unique');
 assert.equal(new Set([...fileTools,...everydayTools].map(t=>t.description)).size,fileTools.length+everydayTools.length,'all descriptions unique');
-for(const t of fileTools){if(t.browserOnly){assert.equal(t.slug,'pptx-text-to-pdf');assert.ok(t.sample()[0].name.endsWith('.pptx'));continue;}const r=await run(t.slug,t.sample());assert.ok(r.summary,t.slug);if(r.download){assert.ok(r.filename?.startsWith('pdf-studio-'),t.slug);assert.ok(r.download instanceof Blob);}}
+for(const t of fileTools){if(t.browserOnly){assert.ok(['pptx-text-to-pdf','pptx-visual-to-pdf'].includes(t.slug));assert.ok(t.sample()[0].name.endsWith('.pptx'));continue;}const r=await run(t.slug,t.sample());assert.ok(r.summary,t.slug);if(r.download){assert.ok(r.filename?.startsWith('pdf-studio-'),t.slug);assert.ok(r.download instanceof Blob);}}
 assert.equal((await run('file-sha-256',[make('abc')])).summary,'ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad');
 assert.equal((await run('file-sha-384',[make('abc')])).summary,'cb00753f45a35e8bb5a03d699ac65007272c32ab0eded1631a8b605a43ff5bed8086072ba1e7cc2358baeca134c825a7');
 assert.equal((await run('file-sha-512',[make('abc')])).summary,'ddaf35a193617abacc417349ae20413112e6fa4e89a97ea20a9eeee64b55d39a2192992a274fc1a836ba3c23a3feebbd454d4423643ce80e2a9ac94fa54ca49f');
@@ -34,7 +37,7 @@ await assert.rejects(()=>run('file-compare',[make('abc')]),/exactly 2/);
 await assert.rejects(()=>run('file-to-base64',[make(new Uint8Array(2*1024*1024+1))]),/2 MiB/);
 assert.ok(searchFileTools('sha-256 file').some(t=>t.slug==='file-sha-256'));
 assert.equal(searchFileTools('not-a-real-utility').length,0);
-console.log('PASS: 21 file utility samples, exact checksums, binary roundtrip, UTF-8 validation, signatures, BOM and newline preservation, file limits and search.');
+console.log('PASS: file utility samples, exact checksums, binary roundtrip, UTF-8 validation, signatures, BOM and newline preservation, file limits and search.');
 
 const srt='1\r\n00:00:00,500 --> 00:00:02,000\r\nA & B తెలుగు\r\n\r\n2\r\n00:00:01,750 --> 00:00:03,000\r\nSecond cue\r\n';
 const vtt=await run('srt-to-vtt',[make(srt,'sample.srt')]);
@@ -85,3 +88,44 @@ assert.match((await run('text-file-line-length-audit',[make('🌍🌍\r\nabc\r\n
 assert.match((await run('text-file-line-length-audit',[make('')])).summary,/0 of 0/);
 await assert.rejects(()=>run('text-file-line-length-audit',[make(Uint8Array.of(255))]));
 console.log('PASS: five distinct file workflows: image signatures and requirements, attachment bounds, exact duplicate groups, UTF-16 conversion and Unicode line limits.');
+
+const clip='7\n00:00:01,000 --> 00:00:03,200\nFirst line\nSecond line\n\n9\n00:00:02,500 --> 00:00:04,000\nతెలుగు <i>caption</i>  \n';
+let repaired=await run('subtitle-trim-overlaps',[make(clip)],{minimum:'500'});
+assert.match(repaired.summary,/Shortened 1 of 2 cues\. 0 cues still overlap/);
+assert.equal(await repaired.download.text(),clip.replace('00:00:03,200','00:00:02,500'));
+const clash=clip.replace('00:00:02,500','00:00:01,200');
+repaired=await run('subtitle-trim-overlaps',[make(clash)],{minimum:'500'});
+assert.match(repaired.summary,/Shortened 0 of 2 cues\. 1 cue still overlaps/);
+assert.equal(await repaired.download.text(),clash);
+const tied=clip.replace('00:00:02,500','00:00:01,000');
+assert.equal(await (await run('subtitle-trim-overlaps',[make(tied)],{minimum:'100'})).download.text(),tied);
+await assert.rejects(()=>run('subtitle-trim-overlaps',[make(clip.replace('00:00:02,500','00:00:00,900'))],{minimum:'500'}),/chronological/);
+await assert.rejects(()=>run('subtitle-trim-overlaps',[make(clip)],{minimum:'0'}),/100 to 5000/);
+await assert.rejects(()=>run('subtitle-trim-overlaps',[make('WEBVTT\n\n00:01.000 --> 00:02.000\nCaption\n')],{minimum:'500'}),/SRT/);
+console.log('PASS: SRT overlap repair preserves original starts, numbers and Unicode, with conservative skip rules.');
+
+assert.equal(subtitleRepairGuides.length,2);
+for(const g of subtitleRepairGuides){
+ const result=await run(g.tool,[make(g.input)],{minimum:g.minimum});
+ assert.equal(await result.download.text(),g.expected,g.slug);
+}
+
+const hdr=async(a,b)=>JSON.parse(await (await run('csv-header-compare',[make(a),make(b)])).download.text());
+assert.deepEqual(await hdr('\uFEFF"id",name,notes\r\n1,Sample,Example','name,id,team\nSample,1,A'),{match:false,referenceColumns:3,candidateColumns:3,added:['team'],removed:['notes'],sharedOrderChanged:true});
+assert.equal((await hdr('"a,b","quote""value","multi\nline"\nrow','"a,b","quote""value","multi\nline"\nother')).match,true);
+assert.equal((await hdr('a,b,c','a,new,b,c')).sharedOrderChanged,false);
+assert.equal((await hdr('తెలుగు, ID','తెలుగు,ID')).match,false);
+await assert.rejects(()=>hdr('a,a','a,b'),/Reference file.*unique/);
+await assert.rejects(()=>hdr('a,b','"a"x,b'),/Candidate file.*quoted/);
+await assert.rejects(()=>hdr('a,b','a,'),/Candidate file.*nonblank/);
+await assert.rejects(()=>hdr('a,b',new Uint8Array([255])),/Candidate file.*UTF-8/);
+console.log('PASS: CSV headers only, exact whitespace and case, RFC-style escaped records, changes and invalid input.');
+
+assert.equal(csvHeaderGuides.length,2);
+for(const g of csvHeaderGuides){
+ const report=await run(g.tool,[make(g.input),make(g.input2)]);
+ assert.equal((await report.download.text()).trimEnd(),g.expected,g.slug);
+}
+const binaryRow=new Uint8Array([105,100,10,255]);
+assert.equal((await hdr('id',binaryRow)).match,true,'row bytes are not decoded or checked');
+await assert.rejects(()=>hdr('a,b','"'+('x'.repeat(65540))),/first 64 KiB/);

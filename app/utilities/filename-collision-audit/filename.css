@@ -1,0 +1,16 @@
+.filename-page{width:min(100% - 2rem,960px);margin-inline:auto;padding-block:clamp(1.5rem,5vw,3.5rem);display:grid;gap:1.2rem;color:var(--foreground);overflow-wrap:anywhere}
+.filename-page h1,.filename-page h2,.filename-page h3{margin:0 0 .55rem}
+.filename-page h1{font-size:clamp(2rem,6vw,3.5rem)}
+.filename-page p{line-height:1.6;margin:.6rem 0}
+.filename-page a{display:inline-flex;min-height:44px;align-items:center;text-decoration:underline;text-underline-offset:.22rem}
+.filename-panel{min-width:0;padding:clamp(1rem,3vw,1.75rem);border:1px solid var(--border);border-radius:1rem;background:var(--card);margin-bottom:.75rem}
+.filename-panel textarea,.filename-panel pre{display:block;width:100%;margin:.4rem 0 .8rem;padding:.8rem;border:1px solid var(--border);border-radius:.7rem;background:var(--background);color:var(--foreground);white-space:pre-wrap;overflow-wrap:anywhere}
+.filename-panel textarea{min-height:9rem;resize:vertical;font-size:1rem}
+.filename-actions{display:flex;align-items:center;flex-wrap:wrap;gap:.55rem}
+.filename-page button{min-height:44px;padding:.55rem .85rem;border:1px solid var(--border);border-radius:.75rem;background:var(--card);color:var(--foreground);font:inherit;font-weight:650;cursor:pointer}
+.filename-page button.filename-primary{border-color:currentColor}
+.filename-page button:disabled{opacity:.6;cursor:not-allowed}
+.filename-page :is(a,button,textarea):focus-visible{outline:2px solid currentColor;outline-offset:3px}
+.filename-page [role=alert],.filename-page li bdi{font-weight:700}
+.filename-page li{margin-block:.45rem}
+@media(max-width:500px){.filename-page{width:calc(100% - 1.25rem)}.filename-primary{width:100%}}

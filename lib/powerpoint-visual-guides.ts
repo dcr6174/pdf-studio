@@ -1,0 +1,12 @@
+export const powerpointVisualGuides=[
+ {tool:'pptx-visual-to-pdf',slug:'export-simple-pptx-illustration-handout',title:'Export two illustrated training slides as a PDF handout',
+  sampleAsset:'/samples/simple-illustrated-slides-v1.pptx', sampleLabel:'Download sample PPTX',
+  input:'Create two blank 12 × 6.75-inch slides. On the first, put “Field Notes” in a single-line, 24-point, left-aligned text box with explicit black color. Add an outline-free red square and a small embedded PNG. On the second, put “Workshop Card” in another short text box and add a solid green ellipse and an embedded JPEG. Give each slide an explicit solid white background and set shape colors explicitly. Remove all shape effects. Disable text auto-fit and use no transitions.',
+  expected:'Two 864 × 486 point PDF pages in slide order. Page 1: selectable Field Notes heading, red square, embedded image. Page 2: selectable Workshop Card heading, green ellipse, embedded JPEG.',
+  interpretation:'Open the downloaded PDF and compare it to both source slides side by side. Zoom in to check that the shapes stay sharp and use Find to locate each heading. Text is substituted with PDF Helvetica so line spacing and letter widths can differ. Use PowerPoint’s own export for a master theme, custom typography or anything that must match pixel for pixel.'},
+ {tool:'pptx-visual-to-pdf',slug:'screen-a-pptx-before-sharing-static-pdf',title:'Check a workshop deck before sharing it as a static PDF',
+  sampleAsset:'/samples/slides-with-chart-v1.pptx', sampleLabel:'Download sample PPTX with a chart',
+  input:'Make a review copy of the same two-slide deck. Insert a linked shape (an external website URL), or insert a native chart on the second slide. Attempt to create a PDF. Then remove the linked shape or chart from the review copy. For a static copy of a chart, use a PNG that you have already checked for labels and color.',
+  expected:'The linked version is rejected for an external relationship; the native-chart version is rejected for unsupported content. Neither produces a partial download. The supported edited copy exports one PDF page per visible slide.',
+  interpretation:'Rejection means the converter cannot safely or faithfully render the feature, not that the deck is necessarily malicious. Reopen the supported copy and verify that any static chart image includes the same axes, labels and legend. For presentation notes, searchable chart labels or exact deck appearance, use a native export instead.'},
+] as const;

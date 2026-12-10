@@ -1,0 +1,20 @@
+.inventory-page{width:min(100% - 2rem,960px);margin-inline:auto;padding-block:clamp(1.5rem,5vw,3.5rem);display:grid;gap:1.2rem;color:var(--foreground);overflow-wrap:anywhere}
+.inventory-page h1,.inventory-page h2,.inventory-page h3{margin:0 0 .55rem}
+.inventory-page h1{font-size:clamp(2rem,6vw,3.5rem)}
+.inventory-page p{line-height:1.6;margin:.6rem 0}
+.inventory-page a{display:inline-flex;min-height:44px;align-items:center;text-decoration:underline;text-underline-offset:.22rem}
+.inventory-panel{min-width:0;padding:clamp(1rem,3vw,1.75rem);border:1px solid var(--border);border-radius:1rem;background:var(--card);margin-bottom:.75rem}
+.inventory-panel textarea,.inventory-panel pre{display:block;width:100%;margin:.4rem 0 .8rem;padding:.8rem;border:1px solid var(--border);border-radius:.7rem;background:var(--background);color:var(--foreground);white-space:pre-wrap;overflow-wrap:anywhere}
+.inventory-panel textarea{min-height:9rem;resize:vertical;font-size:1rem}
+.inventory-actions{display:flex;align-items:center;flex-wrap:wrap;gap:.55rem}
+.inventory-page button{min-height:44px;padding:.55rem .85rem;border:1px solid var(--border);border-radius:.75rem;background:var(--card);color:var(--foreground);font:inherit;font-weight:650;cursor:pointer}
+.inventory-page button.inventory-primary{border-color:currentColor}
+.inventory-page button:disabled{opacity:.6;cursor:not-allowed}
+.inventory-page :is(a,button,textarea):focus-visible{outline:2px solid currentColor;outline-offset:3px}
+.inventory-page [role=alert],.inventory-page li bdi{font-weight:700}
+.inventory-page li{margin-block:.45rem}
+@media(max-width:500px){.inventory-page{width:calc(100% - 1.25rem)}.inventory-primary{width:100%}}
+#xlsx-file{display:block;max-width:100%;margin:.4rem 0 1rem;min-height:44px;font:inherit}
+#xlsx-file::file-selector-button{min-height:44px;margin-inline-end:.6rem;padding:.5rem .75rem;border:1px solid var(--border);border-radius:.75rem;color:var(--foreground);background:var(--card);font:inherit;cursor:pointer}
+#xlsx-file:focus-visible{outline:2px solid currentColor;outline-offset:3px}
+.xlsx-sheets{list-style:none;padding:0}.xlsx-sheets li{padding:.65rem;border:1px solid var(--border);border-radius:.75rem}

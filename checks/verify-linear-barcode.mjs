@@ -1,0 +1,25 @@
+import assert from 'node:assert/strict';
+import {formats,makeBarcode,linearBarcodeSvg,MODULES} from '../lib/linear-barcode.ts';
+
+const ean=makeBarcode('ean13','400638133393');
+assert.equal(ean.digits,'4006381333931');
+assert.equal(ean.modules.length,95);
+assert.equal(ean.modules.slice(0,3),'101');
+assert.equal(ean.modules.slice(45,50),'01010');
+assert.equal(ean.modules.slice(-3),'101');
+assert.equal(ean.bars[0].x,11);
+assert.equal(MODULES-ean.bars.at(-1).x-1,7);
+const upc=makeBarcode('upca','03600029145');
+assert.equal(upc.digits,'036000291452');
+assert.equal(upc.bars[0].x,9);
+assert.equal(MODULES-upc.bars.at(-1).x-1,9);
+assert.equal(upc.modules,makeBarcode('ean13','0'+upc.digits).modules);
+assert.equal(makeBarcode('upca',formats.upca.sample).autoCompleted,false);
+assert.equal(makeBarcode('ean13','000000000000').digits,'0000000000000');
+assert.throws(()=>makeBarcode('upca','036000291453'),/digit should be 2/);
+assert.throws(()=>makeBarcode('ean13','4006-38133393'),/digits/);
+assert.throws(()=>makeBarcode('ean13','１２３４５６７８９０１２'),/digits/);
+assert.throws(()=>makeBarcode('upca','3600029145'),/digits/);
+assert.match(linearBarcodeSvg(ean),/width="37.29mm" height="26.73mm"/);
+assert.match(linearBarcodeSvg(upc),/<title>UPC-A 036000291452<\/title>/);
+console.log('PASS: EAN-13 and UPC-A checksums, guard patterns, quiet zones, leading zeros, input validation and nominal SVG geometry.');
