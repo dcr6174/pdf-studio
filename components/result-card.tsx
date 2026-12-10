@@ -6,14 +6,15 @@ import {toolIcons} from '@/lib/tool-icons';
 import './result-screen.css';
 import {PrivacyResult} from './privacy-result';
 import {BlankReviewResult} from './blank-review-result';
+import {SupportLink} from '@/components/support-link';
 
 type Output={blob:Blob;name:string;report?:string;inputSize?:number;warnings?:string[];blankCandidates?:number[];target?:{requestedKB:number;met:boolean}};
 type Props={
  output:Output;open:boolean;fullPage?:boolean;toolId?:string;resultTitle?:string;onOpenChange?:(value:boolean)=>void;
  before?:{files:number;pages:number;size:number;unit:'page'|'image'};compress?:boolean;
- onReviewCandidates?:()=>void;onDownload:()=>void;onOriginal?:()=>void;onContinue?:()=>void;onNextTool?:(id:string)=>void;onStartOver?:()=>void;onSave?:()=>void;onSettings:()=>void;onProtect?:()=>void;error?:string;previewContent?:ReactNode;
+ onReviewCandidates?:()=>void;onDownload:()=>void;onOriginal?:()=>void;onContinue?:()=>void;onNextTool?:(id:string)=>void;onStartOver?:()=>void;onSave?:()=>void;onSettings:()=>void;onProtect?:()=>void;error?:string;previewContent?:ReactNode;support?:boolean;
 };
-export function ResultCard({output,open,toolId,resultTitle,before,compress,onDownload,onOriginal,onContinue,onNextTool,onSave,onSettings,onProtect,error,previewContent,onReviewCandidates}:Props){
+export function ResultCard({output,open,toolId,resultTitle,before,compress,onDownload,onOriginal,onContinue,onNextTool,onSave,onSettings,onProtect,error,previewContent,onReviewCandidates,support}:Props){
  const [preview,setPreview]=useState(false),[copied,setCopied]=useState(false),[copyError,setCopyError]=useState('');
  const [ripple,setRipple]=useState(0);
  const downloadButton=useRef<HTMLButtonElement>(null);
@@ -47,6 +48,7 @@ export function ResultCard({output,open,toolId,resultTitle,before,compress,onDow
   {pdf&&previewContent&&<details className="merge-result-preview" onToggle={event=>setPreview(event.currentTarget.open)}><summary>Preview {toolId==='merge'?'merged PDF':label}</summary>{preview&&previewContent}</details>}
   {output.report&&<details className="merge-result-preview" open={!pdf&&output.blob.type.startsWith('text/')}><summary>{pdf?'What changed':'Result details'}</summary><div><pre className="export-report">{output.report}</pre>{!pdf&&<button className="secondary" onClick={()=>{void navigator.clipboard.writeText(output.report!).then(()=>setCopied(true)).catch(()=>setCopyError('Copy unavailable. Select the report text or download the file.'));}}><Copy size={16}/>{copied?'Copied':'Copy report'}</button>}{copyError&&<p role="status">{copyError}</p>}</div></details>}
   {pdf&&(onContinue||onNextTool)&&<div className="merge-result-next"><h2>Continue with this PDF</h2><div>{onNextTool?next.map(([id,text])=>{const Icon=toolIcons[id]??FileText;return <button key={id} className="secondary" onClick={()=>onNextTool(id)}><span className={`merge-next-icon merge-next-icon-${id}`}><Icon size={19}/></span>{text}</button>;}):onContinue&&<button className="secondary" onClick={onContinue}><Pencil size={19}/>Continue editing</button>}</div></div>}
+ {support&&<div className="merge-result-support"><SupportLink success/></div>}
  </section>;
 }
 

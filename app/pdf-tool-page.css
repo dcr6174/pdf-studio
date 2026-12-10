@@ -53,3 +53,4 @@
 .np-field-error{margin:0;color:var(--destructive,#b4233b);font-size:.875rem;line-height:1.5}
 .np-field [aria-invalid=true]{border-color:var(--destructive,#b4233b)!important;outline-color:var(--destructive,#b4233b)}
 .np-fieldset:disabled{opacity:.65}
+.np-required-hint{color:var(--muted)}

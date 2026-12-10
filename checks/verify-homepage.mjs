@@ -17,8 +17,11 @@ for(const href of ['/tools/merge-pdf','/tools/compress-pdf','/lab/image-resizer'
 }
 assert.ok(html.includes('href="/tools"'),'full directory is linked');
 assert.ok(html.includes('href="/guides"'),'guide hub remains linked');
+assert.ok(html.includes('1,000+') && html.includes('tools &amp; presets'),'live tools and presets count includes released collections');
+for (const name of ['ZIP &amp; archive tools','Business documents']) assert.ok(html.includes(name),'category discoverable '+name);
 assert.ok(html.includes('href="/privacy"')&&html.includes('href="/about"'));
-assert.ok(html.includes('aria-label="Homepage sitemap"'));
+assert.ok(html.includes('aria-label="Browse by category"') && !html.includes('desk-sitemap'),'one main catalog without a second menu');
+assert.ok(!html.includes('Browse by collection'),'avoid showing a second home catalogue');
 assert.ok(html.includes('Can I edit existing PDF text?'),'FAQ is server-rendered');
 assert.ok(!/Actual processing limits|161\.3 MB|50 MB|400 pages|22 megapixels|20 files/.test(html),'no upfront limit table or numbers');
 assert.ok(!html.includes('60+ free tools')&&!html.includes('Search 60+ PDF tools'),'no hardcoded tool counts');
