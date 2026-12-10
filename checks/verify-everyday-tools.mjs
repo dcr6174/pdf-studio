@@ -1,7 +1,8 @@
 import assert from 'node:assert/strict';
+import {csvPseudonymizerGuides} from '../lib/csv-pseudonymizer-guides.ts';
 import {indiaSalaryTax2026,everydayTools, everydayCategories, runEverydayTool, searchEverydayTools} from '../lib/everyday-tools.ts';
 import {PDF_TOOL_COUNT} from '../lib/tools.ts';
-assert.equal(everydayTools.length,725,'registered utility inventory');
+assert.equal(everydayTools.length,726,'registered utility inventory');
 assert.equal(new Set(everydayTools.map(t=>t.slug)).size,everydayTools.length,'unique utility routes');
 assert.equal(new Set(everydayTools.map(t=>t.description)).size,everydayTools.length,'distinct utility descriptions');
 assert.ok(PDF_TOOL_COUNT+everydayTools.length>=600,'combined PDF and utility catalogue reaches 600');
@@ -15,6 +16,31 @@ for(const t of everydayTools){
  assert.ok(!/^(NaN|Infinity|-Infinity|undefined)$/.test(result),t.slug+' has a valid sample output');
 }
 const run=runEverydayTool;
+{
+const run=input=>runEverydayTool('csv-pseudonymizer',input);
+const guides=csvPseudonymizerGuides;
+assert.equal(guides.length,2);
+
+for (const {input,expected} of guides) assert.equal(await run(input),expected);
+assert.equal(await run('a,b\n\uFEFFa,b,note\r\n"అ,ద",X,"two\nlines"\r\nX,"అ,ద","quote ""here"""\r\n,PS-000001,blank'), 'a,b,note\r\nPS-000002,PS-000003,"two\nlines"\r\nPS-000003,PS-000002,"quote ""here"""\r\n,PS-000004,blank');
+assert.equal(await run('a\na,b\n"=A1+1",3'), 'a,b\r\nPS-000001,3');
+assert.equal(await run('a\na\n""'), 'a\r\n""');
+assert.equal(await run('a\na\nalice\nAlice') ,'a\r\nPS-000001\r\nPS-000002');
+for (const value of ['  =1+1','\u200B+SUM(1)','-1+2','@name','＝1+1','\tplain','\nplain']) {
+ const input='a\na,b\nx,"'+value+'"';
+ await assert.rejects(()=>run(input),/possible formula/);
+}
+await assert.rejects(()=>run('a\na," =3"\nx,y'),/A header/);
+await assert.rejects(()=>run('c\na,b\nx,y'),/No column/);
+await assert.rejects(()=>run('a,a\na,b\nx,y'),/only once/);
+await assert.rejects(()=>run('a\na,b\nx'),/expected 2/);
+await assert.rejects(()=>run('a\na,b\nx,"quoted'),/Unclosed CSV quote/);
+await assert.rejects(()=>run('a\na,b'),/data row/);
+await assert.rejects(()=>run('a\na,b\nx,\0'),/null characters/);
+await assert.rejects(()=>run('a\na\n'+('అ'.repeat(70000))),/bytes/);
+await assert.rejects(()=>run('a\na\n'+('x\n'.repeat(10001))),/10,000/);
+await assert.rejects(()=>run('h0\n'+Array.from({length:257},(_,i)=>'h'+i).join(',')),/256/);
+}
 assert.equal(await run('word-counter','hello తెలుగు 🌍'),'2');
 assert.equal(await run('reverse-text','A👩‍💻B'),'B👩‍💻A');
 assert.equal(await run('remove-duplicate-lines','a\nb\na'),'a\nb');
@@ -208,7 +234,7 @@ await assert.rejects(()=>run('csv-trim-cells','a,a\n1,2'));
 assert.equal(await run('csv-deduplicate-rows','a,b\n"two\nlines",1\n"two\nlines",1'),'a,b\n"two\nlines",1');
 console.log('PASS: 14 data tools, CSV quoting, Unicode, exact cell values and spreadsheet column bounds.');
 
-assert.equal(searchEverydayTools('', 'Data & spreadsheets').length,35);
+assert.equal(searchEverydayTools('', 'Data & spreadsheets').length,36);
 assert.equal(await run('csv-dedupe-keys','a,b\na,b,value\n"x,y",z,first\nx,"y,z",second\n"x,y",z,third'),'a,b,value\r\n"x,y",z,first\r\nx,"y,z",second');
 assert.equal(await run('csv-fill-blanks','city\nUnknown\nname,city\nAsha,\nDevi,Delhi'),'name,city\r\nAsha,Unknown\r\nDevi,Delhi');
 assert.equal(await run('csv-mask-columns','email\nname,email\nA,private@example.com\nB,'),'name,email\r\nA,[masked]\r\nB,');

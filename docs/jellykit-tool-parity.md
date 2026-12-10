@@ -127,3 +127,15 @@ remain unverified against the reference.
   without transposing the recording, for supported 16–48 kHz clips under the
   size and duration limits. JellyKit's audio/video scope remains partial; this
   is not a live claim or a replacement for the existing speed-and-pitch tool.
+
+- The [ToolAdda Exam Seating Planner](https://tooladda.online/exam-seating-planner.html)
+  maps in part to the staged browser-local Exam Seating Planner. It assigns
+  IDs to desks deterministically, with optional alternate-desk spacing,
+  printable room views and CSV. It does not verify same-class separation
+  and does not offer attendance, door notices, a separate roll index or
+  fairness guarantees. Use short IDs instead of names.
+- CSV Pseudonymizer is an additional privacy-first workflow, not a JellyKit
+  denominator row. It replaces chosen values consistently within one CSV,
+  does not export a lookup file, and flags likely formulas in retained
+  cells. Repeated patterns and untouched columns can still identify people.
+  This is not anonymization.

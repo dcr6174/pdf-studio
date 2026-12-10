@@ -1,6 +1,7 @@
 import {ArrowUpRight,ChevronDown} from 'lucide-react';
 import Link from '@/components/browser-link';
 import {designCalendarGuides} from '@/lib/design-calendar-guides';
+import {csvPseudonymizerGuides} from '@/lib/csv-pseudonymizer-guides';
 import {seoPages} from '@/lib/seo-tools';
 import {everydayTools,getEverydayTool,runEverydayTool,type Utility} from '@/lib/everyday-tools';
 import {fileTools,getFileTool,type FileUtility} from '@/lib/file-tools';
@@ -38,7 +39,7 @@ function CardGroup({items}:{items:Card[]}){
 /** Navigation appears as real links before optional help; the action panel stays separate. */
 export async function UtilityNotes({tool}:{tool:UtilityRow}){
  const related=pickRelated(tool);
- const workedGuides=designCalendarGuides.filter(g=>g.tool===tool.slug);
+ const workedGuides=[...designCalendarGuides,...csvPseudonymizerGuides].filter(g=>g.tool===tool.slug);
  let output='';
  if('label' in tool)try{output=String(await runEverydayTool(tool.slug,tool.sample)).trim();}catch{/* No example to show. */}
  const pdf=tool.slug==='pptx-text-to-pdf'?[

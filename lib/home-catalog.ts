@@ -8,6 +8,7 @@ import {qrGenerator} from './qr-generator-info';
 import {csvChart} from './csv-chart-info';
 import {qrLabelSheet} from './qr-label-sheet-info';
 import {qrScanner} from './qr-scanner';
+import {seatingTool} from './exam-seating-info';
 import {omrSheet} from './omr-sheet-info';
 import {findLabEntries, labEntries} from './lab-studios';
 import {audioTools} from './audio-tools';
@@ -46,6 +47,7 @@ export const pdfEntries: HomeTool[] = tools.map(tool => ({
 }));
 const categoryTools = [
   entry(qrScanner, 'utilities', '/utilities/'),
+  entry(seatingTool, 'utilities', '/utilities/'),
   entry(omrSheet, 'utilities', '/utilities/'),
   entry(csvChart, 'utilities', '/utilities/'),
   entry(qrGenerator, 'utilities', '/utilities/'),

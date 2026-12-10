@@ -62,7 +62,8 @@ pages.push({path:'/lab/image-studio',content:await Promise.all(['app/lab/image-s
 pages.push({path:'/lab/creative-studio',content:(await readFile(new URL('app/lab/creative-studio/page.tsx',root),'utf8'))+(await readFile(new URL('components/creative-directory.tsx',root),'utf8'))+(await readFile(new URL('lib/lab-studios.ts',root),'utf8'))});
 pages.push({path:'/utilities',content:everydaySource+fileSource+(await readFile(new URL('app/utilities/page.tsx',root),'utf8'))});
 pages.push(...everydayTools.map(t=>({path:'/utilities/'+t.slug,content:JSON.stringify(t)+t.run.toString()})));
-pages.push(...designCalendarGuides.map(g=>({path:'/utilities/guides/'+g.slug,content:JSON.stringify(g)})));
+const {csvPseudonymizerGuides}=await import(asModule(await readFile(new URL('lib/csv-pseudonymizer-guides.ts',root),'utf8')));
+pages.push(...[...designCalendarGuides,...csvPseudonymizerGuides].map(g=>({path:'/utilities/guides/'+g.slug,content:JSON.stringify(g)})));
 pages.push(...fileTools.map(t=>({path:'/utilities/'+t.slug,content:JSON.stringify(t)+t.run.toString()})));
 const {qrScanner,qrScannerGuides}=await import(asModule(await readFile(new URL('lib/qr-scanner.ts',root),'utf8')));
 const {qrGenerator,qrGeneratorGuides}=await import(asModule(await readFile(new URL('lib/qr-generator-info.ts',root),'utf8')));
@@ -78,6 +79,11 @@ const omrSource=await Promise.all(['lib/omr-sheet.ts','components/omr-sheet-work
 const omrGuideSource=await readFile(new URL('app/utilities/omr-sheet-maker/guides/[slug]/page.tsx',root),'utf8');
 pages.push({path:'/utilities/'+omrSheet.slug,content:JSON.stringify(omrSheet)+omrSource.join('')});
 pages.push(...omrGuides.map(guide=>({path:'/utilities/omr-sheet-maker/guides/'+guide.slug,content:JSON.stringify(guide)+omrGuideSource})));
+const {seatingTool,seatingGuides}=await import(asModule(await readFile(new URL('lib/exam-seating-info.ts',root),'utf8')));
+const seatingSource=await Promise.all(['lib/exam-seating.ts','components/exam-seating-workspace.tsx','app/utilities/exam-seating-planner/page.tsx','app/utilities/exam-seating-planner/seating.css'].map(file=>readFile(new URL(file,root),'utf8')));
+const seatingGuideSource=await readFile(new URL('app/utilities/exam-seating-planner/guides/[slug]/page.tsx',root),'utf8');
+pages.push({path:'/utilities/'+seatingTool.slug,content:JSON.stringify(seatingTool)+seatingSource.join('')});
+pages.push(...seatingGuides.map(guide=>({path:'/utilities/exam-seating-planner/guides/'+guide.slug,content:JSON.stringify(guide)+seatingGuideSource})));
 const qrLabelSource=await Promise.all(['components/qr-label-sheet-workspace.tsx','lib/qr-label-sheet.ts','app/utilities/qr-label-sheet/page.tsx','app/utilities/qr-label-sheet/sheet.css'].map(file=>readFile(new URL(file,root),'utf8')));
 pages.push({path:'/utilities/'+qrLabelSheet.slug,content:JSON.stringify(qrLabelSheet)+qrLabelSource.join('')});
 pages.push(...[...qrScannerGuides,...qrGeneratorGuides,...qrLabelSheetGuides].map(g=>({path:'/utilities/qr-guides/'+g.slug,content:JSON.stringify(g)})));
