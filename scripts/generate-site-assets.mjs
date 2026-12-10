@@ -73,6 +73,11 @@ const csvChartSource=await Promise.all(['lib/csv-chart.ts','components/csv-chart
 const csvChartGuideSource=await readFile(new URL('app/utilities/csv-chart/guides/[slug]/page.tsx',root),'utf8');
 pages.push({path:'/utilities/'+csvChart.slug,content:JSON.stringify(csvChart)+csvChartSource.join('')});
 pages.push(...csvChartGuides.map(guide=>({path:'/utilities/csv-chart/guides/'+guide.slug,content:JSON.stringify(guide)+csvChartGuideSource})));
+const {omrSheet,omrGuides}=await import(asModule(await readFile(new URL('lib/omr-sheet-info.ts',root),'utf8')));
+const omrSource=await Promise.all(['lib/omr-sheet.ts','components/omr-sheet-workspace.tsx','app/utilities/omr-sheet-maker/page.tsx','app/utilities/omr-sheet-maker/omr.css'].map(file=>readFile(new URL(file,root),'utf8')));
+const omrGuideSource=await readFile(new URL('app/utilities/omr-sheet-maker/guides/[slug]/page.tsx',root),'utf8');
+pages.push({path:'/utilities/'+omrSheet.slug,content:JSON.stringify(omrSheet)+omrSource.join('')});
+pages.push(...omrGuides.map(guide=>({path:'/utilities/omr-sheet-maker/guides/'+guide.slug,content:JSON.stringify(guide)+omrGuideSource})));
 const qrLabelSource=await Promise.all(['components/qr-label-sheet-workspace.tsx','lib/qr-label-sheet.ts','app/utilities/qr-label-sheet/page.tsx','app/utilities/qr-label-sheet/sheet.css'].map(file=>readFile(new URL(file,root),'utf8')));
 pages.push({path:'/utilities/'+qrLabelSheet.slug,content:JSON.stringify(qrLabelSheet)+qrLabelSource.join('')});
 pages.push(...[...qrScannerGuides,...qrGeneratorGuides,...qrLabelSheetGuides].map(g=>({path:'/utilities/qr-guides/'+g.slug,content:JSON.stringify(g)})));

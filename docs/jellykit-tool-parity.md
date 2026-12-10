@@ -115,3 +115,9 @@ remain unverified against the reference.
   known limits relative to the reference, not a live claim. After building,
   run `node checks/verify-jellykit-coverage.mjs` to catch malformed rows, duplicate
   reference URLs and missing canonical routes for staged/live entries.
+
+- [ToolAdda's OMR sheet maker](https://tooladda.online/omr-sheet-generator.html)
+  maps in part to the staged, browser-local OMR Practice Sheet Maker. It makes
+  printable A4 and Letter PDFs with 1–200 questions and 2–6 choices; it is for
+  practice and manual marking, not an optical-scanner template or a grading
+  tool. It is not a JellyKit inventory row or a live claim.
