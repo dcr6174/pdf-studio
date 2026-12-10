@@ -14,7 +14,7 @@ const names:Record<Mode,string>={'cut-collect':'PDF Cut & Collect','fold-lab':'P
 export function CreativePdfWorkspace({mode}:{mode:Mode}){
  const [sources,setSources]=useState<Source[]>([]),[fileIndex,setFileIndex]=useState(0),[page,setPage]=useState(0),[pagePreview,setPagePreview]=useState<{id:string;page:number;image:string}>(),[busy,setBusy]=useState(false),[error,setError]=useState(''),[status,setStatus]=useState(''),[clips,setClips]=useState<Clip[]>([]),[note,setNote]=useState(''),[range,setRange]=useState(''),[fold,setFold]=useState<'booklet'|'cards'>('booklet'),[box,setBox]=useState({x:.1,y:.1,w:.8,h:.4});
  const raster=useRef<HTMLCanvasElement|null>(null),input=useRef<HTMLInputElement>(null),drag=useRef<{x:number;y:number}|null>(null),job=useRef<AbortController|null>(null),epoch=useRef(0);
- const source=sources[fileIndex],{prepare,visible,screen}=useExportScreen();
+ const source=sources[fileIndex],{prepare,visible,screen}=useExportScreen(undefined,mode==='fold-lab');
  const preview=pagePreview?.id===source?.id&&pagePreview?.page===page?pagePreview.image:'';
  useEffect(()=>()=>job.current?.abort(),[]);
  useEffect(()=>{raster.current=null;if(!source||mode==='attachment-map')return;const abort=new AbortController();void (async()=>{const doc=await renderer(source.bytes);try{const c=await labCanvas(doc,page,1600,abort.signal);if(!abort.signal.aborted){raster.current=c;setPagePreview({id:source.id,page,image:c.toDataURL('image/png')});}}finally{await doc.destroy();}})().catch(e=>{if(!abort.signal.aborted)setError((e as Error).message)});return()=>abort.abort();},[source,page,mode]);

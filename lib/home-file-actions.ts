@@ -30,9 +30,10 @@ export function actionsForFile(file: File) {
   else if (mime.startsWith('image/')) {
     label = 'Image';
     if (Object.values(types).includes(mime)) keys = ['/lab/image-resizer','/lab/image-crop','/lab/image-compressor'];
-    if (['png','jpg','jpeg','webp'].includes(extension)) keys.push('images');
+    if (['image/png','image/jpeg','image/webp'].includes(mime)) keys.push('images','/lab/app-icon-generator','/lab/add-text-to-photo','/lab/screenshot-studio');
+    if (mime==='image/gif') keys.push('/lab/gif-frame-extractor');
   } else if (mime.startsWith('video/')) {
-    label = 'Video'; keys = ['/media/video-information','/media/video-frame-capture','/media/video-to-gif'];
+    label = 'Video'; keys = ['/media/video-information','/media/video-frame-capture','/media/video-to-gif','/media/video-trim'];
   } else if (mime.startsWith('audio/')) {
     label = 'Audio';
     if (ext === 'wav' || ['audio/wav','audio/x-wav','audio/wave'].includes(mime)) keys = ['/media/wav-trim','/media/wav-normalize','/media/wav-spectrogram'];

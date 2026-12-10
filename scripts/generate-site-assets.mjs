@@ -24,6 +24,8 @@ const imageToolsModule=asModule(await readFile(new URL('lib/image-tools.ts',root
 const {imageTools}=await import(imageToolsModule);
 const everydaySource=await readFile(new URL('lib/everyday-tools.ts',root),'utf8');
 const {everydayTools}=await import(asModule(everydaySource));
+const {designCalendarGuides}=await import(asModule(await readFile(new URL('lib/design-calendar-guides.ts',root),'utf8')));
+const {practicalUtilityGuides}=await import(asModule(await readFile(new URL('lib/practical-utility-guides.ts',root),'utf8')));
 const fileSource=await readFile(new URL('lib/file-tools.ts',root),'utf8');
 const {fileTools}=await import(asModule(fileSource));
 const {creativeTools}=await import(asModule((await readFile(new URL('lib/lab-studios.ts',root),'utf8')).replace('"./image-tools"',JSON.stringify(imageToolsModule))));
@@ -61,6 +63,7 @@ pages.push({path:'/lab/image-studio',content:await Promise.all(['app/lab/image-s
 pages.push({path:'/lab/creative-studio',content:(await readFile(new URL('app/lab/creative-studio/page.tsx',root),'utf8'))+(await readFile(new URL('components/creative-directory.tsx',root),'utf8'))+(await readFile(new URL('lib/lab-studios.ts',root),'utf8'))});
 pages.push({path:'/utilities',content:everydaySource+fileSource+(await readFile(new URL('app/utilities/page.tsx',root),'utf8'))});
 pages.push(...everydayTools.map(t=>({path:'/utilities/'+t.slug,content:JSON.stringify(t)+t.run.toString()})));
+pages.push(...[...designCalendarGuides,...practicalUtilityGuides].map(g=>({path:'/utilities/guides/'+g.slug,content:JSON.stringify(g)})));
 pages.push(...fileTools.map(t=>({path:'/utilities/'+t.slug,content:JSON.stringify(t)+t.run.toString()})));
 const audioSource=await readFile(new URL('lib/audio-tools.ts',root),'utf8');
 const {audioTools}=await import(asModule(audioSource));
@@ -73,6 +76,8 @@ const planningSource=await readFile(new URL('lib/planning-tools.ts',root),'utf8'
 const {planningTools}=await import(asModule(planningSource));
 pages.push({path:'/planning',content:planningSource+(await readFile(new URL('app/planning/page.tsx',root),'utf8'))});
 pages.push(...planningTools.map(t=>({path:'/planning/'+t.slug,content:JSON.stringify(t)+t.calculate.toString()})));
+const {practicalPlanningGuides}=await import(asModule(await readFile(new URL('lib/practical-planning-guides.ts',root),'utf8')));
+pages.push(...practicalPlanningGuides.map(g=>({path:'/planning/guides/'+g.slug,content:JSON.stringify(g)})));
 const archiveSource=await readFile(new URL('lib/archive-tools.ts',root),'utf8');
 const {archiveTools}=await import(asModule(archiveSource));
 pages.push({path:'/archives',content:archiveSource+(await readFile(new URL('app/archives/page.tsx',root),'utf8'))});

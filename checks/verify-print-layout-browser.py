@@ -27,7 +27,7 @@ with sync_playwright() as pw:
     assert Path(event.value.path()).read_text().strip() == result.input_value().strip()
     page.get_by_label("Trim width (mm)").fill("0")
     expect(page.get_by_role("alert")).to_contain_text("at least 0.001")
-    expect(result).to_have_value("")
+    expect(result).to_have_count(0)
     expect(page.get_by_role("button",name="Copy result")).to_be_disabled()
     page.get_by_role("button",name="Clear",exact=True).click()
     expect(page.get_by_label("Trim width (mm)")).to_have_value("")
