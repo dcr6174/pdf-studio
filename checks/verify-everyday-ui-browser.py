@@ -136,6 +136,18 @@ def verify(browser):
     page.get_by_label("Months to add", exact=True).fill("1")
     page.get_by_role("button", name="Run tool").click()
     expect(page.get_by_role("textbox", name="Result")).to_have_value("2028-02-29")
+
+    ready(page, "/utilities/ipv4-cidr-membership")
+    page.get_by_role("textbox", name="Input", exact=True).fill("192.0.2.0/24\n192.0.2.1\n192.0.3.1")
+    page.get_by_role("button", name="Run tool").click()
+    expect(page.get_by_role("textbox", name="Result")).to_have_value(re.compile(r'"inSubnet": true[\s\S]*"inSubnet": false'))
+    ready(page, "/utilities/literal-text-redactor")
+    page.get_by_role("textbox", name="Input", exact=True).fill("secret\nA secret and another secret")
+    page.get_by_role("button", name="Run tool").click()
+    expect(page.get_by_role("textbox", name="Result")).to_have_value("A [REDACTED] and another [REDACTED]")
+    page.get_by_role("button", name="Clear", exact=True).click()
+    expect(page.get_by_role("textbox", name="Input", exact=True)).to_have_value("")
+    expect(page.get_by_role("textbox", name="Result")).to_have_value("")
     desktop.close()
 
     mobile = browser.new_context(viewport={"width": 375, "height": 812}, is_mobile=True, has_touch=True)
