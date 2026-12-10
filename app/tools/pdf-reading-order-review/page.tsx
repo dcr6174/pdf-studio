@@ -1,11 +1,11 @@
 import Link from '@/components/browser-link'
-import type {Metadata} from 'next'
+import {pageMeta} from '@/lib/page-meta'
 import {SiteHeader, SiteFooter} from '@/components/site-header'
 import {PdfReadingOrderReview} from '@/components/pdf-reading-order-review'
 
 const title = 'PDF Reading Order Review'
 const description = 'Compare a PDF page’s extracted text order with its tag-tree order on your device. No upload or accessibility certification.'
-export const metadata: Metadata = {title, description, alternates: {canonical: '/tools/pdf-reading-order-review'}}
+export const metadata = pageMeta('/tools/pdf-reading-order-review', title, description)
 export default function ReadingOrderPage() {
   return <><SiteHeader/><main style={{maxWidth: '74rem', margin: 'auto', padding: '1rem'}}>
     <h1>{title}</h1>

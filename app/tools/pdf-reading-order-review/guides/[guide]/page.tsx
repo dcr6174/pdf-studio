@@ -1,5 +1,6 @@
 import Link from '@/components/browser-link'
 import type {Metadata} from 'next'
+import {pageMeta} from '@/lib/page-meta'
 import {notFound} from 'next/navigation'
 import {SiteHeader, SiteFooter} from '@/components/site-header'
 
@@ -30,7 +31,7 @@ export const generateStaticParams = () => Object.keys(guides).map(guide => ({gui
 export async function generateMetadata({params}: {params: Promise<{guide: string}>}): Promise<Metadata> {
   const {guide} = await params
   const entry = findGuide(guide)
-  return entry ? {title: entry.title, description: entry.description, alternates: {canonical: `${route}/guides/${guide}`}} : {}
+  return entry ? pageMeta(`${route}/guides/${guide}`, entry.title, entry.description) : {}
 }
 export default async function GuidePage({params}: {params: Promise<{guide: string}>}) {
   const entry = findGuide((await params).guide)
