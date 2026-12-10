@@ -1,0 +1,11 @@
+.design-guide-page{--guide-bg:#fff;--guide-soft:#f5f4ff;--guide-border:#dbdff0;--guide-text:#1d243c;--guide-muted:#505b75;--guide-accent:#4637c9;width:100%;padding:clamp(18px,4vw,48px) 14px 72px;box-sizing:border-box}
+[data-theme=dark] .design-guide-page{--guide-bg:#172033;--guide-soft:#1e233d;--guide-border:#3c4462;--guide-text:#edf0ff;--guide-muted:#b7c0da;--guide-accent:#c4baff}
+.design-guide-page .utility-guide{display:grid;gap:14px;max-width:760px;margin-inline:auto;min-width:0;border:1px solid var(--guide-border);border-radius:20px;background:var(--guide-bg);padding:clamp(18px,4vw,38px);color:var(--guide-text);overflow-wrap:anywhere}
+.utility-guide h1,.utility-guide h2,.utility-guide p,.utility-guide pre{margin:0}
+.utility-guide h1{font-size:clamp(1.65rem,4vw,2.5rem);line-height:1.12}
+.utility-guide h2{font-size:clamp(1.15rem,2vw,1.5rem)}
+.utility-guide p{color:var(--guide-muted);line-height:1.55}
+.utility-guide .design-guide-kicker{color:var(--guide-accent);font-size:.8rem;font-weight:750;letter-spacing:.07em;text-transform:uppercase}
+.utility-guide pre{min-width:0;white-space:pre-wrap;overflow-wrap:anywhere;padding:12px;border-radius:10px;background:var(--guide-soft)}
+.utility-guide .design-guide-link{color:var(--guide-accent);font-weight:680;text-decoration:underline;display:inline-flex;align-items:center;min-height:44px}
+.utility-guide .design-guide-link:focus-visible{outline:3px solid var(--guide-accent);outline-offset:3px}

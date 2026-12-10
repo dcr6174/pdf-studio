@@ -22,7 +22,7 @@ with sync_playwright() as p:
     text=subprocess.check_output(["pdftotext",str(download.value.path()),"-"],text=True)
     assert text.index("First slide in presentation order")<text.index("Second slide in presentation order")
     desktop.locator('input[type="file"]').set_input_files({"name":"broken.pptx","mimeType":"application/octet-stream","buffer":b"not an archive"})
-    desktop.get_by_role("button",name="Run tool").click()
+    desktop.get_by_role("button",name="Create PDF").click()
     expect(desktop.get_by_role("alert")).to_contain_text("valid PPTX")
     expect(desktop.get_by_role("button",name="Download report")).to_be_disabled()
     phone=browser.new_page(viewport={"width":360,"height":780},is_mobile=True,has_touch=True)

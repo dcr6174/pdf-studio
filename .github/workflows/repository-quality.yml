@@ -90,7 +90,7 @@ jobs:
         run: node checks/verify-site-maintenance.mjs && node checks/verify-responsive-layout.mjs && node checks/verify-device-layout.mjs
       - name: Everyday utility engine regressions
         if: ${{ !cancelled() && steps.install.outcome == 'success' }}
-        run: node --experimental-strip-types checks/verify-everyday-tools.mjs && node --experimental-strip-types checks/verify-file-tools.mjs
+        run: node --experimental-strip-types checks/verify-everyday-tools.mjs && node --experimental-strip-types checks/verify-design-calendar-guides.mjs && node --experimental-strip-types checks/verify-practical-utility-guides.mjs && node --experimental-strip-types checks/verify-file-tools.mjs
       - name: Local PCM WAV audio regressions
         if: ${{ !cancelled() && steps.install.outcome == 'success' }}
         run: node --experimental-strip-types checks/verify-wav-audio.mjs
@@ -98,7 +98,7 @@ jobs:
         run: node --experimental-strip-types checks/verify-video-frames.mjs
       - name: Planning calculator regressions
         if: ${{ !cancelled() && steps.install.outcome == 'success' }}
-        run: node --experimental-strip-types checks/verify-planning-tools.mjs
+        run: node --experimental-strip-types checks/verify-planning-tools.mjs && node --experimental-strip-types checks/verify-practical-planning-guides.mjs
       - name: Browser-local business document arithmetic and output
         if: ${{ !cancelled() && steps.install.outcome == 'success' }}
         run: node --experimental-strip-types checks/verify-business-documents.mjs
