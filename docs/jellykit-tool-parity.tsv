@@ -305,38 +305,38 @@ https://jellykit.site/tools/path-case/	developer,text		needs-review
 https://jellykit.site/tools/pattern-generator/	images,design		needs-review
 https://jellykit.site/tools/pdf-add-date/	pdf		needs-review
 https://jellykit.site/tools/pdf-annotate/	pdf		needs-review
-https://jellykit.site/tools/pdf-attachments/	pdf		needs-review
-https://jellykit.site/tools/pdf-bates/	pdf		needs-review
+https://jellykit.site/tools/pdf-attachments/	pdf	/tools/extract-pdf-attachments	source-match
+https://jellykit.site/tools/pdf-bates/	pdf	/tools/bates-numbering	source-match
 https://jellykit.site/tools/pdf-booklet/	pdf	/tools/pdf-booklet	slug-match-needs-review
 https://jellykit.site/tools/pdf-change-password/	pdf,security		needs-review
 https://jellykit.site/tools/pdf-color-space/	pdf		needs-review
-https://jellykit.site/tools/pdf-compare/	pdf		needs-review
+https://jellykit.site/tools/pdf-compare/	pdf	/tools/compare-pdfs	partial
 https://jellykit.site/tools/pdf-compress/	pdf	/tools/compress-pdf	source-match
-https://jellykit.site/tools/pdf-crop/	pdf		needs-review
-https://jellykit.site/tools/pdf-delete-blank/	pdf		needs-review
-https://jellykit.site/tools/pdf-delete-pages/	pdf		needs-review
+https://jellykit.site/tools/pdf-crop/	pdf	/tools/crop-margins	source-match
+https://jellykit.site/tools/pdf-delete-blank/	pdf	/tools/remove-blank-pages	source-match
+https://jellykit.site/tools/pdf-delete-pages/	pdf	/tools/delete-pdf-pages	source-match
 https://jellykit.site/tools/pdf-duplicate/	pdf		needs-review
 https://jellykit.site/tools/pdf-editor/	pdf		needs-review
-https://jellykit.site/tools/pdf-extract-odd-even/	pdf		needs-review
-https://jellykit.site/tools/pdf-extract/	pdf		needs-review
-https://jellykit.site/tools/pdf-flatten/	pdf		needs-review
+https://jellykit.site/tools/pdf-extract-odd-even/	pdf	/tools/extract-odd-even-pages	source-match
+https://jellykit.site/tools/pdf-extract/	pdf	/tools/extract-pdf-pages	source-match
+https://jellykit.site/tools/pdf-flatten/	pdf	/tools/flatten-pdf-form-fields	source-match
 https://jellykit.site/tools/pdf-fonts/	pdf		needs-review
-https://jellykit.site/tools/pdf-header-footer/	pdf		needs-review
-https://jellykit.site/tools/pdf-images/	images,pdf		needs-review
+https://jellykit.site/tools/pdf-header-footer/	pdf	/tools/headers-and-footers	source-match
+https://jellykit.site/tools/pdf-images/	images,pdf	/tools/extract-pdf-images	source-match
 https://jellykit.site/tools/pdf-inspector/	pdf		needs-review
-https://jellykit.site/tools/pdf-interleave/	pdf		needs-review
+https://jellykit.site/tools/pdf-interleave/	pdf	/tools/alternate-and-mix	source-match
 https://jellykit.site/tools/pdf-margins/	pdf		needs-review
 https://jellykit.site/tools/pdf-merge/	pdf	/tools/merge-pdf	source-match
 https://jellykit.site/tools/pdf-n-up/	pdf		needs-review
 https://jellykit.site/tools/pdf-organizer/	pdf	/tools/organize-pdf	source-match
 https://jellykit.site/tools/pdf-page-counter/	pdf		needs-review
-https://jellykit.site/tools/pdf-page-dimensions/	pdf		needs-review
-https://jellykit.site/tools/pdf-page-numbers/	pdf		needs-review
+https://jellykit.site/tools/pdf-page-dimensions/	pdf	/tools/pdf-page-sizes	source-match
+https://jellykit.site/tools/pdf-page-numbers/	pdf	/tools/add-page-numbers	source-match
 https://jellykit.site/tools/pdf-presentation/	pdf		needs-review
-https://jellykit.site/tools/pdf-protect/	pdf,security		needs-review
+https://jellykit.site/tools/pdf-protect/	pdf,security	/tools/protect-pdf	source-match
 https://jellykit.site/tools/pdf-redact/	pdf,security		needs-review
-https://jellykit.site/tools/pdf-remove-metadata/	pdf,security		needs-review
-https://jellykit.site/tools/pdf-reorder/	pdf		needs-review
+https://jellykit.site/tools/pdf-remove-metadata/	pdf,security	/tools/remove-pdf-metadata	source-match
+https://jellykit.site/tools/pdf-reorder/	pdf	/tools/organize-pdf	source-match
 https://jellykit.site/tools/pdf-resize/	pdf		needs-review
 https://jellykit.site/tools/pdf-restrict/	pdf,security		needs-review
 https://jellykit.site/tools/pdf-reverse/	pdf		needs-review
@@ -353,8 +353,8 @@ https://jellykit.site/tools/pdf-to-jpg/	pdf	/tools/pdf-to-jpg	slug-match-needs-r
 https://jellykit.site/tools/pdf-to-png/	pdf	/tools/pdf-to-png	slug-match-needs-review
 https://jellykit.site/tools/pdf-to-text/	pdf,text	/tools/extract-text	source-match
 https://jellykit.site/tools/pdf-to-webp/	pdf	/tools/pdf-to-webp	slug-match-needs-review
-https://jellykit.site/tools/pdf-unlock/	pdf,security		needs-review
-https://jellykit.site/tools/pdf-version/	pdf		needs-review
+https://jellykit.site/tools/pdf-unlock/	pdf,security	/tools/unlock-pdf	source-match
+https://jellykit.site/tools/pdf-version/	pdf	/tools/pdf-document-info	source-match
 https://jellykit.site/tools/pdf-viewer/	pdf	/tools/pdf-reader	source-match
 https://jellykit.site/tools/pdf-watermark/	pdf		needs-review
 https://jellykit.site/tools/pdf-word-counter/	pdf	/tools/pdf-word-counter	slug-match-needs-review
