@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import {businessDocuments,prepareBusinessDocument,sampleBusinessDraft,freshBusinessDraft} from '../lib/business-documents.ts';
 const run=(slug,patch={})=>prepareBusinessDocument(slug,{...sampleBusinessDraft(),...patch});
-assert.equal(new Set(businessDocuments.map(d=>d.slug)).size,4);
+assert.equal(new Set(businessDocuments.map(d=>d.slug)).size,5);
 assert.equal(run('invoice',{tax:'18'}).formattedTotal,'INR 442.50');
 assert.equal(run('invoice',{tax:'50',lines:[{name:'Part',price:'0.01',quantity:'1'}]}).formattedTotal,'INR 0.02');
 assert.equal(run('invoice',{tax:'99.99',lines:Array.from({length:20},()=>({name:'Part',price:'999999.99',quantity:'9999'}))}).total,Number((99999999n*9999n*20n*19999n+5000n)/10000n));
@@ -20,4 +20,4 @@ assert.throws(()=>run('invoice',{sender:'One\nBad\u0000'}),/control/);
 assert.throws(()=>run('invoice',{currency:'XXX'}),/currency/);
 assert.throws(()=>run('invoice',{lines:[{name:'Item',quantity:'0',price:'5'}]}),/1 to 9,999/);
 assert.throws(()=>run('invoice',{lines:[{name:'Item',quantity:'1',price:'5.001'}]}),/decimal/);
-console.log('PASS: Business documents: four distinct exports, precise rounding, currency/date/quantity limits and price-free packing slips.');
+console.log('PASS: Business documents: five distinct exports, precise rounding, currency/date/quantity limits and price-free packing slips.');

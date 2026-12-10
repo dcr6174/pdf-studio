@@ -32,7 +32,7 @@ def verify(browser):
     page = desktop.new_page()
     ready(page, "/utilities")
     source_html = page.request.get(origin + "/utilities").text()
-    assert len(set(re.findall(r'href="/utilities/([a-z0-9-]+)"', source_html))) >= 707
+    assert len(set(re.findall(r'href="/utilities/([a-z0-9-]+)"', source_html))) >= 758
     save(page, "PDF-Studio-Utilities-Desktop.png")
     expect(page.get_by_role("button", name="Previous")).to_be_disabled()
     page.get_by_role("button", name="Next", exact=True).click()
@@ -183,6 +183,18 @@ def verify(browser):
     page.get_by_role("textbox", name="Input", exact=True).fill("index,noindex")
     page.get_by_role("button", name="Run tool").click()
     expect(page.get_by_role("alert")).to_be_visible()
+    ready(page, "/utilities/torus-volume")
+    page.get_by_label("Major radius", exact=True).fill("5")
+    page.get_by_label("Tube radius", exact=True).fill("2")
+    page.get_by_role("button", name="Calculate").click()
+    expect(page.get_by_role("textbox", name="Result")).to_have_value("394.784176044")
+    assert page.evaluate("document.documentElement.scrollWidth === window.innerWidth")
+    ready(page, "/utilities/ordinal-to-date")
+    page.get_by_role("button", name="Try sample").click()
+    expect(page.get_by_role("textbox", name="Result")).to_have_value("2024-03-01")
+    ready(page, "/utilities/unicode-escape-decoder")
+    page.get_by_role("button", name="Try sample").click()
+    expect(page.get_by_role("textbox", name="Result")).to_have_value("A🌍")
     mobile.close()
 
 

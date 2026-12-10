@@ -3,6 +3,7 @@ import {pageMeta} from '@/lib/page-meta';
 import {EverydayDirectory} from '@/components/everyday-directory';
 import Link from '@/components/browser-link';
 import {scientificTool} from '@/lib/scientific-calculator';
+import {folderInspector} from '@/lib/folder-inspector';
 import {fileTools} from '@/lib/file-tools';
 import {csvChart} from '@/lib/csv-chart-info';
 import {qrGenerator} from '@/lib/qr-generator-info';
@@ -16,7 +17,7 @@ export default function Utilities(){return <SiteFrame><main className="everyday-
  <h2 id="utility-index-title">Browse all utilities by category</h2>
  <p>Expand a category to see every tool and preset.</p>
  {[...everydayCategories,'Files'].map(category=>{
-  const items=[scientificTool,...everydayTools,...fileTools,seatingTool,omrSheet,qrScanner,qrGenerator,qrLabelSheet,csvChart].filter(tool=>tool.category===category);
+  const items=[scientificTool,...everydayTools,...fileTools,folderInspector,seatingTool,omrSheet,qrScanner,qrGenerator,qrLabelSheet,csvChart].filter(tool=>tool.category===category);
   return <details key={category}><summary>{category} <span>{items.length}</span></summary>
    <ul>{items.map(tool=><li key={tool.slug}><Link href={'/utilities/'+tool.slug}>{tool.title}</Link></li>)}</ul>
   </details>;

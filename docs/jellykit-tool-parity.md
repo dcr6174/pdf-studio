@@ -139,3 +139,19 @@ remain unverified against the reference.
   does not export a lookup file, and flags likely formulas in retained
   cells. Repeated patterns and untouched columns can still identify people.
   This is not anonymization.
+
+- PDF Reading Order Review compares PDF.js extracted text order with the
+  order of linked text runs in a page's tag tree. It is a separate local
+  review action, not a generic document info preset. It does not assess
+  alternative text, keyboard tab sequence or screen-reader behavior,
+  repair tags, or certify accessibility. Partial and untagged results
+  are shown explicitly.
+
+- Folder Inspector is a picker-based browser-local review of file and byte
+  totals, largest relative names and grouped extensions. The JSON report
+  includes filenames, never file contents, and may omit empty folders or
+  items withheld by the browser. Physical phone folder selection remains
+  browser-dependent.
+- Purchase Order Maker is the buyer-to-supplier document workflow, separate
+  from a seller's quote or invoice. It exports a searchable PDF with
+  itemized costs, manual tax and shipping, and does not send or place orders.

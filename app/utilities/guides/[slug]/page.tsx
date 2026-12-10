@@ -1,14 +1,12 @@
 import Link from '@/components/browser-link';
 import {SiteFrame} from '@/components/site-frame';
-import {designCalendarGuides} from '@/lib/design-calendar-guides';
-import {csvPseudonymizerGuides} from '@/lib/csv-pseudonymizer-guides';
+import {utilityWorkedGuides} from '@/lib/utility-worked-guides';
 import {getEverydayTool} from '@/lib/everyday-tools';
 import {pageMeta} from '@/lib/page-meta';
 import {notFound} from 'next/navigation';
 import '@/components/design-calendar-guide.css';
 
 const base='/utilities/guides/';
-const utilityWorkedGuides=[...designCalendarGuides,...csvPseudonymizerGuides];
 function getGuide(slug:string){return utilityWorkedGuides.find(guide=>guide.slug===slug);}
 export function generateStaticParams(){return utilityWorkedGuides.map(g=>({slug:g.slug}));}
 export async function generateMetadata({params}:{params:Promise<{slug:string}>}){

@@ -148,7 +148,7 @@ https://jellykit.site/tools/file-size-analyzer/	files		needs-review
 https://jellykit.site/tools/file-type-detector/	files		needs-review
 https://jellykit.site/tools/film-grain/	images		needs-review
 https://jellykit.site/tools/find-replace/	text		needs-review
-https://jellykit.site/tools/folder-inspector/	files		needs-review
+https://jellykit.site/tools/folder-inspector/	files	/utilities/folder-inspector	partially-matched-staged
 https://jellykit.site/tools/font-inspector/	design		needs-review
 https://jellykit.site/tools/font-pairing/	design		needs-review
 https://jellykit.site/tools/fraction-calculator/	utilities		needs-review
@@ -377,7 +377,7 @@ https://jellykit.site/tools/profile-picture-maker/	social		needs-review
 https://jellykit.site/tools/profit-margin/	business	/utilities/profit-margin	slug-match-needs-review
 https://jellykit.site/tools/proforma-invoice/	business		needs-review
 https://jellykit.site/tools/proportion-calculator/	utilities		needs-review
-https://jellykit.site/tools/purchase-order/	business		needs-review
+https://jellykit.site/tools/purchase-order/	business	/business/purchase-order	partially-matched-staged
 https://jellykit.site/tools/px-to-rem/	developer,design,utilities		needs-review
 https://jellykit.site/tools/qr-generator/	utilities,business,social	/utilities/qr-generator	staged-not-live
 https://jellykit.site/tools/qr-scanner/	utilities	/utilities/qr-scanner	staged-not-live

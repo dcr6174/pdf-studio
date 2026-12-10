@@ -90,7 +90,7 @@ jobs:
         run: node checks/verify-site-maintenance.mjs && node checks/verify-responsive-layout.mjs && node checks/verify-device-layout.mjs
       - name: Everyday utility engine regressions
         if: ${{ !cancelled() && steps.install.outcome == 'success' }}
-        run: node --experimental-strip-types checks/verify-everyday-tools.mjs && node --experimental-strip-types checks/verify-design-calendar-guides.mjs && node --experimental-strip-types checks/verify-file-tools.mjs && node --experimental-strip-types checks/verify-csv-chart.mjs && node --experimental-strip-types checks/verify-omr-sheet.mjs && node --experimental-strip-types checks/verify-exam-seating.mjs
+        run: node --experimental-strip-types checks/verify-everyday-tools.mjs && node --experimental-strip-types checks/verify-design-calendar-guides.mjs && node --experimental-strip-types checks/verify-practical-utility-guides.mjs && node --experimental-strip-types checks/verify-file-tools.mjs && node --experimental-strip-types checks/verify-csv-chart.mjs && node --experimental-strip-types checks/verify-omr-sheet.mjs && node --experimental-strip-types checks/verify-exam-seating.mjs && node checks/verify-pdf-reading-order.mjs && node checks/verify-folder-inspector.mjs
       - name: Local PCM WAV audio regressions
         if: ${{ !cancelled() && steps.install.outcome == 'success' }}
         run: node --experimental-strip-types checks/verify-wav-audio.mjs && node --experimental-strip-types checks/verify-audio-join.mjs && node --experimental-strip-types checks/verify-audio-waveform.mjs && node --experimental-strip-types checks/verify-qr-generator.mjs && node --experimental-strip-types checks/verify-audio-inspector.mjs && node --experimental-strip-types checks/verify-audio-tempo.mjs && node checks/verify-qr-label-sheet.mjs
@@ -101,7 +101,7 @@ jobs:
         run: node --experimental-strip-types checks/verify-planning-tools.mjs && node --experimental-strip-types checks/verify-practical-planning-guides.mjs
       - name: Browser-local business document arithmetic and output
         if: ${{ !cancelled() && steps.install.outcome == 'success' }}
-        run: node --experimental-strip-types checks/verify-business-documents.mjs
+        run: node --experimental-strip-types checks/verify-business-documents.mjs && node --experimental-strip-types checks/verify-purchase-order.mjs
       - name: Scientific calculator regressions
         if: ${{ !cancelled() && steps.install.outcome == 'success' }}
         run: node --experimental-strip-types checks/verify-scientific-calculator.mjs

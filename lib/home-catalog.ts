@@ -2,6 +2,7 @@ import {tools, type Tool} from './tools';
 import {seoTools} from './seo-tools';
 import {canonicalPublicPath} from './canonical-routes';
 import {searchToolsDetailed} from './tool-search';
+import {folderInspector} from './folder-inspector';
 import {everydayTools, searchEverydayTools} from './everyday-tools';
 import {fileTools, searchFileTools} from './file-tools';
 import {qrGenerator} from './qr-generator-info';
@@ -46,8 +47,14 @@ export const pdfEntries: HomeTool[] = tools.map(tool => ({
   title: tool.name, description: tool.description, collection: 'pdf', href: pdfHref(tool), pdfId: tool.id,
 }));
 const categoryTools = [
+  entry({
+    slug: 'pdf-reading-order-review',
+    title: 'PDF Reading Order Review',
+    description: 'Compare extracted PDF text order with tag-tree order on your device.',
+  }, 'pdf', '/tools/'),
   entry(qrScanner, 'utilities', '/utilities/'),
   entry(seatingTool, 'utilities', '/utilities/'),
+  entry(folderInspector, 'utilities', '/utilities/'),
   entry(omrSheet, 'utilities', '/utilities/'),
   entry(csvChart, 'utilities', '/utilities/'),
   entry(qrGenerator, 'utilities', '/utilities/'),
