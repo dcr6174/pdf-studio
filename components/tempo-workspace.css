@@ -1,0 +1,23 @@
+.tempo-page{box-sizing:border-box;width:100%;max-width:1100px;margin:auto;padding:28px 20px 88px;color:var(--foreground)}
+.tempo-page h1{font-size:clamp(1.9rem,4vw,3rem);line-height:1.12;margin:8px 0;letter-spacing:-.035em}
+.tempo-page p{color:var(--muted);line-height:1.55;overflow-wrap:anywhere}
+.tempo-back,.tempo-local,.tempo-download{display:inline-flex;align-items:center;gap:8px}
+.tempo-back{font-weight:650;color:var(--primary);text-decoration:none;min-height:44px}
+.tempo-heading{display:flex;justify-content:space-between;align-items:flex-start;gap:16px;margin:18px 0 24px}
+.tempo-eyebrow{font-size:.76rem;font-weight:750;letter-spacing:.07em}
+.tempo-local{font-size:.8rem;border:1px solid var(--border);padding:9px 12px;border-radius:999px;white-space:nowrap}
+.tempo-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
+.tempo-panel{border:1px solid var(--border);border-radius:18px;background:var(--card);min-width:0;padding:clamp(14px,2.4vw,24px)}
+.tempo-panel h2{font-size:1.1rem;margin:0 0 15px}
+.tempo-panel audio{display:block;width:100%;max-width:100%;min-height:48px}
+.tempo-drop{display:grid;place-content:center;gap:8px;width:100%;min-height:116px;padding:15px;border:2px dashed var(--border);border-radius:12px;color:var(--foreground);background:transparent;cursor:pointer}
+.tempo-drop:hover{border-color:var(--primary)}
+.tempo-drop span{font-size:.8rem}
+.tempo-fields{margin:16px 0}
+.tempo-fields label{display:grid;gap:6px;font-weight:650;font-size:.88rem}
+.tempo-fields select{box-sizing:border-box;width:100%;min-width:0;padding:10px 12px;border:1px solid var(--border);border-radius:9px;background:var(--card);color:var(--foreground);font:inherit;min-height:44px}
+.tempo-primary{display:flex;align-items:center;justify-content:center;width:100%;min-height:48px;padding:10px;border:0;border-radius:10px;background:var(--primary);color:white;font-weight:700;cursor:pointer;text-decoration:none;box-sizing:border-box}
+.tempo-error{border-inline-start:3px solid currentColor;padding-inline-start:10px}
+.tempo-page button:disabled{opacity:.55;cursor:not-allowed}
+.tempo-page :is(button,a,input,select):focus-visible{outline:2px solid var(--primary);outline-offset:3px}
+@media(max-width:700px){.tempo-grid{grid-template-columns:minmax(0,1fr)}.tempo-heading{flex-direction:column;gap:8px}.tempo-page{padding:20px 14px 80px}}

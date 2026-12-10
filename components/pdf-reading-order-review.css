@@ -1,0 +1,13 @@
+.reading-review { display: grid; gap: .85rem; }
+.reading-review input { min-block-size: 44px; inline-size: 100%; font: inherit; }
+.reading-review input::file-selector-button { min-block-size: 44px; font: inherit; margin-inline-end: .6rem; }
+.reading-pagination { display: flex; align-items: center; flex-wrap: wrap; gap: .8rem; }
+.reading-pagination button { min-block-size: 44px; padding-inline: .8rem; font: inherit; }
+.reading-panels { display: grid; grid-template-columns: minmax(0, 1fr); gap: 1rem; }
+.reading-panels section { border: 1px solid currentColor; padding: 1rem; border-radius: 1rem; overflow-wrap: anywhere; }
+.reading-panels ol { padding-inline-start: 2rem; }
+.reading-panels li + li { margin-block-start: .45rem; }
+.reading-review :focus-visible { outline: 2px solid currentColor; outline-offset: 3px; }
+@media (min-width: 760px) {
+  .reading-panels { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}

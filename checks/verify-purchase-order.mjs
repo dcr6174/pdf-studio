@@ -1,0 +1,36 @@
+import assert from 'node:assert/strict';
+import {readFileSync} from 'node:fs';
+import {spawnSync} from 'node:child_process';
+import {PDFDocument} from 'pdf-lib';
+import {prepareBusinessDocument,freshBusinessDraft} from '../lib/business-documents.ts';
+import {build} from 'esbuild';
+const {outputFiles}=await build({entryPoints:[new URL('../lib/text-document.ts',import.meta.url).pathname],bundle:true,write:false,format:'esm',platform:'browser',plugins:[{name:'vendored-runtime',setup(plugin){
+  plugin.onLoad({filter:/vendor\/regenerator\/runtime\.js$/},args=>({contents:readFileSync(args.path,'utf8')+'\nexport default runtime;',loader:'js'}));
+}}]});
+const {textToPDF}=await import('data:text/javascript;base64,'+Buffer.from(outputFiles[0].text).toString('base64'));
+
+const basic={...freshBusinessDraft(),reference:'PO-DEMO-024',date:'2026-04-15',deliveryBy:'2026-05-01',sender:'North Wind Studio',recipient:'Bluebird Workshop',shipTo:'Receiving desk\n12 Market Street',notes:'Use the rear loading entrance.',currency:'INR',tax:'10',shipping:'50.00',lines:[{name:'Notebook packs',quantity:'2',price:'100.00'},{name:'Pencil box',quantity:'1',price:'50.00'}]};
+const out=prepareBusinessDocument('purchase-order',basic);
+assert.equal(out.formattedTotal,'INR 325.00');
+assert.equal(out.filename,'pdf-studio-purchase-order.pdf');
+assert.match(out.text,/PO number: PO-DEMO-024/);
+assert.match(out.text,/BUYER\nNorth Wind Studio/);
+assert.match(out.text,/SUPPLIER\nBluebird Workshop/);
+assert.match(out.text,/DELIVER TO\nReceiving desk/);
+assert.match(out.text,/Requested delivery: 2026-05-01/);
+assert.match(out.text,/Tax \(10\.00%\): INR 25\.00/);
+assert.match(out.text,/Shipping: INR 50\.00/);
+assert.doesNotMatch(out.text,/PAYMENT RECEIVED|VALID UNTIL|INVOICE/i);
+assert.equal(prepareBusinessDocument('purchase-order',{...basic,shipping:'',deliveryBy:'',currency:'USD',tax:'0',lines:[{name:'Cartons',quantity:'3',price:'12.50'}]}).formattedTotal,'USD 37.50');
+assert.throws(()=>prepareBusinessDocument('purchase-order',{...basic,shipTo:''}),/delivery destination/);
+assert.throws(()=>prepareBusinessDocument('purchase-order',{...basic,deliveryBy:'2026-04-14'}),/before the order date/);
+assert.throws(()=>prepareBusinessDocument('purchase-order',{...basic,shipping:'-1'}),/shipping charge/);
+const font=readFileSync('public/fonts/NotoSans-Regular.ttf');
+const bytes=await textToPDF(out.text,font,{size:11});
+assert.equal((await PDFDocument.load(bytes)).getPageCount(),1);
+const print=spawnSync('pdftotext',['-','-'],{input:bytes,encoding:'utf8'});
+assert.equal(print.status,0,print.stderr);
+assert.match(print.stdout,/PO-DEMO-024/);
+assert.match(print.stdout,/DELIVER TO/);
+assert.match(print.stdout,/Order total: INR 325\.00/);
+console.log('PASS: purchase-order arithmetic, date and shipping validation, party roles and searchable PDF text.');

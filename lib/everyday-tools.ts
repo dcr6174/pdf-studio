@@ -513,6 +513,43 @@ tableTool('csv-mask-columns','Mask selected CSV columns','Replace the values in 
  const {settings:[names],headers,rows}=readTable(s,1),indices=new Set(columns(headers,names));
  return writeTable(headers,rows.map(row=>row.map((value,j)=>indices.has(j)&&value!==''?'[masked]':value)));
 });
+tableTool(
+ 'csv-pseudonymizer','CSV Pseudonymizer',
+ 'Give matching values the same replacement ID across selected CSV columns. This is not anonymization: unselected data and repeated patterns can still reveal identities.',
+ ['Columns to replace (comma-separated)'],
+ 'customer_id\ncustomer_id,event\nA42,opened\nB17,paid\nA42,closed',
+ s=>{
+  if(enc.encode(s).length>200000)throw Error('Use up to 200,000 bytes of UTF-8 input.');
+  if(s.includes('\0'))throw Error('Use plain UTF-8 CSV without null characters.');
+  const {settings:[names],headers,rows}=readTable(s,1);
+  if(!rows.length)throw Error('Add at least one data row below the header.');
+  const selected=new Set(columns(headers,names));
+  // For retained fields, reject formula-like starts rather than silently changing cell data.
+  const mightBeFormula=(value:string)=>{
+   const text=value.replace(/^[\s\p{C}]*/u,'');
+   if(/^[\t\r\n]/.test(value))return true;
+   if(!/^[=+\-@＝＋－＠]/u.test(text))return false;
+   return !/^[+-](?:\d+(?:\.\d*)?|\.\d+)(?:[eE][+-]?\d+)?$/.test(text);
+  };
+  if(headers.some(mightBeFormula))throw Error('A header may be read as a spreadsheet formula. Rename it before running this tool.');
+  const occupied=new Set(headers);
+  for(const [i,row] of rows.entries())for(const [j,value] of row.entries()){
+   if(!selected.has(j)&&mightBeFormula(value))throw Error('Data row '+(i+1)+' has a possible formula in an unselected column. Replace that column too, or remove the formula in a copy of the input.');
+   occupied.add(value);
+  }
+  const ids=new Map<string,string>();
+  let counter=0;
+  return writeTable(headers,rows.map(row=>row.map((value,j)=>{
+   if(!selected.has(j)||value==='')return value;
+   const existing=ids.get(value);
+   if(existing)return existing;
+   let id:string;
+   do{id='PS-'+String(++counter).padStart(6,'0');}while(occupied.has(id));
+   ids.set(value,id);
+   return id;
+  })));
+ },
+);
 tableTool('csv-required-values','Find missing required CSV values','List data record numbers and which required fields are empty. The first record below the header is data row 1.',['Required column headers'],'name,amount\nname,amount\nAsha,\n,5',s=>{
  const {settings:[names],headers,rows}=readTable(s,1),indices=columns(headers,names);
  const issues=rows.flatMap((row,i)=>{const missing=indices.filter(j=>!row[j].trim()).map(j=>headers[j]);return missing.length ? [[String(i+1),missing.map(quoteCsv).join(',')]]:[];});

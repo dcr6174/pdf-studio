@@ -1,0 +1,17 @@
+.folder-page{width:min(100% - 2rem,960px);margin-inline:auto;padding-block:clamp(1.5rem,5vw,3.5rem);display:grid;gap:1.25rem;color:var(--foreground)}
+.folder-page h1,.folder-page h2,.folder-page h3{margin:0 0 .5rem;overflow-wrap:anywhere}
+.folder-page h1{font-size:clamp(2rem,6vw,3.6rem)}
+.folder-page p{margin:.55rem 0;line-height:1.55}
+.folder-page a{display:inline-flex;align-items:center;min-height:44px;text-decoration:underline;text-underline-offset:.22rem}
+.folder-panel{padding:clamp(1rem,3vw,1.75rem);border:1px solid var(--border);border-radius:1rem;background:var(--card);min-width:0}
+.folder-buttons{display:flex;flex-wrap:wrap;gap:.6rem;margin:1rem 0}
+.folder-page .everyday-button{min-height:44px;padding:.55rem .85rem}
+.folder-page button:focus-visible,.folder-page a:focus-visible{outline:2px solid currentColor;outline-offset:3px}
+.folder-page [role=alert]{font-weight:700}
+.folder-page ul{list-style:none;margin:.5rem 0;padding:0}
+.folder-page li{padding:.6rem 0;border-bottom:1px solid var(--border);display:flex;gap:.4rem 1rem;justify-content:space-between;flex-wrap:wrap;overflow-wrap:anywhere}
+.folder-page li bdi{min-width:0;font-weight:600}
+.folder-grid,.folder-results{display:grid;gap:1rem;margin-top:1rem}
+.folder-grid{grid-template-columns:repeat(2,minmax(0,1fr));margin-top:0}
+@media(max-width:650px){.folder-grid{grid-template-columns:minmax(0,1fr)}.folder-page{width:calc(100% - 1.25rem)}}
+.folder-page button{border:1px solid var(--border);border-radius:.75rem;background:var(--card);color:var(--foreground);font:inherit;font-weight:650;cursor:pointer}.folder-page button.everyday-run:not(:disabled){border-color:currentColor}.folder-page button:disabled{opacity:.65;cursor:not-allowed}

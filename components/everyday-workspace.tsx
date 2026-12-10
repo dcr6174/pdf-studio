@@ -135,7 +135,7 @@ export function EverydayWorkspace({slug:routeSlug}:{slug:string}){
  }
  const visibleOutput=print||instantRupeeResult?printValue:output,visibleError=print||instantRupeeResult?printError:error;
  const canClear=!!input||parts.some(Boolean)||done||!!error;
- const action=isConversion?'Convert':tool.category==='Calculators'?'Calculate':'Run tool';
+ const action=slug==='csv-pseudonymizer'?'Replace selected IDs':isConversion?'Convert':tool.category==='Calculators'?'Calculate':'Run tool';
  function resetResult(){request.current++;setOutput('');setDone(false);setError('');setNotice('');setBusy(false);}
  function change(s:string){resetResult();setInput(s);}
  async function process(raw:string){
@@ -151,11 +151,19 @@ export function EverydayWorkspace({slug:routeSlug}:{slug:string}){
  function sample(){if(!tool)return;if(print)resetResult();if(fields)setParts(tool.sample.split(/\s+/));else if(settings.length){const values=tool.sample.split('\n');setParts(values.splice(0,settings.length));setInput(values.join('\n'));}else setInput(tool.sample);if(!print)void process(tool.sample);}
  async function importFile(file:File|undefined){
   if(!file)return;
+  const pseudonymizer=slug==='csv-pseudonymizer';
+  if(pseudonymizer)change('');
   const current=++request.current;
   setBusy(false);
   try{
    if(file.size>maxInput*4)throw Error('Choose a text file with up to 200,000 characters.');
-   const text=await file.text();
+   if(pseudonymizer&&file.size>200000)throw Error('Choose a UTF-8 CSV file with up to 200,000 bytes.');
+   let text:string;
+   if(pseudonymizer){
+    const data=await file.arrayBuffer();
+    try{text=new TextDecoder('utf-8',{fatal:true}).decode(data);}
+    catch{throw Error('This file is not UTF-8 CSV. Export as UTF-8 and try again.');}
+   }else text=await file.text();
    if(text.length>maxInput)throw Error('Choose a text file with up to 200,000 characters.');
    if(text.includes('\0'))throw Error('This file does not look like plain text.');
    if(request.current===current)change(text);
@@ -210,6 +218,7 @@ export function EverydayWorkspace({slug:routeSlug}:{slug:string}){
   </form>
   <p role="status" className="everyday-notice">{notice||(done?(output?'Result ready.':'Nothing matched this input.'):'')}</p>
   {(csvOutput||table?.format==='csv')&&<p className="everyday-privacy">If your spreadsheet treats cells as formulas, import untrusted values as text.</p>}
+  {slug==='csv-pseudonymizer'&&<p className="everyday-privacy">Matching is exact and case-sensitive. IDs are assigned within this file only. Blank cells stay blank. Review unselected fields and row patterns before sharing; no lookup file is downloaded.</p>}
   {slug==='jwt-decoder'&&<p className="everyday-privacy">Decoding does not verify authenticity. Do not use decoded claims as proof of identity or permission.</p>}
   {tool.category==='Privacy & security'&&<p className="everyday-privacy">Use test values for secret keys or identifiers. Review masked text before sharing; pattern matching cannot guarantee removal of all private information. Downloads and clipboard copies are outside this page’s control.</p>}
   <p className="everyday-privacy">Input and output stay in this browser.{tool.category==='Calculators'?' Calculators provide estimates; check important results independently.':''}</p>

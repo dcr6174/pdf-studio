@@ -1,0 +1,21 @@
+import assert from 'node:assert/strict';
+import fs from 'node:fs';
+import ts from 'typescript';
+
+const source=ts.transpileModule(fs.readFileSync('lib/sprite-sheet.ts','utf8'),{compilerOptions:{module:ts.ModuleKind.ESNext,target:ts.ScriptTarget.ES2022}}).outputText;
+const {spriteLayout,spriteCss}=await import('data:text/javascript;base64,'+Buffer.from(source).toString('base64'));
+const hero={name:'Héro.PNG',width:32,height:32}, coin={name:'hero.webp',width:16,height:12};
+const a=spriteLayout([hero,coin],2,2);
+assert.equal(a.width,54);
+assert.equal(a.height,36);
+assert.deepEqual(a.frames,[{key:'he-ro',x:2,y:2,width:32,height:32},{key:'hero',x:36,y:2,width:16,height:12}]);
+const b=spriteLayout([coin,{...hero,name:'hero.png'}],1,0);
+assert.deepEqual(b.frames,[{key:'hero',x:0,y:0,width:16,height:12},{key:'hero-2',x:0,y:12,width:32,height:32}]);
+assert.match(spriteCss(b),/\.sprite-hero-2 { width: 32px; height: 32px; background-position: -0px -12px; }/);
+assert.throws(()=>spriteLayout([],1,0),/1 to 24/);
+assert.throws(()=>spriteLayout([hero],13,0),/columns/);
+assert.throws(()=>spriteLayout([hero],1,65),/spacing/);
+assert.throws(()=>spriteLayout([{...hero,width:4097}],1,0),/4096/);
+assert.throws(()=>spriteLayout([{...hero,width:4096}],1,2),/sheet is too large/);
+assert.throws(()=>spriteLayout([{...hero,width:4096,height:4096}],1,2),/combined pixel/);
+console.log('PASS: sprite dimensions, order, collision handling, CSS and bounds');

@@ -2,12 +2,13 @@ export const businessDocuments=[
  {slug:'invoice',title:'Invoice generator',heading:'Invoice',description:'Create a PDF invoice with itemized charges and a manual tax rate.'},
  {slug:'receipt',title:'Receipt generator',heading:'Payment receipt',description:'Record a payment and download a simple PDF receipt.'},
  {slug:'quote',title:'Quote generator',heading:'Quote',description:'Prepare a PDF quote with itemized prices and an optional validity date.'},
+ {slug:'purchase-order',title:'Purchase Order Maker',heading:'Purchase order',description:'Create a buyer-to-supplier purchase order with delivery details and an itemized PDF.'},
  {slug:'packing-slip',title:'Packing slip generator',heading:'Packing slip',description:'List shipment contents and quantities without showing prices.'},
 ] as const;
 export type BusinessSlug=typeof businessDocuments[number]['slug'];
 export const getBusinessDocument=(slug:string)=>businessDocuments.find(t=>t.slug===slug);
 export const currencies=['INR','USD','EUR','GBP','CAD','AUD'] as const;
-export type BusinessDraft={reference:string;date:string;validUntil:string;sender:string;recipient:string;notes:string;currency:string;tax:string;paid:string;method:string;lines:{name:string;quantity:string;price:string}[]};
+export type BusinessDraft={reference:string;date:string;validUntil:string;sender:string;recipient:string;notes:string;currency:string;tax:string;paid:string;method:string;deliveryBy?:string;shipTo?:string;shipping?:string;lines:{name:string;quantity:string;price:string}[]};
 export const blankLine=()=>({name:'',quantity:'1',price:''});
 function safeText(value:string,label:string,limit:number,required=true,multiline=false){
  if(typeof value!=='string'||value.length>limit)throw Error(label+' must be at most '+limit+' characters.');
@@ -34,21 +35,28 @@ export function formatBusinessMoney(minor:number,currency:string){
 export function prepareBusinessDocument(slug:BusinessSlug,v:BusinessDraft){
  const type=getBusinessDocument(slug);
  if(!type)throw Error('Unknown document type.');
- const reference=safeText(v.reference,'Reference',50);
+ const isPurchase=slug==='purchase-order';
+ const reference=safeText(v.reference,isPurchase?'PO number':'Reference',50);
  const issued=dateValue(v.date,'issue date');
- const sender=safeText(v.sender,'From name and details',300,true,true);
- const recipient=safeText(v.recipient,'Recipient name and details',300,true,true);
+ const sender=safeText(v.sender,isPurchase?'Buyer name and details':'From name and details',300,true,true);
+ const recipient=safeText(v.recipient,isPurchase?'Supplier name and details':'Recipient name and details',300,true,true);
  const notes=safeText(v.notes,'Notes',600,false,true);
  const currency=v.currency;
  if(slug!=='packing-slip'&&!(currencies as readonly string[]).includes(currency))throw Error('Choose a supported currency.');
- const lines=[type.heading.toUpperCase(),'Reference: '+reference,'Date: '+issued];
+ const lines=[type.heading.toUpperCase(),(isPurchase?'PO number: ':'Reference: ')+reference,(isPurchase?'Order date: ':'Date: ')+issued];
  let total:number|undefined;
  if(slug==='quote'){
   const validity=dateValue(v.validUntil,'validity date',true);
   if(validity&&validity<issued)throw Error('The validity date cannot be before the issue date.');
   if(validity)lines.push('Valid until: '+validity);
  }
- lines.push('',slug==='packing-slip'?'SHIP FROM':'FROM',sender,'',slug==='packing-slip'?'SHIP TO':'TO',recipient,'');
+ if(isPurchase){
+  const delivery=dateValue(v.deliveryBy??'','requested delivery date',true);
+  if(delivery&&delivery<issued)throw Error('The requested delivery date cannot be before the order date.');
+  const destination=safeText(v.shipTo??'','delivery destination',300,true,true);
+  if(delivery)lines.push('Requested delivery: '+delivery);
+  lines.push('','BUYER',sender,'','SUPPLIER',recipient,'','DELIVER TO',destination,'');
+ }else lines.push('',slug==='packing-slip'?'SHIP FROM':'FROM',sender,'',slug==='packing-slip'?'SHIP TO':'TO',recipient,'');
  const money=(value:number)=>formatBusinessMoney(value,currency);
  if(slug==='receipt'){
   total=minor(v.paid,'amount received',100000000);
@@ -75,11 +83,14 @@ export function prepareBusinessDocument(slug:BusinessSlug,v:BusinessDraft){
   }
   if(slug!=='packing-slip'){
    const basisPoints=minor(v.tax,'tax rate',10000),tax=Math.floor(subtotal/10000)*basisPoints+Math.round((subtotal%10000)*basisPoints/10000);
-   total=subtotal+tax;
-   lines.push('','Subtotal: '+money(subtotal),'Tax ('+(basisPoints/100).toFixed(2)+'%): '+money(tax),'Total: '+money(total));
+   const shipping=isPurchase?minor(v.shipping?.trim()||'0','shipping charge',100000000):0;
+   total=subtotal+tax+shipping;
+   lines.push('','Subtotal: '+money(subtotal),'Tax ('+(basisPoints/100).toFixed(2)+'%): '+money(tax));
+   if(isPurchase)lines.push('Shipping: '+money(shipping));
+   lines.push((isPurchase?'Order total: ':'Total: ')+money(total));
   }
  }
- if(notes)lines.push('','NOTES',notes);
+ if(notes)lines.push('',isPurchase?'DELIVERY INSTRUCTIONS':'NOTES',notes);
  return {text:lines.join('\n'),total,formattedTotal:total===undefined?null:money(total),filename:'pdf-studio-'+slug+'.pdf'};
 }
 export function freshBusinessDraft():BusinessDraft{

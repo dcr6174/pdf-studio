@@ -33,3 +33,8 @@ The "pdf studio" wordmark in the v5 logo files is drawn from Outfit Bold, conver
 ## gifenc 1.0.3
 
 Animated GIF encoding uses [gifenc](https://github.com/mattdesl/gifenc), Copyright Matt DesLauriers, under the MIT license. The license is included at `public/GIFENC-LICENSE.txt`. It is loaded only for the PDF-to-GIF worker.
+
+## QR tools
+
+- QR Code Generator uses qrcode-generator 2.0.4 (Kazuhiko Arase, MIT). See `public/licenses/qrcode-generator.txt`.
+- QR Code Scanner uses jsQR 1.4.0 (Apache-2.0). See `public/licenses/jsqr.txt`.

@@ -2,8 +2,15 @@ import {tools, type Tool} from './tools';
 import {seoTools} from './seo-tools';
 import {canonicalPublicPath} from './canonical-routes';
 import {searchToolsDetailed} from './tool-search';
+import {folderInspector} from './folder-inspector';
 import {everydayTools, searchEverydayTools} from './everyday-tools';
 import {fileTools, searchFileTools} from './file-tools';
+import {qrGenerator} from './qr-generator-info';
+import {csvChart} from './csv-chart-info';
+import {qrLabelSheet} from './qr-label-sheet-info';
+import {qrScanner} from './qr-scanner';
+import {seatingTool} from './exam-seating-info';
+import {omrSheet} from './omr-sheet-info';
 import {findLabEntries, labEntries} from './lab-studios';
 import {audioTools} from './audio-tools';
 import {videoTools} from './video-tools';
@@ -40,6 +47,18 @@ export const pdfEntries: HomeTool[] = tools.map(tool => ({
   title: tool.name, description: tool.description, collection: 'pdf', href: pdfHref(tool), pdfId: tool.id,
 }));
 const categoryTools = [
+  entry({
+    slug: 'pdf-reading-order-review',
+    title: 'PDF Reading Order Review',
+    description: 'Compare extracted PDF text order with tag-tree order on your device.',
+  }, 'pdf', '/tools/'),
+  entry(qrScanner, 'utilities', '/utilities/'),
+  entry(seatingTool, 'utilities', '/utilities/'),
+  entry(folderInspector, 'utilities', '/utilities/'),
+  entry(omrSheet, 'utilities', '/utilities/'),
+  entry(csvChart, 'utilities', '/utilities/'),
+  entry(qrGenerator, 'utilities', '/utilities/'),
+  entry(qrLabelSheet, 'utilities', '/utilities/'),
   ...archiveTools.map(t => entry(t, 'archives', '/archives/')),
   ...businessDocuments.map(t => entry(t, 'business', '/business/')),
   ...planningTools.map(t => entry(t, 'planning', '/planning/')),

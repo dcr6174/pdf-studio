@@ -11,15 +11,15 @@ https://jellykit.site/tools/ascii-table/	developer		needs-review
 https://jellykit.site/tools/aspect-ratio/	design,utilities	/utilities/aspect-ratio	slug-match-needs-review
 https://jellykit.site/tools/audio-converter/	media		needs-review
 https://jellykit.site/tools/audio-fade/	media		needs-review
-https://jellykit.site/tools/audio-inspector/	media		needs-review
-https://jellykit.site/tools/audio-joiner/	media		needs-review
+https://jellykit.site/tools/audio-inspector/	media	/media/audio-inspector	partially-matched-staged
+https://jellykit.site/tools/audio-joiner/	media	/media/audio-joiner	staged-not-live
 https://jellykit.site/tools/audio-pitch/	media		needs-review
 https://jellykit.site/tools/audio-spectrogram/	media	/media/wav-spectrogram	partial
 https://jellykit.site/tools/audio-speed/	media		needs-review
-https://jellykit.site/tools/audio-tempo/	media		needs-review
+https://jellykit.site/tools/audio-tempo/	media	/media/audio-tempo	partially-matched-staged
 https://jellykit.site/tools/audio-trimmer/	media	/media/wav-trim	partial
 https://jellykit.site/tools/audio-volume/	media	/media/wav-gain	partial
-https://jellykit.site/tools/audio-waveform/	media		needs-review
+https://jellykit.site/tools/audio-waveform/	media	/media/audio-waveform	staged-not-live
 https://jellykit.site/tools/average-calculator/	utilities		needs-review
 https://jellykit.site/tools/avif-to-jpg/	images	/lab/png-to-jpg	partial
 https://jellykit.site/tools/avif-to-png/	images	/lab/jpg-to-png	partial
@@ -86,7 +86,7 @@ https://jellykit.site/tools/css-pattern-generator/	images,design		needs-review
 https://jellykit.site/tools/css-playground/	developer,design		needs-review
 https://jellykit.site/tools/css-shadow/	design		needs-review
 https://jellykit.site/tools/csv-analyzer/	data		needs-review
-https://jellykit.site/tools/csv-chart/	data		needs-review
+https://jellykit.site/tools/csv-chart/	data	/utilities/csv-chart	partially-matched-staged
 https://jellykit.site/tools/csv-cleaner/	data		needs-review
 https://jellykit.site/tools/csv-delimiter-converter/	data		needs-review
 https://jellykit.site/tools/csv-duplicates/	data		needs-review
@@ -148,7 +148,7 @@ https://jellykit.site/tools/file-size-analyzer/	files		needs-review
 https://jellykit.site/tools/file-type-detector/	files		needs-review
 https://jellykit.site/tools/film-grain/	images		needs-review
 https://jellykit.site/tools/find-replace/	text		needs-review
-https://jellykit.site/tools/folder-inspector/	files		needs-review
+https://jellykit.site/tools/folder-inspector/	files	/utilities/folder-inspector	partially-matched-staged
 https://jellykit.site/tools/font-inspector/	design		needs-review
 https://jellykit.site/tools/font-pairing/	design		needs-review
 https://jellykit.site/tools/fraction-calculator/	utilities		needs-review
@@ -305,38 +305,38 @@ https://jellykit.site/tools/path-case/	developer,text		needs-review
 https://jellykit.site/tools/pattern-generator/	images,design		needs-review
 https://jellykit.site/tools/pdf-add-date/	pdf		needs-review
 https://jellykit.site/tools/pdf-annotate/	pdf		needs-review
-https://jellykit.site/tools/pdf-attachments/	pdf		needs-review
-https://jellykit.site/tools/pdf-bates/	pdf		needs-review
+https://jellykit.site/tools/pdf-attachments/	pdf	/tools/extract-pdf-attachments	source-match
+https://jellykit.site/tools/pdf-bates/	pdf	/tools/bates-numbering	source-match
 https://jellykit.site/tools/pdf-booklet/	pdf	/tools/pdf-booklet	slug-match-needs-review
 https://jellykit.site/tools/pdf-change-password/	pdf,security		needs-review
 https://jellykit.site/tools/pdf-color-space/	pdf		needs-review
-https://jellykit.site/tools/pdf-compare/	pdf		needs-review
+https://jellykit.site/tools/pdf-compare/	pdf	/tools/compare-pdfs	partial
 https://jellykit.site/tools/pdf-compress/	pdf	/tools/compress-pdf	source-match
-https://jellykit.site/tools/pdf-crop/	pdf		needs-review
-https://jellykit.site/tools/pdf-delete-blank/	pdf		needs-review
-https://jellykit.site/tools/pdf-delete-pages/	pdf		needs-review
+https://jellykit.site/tools/pdf-crop/	pdf	/tools/crop-margins	source-match
+https://jellykit.site/tools/pdf-delete-blank/	pdf	/tools/remove-blank-pages	source-match
+https://jellykit.site/tools/pdf-delete-pages/	pdf	/tools/delete-pdf-pages	source-match
 https://jellykit.site/tools/pdf-duplicate/	pdf		needs-review
 https://jellykit.site/tools/pdf-editor/	pdf		needs-review
-https://jellykit.site/tools/pdf-extract-odd-even/	pdf		needs-review
-https://jellykit.site/tools/pdf-extract/	pdf		needs-review
-https://jellykit.site/tools/pdf-flatten/	pdf		needs-review
+https://jellykit.site/tools/pdf-extract-odd-even/	pdf	/tools/extract-odd-even-pages	source-match
+https://jellykit.site/tools/pdf-extract/	pdf	/tools/extract-pdf-pages	source-match
+https://jellykit.site/tools/pdf-flatten/	pdf	/tools/flatten-pdf-form-fields	source-match
 https://jellykit.site/tools/pdf-fonts/	pdf		needs-review
-https://jellykit.site/tools/pdf-header-footer/	pdf		needs-review
-https://jellykit.site/tools/pdf-images/	images,pdf		needs-review
+https://jellykit.site/tools/pdf-header-footer/	pdf	/tools/headers-and-footers	source-match
+https://jellykit.site/tools/pdf-images/	images,pdf	/tools/extract-pdf-images	source-match
 https://jellykit.site/tools/pdf-inspector/	pdf		needs-review
-https://jellykit.site/tools/pdf-interleave/	pdf		needs-review
+https://jellykit.site/tools/pdf-interleave/	pdf	/tools/alternate-and-mix	source-match
 https://jellykit.site/tools/pdf-margins/	pdf		needs-review
 https://jellykit.site/tools/pdf-merge/	pdf	/tools/merge-pdf	source-match
 https://jellykit.site/tools/pdf-n-up/	pdf		needs-review
 https://jellykit.site/tools/pdf-organizer/	pdf	/tools/organize-pdf	source-match
 https://jellykit.site/tools/pdf-page-counter/	pdf		needs-review
-https://jellykit.site/tools/pdf-page-dimensions/	pdf		needs-review
-https://jellykit.site/tools/pdf-page-numbers/	pdf		needs-review
+https://jellykit.site/tools/pdf-page-dimensions/	pdf	/tools/pdf-page-sizes	source-match
+https://jellykit.site/tools/pdf-page-numbers/	pdf	/tools/add-page-numbers	source-match
 https://jellykit.site/tools/pdf-presentation/	pdf		needs-review
-https://jellykit.site/tools/pdf-protect/	pdf,security		needs-review
+https://jellykit.site/tools/pdf-protect/	pdf,security	/tools/protect-pdf	source-match
 https://jellykit.site/tools/pdf-redact/	pdf,security		needs-review
-https://jellykit.site/tools/pdf-remove-metadata/	pdf,security		needs-review
-https://jellykit.site/tools/pdf-reorder/	pdf		needs-review
+https://jellykit.site/tools/pdf-remove-metadata/	pdf,security	/tools/remove-pdf-metadata	source-match
+https://jellykit.site/tools/pdf-reorder/	pdf	/tools/organize-pdf	source-match
 https://jellykit.site/tools/pdf-resize/	pdf		needs-review
 https://jellykit.site/tools/pdf-restrict/	pdf,security		needs-review
 https://jellykit.site/tools/pdf-reverse/	pdf		needs-review
@@ -353,8 +353,8 @@ https://jellykit.site/tools/pdf-to-jpg/	pdf	/tools/pdf-to-jpg	slug-match-needs-r
 https://jellykit.site/tools/pdf-to-png/	pdf	/tools/pdf-to-png	slug-match-needs-review
 https://jellykit.site/tools/pdf-to-text/	pdf,text	/tools/extract-text	source-match
 https://jellykit.site/tools/pdf-to-webp/	pdf	/tools/pdf-to-webp	slug-match-needs-review
-https://jellykit.site/tools/pdf-unlock/	pdf,security		needs-review
-https://jellykit.site/tools/pdf-version/	pdf		needs-review
+https://jellykit.site/tools/pdf-unlock/	pdf,security	/tools/unlock-pdf	source-match
+https://jellykit.site/tools/pdf-version/	pdf	/tools/pdf-document-info	source-match
 https://jellykit.site/tools/pdf-viewer/	pdf	/tools/pdf-reader	source-match
 https://jellykit.site/tools/pdf-watermark/	pdf		needs-review
 https://jellykit.site/tools/pdf-word-counter/	pdf	/tools/pdf-word-counter	slug-match-needs-review
@@ -377,10 +377,10 @@ https://jellykit.site/tools/profile-picture-maker/	social		needs-review
 https://jellykit.site/tools/profit-margin/	business	/utilities/profit-margin	slug-match-needs-review
 https://jellykit.site/tools/proforma-invoice/	business		needs-review
 https://jellykit.site/tools/proportion-calculator/	utilities		needs-review
-https://jellykit.site/tools/purchase-order/	business		needs-review
+https://jellykit.site/tools/purchase-order/	business	/business/purchase-order	partially-matched-staged
 https://jellykit.site/tools/px-to-rem/	developer,design,utilities		needs-review
-https://jellykit.site/tools/qr-generator/	utilities,business,social		needs-review
-https://jellykit.site/tools/qr-scanner/	utilities		needs-review
+https://jellykit.site/tools/qr-generator/	utilities,business,social	/utilities/qr-generator	staged-not-live
+https://jellykit.site/tools/qr-scanner/	utilities	/utilities/qr-scanner	staged-not-live
 https://jellykit.site/tools/quadratic-solver/	utilities		needs-review
 https://jellykit.site/tools/query-string-builder/	developer	/utilities/query-string-builder	slug-match-needs-review
 https://jellykit.site/tools/query-string-parser/	developer	/utilities/query-string-parser	slug-match-needs-review
@@ -452,7 +452,7 @@ https://jellykit.site/tools/sort-lines/	text	/utilities/sort-lines	slug-match-ne
 https://jellykit.site/tools/spacing-calculator/	design		needs-review
 https://jellykit.site/tools/speed-converter/	utilities		needs-review
 https://jellykit.site/tools/split-bill/	utilities	/utilities/split-bill	slug-match-needs-review
-https://jellykit.site/tools/sprite-sheet-generator/	images,developer,design		needs-review
+https://jellykit.site/tools/sprite-sheet-generator/	images,developer,design	/lab/sprite-sheet-generator	partially-matched-staged
 https://jellykit.site/tools/sql-formatter/	developer		needs-review
 https://jellykit.site/tools/sql-in-clause/	developer		needs-review
 https://jellykit.site/tools/sql-insert-generator/	developer		needs-review
@@ -538,6 +538,7 @@ https://jellykit.site/tools/working-days/	utilities		needs-review
 https://jellykit.site/tools/world-clock/	utilities		needs-review
 https://jellykit.site/tools/x-header-image/	social		needs-review
 https://jellykit.site/tools/x-post-image/	social		needs-review
+https://jellykit.site/tools/xlsx-to-pdf/	pdf	/tools/spreadsheet-to-pdf	partial
 https://jellykit.site/tools/xml-formatter/	developer		needs-review
 https://jellykit.site/tools/xml-validator/	developer		needs-review
 https://jellykit.site/tools/yaml-formatter/	developer		needs-review

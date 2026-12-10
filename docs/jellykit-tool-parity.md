@@ -1,8 +1,8 @@
 # JellyKit coverage benchmark
 
-Snapshot: 2026-12-08. This is a feature benchmark, not a plan to copy another
+Inventory snapshot: 2026-12-10. This is a feature benchmark, not a plan to copy another
 site's code, branding, text or design. The [row-by-row inventory](jellykit-tool-parity.tsv)
-lists the 548 distinct tool URLs published in JellyKit's category pages. The same
+lists the 549 distinct canonical tool URLs in JellyKit’s December 10 sitemap. The same
 URL can appear in multiple categories. Career points to a sponsor, so it is not
 a tool. Sponsor links, presets and renamed variants are not independent workflow
 counts for our 1,200-tool goal.
@@ -31,3 +31,127 @@ gaps without promising layout fidelity or sending documents to a server. Expand
 beyond Office with true image and media format support, archive handling, business
 documents and social graphics. Check type decoding and real downloaded bytes for
 each new format; use distinct routes only for distinct work.
+
+## Current release queue
+
+The December 8 benchmark listed 548 top-level tool routes. The December 10
+sitemap added one: Excel to PDF. Registry aliases, translated routes and repeated
+category links are not additional tools. The PDF Studio sitemap is only a route
+discovery aid; existing formats and results still have to be compared.
+
+- Audio Joiner: absent from the public PDF Studio catalog. The next batch
+  stages a local stereo WAV export from 2–12 browser-decodable clips,
+  with reorder, silent gaps and crossfades. This is not a live parity claim.
+- Audio Fade: the live PCM16 WAV fade-in and fade-out are separate tools;
+  compare accepted formats and the ability to set both ends in a single run.
+- Audio Tempo: the current WAV speed tool changes pitch along with speed.
+  Pitch-preserving tempo is a separate workflow and remains open.
+- QR Code Scanner: the live catalog did not offer this reader. Staging supports
+  photos and screenshots, an optional camera preview, and plain-text copy/download.
+  The tool stops the camera when it reads a code and never navigates to decoded URLs.
+- Waveform Viewer: processing pages already showed small previews, but did not
+  export a standalone waveform. The new workflow renders separate stereo
+  channels with time labels and saves a configurable PNG. No upload; decoding
+  uses browser codecs. This is not a spectrogram or a loudness meter.
+- QR Code Generator: standalone generation complements the staged scanner.
+  Link, Unicode text, guest Wi-Fi and vCard modes share one workflow and export
+  PNG or SVG. Compare JellyKit’s separate Wi-Fi/contact routes as modes,
+  not additional PDF Studio tools. A Wi-Fi code can reveal the credentials.
+- Sprite Sheet Generator: staging assembles still PNG, JPEG and WebP inputs
+  locally without rescaling them and exports the PNG plus optional JSON/CSS
+  coordinates as a ZIP. Exact feature equivalence with the reference remains
+  open; no live parity is claimed.
+
+- Audio Inspector: staged, read-only WAV/MP3 metadata and structured JSON.
+  It reports supported tags and encoded audio properties; it does not preview a
+  waveform. The separate Waveform Viewer supplies visual analysis. JellyKit
+  feature parity is partial, and neither staged route is live.
+
+## Existing PDF workflows to test
+
+December 10 audit: the TSV now maps 19 reference jobs to existing PDF Studio
+routes. `source-match` means a corresponding job was located, not that its
+outputs or every option have been verified. These rows do not add new tools to
+the 15-tool batch. The December 10 sitemap matches the previous inventory plus
+one Excel-to-PDF route. The PDF category now links 63 tools. The existing PDF
+Studio spreadsheet exporter covers the basic task, but chart and layout fidelity
+remain unverified against the reference.
+
+- Compare PDFs is an upgrade to the existing route. PDF Studio has a
+  side-by-side view and optional swipe; JellyKit also documents overlay,
+  blink, difference and per-page scores. Use two synthetic files: page 1
+  unchanged, a revised amount on page 2, and one extra revised page. Check
+  that changed regions are visible and that an unpaired page is not scored
+  as unchanged. A visual score must not imply semantic equivalence.
+- For attachment extraction, embed a fictional TXT and tiny PNG with known
+  bytes. Check both names and exact bytes in the ZIP, and test the empty
+  case. Separately check individual downloads and additional attachment
+  types before claiming full feature parity.
+- Compare form flattening to the dedicated **Flatten form fields** route,
+  not the full-document rasterization tool. Compare automatic crop to the
+  separate **Crop PDF to content** workflow, and rendered PNG/JPG pages to
+  page export, not embedded-image extraction.
+- Compare the version checker against PDF Document Info with separate
+  fixtures for tagging, encryption and fast web view. Treat color-space
+  inspection as a candidate gap, not a new tool until existing inspection
+  behavior has been checked.
+
+### ToolAdda gap covered in part
+
+- [ToolAdda’s QR & Barcode Label Sheets](https://tooladda.online/qr-barcode-label-sheet-generator.html)
+  maps to the staged QR Label Sheet Maker at `/utilities/qr-label-sheet`.
+  It prints multiple QR values or copies into a vector PDF on A4 or US Letter,
+  with three cut-out layouts. One-dimensional barcode layouts and CSV file
+  import are not implemented. Count the multi-label print job once, separately
+  from the single-code generator. The physical output still needs a print proof.
+
+### CSV Charts and status checks
+
+- CSV Charts has bar, line, histogram, scatter and pie views, an
+  exact-values table and local SVG export or printing. It accepts UTF-8 CSV
+  by paste or file, up to 256 KiB, 200 data rows and 32 columns. Large-file
+  worker coverage remains open; the route is staged only.
+- `partially-matched-staged` identifies a usable staging implementation with
+  known limits relative to the reference, not a live claim. After building,
+  run `node checks/verify-jellykit-coverage.mjs` to catch malformed rows, duplicate
+  reference URLs and missing canonical routes for staged/live entries.
+
+- [ToolAdda's OMR sheet maker](https://tooladda.online/omr-sheet-generator.html)
+  maps in part to the staged, browser-local OMR Practice Sheet Maker. It makes
+  printable A4 and Letter PDFs with 1–200 questions and 2–6 choices; it is for
+  practice and manual marking, not an optical-scanner template or a grading
+  tool. It is not a JellyKit inventory row or a live claim.
+
+- Pitch-preserving Audio Tempo at `/media/audio-tempo` stages a WAV-only
+  browser-local workflow. It exports mono or stereo PCM16 WAV at 0.75×–1.5×
+  without transposing the recording, for supported 16–48 kHz clips under the
+  size and duration limits. JellyKit's audio/video scope remains partial; this
+  is not a live claim or a replacement for the existing speed-and-pitch tool.
+
+- The [ToolAdda Exam Seating Planner](https://tooladda.online/exam-seating-planner.html)
+  maps in part to the staged browser-local Exam Seating Planner. It assigns
+  IDs to desks deterministically, with optional alternate-desk spacing,
+  printable room views and CSV. It does not verify same-class separation
+  and does not offer attendance, door notices, a separate roll index or
+  fairness guarantees. Use short IDs instead of names.
+- CSV Pseudonymizer is an additional privacy-first workflow, not a JellyKit
+  denominator row. It replaces chosen values consistently within one CSV,
+  does not export a lookup file, and flags likely formulas in retained
+  cells. Repeated patterns and untouched columns can still identify people.
+  This is not anonymization.
+
+- PDF Reading Order Review compares PDF.js extracted text order with the
+  order of linked text runs in a page's tag tree. It is a separate local
+  review action, not a generic document info preset. It does not assess
+  alternative text, keyboard tab sequence or screen-reader behavior,
+  repair tags, or certify accessibility. Partial and untagged results
+  are shown explicitly.
+
+- Folder Inspector is a picker-based browser-local review of file and byte
+  totals, largest relative names and grouped extensions. The JSON report
+  includes filenames, never file contents, and may omit empty folders or
+  items withheld by the browser. Physical phone folder selection remains
+  browser-dependent.
+- Purchase Order Maker is the buyer-to-supplier document workflow, separate
+  from a seller's quote or invoice. It exports a searchable PDF with
+  itemized costs, manual tax and shipping, and does not send or place orders.
