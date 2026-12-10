@@ -1,4 +1,3 @@
-https://jellykit.site/tools/xlsx-to-pdf/	pdf	/tools/spreadsheet-to-pdf	partial
 reference_url	categories	pdf_studio_path	status
 https://jellykit.site/tools/add-caption/	images,social	/lab/add-text-to-photo	partial
 https://jellykit.site/tools/add-days/	utilities	/utilities/add-days	slug-match-needs-review
@@ -539,6 +538,7 @@ https://jellykit.site/tools/working-days/	utilities		needs-review
 https://jellykit.site/tools/world-clock/	utilities		needs-review
 https://jellykit.site/tools/x-header-image/	social		needs-review
 https://jellykit.site/tools/x-post-image/	social		needs-review
+https://jellykit.site/tools/xlsx-to-pdf/	pdf	/tools/spreadsheet-to-pdf	partial
 https://jellykit.site/tools/xml-formatter/	developer		needs-review
 https://jellykit.site/tools/xml-validator/	developer		needs-review
 https://jellykit.site/tools/yaml-formatter/	developer		needs-review
