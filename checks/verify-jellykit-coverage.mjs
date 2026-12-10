@@ -5,7 +5,7 @@ const read=path=>readFileSync(new URL('../'+path,import.meta.url),'utf8');
 const [header,...lines]=read('docs/jellykit-tool-parity.tsv').trimEnd().split(/\r?\n/);
 assert.equal(header,'reference_url\tcategories\tpdf_studio_path\tstatus','the column header must be first');
 const categories=new Set('business data design developer files images media pdf security social text utilities'.split(' '));
-const statuses=new Set(['needs-review','partial','partial-text-only','slug-match-needs-review','source-match','split-across-existing-utilities','staged-not-live','partially-matched-staged','verified-live']);
+const statuses=new Set(['needs-review','partial','partial-text-only','slug-match-needs-review','source-match','split-across-existing-utilities','staged-not-live','partially-matched-staged','partially-matched-live','live-needs-parity-review','verified-live']);
 const seen=new Set();
 const sitemap=read('public/sitemap.xml');
 const paths=new Set([...sitemap.matchAll(/<loc>https:\/\/pdf-studio\.in([^<]*)<\/loc>/g)].map(m=>m[1]));
@@ -23,6 +23,6 @@ for(const line of lines){
  assert.ok(statuses.has(status),`unknown status: ${line}`);
  if(path)assert.match(path,/^\/(?:[a-z0-9-]+\/)*[a-z0-9-]+$/);
  else assert.ok(status==='needs-review'||status==='split-across-existing-utilities',`missing destination: ${line}`);
- if(status==='staged-not-live'||status==='partially-matched-staged'||status==='verified-live')assert.ok(paths.has(path),`missing canonical tool route: ${path}`);
+ if(['staged-not-live','partially-matched-staged','partially-matched-live','live-needs-parity-review','verified-live'].includes(status))assert.ok(paths.has(path),`missing canonical tool route: ${path}`);
 }
 console.log(`PASS: ${seen.size} unique reference rows, valid statuses and canonical links for staged/live claims.`);

@@ -1,0 +1,17 @@
+import assert from 'node:assert/strict';
+import {auditFilenames,filenameGuides,maxNames,maxNameInput} from '../lib/filename-collision-audit.ts';
+const [project,windows]=filenameGuides.map(guide=>auditFilenames(guide.source));
+assert.deepEqual(project,{checked:3,collisions:[{key:'draft.pdf',members:[{name:'Draft.pdf',line:1},{name:'draft.PDF',line:2}]}],warnings:[]});
+assert.equal(windows.checked,4);
+assert.equal(windows.collisions.length,1);
+assert.equal(windows.collisions[0].key,'q1_final.pdf');
+assert.deepEqual(windows.warnings.map(item=>item.name),['Q1:final.pdf','NUL.txt','minutes.txt.']);
+assert.deepEqual(auditFilenames('résumé.txt\r\nre\u0301sume\u0301.TXT\r\n\r\nReport.\nREPORT   ').collisions.map(g=>[g.key,g.members.map(x=>x.line)]),[['résumé.txt',[1,2]],['report',[4,5]]]);
+assert.deepEqual(auditFilenames('c:/notes\nnotes\nCOM¹.draft\nLPT2.file').warnings.map(x=>x.line),[1,3,4]);
+assert.equal(auditFilenames('c:/notes\nnotes').collisions.length,0);
+assert.equal(auditFilenames('అ'.repeat(100)).warnings.length,1);
+assert.equal(auditFilenames('..').warnings[0].reasons.length,2);
+assert.throws(()=>auditFilenames('\n'),/at least one/);
+assert.throws(()=>auditFilenames('x'.repeat(maxNameInput+1)),/250,000/);
+assert.throws(()=>auditFilenames('x\n'.repeat(maxNames+1)),/5,000/);
+console.log('PASS: both filename audit guides; Unicode, case, trailing characters, named devices, path separators and limits.');

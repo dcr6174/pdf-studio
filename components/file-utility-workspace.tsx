@@ -1,13 +1,14 @@
 'use client';
 import {useEffect,useRef,useState} from 'react';
-import {ArrowLeft,ArrowRight,Clipboard,Download,FileUp,FlaskConical,LockKeyhole,RotateCcw} from 'lucide-react';
+import {ArrowLeft,ArrowRight,ArrowLeftRight,Clipboard,Download,FileUp,FlaskConical,LockKeyhole,RotateCcw} from 'lucide-react';
 import Link from '@/components/browser-link';
 import {defaultFileValues,fileCountLabel,getFileTool,runFileTool,validFileCount,type FileResult} from '@/lib/file-tools';
 import './everyday-tools.css';
 
-const runLabels:Record<string,string>={'file-sha-256':'Get SHA-256','file-sha-384':'Get SHA-384','file-sha-512':'Get SHA-512','file-compare':'Compare files','file-signature':'Inspect signature','file-hex-preview':'Show hex view','file-to-base64':'Convert to Base64','base64-to-file':'Decode to file','utf8-file-validator':'Check UTF-8','remove-utf8-bom':'Remove BOM','normalize-file-newlines':'Fix line endings','file-information':'Show file details','srt-to-vtt':'Convert to WebVTT','vtt-to-srt':'Convert to SRT','subtitle-transcript':'Extract transcript','subtitle-timing-report':'Check timing','image-requirements-audit':'Check photo','attachment-size-budget':'Check size budget','find-duplicate-files':'Find duplicates','utf16-to-utf8-file':'Convert to UTF-8','text-file-line-length-audit':'Check line length','pptx-text-to-pdf':'Create PDF'};
+const runLabels:Record<string,string>={'file-sha-256':'Get SHA-256','file-sha-384':'Get SHA-384','file-sha-512':'Get SHA-512','file-compare':'Compare files','file-signature':'Inspect signature','file-hex-preview':'Show hex view','file-to-base64':'Convert to Base64','base64-to-file':'Decode to file','utf8-file-validator':'Check UTF-8','remove-utf8-bom':'Remove BOM','normalize-file-newlines':'Fix line endings','file-information':'Show file details','srt-to-vtt':'Convert to WebVTT','vtt-to-srt':'Convert to SRT','subtitle-transcript':'Extract transcript','subtitle-timing-report':'Check timing','subtitle-trim-overlaps':'Trim overlaps','subtitle-offset':'Shift subtitles','csv-header-compare':'Compare headers','jpeg-exif-audit':'Inspect JPEG metadata','image-requirements-audit':'Check photo','attachment-size-budget':'Check size budget','find-duplicate-files':'Find duplicates','utf16-to-utf8-file':'Convert to UTF-8','text-file-line-length-audit':'Check line length','pptx-visual-to-pdf':'Create PDF','pptx-text-to-pdf':'Create PDF'};
 export function FileUtilityWorkspace({slug}:{slug:string}){
  const tool=getFileTool(slug);
+ const compareHeaders=slug==='csv-header-compare';
  const [options,setOptions]=useState<Record<string,string>>(()=>tool?defaultFileValues(tool):{});
  const [files,setFiles]=useState<File[]>([]),[result,setResult]=useState<FileResult|null>(null),[error,setError]=useState(''),[busy,setBusy]=useState(false),[notice,setNotice]=useState('');
  const input=useRef<HTMLInputElement>(null),output=useRef<HTMLTextAreaElement>(null),request=useRef(0);
@@ -37,9 +38,10 @@ export function FileUtilityWorkspace({slug}:{slug:string}){
   <form className="everyday-editor" onSubmit={e=>{e.preventDefault();if(validFileCount(tool,files.length)&&!busy)void process(files);}}>
    <div className="everyday-pane"><div className="everyday-pane-header"><span className="everyday-step" aria-hidden="true">01</span><h2>Choose {fileCountLabel(tool)}</h2><button type="button" className="everyday-button everyday-sample" onClick={()=>{const next=tool.sample(),defaults=defaultFileValues(tool);setOptions(defaults);reset(next);void process(next,defaults);}}><FlaskConical size={16} aria-hidden="true"/> Try sample</button></div>
     <div className="everyday-pane-content">
-     <input ref={input} type="file" multiple={(tool.maxCount??tool.count)>1} hidden onChange={e=>{const selected=Array.from(e.target.files??[]);if(selected.length)choose(selected);e.target.value='';}}/>
+     <input ref={input} type="file" accept={slug==='jpeg-exif-audit'?'.jpeg,.jpg,image/jpeg':slug==='subtitle-offset'?'.srt,application/x-subrip':undefined} multiple={(tool.maxCount??tool.count)>1} hidden onChange={e=>{const selected=Array.from(e.target.files??[]);if(selected.length)choose(selected);e.target.value='';}}/>
      <button type="button" className="everyday-file-picker" onClick={()=>input.current?.click()}><FileUp size={28} aria-hidden="true"/><strong>{files.length?((tool.maxCount??tool.count)>1?'Choose different files':'Choose a different file'):(tool.maxCount??tool.count)>1?'Select files':'Select file'}</strong><span>Up to {tool.maxBytes/1048576} MiB per file{tool.maxBatchBytes?' · '+tool.maxBatchBytes/1048576+' MiB total':''}</span></button>
-     {files.length>0&&<ul className="everyday-file-list">{files.map((f,i)=><li key={i}><strong>{f.name}</strong><span>{f.size.toLocaleString()} bytes</span></li>)}</ul>}
+     {files.length>0&&<ul className="everyday-file-list">{files.map((f,i)=><li key={i}><strong>{compareHeaders&&i<2?(i===0?'Reference: ':'Candidate: '):''}{f.name}</strong><span>{f.size.toLocaleString()} bytes</span></li>)}</ul>}
+     {compareHeaders&&files.length===2&&<button type="button" className="everyday-button" onClick={()=>reset([files[1],files[0]])}><ArrowLeftRight size={16} aria-hidden="true"/> Swap reference and candidate</button>}
      {files.length>0&&!validFileCount(tool,files.length)&&<p>Select {fileCountLabel(tool)} together.</p>}
      {!!tool.fields?.length&&<fieldset className="file-utility-settings"><legend>Requirements</legend>{tool.fields.map(f=>{
       const change=(value:string)=>{setOptions({...options,[f.id]:value});reset(files);};
@@ -51,6 +53,7 @@ export function FileUtilityWorkspace({slug}:{slug:string}){
    <div className="everyday-pane everyday-output" aria-busy={busy}><div className="everyday-pane-header"><span className="everyday-step" aria-hidden="true">02</span><h2><label htmlFor="file-utility-output">Result</label></h2></div><div className="everyday-pane-content"><textarea id="file-utility-output" ref={output} readOnly value={result?.summary??''} placeholder="Your result will appear here."/></div><div className="everyday-pane-actions"><button type="button" className="everyday-button" disabled={!result} onClick={()=>void copy()}><Clipboard size={16} aria-hidden="true"/> Copy report</button><button type="button" className="everyday-button" disabled={!result} onClick={download}><Download size={16} aria-hidden="true"/> {result?.download?'Download file':'Download report'}</button></div></div>
   </form>
   <p role="status" className="everyday-notice">{notice||(result?'Result ready.':'')}</p>
+  {slug==='jpeg-exif-audit'&&<p className="everyday-privacy">Reports may include the camera model and capture time. Check them before sharing. This tool does not change or clean the JPEG.</p>}
   <p className="everyday-privacy">Files are read locally. No file content or filename is uploaded. A matching signature or checksum does not establish whether a file is safe.</p>
  </section>;
 }

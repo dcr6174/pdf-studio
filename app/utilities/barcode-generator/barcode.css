@@ -1,0 +1,22 @@
+.linbar-shell{margin:auto;max-width:1440px;padding:clamp(14px,3vw,40px)}
+.linbar-header{margin-bottom:20px}
+.linbar-header h1,.linbar-article h1{font-size:clamp(30px,5vw,52px);line-height:1.12;margin:8px 0}
+.linbar-shell p,.linbar-shell li{line-height:1.55}
+.linbar-grid{display:grid;grid-template-columns:minmax(0,.85fr) minmax(0,1.15fr);gap:18px;align-items:start}
+.linbar-card{min-width:0;border:1px solid var(--line,#a4adc0);border-radius:20px;padding:clamp(14px,2.7vw,30px)}
+.linbar-card h2{font-size:1.16rem;margin:0 0 12px}
+.linbar-card label{display:block;font-weight:650}
+.linbar-card :is(input,select){display:block;width:100%;box-sizing:border-box;min-height:44px;margin:6px 0 14px;padding:8px;border:1px solid var(--line,#a4adc0);border-radius:10px;background:transparent;color:inherit;font:inherit}
+.linbar-card button{min-height:44px;padding:8px 14px;border:1px solid var(--line,#a4adc0);border-radius:10px;background:transparent;color:inherit;font:inherit;font-weight:650;cursor:pointer}
+.linbar-card button.linbar-primary{background:#4131a5;color:#fff;border-color:transparent}
+.linbar-card button:disabled{opacity:.55;cursor:default}
+.linbar-shell :is(a,select,input,button):focus-visible{outline:2px solid currentColor;outline-offset:3px}
+.linbar-paper{max-width:440px;margin:14px 0;background:#fff;border-radius:8px;border:1px solid #a4adc0;overflow:hidden}
+.linbar-paper svg{display:block;width:100%;height:auto}
+.linbar-result{font-weight:700;overflow-wrap:anywhere}
+.linbar-actions{display:flex;flex-wrap:wrap;gap:8px}
+.linbar-guides{margin-top:18px}
+.linbar-guides a,.linbar-article a{display:flex;align-items:center;min-height:44px;width:fit-content}
+.linbar-article{max-width:820px;margin:auto}
+.linbar-article li{margin-block:10px}
+@media(max-width:760px){.linbar-grid{grid-template-columns:minmax(0,1fr)}.linbar-actions button{flex:1 1 max-content}}

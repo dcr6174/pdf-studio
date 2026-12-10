@@ -4,6 +4,7 @@ import {decodeWav,encodeWav,processWav,sampleWav,wavInfo,MAX_WAV_BYTES} from '..
 const pcm=(samples,channels=1)=>({rate:8000,channels,samples:Int16Array.from(samples)});
 const edit=(slug,samples,values={},channels=1)=>processWav(pcm(samples,channels),slug,values);
 assert.equal(audioTools.filter(tool=>tool.slug.startsWith('wav-')&&!tool.analysis).length,20);
+for(const slug of ['wav-peak-audit','wav-stereo-audit','wav-spectrogram'])assert.equal(audioTools.find(tool=>tool.slug===slug)?.analysis,true,slug);
 assert.equal(new Set(audioTools.map(t=>t.slug)).size,audioTools.length);
 const sample=sampleWav(),bytes=encodeWav(sample),decoded=decodeWav(bytes);
 assert.equal(decoded.rate,16000);assert.equal(decoded.channels,2);

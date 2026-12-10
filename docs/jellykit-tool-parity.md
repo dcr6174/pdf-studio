@@ -5,7 +5,7 @@ site's code, branding, text or design. The [row-by-row inventory](jellykit-tool-
 lists the 549 distinct canonical tool URLs in JellyKit’s December 10 sitemap. The same
 URL can appear in multiple categories. Career points to a sponsor, so it is not
 a tool. Sponsor links, presets and renamed variants are not independent workflow
-counts for our 1,200-tool goal.
+counts for our 2,000+ distinct verified workflow goal.
 
 The list begins a feature audit. A matching slug is not proof of parity.
 Source matches have a plausible counterpart in PDF Studio but are not necessarily
@@ -13,6 +13,22 @@ tested against all inputs/settings. Partial means the stated scope differs;
 review before marking a tool equivalent. Only verify a workflow after comparing
 file formats, input options, output and limitations, then running an example on
 desktop and mobile. No placeholders, no external forwarding pages counted as tools.
+
+## Other reference catalogs
+
+Use the [ToolsAdda parity ledger](toolsadda-tool-parity.tsv) alongside this JellyKit
+ledger. The December 10 public inventories come from [ToolsAdda.com’s sitemap](https://toolsadda.com/sitemap.xml)
+and [ToolAdda.online’s sitemap](https://tooladda.online/sitemap.xml). They are separate
+sites. The snapshot removes known home, information, and guide URLs. Its remaining
+entries are **audit candidates**, not independent tool counts. Same-slug mappings
+are hints, and one confirmed workflow still counts only once across all reference
+sites. Rent Receipt Maker is staged with narrower scope than the reference; there
+is no annual batch, signature capture or tax-eligibility calculation. The
+December 10 snapshot has 293 ToolsAdda.com and 160 ToolAdda.online candidates
+after those filters, 85 provisional same-slug matches and no full parity claims.
+The staged salary slip prints amounts entered by the user (no deductions rules or
+bulk payroll). Markdown-to-PNG renders a bounded inert subset locally rather than
+loading remote images, script, raw HTML, website content or CSS.
 
 ## Office converter first pass
 
@@ -23,7 +39,7 @@ desktop and mobile. No placeholders, no external forwarding pages counted as too
 | PDF → Excel | /tools/pdf-to-spreadsheet | Generates XLSX from selectable text rows; layout is heuristic. |
 | Excel → PDF | /tools/spreadsheet-to-pdf | Accepts XLSX, XLS, CSV; exports selected sheet text rows. Charts, pictures and original formatting are not reconstructed. |
 | PDF → PowerPoint | /tools/pdf-to-powerpoint | Generates a PPTX with page images on slides, not editable source graphics. |
-| PowerPoint → PDF | /utilities/pptx-text-to-pdf | New browser-local PPTX text export. Preserves slide order and readable text, not deck appearance, legacy PPT, charts, notes or transitions. Full-layout export stays a separate guide. |
+| PowerPoint → PDF | /utilities/pptx-text-to-pdf and /utilities/pptx-visual-to-pdf | The existing local text export remains. The staged visual route supports a strict subset: visible blank layouts with explicit backgrounds, supported text, simple geometry and embedded PNG/JPEG. Complex decks are rejected, not approximated silently; use a native Office export for full fidelity. |
 
 Next: test complex Office fixtures (multipage reports, merged cells, formula
 results, image-only presentations, multilingual text); improve the highest-value
@@ -39,33 +55,28 @@ sitemap added one: Excel to PDF. Registry aliases, translated routes and repeate
 category links are not additional tools. The PDF Studio sitemap is only a route
 discovery aid; existing formats and results still have to be compared.
 
-- Audio Joiner: absent from the public PDF Studio catalog. The next batch
-  stages a local stereo WAV export from 2–12 browser-decodable clips,
-  with reorder, silent gaps and crossfades. This is not a live parity claim.
-- Audio Fade: the live PCM16 WAV fade-in and fade-out are separate tools;
-  compare accepted formats and the ability to set both ends in a single run.
-- Audio Tempo: the current WAV speed tool changes pitch along with speed.
-  Pitch-preserving tempo is a separate workflow and remains open.
-- QR Code Scanner: the live catalog did not offer this reader. Staging supports
-  photos and screenshots, an optional camera preview, and plain-text copy/download.
-  The tool stops the camera when it reads a code and never navigates to decoded URLs.
-- Waveform Viewer: processing pages already showed small previews, but did not
-  export a standalone waveform. The new workflow renders separate stereo
-  channels with time labels and saves a configurable PNG. No upload; decoding
-  uses browser codecs. This is not a spectrogram or a loudness meter.
-- QR Code Generator: standalone generation complements the staged scanner.
-  Link, Unicode text, guest Wi-Fi and vCard modes share one workflow and export
-  PNG or SVG. Compare JellyKit’s separate Wi-Fi/contact routes as modes,
-  not additional PDF Studio tools. A Wi-Fi code can reveal the credentials.
-- Sprite Sheet Generator: staging assembles still PNG, JPEG and WebP inputs
-  locally without rescaling them and exports the PNG plus optional JSON/CSS
-  coordinates as a ZIP. Exact feature equivalence with the reference remains
-  open; no live parity is claimed.
+Batch 01 went live on December 10, 2026: 15 browser-local workflows and 30
+guides returned HTTP 200 and their canonical URLs were checked. This is a
+deployment milestone, not full JellyKit or ToolsAdda parity.
+`live-needs-parity-review` marks a live counterpart whose exact reference equivalence
+remains unverified. `partially-matched-live` marks a live implementation with known
+scope differences. Neither status means `verified-live` against the reference.
 
-- Audio Inspector: staged, read-only WAV/MP3 metadata and structured JSON.
-  It reports supported tags and encoded audio properties; it does not preview a
-  waveform. The separate Waveform Viewer supplies visual analysis. JellyKit
-  feature parity is partial, and neither staged route is live.
+- Audio Joiner exports stereo WAV from 2–12 browser-decodable clips, with
+  reorder, silent gaps and crossfades. The additional WAV Audio Tempo changes
+  timing without deliberately changing pitch; scope is bounded PCM16 WAV.
+- Audio Fade remains split into two existing PCM16 WAV routes; compare formats
+  and setting both ends in one operation before declaring a match.
+- QR Scanner reads a photo or screenshot or uses an optional camera preview.
+  It stops the camera on success and never opens decoded URLs automatically.
+  QR Generator handles links, text, guest Wi-Fi and vCard in one workflow, with
+  PNG and SVG export. A Wi-Fi barcode exposes the credential inside it.
+- Waveform Viewer exports a timed channel-oriented PNG, not a spectrogram,
+  loudness report or metadata inspector. Audio Inspector separately reports
+  supported WAV/MP3 fields and tags as JSON.
+- Sprite Sheet Generator uses still PNG/JPEG/WebP without rescaling, and
+  exports a PNG or ZIP with CSS/JSON positions. Other input/animation options
+  have not been verified against the reference.
 
 ## Existing PDF workflows to test
 

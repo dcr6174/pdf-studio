@@ -44,6 +44,8 @@ export async function UtilityNotes({tool}:{tool:UtilityRow}){
  const pdf=tool.slug==='pptx-text-to-pdf'?[
   {href:'/guides/powerpoint-to-pdf',title:'Keep the original slide appearance',description:'Export a full-layout PDF in PowerPoint, then review it in PDF Studio.'},
   ...pdfCard('pdf-to-powerpoint'),
+ ]:tool.slug==='jpeg-exif-audit'?[
+  {href:'/lab/image-metadata-remover',title:'Remove image metadata',description:'Make a separate copy with supported descriptive tags removed, then inspect it again.'},
  ]:tool.category==='Text'?[...pdfCard('pdf-word-counter'),...pdfCard('extract-text')]:[];
  return <div className="utility-below">
   {related.length>0&&<nav className="utility-related-panel" aria-labelledby="utility-related-heading">

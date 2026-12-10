@@ -1,0 +1,21 @@
+.peak-audit-page{box-sizing:border-box;width:100%;max-width:1100px;margin:0 auto;padding:28px 20px 90px;color:var(--foreground)}
+.peak-audit-page h1{font-size:clamp(28px,4.5vw,48px);line-height:1.15;margin:8px 0;letter-spacing:-.035em}
+.peak-audit-page p{color:var(--muted);line-height:1.5;overflow-wrap:anywhere}
+.peak-audit-back{display:inline-flex;align-items:center;min-height:44px;color:var(--primary);font-weight:650}
+.peak-audit-heading{display:flex;align-items:flex-start;justify-content:space-between;gap:18px;margin:18px 0 26px}
+.peak-audit-eyebrow{font-size:12px;font-weight:700;letter-spacing:.07em}
+.peak-audit-local{font-size:12px;border:1px solid var(--border);padding:9px 12px;border-radius:999px;white-space:nowrap}
+.peak-audit-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px}
+.peak-audit-panel{border:1px solid var(--border);border-radius:18px;background:var(--card);min-width:0;padding:20px}
+.peak-audit-panel h2{margin:0 0 14px;font-size:18px}
+.peak-audit-drop{display:grid;place-content:center;gap:8px;width:100%;min-height:115px;padding:16px;border:2px dashed var(--border);border-radius:14px;color:var(--foreground);background:transparent;cursor:pointer}
+.peak-audit-drop:hover{border-color:var(--primary)}
+.peak-audit-drop span{font-size:13px}
+.peak-audit-samples{display:grid;gap:8px}
+.peak-audit-primary{width:100%;min-height:44px;padding:10px;border:1px solid var(--border);border-radius:10px;background:var(--card);color:var(--foreground);font-weight:650;cursor:pointer}
+.peak-audit-primary:hover{border-color:var(--primary)}
+.peak-audit-page :is(button,a):focus-visible{outline:2px solid var(--primary);outline-offset:3px}
+.peak-audit-page dl{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px 12px;padding:8px 0;font-variant-numeric:tabular-nums}
+.peak-audit-page dd{margin:0;text-align:right}
+.peak-audit-error{border-left:3px solid var(--destructive,#cb4545);padding-left:10px}
+@media(max-width:700px){.peak-audit-grid{grid-template-columns:1fr}.peak-audit-heading{flex-direction:column;gap:8px}.peak-audit-page{padding:20px 14px 85px}.peak-audit-panel{padding:16px}}
