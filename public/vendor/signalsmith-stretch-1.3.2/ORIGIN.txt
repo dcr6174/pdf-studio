@@ -1,0 +1,5 @@
+Signalsmith Stretch 1.3.2. The .mjs file is unchanged from the official npm release.
+https://github.com/Signalsmith-Audio/signalsmith-stretch
+https://registry.npmjs.org/signalsmith-stretch/-/signalsmith-stretch-1.3.2.tgz
+Package integrity: sha512-tJqRbwPCoWLSHXwO29UQ75u72IwPsHns3RG+TKzuOAp7OduJiJMzEtz32JEFbPFQcTR7aiKCIVc+/Kzw8bMZUw==
+The upstream MIT notice is included separately because the npm tarball does not contain it.

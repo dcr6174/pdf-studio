@@ -121,3 +121,9 @@ remain unverified against the reference.
   printable A4 and Letter PDFs with 1–200 questions and 2–6 choices; it is for
   practice and manual marking, not an optical-scanner template or a grading
   tool. It is not a JellyKit inventory row or a live claim.
+
+- Pitch-preserving Audio Tempo at `/media/audio-tempo` stages a WAV-only
+  browser-local workflow. It exports mono or stereo PCM16 WAV at 0.75×–1.5×
+  without transposing the recording, for supported 16–48 kHz clips under the
+  size and duration limits. JellyKit's audio/video scope remains partial; this
+  is not a live claim or a replacement for the existing speed-and-pitch tool.

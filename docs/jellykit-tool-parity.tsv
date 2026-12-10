@@ -16,7 +16,7 @@ https://jellykit.site/tools/audio-joiner/	media	/media/audio-joiner	staged-not-l
 https://jellykit.site/tools/audio-pitch/	media		needs-review
 https://jellykit.site/tools/audio-spectrogram/	media	/media/wav-spectrogram	partial
 https://jellykit.site/tools/audio-speed/	media		needs-review
-https://jellykit.site/tools/audio-tempo/	media		needs-review
+https://jellykit.site/tools/audio-tempo/	media	/media/audio-tempo	partially-matched-staged
 https://jellykit.site/tools/audio-trimmer/	media	/media/wav-trim	partial
 https://jellykit.site/tools/audio-volume/	media	/media/wav-gain	partial
 https://jellykit.site/tools/audio-waveform/	media	/media/audio-waveform	staged-not-live

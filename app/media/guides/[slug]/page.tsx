@@ -1,3 +1,4 @@
+import {audioTempoGuides} from '@/lib/audio-tempo-guides';
 import {audioInspectorGuides} from '@/lib/audio-inspector-guides';
 import Link from '@/components/browser-link';
 import {SiteFrame} from '@/components/site-frame';
@@ -7,7 +8,7 @@ import {pageMeta} from '@/lib/page-meta';
 import {notFound} from 'next/navigation';
 import '@/components/audio-studio.css';
 
-const guides=[...audioJoinGuides,...waveformGuides,...audioInspectorGuides];
+const guides=[...audioJoinGuides,...waveformGuides,...audioInspectorGuides,...audioTempoGuides];
 export function generateStaticParams() { return guides.map(g => ({slug:g.slug})); }
 export async function generateMetadata({params}: {params: Promise<{slug:string}>}) {
   const {slug} = await params, guide = guides.find(g => g.slug === slug);
@@ -16,6 +17,6 @@ export async function generateMetadata({params}: {params: Promise<{slug:string}>
 export default async function AudioJoinGuide({params}: {params: Promise<{slug:string}>}) {
   const {slug} = await params, guide = guides.find(g => g.slug === slug);
   if (!guide) notFound();
-  const isWaveform=waveformGuides.some(g=>g.slug===slug), isInspector=audioInspectorGuides.some(g=>g.slug===slug), pair=isInspector?audioInspectorGuides:isWaveform?waveformGuides:audioJoinGuides;
-  return <SiteFrame><main className="audio-page"><Link className="audio-back" href={isInspector?"/media/audio-inspector":isWaveform?"/media/audio-waveform":"/media/audio-joiner"}>{isInspector?"Back to Audio Inspector":isWaveform?"Back to Audio Waveform Viewer":"Back to Join audio clips"}</Link><article className="audio-panel"><h1>{guide.title}</h1><p>{guide.intro}</p><ol>{guide.steps.map(step => <li key={step}><p>{step}</p></li>)}</ol><h2>Check the result</h2><p>{guide.note}</p><h2>Another way to use the tool</h2>{pair.filter(g => g.slug !== slug).map(g => <p key={g.slug}><Link className="audio-back" href={'/media/guides/' + g.slug}>{g.title}</Link></p>)}</article></main></SiteFrame>;
+  const isWaveform=waveformGuides.some(g=>g.slug===slug), isInspector=audioInspectorGuides.some(g=>g.slug===slug), isTempo=audioTempoGuides.some(g=>g.slug===slug), pair=isTempo?audioTempoGuides:isInspector?audioInspectorGuides:isWaveform?waveformGuides:audioJoinGuides;
+  return <SiteFrame><main className="audio-page"><Link className="audio-back" href={isTempo?"/media/audio-tempo":isInspector?"/media/audio-inspector":isWaveform?"/media/audio-waveform":"/media/audio-joiner"}>{isTempo?"Back to Change Audio Tempo":isInspector?"Back to Audio Inspector":isWaveform?"Back to Audio Waveform Viewer":"Back to Join audio clips"}</Link><article className="audio-panel"><h1>{guide.title}</h1><p>{guide.intro}</p><ol>{guide.steps.map(step => <li key={step}><p>{step}</p></li>)}</ol><h2>Check the result</h2><p>{guide.note}</p><h2>Another way to use the tool</h2>{pair.filter(g => g.slug !== slug).map(g => <p key={g.slug}><Link className="audio-back" href={'/media/guides/' + g.slug}>{g.title}</Link></p>)}</article></main></SiteFrame>;
 }
