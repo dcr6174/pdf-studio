@@ -21,7 +21,7 @@ def save(page, title):
 def home(page):
     page.goto(origin)
     page.wait_for_load_state("networkidle")
-    expect(page.get_by_role("heading", name="Tools for your everyday work.")).to_be_visible()
+    expect(page.get_by_role("heading", name="Paperwork, in motion.")).to_be_visible()
 
 
 def verify(browser):
@@ -50,7 +50,15 @@ def verify(browser):
     expect(page.get_by_role("button", name="Choose a file", exact=True)).to_have_count(1)
     expect(page.get_by_role("region", name="Browse by collection")).to_have_count(0)
     save(page, "PDF-Studio-Homepage-Desktop.png")
+    study = page.get_by_role("group", name="Interactive PDF tool preview")
+    for mode, path in (("Split", "/tools/split-pdf"), ("Rotate", "/tools/rotate-pdf"), ("Merge", "/tools/merge-pdf")):
+        control = study.get_by_role("button", name=mode)
+        control.click()
+        expect(control).to_have_attribute("aria-pressed", "true")
+        expect(study.get_by_role("link")).to_have_attribute("href", path)
     search = page.get_by_role("searchbox", name="Search tools")
+    page.get_by_role("button", name="Find a tool").click()
+    expect(search).to_be_focused()
     page.keyboard.press("Control+k")
     expect(search).to_be_focused()
     for term, path in [("Image Resizer","/lab/image-resizer"),("weighted grade","/planning/weighted-grade"),("video to gif","/media/video-to-gif"),("Create ZIP","/archives/create-zip"),("Invoice generator","/business/invoice")]:
@@ -140,8 +148,8 @@ def verify(browser):
             page.evaluate("window.scrollTo(0,0)")
         state = page.evaluate("""() => {
           const rect=(q)=>document.querySelector(q).getBoundingClientRect().toJSON();
-          return {pageWidth:innerWidth,scrollWidth:document.documentElement.scrollWidth,hero:rect('.desk-hero'),
-            sponsor:rect('.studio-sponsors'),intro:rect('.desk-hero-left'),popular:rect('.desk-library'),
+          return {pageWidth:document.documentElement.clientWidth,scrollWidth:document.documentElement.scrollWidth,hero:rect('.desk-hero'),
+            sponsor:rect('.studio-sponsors'),study:rect('.paper-study'),intro:rect('.desk-hero-left'),popular:rect('.desk-library'),
             drop:rect('.hx-drop'),search:rect('.desk-search'),choose:rect('.hx-choose-pdf')};
         }""")
         assert state["scrollWidth"] <= state["pageWidth"]+1, state
@@ -149,12 +157,12 @@ def verify(browser):
             box = card.bounding_box()
             assert box and box["width"]>0 and box["x"]>=0 and box["x"]+box["width"]<=width+1,box
         assert 44<=state["choose"]["height"] and state["choose"]["width"]<=190,state
+        assert state["sponsor"]["top"] >= state["popular"]["bottom"]-1, state
+        assert state["drop"]["bottom"] < state["popular"]["top"], state
         if rails:
-            assert state["sponsor"]["left"] > state["drop"]["right"], state
-            assert abs(state["sponsor"]["bottom"] - state["drop"]["bottom"]) <= 1, state
+            assert state["study"]["left"] >= state["intro"]["right"]-1, state
         else:
-            assert state["sponsor"]["bottom"] <= state["intro"]["top"], state
-            assert state["drop"]["bottom"] < state["popular"]["top"], state
+            assert state["study"]["top"] >= state["intro"]["bottom"]-1, state
             if pixels==390:
                 assert state["choose"]["bottom"]<745,state
                 home(page)
