@@ -1,10 +1,10 @@
-# PDF Studio: 1,200+ utility catalogue goal
+# PDF Studio: 2,000+ verified, privacy-first tools
 
 ## Inventory and counting
 
-Count unique functional routes from their registries. Report PDF tools, independent utility tasks, directional conversion presets, Image Studio and Creative Studio separately; avoid counting aliases, guides or duplicate pages as tools. A larger catalogue is not a substitute for quality.
+The goal is at least 2,000 distinct, verified user workflows live on PDF Studio. A distinct workflow starts from a different user task, does real work, and has a checked result. Count it once across the catalogue. Report live workflows, staged workflows, conversion presets and guide pages separately. Never count URL aliases, localizations, extra formats of the same export, or placeholder pages as new tools.
 
-Baseline: 102 PDF tasks and 564 everyday utility entries (including 424 conversion directions). Batch 2 adds 51 independent tasks, bringing that subtotal to 717 entries. Lab collections are separate. Counts must be recalculated when registries change.
+**Historical snapshot, not current live count:** one earlier release had 102 PDF task entries and 564 everyday utility entries (including 424 conversion directions). A registry entry or sitemap URL is not proof of a distinct working tool. Recalculate coverage from production registries, deduplicate by task and confirm user-visible behavior before publishing totals.
 
 ## Staged delivery
 
@@ -13,7 +13,27 @@ Baseline: 102 PDF tasks and 564 everyday utility entries (including 424 conversi
 3. Extend image and document processing with meaningful new workflows. Verify pixel dimensions, export files, color handling, metadata and memory limits; never silently upload.
 4. Build media utilities with worker-backed processing where supported. Check codecs, file compatibility, cancellation, progress and decoded output; avoid listing formats that cannot be processed.
 5. Add practical productivity, education, accessibility and business tools with honest limitations. Do not use stale tax/legal/financial rules or unverified live data.
-6. Reach 1,000 then 1,200+ validated entries without padding the inventory with aliases. Audit the catalogue for overlap, discoverability, accessible UI and output correctness.
+6. Build in release batches of exactly 15 independently useful tools. Keep incomplete batches staged. Reach 2,000+ verified live workflows without, for example, counting every QR style, country preset, or unit pair as another job. Recheck overlap and browse/search navigation as the catalogue grows.
+
+## Reference coverage and privacy
+
+- Track [JellyKit](https://jellykit.site/), [ToolsAdda](https://toolsadda.com/)
+  and [ToolAdda](https://tooladda.online/) against tested capabilities, not names.
+  A reference route may match an existing tool, an upgrade to one, or several
+  existing actions. Preserve the difference between a plausible match and a
+  verified one. Extend the existing canonical route when possible.
+- Add original privacy-first tools from other sources or specific unmet needs.
+  Prioritize tasks that people commonly avoid uploading: unpublished files,
+  records, invoices, personal photos or audio. Keep processing in the browser;
+  do not send file bytes, names, pasted content, or tool results to analytics
+  or a remote processor. If a file is read, test that no write request carries
+  it. Keep documentation honest about browser and file-format limits.
+- Every new tool gets a canonical route and two linked, substantive worked
+  guides for different jobs. Validate the examples against the tool and keep
+  guides separate from the tool count.
+- Include charting or output extensions as capabilities of the underlying
+  workflow, not as a count multiplier. For example, five CSV chart types
+  are one tool, and the printable OMR workflow is not an optical reader.
 
 ## Release gates
 
@@ -32,7 +52,7 @@ Twelve new tasks: select and reorder columns, rename a header, filter by an exac
 
 Use a working CSV sample and independently check the result before counting a tool. The tests include quoted compound keys, leading zeros, exact cell comparisons and bounded pivot/unpivot output. The browser walkthrough checks a real CSV import/download, stale-result clearing and a 360px layout. CSV files remain local; spreadsheet import behavior is separate from what the tool does.
 
-For the 1,200-tool goal, track independently usable tasks first. Report the 424 directional unit presets separately rather than treating them as 424 new workflows.
+For the 2,000+ goal, track independently usable tasks first. Report the 424 directional unit presets separately rather than treating them as 424 new workflows.
 
 ## Ideas for future batches
 
