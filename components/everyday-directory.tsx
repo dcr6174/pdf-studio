@@ -7,6 +7,8 @@ import {csvKeyReconcile} from '@/lib/csv-key-reconcile-info';
 import {linearBarcodeTool} from '@/lib/linear-barcode-info';
 import {filenameAudit} from '@/lib/filename-collision-audit';
 import {markdownPngTool} from "@/lib/markdown-png-guides";
+import {textFaviconTool} from "@/lib/text-favicon-guides";
+import {imageCompareTool} from "@/lib/image-compare-info";
 import {xlsxInventory} from '@/lib/xlsx-inventory-info';
 import {retailSheetTool} from '@/lib/retail-label-info';
 import {folderInspector} from '@/lib/folder-inspector';
@@ -39,7 +41,7 @@ function ToolCard({tool:t}:{tool:Pick<Utility,'slug'|'title'|'description'|'cate
 export function EverydayDirectory(){
  const [query,setQuery]=useState(''),[group,setGroup]=useState('All'),[unit,setUnit]=useState('All'),[page,setPage]=useState(0);
  const search=useRef<HTMLInputElement>(null),results=useRef<HTMLHeadingElement>(null),focusResults=useRef(false);
- const shown=useMemo(()=>[...searchScientificTool(query,group==='Unit conversions'?'Unit conversions':group),...searchEverydayTools(query,group==='Unit conversions'?unit:group),...(group==='All'||group==='Files'?[...searchFileTools(query),...metadataMatches(query)]:[])]
+ const shown=useMemo(()=>[...searchScientificTool(query,group==='Unit conversions'?'Unit conversions':group),...searchEverydayTools(query,group==='Unit conversions'?unit:group),...(group==='All'||group==='Files'?[...searchFileTools(query),...metadataMatches(query)]:[]),...(['All','Design'].includes(group)&&query.trim().toLowerCase().split(/\s+/).every(word=>(textFaviconTool.title+' initials monogram browser tab png ico '+textFaviconTool.description).toLowerCase().includes(word))?[textFaviconTool]:[]),...(['All','Design'].includes(group)&&query.trim().toLowerCase().split(/\s+/).every(word=>(imageCompareTool.title+' screenshot photo compare pixel difference slider diff').toLowerCase().includes(word))?[imageCompareTool]:[])]
   .filter(tool=>group!=='Unit conversions'||isConversionCategory(tool.category))
   .sort((a,b)=>group==='All'&&!query.trim()?Number(isConversionCategory(a.category))-Number(isConversionCategory(b.category)):0),[query,group,unit]);
  const lastPage=Math.max(0,Math.ceil(shown.length/pageSize)-1),current=Math.min(page,lastPage);

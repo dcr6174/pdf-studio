@@ -27,6 +27,7 @@ export default async function EverydayGuide({params}:{params:Promise<{slug:strin
   {'input2' in g&&typeof g.input2==='string'&&<><h2>Save the second CSV file</h2><pre>{g.input2}</pre></>}
   {'minimum' in g&&typeof g.minimum==='string'&&<p>Minimum duration after trimming: {g.minimum} ms.</p>}
   {'offset' in g&&typeof g.offset==='string'&&<p>Offset: {g.offset} ms.</p>}
+  {'steps' in g&&Array.isArray(g.steps)&&<><h2>Use the sample</h2><ol>{g.steps.map(step=><li key={step}>{step}</li>)}</ol></>}
   <h2>Check the result</h2><pre>{g.expected}</pre><p>{g.interpretation}</p>
   {related&&<p><Link className="design-guide-link" href={base+related.slug}>{related.title}</Link></p>}
  </article></main></SiteFrame>;

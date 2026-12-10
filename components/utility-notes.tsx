@@ -13,7 +13,8 @@ const pdfCard=(slug:string):Card[]=>{const t=seoPages.find(p=>p.slug===slug);ret
 function pickRelated(tool:UtilityRow):UtilityRow[]{
  const scoped=tool.slug.startsWith('print-')||('printFields' in tool&&!!tool.printFields);
  const groups=[
-  ['json', 'json-formatter','json-validator','json-minifier','csv-to-json'],
+  ['webvtt', 'srt-to-vtt', 'subtitle-transcript', 'subtitle-timing-report'],
+  ['json', 'json-structural-diff', 'json-duplicate-key-audit','json-formatter','json-validator','json-minifier','csv-to-json'],
   ['csv', 'csv-to-json','csv-pivot-count','csv-unpivot-columns','csv-deduplicate-by-keys'],
   ['subtitle', 'subtitle-transcript','subtitle-timing-report','srt-to-vtt','vtt-to-srt'],
   ['file', 'find-duplicate-files','file-compare','file-signature','file-information'],
@@ -46,7 +47,7 @@ export async function UtilityNotes({tool}:{tool:UtilityRow}){
   ...pdfCard('pdf-to-powerpoint'),
  ]:tool.slug==='jpeg-exif-audit'?[
   {href:'/lab/image-metadata-remover',title:'Remove image metadata',description:'Make a separate copy with supported descriptive tags removed, then inspect it again.'},
- ]:tool.category==='Text'?[...pdfCard('pdf-word-counter'),...pdfCard('extract-text')]:[];
+ ]:tool.slug==='billable-session-summary'?[{href:'/business/invoice',title:'Create an invoice from reviewed amounts',description:'Enter the reviewed project totals and download a separate invoice.'}]:tool.category==='Text'?[...pdfCard('pdf-word-counter'),...pdfCard('extract-text')]:[];
  return <div className="utility-below">
   {related.length>0&&<nav className="utility-related-panel" aria-labelledby="utility-related-heading">
    <header><div><p className="everyday-kicker">Keep working</p><h2 id="utility-related-heading">Related tools</h2></div><Link className="utility-browse" href="/utilities">Browse all utilities <ArrowUpRight size={16} aria-hidden="true"/></Link></header>

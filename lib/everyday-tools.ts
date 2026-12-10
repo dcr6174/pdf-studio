@@ -66,6 +66,259 @@ dev('json-minifier','JSON minifier','Validate JSON and remove insignificant whit
 dev('json-validator','JSON validator','Check JSON syntax.','{"ok":true}',s=>{json(s);return 'Valid JSON';});
 function sortKeys(x:unknown):unknown{if(Array.isArray(x))return x.map(sortKeys);if(x&&typeof x==='object')return Object.fromEntries(Object.entries(x).sort(([a],[b])=>a.localeCompare(b)).map(([k,v])=>[k,sortKeys(v)]));return x;}
 dev('json-sort-keys','JSON key sorter','Sort object keys recursively.','{"z":1,"a":{"z":2,"a":1}}',s=>pretty(sortKeys(json(s))));
+/** Scan only after a syntax check. A reviver cannot see keys JSON.parse already discarded. */
+function inspectJsonStructure(source:string,visit?:(path:string,kind:string,value?:string|boolean)=>void){
+ try{JSON.parse(source);}catch{throw Error('Enter one syntactically valid JSON document.');}
+ const tokens=source.matchAll(/"(?:[^"\\]|\\.)*"|[^\s{}\[\],:]+|[{}\[\],:]/g);
+ let token=tokens.next().value;
+ let count=0,breakIndex=0,line=1,lineStart=0;
+ const findings:{objectPath:string;key:string;line:number;column:number}[]=[];
+ const advance=()=>{token=tokens.next().value;};
+ const current=()=>token?.[0];
+ const pointer=(parent:string,key:string)=>parent+'/'+key.replace(/~/g,'~0').replace(/\//g,'~1');
+ function walk(path:string,depth:number){
+  if(depth>96||path.length>4096)throw Error('Use at most 96 levels and paths up to 4,096 characters.');
+  if(current()==='{'){
+   visit?.(path,'object');
+   const seen=new Set<string>();
+   advance();
+   while(token&&token[0]!=='}'){
+    const key=JSON.parse(token[0]) as string;
+    if(seen.has(key)){
+     count++;
+     if(findings.length<100){
+      for(;breakIndex<token.index;breakIndex++){
+       if(source[breakIndex]==='\n'||(source[breakIndex]==='\r'&&source[breakIndex+1]!=='\n')){line++;lineStart=breakIndex+1;}
+      }
+      findings.push({objectPath:path,key,line,column:token.index-lineStart+1});
+     }
+    }else seen.add(key);
+    advance();advance();
+    walk(pointer(path,key),depth+1);
+    if(current()===',')advance();
+   }
+   advance();
+  }else if(current()==='['){
+   visit?.(path,'array');
+   advance();let index=0;
+   while(token&&token[0]!==']'){
+    walk(pointer(path,String(index++)),depth+1);
+    if(current()===',')advance();
+   }
+   advance();
+  }else{
+   const raw=current()!;
+   if(visit){
+    if(raw==='null')visit(path,'null');
+    else if(raw==='true'||raw==='false')visit(path,'boolean',raw==='true');
+    else if(raw.startsWith('"'))visit(path,'string',JSON.parse(raw) as string);
+    else visit(path,'number',raw);
+   }
+   advance();
+  }
+ }
+ walk('',0);
+ return {duplicateOccurrences:count,findings,omittedFindings:count-findings.length};
+}
+dev('json-duplicate-key-audit','JSON duplicate key checker','Find repeated keys within each JSON object before parsing discards them. Reports positions without echoing values.','{\n  "mode": "draft",\n  "mode": "final"\n}',s=>pretty(inspectJsonStructure(s)));
+
+function inspectJsonLines(source:string){
+ if(source.charCodeAt(0)===0xfeff)throw Error('Remove the byte order mark. JSON Lines uses UTF-8 without a BOM.');
+ if(!source.trim())throw Error('Enter at least one JSON Lines record.');
+ const records=source.split(/\r?\n/);
+ if(records.at(-1)==='')records.pop();
+ if(records.length>10000)throw Error('Use at most 10,000 physical lines.');
+ const types={object:0,array:0,string:0,number:0,boolean:0,null:0};
+ const problems:{line:number;issue:string}[]=[];let invalid=0;
+ const report=(line:number,issue:string)=>{invalid++;if(problems.length<100)problems.push({line,issue});};
+ records.forEach((record,i)=>{
+  if(!record.trim()){report(i+1,'Blank line');return;}
+  if(record.includes('\r')){report(i+1,'Use LF or CRLF line endings');return;}
+  try{
+   const v:unknown=JSON.parse(record);
+   if(v===null)types.null++;
+   else if(Array.isArray(v))types.array++;
+   else switch(typeof v){
+    case 'object': types.object++;break;
+    case 'string': types.string++;break;
+    case 'number': types.number++;break;
+    case 'boolean': types.boolean++;break;
+   }
+  }catch{report(i+1,'Not a complete JSON value');}
+ });
+ return pretty({validRecords:records.length-invalid,invalidLines:invalid,types,problems,omittedProblems:invalid-problems.length});
+}
+dev('json-lines-audit','JSON Lines validator','Check one JSON record per physical line. Locate malformed and blank rows without echoing values. No schema checks.','{"event":"open"}\n{"event":"close"}\n',inspectJsonLines);
+
+function chapterVtt(source:string){
+ const rows=source.trim().split(/\r?\n/);
+ if(rows.length<2||rows.length>201)throw Error('Enter the video end time, then 1–200 chapter rows.');
+ function milliseconds(value:string){
+  const match=/^(\d{2}):([0-5]\d):([0-5]\d)(?:\.(\d{3}))?$/.exec(value);
+  if(!match)throw Error('Use HH:MM:SS or HH:MM:SS.mmm with two-digit hours.');
+  return Number(match[1])*3600000+Number(match[2])*60000+Number(match[3])*1000+Number(match[4]??0);
+ }
+ const end=milliseconds(rows.shift()!);
+ const chapters=rows.map((row,i)=>{
+  const sep=row.search(/[|\t]/);
+  if(sep<0)throw Error('Chapter '+(i+1)+': separate the start and title with | or a tab.');
+  const title=row.slice(sep+1).trim();
+  if(!title||Array.from(title).length>120||/[\x00-\x1F\x7F]/.test(title)||title.includes('-->'))throw Error('Chapter '+(i+1)+': use a plain title of 1–120 characters without an arrow or control characters.');
+  return {time:milliseconds(row.slice(0,sep).trim()),title:title.replace(/[&<>]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'}[c]!))};
+ });
+ if(chapters[0].time!==0)throw Error('Start the first chapter at 00:00:00.');
+ if(chapters.some((c,i)=>c.time>=end||(i>0&&c.time<=chapters[i-1].time)))throw Error('List chapter starts in increasing order, before the video end.');
+ const stamp=(n:number)=>[Math.floor(n/3600000),Math.floor(n/60000)%60,Math.floor(n/1000)%60].map(v=>String(v).padStart(2,'0')).join(':')+'.'+String(n%1000).padStart(3,'0');
+ return 'WEBVTT\n\n'+chapters.map((c,i)=>stamp(c.time)+' --> '+stamp(chapters[i+1]?.time??end)+'\n'+c.title).join('\n\n')+'\n';
+}
+add('webvtt-chapter-maker','WebVTT chapter maker','Developer','Build a .vtt chapter track. First line: video end time (HH:MM:SS). Then one start time | title per line.','00:03:00\n00:00:00 | Intro\n00:01:12 | Practice',chapterVtt,'Video end time, then chapter start | title rows');
+
+function diffJsonStructures(source:string){
+ const sections=source.split(/^---\r?$/m);
+ if(sections.length!==2)throw Error('Separate two JSON documents with a single line containing only ---.');
+ type Node={kind:string;value?:string|boolean};
+ function read(text:string,heading:string){
+  const nodes=new Map<string,Node>();let pathChars=0;
+  try{
+   const scan=inspectJsonStructure(text,(path,kind,value)=>{
+    pathChars+=path.length;
+    if(nodes.size>=10000||pathChars>400000)throw Error('Use at most 10,000 nodes and shorter key paths.');
+    nodes.set(path,{kind,value});
+   });
+   if(scan.duplicateOccurrences)throw Error('Remove duplicate JSON keys before comparing.');
+  }catch(e){throw Error(heading+': '+(e instanceof Error?e.message:'Could not read JSON.'));}
+  return nodes;
+ }
+ const a=read(sections[0],'First document'),b=read(sections[1],'Second document');
+ const changes:{path:string;kind:string;from:string|null;to:string|null}[]=[];let total=0;
+ const mark=(path:string,kind:string,from:string|null,to:string|null)=>{
+  total++;if(changes.length<100)changes.push({path,kind,from,to});
+ };
+ const ignored=new Set<string>();
+ const isUnderChangedContainer=(path:string)=>{
+  for(let index=path.lastIndexOf('/');index>=0;index=path.lastIndexOf('/',index-1)){
+   if(ignored.has(path.slice(0,index)))return true;
+   if(index===0)break;
+  }
+  return false;
+ };
+ for(const path of Array.from(new Set([...a.keys(),...b.keys()])).sort()){
+  // Treat an added/removed subtree or a change of container type as one change.
+  if(isUnderChangedContainer(path))continue;
+  const left=a.get(path),right=b.get(path);
+  if(!left||!right||left.kind!==right.kind){
+   mark(path,!left?'added':!right?'removed':'type changed',left?.kind??null,right?.kind??null);
+   if(left?.kind==='object'||left?.kind==='array'||right?.kind==='object'||right?.kind==='array')ignored.add(path);
+  }else if(left.value!==right.value)mark(path,left.kind==='number'?'number spelling changed':'value changed',left.kind,right.kind);
+ }
+ return pretty({changes:total,details:changes,omittedChanges:total-changes.length});
+}
+add('json-structural-diff','JSON structural diff','Developer','Compare JSON without key order or values in the report. Array order and number spelling matter.','{"id":1,"mode":"draft"}\n---\n{"mode":"final","id":1}',diffJsonStructures,'First JSON document, a line with ---, then the second JSON document');
+
+function typescriptSampleType(source:string){
+ const scan=inspectJsonStructure(source);
+ if(scan.duplicateOccurrences)throw Error('Remove duplicate JSON keys before generating types.');
+ const root:unknown=JSON.parse(source);
+ let items=0,totalCharacters=0;
+ const quoted=(key:string)=>JSON.stringify(key).replace(/\u2028/g,'\\u2028').replace(/\u2029/g,'\\u2029');
+ function infer(v:unknown,depth:number,indent=0):string{
+  if(++items>4000||depth>25)throw Error('Use a sample with at most 4,000 values and 25 nested levels.');
+  let result:string;
+  const prefix='  '.repeat(indent+1);
+  if(v===null)result='null';
+  else if(Array.isArray(v)){
+   const choices=new Set<string>();
+   for(const item of v){
+    choices.add(infer(item,depth+1,indent));
+    if(choices.size>24)throw Error('Use at most 24 distinct shapes per array.');
+   }
+   result='Array<'+(Array.from(choices).sort().join(' | ')||'unknown')+'>';
+  }else if(typeof v==='object'){
+   const keys=Object.keys(v).sort();
+   result=keys.length?'{\n'+keys.map(key=>prefix+quoted(key)+': '+infer((v as Record<string,unknown>)[key],depth+1,indent+1)+';').join('\n')+'\n'+'  '.repeat(indent)+'}':'Record<string, unknown>';
+  }else result=typeof v;
+  totalCharacters+=result.length;
+  if(totalCharacters>240000||result.length>60000)throw Error('Use a smaller or less deeply nested sample.');
+  return result;
+ }
+ return 'export type Sample = '+infer(root,0)+';\n';
+}
+dev('json-to-typescript','JSON to TypeScript','Infer a TypeScript type from sample JSON. Keep distinct array shapes; this is not runtime validation.','{"name":"Asha","tags":["design"],"manager":null}',typescriptSampleType);
+
+function billableSessionSummary(source:string){
+ const records=source.trim().split(/\r?\n/);
+ if(!source.trim()||records.length>200)throw Error('Enter 1–200 session rows.');
+ const session=(line:string,index:number)=>{
+  const fields=line.split('|').map(x=>x.trim());
+  if(fields.length!==5)throw Error('Line '+index+': use date | start | end | project | hourly rate.');
+  const [date,start,end,project,rate]=fields;
+  const datePattern=/^\d{4}-\d{2}-\d{2}$/;
+  const parsedDate=new Date(date+'T00:00:00Z');
+  if(!datePattern.test(date)||!Number.isFinite(parsedDate.valueOf())||parsedDate.toISOString().slice(0,10)!==date)throw Error('Line '+index+': use a valid YYYY-MM-DD date.');
+  const time=(value:string)=>{
+   if(value==='24:00')return 1440;
+   const m=/^([01]\d|2[0-3]):([0-5]\d)$/.exec(value);
+   if(!m)throw Error('Line '+index+': use 24-hour HH:MM times.');
+   return Number(m[1])*60+Number(m[2]);
+  };
+  const from=time(start),to=time(end);
+  if(to<=from)throw Error('Line '+index+': end must be after start on the same date. Split a session at midnight.');
+  if(!project||project.length>80||/[\x00-\x1f\x7f]/.test(project))throw Error('Line '+index+': enter a project name of 1–80 characters.');
+  const amount=/^(\d{1,7})(?:\.(\d{1,2}))?$/.exec(rate);
+  if(!amount)throw Error('Line '+index+': enter a nonnegative hourly rate with up to two decimals, without a currency symbol.');
+  return {index,date,from,to,project,rate:BigInt(amount[1])*BigInt(100)+BigInt((amount[2]??'').padEnd(2,'0'))};
+ };
+ const rows=records.map((line,i)=>session(line,i+1)).sort((a,b)=>a.date.localeCompare(b.date)||a.from-b.from);
+ const projects=new Map<string,{minutes:number;minuteRateSum:bigint}>();
+ let totalMinutes=0;
+ for(const [i,row] of rows.entries()){
+  const previous=rows[i-1];
+  if(previous?.date===row.date&&previous.to>row.from)throw Error('Lines '+previous.index+' and '+row.index+' overlap. Resolve the overlap before billing.');
+  const duration=row.to-row.from;
+  const total=projects.get(row.project)??{minutes:0,minuteRateSum:BigInt(0)};
+  total.minutes+=duration;
+  total.minuteRateSum+=BigInt(duration)*row.rate;
+  totalMinutes+=duration;
+  projects.set(row.project,total);
+ }
+ const decimal=(n:bigint)=>(n/BigInt(100)).toString()+'.'+(n%BigInt(100)).toString().padStart(2,'0');
+ let amount=BigInt(0);
+ const lines=Array.from(projects,([project,{minutes,minuteRateSum}])=>{
+  const minor=(minuteRateSum+BigInt(30))/BigInt(60);
+  amount+=minor;
+  return {project,minutes,amount:decimal(minor)};
+ });
+ return pretty({sessions:rows.length,totalMinutes,amount:decimal(amount),projects:lines});
+}
+add('billable-session-summary','Billable session summary','Business','Total non-overlapping work sessions by project. Use one currency and local clock times; excludes taxes.','2026-12-10 | 09:00 | 09:30 | Design | 1200\n2026-12-10 | 10:15 | 11:00 | Support | 600',billableSessionSummary,'One session per line: date | start | end | project | hourly rate');
+
+function cleanTrackingLink(source:string){
+ const raw=source.trim();
+ if(!raw||raw.length>12000||/[\x00-\x20\x7f\\]/.test(raw)||!/^https?:\/\/[^/?#]+/i.test(raw))throw Error('Enter a single absolute HTTP or HTTPS link, up to 12,000 characters.');
+ let parsed:URL;
+ try{parsed=new URL(raw);}catch{throw Error('Enter a valid absolute HTTP or HTTPS link.');}
+ if(parsed.username||parsed.password)throw Error('Use a public-style link without embedded username or password.');
+ const fragmentStart=raw.indexOf('#'),question=raw.indexOf('?');
+ if(question<0||(fragmentStart>=0&&question>fragmentStart))return raw;
+ const fragment=fragmentStart<0?'':raw.slice(fragmentStart);
+ const base=raw.slice(0,question);
+ const query=raw.slice(question+1,fragmentStart<0?undefined:fragmentStart);
+ const items=query.split('&');
+ if(items.length>300)throw Error('Use a link with up to 300 query entries.');
+ function queryName(item:string){
+  try{return decodeURIComponent(item.split('=',1)[0]).toLowerCase();}
+  catch{throw Error('The query contains a malformed percent-encoded name.');}
+ }
+ const names=items.map(queryName);
+ if(names.some(name=>['signature','sig','hmac','s','token','access_token','auth','authorization','policy','key-pair-id'].includes(name)||/^x-(?:amz|goog|ms)-/.test(name)))throw Error('This link may be signed or private. Use the original link instead of cleaning it.');
+ const tracking=new Set(['utm_source','utm_medium','utm_campaign','utm_term','utm_content','utm_id','utm_source_platform','utm_creative_format','utm_marketing_tactic','gclid','dclid','fbclid','msclkid','ttclid','twclid','igshid','mc_cid','mc_eid','gbraid','wbraid']);
+ const kept=items.filter((_,i)=>!tracking.has(names[i]));
+ if(kept.length===items.length)return raw;
+ const keptQuery=kept.join('&');
+ return base+(keptQuery?'?'+keptQuery:'')+fragment;
+}
+add('link-tracking-cleaner','Link tracking cleaner','Privacy & security','Remove common tracking keys from a link. Keep other query text and fragments. Refuses common signed-link markers.','https://example.com/events?city=a%20b&utm_source=newsletter#schedule',cleanTrackingLink,'Link to clean');
+
 dev('base64-encode','Base64 encoder','Encode UTF-8 text as Base64.','Hello 🌍',s=>btoa(Array.from(enc.encode(s),b=>String.fromCharCode(b)).join('')));
 dev('base64-decode','Base64 decoder','Decode Base64 into UTF-8 text.','SGVsbG8=',s=>new TextDecoder('utf-8',{fatal:true}).decode(Uint8Array.from(atob(s.trim()),c=>c.charCodeAt(0))));
 dev('url-encode','URL encoder','Percent-encode a URL component.','hello world & more',encodeURIComponent);
