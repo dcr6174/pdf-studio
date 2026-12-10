@@ -102,7 +102,13 @@ const fieldsByTool:Record<string,Field[]>={
  'password-generator':decimal('Password length'),
 };
 const maxInput=200000;
-export function EverydayWorkspace({slug}:{slug:string}){
+const rupeeCalculators=new Set(['sip-calculator','emi-calculator','gst-inclusive','gst-exclusive']);
+const groupedAmount=/^(?:\d{1,3}(?:,\d{3})+|\d{1,2}(?:,\d{2})+,\d{3})(?:\.\d{1,2})?$/;
+function normalizeRupees(amount:string){const value=amount.trim();return groupedAmount.test(value)?value.replace(/,/g,''):value;}
+export function EverydayWorkspace({slug:routeSlug}:{slug:string}){
+ const [gstMode,setGstMode]=useState<'gst-inclusive'|'gst-exclusive'|null>(null);
+ const slug=gstMode??routeSlug;
+ const gst=routeSlug==='gst-inclusive'||routeSlug==='gst-exclusive', instantRupeeResult=rupeeCalculators.has(slug);
  const tool=getEverydayTool(slug);
  const liveConfig=liveCalculatorConfig[slug];
  const [input,setInput]=useState(''),[parts,setParts]=useState<string[]>(()=>liveConfig&&tool?tool.sample.split(/\s+/):[]),[output,setOutput]=useState(''),[error,setError]=useState(''),[done,setDone]=useState(false),[busy,setBusy]=useState(false),[notice,setNotice]=useState('');
@@ -116,14 +122,18 @@ export function EverydayWorkspace({slug}:{slug:string}){
  const fields=fieldsByTool[slug]??(print?decimal(...print):isConversion?decimal(tool.label):undefined);
  const table=tool.table, settings=table?.settings??[];
  const canImport=!fields&&['Text','Developer','Statistics','SEO & websites','Data & spreadsheets'].includes(tool.category);
- const value=fields?fields.map((_,i)=>parts[i]??'').join(' '):settings.length?[...settings.map((_,i)=>parts[i]??''),input].join('\n'):input;
+ const canonicalParts=instantRupeeResult?parts.map((part,i)=>i===0?normalizeRupees(part??''):part):parts;
+ const value=fields?fields.map((_,i)=>canonicalParts[i]??'').join(' '):settings.length?[...settings.map((_,i)=>parts[i]??''),input].join('\n'):input;
  const hasInput=fields?fields.every((_,i)=>!!parts[i]?.trim()):!!input.trim()&&settings.every((_,i)=>!!parts[i]?.trim());
  let printValue='',printError='';
- if(print&&hasInput){
-  try{const result=tool.run(value);if(typeof result==='string')printValue=result;}
+ if((print||instantRupeeResult)&&hasInput){
+  try{
+   if(instantRupeeResult&&canonicalParts.some(part=>!part||!(/^[+-]?(?:\d+(?:\.\d*)?|\.\d+)(?:e[+-]?\d+)?$/i.test(part.trim()))))throw Error('Enter valid numbers. For rupees, use standard comma groups or no commas.');
+   const result=tool.run(value);if(typeof result==='string')printValue=result;
+  }
   catch(e){printError=e instanceof Error?e.message:'Check the entered values.';}
  }
- const visibleOutput=print?printValue:output,visibleError=print?printError:error;
+ const visibleOutput=print||instantRupeeResult?printValue:output,visibleError=print||instantRupeeResult?printError:error;
  const canClear=!!input||parts.some(Boolean)||done||!!error;
  const action=isConversion?'Convert':tool.category==='Calculators'?'Calculate':'Run tool';
  function resetResult(){request.current++;setOutput('');setDone(false);setError('');setNotice('');setBusy(false);}
@@ -165,7 +175,7 @@ export function EverydayWorkspace({slug}:{slug:string}){
   const a=document.createElement('a');a.href=url;a.download='pdf-studio-'+slug+'.'+format;a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);
   setNotice('Download started.');
  }
- const outputActions=print?!!visibleOutput:done&&output!=='';
+ const outputActions=print||instantRupeeResult?!!visibleOutput:done&&output!=='';
  function changePart(i:number,v:string){const next=parts.slice();next[i]=v;resetResult();setParts(next);}
  return <section className="everyday-workspace" aria-labelledby="utility-title">
   <Link className="everyday-back" href="/utilities"><ArrowLeft size={19} aria-hidden="true"/> All utilities</Link>
@@ -173,11 +183,16 @@ export function EverydayWorkspace({slug}:{slug:string}){
    <div><p className="everyday-eyebrow">{tool.category} / Utility</p><h1 id="utility-title">{tool.title}</h1><p>{tool.description}</p></div>
    <span className="everyday-local"><LockKeyhole size={16} aria-hidden="true"/> Runs on this device</span>
   </header>
+  {gst&&<div className="everyday-filters everyday-gst-modes" role="group" aria-label="GST calculation mode">
+   <button type="button" aria-pressed={slug==='gst-inclusive'} onClick={()=>{resetResult();setGstMode('gst-inclusive');}}>Add GST</button>
+   <button type="button" aria-pressed={slug==='gst-exclusive'} onClick={()=>{resetResult();setGstMode('gst-exclusive');}}>Remove GST</button>
+  </div>}
+  {instantRupeeResult&&<p className="everyday-mobile-live" aria-hidden="true"><span>{liveConfig.label}</span><strong>{printValue?Number(printValue).toLocaleString('en-IN',{style:'currency',currency:'INR'}):'—'}</strong></p>}
   <form className="everyday-editor" data-structured={!!fields} onSubmit={e=>{e.preventDefault();if(!print&&hasInput&&!busy)void process(value);}}>
    <div className="everyday-pane">
     <div className="everyday-pane-header"><span className="everyday-step" aria-hidden="true">01</span><h2>{fields?'Enter your values':'Your input'}</h2><button className="everyday-button everyday-sample" type="button" onClick={sample}><FlaskConical size={16} aria-hidden="true"/> Try sample</button></div>
     <div className="everyday-pane-content">
-    {fields?<div className={'everyday-fields'+(liveConfig?' everyday-live-fields':'')}>{fields.map((field,i)=>{const slider=liveConfig?.sliders[i];const val=Number(parts[i]);return <div className="everyday-field" key={field.name}><label>{field.name}<input type={field.mode==='date'||field.mode==='month'||field.mode==='time'?field.mode:'text'} inputMode={field.mode==='decimal'?'decimal':undefined} maxLength={field.mode==='decimal'?48:undefined} autoComplete="off" aria-invalid={!!visibleError} value={parts[i]??''} onChange={e=>changePart(i,e.target.value)}/></label>{slider&&<><input className="everyday-range" type="range" aria-label={field.name+' slider'} min={slider.min} max={slider.max} step={slider.step} value={Number.isFinite(val)?Math.max(slider.min,Math.min(slider.max,val)):slider.min} onChange={e=>changePart(i,e.target.value)}/><div className="everyday-range-labels" aria-hidden="true"><span>{slider.min.toLocaleString('en-IN')}</span><span>{slider.max.toLocaleString('en-IN')}</span></div></>}</div>;})}</div>:
+    {fields?<div className={'everyday-fields'+(liveConfig?' everyday-live-fields':'')}>{fields.map((field,i)=>{const slider=liveConfig?.sliders[i];const val=Number(canonicalParts[i]);return <div className="everyday-field" key={field.name}><label>{field.name}<input type={field.mode==='date'||field.mode==='month'||field.mode==='time'?field.mode:'text'} inputMode={field.mode==='decimal'?'decimal':undefined} maxLength={field.mode==='decimal'?48:undefined} autoComplete="off" aria-invalid={!!visibleError} value={parts[i]??''} onChange={e=>changePart(i,e.target.value)}/></label>{slider&&<><input className="everyday-range" type="range" aria-label={field.name+' slider'} min={slider.min} max={slider.max} step={slider.step} value={Number.isFinite(val)?Math.max(slider.min,Math.min(slider.max,val)):slider.min} onChange={e=>changePart(i,e.target.value)}/><div className="everyday-range-labels" aria-hidden="true"><span>{slider.min.toLocaleString('en-IN')}</span><span>{slider.max.toLocaleString('en-IN')}</span></div></>}{gst&&i===1&&<div className="everyday-filters everyday-gst-rates" role="group" aria-label="Example GST rates">{[0,5,18,40].map(example=><button type="button" key={example} aria-pressed={Number.isFinite(val)&&val===example&&!!parts[1]?.trim()} onClick={()=>changePart(1,String(example))}>{example}%</button>)}</div>}</div>;})}</div>:
      <>{settings.length>0&&<div className="everyday-fields everyday-table-settings">{settings.map((name,i)=><div className="everyday-field" key={name}><label>{name}<input type="text" value={parts[i]??''} maxLength={512} autoComplete="off" spellCheck={false} onChange={e=>changePart(i,e.target.value)}/></label></div>)}</div>}<label htmlFor="everyday-input">{tool.label}</label><textarea id="everyday-input" aria-invalid={!!error} maxLength={maxInput} spellCheck={tool.category==='Text'} autoComplete="off" autoCorrect="off" autoCapitalize="off" value={input} onChange={e=>change(e.target.value)} placeholder="Type or paste here" onKeyDown={e=>{if(e.key==='Enter'&&(e.ctrlKey||e.metaKey)&&hasInput&&!busy){e.preventDefault();void process(value);}}}/></>}
     {visibleError&&<p role="alert" className="everyday-error">{visibleError}</p>}
     </div>
@@ -189,7 +204,7 @@ export function EverydayWorkspace({slug}:{slug:string}){
    </div>
    <div ref={resultPane} className="everyday-pane everyday-output" aria-busy={busy}>
     <div className="everyday-pane-header"><span className="everyday-step" aria-hidden="true">02</span><h2><label htmlFor="everyday-output">Result</label></h2></div>
-    <div className="everyday-pane-content everyday-result-stack">{liveConfig&&<LiveCalculatorResult slug={slug} tool={tool} parts={parts}/>}{(!(liveConfig||print)||visibleOutput!==''||done)&&<textarea ref={outputRef} id="everyday-output" value={visibleOutput} readOnly placeholder={done?'No output for this input.':'Your result will appear here.'}/>}</div>
+    <div className="everyday-pane-content everyday-result-stack">{liveConfig&&<LiveCalculatorResult slug={slug} tool={tool} parts={instantRupeeResult&&visibleError?[]:canonicalParts}/>}{(!(liveConfig||print)||visibleOutput!==''||done)&&<textarea ref={outputRef} id="everyday-output" value={visibleOutput} readOnly placeholder={done?'No output for this input.':'Your result will appear here.'}/>}</div>
     <div className="everyday-pane-actions"><button type="button" className="everyday-button" disabled={!outputActions} onClick={()=>void copy()}><Clipboard size={16} aria-hidden="true"/> Copy result</button><button type="button" className="everyday-button" disabled={!outputActions} onClick={download}><Download size={16} aria-hidden="true"/> {extension==='md'?'Download Markdown':extension==='txt'?'Download text':'Download '+extension.toUpperCase()}</button></div>
    </div>
   </form>

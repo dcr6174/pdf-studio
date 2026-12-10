@@ -24,6 +24,7 @@ export const liveCalculatorConfig:Record<string,Config>={
  'split-bill':{sliders:[slider(0,50000,100),slider(1,50,1)],label:'Per person',currency:true},
 };
 const currency=new Intl.NumberFormat('en-IN',{style:'currency',currency:'INR',maximumFractionDigits:2});
+const paise=(value:number)=>Math.round((value+Number.EPSILON*Math.abs(value))*100);
 const decimal=new Intl.NumberFormat('en-IN',{maximumFractionDigits:4});
 type Slice={label:string;value:number};
 export function LiveCalculatorResult({slug,tool,parts}:{slug:string;tool:Utility;parts:string[]}){
@@ -40,8 +41,10 @@ export function LiveCalculatorResult({slug,tool,parts}:{slug:string;tool:Utility
   if(slug==='sip-calculator'||slug==='rd-calculator')slices=[{label:'Total contributions',value:a*m},{label:'Estimated growth',value:result-a*m}];
   else if(slug==='emi-calculator')slices=[{label:'Principal',value:a},{label:'Total interest',value:result*m-a}];
   else if(slug==='fd-calculator'||slug==='compound-interest')slices=[{label:'Principal',value:a},{label:'Interest',value:result-a}];
-  else if(slug==='gst-inclusive')slices=[{label:'Base amount',value:a},{label:'GST',value:result-a}];
-  else if(slug==='gst-exclusive')slices=[{label:'Base amount',value:result},{label:'GST',value:a-result}];
+  else if(slug==='gst-inclusive'||slug==='gst-exclusive'){
+   const base=paise(slug==='gst-inclusive'?a:result),total=paise(slug==='gst-inclusive'?result:a);
+   slices=[{label:'Base amount',value:base/100},{label:'GST',value:(total-base)/100}];
+  }
   else if(slug==='take-home-salary')slices=[{label:'Take-home pay',value:result},{label:'Tax',value:b},{label:'Other deductions',value:m}];
   else if(slug==='discount-calculator')slices=[{label:'Final price',value:result},{label:'Savings',value:a-result}];
   else if(slug==='simple-interest')slices=[{label:'Principal',value:a},{label:'Interest',value:result}];
@@ -54,7 +57,7 @@ export function LiveCalculatorResult({slug,tool,parts}:{slug:string;tool:Utility
   <p className="everyday-live-label">{config.label}</p>
   <output className="everyday-live-number" aria-live="polite">{result===undefined?'—':format(result)}</output>
   {problem&&<p className="everyday-live-problem" role="status">{problem}</p>}
-  {slices.length>0&&total>0&&<><div className="everyday-breakdown-bar" aria-hidden="true">{slices.map((s,i)=><span key={s.label} data-part={i} style={{width:(s.value/total*100)+'%'}}/>)}</div><dl className="everyday-breakdown">{slices.map((s,i)=><div key={s.label}><dt><i data-part={i} aria-hidden="true"/>{s.label}</dt><dd>{format(s.value)}</dd></div>)}{slug==='emi-calculator'&&<div><dt>Total repayment</dt><dd>{format(total)}</dd></div>}</dl></>}
+  {slices.length>0&&total>0&&<><div className="everyday-breakdown-bar" aria-hidden="true">{slices.map((s,i)=><span key={s.label} data-part={i} style={{width:(s.value/total*100)+'%'}}/>)}</div><dl className="everyday-breakdown">{slices.map((s,i)=><div key={s.label}><dt><i data-part={i} aria-hidden="true"/>{s.label}</dt><dd>{format(s.value)}</dd></div>)}{slug==='emi-calculator'&&<div><dt>Total repayment</dt><dd>{format(total)}</dd></div>}{slug.startsWith('gst-')&&<div><dt>Price including GST</dt><dd>{format(total)}</dd></div>}</dl></>}
   {tax&&<dl className="everyday-breakdown">{([['Standard deduction',tax.standard],['Other eligible deductions',tax.otherEligibleDeduction],['Taxable income',tax.taxable],['Slab tax before relief',tax.slabTax],['Rebate',tax.rebate],['Marginal relief',tax.marginalRelief],['Health & education cess',tax.cess],['Average monthly tax',tax.monthlyTax]] as const).map(([label,value])=><div key={label}><dt>{label}</dt><dd>{format(value)}</dd></div>)}</dl>}
   {config.note&&<p className="everyday-live-note">{config.note}</p>}
   {slug==='income-tax-india-2026-27'&&<p className="everyday-live-note">Rules: Income-tax Act 2025, sections 19, 156 and 202; Finance Act 2026. <a href="https://www.incometax.gov.in/iec/foportal/help/all-topics/e-filing-services/income-and-tax-estimator-um" target="_blank" rel="noopener noreferrer">Official tax estimator guidance</a>.</p>}
