@@ -104,3 +104,14 @@ remain unverified against the reference.
   with three cut-out layouts. One-dimensional barcode layouts and CSV file
   import are not implemented. Count the multi-label print job once, separately
   from the single-code generator. The physical output still needs a print proof.
+
+### CSV Charts and status checks
+
+- CSV Charts has bar, line, histogram, scatter and pie views, an
+  exact-values table and local SVG export or printing. It accepts UTF-8 CSV
+  by paste or file, up to 256 KiB, 200 data rows and 32 columns. Large-file
+  worker coverage remains open; the route is staged only.
+- `partially-matched-staged` identifies a usable staging implementation with
+  known limits relative to the reference, not a live claim. After building,
+  run `node checks/verify-jellykit-coverage.mjs` to catch malformed rows, duplicate
+  reference URLs and missing canonical routes for staged/live entries.

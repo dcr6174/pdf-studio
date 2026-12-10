@@ -1,5 +1,6 @@
 import {ArrowUpRight,ChevronDown} from 'lucide-react';
 import Link from '@/components/browser-link';
+import {designCalendarGuides} from '@/lib/design-calendar-guides';
 import {seoPages} from '@/lib/seo-tools';
 import {everydayTools,getEverydayTool,runEverydayTool,type Utility} from '@/lib/everyday-tools';
 import {fileTools,getFileTool,type FileUtility} from '@/lib/file-tools';
@@ -37,6 +38,7 @@ function CardGroup({items}:{items:Card[]}){
 /** Navigation appears as real links before optional help; the action panel stays separate. */
 export async function UtilityNotes({tool}:{tool:UtilityRow}){
  const related=pickRelated(tool);
+ const workedGuides=designCalendarGuides.filter(g=>g.tool===tool.slug);
  let output='';
  if('label' in tool)try{output=String(await runEverydayTool(tool.slug,tool.sample)).trim();}catch{/* No example to show. */}
  const pdf=tool.slug==='pptx-text-to-pdf'?[
@@ -51,6 +53,10 @@ export async function UtilityNotes({tool}:{tool:UtilityRow}){
   {pdf.length>0&&<nav className="utility-related-panel" aria-labelledby="utility-pdf-heading">
    <header><div><p className="everyday-kicker">PDF and Office</p><h2 id="utility-pdf-heading">Related PDF workflows</h2></div></header>
    <CardGroup items={pdf}/>
+  </nav>}
+  {workedGuides.length>0&&<nav className="utility-related-panel" aria-labelledby="utility-guides-heading">
+   <header><div><p className="everyday-kicker">See how it works</p><h2 id="utility-guides-heading">Worked guides</h2></div></header>
+   <CardGroup items={workedGuides.map(g=>({href:'/utilities/guides/'+g.slug,title:g.title,description:g.interpretation}))}/>
   </nav>}
   {output&&'label' in tool&&<details className="utility-example"><summary>See a worked example <ChevronDown size={18} aria-hidden="true"/></summary>
    <p><strong>{tool.label}:</strong> <code>{clip(tool.sample,300)}</code></p>

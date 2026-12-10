@@ -11,7 +11,7 @@ https://jellykit.site/tools/ascii-table/	developer		needs-review
 https://jellykit.site/tools/aspect-ratio/	design,utilities	/utilities/aspect-ratio	slug-match-needs-review
 https://jellykit.site/tools/audio-converter/	media		needs-review
 https://jellykit.site/tools/audio-fade/	media		needs-review
-https://jellykit.site/tools/audio-inspector/	media	/media/audio-inspector	partial
+https://jellykit.site/tools/audio-inspector/	media	/media/audio-inspector	partially-matched-staged
 https://jellykit.site/tools/audio-joiner/	media	/media/audio-joiner	staged-not-live
 https://jellykit.site/tools/audio-pitch/	media		needs-review
 https://jellykit.site/tools/audio-spectrogram/	media	/media/wav-spectrogram	partial
@@ -86,7 +86,7 @@ https://jellykit.site/tools/css-pattern-generator/	images,design		needs-review
 https://jellykit.site/tools/css-playground/	developer,design		needs-review
 https://jellykit.site/tools/css-shadow/	design		needs-review
 https://jellykit.site/tools/csv-analyzer/	data		needs-review
-https://jellykit.site/tools/csv-chart/	data		needs-review
+https://jellykit.site/tools/csv-chart/	data	/utilities/csv-chart	partially-matched-staged
 https://jellykit.site/tools/csv-cleaner/	data		needs-review
 https://jellykit.site/tools/csv-delimiter-converter/	data		needs-review
 https://jellykit.site/tools/csv-duplicates/	data		needs-review
@@ -452,7 +452,7 @@ https://jellykit.site/tools/sort-lines/	text	/utilities/sort-lines	slug-match-ne
 https://jellykit.site/tools/spacing-calculator/	design		needs-review
 https://jellykit.site/tools/speed-converter/	utilities		needs-review
 https://jellykit.site/tools/split-bill/	utilities	/utilities/split-bill	slug-match-needs-review
-https://jellykit.site/tools/sprite-sheet-generator/	images,developer,design	/lab/sprite-sheet-generator	partial
+https://jellykit.site/tools/sprite-sheet-generator/	images,developer,design	/lab/sprite-sheet-generator	partially-matched-staged
 https://jellykit.site/tools/sql-formatter/	developer		needs-review
 https://jellykit.site/tools/sql-in-clause/	developer		needs-review
 https://jellykit.site/tools/sql-insert-generator/	developer		needs-review

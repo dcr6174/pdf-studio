@@ -24,6 +24,7 @@ const imageToolsModule=asModule(await readFile(new URL('lib/image-tools.ts',root
 const {imageTools}=await import(imageToolsModule);
 const everydaySource=await readFile(new URL('lib/everyday-tools.ts',root),'utf8');
 const {everydayTools}=await import(asModule(everydaySource));
+const {designCalendarGuides}=await import(asModule(await readFile(new URL('lib/design-calendar-guides.ts',root),'utf8')));
 const fileSource=await readFile(new URL('lib/file-tools.ts',root),'utf8');
 const {fileTools}=await import(asModule(fileSource));
 const {creativeTools}=await import(asModule((await readFile(new URL('lib/lab-studios.ts',root),'utf8')).replace('"./image-tools"',JSON.stringify(imageToolsModule))));
@@ -61,11 +62,17 @@ pages.push({path:'/lab/image-studio',content:await Promise.all(['app/lab/image-s
 pages.push({path:'/lab/creative-studio',content:(await readFile(new URL('app/lab/creative-studio/page.tsx',root),'utf8'))+(await readFile(new URL('components/creative-directory.tsx',root),'utf8'))+(await readFile(new URL('lib/lab-studios.ts',root),'utf8'))});
 pages.push({path:'/utilities',content:everydaySource+fileSource+(await readFile(new URL('app/utilities/page.tsx',root),'utf8'))});
 pages.push(...everydayTools.map(t=>({path:'/utilities/'+t.slug,content:JSON.stringify(t)+t.run.toString()})));
+pages.push(...designCalendarGuides.map(g=>({path:'/utilities/guides/'+g.slug,content:JSON.stringify(g)})));
 pages.push(...fileTools.map(t=>({path:'/utilities/'+t.slug,content:JSON.stringify(t)+t.run.toString()})));
 const {qrScanner,qrScannerGuides}=await import(asModule(await readFile(new URL('lib/qr-scanner.ts',root),'utf8')));
 const {qrGenerator,qrGeneratorGuides}=await import(asModule(await readFile(new URL('lib/qr-generator-info.ts',root),'utf8')));
 const {qrLabelSheet,qrLabelSheetGuides}=await import(asModule(await readFile(new URL('lib/qr-label-sheet-info.ts',root),'utf8')));
 pages.push(...[qrScanner,qrGenerator].map(t=>({path:'/utilities/'+t.slug,content:JSON.stringify(t)})));
+const {csvChart,csvChartGuides}=await import(asModule(await readFile(new URL('lib/csv-chart-info.ts',root),'utf8')));
+const csvChartSource=await Promise.all(['lib/csv-chart.ts','components/csv-chart-workspace.tsx','app/utilities/csv-chart/page.tsx','app/utilities/csv-chart/chart.css'].map(file=>readFile(new URL(file,root),'utf8')));
+const csvChartGuideSource=await readFile(new URL('app/utilities/csv-chart/guides/[slug]/page.tsx',root),'utf8');
+pages.push({path:'/utilities/'+csvChart.slug,content:JSON.stringify(csvChart)+csvChartSource.join('')});
+pages.push(...csvChartGuides.map(guide=>({path:'/utilities/csv-chart/guides/'+guide.slug,content:JSON.stringify(guide)+csvChartGuideSource})));
 const qrLabelSource=await Promise.all(['components/qr-label-sheet-workspace.tsx','lib/qr-label-sheet.ts','app/utilities/qr-label-sheet/page.tsx','app/utilities/qr-label-sheet/sheet.css'].map(file=>readFile(new URL(file,root),'utf8')));
 pages.push({path:'/utilities/'+qrLabelSheet.slug,content:JSON.stringify(qrLabelSheet)+qrLabelSource.join('')});
 pages.push(...[...qrScannerGuides,...qrGeneratorGuides,...qrLabelSheetGuides].map(g=>({path:'/utilities/qr-guides/'+g.slug,content:JSON.stringify(g)})));

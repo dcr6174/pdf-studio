@@ -90,7 +90,7 @@ jobs:
         run: node checks/verify-site-maintenance.mjs && node checks/verify-responsive-layout.mjs && node checks/verify-device-layout.mjs
       - name: Everyday utility engine regressions
         if: ${{ !cancelled() && steps.install.outcome == 'success' }}
-        run: node --experimental-strip-types checks/verify-everyday-tools.mjs && node --experimental-strip-types checks/verify-file-tools.mjs
+        run: node --experimental-strip-types checks/verify-everyday-tools.mjs && node --experimental-strip-types checks/verify-design-calendar-guides.mjs && node --experimental-strip-types checks/verify-file-tools.mjs && node --experimental-strip-types checks/verify-csv-chart.mjs
       - name: Local PCM WAV audio regressions
         if: ${{ !cancelled() && steps.install.outcome == 'success' }}
         run: node --experimental-strip-types checks/verify-wav-audio.mjs && node --experimental-strip-types checks/verify-audio-join.mjs && node --experimental-strip-types checks/verify-audio-waveform.mjs && node --experimental-strip-types checks/verify-qr-generator.mjs && node --experimental-strip-types checks/verify-audio-inspector.mjs && node checks/verify-qr-label-sheet.mjs
@@ -114,7 +114,7 @@ jobs:
 
       - name: Generated sitemap coverage
         if: ${{ !cancelled() && steps.install.outcome == 'success' }}
-        run: node checks/verify-review-sitemap.mjs && node checks/verify-image-guides.mjs && npm run verify:seo && npm run verify:seo:rendered
+        run: node checks/verify-review-sitemap.mjs && node checks/verify-jellykit-coverage.mjs && node checks/verify-image-guides.mjs && npm run verify:seo && npm run verify:seo:rendered
 
 
 
