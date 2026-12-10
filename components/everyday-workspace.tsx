@@ -34,6 +34,11 @@ const fieldsByTool:Record<string,Field[]>={
  'add-clock-minutes':[{name:'Start time',mode:'time'},{name:'Minutes to add',mode:'decimal'}],
  'seconds-to-timecode':decimal('Seconds'),
 
+
+ 'frustum-volume':decimal('First radius','Second radius','Height'),
+ 'torus-volume':decimal('Major radius','Tube radius'),
+ 'spherical-cap-volume':decimal('Sphere radius','Cap height'),
+ 'gear-ratio':decimal('Driving gear teeth','Driven gear teeth'),
  'percentage-calculator':decimal('Percentage (%)','Base amount'),
  'percentage-change':decimal('Original amount','New amount'),
  'percentage-of-total':decimal('Part','Total'),

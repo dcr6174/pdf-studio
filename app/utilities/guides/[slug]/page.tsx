@@ -1,14 +1,14 @@
 import Link from '@/components/browser-link';
 import {SiteFrame} from '@/components/site-frame';
-import {designCalendarGuides} from '@/lib/design-calendar-guides';
+import {utilityWorkedGuides} from '@/lib/utility-worked-guides';
 import {getEverydayTool} from '@/lib/everyday-tools';
 import {pageMeta} from '@/lib/page-meta';
 import {notFound} from 'next/navigation';
 import '@/components/design-calendar-guide.css';
 
 const base='/utilities/guides/';
-function getGuide(slug:string){return designCalendarGuides.find(guide=>guide.slug===slug);}
-export function generateStaticParams(){return designCalendarGuides.map(g=>({slug:g.slug}));}
+function getGuide(slug:string){return utilityWorkedGuides.find(guide=>guide.slug===slug);}
+export function generateStaticParams(){return utilityWorkedGuides.map(g=>({slug:g.slug}));}
 export async function generateMetadata({params}:{params:Promise<{slug:string}>}){
  const g=getGuide((await params).slug);
  return g?pageMeta(base+g.slug,g.title,g.interpretation):{};
@@ -16,7 +16,7 @@ export async function generateMetadata({params}:{params:Promise<{slug:string}>})
 export default async function EverydayGuide({params}:{params:Promise<{slug:string}>}){
  const g=getGuide((await params).slug),tool=g&&getEverydayTool(g.tool);
  if(!g||!tool)notFound();
- const related=designCalendarGuides.find(next=>next.tool===g.tool&&next.slug!==g.slug);
+ const related=utilityWorkedGuides.find(next=>next.tool===g.tool&&next.slug!==g.slug);
  return <SiteFrame><main className="design-guide-page"><article className="utility-guide">
   <p className="design-guide-kicker">Worked example</p><h1>{g.title}</h1>
   <p>{tool.description}</p>
