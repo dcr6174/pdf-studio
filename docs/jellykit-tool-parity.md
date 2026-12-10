@@ -1,8 +1,8 @@
 # JellyKit coverage benchmark
 
-Snapshot: 2026-12-08. This is a feature benchmark, not a plan to copy another
+Inventory snapshot: 2026-12-10. This is a feature benchmark, not a plan to copy another
 site's code, branding, text or design. The [row-by-row inventory](jellykit-tool-parity.tsv)
-lists the 548 distinct tool URLs published in JellyKit's category pages. The same
+lists the 549 distinct canonical tool URLs in JellyKit’s December 10 sitemap. The same
 URL can appear in multiple categories. Career points to a sponsor, so it is not
 a tool. Sponsor links, presets and renamed variants are not independent workflow
 counts for our 1,200-tool goal.
@@ -34,8 +34,8 @@ each new format; use distinct routes only for distinct work.
 
 ## Current release queue
 
-Both public sitemaps were compared on December 8. JellyKit still lists 548
-distinct top-level tool routes. Registry aliases, translated routes and repeated
+The December 8 benchmark listed 548 top-level tool routes. The December 10
+sitemap added one: Excel to PDF. Registry aliases, translated routes and repeated
 category links are not additional tools. The PDF Studio sitemap is only a route
 discovery aid; existing formats and results still have to be compared.
 
@@ -67,9 +67,10 @@ discovery aid; existing formats and results still have to be compared.
 December 10 audit: the TSV now maps 19 reference jobs to existing PDF Studio
 routes. `source-match` means a corresponding job was located, not that its
 outputs or every option have been verified. These rows do not add new tools to
-the 15-tool batch. The TSV remains a dated inventory; JellyKit’s December 10 PDF
-category shows 63 entries, so reconcile additions against its current sitemap
-before claiming complete coverage.
+the 15-tool batch. The December 10 sitemap matches the previous inventory plus
+one Excel-to-PDF route. The PDF category now links 63 tools. The existing PDF
+Studio spreadsheet exporter covers the basic task, but chart and layout fidelity
+remain unverified against the reference.
 
 - Compare PDFs is an upgrade to the existing route. PDF Studio has a
   side-by-side view and optional swipe; JellyKit also documents overlay,
