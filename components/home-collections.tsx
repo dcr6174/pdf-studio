@@ -3,8 +3,8 @@ import {useState} from 'react';
 import {ArrowRight, ArrowUpRight, AudioLines, Braces, Calculator, FileStack, FileText, ImageIcon, Palette} from 'lucide-react';
 import {collections, homeTools, pdfEntries} from '@/lib/home-catalog';
 import Link from '@/components/browser-link';
+import {ToolThumb} from './tool-thumb';
 import {toolIcons} from '@/lib/tool-icons';
-import {ConvertThumb, ToolThumb} from './tool-thumb';
 import {canonicalPublicPath} from '@/lib/canonical-routes';
 
 const pdf = (id: string) => pdfEntries.find(item => item.pdfId === id)!.href;
@@ -32,7 +32,7 @@ export function DocumentConverters() {
     </div>
     <div className="conversion-links">{conversions[format].map(([label, type, href, note]) =>
       <a key={href} href={href}>
-        <ConvertThumb from={sources[format]} to={type.toUpperCase()}/>
+        <span className="conversion-format" aria-hidden="true">{sources[format]} <ArrowRight size={16}/> <b>{type.toUpperCase()}</b></span>
         <span className="conversion-copy"><b>{label}</b><small>{note}</small></span>
         <ArrowRight size={18} aria-hidden="true"/>
       </a>)}</div>
@@ -52,7 +52,7 @@ export function HomeMoreTools() {
     <div className="desk-cards">{picks.map(item => {
       const Icon = (item.pdfId ? toolIcons[item.pdfId] : undefined) ?? collectionIcons[item.collection];
       return <article key={item.href} className="desk-card" data-collection={item.collection}>
-        <a href={item.href}><ToolThumb kind={item.collection} Icon={Icon}/>
+        <a href={item.href}><ToolThumb Icon={Icon} size={20}/>
           <span className="desk-card-meta">{collections[item.collection].label}</span>
           <h3>{item.title}</h3><p>{item.description}</p></a>
       </article>;

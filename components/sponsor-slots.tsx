@@ -10,9 +10,8 @@ export function SponsorSlots() {
     <div className="studio-sponsors-grid">
       {Array.from({length: 8}, (_, index) => index + 1).map(slot =>
         <a className="studio-sponsor-card" key={slot} data-sponsor-slot={slot}
-          href={mailtoLink('sponsorship', 'Interested in sponsorship slot ' + slot)}
-          aria-label={'Enquire about sponsorship slot ' + slot}>
-          <span>Open slot</span><b>{String(slot).padStart(2, '0')}</b>
+          href={mailtoLink('sponsorship', 'Interested in sponsorship slot ' + slot)}>
+          <span>Open slot</span><b>{String(slot).padStart(2, '0')}</b><span className="sr-only"> — enquire about sponsorship</span>
         </a>)}
     </div>
   </aside>;
