@@ -61,3 +61,31 @@ discovery aid; existing formats and results still have to be compared.
   locally without rescaling them and exports the PNG plus optional JSON/CSS
   coordinates as a ZIP. Exact feature equivalence with the reference remains
   open; no live parity is claimed.
+
+## Existing PDF workflows to test
+
+December 10 audit: the TSV now maps 19 reference jobs to existing PDF Studio
+routes. `source-match` means a corresponding job was located, not that its
+outputs or every option have been verified. These rows do not add new tools to
+the 15-tool batch. The TSV remains a dated inventory; JellyKit’s December 10 PDF
+category shows 63 entries, so reconcile additions against its current sitemap
+before claiming complete coverage.
+
+- Compare PDFs is an upgrade to the existing route. PDF Studio has a
+  side-by-side view and optional swipe; JellyKit also documents overlay,
+  blink, difference and per-page scores. Use two synthetic files: page 1
+  unchanged, a revised amount on page 2, and one extra revised page. Check
+  that changed regions are visible and that an unpaired page is not scored
+  as unchanged. A visual score must not imply semantic equivalence.
+- For attachment extraction, embed a fictional TXT and tiny PNG with known
+  bytes. Check both names and exact bytes in the ZIP, and test the empty
+  case. Separately check individual downloads and additional attachment
+  types before claiming full feature parity.
+- Compare form flattening to the dedicated **Flatten form fields** route,
+  not the full-document rasterization tool. Compare automatic crop to the
+  separate **Crop PDF to content** workflow, and rendered PNG/JPG pages to
+  page export, not embedded-image extraction.
+- Compare the version checker against PDF Document Info with separate
+  fixtures for tagging, encryption and fast web view. Treat color-space
+  inspection as a candidate gap, not a new tool until existing inspection
+  behavior has been checked.
