@@ -6,14 +6,14 @@
 .sponsor-heading > span { color: var(--desk-muted); font-size: .68rem; font-weight: 680; letter-spacing: .09em; text-transform: uppercase; }
 .sponsor-heading a { display: inline-flex; align-items: center; gap: 2px; color: var(--desk-brand); font-size: .76rem; text-decoration: none; }
 .sponsor-heading a:hover { text-decoration: underline; }
-.studio-sponsors-grid { flex: 1; display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); grid-template-rows: repeat(4,minmax(0,1fr)); gap: 6px; }
-.studio-sponsor-card { display: flex; align-items: center; justify-content: space-between; gap: 2px; min-height: 37px; padding: 4px 9px; border-radius: 6px; border: 1px dashed var(--desk-line); background: var(--desk-surface); text-decoration: none; color: var(--desk-muted); }
+.studio-sponsors-grid { flex: 1; display: grid; grid-template-columns: repeat(8,minmax(0,1fr)); grid-auto-rows: minmax(44px,auto); gap: 6px; }
+.studio-sponsor-card { display: flex; align-items: center; justify-content: space-between; gap: 2px; min-height: 44px; padding: 4px 9px; border-radius: 6px; border: 1px dashed var(--desk-line); background: var(--desk-surface); text-decoration: none; color: var(--desk-muted); }
 .studio-sponsor-card span { font-size: .75rem; }.studio-sponsor-card b { font: .72rem ui-monospace,monospace; color: var(--desk-brand); }
 .studio-sponsor-card:hover { border-color: var(--desk-brand); background: var(--desk-tint); }
-@media (max-width: 790px) {
+@media (max-width: 1000px) {
   .studio-sponsors { grid-row: 1; padding: 8px; gap: 6px; }
   .studio-sponsors-grid { grid-template-columns: repeat(4,minmax(0,1fr)); grid-template-rows: repeat(2,minmax(0,1fr)); gap: 4px; }
-  .studio-sponsor-card { min-height: 32px; justify-content: center; gap: 3px; padding: 3px 2px; }
+  .studio-sponsor-card { min-height: 44px; justify-content: center; gap: 3px; padding: 3px 2px; }
   .studio-sponsor-card span, .studio-sponsor-card b { font-size: .66rem; }
 }
 @media (max-width: 420px) {

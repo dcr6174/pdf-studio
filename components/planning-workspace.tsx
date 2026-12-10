@@ -3,10 +3,11 @@ import {useState} from 'react';
 import Link from '@/components/browser-link';
 import {ArrowLeft,Clipboard,Download,LockKeyhole,RotateCcw} from 'lucide-react';
 import {calculatePlanning,getPlanningTool,planningDefaults,planningTools,type PlanningResult} from '@/lib/planning-tools';
+import {practicalPlanningGuides} from '@/lib/practical-planning-guides';
 import './planning-studio.css';
 
 export function PlanningWorkspace({slug}:{slug:string}){
- const tool=getPlanningTool(slug);
+ const tool=getPlanningTool(slug), guides=practicalPlanningGuides.filter(g=>g.tool===slug);
  const [values,setValues]=useState<Record<string,string>>(()=>tool?planningDefaults(tool):{});
  const [notice,setNotice]=useState('');
  if(!tool)return null;
@@ -24,6 +25,7 @@ export function PlanningWorkspace({slug}:{slug:string}){
    <div className="planning-actions"><button type="button" disabled={!result} onClick={async()=>{try{await navigator.clipboard.writeText(text);setNotice('Copied result.');}catch{setNotice('Clipboard unavailable. Download the text instead.');}}}><Clipboard size={16} aria-hidden="true"/> Copy result</button><button className="planning-primary" type="button" disabled={!result} onClick={download}><Download size={16} aria-hidden="true"/> Download</button></div><p role="status" className="planning-note">{notice}</p>
   </section></div>
   <p className="planning-note">Calculations take place in your browser. Estimates depend on the assumptions and inputs shown.</p>
+  {guides.length>0&&<nav className="planning-related" aria-label="Worked calculator guides"><h2>Try a worked example</h2>{guides.map(g=><Link key={g.slug} href={'/planning/guides/'+g.slug}>{g.title}</Link>)}</nav>}
   <nav className="planning-related" aria-label="Related planning tools"><h2>More {tool.category.toLowerCase()} tools</h2>{planningTools.filter(t=>t.category===tool.category&&t.slug!==slug).map(t=><Link key={t.slug} href={'/planning/'+t.slug}>{t.title}</Link>)}</nav>
  </main>;
 }

@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import {planningTools,planningDefaults,calculatePlanning} from '../lib/planning-tools.ts';
-assert.equal(planningTools.length,79);
+assert.equal(planningTools.length,98);
 assert.equal(new Set(planningTools.map(t=>t.slug)).size,planningTools.length);
 const run=(slug,patch={})=>{const tool=planningTools.find(t=>t.slug===slug);return calculatePlanning(slug,{...planningDefaults(tool),...patch});};
 for(const t of planningTools){const r=run(t.slug);assert.ok(r.label&&r.value&&r.details.length,t.slug);assert.ok(!/NaN|Infinity/.test(JSON.stringify(r)));assert.throws(()=>calculatePlanning(t.slug,{}));}
@@ -126,7 +126,7 @@ assert.throws(()=>run('triangle-heron',{a:'1',b:'2',c:'3'}),/triangle inequality
 assert.equal(run('slope-between-points').value,'2');
 assert.equal(run('slope-between-points',{x2:'1'}).value,'Undefined (vertical line)');
 assert.equal(run('slope-between-points',{x2:'1',y2:'2'}).value,'Coincident points');
-assert.equal(planningTools.filter(t=>t.category==='Engineering').length,13);
+assert.equal(planningTools.filter(t=>t.category==='Engineering').length,25);
 console.log('PASS: twenty additional engineering and mathematics calculators, precision, singularities and invalid inputs.');
 
 const details=(slug,patch,label)=>run(slug,patch).details.find(x=>x.label===label)?.value;
@@ -226,3 +226,42 @@ assert.throws(()=>run('bayes-theorem-two-events',{yes:'0',no:'0'}),/zero probabi
 assert.equal(run('independent-event-probability').value,'12%');
 assert.equal(details('independent-event-probability',{},'P(neither)'),'42%');
 console.log('PASS: nine statistical inference and probability calculators.');
+
+
+assert.equal(run('ideal-gas-pressure').value,'99773.55142 Pa');
+assert.throws(()=>run('ideal-gas-pressure',{volume:'0'}));
+assert.equal(run('molar-concentration').value,'0.25 mol/L');
+assert.equal(run('molar-concentration',{moles:'0'}).value,'0 mol/L');
+assert.equal(run('solution-dilution').value,'25 mL');
+assert.throws(()=>run('solution-dilution',{target:'3'}));
+assert.equal(run('heat-energy').value,'83680 J');
+assert.equal(run('heat-energy',{delta:'-10'}).value,'-83680 J');
+assert.equal(run('thermal-expansion').value,'1.2 mm');
+assert.equal(run('thermal-expansion',{delta:'0'}).value,'0 mm');
+assert.throws(()=>run('thermal-expansion',{coefficient:'10000',delta:'-10000'}));
+assert.equal(run('spring-force-energy').value,'20 N');
+assert.equal(run('spring-force-energy').details[0].value,'1 J');
+assert.equal(run('torque-angle').value,'50 N·m');
+assert.equal(run('torque-angle',{angle:'180'}).value,'0 N·m');
+assert.equal(run('torque-angle',{angle:'-90'}).value,'-50 N·m');
+assert.equal(run('rotational-speed').value,'12.56637061 m/s');
+assert.equal(run('centripetal-acceleration').value,'20 m/s²');
+assert.equal(run('centripetal-acceleration').details[0].value,'40 N');
+assert.equal(run('flow-rate-pipe').value,'2.945243113 L/s');
+assert.equal(run('rectangular-tank-volume').value,'225 L');
+assert.equal(run('rectangular-tank-volume').details[0].value,'300 L');
+assert.throws(()=>run('rectangular-tank-volume',{depth:'61'}));
+assert.equal(run('material-mass-estimate').value,'15.7 kg');
+assert.equal(run('linear-equation-solver').value,'x = 4');
+assert.equal(run('linear-equation-solver',{a:'0',b:'11'}).value,'Infinitely many solutions');
+assert.equal(run('linear-equation-solver',{a:'0'}).value,'No solution');
+assert.equal(run('regular-polygon-geometry').value,'64.95190528 square units');
+assert.throws(()=>run('regular-polygon-geometry',{sides:'2'}));
+assert.equal(run('annulus-area').value,'201.0619298 square units');
+assert.throws(()=>run('annulus-area',{inner:'11'}));
+assert.equal(run('cylinder-surface-area').value,'150.7964474 square units');
+assert.equal(run('cone-surface-area').value,'75.39822369 square units');
+assert.equal(run('paint-coverage-estimate').value,'13.2 L');
+assert.equal(run('floor-tile-count').value,'62');
+assert.equal(run('floor-tile-count',{area:'0'}).value,'0');
+console.log('PASS: 19 additional practical science and mathematics calculators, invalid inputs, numerical boundaries and known answers.');

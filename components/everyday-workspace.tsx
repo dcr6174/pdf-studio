@@ -6,9 +6,39 @@ import {getEverydayTool,isConversionCategory,runEverydayTool} from '@/lib/everyd
 import './everyday-tools.css';
 import {liveCalculatorConfig,LiveCalculatorResult} from './live-calculator';
 
-type Field={name:string;mode?:'date'|'decimal'};
+type Field={name:string;mode?:'date'|'decimal'|'month'|'time'};
 const decimal=(...names:string[]):Field[]=>names.map(name=>({name,mode:'decimal'}));
 const fieldsByTool:Record<string,Field[]>={
+ 'hsl-to-hex':decimal('Hue (degrees)','Saturation (%)','Lightness (%)'),
+ 'hex-to-cmyk':[{name:'HEX color'}],
+ 'cmyk-to-hex':decimal('Cyan (%)','Magenta (%)','Yellow (%)','Black (%)'),
+ 'color-tint-palette':[{name:'Base HEX color'}],
+ 'color-shade-palette':[{name:'Base HEX color'}],
+ 'color-alpha-composite':[{name:'Foreground HEX'},{name:'Background HEX'},{name:'Opacity (0–1)',mode:'decimal'}],
+ 'color-readable-text':[{name:'Background HEX'}],
+ 'css-radial-gradient':[{name:'Center X (%)',mode:'decimal'},{name:'Center Y (%)',mode:'decimal'},{name:'First HEX color'},{name:'Second HEX color'}],
+ 'css-border-radius':decimal('Top left (px)','Top right (px)','Bottom right (px)','Bottom left (px)'),
+ 'css-clamp-font':decimal('Minimum font (px)','Maximum font (px)','Minimum viewport (px)','Maximum viewport (px)'),
+ 'css-transition':[{name:'CSS property'},{name:'Duration (ms)',mode:'decimal'},{name:'Delay (ms)',mode:'decimal'}],
+ 'css-outline':[{name:'Width (px)',mode:'decimal'},{name:'Offset (px)',mode:'decimal'},{name:'HEX color'}],
+ 'days-in-month':[{name:'Month (YYYY-MM)',mode:'month'}],
+ 'month-boundaries':[{name:'Month (YYYY-MM)',mode:'month'}],
+ 'quarter-boundaries':[{name:'Date',mode:'date'}],
+ 'day-of-year':[{name:'Date',mode:'date'}],
+ 'iso-week-number':[{name:'Date',mode:'date'}],
+ 'add-calendar-months':[{name:'Start date',mode:'date'},{name:'Months to add',mode:'decimal'}],
+ 'completed-calendar-years':[{name:'Start date',mode:'date'},{name:'Reference date',mode:'date'}],
+ 'week-boundaries-monday':[{name:'Date',mode:'date'}],
+ 'unix-milliseconds-to-iso':decimal('Unix milliseconds'),
+ 'time-of-day-difference':[{name:'Start time',mode:'time'},{name:'End time',mode:'time'}],
+ 'add-clock-minutes':[{name:'Start time',mode:'time'},{name:'Minutes to add',mode:'decimal'}],
+ 'seconds-to-timecode':decimal('Seconds'),
+
+
+ 'frustum-volume':decimal('First radius','Second radius','Height'),
+ 'torus-volume':decimal('Major radius','Tube radius'),
+ 'spherical-cap-volume':decimal('Sphere radius','Cap height'),
+ 'gear-ratio':decimal('Driving gear teeth','Driven gear teeth'),
  'percentage-calculator':decimal('Percentage (%)','Base amount'),
  'percentage-change':decimal('Original amount','New amount'),
  'percentage-of-total':decimal('Part','Total'),
@@ -162,8 +192,8 @@ export function EverydayWorkspace({slug:routeSlug}:{slug:string}){
    <div className="everyday-pane">
     <div className="everyday-pane-header"><span className="everyday-step" aria-hidden="true">01</span><h2>{fields?'Enter your values':'Your input'}</h2><button className="everyday-button everyday-sample" type="button" onClick={sample}><FlaskConical size={16} aria-hidden="true"/> Try sample</button></div>
     <div className="everyday-pane-content">
-    {fields?<div className={'everyday-fields'+(liveConfig?' everyday-live-fields':'')}>{fields.map((field,i)=>{const slider=liveConfig?.sliders[i];const val=Number(canonicalParts[i]);return <div className="everyday-field" key={field.name}><label>{field.name}<input type={field.mode==='date'?'date':'text'} inputMode={field.mode==='decimal'?'decimal':undefined} maxLength={field.mode==='decimal'?48:undefined} autoComplete="off" aria-invalid={!!visibleError} value={parts[i]??''} onChange={e=>changePart(i,e.target.value)}/></label>{slider&&<><input className="everyday-range" type="range" aria-label={field.name+' slider'} min={slider.min} max={slider.max} step={slider.step} value={Number.isFinite(val)?Math.max(slider.min,Math.min(slider.max,val)):slider.min} onChange={e=>changePart(i,e.target.value)}/><div className="everyday-range-labels" aria-hidden="true"><span>{slider.min.toLocaleString('en-IN')}</span><span>{slider.max.toLocaleString('en-IN')}</span></div></>}{gst&&i===1&&<div className="everyday-filters everyday-gst-rates" role="group" aria-label="Example GST rates">{[0,5,18,40].map(example=><button type="button" key={example} aria-pressed={Number.isFinite(val)&&val===example&&!!parts[1]?.trim()} onClick={()=>changePart(1,String(example))}>{example}%</button>)}</div>}</div>;})}</div>:
-     <>{settings.length>0&&<div className="everyday-fields everyday-table-settings">{settings.map((name,i)=><div className="everyday-field" key={name}><label>{name}<input type="text" value={parts[i]??''} maxLength={512} autoComplete="off" spellCheck={false} onChange={e=>changePart(i,e.target.value)}/></label></div>)}</div>}<label htmlFor="everyday-input">{tool.label}</label><textarea id="everyday-input" aria-invalid={!!error} maxLength={maxInput} spellCheck={tool.category==='Text'} value={input} onChange={e=>change(e.target.value)} placeholder="Type or paste here" onKeyDown={e=>{if(e.key==='Enter'&&(e.ctrlKey||e.metaKey)&&hasInput&&!busy){e.preventDefault();void process(value);}}}/></>}
+    {fields?<div className={'everyday-fields'+(liveConfig?' everyday-live-fields':'')}>{fields.map((field,i)=>{const slider=liveConfig?.sliders[i];const val=Number(canonicalParts[i]);return <div className="everyday-field" key={field.name}><label>{field.name}<input type={field.mode==='date'||field.mode==='month'||field.mode==='time'?field.mode:'text'} inputMode={field.mode==='decimal'?'decimal':undefined} maxLength={field.mode==='decimal'?48:undefined} autoComplete="off" aria-invalid={!!visibleError} value={parts[i]??''} onChange={e=>changePart(i,e.target.value)}/></label>{slider&&<><input className="everyday-range" type="range" aria-label={field.name+' slider'} min={slider.min} max={slider.max} step={slider.step} value={Number.isFinite(val)?Math.max(slider.min,Math.min(slider.max,val)):slider.min} onChange={e=>changePart(i,e.target.value)}/><div className="everyday-range-labels" aria-hidden="true"><span>{slider.min.toLocaleString('en-IN')}</span><span>{slider.max.toLocaleString('en-IN')}</span></div></>}{gst&&i===1&&<div className="everyday-filters everyday-gst-rates" role="group" aria-label="Example GST rates">{[0,5,18,40].map(example=><button type="button" key={example} aria-pressed={Number.isFinite(val)&&val===example&&!!parts[1]?.trim()} onClick={()=>changePart(1,String(example))}>{example}%</button>)}</div>}</div>;})}</div>:
+     <>{settings.length>0&&<div className="everyday-fields everyday-table-settings">{settings.map((name,i)=><div className="everyday-field" key={name}><label>{name}<input type="text" value={parts[i]??''} maxLength={512} autoComplete="off" spellCheck={false} onChange={e=>changePart(i,e.target.value)}/></label></div>)}</div>}<label htmlFor="everyday-input">{tool.label}</label><textarea id="everyday-input" aria-invalid={!!error} maxLength={maxInput} spellCheck={tool.category==='Text'} autoComplete="off" autoCorrect="off" autoCapitalize="off" value={input} onChange={e=>change(e.target.value)} placeholder="Type or paste here" onKeyDown={e=>{if(e.key==='Enter'&&(e.ctrlKey||e.metaKey)&&hasInput&&!busy){e.preventDefault();void process(value);}}}/></>}
     {visibleError&&<p role="alert" className="everyday-error">{visibleError}</p>}
     </div>
     <div className="everyday-pane-actions">
@@ -174,13 +204,14 @@ export function EverydayWorkspace({slug:routeSlug}:{slug:string}){
    </div>
    <div ref={resultPane} className="everyday-pane everyday-output" aria-busy={busy}>
     <div className="everyday-pane-header"><span className="everyday-step" aria-hidden="true">02</span><h2><label htmlFor="everyday-output">Result</label></h2></div>
-    <div className="everyday-pane-content everyday-result-stack">{liveConfig&&<LiveCalculatorResult slug={slug} tool={tool} parts={canonicalParts}/>}<textarea ref={outputRef} id="everyday-output" value={visibleOutput} readOnly placeholder={done?'No output for this input.':'Your result will appear here.'}/></div>
+    <div className="everyday-pane-content everyday-result-stack">{liveConfig&&<LiveCalculatorResult slug={slug} tool={tool} parts={instantRupeeResult&&visibleError?[]:canonicalParts}/>}{(!(liveConfig||print)||visibleOutput!==''||done)&&<textarea ref={outputRef} id="everyday-output" value={visibleOutput} readOnly placeholder={done?'No output for this input.':'Your result will appear here.'}/>}</div>
     <div className="everyday-pane-actions"><button type="button" className="everyday-button" disabled={!outputActions} onClick={()=>void copy()}><Clipboard size={16} aria-hidden="true"/> Copy result</button><button type="button" className="everyday-button" disabled={!outputActions} onClick={download}><Download size={16} aria-hidden="true"/> {extension==='md'?'Download Markdown':extension==='txt'?'Download text':'Download '+extension.toUpperCase()}</button></div>
    </div>
   </form>
   <p role="status" className="everyday-notice">{notice||(done?(output?'Result ready.':'Nothing matched this input.'):'')}</p>
   {(csvOutput||table?.format==='csv')&&<p className="everyday-privacy">If your spreadsheet treats cells as formulas, import untrusted values as text.</p>}
   {slug==='jwt-decoder'&&<p className="everyday-privacy">Decoding does not verify authenticity. Do not use decoded claims as proof of identity or permission.</p>}
+  {tool.category==='Privacy & security'&&<p className="everyday-privacy">Use test values for secret keys or identifiers. Review masked text before sharing; pattern matching cannot guarantee removal of all private information. Downloads and clipboard copies are outside this page’s control.</p>}
   <p className="everyday-privacy">Input and output stay in this browser.{tool.category==='Calculators'?' Calculators provide estimates; check important results independently.':''}</p>
  </section>;
 }

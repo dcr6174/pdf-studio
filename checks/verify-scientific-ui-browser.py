@@ -12,6 +12,11 @@ with sync_playwright() as p:
             page.goto(origin + "/utilities/premium-scientific-calculator")
             page.wait_for_load_state("networkidle")
             expect(page.get_by_role("heading", name="Premium Scientific Calculator")).to_be_visible()
+            expect(page.locator(".sci-head")).not_to_contain_text("All utilities")
+            expect(page.locator(".sci-head")).not_to_contain_text("PDF STUDIO / CALCULATORS")
+            expect(page.locator(".sci-head")).not_to_contain_text("Local · free")
+            assert page.locator(".sci-head").bounding_box()["height"] <= (60 if width >= 1280 else 85)
+            assert page.locator(".sci-toolbar").bounding_box()["y"] - (page.locator(".sci-head").bounding_box()["y"] + page.locator(".sci-head").bounding_box()["height"]) <= 12
             if width >= 1280:
                 # Initial viewport at 100% zoom: every keypad button must fit.
                 assert page.evaluate("""() => {
