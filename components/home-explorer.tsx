@@ -21,7 +21,7 @@ import './home-explorer.css';
 const icons = {pdf: FileStack, image: ImageIcon, utilities: Braces, media: AudioLines, planning: Calculator, creative: Palette, archives: Archive, business: ReceiptText};
 const collectionIds = Object.keys(collections) as Collection[];
 const quickFilters = [
-  ['featured','Essentials'], ['converters','Converters'], ['pdf','Documents'],
+  ['featured','Essentials'], ['favorites','Favourites'], ['converters','Converters'], ['pdf','Documents'],
   ['image','Images'], ['media','Audio & video'], ['utilities','Utilities'],
 ] as const;
 const converterTools = [
@@ -42,13 +42,16 @@ export function HomeExplorer({onNavigate}: {onNavigate: (id: string) => void}) {
   const selectedFileAction = useRef<((tool: HomeTool) => boolean) | null>(null);
   const registerFileAction = useCallback((handler: ((tool: HomeTool) => boolean) | null) => { selectedFileAction.current = handler; }, []);
   useEffect(() => {
+    const sync = () => setFavourites(getFavourites());
+    window.addEventListener('studio-favourites',sync);
+    window.addEventListener('storage',sync);
     let active = true;
     queueMicrotask(() => {
       if (!active) return;
       setFavourites(getFavourites());
       setRecent(getRecent());
     });
-    return () => { active = false; };
+    return () => { active = false; window.removeEventListener('studio-favourites',sync); window.removeEventListener('storage',sync); };
   }, []);
 
   const searching = !!query.trim();
@@ -59,7 +62,7 @@ export function HomeExplorer({onNavigate}: {onNavigate: (id: string) => void}) {
     if (view === 'all') return homeTools;
     if (view === 'converters') return converterTools;
     if (view === 'favorites' || view === 'recent') {
-      return (view === 'favorites' ? favourites : recent).flatMap(id => pdfEntries.find(t => t.pdfId === id) ?? []);
+      return (view === 'favorites' ? favourites : recent).flatMap(id => homeTools.find(t => (t.pdfId ?? t.href) === id) ?? []);
     }
     return homeTools.filter(tool => tool.collection === view);
   }, [view, searching, matches, favourites, recent]);
@@ -139,14 +142,14 @@ export function HomeExplorer({onNavigate}: {onNavigate: (id: string) => void}) {
                 <ToolThumb Icon={Icon}/><span className="desk-card-meta">{collections[item.collection].label}</span>
                 <h3>{item.title}</h3><p>{item.description}</p><ArrowUpRight className="tool-open" size={16} aria-hidden="true"/>
               </a>
-              {item.pdfId && <button className="desk-star" type="button" aria-pressed={favourites.includes(item.pdfId)}
-                aria-label={favourites.includes(item.pdfId) ? 'Remove ' + item.title + ' from favourites' : 'Save ' + item.title + ' as a favourite'}
-                onClick={() => setFavourites(toggleFavourite(item.pdfId!))}><Star size={15}/></button>}
+              {<button className="desk-star" type="button" aria-pressed={favourites.includes(item.pdfId ?? item.href)}
+                aria-label={favourites.includes(item.pdfId ?? item.href) ? 'Remove ' + item.title + ' from favourites' : 'Save ' + item.title + ' as a favourite'}
+                onClick={() => setFavourites(toggleFavourite(item.pdfId ?? item.href))}><Star size={15}/></button>}
             </article>;
           })}
         </div>
         {!items.length && <div className="desk-empty"><Search size={24}/><p>{searching ? 'No matching tools. Try “resize”, “merge” or “JSON”.' :
-          view === 'favorites' ? 'Star a PDF tool to keep it here.' : 'PDF tools you open will appear here.'}</p><button onClick={() => selectView('featured')}>Explore popular tools</button></div>}
+          view === 'favorites' ? 'Star a tool to keep it here.' : 'PDF tools you open will appear here.'}</p><button onClick={() => selectView('featured')}>Explore popular tools</button></div>}
         {items.length > limit && <button className="desk-more" type="button" onClick={() => setLimit(limit + 24)}>Show more tools <ChevronDown size={16}/></button>}
       </section>
       {!searching && <DocumentConverters/>}

@@ -67,10 +67,6 @@ export function EverydayDirectory(){
    </div>
    <div className="everyday-orbit" aria-hidden="true"><span/><span/><span/><b><Layers3/></b></div>
   </header>
-  {home&&<section className="everyday-featured" aria-labelledby="utility-featured">
-   <div className="everyday-section-head"><div><p className="everyday-kicker">Quick starts</p><h2 id="utility-featured">Popular tasks</h2></div><a className="everyday-jump" href="#utility-results">Browse all <ArrowDown size={16} aria-hidden="true"/></a></div>
-   <div className="everyday-grid">{featured.map(slug=>{const t=slug===scientificTool.slug?scientificTool:getEverydayTool(slug);return t?<ToolCard key={slug} tool={t}/>:null;})}</div>
-  </section>}
   <section>
    <div className="everyday-section-head"><div><p className="everyday-kicker">Tool directory</p><h2 id="utility-results" tabIndex={-1} ref={results}>{query.trim()?'Search results':'Find a tool'}</h2></div><p className="everyday-result-count" role="status">{shown.length} {shown.length===1?'result':'results'}{shown.length>pageSize?' · '+(current*pageSize+1)+'–'+Math.min((current+1)*pageSize,shown.length):''}</p></div>
    <div className="everyday-filters" role="group" aria-label="Utility categories">{groups.map(c=><button type="button" key={c} aria-pressed={c===group} onClick={()=>select(c)}>{c}</button>)}</div>
@@ -79,6 +75,10 @@ export function EverydayDirectory(){
    {!shown.length&&<div className="everyday-empty"><Search size={30} aria-hidden="true"/><h3>No matching tools</h3><p>Try another term or search across all categories.</p><button type="button" className="everyday-button" onClick={()=>{setQuery('');select('All');search.current?.focus();}}>Reset filters</button></div>}
    {shown.length>pageSize&&<nav className="everyday-pagination" aria-label="Utility results pages"><button className="everyday-button" type="button" disabled={current===0} onClick={()=>{focusResults.current=true;setPage(current-1);}}>Previous</button><span>Page {current+1} of {lastPage+1}</span><button className="everyday-button" type="button" disabled={current===lastPage} onClick={()=>{focusResults.current=true;setPage(current+1);}}>Next <ArrowRight size={16} aria-hidden="true"/></button></nav>}
   </section>
+  {home&&!query.trim()&&<section className="everyday-featured" aria-labelledby="utility-featured">
+   <div className="everyday-section-head"><div><p className="everyday-kicker">Quick starts</p><h2 id="utility-featured">Popular tasks</h2></div><a className="everyday-jump" href="#utility-results">Browse all <ArrowDown size={16} aria-hidden="true"/></a></div>
+   <div className="everyday-grid">{featured.map(slug=>{const t=slug===scientificTool.slug?scientificTool:getEverydayTool(slug);return t?<ToolCard key={slug} tool={t}/>:null;})}</div>
+  </section>}
   <p className="everyday-privacy">The catalog counts tools and conversion presets separately from the engines that power them.</p>
  </section>;
 }

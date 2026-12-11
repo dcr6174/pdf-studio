@@ -1,0 +1,39 @@
+/* Shared catalogue, navigation, and work surfaces inherit the user's chosen theme. */
+:root { --studio-rule:color-mix(in srgb,var(--primary) 22%,var(--border)); --studio-wash:color-mix(in srgb,var(--primary) 6%,var(--card)); }
+.studio-header.studio-shared { border-bottom:1px solid var(--studio-rule); }
+.studio-header.studio-shared .navigation-drawer-trigger { width:auto;display:inline-flex;align-items:center;gap:7px;padding:0 11px;background:var(--studio-wash);color:var(--foreground);border-color:var(--studio-rule); }
+.drawer-trigger-label {font-weight:650;font-size:.85rem}
+.drawer-library {border-block:1px solid var(--studio-rule);padding-block:10px;color:var(--foreground)}
+.drawer-library h2{font-size:1.1rem;margin:0 0 5px}.drawer-library p{font-size:.88rem;color:var(--muted)}
+.library-tool{display:grid;grid-template-columns:minmax(0,1fr) 44px;align-items:center}
+.library-tool :is(a,button){display:flex;align-items:center;min-height:44px;color:var(--foreground)}
+.library-tool button{justify-content:center;border:0;border-radius:50%;background:transparent}
+.library-tool button[aria-pressed=true] svg{fill:var(--primary);color:var(--primary)}
+.navigation-drawer-body .drawer-quick-links a {min-height:44px;background:var(--studio-wash);border-color:var(--studio-rule)}
+body :is(.audio-page,.everyday-page,.lh-main,.creative-main,.experiment-main,.visual-workspace,.public-directory,.guide-directory,.file-manager){margin-block-start:0;padding-block-start:clamp(8px,1.2vw,16px)}
+body :is(.audio-heading,.everyday-workspace-head,.visual-heading,.fm-heading){margin-block:4px 14px;padding-block:7px;border-bottom:1px solid var(--studio-rule)}
+body :is(.audio-panel,.everyday-pane,.fm-controls,.visual-settings){border-color:var(--studio-rule);border-radius:10px;background:var(--card)}
+body :is(.audio-card,.lh-card,.everyday-card,.guide-cards a,.fm-item){border-radius:8px;border:1px solid var(--studio-rule);box-shadow:none}
+body :is(.audio-card,.lh-card,.everyday-card,.guide-cards a):hover{background:var(--studio-wash);border-color:var(--primary)}
+.lab-home .lh-hero{margin:0;text-align:left;align-items:flex-start;padding:clamp(16px,3vw,38px);border-radius:12px;background:var(--studio-wash);color:var(--foreground)}
+.lab-home .lh-hero h1,.lab-home .lh-tools-head h2{color:var(--foreground);background:none;-webkit-text-fill-color:currentColor;letter-spacing:-.045em}
+.lab-home .lh-studios{display:flex;align-items:center;gap:12px;margin:10px 0}
+.lab-home .lh-studios a{display:inline-flex;align-items:center;min-height:44px;text-decoration:underline}
+.lab-home .lh-tile{background:var(--studio-wash);color:var(--primary);border:1px solid var(--studio-rule);box-shadow:none}
+.studio-directory-search{display:flex;align-items:center;gap:10px;border:1px solid var(--studio-rule);border-radius:8px;padding:0 12px;background:var(--card)}
+.studio-directory-search input{min-height:46px;flex:1;min-width:0;background:transparent;color:var(--foreground);border:0}
+.studio-media-filters{display:flex;gap:6px;margin-top:10px}
+.studio-media-filters button{min-height:44px;border-radius:24px;padding-inline:14px;color:var(--foreground);background:var(--studio-wash)}
+.studio-media-filters button[aria-pressed=true]{background:var(--primary);color:var(--primary-foreground)}
+.studio-media-field{display:grid;gap:5px;min-width:0}
+.studio-media-field input[type=range]{width:100%;min-height:32px;padding:0;accent-color:var(--primary)}
+body .audio-directory .audio-card h3{margin:6px 0;font-size:1.08rem;color:var(--foreground)}
+@media(max-width:767px){.drawer-trigger-label{display:none}.studio-header.studio-shared .navigation-drawer-trigger{width:44px;padding:0;justify-content:center}}
+body .lab-workspace,body .experiment-main,body .sketch-main,body .document-shell:not(.document-loaded)>.content{padding-block-start:12px}
+body .lab-workspace :is(.lab-panel,.lab-preview),body .everyday-editor .everyday-pane{border-radius:10px;border-color:var(--studio-rule)}
+body .file-manager .fm-heading,body .everyday-workspace-head,body .audio-heading{align-items:flex-start}
+body .everyday-page .everyday-directory-hero,body .public-directory{background-color:var(--studio-wash)}
+body .pdf-site-footer .footer-group h2{font-size:.87rem;letter-spacing:.025em}
+body .pdf-site-footer .footer-group a{ text-underline-offset:4px }
+body .guide-directory .guide-section-heading,body .blog-directory h1{letter-spacing:-.035em}
+.studio-header.studio-shared nav>a:hover,.navigation-drawer .drawer-site-links a:hover{background:var(--studio-wash)}

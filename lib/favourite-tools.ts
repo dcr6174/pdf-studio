@@ -9,5 +9,6 @@ export function toggleFavourite(id:string):string[]{
  const current=getFavourites();
  const next=current.includes(id)?current.filter(x=>x!==id):[id,...current].slice(0,12);
  try{localStorage.setItem(KEY,JSON.stringify(next));}catch{/* storage blocked: lasts for this visit */}
+ window.dispatchEvent(new Event('studio-favourites'));
  return next;
 }

@@ -1,5 +1,5 @@
 import { SiteHeader, SiteFooter } from "@/components/site-header";
-import { StudioNavigation } from "@/components/studio-navigation";
+
 import { LabHome } from "@/components/lab-home";
 import { pageMeta } from "@/lib/page-meta";
 import { imageTools } from "@/lib/image-tools";
@@ -20,7 +20,7 @@ export default function Lab() {
   return (
     <div className="creative-shell lab-home">
       <SiteHeader />
-      <StudioNavigation active="lab" />
+
       <LabHome tools={tools} />
       <SiteFooter />
     </div>
