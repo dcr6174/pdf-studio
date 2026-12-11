@@ -679,6 +679,27 @@ function cssBezierEasing(input:string){
  if([values[1],values[3]].some(y=>y<-2||y>3))throw Error('Use progress coordinates (Y) from −2 to 3.');
  return 'animation-timing-function: cubic-bezier('+values.join(', ')+');';
 }
+function cssSpriteStrip(source:string){
+ const fields=source.trim().split(/\s+/);
+ if(fields.length!==4||!fields.every(f=>/^\d{1,5}$/.test(f)))throw Error('Enter a whole frame width, height, frame count and duration.');
+ const [width,height,frames,ms]=fields.map(Number);
+ if(width<1||width>1024||height<1||height>1024||frames<2||frames>60||width*frames>16384||ms<100||ms>60000)throw Error('Use 1–1,024 px per frame axis, 2–60 frames, strip width up to 16,384 px, and 100–60,000 ms.');
+ return `.sprite-strip {
+  width: ${width}px;
+  height: ${height}px;
+  background-repeat: no-repeat;
+  background-size: ${width*frames}px ${height}px;
+  background-position: 0 0;
+  animation: sprite-strip-play ${ms}ms steps(${frames}, jump-none) infinite;
+}
+@keyframes sprite-strip-play {
+  to { background-position: -${width*(frames-1)}px 0; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .sprite-strip { animation: none; }
+}`;
+}
+color('css-sprite-strip-animator','CSS Sprite Strip Animator','Generate frame-sized CSS and stepped keyframes for a single horizontal sprite strip. Set your own background image. Reduced-motion users see the first frame.', '32 24 4 800',cssSpriteStrip);
 color('css-bezier-easing','CSS Bézier Easing Builder','Set two cubic Bézier control points, preview the time-to-progress curve without animation, and export a CSS timing function. Supports bounded overshoot.', '0.42 0 1 1',cssBezierEasing);
 color('css-stripe-pattern','CSS Stripe Pattern','Build a hard-edged repeating stripe pattern from two HEX colors, two stripe widths and a gradient angle. Preview it and copy the CSS.', '45 #f7e2ff 12 #7135a6 4',cssStripePattern);
 color('css-polygon-clip-builder','CSS Polygon Clip Builder','Create a CSS clipping shape from 3–16 ordered vertices, one x y pair per line. Use whole percentages; nonadjacent edges cannot cross.','0 0\n85 0\n100 15\n100 100\n0 100',buildCssPolygon);
@@ -770,7 +791,7 @@ dataTool('spreadsheet-column-label','Spreadsheet column label','Convert a one-ba
 dataTool('spreadsheet-column-index','Spreadsheet column index','Convert an Excel-style column label A–XFD into a one-based index.','AA',s=>{const k=s.trim().toUpperCase();if(!/^[A-Z]{1,3}$/.test(k))throw Error('Enter a column label A–XFD.');const n=Array.from(k).reduce((a,c)=>a*26+c.charCodeAt(0)-64,0);if(n>16384)throw Error('Enter a column label A–XFD.');return String(n);});
 
 // Each table tool handles a distinct job and shares the existing quoted CSV parser.
-type TableFormat='csv'|'md'|'json'|'sql';
+type TableFormat='csv'|'md'|'json'|'sql'|'jsonl';
 function tableTool(slug:string,title:string,description:string,settings:string[],sample:string,run:Utility['run'],format:TableFormat='csv'){
  list.push({slug,title,description,category:'Data & spreadsheets',sample,label:'CSV with headers',run,table:{settings,format}});
 }
@@ -1585,6 +1606,67 @@ list.push({
   return pretty({sourceRecords:left.rows.length,referenceRecords:right.rows.length,skippedSourceBlankKeys,skippedReferenceBlankKeys,missingSourceRecords});
  },
 });
+
+
+function csvColumnTypeProfile(source:string){
+ const {headers,rows}=boundedComparisonTable(source);
+ if(!rows.length)throw Error('Add at least one data record.');
+ const counts=headers.map(()=>({blank:0,boolean:0,integer:0,decimal:0,text:0}));
+ for(const row of rows) for(const [i,cell] of row.entries()){
+  const value=cell.trim();
+  const kind=!value?'blank':/^(?:true|false)$/i.test(value)?'boolean':/^[+-]?(?:0|[1-9]\d*)$/u.test(value)?'integer':/^[+-]?(?:0|[1-9]\d*)(?:\.\d+(?:[eE][+-]?\d+)?|[eE][+-]?\d+)$/u.test(value)?'decimal':'text';
+  counts[i][kind]++;
+ }
+ return pretty({dataRecords:rows.length,columns:headers.map((header,i)=>({header,...counts[i]}))});
+}
+tableTool('csv-column-type-profile','CSV Column Type Profile','Count blank, boolean, integer, decimal and text-looking cells for each column. Classifies trimmed spellings without changing the CSV or exposing cell values. Leading-zero IDs are treated as text; dates are not inferred.',[],'id,active,total\n002,true,1.5\n003,false,8\n,maybe,3e-2',csvColumnTypeProfile,'json');
+
+function csvPadTrailingFields(source:string){
+ const [headers,...rows]=strictDelimited(source,',',()=>{});
+ if(headers.some(h=>!h.trim())||new Set(headers).size!==headers.length)throw Error('Use distinct nonblank headers.');
+ if(!rows.length)throw Error('Add at least one data record.');
+ for(const [i,row] of rows.entries()){
+  if(row.length>headers.length)throw Error('CSV record '+(i+2)+' has extra fields. Nothing was truncated.');
+  while(row.length<headers.length)row.push('');
+ }
+ return writeTable(headers,rows);
+}
+tableTool('csv-pad-trailing-fields','CSV Trailing Fields Padder','Make a rectangular CSV by appending blank fields to short rows. Assumes missing columns are at the end, refuses any row with extra fields, and never shifts or truncates values. Exports literal cell text; import untrusted output as text in spreadsheets.',[],'code,status,note\n001,ready\n002\n003,held,review',csvPadTrailingFields);
+
+function projectNdjson(raw:string){
+ const {settings:[selection],csv:source}=tableParts(raw,1);
+ const [keys,...extra]=strictDelimited(selection,',');
+ if(extra.length||keys.length>20||keys.some(k=>!k.trim())||new Set(keys).size!==keys.length)throw Error('Enter 1–20 distinct nonblank field names on one line.');
+ const rows=source.split(/\r?\n/u);
+ if(rows.at(-1)==='')rows.pop();
+ if(!rows.length||rows.length>2000)throw Error('Use 1–2,000 JSON Lines records.');
+ let length=0;
+ function serialize(node:InspectedNode):string{
+  if(node.kind==='number')return String(node.value);
+  if(node.kind==='null')return 'null';
+  if(node.kind==='array')return '['+[...node.next.values()].map(serialize).join(',')+']';
+  if(node.kind==='object')return '{'+[...node.next].map(([name,child])=>JSON.stringify(name)+':'+serialize(child)).join(',')+'}';
+  return JSON.stringify(node.value);
+ }
+ const output=rows.map((line,i)=>{
+  if(line.includes('\r'))throw Error('Line '+(i+1)+' uses a stray carriage return. Use LF or CRLF.');
+  let root:InspectedNode;
+  try{root=inspectJsonTree(line);}
+  catch{throw Error('Line '+(i+1)+' must contain one valid, bounded JSON object with no duplicate keys.');}
+  if(root.kind!=='object')throw Error('Line '+(i+1)+' is not a JSON object.');
+  const projected='{'+keys.flatMap(name=>{
+   const child=root.next.get(name);
+   return child?[JSON.stringify(name)+':'+serialize(child)]:[];
+  }).join(',')+'}';
+  if((length+=projected.length+1)>300000)throw Error('The projected output is too large. Use a shorter input.');
+  return projected;
+ });
+ return output.join('\n')+'\n';
+}
+list.push({slug:'ndjson-field-projection',title:'JSON Lines Field Projection',category:'Data & spreadsheets',
+ description:'Keep chosen top-level fields in each JSON Lines object, one record per line. Leaves missing fields out, keeps explicit nulls and exact number digits, and stops at the first malformed line rather than exporting part of a file.',
+ label:'JSON Lines objects',sample:'id,state\n{"id":9007199254740993,"state":"ready","note":"private"}\n{"id":2,"state":null}',
+ run:projectNdjson,table:{settings:['Fields to keep (comma-separated)'],format:'jsonl'}});
 
 tableTool('csv-header-contract-audit','CSV Header Contract Audit','Check a CSV export against a fixed expected header layout. Report missing, unexpected and misplaced columns at one-based positions without changing the file. Checks exact names and sequence, not cell values.',['Expected headers (comma-separated)'],'code,item,quantity\nitem,code,status\nTray,004,held',s=>{
  const {settings:[spec],csv}=tableParts(s,1),{headers:actual}=boundedComparisonTable(csv);
@@ -2654,6 +2736,58 @@ add("exact-text-context","Exact Text Context","Text","Extract literal case-sensi
 add("plain-text-side-by-side","Plain Text Side-by-Side","Text","Align two ASCII blocks in monospaced columns without matching, reordering, or interpreting their content.","NORTH\nEntry\n===RIGHT===\nSOUTH\nExit\nBay 3",plainSideBySide,"Left block, a line containing ===RIGHT===, then right block");
 add("markdown-footnote-audit","Markdown Footnote Audit","Text","Find missing, unused and duplicate simple Markdown footnote labels without including surrounding prose or note bodies.","Report[^sample] and reply[^missing].\nAgain[^sample].\n\n[^sample]: First source.\n[^unused]: Older source.\n[^sample]: Second source.",markdownFootnoteAudit,"Markdown with simple footnotes to check");
 
+
+function sourceLines(source:string){
+ if(source.length>120000)throw Error('Use at most 120,000 characters.');
+ const parts=source.replace(/\r\n?|\u2028|\u2029/g,'\n').split('\n');
+ if(parts.length>5000)throw Error('Use at most 5,000 lines.');
+ return parts;
+}
+export function extractLineRange(source:string){
+ const parts=sourceLines(source),range=parts.shift()??'',m=/^([1-9][0-9]{0,3})-([1-9][0-9]{0,3})$/.exec(range.trim());
+ if(!m)throw Error('Enter an inclusive range like 2-5 on the first line.');
+ const first=Number(m[1]),last=Number(m[2]);
+ if(first>last||last>parts.length)throw Error('Choose a range within the source lines.');
+ return parts.slice(first-1,last).join('\n');
+}
+function readFence(line:string){return /^ {0,3}(`{3,}|~{3,})(.*)$/.exec(line);}
+function updateFence(line:string,current:string){
+ const m=readFence(line);
+ if(!m)return current;
+ if(current)return m[1][0]===current[0]&&m[1].length>=current.length&&!m[2].trim()?'':current;
+ return m[1][0]==='`'&&m[2].includes('`')?'':m[1];
+}
+export function reviewMarkdownTasks(source:string){
+ let fence='';
+ const complete:number[]=[],open:number[]=[];
+ for(const [i,line] of sourceLines(source).entries()){
+  const next=updateFence(line,fence);
+  if(fence||next){fence=next;continue;}
+  const m=/^(?:[-+*]|[0-9]{1,9}[.)])[ \t]+\[([ xX])\][ \t]+\S/.exec(line);
+  if(m)(m[1]===' '?open:complete).push(i+1);
+ }
+ if(!open.length&&!complete.length)throw Error('No supported top-level tasks were found.');
+ return JSON.stringify({open,complete,total:open.length+complete.length},null,2);
+}
+export function renumberOrderedBlocks(source:string){
+ let fence='',nextNumber=0,lastDelimiter='',matched=false;
+ const result=sourceLines(source).map(line=>{
+  const next=updateFence(line,fence);
+  if(fence||next){fence=next;nextNumber=0;return line;}
+  const m=/^([0-9]{1,9})([.)])([ \t]+)(\S.*)$/.exec(line);
+  if(!m){nextNumber=0;return line;}
+  matched=true;
+  if(!nextNumber||lastDelimiter!==m[2])nextNumber=1;
+  lastDelimiter=m[2];
+  return String(nextNumber++)+m[2]+m[3]+m[4];
+ });
+ if(!matched)throw Error('No supported top-level ordered items were found.');
+ return result.join('\n');
+}
+
+add('extract-text-line-range','Text Line Range Extractor','Text','Extract an inclusive range of numbered source lines without rewriting the selected text. Blank lines count.','2-4\nWarmup\nWarning A\n\nRecovery\nNormal',extractLineRange,'Range on line one (like 2-5), then source text');
+add('markdown-task-status-audit','Markdown Task Status Audit','Text','Find open and completed top-level Markdown checkbox items without including task wording in the JSON report.','Release review\n- [ ] Recheck export\n- [x] Publish tests',reviewMarkdownTasks,'Top-level Markdown tasks to audit');
+add('renumber-text-ordered-blocks','Ordered Text List Renumber','Text','Restart numbering at 1 for each consecutive top-level list block. Keeps text, separators and fenced examples.','Packing supplies\n6. Tape\n4. Cartons\n4. Labels',renumberOrderedBlocks,'Plain text containing decimal ordered items');
 export const everydayTools:readonly Utility[]=list;
 export const everydayCategories=[...new Set(list.map(t=>t.category))];
 const utilityBySlug=new Map(list.map(tool=>[tool.slug,tool]));

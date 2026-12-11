@@ -874,3 +874,110 @@ export async function docxSectionStories(input:Uint8Array){
  });
  return JSON.stringify({scope:'Direct main-body section references and candidate previous-section lineage. Does not determine rendered pages, settings or target contents.',sections:rows},null,2)+'\n';
 }
+
+export async function pptxShowSetupAudit(input:Uint8Array){
+ const read=await packageReader(input);
+ await mainPart(read,'ppt/presentation.xml','presentationml.presentation.main');
+ const deck=await read('ppt/presentation.xml',p,'presentation');
+ const ids=children(deck,p,'sldIdLst');
+ if(ids.length>1)throw Error('Duplicate presentation slide lists.');
+ const slideCount=ids[0]?children(ids[0],p,'sldId').length:0;
+ const relationships=await read('ppt/_rels/presentation.xml.rels',pkg,'Relationships',true);
+ const matches=relationships?children(relationships,pkg,'Relationship').filter(e=>e.getAttribute('Type')===rel+'/presProps'):[];
+ if(matches.length>1)throw Error('Duplicate presentation properties relationships.');
+ const scope='Stored slide-show setup only; does not play slides, apply defaults or inspect transition timing.';
+ if(!matches.length)return {scope,slideCount,settings:null};
+ const link=matches[0];
+ if(!['','Internal'].includes(link.getAttribute('TargetMode')??'')||!['presProps.xml','/ppt/presProps.xml'].includes(link.getAttribute('Target')??''))
+  throw Error('The presentation properties use an unsupported path.');
+ const contentTypes=await read('[Content_Types].xml',ct,'Types');
+ const overrides=children(contentTypes,ct,'Override').filter(e=>e.getAttribute('PartName')==='/ppt/presProps.xml');
+ if(overrides.length!==1||overrides[0].getAttribute('ContentType')!=='application/vnd.openxmlformats-officedocument.presentationml.presProps+xml')
+  throw Error('The presentation properties have an unsupported content type.');
+ const props=await read('ppt/presProps.xml',p,'presentationPr');
+ const shows=children(props,p,'showPr');
+ if(shows.length>1)throw Error('Duplicate slide-show settings.');
+ if(!shows.length)return {scope,slideCount,settings:null};
+ const show=shows[0];
+ const choose=(names:string[])=>{
+  const chosen=Array.from(show.children).filter(e=>e.namespaceURI===p&&names.includes(e.localName));
+  if(chosen.length>1)throw Error('Conflicting slide-show settings.');
+  return chosen[0];
+ };
+ const flag=(name:string)=>{
+  const value=show.getAttribute(name);
+  if(value===null)return null;
+  if(value==='true'||value==='1')return true;
+  if(value==='false'||value==='0')return false;
+  throw Error('Invalid stored slide-show switch.');
+ };
+ const mode=choose(['present','browse','kiosk'])?.localName??null;
+ const selected=choose(['sldAll','sldRg','custShow']);
+ let selection:null|{kind:'all'|'custom-show'}|{kind:'range';first:number;last:number}=null;
+ if(selected?.localName==='sldAll')selection={kind:'all'};
+ if(selected?.localName==='custShow')selection={kind:'custom-show'};
+ if(selected?.localName==='sldRg'){
+  const index=(attr:string)=>{
+   const val=selected.getAttribute(attr)??'';
+   if(!/^\d{1,10}$/.test(val)||Number(val)<1||Number(val)>slideCount)throw Error('The stored slide range is outside the deck.');
+   return Number(val);
+  };
+  const first=index('st'),last=index('end');
+  if(first>last)throw Error('The stored slide range ends before it starts.');
+  selection={kind:'range',first,last};
+ }
+ return {scope,slideCount,settings:{mode,selection,loop:flag('loop'),useTimings:flag('useTimings'),showAnimation:flag('showAnimation'),showNarration:flag('showNarration')}};
+}
+
+
+export async function xlsxCustomViewAudit(input:Uint8Array){
+ const read=await packageReader(input);
+ await mainPart(read,'xl/workbook.xml','spreadsheetml.sheet.main');
+ const book=await read('xl/workbook.xml',x,'workbook');
+ const containers=children(book,x,'customWorkbookViews');
+ if(containers.length>1)throw Error('Duplicate workbook custom view containers.');
+ const views=containers[0]?children(containers[0],x,'customWorkbookView'):[];
+ if(views.length>250)throw Error('This workbook has more than 250 stored custom views.');
+ const bool=(node:Element,key:string)=>{
+  const val=node.getAttribute(key);
+  if(val===null)return null;
+  if(val==='true'||val==='1')return true;
+  if(val==='false'||val==='0')return false;
+  throw Error('A stored custom-view switch is malformed.');
+ };
+ const audit=views.map((node,i)=>({view:i+1,includesPrintSettings:bool(node,'includePrintSettings'),includesHiddenRowsColumnsAndFilters:bool(node,'includeHiddenRowCol'),showsSheetTabs:bool(node,'showSheetTabs')}));
+ return {scope:'Stored workbook custom-view switches only; null means undeclared. Omits view names, IDs, sheet data and worksheet-level settings.',views:audit};
+}
+export async function docxContentControlAudit(input:Uint8Array){
+ const read=await packageReader(input);
+ await mainPart(read,'word/document.xml','wordprocessingml.document.main');
+ const body=exactlyOne(await read('word/document.xml',w,'document'),w,'body');
+ const controls=Array.from(body.getElementsByTagNameNS(w,'sdt'));
+ if(controls.length>1000)throw Error('This main document contains more than 1,000 content control declarations.');
+ const types=new Set(['richText','text','picture','comboBox','dropDownList','date','group','docPartObj','docPartList','citation','equation','bibliography']);
+ const w14='http://schemas.microsoft.com/office/word/2010/wordml';
+ const w15='http://schemas.microsoft.com/office/word/2012/wordml';
+ const audit=[];
+ for(const node of controls){
+  // Do not interpret unselected compatibility alternatives or revision deletions.
+  let parent=node.parentElement, nested=false, outsideScope=false, depth=0;
+  while(parent&&parent!==body){
+   if(++depth>256)throw Error('A content control exceeds the supported nesting depth.');
+   if(parent.namespaceURI===mc||(parent.namespaceURI===w&&['del','moveFrom','txbxContent'].includes(parent.localName))){outsideScope=true;break;}
+   if(parent.namespaceURI===w&&parent.localName==='sdt')nested=true;
+   parent=parent.parentElement;
+  }
+  if(outsideScope)continue;
+  const props=children(node,w,'sdtPr');
+  if(props.length>1)throw Error('A control has duplicate property declarations.');
+  const properties=props[0]?Array.from(props[0].children):[];
+  const typed=properties.filter(el=>(el.namespaceURI===w&&types.has(el.localName))||(el.namespaceURI===w14&&el.localName==='checkbox')||(el.namespaceURI===w15&&['repeatingSection','repeatingSectionItem'].includes(el.localName)));
+  if(typed.length>1)throw Error('A control declares multiple recognized control types.');
+  const locks=properties.filter(el=>el.namespaceURI===w&&el.localName==='lock');
+  if(locks.length>1)throw Error('A control has multiple stored lock declarations.');
+  const lock=locks[0]?.getAttributeNS(w,'val')??null;
+  if(locks.length&&(!lock||!['sdtLocked','contentLocked','unlocked','sdtContentLocked'].includes(lock)))throw Error('A stored content control lock is invalid.');
+  audit.push({control:audit.length+1,type:typed[0]?.localName??'unspecified',nested,lock,hasDataBinding:properties.some(el=>el.namespaceURI===w&&el.localName==='dataBinding')});
+ }
+ return {scope:'Recognized controls in the main body only; text, aliases, IDs, bindings and other parts are not exported.',controls:audit};
+}

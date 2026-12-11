@@ -316,3 +316,58 @@ export async function pngExactColorCoverage(file:File,target:string,alpha:string
  const summary=JSON.stringify({width:source.width,height:source.height,...report},null,2)+'\n';
  return {summary,download:new Blob([summary],{type:'application/json'}),filename:'pdf-studio-png-exact-color-coverage.json'};
 }
+
+/** Translate without rescaling; pixels that leave one side re-enter at the opposite side. */
+export function wrapPngPixels(input:Uint8ClampedArray,w:number,h:number,dx:number,dy:number){
+ if(!Number.isInteger(w)||!Number.isInteger(h)||w<1||h<1||w>4096||h>4096||w*h>maxPixels||input.length!==w*h*4)throw Error('No valid PNG pixels were available.');
+ if(![dx,dy].every(v=>Number.isInteger(v)&&Math.abs(v)<=4096))throw Error('Enter whole offsets from −4,096 to 4,096 pixels.');
+ const mx=((dx%w)+w)%w,my=((dy%h)+h)%h,split=(w-mx)*4;
+ const output=new Uint8ClampedArray(input.length);
+ for(let y=0;y<h;y++){
+  const offset=y*w*4,target=((y+my)%h)*w*4;
+  output.set(input.subarray(offset,offset+split),target+mx*4);
+  output.set(input.subarray(offset+split,offset+w*4),target);
+ }
+ return output;
+}
+export async function pngWrapOffset(file:File,x:string,y:string){
+ if(![x,y].every(v=>/^-?\d{1,4}$/.test(v)))throw Error('Enter two whole pixel offsets.');
+ const source=await decode(file),{width,height}=source;
+ const data=wrapPngPixels(source.data,width,height,Number(x),Number(y));
+ return {summary:width+' × '+height+' pixels · offset '+Number(x)+' px horizontally, '+Number(y)+' px vertically · opposite edges wrap',download:await png(new ImageData(data,width,height)),filename:'pdf-studio-wrap-offset.png'};
+}
+
+export function alphaIslandInventory(input:Uint8ClampedArray,w:number,h:number,threshold:number){
+ if(!Number.isInteger(w)||!Number.isInteger(h)||w<1||h<1||w>4096||h>4096||w*h>1_048_576||input.length!==w*h*4)throw Error('Use up to 1,048,576 total pixels.');
+ if(!Number.isInteger(threshold)||threshold<1||threshold>255)throw Error('Use a whole alpha threshold from 1 to 255.');
+ const count=w*h,seen=new Uint8Array(count),queue=new Uint32Array(count);
+ const islands:{left:number;top:number;width:number;height:number;pixels:number}[]=[];
+ let coveredPixels=0;
+ for(let start=0;start<count;start++){
+  if(seen[start]||input[start*4+3]<threshold) continue;
+  if(islands.length>=4096)throw Error('More than 4,096 islands were found. Choose a smaller image or change the threshold.');
+  let head=0,tail=1,left=start%w,right=left,top=Math.floor(start/w),bottom=top;
+  queue[0]=start;seen[start]=1;
+  const add=(i:number)=>{
+   if(!seen[i]&&input[i*4+3]>=threshold){seen[i]=1;queue[tail++]=i;}
+  };
+  while(head<tail){
+   const i=queue[head++],x=i%w,y=Math.floor(i/w);
+   left=Math.min(left,x);right=Math.max(right,x);top=Math.min(top,y);bottom=Math.max(bottom,y);
+   if(x>0)add(i-1);
+   if(x+1<w)add(i+1);
+   if(y>0)add(i-w);
+   if(y+1<h)add(i+w);
+  }
+  islands.push({left,top,width:right-left+1,height:bottom-top+1,pixels:tail});
+  coveredPixels+=tail;
+ }
+ return {width:w,height:h,threshold,coveredPixels,islands};
+}
+export async function pngAlphaIslands(file:File,value:string){
+ if(!/^\d{1,3}$/.test(value))throw Error('Use a whole alpha threshold from 1 to 255.');
+ const source=await decode(file,1_048_576);
+ const result=alphaIslandInventory(source.data,source.width,source.height,Number(value));
+ const json=JSON.stringify(result,null,2)+'\n';
+ return {summary:result.islands.length+' separate alpha island(s) · '+result.coveredPixels+' covered pixel(s)\n\n'+json,download:new Blob([json],{type:'application/json'}),filename:'pdf-studio-alpha-islands.json'};
+}
