@@ -371,3 +371,37 @@ export async function pngAlphaIslands(file:File,value:string){
  const json=JSON.stringify(result,null,2)+'\n';
  return {summary:result.islands.length+' separate alpha island(s) · '+result.coveredPixels+' covered pixel(s)\n\n'+json,download:new Blob([json],{type:'application/json'}),filename:'pdf-studio-alpha-islands.json'};
 }
+
+/** Export alpha as an independent opaque grayscale mask. No source RGB is retained. */
+export function exportOpacityPixels(data:Uint8ClampedArray){
+ if(!data.length||data.length%4)throw Error('No valid PNG pixels were available.');
+ for(let i=0;i<data.length;i+=4){
+  data[i]=data[i+1]=data[i+2]=data[i+3];data[i+3]=255;
+ }
+ return data;
+}
+export async function pngExportOpacityMask(file:File){
+ const source=await decode(file);
+ exportOpacityPixels(source.data);
+ return {summary:source.width+' × '+source.height+' pixels · black = transparent, white = opaque',download:await png(source),filename:'pdf-studio-extracted-opacity-mask.png'};
+}
+
+const remapChannels=['Red','Green','Blue','Black (0)','White (255)'];
+/** Repack decoded bytes without treating them as a color-managed texture format. */
+export function remapRgbChannels(data:Uint8ClampedArray,red:string,green:string,blue:string){
+ const channels=[red,green,blue].map(s=>remapChannels.indexOf(s));
+ if(!data.length||data.length%4||channels.includes(-1))throw Error('Choose Red, Green, Blue, Black (0) or White (255) for each output channel.');
+ for(let i=0;i<data.length;i+=4){
+  const r=data[i],g=data[i+1],b=data[i+2];
+  for(let c=0;c<3;c++){
+   const channel=channels[c];
+   data[i+c]=channel===0?r:channel===1?g:channel===2?b:channel===3?0:255;
+  }
+ }
+ return data;
+}
+export async function pngRemapRgb(file:File,red:string,green:string,blue:string){
+ const source=await decode(file);
+ remapRgbChannels(source.data,red,green,blue);
+ return {summary:source.width+' × '+source.height+' pixels · output RGB: '+[red,green,blue].join(' / ')+' · alpha unchanged',download:await png(source),filename:'pdf-studio-remapped-rgb.png'};
+}

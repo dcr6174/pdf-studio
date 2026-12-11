@@ -981,3 +981,98 @@ export async function docxContentControlAudit(input:Uint8Array){
  }
  return {scope:'Recognized controls in the main body only; text, aliases, IDs, bindings and other parts are not exported.',controls:audit};
 }
+
+export async function pptxLegacyCommentCount(input:Uint8Array){
+ const read=await packageReader(input);
+ await mainPart(read,'ppt/presentation.xml','presentationml.presentation.main');
+ const slides=await ordered(read,'ppt/presentation.xml',p,'presentation','sldIdLst','sldId','slide',/^ppt\/slides\/slide\d+\.xml$/);
+ const seen=new Set<string>(), audit=[];
+ for(const {full} of slides){
+  await read(full,p,'sld');
+  const defs=await read(full.replace('/slides/','/slides/_rels/')+'.rels',pkg,'Relationships',true);
+  const matches=defs?children(defs,pkg,'Relationship').filter(el=>el.getAttribute('Type')===rel+'/comments'):[];
+  if(matches.length>1)throw Error('A slide has multiple legacy comment relationships.');
+  const link=matches[0];
+  let storedComments=0;
+  if(link){
+   const raw=link.getAttribute('Target')??'';
+   if(!['','Internal'].includes(link.getAttribute('TargetMode')??'')||!/^([.][.]\/|\/ppt\/)comments\/comment\d+\.xml$/.test(raw))throw Error('Unsupported legacy PowerPoint comment target.');
+   const part=raw.replace(/^([.][.]\/|\/ppt\/)/,'ppt/');
+   if(seen.has(part))throw Error('Two slides reference the same legacy comment part.');
+   seen.add(part);
+   storedComments=children(await read(part,p,'cmLst'),p,'cm').length;
+   if(storedComments>2500)throw Error('At most 2,500 legacy entries per slide are supported.');
+  }
+  audit.push({slide:audit.length+1,legacyPartPresent:!!link,storedComments});
+ }
+ return {scope:'Legacy slide comment parts only; excludes modern threads, author names, dates and comment text.',slides:audit};
+}
+
+export async function xlsxPrintMarginsAudit(input:Uint8Array){
+ const read=await packageReader(input);
+ await mainPart(read,'xl/workbook.xml','spreadsheetml.sheet.main');
+ const sheets=await ordered(read,'xl/workbook.xml',x,'workbook','sheets','sheet','worksheet',/^xl\/worksheets\/sheet\d+\.xml$/);
+ const audit=[];
+ for(const {full} of sheets){
+  const ws=await read(full,x,'worksheet');
+  if(children(ws,mc,'AlternateContent').length)throw Error('Alternate worksheet markup is outside this audit’s scope.');
+  const declarations=children(ws,x,'pageMargins');
+  if(declarations.length>1)throw Error('A worksheet has multiple page margin declarations.');
+  const node=declarations[0];
+  const margin=(attr:string)=>{
+   if(!node)return null;
+   const raw=node.getAttribute(attr)?.trim()??'';
+   if(!/^(?:\+?(?:\d{1,3}(?:\.\d{0,12})?|\.\d{1,12})(?:[eE][+-]?\d{1,2})?)$/.test(raw))throw Error('A worksheet has a malformed stored margin.');
+   const val=Number(raw);
+   if(!Number.isFinite(val)||val<0||val>100||(val!==0&&val<1e-12))throw Error('A worksheet margin lies outside the supported 0–100 inch range.');
+   return val;
+  };
+  audit.push({sheet:audit.length+1,marginsInches:node?{left:margin('left'),right:margin('right'),top:margin('top'),bottom:margin('bottom'),header:margin('header'),footer:margin('footer')}:null});
+ }
+ return {scope:'Stored worksheet margins only; inches, no inferred defaults, page layout or sheet data.',sheets:audit};
+}
+
+export async function docxProofingLanguageAudit(input:Uint8Array){
+ const read=await packageReader(input);
+ await mainPart(read,'word/document.xml','wordprocessingml.document.main');
+ const body=exactlyOne(await read('word/document.xml',w,'document'),w,'body');
+ const runs=Array.from(body.getElementsByTagNameNS(w,'r'));
+ if(runs.length>12000)throw Error('Use a document with at most 12,000 stored main-body runs.');
+ const tally=()=>new Map<string,number>();
+ const groups={latin:tally(),eastAsia:tally(),bidi:tally()};
+ let checkedRuns=0,directLanguageRuns=0,noProofOn=0,noProofOff=0;
+ for(const run of runs){
+  let par=run.parentElement,skip=false,depth=0;
+  while(par&&par!==body){
+   if(++depth>256)throw Error('A run exceeds the supported nesting depth.');
+   if(par.namespaceURI===mc||(par.namespaceURI===w&&['del','moveFrom','txbxContent'].includes(par.localName))){skip=true;break;}
+   par=par.parentElement;
+  }
+  if(skip)continue;
+  checkedRuns++;
+  const props=children(run,w,'rPr');
+  if(props.length>1)throw Error('A run has multiple property declarations.');
+  if(!props[0])continue;
+  const langs=children(props[0],w,'lang'),proof=children(props[0],w,'noProof');
+  if(langs.length>1||proof.length>1)throw Error('A run repeats a language or proofing declaration.');
+  if(langs[0]){
+   directLanguageRuns++;
+   for(const [key,attr] of [['latin','val'],['eastAsia','eastAsia'],['bidi','bidi']] as const){
+    const tag=langs[0].getAttributeNS(w,attr);
+    if(tag===null)continue;
+    if(!/^[a-z]{2,8}(?:-[a-z0-9]{1,8}){0,7}$/i.test(tag)||tag.length>32)throw Error('Unsupported language tag in direct run properties.');
+    const normalized=tag.toLowerCase(), map=groups[key];
+    map.set(normalized,(map.get(normalized)??0)+1);
+    if(map.size>120)throw Error('At most 120 language tags per script group are supported.');
+   }
+  }
+  if(proof[0]){
+   const val=proof[0].getAttributeNS(w,'val')??'true';
+   if(['true','1','on'].includes(val))noProofOn++;
+   else if(['false','0','off'].includes(val))noProofOff++;
+   else throw Error('A stored proofing switch is malformed.');
+  }
+ }
+ const sorted=(map:Map<string,number>)=>[...map.keys()].sort().map(tag=>({tag,runs:map.get(tag)!}));
+ return {scope:'Direct retained main-body run declarations only; no text, inherited styles, headers or effective proofing.',checkedRuns,directLanguageRuns,noProofOn,noProofOff,languages:{latin:sorted(groups.latin),eastAsia:sorted(groups.eastAsia),bidi:sorted(groups.bidi)}};
+}
