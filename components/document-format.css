@@ -1,0 +1,30 @@
+.document-format {
+  --format-bg: #e9e7f5;
+  --format-ink: #413464;
+  display: inline-flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 3px;
+  min-width: 48px;
+  min-height: 48px;
+  padding: 5px;
+  border: 1px solid color-mix(in srgb, var(--format-ink) 15%, var(--format-bg));
+  border-radius: 10px;
+  background: var(--format-bg);
+  color: var(--format-ink);
+  font: 800 .63rem/1 system-ui, sans-serif;
+  letter-spacing: .04em;
+}
+.document-format[data-format=PDF] { --format-bg: #ffe1dd; --format-ink: #8d241b; }
+.document-format[data-format=DOCX] { --format-bg: #dceaff; --format-ink: #16458f; }
+.document-format:is([data-format=XLSX], [data-format=CSV]) { --format-bg: #d6f1df; --format-ink: #135634; }
+.document-format:is([data-format=PPTX], [data-format=HTML]) { --format-bg: #ffe7c9; --format-ink: #8a370b; }
+.document-format:is([data-format=JPG], [data-format=PNG], [data-format=Images]) { --format-bg: #f2e2ff; --format-ink: #65318c; }
+.document-format:is([data-format=EPUB], [data-format=JSON]) { --format-bg: #d8f3ef; --format-ink: #155850; }
+.document-format-pair { display: inline-flex; width: max-content; align-items: center; gap: 6px; flex-shrink: 0; }
+.document-format-pair > svg { flex: none; }
+.tool-heading > .document-format-pair, .everyday-workspace-head .document-format-pair { margin-bottom: 8px; }
+.menu-tool-icon:has(.document-format), .tool-glyph:has(.document-format) { width: auto; height: auto; background: transparent; border: 0; }
+.utility-mark { display:inline-flex; flex-direction:column; align-items:center; justify-content:center; gap:2px; width:46px; height:46px; border-radius:12px 12px 12px 3px; }
+.utility-mark small { font:750 9px/1.1 system-ui,sans-serif; letter-spacing:.05em; }

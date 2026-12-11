@@ -14,7 +14,8 @@ import {getRecent} from '@/lib/recent-tools';
 import {toolIcons} from '@/lib/tool-icons';
 import {HomePdfIntake} from './home-pdf-intake';
 import {DocumentConverters} from './home-collections';
-import {ToolAtlas} from './paper-study';
+import {ConversionShortcuts} from './home-collections';
+import {DocumentFormat, getDocumentFormats} from './document-format';
 import {SponsorSlots} from './sponsor-slots';
 import './home-explorer.css';
 
@@ -86,12 +87,12 @@ export function HomeExplorer({onNavigate}: {onNavigate: (id: string) => void}) {
         <div className="desk-hero-left">
           <div className="desk-hero-copy">
             <span className="folio-kicker"><i aria-hidden="true"/> On-device file workspace</span>
-            <h1 id="desk-title">Your files. <em>Mapped out.</em></h1>
-            <p>Drop a file for matching tools, or explore the atlas to edit PDFs, resize images and convert media in your browser.</p>
+            <h1 id="desk-title">Make more of <em>your files.</em></h1>
+            <p>Edit PDFs, convert documents, resize images and work with audio or video. Choose a file to see what you can do with it.</p>
           </div>
           <HomePdfIntake onNavigate={onNavigate} onBrowseAll={() => selectView('all')} onFileSelected={() => selectView('all', false)} registerFileAction={registerFileAction}/>
         </div>
-        <ToolAtlas onOpen={follow}/>
+        <ConversionShortcuts onOpen={follow}/>
         <div className="hero-foot">
           <ul className="desk-proof" aria-label="Community, catalog and privacy">
             <li><i className="desk-pulse" aria-hidden="true"/><span><b>300K+</b> users</span></li>
@@ -101,6 +102,11 @@ export function HomeExplorer({onNavigate}: {onNavigate: (id: string) => void}) {
           <a className="explore-link" href="#desk-results">Explore tools <ArrowDown size={15} aria-hidden="true"/></a>
         </div>
       </section>
+      <nav className="desk-support" aria-label="Support and contact">
+        <a className="coffee-link" href={COFFEE_URL} target="_blank" rel="noopener noreferrer"><Coffee size={16} aria-hidden="true"/>Buy me a coffee</a>
+        <Link href="/contact"><MessageSquare size={16} aria-hidden="true"/>Contact me</Link>
+        <a href={'mailto:' + CONTACT_EMAIL} aria-label={'Email me at ' + CONTACT_EMAIL}><Mail size={16} aria-hidden="true"/>{CONTACT_EMAIL}</a>
+      </nav>
       <section className="desk-library" aria-labelledby="hx-popular-title" id="desk-results" data-catalog-size={homeTools.length}>
         <div className="desk-section-head">
           <h2 id="hx-popular-title" tabIndex={-1} ref={heading}>{sectionTitle}</h2>
@@ -136,10 +142,11 @@ export function HomeExplorer({onNavigate}: {onNavigate: (id: string) => void}) {
         <p className="sr-only" role="status">{searching ? matches.length + ' results. ' + (matches.length ? 'Press Enter to open ' + matches[0].title : '') : ''}</p>
         <div className="desk-cards">
           {items.slice(0, limit).map((item, index) => {
+            const format = getDocumentFormats(item.pdfId ?? item.href.split('/').at(-1) ?? '');
             const Icon = (item.pdfId ? toolIcons[item.pdfId] : undefined) ?? icons[item.collection];
             return <article key={item.href} className="desk-card" data-collection={item.collection}>
               <a ref={index === 0 ? firstResult : undefined} href={item.href} onClick={e => follow(e, item)}>
-                <ToolThumb Icon={Icon}/><span className="desk-card-meta">{collections[item.collection].label}</span>
+                {format ? <DocumentFormat format={format[1]}/> : <ToolThumb Icon={Icon}/>}<span className="desk-card-meta">{collections[item.collection].label}</span>
                 <h3>{item.title}</h3><p>{item.description}</p><ArrowUpRight className="tool-open" size={16} aria-hidden="true"/>
               </a>
               {<button className="desk-star" type="button" aria-pressed={favourites.includes(item.pdfId ?? item.href)}
@@ -154,11 +161,7 @@ export function HomeExplorer({onNavigate}: {onNavigate: (id: string) => void}) {
       </section>
       {!searching && <DocumentConverters/>}
       <SponsorSlots/>
-      <nav className="desk-support" aria-label="Support and contact">
-        <a className="coffee-link" href={COFFEE_URL} target="_blank" rel="noopener noreferrer"><Coffee size={16} aria-hidden="true"/>Buy me a coffee</a>
-        <Link href="/contact"><MessageSquare size={16} aria-hidden="true"/>Contact me</Link>
-        <a href={'mailto:' + CONTACT_EMAIL} aria-label={'Email me at ' + CONTACT_EMAIL}><Mail size={16} aria-hidden="true"/>{CONTACT_EMAIL}</a>
-      </nav>
+
     </div>
   </div>;
 }

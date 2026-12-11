@@ -1,4 +1,5 @@
 'use client';
+import {UtilityMark} from './utility-mark';
 import {useEffect,useRef,useState} from 'react';
 import {ArrowLeft,ArrowRight,Clipboard,Download,FileUp,FlaskConical,LockKeyhole,RotateCcw} from 'lucide-react';
 import Link from '@/components/browser-link';
@@ -192,7 +193,7 @@ export function EverydayWorkspace({slug:routeSlug}:{slug:string}){
  return <section className="everyday-workspace" aria-labelledby="utility-title">
   <Link className="everyday-back" href="/utilities"><ArrowLeft size={19} aria-hidden="true"/> All utilities</Link>
   <header className="everyday-workspace-head">
-   <div><p className="everyday-eyebrow">{tool.category} / Utility</p><h1 id="utility-title">{tool.title}</h1><p>{tool.description}</p></div>
+   <div><p className="everyday-eyebrow">{tool.category} / Utility</p><UtilityMark slug={slug} title={tool.title} category={tool.category}/><h1 id="utility-title">{tool.title}</h1><p>{tool.description}</p></div>
    <span className="everyday-local"><LockKeyhole size={16} aria-hidden="true"/> Runs on this device</span>
   </header>
   {gst&&<div className="everyday-filters everyday-gst-modes" role="group" aria-label="GST calculation mode">

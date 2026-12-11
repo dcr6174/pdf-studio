@@ -1,4 +1,5 @@
 'use client';
+import {UtilityMark} from './utility-mark';
 import {useEffect,useMemo,useRef,useState} from 'react';
 import {ArrowDown,ArrowRight,ArrowUpRight,CalendarDays,Calculator,ChartColumn,Code2,Layers3,LockKeyhole,Palette,Search,Type,X} from 'lucide-react';
 import Link from '@/components/browser-link';
@@ -33,11 +34,9 @@ const metadataTools=[
 const metadataMatches=(query:string)=>metadataTools.filter(([tool,keywords])=>query.trim().toLowerCase().split(/\s+/).every(word=>(tool.title+' '+tool.description+' '+keywords).toLowerCase().includes(word))).map(([tool])=>tool);
 const featured=['premium-scientific-calculator','json-formatter','word-counter','gst-inclusive','celsius-to-fahrenheit'];
 const groups=['All','Text','Developer','Calculators','Statistics','Design','Dates & time','SEO & websites','Data & spreadsheets','Files','Network','Privacy & security','Unit conversions'];
-const icons={Text:Type,Developer:Code2,Calculators:Calculator,Statistics:ChartColumn,Design:Palette,'Dates & time':CalendarDays,'SEO & websites':Search,'Data & spreadsheets':Layers3,Network:Code2,'Privacy & security':LockKeyhole};
 function ToolCard({tool:t}:{tool:Pick<Utility,'slug'|'title'|'description'|'category'>}){
- const Icon=icons[t.category as keyof typeof icons]??Layers3;
  return <Link href={'/utilities/'+t.slug} className="everyday-card" data-kind={t.category}>
-  <div className="everyday-card-top"><span className="everyday-tile-icon"><Icon size={19} aria-hidden="true"/></span><ArrowUpRight size={17} aria-hidden="true"/></div>
+  <div className="everyday-card-top"><UtilityMark slug={t.slug} title={t.title} category={t.category}/><ArrowUpRight size={17} aria-hidden="true"/></div>
   <span className="everyday-card-category">{t.category}</span><h3>{t.title}</h3><p>{t.description}</p>
  </Link>;
 }
