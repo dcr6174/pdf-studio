@@ -1,0 +1,37 @@
+import assert from 'node:assert/strict';
+import {localReconciliationGuides as guides} from '../lib/local-reconciliation-guides.ts';
+import {runEverydayTool as run} from '../lib/everyday-tools.ts';
+const counts=new Map();
+for(const guide of guides){
+ counts.set(guide.tool,(counts.get(guide.tool)??0)+1);
+ assert.equal(await run(guide.tool,guide.input),guide.expected,guide.slug);
+}
+assert.deepEqual([...counts.values()],[2,2,2]);
+const adjacent=s=>run('csv-adjacent-change-report',s).then(JSON.parse);
+assert.deepEqual((await adjacent('k\r\nk,x\r\n1,secret\r\n01,private')).findings,[{record:2,columns:[1]}]);
+assert.equal((await adjacent('k\nk\n'+Array.from({length:205},(_,i)=>String(i)).join('\n'))).omitted,4);
+await assert.rejects(()=>adjacent('k\nk\n"unclosed\nx'),/close the quoted field/);
+await assert.rejects(()=>adjacent('z\nk\n1\n2'),/selected header was not found/);
+const absence=(keys,source,reference)=>run('csv-key-absence-report',JSON.stringify({keys,source,reference})).then(JSON.parse);
+assert.deepEqual((await absence('"A,B",c','"A,B",c\n𝄞,One\n𝄞,one\n"\n",""','c,"A,B"\nOne,𝄞')).missingSourceRecords,[2]);
+await assert.rejects(()=>absence('k','k,k\n1,2','k\n1'),/distinct nonblank/);
+await assert.rejects(()=>absence('k','k\n1','other\n1'),/not found/);
+await assert.rejects(()=>absence('k','k\n1','k\n'),/at least one/);
+const patch=(target,patch)=>run('json-patch-preview',JSON.stringify({target,patch})).then(JSON.parse);
+const o=(op,path,extra={})=>({op,path,...extra});
+assert.deepEqual(await patch([1,2,3],[o('move','/2',{from:'/0'}),o('copy','/-',{from:'/0'}),o('add','/1',{value:null}),o('replace','/0',{value:9}),o('remove','/2')]),[9,null,1,2]);
+assert.deepEqual(await patch({a:{x:1}},[o('copy','/a/b',{from:'/a'}),o('replace','/a/x',{value:2})]),{a:{x:2,b:{x:1}}});
+assert.deepEqual(await patch({a:1},[o('move','',{from:'/a'})]),1);
+assert.deepEqual(await patch(null,[o('replace','',{value:true})]),true);
+assert.deepEqual(await patch({'':5},[o('test','/',{value:5}),o('remove','/')]),{});
+assert.deepEqual(await patch({a:1},[o('add','/__proto__',{value:{ok:true}})]),JSON.parse('{"a":1,"__proto__":{"ok":true}}'));
+assert.equal(Object.prototype.ok,undefined);
+await assert.rejects(()=>patch(['a'],[o('add','/01',{value:4})]),/valid array position/);
+await assert.rejects(()=>patch({a:{}},[o('move','/a/b',{from:'/a'})]),/inside itself/);
+await assert.rejects(()=>patch({a:{}},[o('add','/a/b/c',{value:false})]),/missing path/);
+await assert.rejects(()=>patch({a:1},[o('add','/b',{value:2}),o('test','/a',{value:7})]),/Operation 2: The test did not match/);
+await assert.rejects(()=>patch([], [o('remove','')]),/whole document/);
+await assert.rejects(()=>patch({},Array(101).fill(o('test','',{value:{}}))),/at most 100/);
+await assert.rejects(()=>run('json-patch-preview','{"target":9007199254740993,"patch":[{"op":"test","path":"","value":9007199254740992}]}'),/did not match/);
+await assert.rejects(()=>run('json-patch-preview','{"target":{},"patch":[{"op":"add","op":"test","path":"","value":{}}]}'),/ambiguous/);
+console.log('Local reconciliation: six worked guides; CSV quotation, Unicode and bounds; six patch operations, exact decimal equality and fail-closed behavior.');

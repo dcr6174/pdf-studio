@@ -228,3 +228,40 @@ export async function pngSeededGrain(file:File,seed:number,strength:number){
  addRasterGrain(image.data,seed,strength);
  return {summary:image.width+' × '+image.height+' pixels · grain strength '+strength+' · seed '+seed,download:await png(image),filename:'pdf-studio-seeded-grain.png'};
 }
+
+export function extrudePngEdgePixels(input:Uint8ClampedArray,w:number,h:number,inset:number){
+ if(!Number.isInteger(w)||!Number.isInteger(h)||w<1||h<1||input.length!==4*w*h||!Number.isInteger(inset)||inset<1||inset>64)
+  throw Error('Use a whole gutter width from 1 to 64 pixels.');
+ const width=w+2*inset,height=h+2*inset;
+ if(width>4096||height>4096||width*height>maxPixels)throw Error('The padded PNG would exceed 4,096 pixels per side or 4,194,304 pixels total.');
+ const data=new Uint8ClampedArray(width*height*4);
+ for(let y=0;y<height;y++){
+  const row=Math.max(0,Math.min(h-1,y-inset))*w;
+  for(let x=0;x<width;x++){
+   const a=(row+Math.max(0,Math.min(w-1,x-inset)))*4,b=(y*width+x)*4;
+   data[b]=input[a];data[b+1]=input[a+1];data[b+2]=input[a+2];data[b+3]=input[a+3];
+  }
+ }
+ return {data,width,height};
+}
+export async function pngEdgeExtrude(file:File,value:string){
+ if(!/^\d{1,2}$/.test(value)||Number(value)<1||Number(value)>64)throw Error('Use a whole gutter width from 1 to 64 pixels.');
+ const inset=Number(value),source=await decode(file);
+ const {data,width,height}=extrudePngEdgePixels(source.data,source.width,source.height,inset);
+ return {summary:source.width+' × '+source.height+' → '+width+' × '+height+' pixels · '+inset+' px replicated on every side',download:await png(new ImageData(data,width,height)),filename:'pdf-studio-extruded-edges.png'};
+}
+export function thresholdPngAlpha(data:Uint8ClampedArray,threshold:number){
+ if(!data.length||data.length%4||!Number.isInteger(threshold)||threshold<1||threshold>255)throw Error('Enter a whole alpha threshold from 1 to 255.');
+ let opaque=0;
+ for(let i=0;i<data.length;i+=4){
+  if(data[i+3]>=threshold){data[i+3]=255;opaque++;}
+  else{data[i]=data[i+1]=data[i+2]=data[i+3]=0;}
+ }
+ return {opaque,transparent:data.length/4-opaque};
+}
+export async function pngAlphaThreshold(file:File,value:string){
+ if(!/^\d{1,3}$/.test(value)||Number(value)<1||Number(value)>255)throw Error('Enter a whole alpha threshold from 1 to 255.');
+ const threshold=Number(value),source=await decode(file);
+ const {opaque,transparent}=thresholdPngAlpha(source.data,threshold);
+ return {summary:source.width+' × '+source.height+' pixels · '+opaque+' opaque · '+transparent+' transparent · threshold '+threshold,download:await png(source),filename:'pdf-studio-alpha-threshold.png'};
+}
