@@ -1331,3 +1331,76 @@ export async function docxTableGridAudit(input:Uint8Array){
  }
  return {scope:'Declared grid widths and direct row/grid span values on top-level Word tables only. No layout inference, nested tables or cell text.',tables:rows};
 }
+
+export async function pptxLayoutUsageAudit(input:Uint8Array){
+ const read=await packageReader(input);
+ await mainPart(read,'ppt/presentation.xml','presentationml.presentation.main');
+ const slides=await ordered(read,'ppt/presentation.xml',p,'presentation','sldIdLst','sldId','slide',/^ppt\/slides\/slide\d+\.xml$/);
+ const ids=new Map<string,number>(),result=[];
+ for(const [i,{full}] of slides.entries()){
+  await read(full,p,'sld');
+  const part=await read(full.replace(/([^/]+)$/,'_rels/$1.rels'),pkg,'Relationships',true);
+  const declarations=part?children(part,pkg,'Relationship').filter(el=>el.getAttribute('Type')===rel+'/slideLayout'):[];
+  if(declarations.length>1)throw Error('A slide declares more than one slide layout relationship.');
+  const entry=declarations[0],raw=entry?.getAttribute('Target')??'',mode=entry?.getAttribute('TargetMode')??'';
+  const match=['','Internal'].includes(mode)?/^(?:\.\.\/slideLayouts\/|\/ppt\/slideLayouts\/)(slideLayout[1-9]\d{0,6}\.xml)$/.exec(raw):null;
+  if(match&&!ids.has(match[1]))ids.set(match[1],ids.size+1);
+  result.push({slide:i+1,layoutGroup:match?ids.get(match[1])!:null,relationship:match?'internal-declared':entry?'unsupported':'absent'});
+ }
+ return {scope:'Stored conventional slide layout relationships, grouped by first use. No layout files, names, paths, masters or slide contents are opened or exported.',layoutGroups:ids.size,slides:result};
+}
+
+export async function xlsxSheetTabColorAudit(input:Uint8Array){
+ const read=await packageReader(input);
+ await mainPart(read,'xl/workbook.xml','spreadsheetml.sheet.main');
+ const sheets=await ordered(read,'xl/workbook.xml',x,'workbook','sheets','sheet','worksheet',/^xl\/worksheets\/sheet\d+\.xml$/),rows=[];
+ for(const [i,{full}] of sheets.entries()){
+  const ws=await read(full,x,'worksheet'),props=children(ws,x,'sheetPr');
+  if(props.length>1)throw Error('A worksheet repeats its property declaration.');
+  const options=props[0]?children(props[0],x,'tabColor'):[];
+  if(options.length>1)throw Error('A worksheet repeats its tab color declaration.');
+  const node=options[0];
+  if(!node){rows.push({sheet:i+1,color:null});continue;}
+  const tags=['rgb','indexed','theme','auto'].filter(k=>node.getAttribute(k)!==null);
+  if(tags.length!==1)throw Error('A stored tab color must declare exactly one supported source.');
+  const source=tags[0],value=node.getAttribute(source)!,rawTint=node.getAttribute('tint');
+  if((source==='rgb'&&!/^[0-9a-fA-F]{8}$/.test(value))||
+     ((source==='theme'||source==='indexed')&&(!/^\d{1,3}$/.test(value)||Number(value)>(source==='theme'?11:255)))||
+     (source==='auto'&&!['0','1','false','true'].includes(value)))
+   throw Error('A stored tab color value is malformed or unsupported.');
+  if(rawTint!==null&&(!/^[+-]?(?:\d+(?:\.\d*)?|\.\d+)$/.test(rawTint)||Math.abs(Number(rawTint))>1))throw Error('A stored tab tint is outside the supported range.');
+  rows.push({sheet:i+1,color:{source,value:source==='rgb'?value.toUpperCase():source==='auto'?['1','true'].includes(value):Number(value),tint:rawTint===null?null:Number(rawTint)||0}});
+ }
+ return {scope:'Stored worksheet tab-color source and tint only. No color theme resolution, custom indexed palette, sheet names or cell values.',sheets:rows};
+}
+
+const paraBorderSides=['top','left','bottom','right','between','bar'] as const;
+export async function docxParagraphBorderAudit(input:Uint8Array){
+ const read=await packageReader(input);
+ await mainPart(read,'word/document.xml','wordprocessingml.document.main');
+ const body=exactlyOne(await read('word/document.xml',w,'document'),w,'body'),paragraphs=children(body,w,'p'),rows=[];
+ if(paragraphs.length>6000)throw Error('At most 6,000 top-level paragraphs are supported.');
+ function int(value:string|null,max:number){
+  if(value===null)return null;
+  if(!/^\d{1,5}$/.test(value)||Number(value)>max)throw Error('A stored paragraph border size or spacing is out of bounds.');
+  return Number(value);
+ }
+ for(const [i,par] of paragraphs.entries()){
+  const props=children(par,w,'pPr');
+  if(props.length>1)throw Error('A paragraph repeats its properties.');
+  const groups=props[0]?children(props[0],w,'pBdr'):[];
+  if(groups.length>1)throw Error('A paragraph repeats its border declaration.');
+  if(!groups.length)continue;
+  const borders=[];
+  for(const side of paraBorderSides){
+   const list=children(groups[0],w,side);
+   if(list.length>1)throw Error('A paragraph repeats a declared border side.');
+   if(!list.length)continue;
+   const item=list[0],style=item.getAttributeNS(w,'val');
+   if(!style||!/^[A-Za-z]{1,48}$/.test(style))throw Error('A stored paragraph border style is unsupported.');
+   borders.push({side,style,sizeEighthPoints:int(item.getAttributeNS(w,'sz'),255),spacePoints:int(item.getAttributeNS(w,'space'),255)});
+  }
+  rows.push({paragraph:i+1,borders});
+ }
+ return {scope:'Direct border declarations on top-level Word paragraphs only. Styles are stored names, sizes are eighth-points and spacing is points. No colors, inherited styles, rendering or paragraph text.',checkedParagraphs:paragraphs.length,paragraphs:rows};
+}

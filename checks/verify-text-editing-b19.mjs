@@ -1,0 +1,10 @@
+import assert from 'node:assert/strict';
+import {runEverydayTool} from '../lib/everyday-tools.ts';
+import {textEditingB19Guides} from '../lib/text-editing-b19-guides.ts';
+for(const g of textEditingB19Guides)assert.equal(await runEverydayTool(g.tool,g.input),g.expected,g.slug);
+const soft='dis\u00AD\n  similar and non-breaking';
+assert.equal(await runEverydayTool('repair-discretionary-soft-hyphens',soft),soft);
+assert.equal(await runEverydayTool('collapse-exact-adjacent-paragraphs','A\r\n\r\nA \r\n\r\nA'),'A\n\nA \n\nA');
+assert.deepEqual(JSON.parse(await runEverydayTool('markdown-fence-language-audit','~~~py\n<!-- this is code\n~~~\n~~~json\n{}\n~~~')).fences.map(f=>f.language),['python','json']);
+assert.equal(await runEverydayTool('collapse-exact-adjacent-paragraphs','A\n\nA\n\n'),'A\n\n');
+console.log('Six exact batch 19 text guide cases and boundary checks passed.');
