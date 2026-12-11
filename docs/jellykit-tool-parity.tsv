@@ -114,12 +114,12 @@ https://jellykit.site/tools/docx-to-pdf/	pdf	/utilities/docx-structured-to-pdf	p
 https://jellykit.site/tools/dot-case/	developer,text		needs-review
 https://jellykit.site/tools/dpi-calculator/	design,utilities		needs-review
 https://jellykit.site/tools/dtmf-generator/	media		needs-review
-https://jellykit.site/tools/duotone-generator/	images		needs-review
+https://jellykit.site/tools/duotone-generator/	images	/utilities/png-duotone	partially-matched-staged
 https://jellykit.site/tools/duplicate-files/	files	/utilities/find-duplicate-files	source-match
 https://jellykit.site/tools/duplicate-word-finder/	text	/utilities/adjacent-word-finder	partial
 https://jellykit.site/tools/duration-calculator/	utilities		needs-review
 https://jellykit.site/tools/ean-barcode/	utilities	/utilities/barcode-generator	partially-matched-live
-https://jellykit.site/tools/edge-detection/	images		needs-review
+https://jellykit.site/tools/edge-detection/	images	/utilities/png-edge-map	partially-matched-staged
 https://jellykit.site/tools/electricity-cost-calculator/	utilities		needs-review
 https://jellykit.site/tools/emboss-image/	images		needs-review
 https://jellykit.site/tools/emi-calculator/	utilities	/utilities/emi-calculator	slug-match-needs-review
@@ -408,7 +408,7 @@ https://jellykit.site/tools/remove-extra-spaces/	text		needs-review
 https://jellykit.site/tools/remove-metadata/	images,security		needs-review
 https://jellykit.site/tools/remove-silence/	media		needs-review
 https://jellykit.site/tools/remove-white-background/	images		needs-review
-https://jellykit.site/tools/repeated-phrase-finder/	text	/utilities/repeated-phrase-finder	partially-matched-staged
+https://jellykit.site/tools/repeated-phrase-finder/	text	/utilities/repeated-phrase-finder	partially-matched-live
 https://jellykit.site/tools/resolution-calculator/	utilities		needs-review
 https://jellykit.site/tools/responsive-font-calculator/	design		needs-review
 https://jellykit.site/tools/revenue-calculator/	business		needs-review
@@ -418,7 +418,7 @@ https://jellykit.site/tools/roas-calculator/	business		needs-review
 https://jellykit.site/tools/roi-calculator/	utilities,business		needs-review
 https://jellykit.site/tools/roman-numerals/	utilities		needs-review
 https://jellykit.site/tools/rot13/	developer	/utilities/rot13	slug-match-needs-review
-https://jellykit.site/tools/rounded-corners/	images		needs-review
+https://jellykit.site/tools/rounded-corners/	images	/utilities/png-rounded-corners	partially-matched-staged
 https://jellykit.site/tools/rsa-key-generator/	developer,security		needs-review
 https://jellykit.site/tools/rule-of-72/	utilities		needs-review
 https://jellykit.site/tools/salary-calculator/	utilities,business		needs-review
@@ -436,13 +436,13 @@ https://jellykit.site/tools/sentence-case/	developer,text	/utilities/sentence-ca
 https://jellykit.site/tools/sentence-counter/	text	/utilities/sentence-counter	slug-match-needs-review
 https://jellykit.site/tools/sepia-filter/	images		needs-review
 https://jellykit.site/tools/sharpen-image/	images		needs-review
-https://jellykit.site/tools/shuffle-lines/	text		needs-review
+https://jellykit.site/tools/shuffle-lines/	text	/utilities/shuffle-lines	partially-matched-staged
 https://jellykit.site/tools/signature-extractor/	images,business		needs-review
 https://jellykit.site/tools/simple-interest/	utilities,business	/utilities/simple-interest	slug-match-needs-review
 https://jellykit.site/tools/sip-calculator/	utilities	/utilities/sip-calculator	slug-match-needs-review
 https://jellykit.site/tools/slug-generator/	developer,text	/utilities/slug-generator	slug-match-needs-review
 https://jellykit.site/tools/small-caps-text/	text,social		needs-review
-https://jellykit.site/tools/smart-quotes/	text	/utilities/straighten-smart-quotes	partially-matched-staged
+https://jellykit.site/tools/smart-quotes/	text	/utilities/straighten-smart-quotes	partially-matched-live
 https://jellykit.site/tools/snake-case/	developer,text	/utilities/snake-case	slug-match-needs-review
 https://jellykit.site/tools/social-character-counter/	social		needs-review
 https://jellykit.site/tools/social-image-maker/	social	/lab/social-image-maker	partial
@@ -510,11 +510,11 @@ https://jellykit.site/tools/vat-calculator/	utilities,business		needs-review
 https://jellykit.site/tools/vcard-qr/	utilities,business		needs-review
 https://jellykit.site/tools/video-compress/	media		needs-review
 https://jellykit.site/tools/video-converter/	media		needs-review
-https://jellykit.site/tools/video-crop/	media	/media/video-crop	partially-matched-staged
+https://jellykit.site/tools/video-crop/	media	/media/video-crop	partially-matched-live
 https://jellykit.site/tools/video-frames/	media	/media/video-frame-capture	partial
 https://jellykit.site/tools/video-inspector/	media	/utilities/mp4-track-inspector	partially-matched-live
-https://jellykit.site/tools/video-resize/	media	/media/video-resize	partially-matched-staged
-https://jellykit.site/tools/video-rotate/	media	/media/video-rotate	partially-matched-staged
+https://jellykit.site/tools/video-resize/	media	/media/video-resize	partially-matched-live
+https://jellykit.site/tools/video-rotate/	media	/media/video-rotate	partially-matched-live
 https://jellykit.site/tools/video-speed/	media		needs-review
 https://jellykit.site/tools/video-thumbnails/	media	/media/video-contact-sheet	source-match
 https://jellykit.site/tools/video-to-gif/	media	/media/video-to-gif	slug-match-needs-review

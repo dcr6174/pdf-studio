@@ -11,7 +11,7 @@ https://tooladda.online/calculators/credit-card-payoff-calculator.html		needs-re
 https://tooladda.online/calculators/emi-calculator.html	/utilities/emi-calculator	slug-match-needs-review
 https://tooladda.online/calculators/fd-calculator.html	/utilities/fd-calculator	slug-match-needs-review
 https://tooladda.online/calculators/gpa-cgpa-calculator.html		needs-review
-https://tooladda.online/calculators/gst-calculator.html		needs-review
+https://tooladda.online/calculators/gst-calculator.html	/utilities/gst-inclusive	partially-matched-live
 https://tooladda.online/calculators/home-loan-calculator.html		needs-review
 https://tooladda.online/calculators/kundli-maker.html		needs-review
 https://tooladda.online/calculators/land-area-converter.html		needs-review
@@ -40,9 +40,9 @@ https://tooladda.online/css-tools/css-glassmorphism-ui-builder.html		needs-revie
 https://tooladda.online/css-tools/css-neumorphic-element-designer.html		needs-review
 https://tooladda.online/css-tools/scroll-animation-keyframe-builder.html		needs-review
 https://tooladda.online/css-tools/shadow-generator.html		needs-review
-https://tooladda.online/csv-to-interactive-chart.html		needs-review
+https://tooladda.online/csv-to-interactive-chart.html	/utilities/csv-chart	partially-matched-live
 https://tooladda.online/csv-to-json-converter.html		needs-review
-https://tooladda.online/custom-qr-code-maker.html		needs-review
+https://tooladda.online/custom-qr-code-maker.html	/utilities/qr-generator	partially-matched-live
 https://tooladda.online/cyber-tools/dofollow-nofollow-link-checker.html		needs-review
 https://tooladda.online/cyber-tools/id-card-sheet-generator.html		needs-review
 https://tooladda.online/cyber-tools/luxembourg-invoice-generator.html		needs-review
@@ -236,7 +236,7 @@ https://toolsadda.com/frequency-converter		needs-review
 https://toolsadda.com/get-http-headers		needs-review
 https://toolsadda.com/google-cache-checker		needs-review
 https://toolsadda.com/google-index-checker		needs-review
-https://toolsadda.com/gst-calculator		needs-review
+https://toolsadda.com/gst-calculator	/utilities/gst-inclusive	partially-matched-live
 https://toolsadda.com/hex-to-binary		needs-review
 https://toolsadda.com/hex-to-decimal		needs-review
 https://toolsadda.com/hex-to-octal		needs-review

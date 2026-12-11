@@ -85,3 +85,68 @@ export async function auditRasterBrightness(file:File,matte:0|255){
  const json=JSON.stringify({width:image.width,height:image.height,matte:matte?'white':'black',...values},null,2)+'\n';
  return {summary:values.pixels+' pixels · mean brightness '+values.mean+' · '+values.blackPixels+' black-bin · '+values.whitePixels+' white-bin\n\n'+json,download:new Blob([json],{type:'application/json'}),filename:'pdf-studio-brightness-histogram.json'};
 }
+
+const luma=(r:number,g:number,b:number)=>(2126*r+7152*g+722*b)/10000;
+function parseColor(value:string){
+ if(!/^#[0-9A-Fa-f]{6}$/.test(value))throw Error('Choose a six-digit HEX color such as #173568.');
+ return [1,3,5].map(start=>parseInt(value.slice(start,start+2),16));
+}
+export function applyDuotone(data:Uint8ClampedArray,shadow:string,highlight:string){
+ const dark=parseColor(shadow),bright=parseColor(highlight);
+ for(let i=0;i<data.length;i+=4){
+  const t=luma(data[i],data[i+1],data[i+2])/255;
+  for(let channel=0;channel<3;channel++)data[i+channel]=Math.round(dark[channel]+(bright[channel]-dark[channel])*t);
+ }
+}
+export async function pngDuotone(file:File,shadow:string,highlight:string){
+ const image=await decode(file);
+ applyDuotone(image.data,shadow,highlight);
+ return {summary:image.width+' × '+image.height+' pixels · '+shadow.toUpperCase()+' shadows → '+highlight.toUpperCase()+' highlights',download:await png(image),filename:'pdf-studio-duotone.png'};
+}
+
+// Supersample just the four radius squares. Leave the rest of the source untouched.
+export function roundRasterCorners(data:Uint8ClampedArray,w:number,h:number,radius:number){
+ const max=Math.min(512,Math.floor(Math.min(w,h)/2));
+ if(!Number.isInteger(radius)||radius<0||radius>max)throw Error('Use a whole radius from 0 to '+max+' px for this image.');
+ const rr=(radius*8)**2;
+ for(let y=0;y<radius;y++)for(let x=0;x<radius;x++){
+  let samples=0;
+  for(let sy=1;sy<8;sy+=2)for(let sx=1;sx<8;sx+=2)
+   if((radius*8-x*8-sx)**2+(radius*8-y*8-sy)**2<=rr)samples++;
+  if(samples===16)continue;
+  for(const dy of [y,h-1-y])for(const dx of [x,w-1-x]){
+   const alpha=(dy*w+dx)*4+3;data[alpha]=Math.round(data[alpha]*samples/16);
+  }
+ }
+}
+export async function pngRoundedCorners(file:File,input:string){
+ if(!/^\d+$/.test(input))throw Error('Use a whole corner radius in pixels.');
+ const image=await decode(file),radius=Number(input);
+ roundRasterCorners(image.data,image.width,image.height,radius);
+ return {summary:image.width+' × '+image.height+' pixels · '+radius+' px corner radius',download:await png(image),filename:'pdf-studio-rounded-corners.png'};
+}
+
+export function sobelEdgeMap(data:Uint8ClampedArray,w:number,h:number,matte:0|255,gain:number){
+ if(![1,2,4].includes(gain))throw Error('Choose 1×, 2× or 4× edge strength.');
+ if(w<3||h<3)throw Error('Choose a PNG at least 3 × 3 pixels for an edge map.');
+ const tones=new Float32Array(w*h);
+ for(let i=0;i<tones.length;i++){
+  const k=i*4,a=data[k+3]/255;
+  tones[i]=a*luma(data[k],data[k+1],data[k+2])+(1-a)*matte;
+ }
+ for(let y=0;y<h;y++)for(let x=0;x<w;x++){
+  const i=y*w+x;
+  let value=0;
+  if(y>0&&y<h-1&&x>0&&x<w-1){
+   const a=tones[i-w-1],b=tones[i-w],c=tones[i-w+1],d=tones[i-1],f=tones[i+1],g=tones[i+w-1],j=tones[i+w],k=tones[i+w+1];
+   value=Math.min(255,Math.round(Math.hypot(c+2*f+k-a-2*d-g,g+2*j+k-a-2*b-c)*gain/4));
+  }
+  data[4*i]=value;data[4*i+1]=value;data[4*i+2]=value;data[4*i+3]=255;
+ }
+}
+export async function pngEdgeMap(file:File,matteName:string,strength:string){
+ if(!['Black','White'].includes(matteName)||!['1×','2×','4×'].includes(strength))throw Error('Choose a matte and edge strength from the list.');
+ const image=await decode(file,2_097_152);
+ sobelEdgeMap(image.data,image.width,image.height,matteName==='Black'?0:255,Number(strength[0]));
+ return {summary:image.width+' × '+image.height+' pixels · Sobel edges · '+matteName.toLowerCase()+' matte · '+strength+' strength',download:await png(image),filename:'pdf-studio-edge-map.png'};
+}

@@ -105,16 +105,29 @@ const {structuredExportGuides}=await import(asModule(await readFile(new URL('lib
 const {rasterWorkflowGuides}=await import(asModule(await readFile(new URL('lib/raster-workflow-guides.ts',root),'utf8')));
 
 const {editorialReviewGuides}=await import(asModule(await readFile(new URL('lib/editorial-review-guides.ts',root),'utf8')));
-pages.push(...[...designCalendarGuides,...practicalUtilityGuides,...csvPseudonymizerGuides,...privacyNetworkGuides,...subtitleRepairGuides,...subtitleOffsetGuides,...csvHeaderGuides,...jpegExifGuides,...powerpointVisualGuides,...localDataGuides,...textScheduleGuides,...proofPlanningGuides,...docxPageSetupGuides,...pngMetadataGuides,...srtReadingLoadGuides,...pdfPrintBleedGuides,...srtTrackGuides,...pdfStructureGuides,...docxStructuredGuides,...delimitedDataGuides,...srtClipCopyGuides,...docxMarkdownGuides,...pdfResourceAuditGuides,...localMediaGuides,...officeInspectionGuides,...pngProductionGuides,...structuredExportGuides,...officeInteroperabilityGuides,...wavSessionGuides,...imageDeclarationGuides,...editorialReviewGuides,...pdfDeclarationEditGuides,...operationReportGuides,...rasterWorkflowGuides].map(g=>({path:'/utilities/guides/'+g.slug,content:JSON.stringify(g)})));
+const {officeLayoutAuditGuides}=await import(asModule(await readFile(new URL('lib/office-layout-audit-guides.ts',root),'utf8')));
+const {csvReviewGuides}=await import(asModule(await readFile(new URL('lib/csv-review-guides.ts',root),'utf8')));
+const {textReviewBatch09Guides}=await import(asModule(await readFile(new URL('lib/text-review-batch09-guides.ts',root),'utf8')));
+const {wavChannelGuides}=await import(asModule(await readFile(new URL('lib/wav-channel-guides.ts',root),'utf8')));
+pages.push(...[...designCalendarGuides,...practicalUtilityGuides,...csvPseudonymizerGuides,...privacyNetworkGuides,...subtitleRepairGuides,...subtitleOffsetGuides,...csvHeaderGuides,...jpegExifGuides,...powerpointVisualGuides,...localDataGuides,...textScheduleGuides,...proofPlanningGuides,...docxPageSetupGuides,...pngMetadataGuides,...srtReadingLoadGuides,...pdfPrintBleedGuides,...srtTrackGuides,...pdfStructureGuides,...docxStructuredGuides,...delimitedDataGuides,...srtClipCopyGuides,...docxMarkdownGuides,...pdfResourceAuditGuides,...localMediaGuides,...officeInspectionGuides,...pngProductionGuides,...structuredExportGuides,...officeInteroperabilityGuides,...wavSessionGuides,...imageDeclarationGuides,...editorialReviewGuides,...pdfDeclarationEditGuides,...operationReportGuides,...rasterWorkflowGuides,...officeLayoutAuditGuides,...csvReviewGuides,...textReviewBatch09Guides,...wavChannelGuides].map(g=>({path:'/utilities/guides/'+g.slug,content:JSON.stringify(g)})));
 const fileEnginePaths={
  'pdf-viewer-page-label-editor':['lib/pdf-declaration-edits.ts','lib/pdf-resource-audits.ts'],
  'pdf-print-scaling-preference':['lib/pdf-declaration-edits.ts','lib/pdf-resource-audits.ts'],
  'pdf-trim-box-setter':['lib/pdf-declaration-edits.ts','lib/pdf-resource-audits.ts'],
  'apply-png-opacity-mask':['lib/raster-workflows.ts','lib/png-metadata-audit.ts'],
+ 'png-duotone':['lib/raster-workflows.ts','lib/png-metadata-audit.ts'],
+ 'png-rounded-corners':['lib/raster-workflows.ts','lib/png-metadata-audit.ts'],
+ 'png-edge-map':['lib/raster-workflows.ts','lib/png-metadata-audit.ts'],
  'mirror-repeat-png':['lib/raster-workflows.ts','lib/png-metadata-audit.ts'],
  'png-brightness-histogram':['lib/raster-workflows.ts','lib/png-metadata-audit.ts'],
  'pptx-speaker-notes-export':['lib/office-local-inspections.ts'],
  'xlsx-stored-values-to-csv':['lib/office-local-inspections.ts'],
+ 'wav-stereo-pair-builder':['lib/wav-channel-workflows.ts','lib/wav-audio.ts'],
+ 'wav-channel-delay':['lib/wav-channel-workflows.ts','lib/wav-audio.ts'],
+ 'wav-quiet-block-attenuator':['lib/wav-channel-workflows.ts','lib/wav-audio.ts'],
+ 'docx-bookmark-map':['lib/office-local-inspections.ts'],
+ 'pptx-canvas-inspector':['lib/office-local-inspections.ts'],
+ 'xlsx-merged-range-map':['lib/office-local-inspections.ts'],
  'docx-hyperlink-inventory':['lib/office-local-inspections.ts'],
  'wav-overlay-mixer':['lib/wav-session-edits.ts','lib/wav-audio.ts'],
  'wav-split-at-time':['lib/wav-session-edits.ts','lib/wav-audio.ts'],

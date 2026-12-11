@@ -1,3 +1,7 @@
+import {wavChannelGuides} from './wav-channel-guides';
+import {textReviewBatch09Guides} from './text-review-batch09-guides';
+import {csvReviewGuides} from './csv-review-guides';
+import {officeLayoutAuditGuides} from './office-layout-audit-guides';
 import {editorialReviewGuides} from './editorial-review-guides';
 import {pdfDeclarationEditGuides} from './pdf-declaration-edit-guides';
 import {operationReportGuides} from './operation-report-guides';
@@ -35,4 +39,4 @@ import {subtitleOffsetGuides} from './subtitle-offset-guides';
 import {subtitleRepairGuides} from './subtitle-repair-guides';
 
 import {srtTrackGuides} from './srt-track-guides';
-export const utilityWorkedGuides=[...designCalendarGuides,...practicalUtilityGuides,...csvPseudonymizerGuides,...privacyNetworkGuides,...subtitleRepairGuides,...subtitleOffsetGuides,...csvHeaderGuides,...jpegExifGuides,...powerpointVisualGuides,...localDataGuides,...textScheduleGuides,...proofPlanningGuides,...docxPageSetupGuides,...pngMetadataGuides,...srtReadingLoadGuides,...pdfPrintBleedGuides,...srtTrackGuides,...pdfStructureGuides,...colorWorkshopGuides,...docxStructuredGuides,...delimitedDataGuides,...imageProofGuides,...srtClipCopyGuides,...docxMarkdownGuides,...pdfResourceAuditGuides,...localMediaGuides,...officeInspectionGuides,...pngProductionGuides,...structuredExportGuides,...officeInteroperabilityGuides,...wavSessionGuides,...imageDeclarationGuides,...editorialReviewGuides,...pdfDeclarationEditGuides,...operationReportGuides,...rasterWorkflowGuides];
+export const utilityWorkedGuides=[...designCalendarGuides,...practicalUtilityGuides,...csvPseudonymizerGuides,...privacyNetworkGuides,...subtitleRepairGuides,...subtitleOffsetGuides,...csvHeaderGuides,...jpegExifGuides,...powerpointVisualGuides,...localDataGuides,...textScheduleGuides,...proofPlanningGuides,...docxPageSetupGuides,...pngMetadataGuides,...srtReadingLoadGuides,...pdfPrintBleedGuides,...srtTrackGuides,...pdfStructureGuides,...colorWorkshopGuides,...docxStructuredGuides,...delimitedDataGuides,...imageProofGuides,...srtClipCopyGuides,...docxMarkdownGuides,...pdfResourceAuditGuides,...localMediaGuides,...officeInspectionGuides,...pngProductionGuides,...structuredExportGuides,...officeInteroperabilityGuides,...wavSessionGuides,...imageDeclarationGuides,...editorialReviewGuides,...pdfDeclarationEditGuides,...operationReportGuides,...rasterWorkflowGuides,...officeLayoutAuditGuides,...csvReviewGuides,...textReviewBatch09Guides,...wavChannelGuides];
