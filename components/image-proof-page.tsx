@@ -1,3 +1,4 @@
+import {UtilityMark} from '@/components/utility-mark';
 import Link from '@/components/browser-link';
 import {SiteFrame} from '@/components/site-frame';
 import {imageProofTools,imageProofGuides} from '@/lib/image-proof-info';
@@ -7,7 +8,7 @@ import './image-proof.css';
 export function ImageProofPage({vision}:{vision:boolean}){
  const tool=imageProofTools[vision?0:1];
  return <SiteFrame><main className="ip-page">
-  <header><Link href="/utilities">All utilities</Link><h1>{tool.title}</h1><p>{tool.description}</p></header>
+  <header><Link href="/utilities">All utilities</Link><UtilityMark slug={tool.slug}/><h1>{tool.title}</h1><p>{tool.description}</p></header>
   <ImageProof vision={vision}/>
   <aside className="ip-panel"><h2>About your result</h2>
    <p>Open still JPG or PNG files up to 8 MiB, 4,096 pixels per side and four million pixels. Browser color conversion applies. Your image is never uploaded.</p>

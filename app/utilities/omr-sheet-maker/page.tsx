@@ -1,3 +1,4 @@
+import {UtilityMark} from '@/components/utility-mark';
 import Link from '@/components/browser-link';
 import {SiteFrame} from '@/components/site-frame';
 import {OmrSheetWorkspace} from '@/components/omr-sheet-workspace';
@@ -8,7 +9,7 @@ import './omr.css';
 export const metadata=pageMeta('/utilities/omr-sheet-maker',omrSheet.title+' — free online',omrSheet.description);
 export default function OmrSheetPage(){
   return <SiteFrame><main className="omr-sheet">
-    <header className="omr-header"><Link href="/utilities">All utilities</Link><h1>{omrSheet.title}</h1>
+    <header className="omr-header"><Link href="/utilities">All utilities</Link><UtilityMark slug="omr-sheet-maker"/><h1>{omrSheet.title}</h1>
       <p>Make blank bubble answer sheets for practice tests. The print file is created on your device.</p>
     </header>
     <OmrSheetWorkspace/>

@@ -1,3 +1,4 @@
+import {UtilityMark} from '@/components/utility-mark';
 import Link from '@/components/browser-link';
 import {SiteFrame} from '@/components/site-frame';
 import {FolderInspector} from '@/components/folder-inspector';
@@ -9,7 +10,7 @@ const route='/utilities/folder-inspector';
 export const metadata=pageMeta(route,'Folder Inspector — free online',folderInspector.description);
 export default function FolderInspectorPage(){
  return <SiteFrame><main className="folder-page">
-  <header><Link href="/utilities">All utilities</Link><h1>{folderInspector.title}</h1><p>{folderInspector.description} No files are uploaded or changed.</p></header>
+  <header><Link href="/utilities">All utilities</Link><UtilityMark slug="folder-inspector"/><h1>{folderInspector.title}</h1><p>{folderInspector.description} No files are uploaded or changed.</p></header>
   <FolderInspector/>
   <nav className="folder-panel" aria-labelledby="folder-guides">
    <h2 id="folder-guides">Worked examples</h2><ul>{folderExamples.map(g=><li key={g.slug}><Link href={route+'/guides/'+g.slug}>{g.title}</Link></li>)}</ul>

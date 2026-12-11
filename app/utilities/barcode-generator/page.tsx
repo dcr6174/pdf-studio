@@ -1,3 +1,4 @@
+import {UtilityMark} from '@/components/utility-mark';
 import Link from '@/components/browser-link';
 import {SiteFrame} from '@/components/site-frame';
 import {LinearBarcodeWorkspace} from '@/components/linear-barcode-workspace';
@@ -8,7 +9,7 @@ import './barcode.css';
 export const metadata=pageMeta('/utilities/barcode-generator',linearBarcodeTool.title+' — free online',linearBarcodeTool.description);
 export default function LinearBarcodePage(){
  return <SiteFrame><main className="linbar-shell">
-  <header className="linbar-header"><Link href="/utilities">All utilities</Link><h1>{linearBarcodeTool.title}</h1>
+  <header className="linbar-header"><Link href="/utilities">All utilities</Link><UtilityMark slug="barcode-generator"/><h1>{linearBarcodeTool.title}</h1>
     <p>Draw a product barcode from digits you already have. The barcode is generated in this browser; your digits are not uploaded.</p>
   </header>
   <LinearBarcodeWorkspace/>

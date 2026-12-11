@@ -50,7 +50,7 @@ def verify(browser):
     expect(page.get_by_role("button", name="Choose a file", exact=True)).to_have_count(1)
     expect(page.get_by_role("region", name="Browse by collection")).to_have_count(0)
     save(page, "PDF-Studio-Homepage-Desktop.png")
-    expect(page.get_by_role("region", name="Convert a PDF").get_by_role("link")).to_have_count(4)
+    expect(page.get_by_role("navigation", name="Tool collections").get_by_role("link")).to_have_count(4)
     search = page.get_by_role("searchbox", name="Search tools")
     page.get_by_role("button", name="Find a tool").click()
     expect(search).to_be_focused()
@@ -144,7 +144,7 @@ def verify(browser):
         state = page.evaluate("""() => {
           const rect=(q)=>document.querySelector(q).getBoundingClientRect().toJSON();
           return {pageWidth:document.documentElement.clientWidth,scrollWidth:document.documentElement.scrollWidth,hero:rect('.desk-hero'),
-            sponsor:rect('.studio-sponsors'),study:rect('.conversion-shortcuts'),intro:rect('.desk-hero-left'),popular:rect('.desk-library'),
+            sponsor:rect('.studio-sponsors'),study:rect('.studio-sponsors'),intro:rect('.desk-hero-left'),popular:rect('.desk-library'),
             drop:rect('.hx-drop'),search:rect('.desk-search'),choose:rect('.hx-choose-pdf')};
         }""")
         assert state["scrollWidth"] <= state["pageWidth"]+1, state
@@ -152,7 +152,7 @@ def verify(browser):
             box = card.bounding_box()
             assert box and box["width"]>0 and box["x"]>=0 and box["x"]+box["width"]<=width+1,box
         assert 44<=state["choose"]["height"] and state["choose"]["width"]<=190,state
-        assert state["sponsor"]["top"] >= state["popular"]["bottom"]-1, state
+        assert state["sponsor"]["bottom"] <= state["hero"]["bottom"]+1, state
         assert state["drop"]["bottom"] < state["popular"]["top"], state
         if rails:
             assert state["study"]["left"] >= state["intro"]["right"]-1, state

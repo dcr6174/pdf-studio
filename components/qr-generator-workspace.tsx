@@ -1,5 +1,6 @@
 'use client';
 
+import {UtilityMark} from '@/components/utility-mark';
 import {useState} from 'react';
 import Link from '@/components/browser-link';
 import {Download, LockKeyhole, QrCode} from 'lucide-react';
@@ -34,7 +35,7 @@ export function QrGeneratorWorkspace(){
  const size=(grid?.length??0)+QR_MARGIN*2;
  return <main className="qrg-page">
   <Link className="audio-back" href="/utilities">Back to utilities</Link>
-  <header className="audio-heading"><div><p className="audio-eyebrow">PDF STUDIO / UTILITIES</p><h1>{qrGenerator.title}</h1><p>{qrGenerator.description}</p></div><span className="audio-local"><LockKeyhole size={16} aria-hidden="true"/> On your device</span></header>
+  <header className="audio-heading"><div><p className="audio-eyebrow">PDF STUDIO / UTILITIES</p><UtilityMark slug={qrGenerator.slug}/><h1>{qrGenerator.title}</h1><p>{qrGenerator.description}</p></div><span className="audio-local"><LockKeyhole size={16} aria-hidden="true"/> On your device</span></header>
   <div className="audio-grid">
    <form className="audio-panel" onSubmit={e=>{e.preventDefault();generate();}}><h2>1. Enter your information</h2>
     <div className="audio-fields"><label>QR code type<select value={mode} onChange={e=>{setMode(e.target.value as QrMode);setGrid(null);setError('');setValues(defaults);}}>{Object.entries(modes).map(([key,label])=><option key={key} value={key}>{label}</option>)}</select></label>

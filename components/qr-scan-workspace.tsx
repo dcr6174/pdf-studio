@@ -1,5 +1,6 @@
 'use client';
 
+import {UtilityMark} from '@/components/utility-mark';
 import {useEffect, useRef, useState} from 'react';
 import {Camera, Copy, Download, LockKeyhole, UploadCloud} from 'lucide-react';
 import Link from '@/components/browser-link';
@@ -137,7 +138,7 @@ export function QrScanWorkspace() {
   }
   return <main className="audio-page qr-page">
     <Link className="audio-back" href="/utilities">Back to utilities</Link>
-    <header className="audio-heading"><div><p className="audio-eyebrow">PDF STUDIO / UTILITIES</p><h1>{qrScanner.title}</h1><p>{qrScanner.description}</p></div><span className="audio-local"><LockKeyhole size={16} aria-hidden="true"/> On your device</span></header>
+    <header className="audio-heading"><div><p className="audio-eyebrow">PDF STUDIO / UTILITIES</p><UtilityMark slug={qrScanner.slug}/><h1>{qrScanner.title}</h1><p>{qrScanner.description}</p></div><span className="audio-local"><LockKeyhole size={16} aria-hidden="true"/> On your device</span></header>
     <div className="audio-grid">
       <section className="audio-panel" aria-busy={mode==='image'||mode==='waiting'}><h2>1. Scan a code</h2>
         <input ref={fileInput} hidden type="file" accept={allowedTypes.join(',')} onChange={e=>{void scanImage(e.target.files?.[0]);e.target.value='';}}/>

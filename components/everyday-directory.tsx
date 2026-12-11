@@ -19,7 +19,18 @@ import {scientificTool,searchScientificTool} from '@/lib/scientific-calculator';
 import {localDesignTools} from '@/lib/local-design-info';
 import './everyday-tools.css';
 
+import {classroomSheets} from '@/lib/classroom-sheet-info';
+import {colorWorkshopTools} from '@/lib/color-workshop-info';
+import {imageProofTools} from '@/lib/image-proof-info';
+import {qrScanner} from '@/lib/qr-scanner';
+import {qrGenerator} from '@/lib/qr-generator-info';
+import {qrLabelSheet} from '@/lib/qr-label-sheet-info';
+import {seatingTool} from '@/lib/exam-seating-info';
+import {omrSheet} from '@/lib/omr-sheet-info';
+import {csvChart} from '@/lib/csv-chart-info';
+
 const pageSize=24;
+const specialtyTools=[...classroomSheets, ...colorWorkshopTools, ...imageProofTools, qrScanner, qrGenerator, qrLabelSheet, seatingTool, omrSheet, csvChart];
 const metadataTools=[
  [csvFieldCompare,'spreadsheet data comparison changes diff value ID table revision'],
  [zipManifestCompare,'compare ZIP archive directory inventory paths checksum crc audit'],
@@ -36,7 +47,7 @@ const featured=['premium-scientific-calculator','json-formatter','word-counter',
 const groups=['All','Text','Developer','Calculators','Statistics','Design','Dates & time','SEO & websites','Data & spreadsheets','Files','Network','Privacy & security','Unit conversions'];
 function ToolCard({tool:t}:{tool:Pick<Utility,'slug'|'title'|'description'|'category'>}){
  return <Link href={'/utilities/'+t.slug} className="everyday-card" data-kind={t.category}>
-  <div className="everyday-card-top"><UtilityMark slug={t.slug} title={t.title} category={t.category}/><ArrowUpRight size={17} aria-hidden="true"/></div>
+  <div className="everyday-card-top"><UtilityMark slug={t.slug}/><ArrowUpRight size={17} aria-hidden="true"/></div>
   <span className="everyday-card-category">{t.category}</span><h3>{t.title}</h3><p>{t.description}</p>
  </Link>;
 }
@@ -44,7 +55,7 @@ function ToolCard({tool:t}:{tool:Pick<Utility,'slug'|'title'|'description'|'cate
 export function EverydayDirectory(){
  const [query,setQuery]=useState(''),[group,setGroup]=useState('All'),[unit,setUnit]=useState('All'),[page,setPage]=useState(0);
  const search=useRef<HTMLInputElement>(null),results=useRef<HTMLHeadingElement>(null),focusResults=useRef(false);
- const shown=useMemo(()=>[...searchScientificTool(query,group==='Unit conversions'?'Unit conversions':group),...searchEverydayTools(query,group==='Unit conversions'?unit:group),...(['All','Design'].includes(group)?localDesignTools.filter(tool=>query.trim().toLowerCase().split(/\s+/).every(word=>(tool.title+' '+tool.description+' '+tool.keywords).toLowerCase().includes(word))):[]),...(group==='All'||group==='Files'?[...searchFileTools(query),...metadataMatches(query)]:[]),...(['All','Design'].includes(group)&&query.trim().toLowerCase().split(/\s+/).every(word=>(textFaviconTool.title+' initials monogram browser tab png ico '+textFaviconTool.description).toLowerCase().includes(word))?[textFaviconTool]:[]),...(['All','Design'].includes(group)&&query.trim().toLowerCase().split(/\s+/).every(word=>(imageCompareTool.title+' screenshot photo compare pixel difference slider diff').toLowerCase().includes(word))?[imageCompareTool]:[])]
+ const shown=useMemo(()=>[...searchScientificTool(query,group==='Unit conversions'?'Unit conversions':group),...searchEverydayTools(query,group==='Unit conversions'?unit:group),...specialtyTools.filter(tool=>(group==='All'||tool.category===group)&&query.trim().toLowerCase().split(/\s+/).every(word=>(tool.title+' '+tool.description).toLowerCase().includes(word))),...(['All','Design'].includes(group)?localDesignTools.filter(tool=>query.trim().toLowerCase().split(/\s+/).every(word=>(tool.title+' '+tool.description+' '+('keywords' in tool ? tool.keywords : '')).toLowerCase().includes(word))):[]),...(group==='All'||group==='Files'?[...searchFileTools(query),...metadataMatches(query)]:[]),...(['All','Design'].includes(group)&&query.trim().toLowerCase().split(/\s+/).every(word=>(textFaviconTool.title+' initials monogram browser tab png ico '+textFaviconTool.description).toLowerCase().includes(word))?[textFaviconTool]:[]),...(['All','Design'].includes(group)&&query.trim().toLowerCase().split(/\s+/).every(word=>(imageCompareTool.title+' screenshot photo compare pixel difference slider diff').toLowerCase().includes(word))?[imageCompareTool]:[])]
   .filter(tool=>group!=='Unit conversions'||isConversionCategory(tool.category))
   .sort((a,b)=>group==='All'&&!query.trim()?Number(isConversionCategory(a.category))-Number(isConversionCategory(b.category)):0),[query,group,unit]);
  const lastPage=Math.max(0,Math.ceil(shown.length/pageSize)-1),current=Math.min(page,lastPage);

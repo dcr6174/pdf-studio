@@ -1,5 +1,5 @@
 import {Barcode, Braces, CalendarDays, Calculator, ChartColumn, Clock, Code2, FileText, Fingerprint, Image, Layers3, Link, LockKeyhole, Music, Network, Palette, Ruler, Search, Table2, Thermometer, Type} from 'lucide-react';
-import {DocumentFormat, getDocumentFormats} from './document-format';
+import './document-format.css';
 
 const symbols: [RegExp, typeof Type][] = [
   [/temperature|celsius|fahrenheit|kelvin/, Thermometer], [/json|yaml/, Braces],
@@ -14,12 +14,14 @@ const symbols: [RegExp, typeof Type][] = [
   [/search|seo/, Search], [/files|pdf|docx/, FileText],
 ];
 
-export function UtilityMark({slug,title,category}: {slug:string;title:string;category:string}) {
-  const pair = getDocumentFormats(slug);
-  if (pair) return <DocumentFormat format={pair[0]==='PDF'?pair[1]:pair[0]}/>;
-  const Icon = symbols.find(([pattern])=>pattern.test(slug+' '+category.toLowerCase()))?.[1] ?? Layers3;
-  const hue = Array.from(slug).reduce((value,char)=>(value*31+char.charCodeAt(0))%360,0);
-  return <span className="utility-mark" aria-hidden="true" style={{color:'hsl('+hue+' 60% 26%)', backgroundColor:'hsl('+hue+' 80% 91%)'}}>
-    <Icon size={20}/><small>{title.split(/\s+/).slice(0,3).map(word=>word[0]).join('').toUpperCase()}</small>
-  </span>;
+export function UtilityMark({slug}: {slug:string}) {
+  const Icon = symbols.find(([pattern]) => pattern.test(slug))?.[1] ?? Layers3;
+  const hash = Array.from(slug).reduce((value, char) => (Math.imul(value, 31) + char.charCodeAt(0)) >>> 0, 7);
+  const hue = hash % 360;
+  const accent = (hash >>> 9) % 360;
+  const initials = slug.split('-').filter(word => !['to','and','of'].includes(word)).slice(0,3).map(word => word[0]).join('').toUpperCase();
+  return <span className="utility-mark" data-utility={slug} aria-hidden="true" style={{
+    color:'hsl('+hue+' 60% 26%)', backgroundColor:'hsl('+hue+' 80% 91%)',
+    borderBottom:'3px solid hsl('+accent+' 58% 43%)',
+  }}><Icon size={20}/><small>{initials}</small></span>;
 }

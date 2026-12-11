@@ -1,4 +1,5 @@
 'use client';
+import {UtilityMark} from '@/components/utility-mark';
 import {useCallback, useEffect, useMemo, useRef, useState, type MouseEvent} from 'react';
 import {
   ArrowDown, ArrowUpRight, Archive, ReceiptText, AudioLines, Braces, Calculator, ChevronDown, Coffee, FileStack,
@@ -14,7 +15,6 @@ import {getRecent} from '@/lib/recent-tools';
 import {toolIcons} from '@/lib/tool-icons';
 import {HomePdfIntake} from './home-pdf-intake';
 import {DocumentConverters} from './home-collections';
-import {ConversionShortcuts} from './home-collections';
 import {DocumentFormat, getDocumentFormats} from './document-format';
 import {SponsorSlots} from './sponsor-slots';
 import './home-explorer.css';
@@ -91,8 +91,14 @@ export function HomeExplorer({onNavigate}: {onNavigate: (id: string) => void}) {
             <p>Edit PDFs, convert documents, resize images and work with audio or video. Choose a file to see what you can do with it.</p>
           </div>
           <HomePdfIntake onNavigate={onNavigate} onBrowseAll={() => selectView('all')} onFileSelected={() => selectView('all', false)} registerFileAction={registerFileAction}/>
+          <nav className="hero-collection-links" aria-label="Tool collections">
+            {(['pdf','image','media','utilities'] as const).map(id=>{
+              const Icon=icons[id];
+              return <Link key={id} href={collections[id].href}><Icon size={18}/>{collections[id].label}</Link>;
+            })}
+          </nav>
         </div>
-        <ConversionShortcuts onOpen={follow}/>
+        <SponsorSlots/>
         <div className="hero-foot">
           <ul className="desk-proof" aria-label="Community, catalog and privacy">
             <li><i className="desk-pulse" aria-hidden="true"/><span><b>300K+</b> users</span></li>
@@ -146,7 +152,7 @@ export function HomeExplorer({onNavigate}: {onNavigate: (id: string) => void}) {
             const Icon = (item.pdfId ? toolIcons[item.pdfId] : undefined) ?? icons[item.collection];
             return <article key={item.href} className="desk-card" data-collection={item.collection}>
               <a ref={index === 0 ? firstResult : undefined} href={item.href} onClick={e => follow(e, item)}>
-                {format ? <DocumentFormat format={format[1]}/> : <ToolThumb Icon={Icon}/>}<span className="desk-card-meta">{collections[item.collection].label}</span>
+                {item.href.startsWith('/utilities/') ? <UtilityMark slug={item.href.split('/')[2]}/> : format ? <DocumentFormat format={format[1]}/> : <ToolThumb Icon={Icon}/>}<span className="desk-card-meta">{collections[item.collection].label}</span>
                 <h3>{item.title}</h3><p>{item.description}</p><ArrowUpRight className="tool-open" size={16} aria-hidden="true"/>
               </a>
               {<button className="desk-star" type="button" aria-pressed={favourites.includes(item.pdfId ?? item.href)}
@@ -160,7 +166,6 @@ export function HomeExplorer({onNavigate}: {onNavigate: (id: string) => void}) {
         {items.length > limit && <button className="desk-more" type="button" onClick={() => setLimit(limit + 24)}>Show more tools <ChevronDown size={16}/></button>}
       </section>
       {!searching && <DocumentConverters/>}
-      <SponsorSlots/>
 
     </div>
   </div>;
