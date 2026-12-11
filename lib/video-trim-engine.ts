@@ -4,24 +4,26 @@ export function clipRange(start:number,duration:number,total:number){
  if(![start,duration,total].every(Number.isFinite)||start<0||duration<.5||duration>maxClipSeconds||start>=total||start+duration>total+.000001)throw Error('Choose a 0.5–20 second clip that fits inside the video.');
  return {start,end:Math.min(total,start+duration),duration:Math.min(total-start,duration)};
 }
-export function clipDimensions(width:number,height:number){
+export function clipDimensions(width:number,height:number,longest=1280){
  if(![width,height].every(x=>Number.isInteger(x)&&x>0))throw Error('Video dimensions could not be determined.');
- const scale=Math.min(1,1280/Math.max(width,height),Math.sqrt(921600/(width*height)));
+ const scale=Math.min(1,longest/Math.max(width,height),Math.sqrt(921600/(width*height)));
  // Even dimensions improve compatibility with WebM encoders without stretching the source.
  const even=(size:number)=>Math.max(2,2*Math.floor(size*scale/2));
  return {width:even(width),height:even(height)};
 }
-export async function recordSilentClip(video:HTMLVideoElement,range:ReturnType<typeof clipRange>,signal:AbortSignal,onProgress:(done:number,total:number)=>void){
+export async function recordSilentClip(video:HTMLVideoElement,range:ReturnType<typeof clipRange>,signal:AbortSignal,onProgress:(done:number,total:number)=>void,edit?:{width:number;height:number;paint:(ctx:CanvasRenderingContext2D)=>void}){
  signal.throwIfAborted();
  const canvas=document.createElement('canvas');
- canvas.width=clipDimensions(video.videoWidth,video.videoHeight).width;
- canvas.height=clipDimensions(video.videoWidth,video.videoHeight).height;
+ const dimensions=edit??clipDimensions(video.videoWidth,video.videoHeight);
+ canvas.width=dimensions.width;
+ canvas.height=dimensions.height;
  const ctx=canvas.getContext('2d');
  if(!ctx||typeof MediaRecorder==='undefined'||typeof canvas.captureStream!=='function')throw Error('This browser cannot export WebM clips. On a compatible browser, try again with this file.');
  const mime=['video/webm;codecs=vp8','video/webm;codecs=vp9','video/webm'].find(t=>MediaRecorder.isTypeSupported(t));
  if(!mime)throw Error('WebM recording is not supported in this browser.');
  if(document.hidden)throw Error('Keep this tab visible during video export.');
- ctx.drawImage(video,0,0,canvas.width,canvas.height);
+ const paint=()=>{if(edit)edit.paint(ctx);else ctx.drawImage(video,0,0,canvas.width,canvas.height);};
+ paint();
  const stream=canvas.captureStream(30);
  let recorder:MediaRecorder|undefined;
  try{
@@ -46,7 +48,7 @@ export async function recordSilentClip(video:HTMLVideoElement,range:ReturnType<t
    function frame(){
     if(finished||stopping)return;
     if(video.currentTime>=range.end||video.ended){onProgress(total,total);stop();return;}
-    if(video.readyState>=2)ctx!.drawImage(video,0,0,canvas.width,canvas.height);
+    if(video.readyState>=2)try{paint();}catch(e){fail(e);return;}
     const done=Math.max(0,Math.round((video.currentTime-range.start)*1000));
     if(done-lastReported>=120){onProgress(Math.min(done,total),total);lastReported=done;}
     raf=requestAnimationFrame(frame);

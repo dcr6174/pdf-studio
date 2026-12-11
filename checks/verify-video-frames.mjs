@@ -1,10 +1,11 @@
+import './verify-video-spatial.mjs';
 import assert from 'node:assert/strict';
 import {build} from 'vite';
 import {videoTools,defaultVideoValues} from '../lib/video-tools.ts';
 import {audioTools} from '../lib/audio-tools.ts';
 await build({configFile:false,logLevel:'error',build:{ssr:'lib/video-frame-engine.ts',outDir:'.video-frame-check',emptyOutDir:true,rollupOptions:{output:{entryFileNames:'engine.mjs'}}}});
 const {validateVideoInfo,frameDimensions,videoFrameTimes,gifFramePlan,processVideo,openLocalVideo,MAX_VIDEO_BYTES}=await import('../.video-frame-check/engine.mjs');
-assert.equal(videoTools.length,5);
+assert.equal(videoTools.length,8);
 assert.equal(new Set([...videoTools,...audioTools].map(t=>t.slug)).size,videoTools.length+audioTools.length);
 const info={width:1920,height:1080,duration:8,bytes:1234,name:'test.webm',type:'video/webm'};
 assert.equal(validateVideoInfo(info),info);

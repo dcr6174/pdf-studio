@@ -3,14 +3,16 @@ import {useEffect,useRef,useState} from 'react';
 import {ArrowLeft,Download,Film,LockKeyhole,UploadCloud} from 'lucide-react';
 import Link from '@/components/browser-link';
 import BrowserImage from '@/components/browser-image';
-import {getVideoTool,defaultVideoValues} from '@/lib/video-tools';
+import {getVideoTool,defaultVideoValues,isVideoTransform} from '@/lib/video-tools';
 import {openLocalVideo,processVideo,type VideoSource,type VideoResult} from '@/lib/video-frame-engine';
+import {videoSpatialGuides} from '@/lib/video-spatial-guides';
 import './audio-studio.css';
 import './video-studio.css';
 
 type Output=VideoResult&{url?:string};
 export function VideoWorkspace({slug}:{slug:string}){
- const tool=getVideoTool(slug);
+ const tool=getVideoTool(slug),spatial=isVideoTransform(slug),silent=spatial||slug==='video-trim';
+ const guides=videoSpatialGuides.filter(g=>g.tool===slug);
  const [source,setSource]=useState<VideoSource|null>(null),[output,setOutput]=useState<Output|null>(null),[values,setValues]=useState<Record<string,string>>(()=>tool?defaultVideoValues(tool):{});
  const [sampleLoading,setSampleLoading]=useState(false);
  const [busy,setBusy]=useState(false),[error,setError]=useState(''),[notice,setNotice]=useState(''),[progress,setProgress]=useState<{done:number;total:number}|null>(null);
@@ -22,13 +24,15 @@ export function VideoWorkspace({slug}:{slug:string}){
  function reset(){stop();active.current.source?.close();active.current.source=null;setSource(null);clearOutput();setError('');setValues(defaultVideoValues(tool!));}
  async function load(file:File|undefined,isSample=false){
   if(!file||busy)return;
+  clearOutput();active.current.source?.close();active.current.source=null;setSource(null);
   const controller=new AbortController();active.current.controller=controller;setBusy(true);setError('');setNotice('');
   try{const opened=await openLocalVideo(file,controller.signal);
    if(controller.signal.aborted){opened.close();return;}
-   active.current.source?.close();active.current.source=opened;setSource(opened);clearOutput();
+   active.current.source=opened;setSource(opened);clearOutput();
    const defaults=defaultVideoValues(tool!);
    if(slug==='video-to-gif')defaults.duration=String(Math.min(2,opened.info.duration));
    if(slug==='video-trim'){defaults.start=isSample&&opened.info.duration>=2.1?'1.1':'0';defaults.duration=String(Math.min(.8,opened.info.duration));}
+   if(spatial)defaults.duration=String(Math.min(1,opened.info.duration));
    setValues(defaults);
   }catch(e){if(!controller.signal.aborted)setError(e instanceof Error?e.message:'Video could not be opened.');}
   finally{if(active.current.controller===controller){active.current.controller=null;setBusy(false);}}
@@ -36,7 +40,7 @@ export function VideoWorkspace({slug}:{slug:string}){
  async function sample(){
   if(busy||sampleLoading)return;
   const request=new AbortController();active.current.sampleController=request;setSampleLoading(true);setError('');
-  try{const r=await fetch('/samples/pdf-studio-trim-demo-v1.webm',{signal:request.signal});if(!r.ok)throw Error('The sample could not be opened. Try your own video.');const clip=await r.blob();if(request.signal.aborted)return;await load(new File([clip],'Color motion sample.webm',{type:'video/webm'}),true);}
+  try{const r=await fetch(spatial?'/samples/video-spatial/landscape.webm':'/samples/pdf-studio-trim-demo-v1.webm',{signal:request.signal});if(!r.ok)throw Error('The sample could not be opened. Try your own video.');const clip=await r.blob();if(request.signal.aborted)return;await load(new File([clip],'Color motion sample.webm',{type:'video/webm'}),true);}
   catch(e){if(!request.signal.aborted)setError(e instanceof Error?e.message:'Sample could not be opened.');}
   finally{if(active.current.sampleController===request){active.current.sampleController=null;if(!request.signal.aborted)setSampleLoading(false);}}
  }
@@ -60,11 +64,11 @@ export function VideoWorkspace({slug}:{slug:string}){
     <input ref={input} type="file" hidden accept="video/*,.mp4,.webm,.mov" onChange={e=>{void load(e.target.files?.[0]);e.target.value='';}}/>
     <button type="button" className="audio-drop" disabled={busy||sampleLoading} onClick={()=>input.current?.click()} onDragOver={e=>e.preventDefault()} onDrop={e=>{e.preventDefault();if(!sampleLoading)void load(e.dataTransfer.files[0]);}}><UploadCloud size={28} aria-hidden="true"/><strong>{source?'Choose another video':'Choose or drop a video'}</strong><span>Browser-supported video · up to 64 MiB</span></button>
     {source&&<><p className="audio-filename"><Film size={16} aria-hidden="true"/>{source.info.name}</p><video className="video-preview" aria-label="Original video" controls playsInline preload="metadata" src={source.url}/><p className="audio-meta">{source.info.width} × {source.info.height} px · {source.info.duration.toFixed(3)} seconds · {(source.info.bytes/1048576).toFixed(2)} MiB</p></>}
-    <div className="audio-actions">{slug==='video-trim'&&<button type="button" disabled={busy||sampleLoading} onClick={()=>void sample()}>{sampleLoading?'Loading sample…':'Try sample'}</button>}<button type="button" disabled={busy||sampleLoading||!source} onClick={reset}>Clear</button></div>
-    {tool.fields.length>0&&<div className="audio-fields">{tool.fields.map(f=><label key={f.id}>{f.label}<input type="number" value={values[f.id]??''} min={f.min} max={f.max} step={f.step} disabled={busy} onChange={e=>update(f.id,e.target.value)}/></label>)}</div>}
-    <button type="button" className="audio-primary" disabled={!source||busy||sampleLoading} onClick={()=>void run()}>{busy?'Processing…':slug==='video-trim'?'Create silent clip':'Run tool'}</button>
+    <div className="audio-actions">{silent&&<button type="button" disabled={busy||sampleLoading} onClick={()=>void sample()}>{sampleLoading?'Loading sample…':'Try sample'}</button>}<button type="button" disabled={busy||sampleLoading||!source} onClick={reset}>Clear</button></div>
+    {tool.fields.length>0&&<div className="audio-fields">{tool.fields.map(f=><label key={f.id}>{f.label}{f.choices?<select value={values[f.id]} disabled={busy} onChange={e=>update(f.id,e.target.value)}>{f.choices.map(angle=><option key={angle} value={angle}>{angle}°</option>)}</select>:<input type="number" value={values[f.id]??''} min={f.min} max={f.max} step={f.step} disabled={busy} onChange={e=>update(f.id,e.target.value)}/>}</label>)}</div>}
+    <button type="button" className="audio-primary" disabled={!source||busy||sampleLoading} onClick={()=>void run()}>{busy?'Processing…':silent?'Create silent clip':'Run tool'}</button>
     {busy&&<div className="audio-actions"><button type="button" onClick={()=>{stop();setNotice('Operation cancelled.');}}>Cancel</button></div>}
-    {progress&&<div className="video-progress"><progress aria-label={slug==='video-trim'?'Clip export progress':'Frames processed'} value={progress.done} max={progress.total}/><p>{slug==='video-trim'?'Keep this tab visible during export.':progress.done+' / '+progress.total+' frames'}</p></div>}
+    {progress&&<div className="video-progress"><progress aria-label={silent?'Clip export progress':'Frames processed'} value={progress.done} max={progress.total}/><p>{silent?'Keep this tab visible during export.':progress.done+' / '+progress.total+' frames'}</p></div>}
     {error&&<p role="alert" className="audio-error">{error}</p>}
    </section>
    <section className="audio-panel" aria-busy={busy}><h2>02 · Result</h2>
@@ -74,6 +78,7 @@ export function VideoWorkspace({slug}:{slug:string}){
     {notice&&<p role="status">{notice}</p>}
    </section>
   </div>
-  <p className="audio-footnote">Files stay on your device. Decoding depends on the codecs supported by your browser. {slug==='video-trim'?'Clips are exported in real time, muted, and limited to 0.5–20 seconds and 1,280 pixels on the longest edge. Keep this tab visible.':'GIF exports are silent, limited to 8 seconds, and use a reduced color palette.'} No original video is changed.</p>
+  <p className="audio-footnote">Files stay on your device. Decoding depends on the codecs supported by your browser. {silent?'Clips are exported in real time, muted, and limited to 0.5–20 seconds and at most 1,280 pixels on the longest edge. Keep this tab visible. Dimensions are rounded down to even numbers.':'GIF exports are silent, limited to 8 seconds, and use a reduced color palette.'} No original video is changed.</p>
+  {guides.length>0&&<nav className="audio-panel" aria-label="Worked video guides"><h2>Worked guides</h2><ul>{guides.map(g=><li key={g.slug}><Link href={'/media/guides/'+g.slug}>{g.title}</Link></li>)}</ul></nav>}
  </main>;
 }

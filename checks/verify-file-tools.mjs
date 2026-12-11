@@ -1,3 +1,5 @@
+import './verify-raster-workflows.mjs';
+import './verify-pdf-declaration-edits.mjs';
 import './verify-wav-session-edits.mjs';
 import './verify-local-media.mjs';
 import './verify-image-declarations.mjs';
@@ -16,10 +18,11 @@ import {fileTools,runFileTool,searchFileTools} from '../lib/file-tools.ts';
 import {everydayTools} from '../lib/everyday-tools.ts';
 const make=(value,name='sample.txt')=>new File([value],name);
 const run=runFileTool;
-assert.equal(fileTools.length,62);
+assert.equal(fileTools.length,68);
 assert.equal(new Set([...fileTools,...everydayTools].map(t=>t.slug)).size,fileTools.length+everydayTools.length,'all utility routes unique');
 assert.equal(new Set([...fileTools,...everydayTools].map(t=>t.description)).size,fileTools.length+everydayTools.length,'all descriptions unique');
 const browserSamples={
+ 'apply-png-opacity-mask':['.png','.png'],'mirror-repeat-png':['.png'],'png-brightness-histogram':['.png'],
  'pptx-speaker-notes-export':['.pptx'],'xlsx-stored-values-to-csv':['.xlsx'],'docx-hyperlink-inventory':['.docx'],'png-tile-seam-audit':['.png'],
  'pptx-text-to-pdf':['.pptx'],'pptx-visual-to-pdf':['.pptx'],'pptx-slide-outline':['.pptx'],
  'docx-page-setup-audit':['.docx'],'docx-structured-to-pdf':['.docx'],'docx-to-markdown':['.docx'],'docx-revision-audit':['.docx'],

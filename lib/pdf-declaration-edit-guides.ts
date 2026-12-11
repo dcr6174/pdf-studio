@@ -1,0 +1,28 @@
+const booklet={sampleAsset:'/samples/pdf-declaration-edit-booklet.pdf',sampleLabel:'Download the four-page booklet sample'};
+const proof={sampleAsset:'/samples/pdf-declaration-edit-proof.pdf',sampleLabel:'Download the offset proof sample'};
+export const pdfDeclarationEditGuides=[
+ {tool:'pdf-viewer-page-label-editor',slug:'number-front-matter-with-lowercase-roman-labels',title:'Number front matter without marking the pages',...booklet,
+  input:'Open the booklet. Keep Lowercase Roman for front matter. Start the main range at file page 3, use Decimal, and start its numbering from 1. Choose Set viewer labels.',
+  expected:'The four viewer labels are i, ii, 1, 2. The printed words “Booklet sheet 1” through “Booklet sheet 4” are unchanged.',
+  interpretation:'When the viewer supports PDF page labels, its picker follows the new labels. Send page positions as well if your recipient uses a reader that only displays positions.'},
+ {tool:'pdf-viewer-page-label-editor',slug:'continue-volume-numbering-from-page-21',title:'Continue numbering in a separate volume',...proof,
+  input:'Choose the proof sample. Use file page 1 for the main range, choose Decimal, and set its first label to 21. The front matter control has no effect when the main range begins at page 1.',
+  expected:'The four viewer labels are 21, 22, 23, 24. They replace the earlier labels VII, VIII, IX, X.',
+  interpretation:'The two-volume sequence now continues where Volume 1 ended, without moving any pages or putting page numbers on the artwork.'},
+ {tool:'pdf-print-scaling-preference',slug:'request-actual-size-for-a-print-template',title:'Ask a PDF viewer not to scale a template when printing',...booklet,
+  input:'Open the booklet sample, choose No scaling and select Set print preference. Open the exported PDF in the PDF reader used for printing.',
+  expected:'The output contains /ViewerPreferences /PrintScaling /None. Its first page still measures 360 × 240 pt.',
+  interpretation:'Readers can ignore the preference. Verify Actual size in the print dialog and measure a test print before relying on physical dimensions.'},
+ {tool:'pdf-print-scaling-preference',slug:'return-a-proof-to-the-viewers-print-default',title:'Return a proof to the reader’s default scaling',...proof,
+  input:'Open the offset proof, select Viewer default, then select Set print preference. Keep this copy for the colleague with a different printer.',
+  expected:'The writer sets /PrintScaling /AppDefault. The existing /HideToolbar preference and the offset frame on page 1 remain.',
+  interpretation:'Viewer default leaves scaling to the reader or user. It is not an instruction to fit the whole page or a change to the file’s geometry.'},
+ {tool:'pdf-trim-box-setter',slug:'declare-a-trim-inset-on-every-booklet-page',title:'Declare a uniform trim boundary without cropping the booklet',...booklet,
+  input:'Use the booklet sample and set Inset on each edge to 12 pt. Start at page 1 and set Last page to 0 for all remaining pages, then choose Set trim box.',
+  expected:'All four 360 × 240 pt pages now declare TrimBox [12, 12, 348, 228]. Their visible page size and artwork remain unchanged.',
+  interpretation:'This gives a print workflow a boundary 12 pt (one sixth of an inch) from each crop edge. It does not add crop marks or extend any artwork into bleed.'},
+ {tool:'pdf-trim-box-setter',slug:'set-an-offset-trim-on-only-the-rotated-proof',title:'Set trim on one rotated proof without touching other pages',...proof,
+  input:'Choose the offset proof sample. Set first and last page both to 2, and enter a 9 pt inset. Select Set trim box.',
+  expected:'Only page 2 gets a direct TrimBox [29, 39, 411, 291]. Its CropBox stays [20, 30, 420, 300] and its 90° rotation is unchanged.',
+  interpretation:'Box coordinates are reported in the original PDF axes. The result does not modify the other sheets or determine whether the print shop accepts the file.'},
+];

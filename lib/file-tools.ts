@@ -19,6 +19,14 @@ const officeExample=(kind:'pptx'|'xlsx'|'docx')=>{
  };const [name,encoded]=examples[kind];return [new File([Uint8Array.from(atob(encoded),c=>c.charCodeAt(0))],name)];
 };
 
+const rasterSamples={
+ 'colored-badge':'iVBORw0KGgoAAAANSUhEUgAAAAMAAAABCAYAAAAb4BS0AAAAFUlEQVR4nGP4z8Dwn+E/w38Ghv//ASPpBfu0IUeGAAAAAElFTkSuQmCC',
+ 'badge-mask':'iVBORw0KGgoAAAANSUhEUgAAAAMAAAABCAYAAAAb4BS0AAAAFUlEQVR4nGP4////fwYGhv8NDQ3/ATRdB3sdhdBPAAAAAElFTkSuQmCC',
+ 'stripe':'iVBORw0KGgoAAAANSUhEUgAAAAMAAAABCAYAAAAb4BS0AAAAFUlEQVR4nGMQERH5HxAQ8P/EiRP/AR8qBoLOc6T5AAAAAElFTkSuQmCC',
+ 'tone-strip':'iVBORw0KGgoAAAANSUhEUgAAAAQAAAABCAYAAAD5PA/NAAAAGklEQVR4nGNgYGD4Lykp+f/OnTv//////x8AOjEJ2Vfr+y0AAAAASUVORK5CYII=',
+} as const;
+const rasterSample=(kind: keyof typeof rasterSamples)=>new File([Uint8Array.from(atob(rasterSamples[kind]),c=>c.charCodeAt(0))],kind+'.png',{type:'image/png'});
+
 const bytes=async(f:File)=>new Uint8Array(await f.arrayBuffer());
 const hex=(b:Uint8Array)=>Array.from(b,x=>x.toString(16).padStart(2,'0')).join('');
 const textDecoder=()=>new TextDecoder('utf-8',{fatal:true,ignoreBOM:true});
@@ -264,6 +272,13 @@ function wavSessionSample(kind:'base'|'overlay'){
  return new File([buf],kind+'-sample.wav',{type:'audio/wav'});
 }
 const runWavSession=(job:'overlay'|'split'|'mute'):FileUtility['run']=>async(f,v)=>(await import('./wav-session-edits.ts')).editWavSession(job,f,v);
+const pdfDeclarationEditSample=()=>[new File([Uint8Array.from(atob('JVBERi0xLjcKJYGBgYEKCjEgMCBvYmoKPDwKL1R5cGUgL1BhZ2VzCi9LaWRzIFsgNSAwIFIgNyAwIFIgOSAwIFIgMTEgMCBSIF0KL0NvdW50IDQKPj4KZW5kb2JqCgoyIDAgb2JqCjw8Ci9UeXBlIC9DYXRhbG9nCi9QYWdlcyAxIDAgUgo+PgplbmRvYmoKCjMgMCBvYmoKPDwKL1Byb2R1Y2VyIDxGRUZGMDA3MDAwNjQwMDY2MDAyRDAwNkMwMDY5MDA2MjAwMjAwMDI4MDA2ODAwNzQwMDc0MDA3MDAwNzMwMDNBMDAyRjAwMkYwMDY3MDA2OTAwNzQwMDY4MDA3NTAwNjIwMDJFMDA2MzAwNkYwMDZEMDAyRjAwNDgwMDZGMDA3MDAwNjQwMDY5MDA2RTAwNjcwMDJGMDA3MDAwNjQwMDY2MDAyRDAwNkMwMDY5MDA2MjAwMjk+Ci9Nb2REYXRlIChEOjIwMjYxMjA5MDAwMDAwWikKL0NyZWF0b3IgPEZFRkYwMDcwMDA2NDAwNjYwMDJEMDA2QzAwNjkwMDYyMDAyMDAwMjgwMDY4MDA3NDAwNzQwMDcwMDA3MzAwM0EwMDJGMDAyRjAwNjcwMDY5MDA3NDAwNjgwMDc1MDA2MjAwMkUwMDYzMDA2RjAwNkQwMDJGMDA0ODAwNkYwMDcwMDA2NDAwNjkwMDZFMDA2NzAwMkYwMDcwMDA2NDAwNjYwMDJEMDA2QzAwNjkwMDYyMDAyOT4KL0NyZWF0aW9uRGF0ZSAoRDoyMDI2MTIwOTAwMDAwMFopCj4+CmVuZG9iagoKNCAwIG9iago8PAovVHlwZSAvRm9udAovU3VidHlwZSAvVHlwZTEKL0Jhc2VGb250IC9IZWx2ZXRpY2EKL0VuY29kaW5nIC9XaW5BbnNpRW5jb2RpbmcKPj4KZW5kb2JqCgo1IDAgb2JqCjw8Ci9UeXBlIC9QYWdlCi9QYXJlbnQgMSAwIFIKL1Jlc291cmNlcyA8PAovRm9udCA8PAovSGVsdmV0aWNhLTcwOTg0ODA3ODkgNCAwIFIKPj4KL1hPYmplY3QgPDwKPj4KL0V4dEdTdGF0ZSA8PAo+Pgo+PgovTWVkaWFCb3ggWyAwIDAgMzYwIDI0MCBdCi9Bbm5vdHMgWyBdCi9Db250ZW50cyBbIDYgMCBSIF0KPj4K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'),x=>x.charCodeAt(0))],'four-page-booklet.pdf',{type:'application/pdf'})];
+const pdfDeclarationEdit=(kind:'labels'|'scaling'|'trim')=>async([file]:File[],v:Record<string,string>)=>{
+ const output=await (await import('./pdf-declaration-edits.ts')).editPdfDeclaration(kind,await bytes(file),v);
+ return out(output.summary,new Uint8Array(output.bytes),'application/pdf','pdf-studio-pdf-'+kind+'.pdf');
+};
+const pdfDeclarationEditStyle=['Decimal','Lowercase Roman','Uppercase Roman','Lowercase letters','Uppercase letters'];
+const pdfDeclarationEditOptions={maxBytes:8*MiB,sample:pdfDeclarationEditSample};
 export const fileTools:readonly FileUtility[]=[
  tool('wav-overlay-mixer','WAV Overlay Mixer','Mix a second PCM16 WAV over a base recording at an adjustable time and level. Retains the longer ending.',runWavSession('overlay'),{count:2,maxBytes:4*MiB,sample:()=>[wavSessionSample('base'),wavSessionSample('overlay')],fields:[wholeField('offset','Overlay offset (ms)',100,0,900000),wholeField('volume','Overlay level (%)',50,1,100)]}),
  tool('wav-split-at-time','Split WAV at a Time','Split one PCM16 WAV at a selected moment. Download both pieces without resampling in one ZIP.',runWavSession('split'),{maxBytes:4*MiB,sample:()=>[wavSessionSample('base')],fields:[wholeField('cut','Split time (ms)',100,1,900000)]}),
@@ -289,6 +304,9 @@ export const fileTools:readonly FileUtility[]=[
   const json=JSON.stringify(output,null,2)+'\n';
   return out(summary+'\n\n'+json,json,'application/json','pdf-studio-png-tile-seam.json');
  },{browserOnly:true,fields:[{id:"matte",label:"Matte",initial:"White",choices:["White","Black"]},{id:"threshold",label:"RGB threshold (0–255)",initial:"25",min:0,max:255}],sample:()=>[new File([Uint8Array.from(atob('iVBORw0KGgoAAAANSUhEUgAAAAUAAAAECAYAAABGM/VAAAAAHElEQVR4nGM0MjL6z4AGmNAFTmATxKrSgoGBAQCmMAKd0nNgWQAAAABJRU5ErkJggg=='),c=>c.charCodeAt(0))],'partially-mismatched-tile.png')]}),
+ tool('apply-png-opacity-mask','Apply PNG Opacity Mask','Multiply a PNG’s existing opacity by a separate, same-size grayscale mask. Export a new transparent PNG.',async([f,mask])=>(await import('./raster-workflows.ts')).applyRasterMask(f,mask),{count:2,browserOnly:true,maxBytes:8*MiB,sample:()=>[rasterSample('colored-badge'),rasterSample('badge-mask')]}),
+ tool('mirror-repeat-png','Mirror Repeat PNG','Build a 2 × 2 reflected tile with matching opposite edge pixels, without scaling the source pixels.',async([f])=>(await import('./raster-workflows.ts')).makeMirrorTile(f),{browserOnly:true,maxBytes:8*MiB,sample:()=>[rasterSample('stripe')]}),
+ tool('png-brightness-histogram','PNG Brightness Histogram','Measure 256 brightness bins and black and white counts after compositing a still PNG on a white or black matte.',async([f],v)=>(await import('./raster-workflows.ts')).auditRasterBrightness(f,v.matte==='Black'?0:255),{browserOnly:true,maxBytes:8*MiB,sample:()=>[rasterSample('tone-strip')],fields:[{id:'matte',label:'Matte',initial:'White',choices:['White','Black']}]}),
  tool('png-print-resolution','PNG Print Resolution Editor','Set a still PNG’s nominal print resolution without resizing its pixels. Other metadata is retained.',async([f],v)=>{
    const {setPngResolution}=await import('./png-production-tools.ts');
    return setPngResolution(f,Number(v.ppi));
@@ -654,6 +672,19 @@ export const fileTools:readonly FileUtility[]=[
   const summary=[result.intentCount+' declared output '+(result.intentCount===1?'intent':'intents'),rows.join('\n'),'Download JSON for all declarations. Profile validity and print compliance are not checked.'].filter(Boolean).join('\n\n');
   return out(summary,JSON.stringify(result,null,2)+'\n','application/json','pdf-studio-output-intents.json');
  },{maxBytes:8*MiB,sample:()=>[new File([Uint8Array.from(atob('JVBERi0xLjcKJeLjz9MKMSAwIG9iago8PCAvVHlwZSAvQ2F0YWxvZyAvUGFnZXMgMiAwIFIgL091dHB1dEludGVudHMgWzw8IC9UeXBlIC9PdXRwdXRJbnRlbnQgL1MgL0dUU19QREZYIC9PdXRwdXRDb25kaXRpb25JZGVudGlmaWVyIChQcm9vZiB0YXJnZXQpID4+XSA+PgplbmRvYmoKMiAwIG9iago8PCAvVHlwZSAvUGFnZXMgL0NvdW50IDEgL0tpZHMgWzMgMCBSXSA+PgplbmRvYmoKMyAwIG9iago8PCAvVHlwZSAvUGFnZSAvUGFyZW50IDIgMCBSIC9NZWRpYUJveCBbMCAwIDM2MCAyNDBdID4+CmVuZG9iagp4cmVmCjAgNAowMDAwMDAwMDAwIDY1NTM1IGYgCjAwMDAwMDAwMTUgMDAwMDAgbiAKMDAwMDAwMDE2MiAwMDAwMCBuIAowMDAwMDAwMjE5IDAwMDAwIG4gCnRyYWlsZXIKPDwgL1NpemUgNCAvUm9vdCAxIDAgUiA+PgpzdGFydHhyZWYKMjkwCiUlRU9GCg=='),x=>x.charCodeAt(0))],'named-print-condition.pdf',{type:'application/pdf'})]})
+
+ ,tool('pdf-viewer-page-label-editor','PDF Viewer Page Label Editor','Change viewer numbering with optional front matter and a separate main sequence. Does not stamp visible page numbers.',pdfDeclarationEdit('labels'),{...pdfDeclarationEditOptions,fields:[
+  {id:'front',label:'Front matter style',initial:'Lowercase Roman',choices:pdfDeclarationEditStyle},
+  wholeField('startPage','Main range starts at file page',3,1,300),
+  {id:'main',label:'Main numbering style',initial:'Decimal',choices:pdfDeclarationEditStyle},
+  wholeField('startNumber','Main range starts with label number',1,1,1000),
+ ]})
+ ,tool('pdf-print-scaling-preference','PDF Print Scaling Preference','Request no scaling or the reader’s default at print time without resizing your PDF.',pdfDeclarationEdit('scaling'),{...pdfDeclarationEditOptions,fields:[
+  {id:'scaling',label:'Print scaling preference',initial:'No scaling',choices:['No scaling','Viewer default']},
+ ]})
+ ,tool('pdf-trim-box-setter','PDF Trim Box Setter','Set a centered finished-size boundary by insetting the CropBox on selected pages. Keeps the visible crop and artwork intact.',pdfDeclarationEdit('trim'),{...pdfDeclarationEditOptions,fields:[
+  wholeField('firstPage','First file page',1,1,300),wholeField('lastPage','Last file page (0 for all remaining)',0,0,300),wholeField('inset','Inset on each edge (pt)',12,0,2000),
+ ]})
 
 ];
 const index=new Map(fileTools.map(t=>[t.slug,t]));
