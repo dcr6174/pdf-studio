@@ -28,3 +28,11 @@
 .menu-tool-icon:has(.document-format), .tool-glyph:has(.document-format) { width: auto; height: auto; background: transparent; border: 0; }
 .utility-mark { display:inline-flex; flex-direction:column; align-items:center; justify-content:center; gap:2px; width:46px; height:46px; border-radius:12px 12px 12px 3px; }
 .utility-mark small { font:750 9px/1.1 system-ui,sans-serif; letter-spacing:.05em; }
+
+/* Native file pickers otherwise size to the system filename label on narrow screens. */
+.ic-file input[type="file"], .cw-page input[type="file"] {
+  box-sizing: border-box;
+  width: 100%;
+  max-width: 100%;
+  min-width: 0;
+}
