@@ -480,3 +480,50 @@ export async function pngReplaceExactRgb(file:File,from:string,to:string){
  const changed=replaceOpaqueRgb(source.data,from,to);
  return {summary:source.width+' × '+source.height+' pixels · '+changed+' fully opaque pixel(s) changed',download:await png(source),filename:'pdf-studio-replaced-exact-color.png'};
 }
+
+function channelGeometry(data:Uint8ClampedArray,width:number,height:number){
+ if(!Number.isInteger(width)||!Number.isInteger(height)||width<1||height<1||width>4096||height>4096||width*height>maxPixels||data.length!==4*width*height)
+  throw Error('Use valid PNG dimensions within the local pixel limit.');
+}
+export function auditAlphaMirrorPixels(data:Uint8ClampedArray,width:number,height:number,flip:string,tolerance:number){
+ channelGeometry(data,width,height);
+ if(flip!=='Left / right'&&flip!=='Top / bottom')throw Error('Choose a mirror direction.');
+ if(!Number.isInteger(tolerance)||tolerance<0||tolerance>255)throw Error('Use a whole alpha tolerance from 0 to 255.');
+ const horizontal=flip==='Left / right';
+ let pairs=0,mismatches=0,maxDelta=0,minX=width,minY=height,maxX=-1,maxY=-1;
+ for(let y=0;y<(horizontal?height:Math.floor(height/2));y++)for(let x=0;x<(horizontal?Math.floor(width/2):width);x++){
+  const mx=horizontal?width-1-x:x,my=horizontal?y:height-1-y;
+  const delta=Math.abs(data[4*(y*width+x)+3]-data[4*(my*width+mx)+3]);
+  pairs++;maxDelta=Math.max(maxDelta,delta);
+  if(delta<=tolerance)continue;
+  mismatches++;
+  minX=Math.min(minX,x,mx);minY=Math.min(minY,y,my);maxX=Math.max(maxX,x,mx);maxY=Math.max(maxY,y,my);
+ }
+ return {width,height,mirror:horizontal?'left-right':'top-bottom',tolerance,pairs,mismatches,maxDelta,
+  mismatchBounds:mismatches?{left:minX,top:minY,right:maxX,bottom:maxY}:null};
+}
+export async function pngAlphaMirrorAudit(file:File,flip:string,tolerance:number){
+ const input=await decode(file);
+ const result=auditAlphaMirrorPixels(input.data,input.width,input.height,flip,tolerance);
+ const report=JSON.stringify(result,null,2)+'\n';
+ return {summary:result.mismatches+' of '+result.pairs+' reflected pixel pairs exceed tolerance.\n\n'+report,download:new Blob([report],{type:'application/json'}),filename:'pdf-studio-png-alpha-mirror.json'};
+}
+export function offsetRgbPixels(data:Uint8ClampedArray,width:number,height:number,shifts:readonly [number,number,number]){
+ channelGeometry(data,width,height);
+ if(!shifts.every(s=>Number.isInteger(s)&&Math.abs(s)<=256))throw Error('Use whole horizontal offsets from −256 to 256.');
+ const result=new Uint8ClampedArray(data.length);
+ for(let y=0;y<height;y++)for(let x=0;x<width;x++){
+  const at=4*(y*width+x);result[at+3]=data[at+3];
+  if(!result[at+3])continue;
+  for(let i=0;i<3;i++){
+   const from=x-shifts[i];
+   if(from>=0&&from<width)result[at+i]=data[4*(y*width+from)+i];
+  }
+ }
+ return result;
+}
+export async function pngRgbChannelOffset(file:File,shifts:readonly [number,number,number]){
+ const input=await decode(file);
+ input.data.set(offsetRgbPixels(input.data,input.width,input.height,shifts));
+ return {summary:input.width+' × '+input.height+' pixels · RGB horizontal offsets '+shifts.join(', ')+' px · opacity kept in place',download:await png(input),filename:'pdf-studio-png-rgb-channel-offset.png'};
+}

@@ -1239,3 +1239,95 @@ export async function docxDirectTabStopAudit(input:Uint8Array){
  }
  return {scope:'Direct tab declarations on top-level Word body paragraphs, in saved order. No text, style inheritance, default tabs or rendered positions.',checkedParagraphs:paras.length,paragraphs};
 }
+
+const chartNs='http://schemas.openxmlformats.org/drawingml/2006/chart';
+export async function pptxEmbeddedChartMap(input:Uint8Array){
+ const read=await packageReader(input);
+ await mainPart(read,'ppt/presentation.xml','presentationml.presentation.main');
+ const slides=await ordered(read,'ppt/presentation.xml',p,'presentation','sldIdLst','sldId','slide',/^ppt\/slides\/slide\d+\.xml$/);
+ const result=[];
+ for(const [i,{full}] of slides.entries()){
+  const tree=exactlyOne(exactlyOne(await read(full,p,'sld'),p,'cSld'),p,'spTree');
+  const frames=Array.from(tree.getElementsByTagNameNS(p,'graphicFrame'));
+  if(frames.length>1000)throw Error('At most 1,000 graphic frames per slide are supported.');
+  const refs=frames.flatMap(frame=>children(frame,a,'graphic').flatMap(graphic=>children(graphic,a,'graphicData').filter(data=>data.getAttribute('uri')===chartNs).flatMap(data=>children(data,chartNs,'chart'))));
+  if(refs.length>1000)throw Error('At most 1,000 chart references per slide are supported.');
+  const map=new Map<string,Element>();
+  const rels=refs.length?await read(full.replace(/([^/]+)$/,'_rels/$1.rels'),pkg,'Relationships',true):undefined;
+  for(const el of rels?children(rels,pkg,'Relationship'):[]){
+   const id=el.getAttribute('Id');
+   if(!id||map.has(id))throw Error('Invalid or repeated slide relationship ID.');
+   map.set(id,el);
+  }
+  let internalReferences=0,externalReferences=0,unresolvedReferences=0;
+  for(const ref of refs){
+   const el=map.get(ref.getAttributeNS(rel,'id')??''),mode=el?.getAttribute('TargetMode')??'',target=el?.getAttribute('Target')??'';
+   if(el?.getAttribute('Type')!==rel+'/chart'||!target){unresolvedReferences++;continue;}
+   if(mode==='External')externalReferences++;
+   else if(['','Internal'].includes(mode)&&/^(?:\.\.\/charts\/|\/ppt\/charts\/)chart[1-9]\d*\.xml$/.test(target))internalReferences++;
+   else unresolvedReferences++;
+  }
+  result.push({slide:i+1,internalReferences,externalReferences,unresolvedReferences});
+ }
+ return {scope:'Conventional chart references on slide graphic frames only. Counts declarations, not chart parts, linked workbook contents or target validity. No relationship target is opened or exported.',slides:result};
+}
+const protectionSwitches=['sheet','objects','scenarios','formatCells','formatColumns','formatRows','insertColumns','insertRows','insertHyperlinks','deleteColumns','deleteRows','selectLockedCells','sort','autoFilter','pivotTables','selectUnlockedCells'] as const;
+export async function xlsxSheetProtectionAudit(input:Uint8Array){
+ const read=await packageReader(input);
+ await mainPart(read,'xl/workbook.xml','spreadsheetml.sheet.main');
+ const sheets=await ordered(read,'xl/workbook.xml',x,'workbook','sheets','sheet','worksheet',/^xl\/worksheets\/sheet\d+\.xml$/);
+ const rows=[];
+ for(const [i,{full}] of sheets.entries()){
+  const nodes=children(await read(full,x,'worksheet'),x,'sheetProtection');
+  if(nodes.length>1)throw Error('A worksheet repeats its protection declaration.');
+  const node=nodes[0],switches:Record<string,boolean>={};
+  if(node)for(const key of protectionSwitches){
+   const val=node.getAttribute(key);
+   if(val===null)continue;
+   if(!['true','false','0','1'].includes(val))throw Error('A stored worksheet protection switch is malformed.');
+   switches[key]=['true','1'].includes(val);
+  }
+  rows.push({sheet:i+1,storedProtection:!!node,switches});
+ }
+ return {scope:'Explicit worksheet protection switches only. No inferred defaults, effective permissions, encryption, passwords, hashes, cell data or sheet names.',sheets:rows};
+}
+export async function docxTableGridAudit(input:Uint8Array){
+ const read=await packageReader(input);
+ await mainPart(read,'word/document.xml','wordprocessingml.document.main');
+ const body=exactlyOne(await read('word/document.xml',w,'document'),w,'body'),tables=children(body,w,'tbl');
+ if(tables.length>300)throw Error('At most 300 top-level tables are supported.');
+ function integer(raw:string|null,min:number,max:number){
+  if(raw===null||!/^\d{1,7}$/.test(raw)||Number(raw)<min||Number(raw)>max)throw Error('A direct table-grid width or span is out of bounds.');
+  return Number(raw);
+ }
+ function directValue(node:Element|undefined,name:string,fallback:number,min:number){
+  const list=node?children(node,w,name):[];
+  if(list.length>1)throw Error('A direct table-grid span is declared more than once.');
+  return list.length?integer(list[0].getAttributeNS(w,'val'),min,1024):fallback;
+ }
+ const rows=[];
+ let totalRows=0,totalCells=0;
+ for(const [i,tbl] of tables.entries()){
+  const grids=children(tbl,w,'tblGrid');
+  if(grids.length>1)throw Error('A table repeats its grid declaration.');
+  const cols=grids[0]?children(grids[0],w,'gridCol'):[];
+  if(cols.length>1024)throw Error('At most 1,024 grid columns per table are supported.');
+  const columnWidthsTwips=grids.length?cols.map(col=>{const v=col.getAttributeNS(w,'w');return v===null?null:integer(v,0,1000000);}):null;
+  const rowNodes=children(tbl,w,'tr'),coverage=[];
+  if((totalRows+=rowNodes.length)>4000)throw Error('At most 4,000 table rows are supported.');
+  for(const [j,row] of rowNodes.entries()){
+   const props=children(row,w,'trPr'),cells=children(row,w,'tc');
+   if(props.length>1)throw Error('A row repeats its direct properties.');
+   if((totalCells+=cells.length)>20000)throw Error('At most 20,000 table cells are supported.');
+   const gridBefore=directValue(props[0],'gridBefore',0,0),gridAfter=directValue(props[0],'gridAfter',0,0);
+   const cellsSpan=cells.reduce((span,cell)=>{
+    const prop=children(cell,w,'tcPr');
+    if(prop.length>1)throw Error('A cell repeats its direct properties.');
+    return span+directValue(prop[0],'gridSpan',1,1);
+   },0);
+   coverage.push({row:j+1,gridBefore,cellsSpan,gridAfter,coveredGridUnits:gridBefore+cellsSpan+gridAfter});
+  }
+  rows.push({table:i+1,columnWidthsTwips,rows:coverage});
+ }
+ return {scope:'Declared grid widths and direct row/grid span values on top-level Word tables only. No layout inference, nested tables or cell text.',tables:rows};
+}

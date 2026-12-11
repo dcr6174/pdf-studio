@@ -24,10 +24,12 @@ import {fileTools,runFileTool,searchFileTools} from '../lib/file-tools.ts';
 import {everydayTools} from '../lib/everyday-tools.ts';
 const make=(value,name='sample.txt')=>new File([value],name);
 const run=runFileTool;
-assert.equal(fileTools.length,141);
+assert.equal(fileTools.length,149);
 assert.equal(new Set([...fileTools,...everydayTools].map(t=>t.slug)).size,fileTools.length+everydayTools.length,'all utility routes unique');
 assert.equal(new Set([...fileTools,...everydayTools].map(t=>t.description)).size,fileTools.length+everydayTools.length,'all descriptions unique');
 const browserSamples={
+ 'png-alpha-mirror-audit':['.png'],'png-rgb-channel-offset':['.png'],
+ 'pptx-embedded-chart-map':['.pptx'],'xlsx-sheet-protection-audit':['.xlsx'],'docx-table-grid-audit':['.docx'],
  'png-alpha-center':['.png'],'png-replace-exact-rgb':['.png'],
  'pptx-slide-visibility-audit':['.pptx'],'xlsx-validation-scope-audit':['.xlsx'],'docx-direct-tab-stop-audit':['.docx'],
  'png-fill-enclosed-transparency':['.png'],'png-alpha-histogram':['.png'],'pptx-picture-crop-audit':['.pptx'],'xlsx-hidden-dimension-audit':['.xlsx'],'docx-explicit-page-break-audit':['.docx'],
@@ -218,3 +220,6 @@ await import('./verify-media-repair-b16.mjs');
 await import('./verify-media-timing-b17.mjs');
 await import('./verify-office-batch16.mjs');
 await import('./verify-office-batch17.mjs');
+
+await import('./verify-office-batch18.mjs');
+await import('./verify-media-audit-b18.mjs');

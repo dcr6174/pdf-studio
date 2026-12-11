@@ -168,3 +168,15 @@ assert.throws(()=>dots.run('8 12 6 #ffffff #000000'),/diameter/);
 assert.throws(()=>dots.run('8.5 12 2 #ffffff #000000'),/whole pixels/);
 console.log('PASS: PNG weighted anchor, exact opaque replacement, and all dot-tile guide vectors.');
 }
+
+const b18=await import('../lib/raster-workflows.ts');
+const pxB18=(values)=>Uint8ClampedArray.from(values.flatMap(a=>[0,0,0,a]));
+assert.deepEqual(b18.auditAlphaMirrorPixels(pxB18([255,64,255,0,128,0]),3,2,'Left / right',0),{width:3,height:2,mirror:'left-right',tolerance:0,pairs:2,mismatches:0,maxDelta:0,mismatchBounds:null});
+assert.deepEqual(b18.auditAlphaMirrorPixels(pxB18([255,64,255,255,255,96]),2,3,'Top / bottom',16),{width:2,height:3,mirror:'top-bottom',tolerance:16,pairs:2,mismatches:1,maxDelta:32,mismatchBounds:{left:1,top:0,right:1,bottom:2}});
+assert.equal(b18.auditAlphaMirrorPixels(pxB18([255,64,255,255,255,96]),2,3,'Top / bottom',32).mismatches,0);
+assert.throws(()=>b18.auditAlphaMirrorPixels(pxB18([0]),1,1,'Other',0));
+assert.deepEqual([...b18.offsetRgbPixels(Uint8ClampedArray.from([20,9,3,255,80,10,4,255,140,11,5,255,220,12,6,255]),4,1,[1,0,0])],[0,9,3,255,20,10,4,255,80,11,5,255,140,12,6,255]);
+assert.deepEqual([...b18.offsetRgbPixels(Uint8ClampedArray.from([10,0,200,255,20,128,100,255,30,255,0,255,40,64,0,255]),4,1,[0,-1,2])],[10,128,0,255,20,255,0,255,30,64,200,255,40,0,100,255]);
+assert.deepEqual([...b18.offsetRgbPixels(Uint8ClampedArray.from([255,255,255,0,88,64,40,128]),2,1,[0,0,0])],[0,0,0,0,88,64,40,128]);
+assert.throws(()=>b18.offsetRgbPixels(pxB18([0]),1,1,[257,0,0]));
+console.log('PASS batch 18 reflected pairs, tolerance and mismatch geometry; RGB shifts, zero edges, unchanged alpha and limits.');

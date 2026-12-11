@@ -5,3 +5,6 @@ public/samples/pdf-declarations/*.pdf binary
 
 # Preserve the Windows subtitle fixture so CRLF normalization is tested.
 public/samples/media-review/bilingual-reference.srt -text whitespace=cr-at-eol
+
+# Preserve the original CR, CRLF and whitespace bytes in text layout fixtures.
+public/samples/text-layout-b18/*.txt binary

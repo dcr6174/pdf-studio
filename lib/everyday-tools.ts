@@ -699,6 +699,19 @@ function cssSpriteStrip(source:string){
   .sprite-strip { animation: none; }
 }`;
 }
+export function cssConicWedgePattern(source:string){
+ if(source.length>80)throw Error('Use four short wedge settings.');
+ const [count,rotation,first,second,...extra]=source.trim().split(/\s+/);
+ const sectors=Number(count),angle=Number(rotation);
+ if(extra.length||! /^(?:2|4|6|8|10|12)$/.test(count)||! /^-?\d{1,3}$/.test(rotation)||Math.abs(angle)>360||! /^#[a-f0-9]{6}$/i.test(first)||! /^#[a-f0-9]{6}$/i.test(second))
+  throw Error('Use 2, 4, 6, 8, 10 or 12 equal sectors, a whole rotation from −360 to 360, and two six-digit HEX colors.');
+ const colors=[first.toLowerCase(),second.toLowerCase()];
+ const span=360/sectors;
+ const stops=Array.from({length:sectors},(_,i)=>colors[i%2]+' '+i*span+'deg '+(i+1)*span+'deg');
+ return 'background-image: conic-gradient(from '+angle+'deg, '+stops.join(', ')+');';
+}
+color('css-conic-wedge-pattern','CSS Conic Wedge Pattern','Make sharp alternating wedges around the center of a CSS background. Set an equal even sector count, two colors and a clockwise starting rotation.','4 0 #003366 #ffcc00',cssConicWedgePattern);
+
 function cssMeasuringGrid(source:string){
  if(source.length>80)throw Error('Use four short grid settings.');
  const fields=source.trim().split(/\s+/);
@@ -3173,6 +3186,115 @@ function auditMarkdownQuotes(source:string){
 add("markdown-section-extract","Markdown Section Extractor","Text","Extract the selected hash-style heading and all nested content until an equal or higher heading. Heading number counts only supported headings outside fences. Does not parse Setext or nested HTML.","2\n# Manual\n## Setup\nOpen the package.\n### Install\nPress Start.\n## Cleanup\nRemove packing.",extractHeadingSection,"Heading number on line 1, then Markdown");
 add("trailing-whitespace-audit","Trailing Whitespace Audit","Text","Report where lines finish with ASCII spaces, tabs or both. The JSON report includes lengths and line numbers, not source text. Leaves the original unchanged.","alpha  \nbeta\ngamma ",auditTrailingWhitespace,"Text with possible spaces or tabs at ends of lines");
 add("markdown-quote-depth-audit","Markdown Quote Depth Audit","Text","Count explicit quote markers on top-level Markdown source lines. Skips top-level fenced examples; does not infer lazy continuation or render Markdown. The report omits quoted wording.","Opening\n> Comment\n> > Earlier reply\nClosing",auditMarkdownQuotes,"Markdown with explicit block quote markers");
+
+
+function b18LineEndingAudit(source:string){
+ const kinds={LF:0,CRLF:0,CR:0};
+ const spans:{ending:keyof typeof kinds;firstLine:number;lastLine:number}[]=[];
+ let line=0,end=0;
+ for(const m of source.matchAll(/\r\n|\r|\n/g)){
+  if(++line>5000)throw Error('Use up to 5,000 line endings.');
+  const ending=m[0]==='\r\n'?'CRLF':m[0]==='\r'?'CR':'LF';
+  kinds[ending]++;
+  const last=spans.at(-1);
+  if(last?.ending===ending)last.lastLine=line;else spans.push({ending,firstLine:line,lastLine:line});
+  end=m.index+m[0].length;
+ }
+ return JSON.stringify({counts:kinds,mixed:Object.values(kinds).filter(Boolean).length>1,finalLineHasEnding:source.length>0&&end===source.length,spans},null,2);
+}
+function b18LimitBlankRuns(source:string){
+ const boundary=/\r\n|\r|\n/.exec(source);
+ if(!boundary||!/^(?:0|[1-9]|10)$/.test(source.slice(0,boundary.index).trim()))throw Error('Enter a maximum from 0 to 10 on the first line.');
+ const cap=Number(source.slice(0,boundary.index).trim()),body=source.slice(boundary.index+boundary[0].length);
+ if(!body)throw Error('Enter text after the first line.');
+ const result:string[]=[];
+ let start=0,run=0,lines=0;
+ const keep=(line:string,ending:string)=>{
+  if(++lines>5000)throw Error('Use up to 5,000 lines.');
+  if(/^[ \t]*$/.test(line)){if(++run>cap)return;}else run=0;
+  result.push(line+ending);
+ };
+ for(const m of body.matchAll(/\r\n|\r|\n/g)){
+  keep(body.slice(start,m.index),m[0]);start=m.index+m[0].length;
+ }
+ if(start<body.length)keep(body.slice(start),'');
+ if(!result.length)throw Error('No lines remain at that setting.');
+ return result.join('');
+}
+function b18AuditSetext(source:string){
+ const rows=sourceLines(source),candidates:{textLine:number;underlineLine:number;level:number}[]=[];
+ let fence='',comment=false;
+ for(let i=0;i<rows.length;i++){
+  const line=rows[i];
+  if(fence){fence=updateFence(line,fence);continue;}
+  if(comment||line.includes('<!--')){comment=!line.includes('-->');continue;}
+  const next=updateFence(line,fence);
+  if(fence||next){fence=next;continue;}
+  if(i>0&&rows[i-1].trim()!=='')continue;
+  if(!/^ {0,3}[\p{L}\p{N}]/u.test(line)||line.includes('<'))continue;
+  const under=/^ {0,3}(=+|-+)[ \t]*$/.exec(rows[i+1]??'');
+  if(under)candidates.push({textLine:i+1,underlineLine:i+2,level:under[1][0]==='='?1:2});
+ }
+ return JSON.stringify({candidates},null,2);
+}
+add('text-line-ending-audit','Text Line Ending Audit','Text','Count CRLF, LF and CR line endings in pasted or loaded text. Locate runs and detect an unterminated final line without exporting wording. A browser may normalize newlines on paste; open a UTF-8 file for exact source endings.','First\nSecond\nThird',b18LineEndingAudit,'Text to audit');
+add('limit-blank-line-runs','Blank Line Run Limiter','Text','Keep at most the chosen number of consecutive blank lines; spaces and tabs alone are blank. Retains nonblank spacing and the exact endings received. Open a UTF-8 file for original endings; put the limit on line one.','1\nFirst\n\n\nSecond',b18LimitBlankRuns,'Blank line maximum on line 1, then text');
+add('markdown-setext-candidate-audit','Markdown Underlined Heading Audit','Text','Locate likely top-level one-line Markdown headings using an equals or hyphen underline. Skips fenced examples and comments. Not a Markdown parser: list and multiline heading forms are not audited. Reports positions only.','Overview\n========\n\nSetup\n-----',b18AuditSetext,'Markdown with underlined headings');
+
+function auditCsvDateOrder(source:string){
+ const {settings:[header],csv}=tableParts(source,1);
+ const {headers,rows}=boundedComparisonTable(csv);
+ const positions=comparisonColumns(headers,header);
+ if(positions.length!==1)throw Error('Choose exactly one date column.');
+ const [i]=positions;
+ if(!rows.length)throw Error('Provide at least one data record.');
+ const blankRecords:number[]=[],invalidRecords:number[]=[],backwardSteps:{previous:number;current:number}[]=[];
+ let validDates=0,previous:{value:string;record:number}|undefined;
+ for(const [index,row] of rows.entries()){
+  const record=index+1,value=row[i];
+  if(!value.trim()){blankRecords.push(record);continue;}
+  try{calendarDate(value);}catch{invalidRecords.push(record);continue;}
+  validDates++;
+  if(previous&&value<previous.value)backwardSteps.push({previous:previous.record,current:record});
+  previous={value,record};
+ }
+ return pretty({records:rows.length,validDates,blankRecords,invalidRecords,backwardSteps});
+}
+tableTool('csv-date-order-audit','CSV Date Order Audit','Find records where a calendar date moves backward in the current CSV order. Valid YYYY-MM-DD dates may tie. Blank and invalid dates are listed separately and skipped in comparisons. The report shows data-record positions, not dates. Does not sort or edit the file.',['Date column header'],'date\ndate,event\n2028-02-29,check\n2028-02-28,stock',auditCsvDateOrder,'json');
+
+function coalesceCsvColumns(source:string){
+ const {settings:[priorities,label],csv}=tableParts(source,2);
+ const {headers,rows}=boundedComparisonTable(csv);
+ const indices=comparisonColumns(headers,priorities),output=label.trim();
+ if(indices.length<2)throw Error('Choose at least two different source columns in priority order.');
+ if(headers.length>=256)throw Error('Use no more than 255 columns before appending.');
+ if(!output||output.length>128||headers.includes(output))throw Error('Enter a new column header of 1–128 characters.');
+ return writeTable([...headers,output],rows.map(row=>[...row,indices.map(i=>row[i]).find(v=>v.trim())??'']));
+}
+tableTool('csv-coalesce-columns','CSV Coalesce Columns','Append the first nonblank value from a priority list of columns on each record. Keeps the original columns and exact selected text. Empty or whitespace-only cells are skipped; a literal zero counts. Import untrusted spreadsheet data as literal text.',['Source headers (priority order)','New column header'],'manual,default\nchoice\nid,manual,default\n001,,blue\n002,0,red',coalesceCsvColumns);
+
+function renameJsonKey(source:string){
+ const {settings:[oldKey,newKey],csv:body}=tableParts(source,2);
+ if(!oldKey.trim()||!newKey.trim()||oldKey.length>128||newKey.length>128||oldKey===newKey)throw Error('Use distinct nonblank keys of 1–128 characters.');
+ const root=inspectJsonTree(body);
+ if(root.kind!=='array'&&root.kind!=='object')throw Error('Enter one JSON object or array.');
+ let renamed=0;
+ function visit(node:InspectedNode){
+  if(node.kind==='object'&&node.next.has(oldKey)){
+   if(node.next.has(newKey))throw Error('Rename stopped: an object already contains both keys.');
+   node.next=new Map([...node.next].map(([name,child])=>[name===oldKey?newKey:name,child]));
+   renamed++;
+  }
+  for(const child of node.next.values())visit(child);
+ }
+ visit(root);
+ if(!renamed)throw Error('No object has the exact source key.');
+ return displayJsonTree(root);
+}
+list.push({slug:'json-key-rename',title:'JSON Key Rename',category:'Data & spreadsheets',
+ description:'Rename one exact object key throughout an object or array, including nested objects. Values and numeric digits are preserved while JSON is reformatted. If any object already has both keys, stop instead of overwriting. Nothing is written back to the source file.',
+ label:'JSON object or array',sample:'old_id\nid\n{"old_id":9007199254740993,"child":{"old_id":-0}}',
+ run:renameJsonKey,table:{settings:['Exact existing key','New key'],format:'json'}});
 
 export const everydayTools:readonly Utility[]=list;
 export const everydayCategories=[...new Set(list.map(t=>t.category))];
