@@ -2,3 +2,6 @@
 public/samples/*.pdf binary
 public/samples/pdf-resource-audit/*.pdf binary
 public/samples/pdf-declarations/*.pdf binary
+
+# Preserve the Windows subtitle fixture so CRLF normalization is tested.
+public/samples/media-review/bilingual-reference.srt -text whitespace=cr-at-eol

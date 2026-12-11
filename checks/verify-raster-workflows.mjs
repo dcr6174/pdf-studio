@@ -73,3 +73,22 @@ assert.deepEqual(Array.from({length:8},(_,i)=>translucent[4*(8+i)]),[171,0,0,171
 assert.ok([...translucent].filter((_,i)=>i%4===3).every(alpha=>alpha===255));
 assert.throws(()=>makeRasterHalftone(dots,12,4,65),/4 to 64/);
 console.log('PASS PNG hue rotations, hue/alpha preservation, dot coverage, transparency composite and four guide vectors.');
+const {extractRasterChannel,addRasterGrain}=await import('../lib/raster-workflows.ts');
+const signals=pixels([220,30,10,255],[20,190,40,255],[0,5,230,255]);
+extractRasterChannel(signals,'Red');assert.deepEqual(signals,pixels(gray(220),gray(20),gray(0)));
+const label=pixels([25,255,40,128],[60,128,255,255],[0,0,0,0]);
+extractRasterChannel(label,'Blue');assert.deepEqual(label,pixels([40,40,40,128],gray(255),[0,0,0,0]));
+assert.throws(()=>extractRasterChannel(label,'Black'),/Red, Green or Blue/);
+for(let i=0;i<2;i++){
+ const neutral=pixels(gray(128),gray(128),gray(128),gray(128));
+ addRasterGrain(neutral,1,10);
+ assert.deepEqual(neutral,pixels(gray(133),gray(128),gray(124),gray(129)));
+}
+const endpoints=pixels(gray(0),gray(255),[254,200,100,255],[5,12,40,255]);
+addRasterGrain(endpoints,17,16);
+assert.deepEqual(endpoints,pixels(gray(0),gray(255),[255,212,112,255],[0,1,29,255]));
+assert.throws(()=>addRasterGrain(endpoints,0,16),/whole seed/);
+assert.throws(()=>addRasterGrain(endpoints,17,101),/grain strength/);
+const invisible=pixels([0,2,10,0],[120,120,120,128]);addRasterGrain(invisible,1,10);
+assert.deepEqual(invisible,pixels([0,2,10,0],[120,120,120,128]));
+console.log('PASS original channel and seeded grain fixture vectors, repeatability, clipping and transparency.');

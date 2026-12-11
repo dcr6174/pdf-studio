@@ -114,7 +114,12 @@ const {textReviewBatch09Guides}=await import(asModule(await readFile(new URL('li
 const {wavChannelGuides}=await import(asModule(await readFile(new URL('lib/wav-channel-guides.ts',root),'utf8')));
 const {officeSharingAuditGuides}=await import(asModule(await readFile(new URL('lib/office-sharing-audit-guides.ts',root),'utf8')));
 const {dataPointerRangeGuides}=await import(asModule(await readFile(new URL('lib/data-pointer-range-guides.ts',root),'utf8')));
-pages.push(...[...localWritingBatch10Guides,...textShadowGuides,...wavDeliveryCaptionGuides,...dataPointerRangeGuides,...designCalendarGuides,...practicalUtilityGuides,...csvPseudonymizerGuides,...privacyNetworkGuides,...subtitleRepairGuides,...subtitleOffsetGuides,...csvHeaderGuides,...jpegExifGuides,...powerpointVisualGuides,...localDataGuides,...textScheduleGuides,...proofPlanningGuides,...docxPageSetupGuides,...pngMetadataGuides,...srtReadingLoadGuides,...pdfPrintBleedGuides,...srtTrackGuides,...pdfStructureGuides,...docxStructuredGuides,...delimitedDataGuides,...srtClipCopyGuides,...docxMarkdownGuides,...pdfResourceAuditGuides,...localMediaGuides,...officeInspectionGuides,...pngProductionGuides,...structuredExportGuides,...officeInteroperabilityGuides,...wavSessionGuides,...imageDeclarationGuides,...editorialReviewGuides,...pdfDeclarationEditGuides,...operationReportGuides,...rasterWorkflowGuides,...officeLayoutAuditGuides,...csvReviewGuides,...textReviewBatch09Guides,...wavChannelGuides,...officeSharingAuditGuides].map(g=>({path:'/utilities/guides/'+g.slug,content:JSON.stringify(g)})));
+const {officePresentationAuditGuides}=await import(asModule(await readFile(new URL('lib/office-presentation-audit-guides.ts',root),'utf8')));
+const {exchangeDataGuides}=await import(asModule(await readFile(new URL('lib/exchange-data-guides.ts',root),'utf8')));
+const {polygonClipGuides}=await import(asModule(await readFile(new URL('lib/polygon-clip-guides.ts',root),'utf8')));
+const {mediaReviewGuides}=await import(asModule(await readFile(new URL('lib/media-review-guides.ts',root),'utf8')));
+const {plainWritingBatch11Guides}=await import(asModule(await readFile(new URL('lib/plain-writing-batch11-guides.ts',root),'utf8')));
+pages.push(...[...plainWritingBatch11Guides,...mediaReviewGuides,...polygonClipGuides,...exchangeDataGuides,...officePresentationAuditGuides,...localWritingBatch10Guides,...textShadowGuides,...wavDeliveryCaptionGuides,...dataPointerRangeGuides,...designCalendarGuides,...practicalUtilityGuides,...csvPseudonymizerGuides,...privacyNetworkGuides,...subtitleRepairGuides,...subtitleOffsetGuides,...csvHeaderGuides,...jpegExifGuides,...powerpointVisualGuides,...localDataGuides,...textScheduleGuides,...proofPlanningGuides,...docxPageSetupGuides,...pngMetadataGuides,...srtReadingLoadGuides,...pdfPrintBleedGuides,...srtTrackGuides,...pdfStructureGuides,...docxStructuredGuides,...delimitedDataGuides,...srtClipCopyGuides,...docxMarkdownGuides,...pdfResourceAuditGuides,...localMediaGuides,...officeInspectionGuides,...pngProductionGuides,...structuredExportGuides,...officeInteroperabilityGuides,...wavSessionGuides,...imageDeclarationGuides,...editorialReviewGuides,...pdfDeclarationEditGuides,...operationReportGuides,...rasterWorkflowGuides,...officeLayoutAuditGuides,...csvReviewGuides,...textReviewBatch09Guides,...wavChannelGuides,...officeSharingAuditGuides].map(g=>({path:'/utilities/guides/'+g.slug,content:JSON.stringify(g)})));
 const fileEnginePaths={
  'pdf-viewer-page-label-editor':['lib/pdf-declaration-edits.ts','lib/pdf-resource-audits.ts'],
  'pdf-print-scaling-preference':['lib/pdf-declaration-edits.ts','lib/pdf-resource-audits.ts'],
@@ -139,6 +144,14 @@ const fileEnginePaths={
  'srt-speaker-label-inventory':['lib/srt-speaker-inventory.ts'],
  'png-hue-shift':['lib/raster-workflows.ts','lib/png-metadata-audit.ts'],
  'png-halftone':['lib/raster-workflows.ts','lib/png-metadata-audit.ts'],
+ 'pptx-transition-map':['lib/office-local-inspections.ts'],
+ 'xlsx-pane-layout-audit':['lib/office-local-inspections.ts'],
+ 'docx-list-instance-audit':['lib/office-local-inspections.ts'],
+ 'png-rgb-channel-plate':['lib/raster-workflows.ts','lib/png-metadata-audit.ts'],
+ 'png-seeded-grain':['lib/raster-workflows.ts','lib/png-metadata-audit.ts'],
+ 'wav-metadata-clean-copy':['lib/wav-loop-and-clean.ts','lib/wav-audio.ts'],
+ 'wav-loop-boundary-audit':['lib/wav-loop-and-clean.ts','lib/wav-audio.ts'],
+ 'srt-text-revision-compare':['lib/srt-text-revision-comparison.ts'],
  'pptx-canvas-inspector':['lib/office-local-inspections.ts'],
  'xlsx-merged-range-map':['lib/office-local-inspections.ts'],
  'docx-hyperlink-inventory':['lib/office-local-inspections.ts'],
