@@ -1,3 +1,4 @@
+import './verify-media-timeline-b15.mjs';
 import './verify-media-edit-preflight-tools.mjs';
 import './verify-media-preflight-tools.mjs';
 import './verify-raster-workflows.mjs';
@@ -23,16 +24,18 @@ import {fileTools,runFileTool,searchFileTools} from '../lib/file-tools.ts';
 import {everydayTools} from '../lib/everyday-tools.ts';
 const make=(value,name='sample.txt')=>new File([value],name);
 const run=runFileTool;
-assert.equal(fileTools.length,117);
+assert.equal(fileTools.length,125);
 assert.equal(new Set([...fileTools,...everydayTools].map(t=>t.slug)).size,fileTools.length+everydayTools.length,'all utility routes unique');
 assert.equal(new Set([...fileTools,...everydayTools].map(t=>t.description)).size,fileTools.length+everydayTools.length,'all descriptions unique');
 const browserSamples={
+ 'pptx-legacy-comment-count':['.pptx'],'xlsx-print-margins-audit':['.xlsx'],'docx-proofing-language-audit':['.docx'],
  'pptx-show-setup-audit':['.pptx'],'xlsx-custom-view-audit':['.xlsx'],'docx-content-control-audit':['.docx'],
  'png-tile-occupancy':['.png'],'png-exact-color-coverage':['.png'],
  'pptx-section-inventory':['.pptx'],'xlsx-print-break-inventory':['.xlsx'],'docx-section-header-footer-map':['.docx'],
  'pptx-media-relationship-audit':['.pptx'],'xlsx-conditional-format-scope':['.xlsx'],'docx-table-header-audit':['.docx'],
  'png-rgb-channel-plate':['.png'],'png-seeded-grain':['.png'],
  'pptx-transition-map':['.pptx'],'xlsx-pane-layout-audit':['.xlsx'],'docx-list-instance-audit':['.docx'],
+ 'png-export-opacity-mask':['.png'],'png-rgb-channel-remap':['.png'],
  'png-wrap-offset':['.png'],'png-alpha-islands':['.png'],
  'png-edge-extrude':['.png'],'png-alpha-threshold':['.png'],
  'png-hue-shift':['.png'],'png-halftone':['.png'],

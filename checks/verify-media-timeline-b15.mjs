@@ -1,0 +1,34 @@
+import assert from 'node:assert/strict';
+import {readFileSync} from 'node:fs';
+import {decodeWav} from '../lib/wav-audio.ts';
+import {centerWav,insertSilence,sortSrtCues} from '../lib/media-timeline-b15.ts';
+import {runFileTool} from '../lib/file-tools.ts';
+import {mediaTimelineB15Guides} from '../lib/media-timeline-b15-guides.ts';
+const sample=(url)=>new File([readFileSync(new URL('../public'+url,import.meta.url))],url.split('/').at(-1));
+const wavOutput=async (slug,i,options,channels,expected)=>{
+ const r=await runFileTool(slug,[sample(mediaTimelineB15Guides[i].sampleAsset)],options);
+ const audio=decodeWav(await r.download.arrayBuffer());
+ assert.equal(audio.rate,8000);assert.equal(audio.channels,channels);
+ assert.deepEqual(Array.from(audio.samples),expected);return r;
+};
+const center='wav-center-dc-offset',silence='wav-insert-silence',sort='srt-sort-start-time';
+assert.match((await wavOutput(center,0,{},1,[-50,0,50])).summary,/100\.00 → 0\.00/);
+assert.match((await wavOutput(center,1,{},2,[-32768,100,10000,0,30000,-100])).summary,/limited to avoid clipping/);
+await wavOutput(silence,2,{position:'1',count:'2'},1,[123,0,0,-234,456]);
+await wavOutput(silence,3,{position:'2',count:'3'},2,[100,-100,200,-200,0,0,0,0,0,0]);
+const subtitles=async(i,expected)=>{
+ const r=await runFileTool(sort,[sample(mediaTimelineB15Guides[i].sampleAsset)],{});
+ assert.equal(await r.download.text(),expected); return r;
+};
+assert.match((await subtitles(4,'1\n00:00:00,100 --> 00:00:01,000\nOpening\n\n19\n00:00:02,000 --> 00:00:03,500\nPrivate read-through wording\n\n003\n00:00:03,200 --> 00:00:04,500\n<i>Credits</i>\n')).summary,/3 changed position/);
+assert.match((await subtitles(5,'007\n00:00:01,000 --> 00:00:02,050\nOpening\n\n08\n00:00:02,000 --> 00:00:03,000\nతెలుగు\n\n04\n00:00:02,000 --> 00:00:02,750\nEnglish\n')).summary,/3 changed position/);
+const pcm=(channels,samples)=>({channels,rate:8000,samples:new Int16Array(samples)});
+assert.deepEqual([...insertSilence(pcm(2,[11,12]),0,1).samples],[0,0,11,12]);
+assert.throws(()=>insertSilence(pcm(1,[1]),2,1),/through 1/);
+assert.throws(()=>insertSilence(pcm(1,[1]),0,240001),/30 seconds/);
+assert.throws(()=>insertSilence(pcm(1,new Int16Array(2097130)),0,1),/exceed 4 MiB/);
+assert.equal(centerWav(pcm(1,[32767,-32768])).corrections[0].shift,0);
+assert.deepEqual(sortSrtCues([{start:1},{start:2}]).moved,0);
+for(const slug of [center,silence,sort])await assert.rejects(runFileTool(slug,[new File(['broken'],'private')],{position:'0',count:'1'}));
+await assert.rejects(runFileTool(sort,[new File([Uint8Array.of(0xff)],'private.srt')]),/numbered UTF-8 SRT/);
+console.log('PASS batch15 media: six exact guide fixtures and malformed, limits, stable-order cases');

@@ -1,0 +1,12 @@
+import assert from 'node:assert/strict';
+import {runEverydayTool,maskTextLineRange,auditOutlineIndent,extractMarkdownFence} from '../lib/everyday-tools.ts';
+import {textSharingB15Guides} from '../lib/text-sharing-b15-guides.ts';
+for(const g of textSharingB15Guides)assert.equal(await runEverydayTool(g.tool,g.input),g.expected,g.slug);
+assert.equal(maskTextLineRange('2-2\r\nA\r\n\r\nB'),'A\n[REDACTED]\nB');
+assert.throws(()=>maskTextLineRange('9-8\na'),/within/);
+assert.throws(()=>maskTextLineRange('1-2\n'+('x\n'.repeat(5001))),/5,000/);
+assert.throws(()=>extractMarkdownFence('1\n~~~\na'),/closed/);
+assert.throws(()=>extractMarkdownFence('1\n~~~\n~~~'),/empty/);
+assert.throws(()=>auditOutlineIndent('0\nText'),/2 to 8/);
+assert.equal(JSON.parse(auditOutlineIndent('2\n  Start')).issues[0].reason,'skips-a-level');
+console.log('Six exact guide examples and bounded malformed text cases passed.');

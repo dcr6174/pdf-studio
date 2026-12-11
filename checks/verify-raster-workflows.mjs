@@ -136,3 +136,14 @@ const faded=threeColors.slice();faded[7]=100;
 assert.equal(alphaIslandInventory(faded,3,1,100).islands.length,1);
 assert.deepEqual(alphaIslandInventory(faded,3,1,101),{width:3,height:1,threshold:101,coveredPixels:2,islands:[{left:0,top:0,width:1,height:1,pixels:1},{left:2,top:0,width:1,height:1,pixels:1}]});
 assert.throws(()=>alphaIslandInventory(faded,3,1,0));
+
+const {exportOpacityPixels,remapRgbChannels}=await import('../lib/raster-workflows.ts');
+assert.deepEqual(exportOpacityPixels(pixels([255,0,0,0],[0,255,0,128],[0,0,255,255])),pixels(gray(0),gray(128),gray(255)));
+assert.deepEqual(exportOpacityPixels(pixels([255,255,255,255],[0,255,0,0],[255,0,0,255],[0,0,255,0])),pixels(gray(255),gray(0),gray(255),gray(0)));
+assert.deepEqual(remapRgbChannels(pixels([16,70,212,255],[44,120,220,255]),'Blue','Green','Red'),pixels([212,70,16,255],[220,120,44,255]));
+const kept=[60,75,90,115];
+assert.deepEqual(remapRgbChannels(pixels(...kept.map((g,i)=>[3+i,g,11*(i+1),255])),'Green','Black (0)','White (255)'),pixels(...kept.map(g=>[g,0,255,255])));
+assert.deepEqual(remapRgbChannels(pixels([10,20,30,128]),'Blue','Blue','Red'),pixels([30,30,10,128]));
+assert.throws(()=>remapRgbChannels(pixels([10,20,30,128]),'Alpha','Red','Blue'),/output channel/);
+assert.throws(()=>exportOpacityPixels(new Uint8ClampedArray(3)),/PNG pixels/);
+console.log('PASS exact opacity-mask and RGB remap vectors, including partial alpha and malformed inputs.');

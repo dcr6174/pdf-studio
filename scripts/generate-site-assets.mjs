@@ -129,13 +129,21 @@ const {textReviewBatch13Guides}=await import(asModule(await readFile(new URL('li
 const {dataContractGuides}=await import(asModule(await readFile(new URL('lib/data-contract-guides.ts',root),'utf8')));
 const {mediaEditPreflightGuides}=await import(asModule(await readFile(new URL('lib/media-edit-preflight-guides.ts',root),'utf8')));
 const {officeStructureGuides}=await import(asModule(await readFile(new URL('lib/office-structure-guides.ts',root),'utf8')));
+const {officePreflightB15Guides}=await import(asModule(await readFile(new URL('lib/office-preflight-b15-guides.ts',root),'utf8')));
 const {officeCanvasViewControlsGuides}=await import(asModule(await readFile(new URL('lib/office-canvas-view-controls-guides.ts',root),'utf8')));
 const {mediaCorrectionB14Guides}=await import(asModule(await readFile(new URL('lib/media-correction-b14-guides.ts',root),'utf8')));
 const {batch14DataGuides}=await import(asModule(await readFile(new URL('lib/batch14-data-guides.ts',root),'utf8')));
+const {maskChannelsCheckerGuides}=await import(asModule(await readFile(new URL('lib/mask-channels-checker-guides.ts',root),'utf8')));
 const {wrapIslandsSpriteGuides}=await import(asModule(await readFile(new URL('lib/wrap-islands-sprite-guides.ts',root),'utf8')));
 const {pngCoverageEasingGuides}=await import(asModule(await readFile(new URL('lib/png-coverage-easing-guides.ts',root),'utf8')));
-pages.push(...[...officeCanvasViewControlsGuides,...mediaCorrectionB14Guides,...batch14DataGuides,...wrapIslandsSpriteGuides,...pngCoverageEasingGuides,...officeStructureGuides,...mediaEditPreflightGuides,...dataContractGuides,...textLineWorkflowGuides,...textReviewBatch13Guides,...alphaEdgeStripeGuides,...localReconciliationGuides,...mediaPreflightGuides,...officeSharingScopeGuides,...textLayoutBatch12Guides,...plainWritingBatch11Guides,...mediaReviewGuides,...polygonClipGuides,...exchangeDataGuides,...officePresentationAuditGuides,...localWritingBatch10Guides,...textShadowGuides,...wavDeliveryCaptionGuides,...dataPointerRangeGuides,...designCalendarGuides,...practicalUtilityGuides,...csvPseudonymizerGuides,...privacyNetworkGuides,...subtitleRepairGuides,...subtitleOffsetGuides,...csvHeaderGuides,...jpegExifGuides,...powerpointVisualGuides,...localDataGuides,...textScheduleGuides,...proofPlanningGuides,...docxPageSetupGuides,...pngMetadataGuides,...srtReadingLoadGuides,...pdfPrintBleedGuides,...srtTrackGuides,...pdfStructureGuides,...docxStructuredGuides,...delimitedDataGuides,...srtClipCopyGuides,...docxMarkdownGuides,...pdfResourceAuditGuides,...localMediaGuides,...officeInspectionGuides,...pngProductionGuides,...structuredExportGuides,...officeInteroperabilityGuides,...wavSessionGuides,...imageDeclarationGuides,...editorialReviewGuides,...pdfDeclarationEditGuides,...operationReportGuides,...rasterWorkflowGuides,...officeLayoutAuditGuides,...csvReviewGuides,...textReviewBatch09Guides,...wavChannelGuides,...officeSharingAuditGuides].map(g=>({path:'/utilities/guides/'+g.slug,content:JSON.stringify(g)})));
+const {textSharingB15Guides}=await import(asModule(await readFile(new URL('lib/text-sharing-b15-guides.ts',root),'utf8')));
+const {dataDeliveryBatch15Guides}=await import(asModule(await readFile(new URL('lib/data-delivery-batch15-guides.ts',root),'utf8')));
+const {mediaTimelineB15Guides}=await import(asModule(await readFile(new URL('lib/media-timeline-b15-guides.ts',root),'utf8')));
+pages.push(...[...maskChannelsCheckerGuides,...dataDeliveryBatch15Guides,...textSharingB15Guides,...mediaTimelineB15Guides,...officePreflightB15Guides,...officeCanvasViewControlsGuides,...mediaCorrectionB14Guides,...batch14DataGuides,...wrapIslandsSpriteGuides,...pngCoverageEasingGuides,...officeStructureGuides,...mediaEditPreflightGuides,...dataContractGuides,...textLineWorkflowGuides,...textReviewBatch13Guides,...alphaEdgeStripeGuides,...localReconciliationGuides,...mediaPreflightGuides,...officeSharingScopeGuides,...textLayoutBatch12Guides,...plainWritingBatch11Guides,...mediaReviewGuides,...polygonClipGuides,...exchangeDataGuides,...officePresentationAuditGuides,...localWritingBatch10Guides,...textShadowGuides,...wavDeliveryCaptionGuides,...dataPointerRangeGuides,...designCalendarGuides,...practicalUtilityGuides,...csvPseudonymizerGuides,...privacyNetworkGuides,...subtitleRepairGuides,...subtitleOffsetGuides,...csvHeaderGuides,...jpegExifGuides,...powerpointVisualGuides,...localDataGuides,...textScheduleGuides,...proofPlanningGuides,...docxPageSetupGuides,...pngMetadataGuides,...srtReadingLoadGuides,...pdfPrintBleedGuides,...srtTrackGuides,...pdfStructureGuides,...docxStructuredGuides,...delimitedDataGuides,...srtClipCopyGuides,...docxMarkdownGuides,...pdfResourceAuditGuides,...localMediaGuides,...officeInspectionGuides,...pngProductionGuides,...structuredExportGuides,...officeInteroperabilityGuides,...wavSessionGuides,...imageDeclarationGuides,...editorialReviewGuides,...pdfDeclarationEditGuides,...operationReportGuides,...rasterWorkflowGuides,...officeLayoutAuditGuides,...csvReviewGuides,...textReviewBatch09Guides,...wavChannelGuides,...officeSharingAuditGuides].map(g=>({path:'/utilities/guides/'+g.slug,content:JSON.stringify(g)})));
 const fileEnginePaths={
+ 'wav-center-dc-offset':['lib/media-timeline-b15.ts','lib/wav-audio.ts'],
+ 'wav-insert-silence':['lib/media-timeline-b15.ts','lib/wav-audio.ts'],
+ 'srt-sort-start-time':['lib/media-timeline-b15.ts'],
  'png-wrap-offset':['lib/raster-workflows.ts','lib/png-metadata-audit.ts'],
  'png-alpha-islands':['lib/raster-workflows.ts','lib/png-metadata-audit.ts'],
  'png-tile-occupancy':['lib/raster-workflows.ts','lib/png-metadata-audit.ts'],
@@ -174,6 +182,9 @@ const fileEnginePaths={
  'pptx-media-relationship-audit':['lib/office-local-inspections.ts'],
  'xlsx-conditional-format-scope':['lib/office-local-inspections.ts'],
  'docx-table-header-audit':['lib/office-local-inspections.ts'],
+ 'pptx-legacy-comment-count':['lib/office-local-inspections.ts'],
+ 'xlsx-print-margins-audit':['lib/office-local-inspections.ts'],
+ 'docx-proofing-language-audit':['lib/office-local-inspections.ts'],
  'pptx-show-setup-audit':['lib/office-local-inspections.ts'],
  'xlsx-custom-view-audit':['lib/office-local-inspections.ts'],
  'docx-content-control-audit':['lib/office-local-inspections.ts'],

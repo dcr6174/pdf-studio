@@ -699,6 +699,15 @@ function cssSpriteStrip(source:string){
   .sprite-strip { animation: none; }
 }`;
 }
+function cssCheckerboardPattern(source:string){
+ if(source.length>80)throw Error('Use four short checkerboard settings.');
+ const [w,h,a,b,...extra]=source.trim().split(/\s+/);
+ if(extra.length||![w,h].every(x=>/^\d{1,3}$/.test(x)&&Number(x)>=1&&Number(x)<=256)||![a,b].every(x=>/^#[0-9a-f]{6}$/i.test(x)))
+  throw Error('Use whole tiles from 1 to 256 px on each side and two six-digit HEX colors.');
+ const first=a.toLowerCase(),second=b.toLowerCase();
+ return 'background-image: conic-gradient('+first+' 0turn 0.25turn, '+second+' 0.25turn 0.5turn, '+first+' 0.5turn 0.75turn, '+second+' 0.75turn 1turn);\nbackground-size: '+(2*Number(w))+'px '+(2*Number(h))+'px;\nbackground-repeat: repeat;';
+}
+color('css-checkerboard-pattern','CSS Checkerboard Pattern','Build a two-color CSS checkerboard with square or rectangular tiles. Preview the result and export CSS; no image needed.', '12 12 #f3eefc #9a75df',cssCheckerboardPattern);
 color('css-sprite-strip-animator','CSS Sprite Strip Animator','Generate frame-sized CSS and stepped keyframes for a single horizontal sprite strip. Set your own background image. Reduced-motion users see the first frame.', '32 24 4 800',cssSpriteStrip);
 color('css-bezier-easing','CSS Bézier Easing Builder','Set two cubic Bézier control points, preview the time-to-progress curve without animation, and export a CSS timing function. Supports bounded overshoot.', '0.42 0 1 1',cssBezierEasing);
 color('css-stripe-pattern','CSS Stripe Pattern','Build a hard-edged repeating stripe pattern from two HEX colors, two stripe widths and a gradient angle. Preview it and copy the CSS.', '45 #f7e2ff 12 #7135a6 4',cssStripePattern);
@@ -1607,6 +1616,79 @@ list.push({
  },
 });
 
+
+list.push({
+ slug:'csv-lookup-enrichment',title:'CSV Lookup Enrichment',category:'Data & spreadsheets',
+ description:'Append fields from a lookup CSV to every source row using one or more same-named exact key columns. Source order and unmatched rows stay intact. Blank keys never match; repeated nonblank lookup keys stop the run. Import untrusted output as literal text in spreadsheets.',
+ sample:JSON.stringify({keys:'code',source:'code,item\n001,Tray\n002,Shelf',reference:'code,bin\n001,South'}),
+ label:'Source CSV with headers',table:{settings:['Key headers (comma-separated)'],format:'csv'},
+ run:raw=>{
+  if(inspectJsonStructure(raw).duplicateOccurrences)throw Error('Use one keys, source, and reference field each.');
+  const payload:unknown=JSON.parse(raw);
+  if(!payload||typeof payload!=='object'||Array.isArray(payload))throw Error('Enter a source CSV and a lookup CSV.');
+  const {keys,source,reference}=payload as Record<string,unknown>;
+  if(typeof keys!=='string'||typeof source!=='string'||typeof reference!=='string'||Object.keys(payload).length!==3)throw Error('Provide key headers and both CSV tables.');
+  const left=boundedComparisonTable(source),right=boundedComparisonTable(reference);
+  if(!left.rows.length||!right.rows.length)throw Error('Use at least one data record in each table.');
+  const lkey=comparisonColumns(left.headers,keys),rkey=comparisonColumns(right.headers,keys),rightKeySet=new Set(rkey);
+  const extras=right.headers.flatMap((_,i)=>rightKeySet.has(i)?[]:[i]),headers=[...left.headers];
+  if(!extras.length)throw Error('Add at least one non-key lookup column to append.');
+  if(headers.length+extras.length>100||left.rows.length*(headers.length+extras.length)>150000)throw Error('The result has too many fields. Use a smaller table or fewer lookup columns.');
+  for(const i of extras)headers.push(unusedHeader(headers,headers.includes(right.headers[i])?'Lookup '+right.headers[i]:right.headers[i]));
+  const key=(row:string[],indexes:number[])=>{
+   const parts=indexes.map(i=>row[i]);
+   return parts.some(x=>!x.trim())?null:JSON.stringify(parts);
+  };
+  const lookup=new Map<string,string[]>();
+  for(const [index,row] of right.rows.entries()){
+   const k=key(row,rkey);
+   if(k===null)continue;
+   if(lookup.has(k))throw Error('Lookup data record '+(index+1)+' repeats a nonblank key. Make lookup keys unique.');
+   lookup.set(k,extras.map(i=>row[i]));
+  }
+  const blanks=extras.map(()=>'');
+  return writeTable(headers,left.rows.map(row=>{
+   const k=key(row,lkey);
+   return [...row,...((k===null?undefined:lookup.get(k))??blanks)];
+  }));
+ }
+});
+
+tableTool('csv-spreadsheet-formula-audit','CSV Spreadsheet Formula Audit','Find cells that may be interpreted as formulas or begin with control spacing when read by spreadsheet software. Reports positions, not values. Does not modify cells, predict every spreadsheet setting or guarantee a safe import.',[],'item,note\nBox,=1+1\nTape,plain',source=>{
+ const rows=strictDelimited(source,',');
+ let flagged=0;
+ const findings:{record:number;column:number;reason:string}[]=[];
+ for(const [ri,row] of rows.entries())for(const [ci,val] of row.entries()){
+  if(!val)continue;
+  const prefix=val.match(/^[\s\u200B-\u200D\u2060]*/u)?.[0]??'';
+  const rest=val.slice(prefix.length).trimEnd();
+  const symbol=rest[0]?.normalize('NFKC')??'';
+  const reason=/[\t\r\n]/u.test(prefix)?'leading-control-spacing':
+   /^[=+@-]$/u.test(symbol)&&!/^[-+]\d+(?:\.\d+)?$/u.test(rest)?'possible-formula-prefix':null;
+  if(!reason)continue;
+  flagged++;
+  if(findings.length<250)findings.push({record:ri+1,column:ci+1,reason});
+ }
+ return pretty({records:rows.length,flagged,findings,omitted:flagged-findings.length});
+},'json');
+
+list.push({slug:'json-array-to-json-lines',title:'JSON Array to JSON Lines',category:'Data & spreadsheets',
+ description:'Reframe a nonempty JSON array as one complete JSON value per line, in order. Keeps number token spelling and nested values, rejects ambiguous duplicate object keys, and writes UTF-8 LF lines. Check whether your destination requires objects only.',
+ label:'JSON array',sample:'[{"id":9007199254740993},{"id":9007199254740994}]',
+ table:{settings:[],format:'jsonl'},run:source=>{
+  const root=inspectJsonTree(source);
+  if(root.kind!=='array'||!root.next.size)throw Error('Enter a nonempty JSON array.');
+  if(root.next.size>2000)throw Error('Use at most 2,000 top-level values.');
+  function compact(node:InspectedNode):string{
+   if(node.kind==='number')return String(node.value);
+   if(node.kind==='null')return 'null';
+   if(node.kind==='array')return '['+[...node.next.values()].map(compact).join(',')+']';
+   if(node.kind==='object')return '{'+[...node.next].map(([key,child])=>JSON.stringify(key)+':'+compact(child)).join(',')+'}';
+   return JSON.stringify(node.value);
+  }
+  return [...root.next.values()].map(compact).join('\n')+'\n';
+ }
+});
 
 function csvColumnTypeProfile(source:string){
  const {headers,rows}=boundedComparisonTable(source);
@@ -2788,6 +2870,57 @@ export function renumberOrderedBlocks(source:string){
 add('extract-text-line-range','Text Line Range Extractor','Text','Extract an inclusive range of numbered source lines without rewriting the selected text. Blank lines count.','2-4\nWarmup\nWarning A\n\nRecovery\nNormal',extractLineRange,'Range on line one (like 2-5), then source text');
 add('markdown-task-status-audit','Markdown Task Status Audit','Text','Find open and completed top-level Markdown checkbox items without including task wording in the JSON report.','Release review\n- [ ] Recheck export\n- [x] Publish tests',reviewMarkdownTasks,'Top-level Markdown tasks to audit');
 add('renumber-text-ordered-blocks','Ordered Text List Renumber','Text','Restart numbering at 1 for each consecutive top-level list block. Keeps text, separators and fenced examples.','Packing supplies\n6. Tape\n4. Cartons\n4. Labels',renumberOrderedBlocks,'Plain text containing decimal ordered items');
+// Batch 15: predictable, bounded text sharing and review.
+export function maskTextLineRange(source:string){
+ const lines=sourceLines(source),range=lines.shift()??'';
+ const m=/^([1-9][0-9]{0,3})-([1-9][0-9]{0,3})$/.exec(range.trim());
+ if(!m)throw Error('Enter an inclusive range like 2-5 on the first line.');
+ const a=Number(m[1]),b=Number(m[2]);
+ if(a>b||b>lines.length)throw Error('Choose a range within the source lines.');
+ return lines.map((s,i)=>i+1>=a&&i+1<=b?'[REDACTED]':s).join('\n');
+}
+export function extractMarkdownFence(source:string){
+ const lines=sourceLines(source),setting=(lines.shift()??'').trim();
+ if(!/^[1-9][0-9]{0,2}$/.test(setting))throw Error('Enter the block number from 1 to 999 on the first line.');
+ const wanted=Number(setting);
+ let current='',blocks=0,collecting=false;
+ const result:string[]=[];
+ for(const line of lines){
+  if(!current){
+   current=updateFence(line,'');
+   if(current){blocks++;collecting=blocks===wanted;}
+  }else{
+   const next=updateFence(line,current);
+   if(!next&&collecting){if(!result.join('\n'))throw Error('The selected fenced block is empty.');return result.join('\n');}
+   if(collecting)result.push(line);
+   current=next;
+  }
+ }
+ throw Error('That closed fenced block was not found. Indented code blocks are not counted.');
+}
+export function auditOutlineIndent(source:string){
+ const lines=sourceLines(source);
+ const step=(lines.shift()??'').trim();
+ if(!/^[2-8]$/.test(step))throw Error('Enter a spaces-per-level setting from 2 to 8.');
+ const size=Number(step),issues:{line:number;reason:string}[]=[];
+ let previous=0, checked=0;
+ for(const [i,s] of lines.entries()){
+  if(!s.trim())continue;
+  checked++;
+  const indent=/^[ \t]*/.exec(s)![0];
+  if(indent.includes('\t')){issues.push({line:i+1,reason:'tab-in-indent'});continue;}
+  if(indent.length%size!==0){issues.push({line:i+1,reason:'not-a-whole-level'});continue;}
+  const level=indent.length/size;
+  if(level>previous+1||checked===1&&level>0)issues.push({line:i+1,reason:'skips-a-level'});
+  previous=level;
+ }
+ if(!checked)throw Error('Paste an outline with at least one non-blank line.');
+ return JSON.stringify({spacesPerLevel:size,checkedLines:checked,issues},null,2);
+}
+add('mask-text-line-range','Text Line Range Masker','Text','Replace whole lines in an inclusive range with a fixed redaction label. Keeps the other lines and their positions. Export a new plain-text copy; review it before sharing.','2-3\nPublic\nInternal\nPrivate\nReady',maskTextLineRange,'Range on line 1, then source text');
+add('extract-markdown-fenced-block','Markdown Fenced Block Extractor','Text','Extract one closed Markdown fenced block by its position, without its fence or language tag. Keeps its content as plain text.','2\n~~~js\nconst a = 1\n~~~\n~~~text\nReady\n~~~',extractMarkdownFence,'Block number on line 1, then Markdown');
+add('outline-indentation-audit','Outline Indentation Audit','Text','Find tab-indented lines, partial levels and jumps in a plain-text outline. Returns line numbers and reasons, not the outline wording.','2\nPlan\n  Review\n      Jump\n Next',auditOutlineIndent,'Spaces per level on line 1, then outline');
+
 export const everydayTools:readonly Utility[]=list;
 export const everydayCategories=[...new Set(list.map(t=>t.category))];
 const utilityBySlug=new Map(list.map(tool=>[tool.slug,tool]));
