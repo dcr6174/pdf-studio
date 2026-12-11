@@ -699,6 +699,18 @@ function cssSpriteStrip(source:string){
   .sprite-strip { animation: none; }
 }`;
 }
+export function cssResponsiveCardGrid(source:string){
+ if(source.length>64)throw Error('Use three short card grid settings.');
+ const [minimum,gutter,mode,...extra]=source.trim().toLowerCase().split(/\s+/);
+ const width=Number(minimum),gap=Number(gutter);
+ if(extra.length||!/^\d{1,3}$/.test(minimum)||!/^\d{1,3}$/.test(gutter)||width<80||width>640||gap>96||(mode!=='auto-fit'&&mode!=='auto-fill'))
+  throw Error('Choose a minimum card width from 80 to 640 px, a gap from 0 to 96 px, and auto-fit or auto-fill.');
+ return `display: grid;
+grid-template-columns: repeat(${mode}, minmax(min(100%, ${width}px), 1fr));
+gap: ${gap}px;`;
+}
+color('css-responsive-card-grid','CSS Responsive Card Grid','Build adaptive equal-width CSS card tracks with a minimum card width and a gap. Auto-fit collapses empty tracks; auto-fill keeps them. Very narrow containers cap the minimum at their own width.','160 12 auto-fit',cssResponsiveCardGrid);
+
 export function cssConicWedgePattern(source:string){
  if(source.length>80)throw Error('Use four short wedge settings.');
  const [count,rotation,first,second,...extra]=source.trim().split(/\s+/);
@@ -3295,6 +3307,115 @@ list.push({slug:'json-key-rename',title:'JSON Key Rename',category:'Data & sprea
  description:'Rename one exact object key throughout an object or array, including nested objects. Values and numeric digits are preserved while JSON is reformatted. If any object already has both keys, stop instead of overwriting. Nothing is written back to the source file.',
  label:'JSON object or array',sample:'old_id\nid\n{"old_id":9007199254740993,"child":{"old_id":-0}}',
  run:renameJsonKey,table:{settings:['Exact existing key','New key'],format:'json'}});
+
+
+const b19FenceLanguageAliases=new Map(Object.entries({
+ plaintext:'text',text:'text',txt:'text',javascript:'javascript',js:'javascript',typescript:'typescript',ts:'typescript',
+ shell:'shell',sh:'shell',bash:'shell',python:'python',py:'python',sql:'sql',json:'json',yaml:'yaml',yml:'yaml',
+ html:'html',xml:'xml',css:'css',markdown:'markdown',md:'markdown',rust:'rust',ruby:'ruby',go:'go',
+ java:'java',c:'c',cpp:'cpp','c++':'cpp',csharp:'csharp','c#':'csharp',diff:'diff',ini:'ini',toml:'toml'
+}));
+function b19FenceLanguageAudit(source:string){
+ const found:{openingLine:number;closingLine:number|null;language:string}[]=[];
+ let fence='',comment=false;
+ for(const [i,line] of sourceLines(source).entries()){
+  if(fence){
+   fence=updateFence(line,fence);
+   if(!fence)found[found.length-1].closingLine=i+1;
+   continue;
+  }
+  if(comment||line.includes('<!--')){comment=!line.includes('-->');continue;}
+  fence=updateFence(line,'');
+  if(!fence)continue;
+  const token=readFence(line)?.[2].trim().split(/[ 	]+/)[0]?.toLowerCase()??'';
+  found.push({openingLine:i+1,closingLine:null,language:token?b19FenceLanguageAliases.get(token)??'unrecognized':'missing'});
+ }
+ return JSON.stringify({fences:found},null,2);
+}
+function b19RepairSoftHyphens(source:string){
+ return source.replace(/([\p{L}\p{M}])\u00AD(?:\r\n|\r|\n)?(?=\p{L})/gu,'$1');
+}
+function b19CollapseAdjacentParagraphs(source:string){
+ const normalized=sourceLines(source).join('\n');
+ let i=normalized.length-1;
+ while(i>=0&&(normalized[i]==='\n'||normalized[i]===' '||normalized[i]==='\t'))i--;
+ const boundary=normalized.indexOf('\n',i+1);
+ const trailing=boundary<0?'':normalized.slice(boundary);
+ const parts=normalized.slice(0,normalized.length-trailing.length).split(/(\n[ \t]*\n(?:[ \t]*\n)*)/);
+ let previous:string|undefined,output='';
+ for(let i=0;i<parts.length;i+=2){
+  const paragraph=parts[i];
+  if(i&&paragraph!==''&&paragraph===previous)continue;
+  output+=(i?parts[i-1]:'')+paragraph;
+  previous=paragraph||undefined;
+ }
+ return output+trailing;
+}
+add('markdown-fence-language-audit','Markdown Fence Language Audit','Text','Check language tags on top-level backtick or tilde fences, including missing tags and unclosed fences. Common aliases are normalized. Private custom tags and code are never included in the report.','~~~js\nx=1\n~~~\n\n~~~\njust text\n~~~',b19FenceLanguageAudit,'Markdown with top-level fenced blocks');
+add('repair-discretionary-soft-hyphens','Discretionary Soft Hyphen Repair','Text','Remove explicit U+00AD soft hyphens inside words, joining over one marked line break if the next letter follows immediately. Keeps visible hyphens, indentation and unmarked wraps.','inter\u00AD\noperable, co\u00ADoperate, well-known',b19RepairSoftHyphens,'Text copied with explicit soft hyphens');
+add('collapse-exact-adjacent-paragraphs','Collapse Repeated Adjacent Paragraphs','Text','Keep the first of consecutive exactly identical plain-text paragraphs separated by blank lines. Nonadjacent repetitions and spacing differences are retained. Line endings are standardized to LF.','Reminder\n\nReminder\n\nNext topic',b19CollapseAdjacentParagraphs,'Plain text with blank-line paragraph separators');
+
+function csvDenseDecimalRanks(source:string){
+ const {settings:[name,order],csv}=tableParts(source,2);
+ const {headers,rows}=boundedComparisonTable(csv),[value]=comparisonColumns(headers,quoteCsv(name));
+ const direction=order.trim().toLowerCase();
+ if(direction!=='highest first'&&direction!=='lowest first')throw Error('Choose Highest first or Lowest first.');
+ if(!rows.length||headers.length>=256||headers.includes('dense_rank'))throw Error('Use data records, no existing dense_rank header, and at most 255 original columns.');
+ const parsed=rows.map((row,i)=>{
+  const raw=row[value].trim();
+  if(!raw)return null;
+  const d=/^([+-]?)([0-9]{1,24})(?:\.([0-9]{1,12}))?$/u.exec(raw);
+  if(!d)throw Error('Data record '+(i+1)+' needs a plain decimal with up to 24 whole and 12 fractional digits.');
+  return BigInt((d[1]==='-'?'-':'')+d[2]+(d[3]??'').padEnd(12,'0'));
+ });
+ const numbers=[...new Set(parsed.filter((n):n is bigint=>n!==null))];
+ if(!numbers.length)throw Error('Provide at least one nonblank decimal.');
+ const directionSign=direction==='highest first'?-1:1;
+ numbers.sort((a,b)=>a<b?-directionSign:a>b?directionSign:0);
+ const ranks=new Map(numbers.map((n,i)=>[n,String(i+1)]));
+ return writeTable([...headers,'dense_rank'],rows.map((r,i)=>[...r,parsed[i]===null?'':ranks.get(parsed[i]!)!]));
+}
+tableTool('csv-decimal-rank-column','CSV Decimal Rank Column','Add a dense rank column by exact decimal value while keeping the original CSV order. Equal values share one rank; blanks stay blank. Uses plain decimals, no exponent notation. Import untrusted output as literal text.',['Decimal column header','Rank order (Highest first or Lowest first)'],'score\nHighest first\nid,score\nA,1.00\nB,2.75\nC,1',csvDenseDecimalRanks);
+
+function csvConsecutiveRunSummary(source:string){
+ const {settings:[name],csv}=tableParts(source,1);
+ const {headers,rows}=boundedComparisonTable(csv),[field]=comparisonColumns(headers,quoteCsv(name));
+ if(!rows.length)throw Error('Provide at least one data record.');
+ const runs:{start:number;end:number;records:number}[]=[];
+ let first=0;
+ for(let i=1;i<=rows.length;i++){
+  if(i<rows.length&&rows[i][field]===rows[first][field])continue;
+  runs.push({start:first+1,end:i,records:i-first});
+  first=i;
+ }
+ return pretty({records:rows.length,runCount:runs.length,runs});
+}
+tableTool('csv-consecutive-run-summary','CSV Consecutive Run Summary','Group adjacent CSV records that share exactly the same selected cell. Reports each run’s inclusive data-record boundaries and length without exposing cell values. Blank and space-only values remain different; separated matches stay separate.',['Run column header'],'status\nid,status\n01,ready\n02,ready\n03,held\n04,ready',csvConsecutiveRunSummary,'json');
+
+function jsonKeyWhitespaceAudit(source:string){
+ const root=inspectJsonTree(source);
+ if(root.kind!=='object'&&root.kind!=='array')throw Error('Enter one JSON object or array.');
+ let objects=0,keys=0;
+ const issues:{object:number;key:number;side:string}[]=[];
+ function visit(node:InspectedNode){
+  if(node.kind==='object'){
+   const object=++objects;
+   let key=0;
+   for(const name of node.next.keys()){
+    key++;keys++;
+    const leading=name!==name.trimStart(),trailing=name!==name.trimEnd();
+    if(leading||trailing)issues.push({object,key,side:leading&&trailing?'both':leading?'start':'end'});
+   }
+  }
+  for(const child of node.next.values())visit(child);
+ }
+ visit(root);
+ return pretty({objects,keys,issues});
+}
+list.push({slug:'json-key-whitespace-audit',title:'JSON Key Whitespace Audit',category:'Data & spreadsheets',
+ description:'Spot JSON object keys with whitespace at the beginning or end under JavaScript’s trim rule. The report shows object numbers in depth-first source order and each key’s position, not key names or values. Checks nested objects and arrays; does not modify keys.',
+ label:'JSON object or array',sample:'{" id":"01","nested":{"status ":"held"},"valid name":2}',
+ run:jsonKeyWhitespaceAudit,table:{settings:[],format:'json'}});
 
 export const everydayTools:readonly Utility[]=list;
 export const everydayCategories=[...new Set(list.map(t=>t.category))];

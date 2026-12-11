@@ -1,0 +1,123 @@
+[
+ {
+  "settings": {
+   "threshold": "100"
+  },
+  "report": {
+   "rateHz": 8000,
+   "channels": 1,
+   "frames": 5,
+   "minimumDelta": 100,
+   "matches": 2,
+   "omitted": 0,
+   "rows": [
+    {
+     "channel": 1,
+     "frame": 2,
+     "absoluteDelta": 100
+    },
+    {
+     "channel": 1,
+     "frame": 3,
+     "absoluteDelta": 150
+    }
+   ]
+  },
+  "tool": "wav-sample-jump-audit",
+  "slug": "locate-a-sudden-step-in-a-mono-recording",
+  "sampleAsset": "/samples/media-review-b19/mono-edit.wav"
+ },
+ {
+  "settings": {
+   "threshold": "65535"
+  },
+  "report": {
+   "rateHz": 16000,
+   "channels": 2,
+   "frames": 3,
+   "minimumDelta": 65535,
+   "matches": 2,
+   "omitted": 0,
+   "rows": [
+    {
+     "channel": 1,
+     "frame": 1,
+     "absoluteDelta": 65535
+    },
+    {
+     "channel": 2,
+     "frame": 2,
+     "absoluteDelta": 65535
+    }
+   ]
+  },
+  "tool": "wav-sample-jump-audit",
+  "slug": "check-opposite-signed-rail-transitions-by-channel",
+  "sampleAsset": "/samples/media-review-b19/stereo-step.wav"
+ },
+ {
+  "settings": {
+   "first": "2",
+   "offset": "500"
+  },
+  "report": "4\n00:00:01,000 --> 00:00:01,500\nEarlier caption\n\n9\n00:00:02,500 --> 00:00:03,500\nPRIVATE_DELAYED_OUTRO\n\n12\n00:00:04,500 --> 00:00:05,100\nEnd note\n",
+  "tool": "srt-shift-from-cue",
+  "slug": "move-caption-rows-after-a-delayed-outro",
+  "sampleAsset": "/samples/media-review-b19/delayed-outro.srt"
+ },
+ {
+  "settings": {
+   "first": "2",
+   "offset": "-250"
+  },
+  "report": "015\n00:00:01,000 --> 00:00:01,400\nOpening stays\n\n015\n00:00:01,950 --> 00:00:02,450 X1:30 X2:200 Y1:20 Y2:50\nతెలుగు పాట\n",
+  "tool": "srt-shift-from-cue",
+  "slug": "pull-a-caption-suffix-earlier-without-moving-the-intro",
+  "sampleAsset": "/samples/media-review-b19/earlier-insert.srt"
+ },
+ {
+  "settings": {},
+  "report": {
+   "cueCount": 2,
+   "flaggedCount": 1,
+   "flagged": [
+    {
+     "row": 2,
+     "cueId": "07",
+     "unexpectedClosing": 1,
+     "unclosed": 1,
+     "unsupported": 0
+    }
+   ]
+  },
+  "tool": "srt-inline-style-audit",
+  "slug": "find-a-misnested-italic-caption-in-an-interview",
+  "sampleAsset": "/samples/media-review-b19/nested-interview.srt"
+ },
+ {
+  "settings": {},
+  "report": {
+   "cueCount": 3,
+   "flaggedCount": 2,
+   "flagged": [
+    {
+     "row": 1,
+     "cueId": "3",
+     "unexpectedClosing": 0,
+     "unclosed": 0,
+     "unsupported": 2
+    },
+    {
+     "row": 3,
+     "cueId": "4",
+     "unexpectedClosing": 0,
+     "unclosed": 0,
+     "unsupported": 1
+    }
+   ]
+  },
+  "tool": "srt-inline-style-audit",
+  "slug": "separate-unsupported-legacy-tags-from-balanced-underlines",
+  "sampleAsset": "/samples/media-review-b19/legacy-styles.srt"
+ }
+]

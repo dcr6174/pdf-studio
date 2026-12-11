@@ -180,3 +180,16 @@ assert.deepEqual([...b18.offsetRgbPixels(Uint8ClampedArray.from([10,0,200,255,20
 assert.deepEqual([...b18.offsetRgbPixels(Uint8ClampedArray.from([255,255,255,0,88,64,40,128]),2,1,[0,0,0])],[0,0,0,0,88,64,40,128]);
 assert.throws(()=>b18.offsetRgbPixels(pxB18([0]),1,1,[257,0,0]));
 console.log('PASS batch 18 reflected pairs, tolerance and mismatch geometry; RGB shifts, zero edges, unchanged alpha and limits.');
+
+const b19=await import('../lib/raster-workflows.ts');
+const bannerB19=Uint8ClampedArray.from(Array.from({length:4},()=>[25,50,160,255]).flat());
+assert.equal(b19.fadeAlphaEdge(bannerB19,4,1,'Left',2),2);
+assert.deepEqual([...bannerB19].filter((_,i)=>i%4===3),[0,128,255,255]);
+const overlayB19=Uint8ClampedArray.from(Array.from({length:3},()=>[30,90,150,128]).flat());
+assert.equal(b19.fadeAlphaEdge(overlayB19,1,3,'Bottom',2),2);
+assert.deepEqual([...overlayB19].filter((_,i)=>i%4===3),[128,64,0]);
+assert.deepEqual(b19.rgbClipCounts(Uint8ClampedArray.from([255,0,40,255,200,255,255,255,0,0,0,0]),3,1,0,255),{width:3,height:1,visiblePixels:2,transparentPixels:1,thresholds:{low:0,high:255},channels:{red:{low:0,high:1},green:{low:1,high:1},blue:{low:0,high:1}}});
+assert.deepEqual(b19.rgbClipCounts(Uint8ClampedArray.from([240,16,150,255,235,8,244,255,12,120,235,255]),3,1,16,240),{width:3,height:1,visiblePixels:3,transparentPixels:0,thresholds:{low:16,high:240},channels:{red:{low:1,high:1},green:{low:2,high:0},blue:{low:0,high:1}}});
+assert.throws(()=>b19.fadeAlphaEdge(bannerB19,4,1,'Right',0));
+assert.throws(()=>b19.rgbClipCounts(bannerB19,4,1,240,16));
+console.log('PASS batch19 PNG fade opacity, thresholds per RGB channel, transparency, geometry and limits.');

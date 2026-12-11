@@ -527,3 +527,47 @@ export async function pngRgbChannelOffset(file:File,shifts:readonly [number,numb
  input.data.set(offsetRgbPixels(input.data,input.width,input.height,shifts));
  return {summary:input.width+' × '+input.height+' pixels · RGB horizontal offsets '+shifts.join(', ')+' px · opacity kept in place',download:await png(input),filename:'pdf-studio-png-rgb-channel-offset.png'};
 }
+
+export function fadeAlphaEdge(data:Uint8ClampedArray,w:number,h:number,edge:string,length:number){
+ channelGeometry(data,w,h);
+ if(!['Left','Right','Top','Bottom'].includes(edge)||!Number.isInteger(length)||length<1||length>4096)
+  throw Error('Choose an edge and use a whole fade length from 1 to 4096 pixels.');
+ let changed=0;
+ for(let y=0;y<h;y++)for(let x=0;x<w;x++){
+  const d=edge==='Left'?x:edge==='Right'?w-1-x:edge==='Top'?y:h-1-y;
+  if(d>=length)continue;
+  const i=4*(y*w+x)+3,a=Math.round(data[i]*d/length);
+  if(a!==data[i])changed++;
+  data[i]=a;
+  if(a===0)data[i-3]=data[i-2]=data[i-1]=0;
+ }
+ return changed;
+}
+export async function pngAlphaEdgeFade(file:File,edge:string,length:number){
+ const source=await decode(file);
+ const changed=fadeAlphaEdge(source.data,source.width,source.height,edge,length);
+ return {summary:source.width+' × '+source.height+' pixels · '+changed+' alpha values changed',download:await png(source),filename:'pdf-studio-png-alpha-edge-fade.png'};
+}
+export function rgbClipCounts(data:Uint8ClampedArray,w:number,h:number,low:number,high:number){
+ channelGeometry(data,w,h);
+ if(!Number.isInteger(low)||!Number.isInteger(high)||low<0||high>255||low>=high)throw Error('Choose whole thresholds with 0 ≤ low < high ≤ 255.');
+ const channels={red:{low:0,high:0},green:{low:0,high:0},blue:{low:0,high:0}};
+ const rgb=Object.values(channels);
+ let visiblePixels=0;
+ for(let i=0;i<data.length;i+=4){
+  if(!data[i+3])continue;
+  visiblePixels++;
+  for(let c=0;c<3;c++){
+   const v=data[i+c];
+   if(v<=low)rgb[c].low++;
+   else if(v>=high)rgb[c].high++;
+  }
+ }
+ return {width:w,height:h,visiblePixels,transparentPixels:w*h-visiblePixels,thresholds:{low,high},channels};
+}
+export async function pngChannelClippingAudit(file:File,low:number,high:number){
+ const source=await decode(file);
+ const report=rgbClipCounts(source.data,source.width,source.height,low,high);
+ const json=JSON.stringify(report,null,2)+'\n';
+ return {summary:report.visiblePixels+' eligible pixels · '+report.transparentPixels+' fully transparent pixels skipped\n\n'+json,download:new Blob([json],{type:'application/json'}),filename:'pdf-studio-png-channel-clipping.json'};
+}
