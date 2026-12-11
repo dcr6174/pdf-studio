@@ -293,7 +293,7 @@ https://toolsadda.com/json-validator	/utilities/json-validator	slug-match-needs-
 https://toolsadda.com/json-viewer		needs-review
 https://toolsadda.com/jwt-decoder	/utilities/jwt-decoder	slug-match-needs-review
 https://toolsadda.com/keyword-density-checker		needs-review
-https://toolsadda.com/keyword-permutation-generator		needs-review
+https://toolsadda.com/keyword-permutation-generator	/utilities/keyword-phrase-mixer	partially-matched-staged
 https://toolsadda.com/keywords-suggestion-tool		needs-review
 https://toolsadda.com/length-converter		needs-review
 https://toolsadda.com/loan-calculator		needs-review
@@ -311,7 +311,7 @@ https://toolsadda.com/meta-tags-analyzer		needs-review
 https://toolsadda.com/month-calculator		needs-review
 https://toolsadda.com/moz-rank-checker		needs-review
 https://toolsadda.com/number-to-roman-numerals		needs-review
-https://toolsadda.com/number-to-word-converter		needs-review
+https://toolsadda.com/number-to-word-converter	/utilities/cheque-amount-in-words	partially-matched-staged
 https://toolsadda.com/octal-to-binary	/utilities/octal-to-binary	slug-match-needs-review
 https://toolsadda.com/octal-to-decimal	/utilities/octal-to-decimal	slug-match-needs-review
 https://toolsadda.com/octal-to-hex		needs-review

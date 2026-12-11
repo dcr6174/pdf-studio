@@ -2,6 +2,7 @@ import './verify-raster-workflows.mjs';
 import './verify-pdf-declaration-edits.mjs';
 import './verify-wav-session-edits.mjs';
 import './verify-wav-channel-workflows.mjs';
+import './verify-wav-delivery-caption-tools.mjs';
 import './verify-local-media.mjs';
 import './verify-image-declarations.mjs';
 import './verify-srt-clip-and-copy.mjs';
@@ -19,10 +20,12 @@ import {fileTools,runFileTool,searchFileTools} from '../lib/file-tools.ts';
 import {everydayTools} from '../lib/everyday-tools.ts';
 const make=(value,name='sample.txt')=>new File([value],name);
 const run=runFileTool;
-assert.equal(fileTools.length,77);
+assert.equal(fileTools.length,85);
 assert.equal(new Set([...fileTools,...everydayTools].map(t=>t.slug)).size,fileTools.length+everydayTools.length,'all utility routes unique');
 assert.equal(new Set([...fileTools,...everydayTools].map(t=>t.description)).size,fileTools.length+everydayTools.length,'all descriptions unique');
 const browserSamples={
+ 'png-hue-shift':['.png'],'png-halftone':['.png'],
+ 'pptx-picture-alt-audit':['.pptx'],'xlsx-defined-name-scope':['.xlsx'],'docx-field-type-map':['.docx'],
  'png-duotone':['.png'],'png-rounded-corners':['.png'],'png-edge-map':['.png'],
  'pptx-canvas-inspector':['.pptx'],'xlsx-merged-range-map':['.xlsx'],'docx-bookmark-map':['.docx'],
  'apply-png-opacity-mask':['.png','.png'],'mirror-repeat-png':['.png'],'png-brightness-histogram':['.png'],

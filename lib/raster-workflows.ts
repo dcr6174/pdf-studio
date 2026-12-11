@@ -150,3 +150,51 @@ export async function pngEdgeMap(file:File,matteName:string,strength:string){
  sobelEdgeMap(image.data,image.width,image.height,matteName==='Black'?0:255,Number(strength[0]));
  return {summary:image.width+' × '+image.height+' pixels · Sobel edges · '+matteName.toLowerCase()+' matte · '+strength+' strength',download:await png(image),filename:'pdf-studio-edge-map.png'};
 }
+
+export function rotateRasterHue(data:Uint8ClampedArray, angle:number){
+ if(!Number.isInteger(angle)||angle<-360||angle>360)throw Error('Choose a whole number from −360° to 360°.');
+ const shift=((angle%360)+360)%360;
+ if(!shift)return;
+ for(let i=0;i<data.length;i+=4){
+  const r=data[i],g=data[i+1],b=data[i+2],low=Math.min(r,g,b),high=Math.max(r,g,b),span=high-low;
+  if(!span)continue;
+  const base=60*(r===high?(g-b)/span:g===high?(b-r)/span+2:(r-g)/span+4);
+  const h=((base+shift+360)%360)/60,cross=span*(1-Math.abs(h%2-1));
+  const x=h<1?[span,cross,0]:h<2?[cross,span,0]:h<3?[0,span,cross]:h<4?[0,cross,span]:h<5?[cross,0,span]:[span,0,cross];
+  data[i]=Math.round(low+x[0]);data[i+1]=Math.round(low+x[1]);data[i+2]=Math.round(low+x[2]);
+ }
+}
+
+export async function pngHueShift(file:File,degrees:string){
+ if(!/^[+-]?\d+$/.test(degrees))throw Error('Use a whole number of degrees.');
+ const image=await decode(file,2_097_152);
+ rotateRasterHue(image.data,Number(degrees));
+ return {summary:image.width+' × '+image.height+' pixels · '+Number(degrees)+'° hue shift · same alpha values',download:await png(image),filename:'pdf-studio-hue-shift.png'};
+}
+
+export function makeRasterHalftone(data:Uint8ClampedArray,w:number,h:number,pitch:number){
+ if(!Number.isInteger(pitch)||pitch<4||pitch>64)throw Error('Use a whole dot spacing from 4 to 64 px.');
+ // Tiles don't overlap. Accumulate the current tile before rewriting it.
+ for(let top=0;top<h;top+=pitch)for(let left=0;left<w;left+=pitch){
+  const tw=Math.min(w-left,pitch),th=Math.min(h-top,pitch);
+  let darkness=0;
+  for(let y=0;y<th;y++)for(let x=0;x<tw;x++){
+   const i=((y+top)*w+x+left)*4;
+   darkness+=(255-luma(data[i],data[i+1],data[i+2]))*data[i+3]/65025;
+  }
+  const radius=Math.min(tw,th)*Math.sqrt(darkness/(tw*th))/2;
+  for(let y=0;y<th;y++)for(let x=0;x<tw;x++){
+   const i=((y+top)*w+x+left)*4;
+   // One-pixel antialias coverage approximation at the circle boundary.
+   const coverage=radius?Math.min(1,Math.max(0,radius+0.5-Math.hypot(x+0.5-tw/2,y+0.5-th/2))):0;
+   const shade=Math.round(255*(1-coverage));
+   data[i]=shade;data[i+1]=shade;data[i+2]=shade;data[i+3]=255;
+  }
+ }
+}
+export async function pngHalftone(file:File,spacing:string){
+ if(!/^\d+$/.test(spacing))throw Error('Use a whole dot spacing in pixels.');
+ const image=await decode(file,2_097_152);
+ makeRasterHalftone(image.data,image.width,image.height,Number(spacing));
+ return {summary:image.width+' × '+image.height+' pixels · '+Number(spacing)+' px dot spacing · white background',download:await png(image),filename:'pdf-studio-halftone.png'};
+}

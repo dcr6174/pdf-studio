@@ -80,6 +80,9 @@ const guidanceComponent=await readFile(new URL('components/conversion-guide.tsx'
 const pages=[...articles.map(a=>({path:'/blog/'+a.slug,content:JSON.stringify(a)})),{path:'/blog',content:(await readFile(new URL('app/blog/page.tsx',root),'utf8'))+(await readFile(new URL('app/blog/blog.css',root),'utf8'))},{path:'/',content:await readFile(new URL('app/page.tsx',root),'utf8')},{path:'/privacy',content:await readFile(new URL('app/privacy/page.tsx',root),'utf8')},...seoPages.map(page=>({path:'/tools/'+page.slug,content:JSON.stringify(page)+JSON.stringify(searchGuidance[page.slug]??toolGuidance[page.id])+JSON.stringify(tools.find(tool=>tool.id===page.id))+shared.join('')})),...conversionGuides.map(g=>({path:'/guides/'+g.slug,content:JSON.stringify(g)+shared.join('')+JSON.stringify(guidanceComponent)})),{path:'/tools',content:(await readFile(new URL('app/tools/page.tsx',root),'utf8'))+(await readFile(new URL('components/tools-directory.tsx',root),'utf8'))},{path:'/guides',content:(await readFile(new URL('app/guides/page.tsx',root),'utf8'))+JSON.stringify(seoPages.map(p=>[p.slug,p.title,p.intro]))+JSON.stringify(comparisons.map(c=>c.slug))},...comparisons.map(c=>({path:'/compare/'+c.slug,content:JSON.stringify(c)}))];
 const toolGuideSource=await readFile(new URL('app/guides/[slug]/page.tsx',root),'utf8');
 pages.push(...seoPages.map(page=>({path:'/guides/'+page.slug,content:JSON.stringify(page)+JSON.stringify(searchGuidance[page.slug]??toolGuidance[page.id])+toolGuideSource})));
+const {wavDeliveryCaptionGuides}=await import(asModule(await readFile(new URL('lib/wav-delivery-caption-guides.ts',root),'utf8')));
+const {textShadowGuides}=await import(asModule(await readFile(new URL('lib/text-shadow-guides.ts',root),'utf8')));
+const {localWritingBatch10Guides}=await import(asModule(await readFile(new URL('lib/local-writing-batch10-guides.ts',root),'utf8')));
 pages.push(...['text-to-handwriting','notebook-maker','handwriting-practice'].map(slug=>({path:'/guides/'+slug,content:toolGuideSource})));
 pages.push({path:'/lab/guides',content:(await readFile(new URL('app/lab/guides/page.tsx',root),'utf8'))+(await readFile(new URL('components/image-guide-directory.tsx',root),'utf8'))+JSON.stringify(imageGuides)});
 pages.push(...imageGuides.map(g=>({path:'/lab/guides/'+g.slug,content:JSON.stringify(g)+JSON.stringify(imageTools.filter(t=>g.tools.includes(t.slug)))+''})));
@@ -109,7 +112,9 @@ const {officeLayoutAuditGuides}=await import(asModule(await readFile(new URL('li
 const {csvReviewGuides}=await import(asModule(await readFile(new URL('lib/csv-review-guides.ts',root),'utf8')));
 const {textReviewBatch09Guides}=await import(asModule(await readFile(new URL('lib/text-review-batch09-guides.ts',root),'utf8')));
 const {wavChannelGuides}=await import(asModule(await readFile(new URL('lib/wav-channel-guides.ts',root),'utf8')));
-pages.push(...[...designCalendarGuides,...practicalUtilityGuides,...csvPseudonymizerGuides,...privacyNetworkGuides,...subtitleRepairGuides,...subtitleOffsetGuides,...csvHeaderGuides,...jpegExifGuides,...powerpointVisualGuides,...localDataGuides,...textScheduleGuides,...proofPlanningGuides,...docxPageSetupGuides,...pngMetadataGuides,...srtReadingLoadGuides,...pdfPrintBleedGuides,...srtTrackGuides,...pdfStructureGuides,...docxStructuredGuides,...delimitedDataGuides,...srtClipCopyGuides,...docxMarkdownGuides,...pdfResourceAuditGuides,...localMediaGuides,...officeInspectionGuides,...pngProductionGuides,...structuredExportGuides,...officeInteroperabilityGuides,...wavSessionGuides,...imageDeclarationGuides,...editorialReviewGuides,...pdfDeclarationEditGuides,...operationReportGuides,...rasterWorkflowGuides,...officeLayoutAuditGuides,...csvReviewGuides,...textReviewBatch09Guides,...wavChannelGuides].map(g=>({path:'/utilities/guides/'+g.slug,content:JSON.stringify(g)})));
+const {officeSharingAuditGuides}=await import(asModule(await readFile(new URL('lib/office-sharing-audit-guides.ts',root),'utf8')));
+const {dataPointerRangeGuides}=await import(asModule(await readFile(new URL('lib/data-pointer-range-guides.ts',root),'utf8')));
+pages.push(...[...localWritingBatch10Guides,...textShadowGuides,...wavDeliveryCaptionGuides,...dataPointerRangeGuides,...designCalendarGuides,...practicalUtilityGuides,...csvPseudonymizerGuides,...privacyNetworkGuides,...subtitleRepairGuides,...subtitleOffsetGuides,...csvHeaderGuides,...jpegExifGuides,...powerpointVisualGuides,...localDataGuides,...textScheduleGuides,...proofPlanningGuides,...docxPageSetupGuides,...pngMetadataGuides,...srtReadingLoadGuides,...pdfPrintBleedGuides,...srtTrackGuides,...pdfStructureGuides,...docxStructuredGuides,...delimitedDataGuides,...srtClipCopyGuides,...docxMarkdownGuides,...pdfResourceAuditGuides,...localMediaGuides,...officeInspectionGuides,...pngProductionGuides,...structuredExportGuides,...officeInteroperabilityGuides,...wavSessionGuides,...imageDeclarationGuides,...editorialReviewGuides,...pdfDeclarationEditGuides,...operationReportGuides,...rasterWorkflowGuides,...officeLayoutAuditGuides,...csvReviewGuides,...textReviewBatch09Guides,...wavChannelGuides,...officeSharingAuditGuides].map(g=>({path:'/utilities/guides/'+g.slug,content:JSON.stringify(g)})));
 const fileEnginePaths={
  'pdf-viewer-page-label-editor':['lib/pdf-declaration-edits.ts','lib/pdf-resource-audits.ts'],
  'pdf-print-scaling-preference':['lib/pdf-declaration-edits.ts','lib/pdf-resource-audits.ts'],
@@ -126,6 +131,14 @@ const fileEnginePaths={
  'wav-channel-delay':['lib/wav-channel-workflows.ts','lib/wav-audio.ts'],
  'wav-quiet-block-attenuator':['lib/wav-channel-workflows.ts','lib/wav-audio.ts'],
  'docx-bookmark-map':['lib/office-local-inspections.ts'],
+ 'pptx-picture-alt-audit':['lib/office-local-inspections.ts'],
+ 'xlsx-defined-name-scope':['lib/office-local-inspections.ts'],
+ 'docx-field-type-map':['lib/office-local-inspections.ts'],
+ 'wav-sample-rate-converter':['lib/wav-delivery-checks.ts','lib/wav-audio.ts'],
+ 'wav-pcm-compare':['lib/wav-delivery-checks.ts','lib/wav-audio.ts'],
+ 'srt-speaker-label-inventory':['lib/srt-speaker-inventory.ts'],
+ 'png-hue-shift':['lib/raster-workflows.ts','lib/png-metadata-audit.ts'],
+ 'png-halftone':['lib/raster-workflows.ts','lib/png-metadata-audit.ts'],
  'pptx-canvas-inspector':['lib/office-local-inspections.ts'],
  'xlsx-merged-range-map':['lib/office-local-inspections.ts'],
  'docx-hyperlink-inventory':['lib/office-local-inspections.ts'],
