@@ -1,6 +1,7 @@
 import './verify-raster-workflows.mjs';
 import './verify-pdf-declaration-edits.mjs';
 import './verify-wav-session-edits.mjs';
+import './verify-wav-channel-workflows.mjs';
 import './verify-local-media.mjs';
 import './verify-image-declarations.mjs';
 import './verify-srt-clip-and-copy.mjs';
@@ -18,10 +19,12 @@ import {fileTools,runFileTool,searchFileTools} from '../lib/file-tools.ts';
 import {everydayTools} from '../lib/everyday-tools.ts';
 const make=(value,name='sample.txt')=>new File([value],name);
 const run=runFileTool;
-assert.equal(fileTools.length,68);
+assert.equal(fileTools.length,77);
 assert.equal(new Set([...fileTools,...everydayTools].map(t=>t.slug)).size,fileTools.length+everydayTools.length,'all utility routes unique');
 assert.equal(new Set([...fileTools,...everydayTools].map(t=>t.description)).size,fileTools.length+everydayTools.length,'all descriptions unique');
 const browserSamples={
+ 'png-duotone':['.png'],'png-rounded-corners':['.png'],'png-edge-map':['.png'],
+ 'pptx-canvas-inspector':['.pptx'],'xlsx-merged-range-map':['.xlsx'],'docx-bookmark-map':['.docx'],
  'apply-png-opacity-mask':['.png','.png'],'mirror-repeat-png':['.png'],'png-brightness-histogram':['.png'],
  'pptx-speaker-notes-export':['.pptx'],'xlsx-stored-values-to-csv':['.xlsx'],'docx-hyperlink-inventory':['.docx'],'png-tile-seam-audit':['.png'],
  'pptx-text-to-pdf':['.pptx'],'pptx-visual-to-pdf':['.pptx'],'pptx-slide-outline':['.pptx'],
@@ -33,6 +36,7 @@ for(const t of fileTools){
  const r=await run(t.slug,t.sample());assert.ok(r.summary,t.slug);
  if(r.download){assert.ok(r.filename?.startsWith('pdf-studio-'),t.slug);assert.ok(r.download instanceof Blob);}
 }
+await assert.rejects(()=>run('png-duotone',fileTools.find(t=>t.slug==='png-duotone').sample(),{shadow:'red'}),/six-digit HEX color/);
 assert.equal((await run('file-sha-256',[make('abc')])).summary,'ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad');
 assert.equal((await run('file-sha-384',[make('abc')])).summary,'cb00753f45a35e8bb5a03d699ac65007272c32ab0eded1631a8b605a43ff5bed8086072ba1e7cc2358baeca134c825a7');
 assert.equal((await run('file-sha-512',[make('abc')])).summary,'ddaf35a193617abacc417349ae20413112e6fa4e89a97ea20a9eeee64b55d39a2192992a274fc1a836ba3c23a3feebbd454d4423643ce80e2a9ac94fa54ca49f');

@@ -360,3 +360,97 @@ export async function spreadsheetStoredValues(input:Uint8Array,sheetNumber:numbe
  }
  return csv;
 }
+
+// Deck geometry is stored once in the presentation, not inferred from its first slide.
+export async function deckCanvasInspector(input:Uint8Array){
+ const read=await packageReader(input);
+ await mainPart(read,'ppt/presentation.xml','presentationml.presentation.main');
+ const root=await read('ppt/presentation.xml',p,'presentation');
+ const size=exactlyOne(root,p,'sldSz');
+ const dimension=(name:string)=>{
+  const value=size.getAttribute(name)??'';
+  if(!/^[1-9][0-9]{0,7}$/.test(value)||Number(value)<914400||Number(value)>51206400)
+   throw Error('Slide dimensions must be explicit conventional PowerPoint EMUs (1 to 56 inches).');
+  return Number(value);
+ };
+ const width=dimension('cx'),height=dimension('cy');
+ let a=width,b=height;
+ while(b){[a,b]=[b,a%b];}
+ const rounded=(n:number)=>Math.round(n/360)/100;
+ return JSON.stringify({widthEmu:width,heightEmu:height,widthMm:rounded(width),heightMm:rounded(height),
+  exactRatio:width/a+':'+height/a,orientation:width===height?'square':width>height?'landscape':'portrait'},null,2)+'\n';
+}
+
+function worksheetAddress(value:string){
+ const match=/^([A-Z]{1,3})([1-9][0-9]{0,6})$/.exec(value);
+ if(!match)throw Error('Merged ranges must use plain A1 addresses.');
+ const col=[...match[1]].reduce((n,ch)=>n*26+ch.charCodeAt(0)-64,0),row=Number(match[2]);
+ if(col>16384||row>1048576)throw Error('A merged range is outside the worksheet grid.');
+ return {col,row};
+}
+
+export async function spreadsheetMergedRanges(input:Uint8Array){
+ const read=await packageReader(input);
+ await mainPart(read,'xl/workbook.xml','spreadsheetml.sheet.main');
+ const parts=await ordered(read,'xl/workbook.xml',x,'workbook','sheets','sheet','worksheet',/^xl\/worksheets\/sheet\d+\.xml$/);
+ let total=0;
+ const worksheets=[];
+ for(const {node,full} of parts){
+  const name=node.getAttribute('name')??'',visibility=node.getAttribute('state')??'visible';
+  if(!name||name.length>31||!['visible','hidden','veryHidden'].includes(visibility))throw Error('Unsupported worksheet name or visibility.');
+  const sheet=await read(full,x,'worksheet');
+  if(sheet.getElementsByTagNameNS(mc,'AlternateContent').length)throw Error('Alternate worksheet markup is not supported.');
+  const groups=children(sheet,x,'mergeCells');
+  if(groups.length>1)throw Error('A worksheet has repeated merged-range sections.');
+  const seen=new Set<string>();
+  const ranges=(groups.length?children(groups[0],x,'mergeCell'):[]).map(item=>{
+   if(++total>2000)throw Error('Use a workbook with no more than 2,000 merged-range records.');
+   const ref=item.getAttribute('ref')??'',sub=ref.split(':');
+   if(sub.length!==2||seen.has(ref))throw Error('Invalid or repeated merged range.');
+   const start=worksheetAddress(sub[0]),end=worksheetAddress(sub[1]);
+   if(start.col>end.col||start.row>end.row||(start.col===end.col&&start.row===end.row))throw Error('Invalid merged-range dimensions.');
+   seen.add(ref);
+   return {range:ref,rows:end.row-start.row+1,columns:end.col-start.col+1};
+  });
+  worksheets.push({name,visibility,ranges});
+ }
+ return JSON.stringify({mergedRangeRecords:total,worksheets},null,2)+'\n';
+}
+
+export async function documentBookmarkMap(input:Uint8Array){
+ const read=await packageReader(input);
+ await mainPart(read,'word/document.xml','wordprocessingml.document.main');
+ const body=exactlyOne(await read('word/document.xml',w,'document'),w,'body');
+ const starts=new Map<string,{name:string;startBlock:number;endBlock:number|null}>();
+ const ends=new Set<string>();
+ for(let index=0;index<body.children.length;index++){
+  const pending=[body.children[index]];
+  while(pending.length){
+   const el=pending.pop()!;
+   if(el.namespaceURI===mc&&el.localName==='AlternateContent')throw Error('Alternate Word markup cannot be inventoried.');
+   if(el.namespaceURI===w){
+    if(['txbxContent','altChunk','del','moveFrom'].includes(el.localName))continue;
+    if(el.localName==='bookmarkStart'||el.localName==='bookmarkEnd'){
+     const id=el.getAttributeNS(w,'id')??'';
+     if(!/^[0-9]{1,10}$/.test(id))throw Error('A bookmark marker has an invalid numeric ID.');
+     const key=String(Number(id));
+     if(el.localName==='bookmarkStart'){
+      const name=el.getAttributeNS(w,'name')??'';
+      if(!name||name.length>256||starts.has(key)||starts.size>=1000)throw Error('Invalid, repeated or excessive bookmark starts (limit 1,000).');
+      starts.set(key,{name,startBlock:index+1,endBlock:null});
+     }else{
+      if(ends.has(key)||ends.size>=1000)throw Error('Invalid, repeated or excessive bookmark ends (limit 1,000).');
+      ends.add(key);
+      const start=starts.get(key);
+      if(start)start.endBlock=index+1;
+     }
+    }
+   }
+   for(let j=el.children.length-1;j>=0;j--)pending.push(el.children[j]);
+  }
+ }
+ const bookmarks=[...starts.values()];
+ return JSON.stringify({scope:'Main body only; block numbers are not page numbers',bookmarkStarts:bookmarks.length,
+  unpairedStarts:bookmarks.filter(b=>b.endBlock===null).length,
+  unmatchedEndMarkers:[...ends].filter(id=>!starts.has(id)||starts.get(id)?.endBlock===null).length,bookmarks},null,2)+'\n';
+}

@@ -1530,6 +1530,84 @@ function checkCsvFieldRules(source:string){
 }
 tableTool('delimited-text-converter','Delimited text converter','Change comma, tab, semicolon or pipe separators in a quoted table. Keep cell text and multiline values intact.',['Source delimiter','Output delimiter'],'Semicolon\nComma\nid;note\n001;"Moved; late"',changeTableDelimiter);
 tableTool('csv-field-rule-audit','CSV field rule audit','Check CSV field types and same-row relationships, such as a start date after its end date. Reports identify records but omit their values.',['JSON field rules'],'{"fields":[["start","date"],["end","date"]],"atMost":[["start","end"]]}\nstart,end\n2026-12-09,2026-12-10\n2026-12-13,2026-12-11',checkCsvFieldRules,'json');
+function reviewCsv(source:string,settingCount=0){
+ const {settings,csv}=tableParts(source,settingCount);
+ const [headers,...rows]=strictDelimited(csv,',');
+ if(headers.some(x=>!x.trim())||new Set(headers).size!==headers.length)throw Error('Use distinct, nonempty column headers.');
+ if(!rows.length)throw Error('Add at least one data record.');
+ return {settings,headers,rows};
+}
+tableTool('csv-sequence-gap-report','CSV Sequence Gap Report','Find missing consecutive number ranges in a CSV ID column using explicit inclusive bounds. Treat zero-padded IDs as numbers, count repeated and out-of-range records without echoing their values, and never edit the CSV.',['ID header','Expected first ID','Expected last ID'],'tag\n1\n10\ntag,checked\n0001,true\n0005,true\n0005,false\n0010,true',s=>{
+ const {headers,rows,settings:[name,startText,endText]}=reviewCsv(s,3),col=column(headers,name);
+ const valid=(v:string)=>/^\d{1,12}$/.test(v);
+ if(![startText,endText].every(valid)||Number(startText)>Number(endText))throw Error('Enter ascending whole-number bounds of up to 12 digits, including zero.');
+ const start=Number(startText),end=Number(endText),seen=new Set<number>();
+ let outside=0,repeated=0;
+ for(const [i,row] of rows.entries()){
+  if(!valid(row[col]))throw Error('Data record '+(i+1)+' has an ID that is not 1–12 decimal digits.');
+  const id=Number(row[col]);
+  if(id<start||id>end){outside++;continue;}
+  if(seen.has(id))repeated++;
+  else seen.add(id);
+ }
+ const ordered=[...seen].sort((a,b)=>a-b),gaps:{from:number;through:number;count:number}[]=[];
+ let next=start,gapCount=0;
+ const record=(from:number,through:number)=>{gapCount++;if(gaps.length<100)gaps.push({from,through,count:through-from+1});};
+ for(const id of ordered){if(id>next)record(next,id-1);next=id+1;}
+ if(next<=end)record(next,end);
+ return pretty({records:rows.length,expectedStart:start,expectedEnd:end,distinctSeen:seen.size,missing:end-start+1-seen.size,repeatedInRangeRecords:repeated,outOfRangeRecords:outside,gapCount,gaps,omittedGaps:gapCount-gaps.length});
+},'json');
+tableTool('csv-key-conflict-audit','CSV Key Conflict Audit','Find repeated keys with inconsistent values in selected fields. For each key, compare later records with its first record; report positions and field names without showing the key or cell values. Keeps source rows intact.',['Key headers','Fields that should agree'],'sku\nunit\nsku,unit\nA,kg\nA,kg\nB,ea\nA,lb',s=>{
+ const {headers,rows,settings:[keyFields,checkFields]}=reviewCsv(s,2),keys=columns(headers,keyFields),checks=columns(headers,checkFields);
+ const keySet=new Set(keys);
+ if(checks.some(i=>keySet.has(i)))throw Error('Choose checked fields outside the key columns.');
+ const firstByKey=new Map<string,{row:string[];record:number;conflict:boolean}>();
+ const findings:{firstRecord:number;record:number;fields:string[]}[]=[];
+ let skippedBlankKeys=0,conflictingGroups=0,conflictingRecords=0;
+ for(const [index,row] of rows.entries()){
+  const key=keys.map(i=>row[i]);
+  if(key.some(x=>!x.trim())){skippedBlankKeys++;continue;}
+  const id=JSON.stringify(key),record=index+1,first=firstByKey.get(id);
+  if(!first){firstByKey.set(id,{row,record,conflict:false});continue;}
+  const fields=checks.filter(i=>row[i]!==first.row[i]).map(i=>headers[i]);
+  if(fields.length){
+   conflictingRecords++;
+   if(!first.conflict){first.conflict=true;conflictingGroups++;}
+   if(findings.length<75)findings.push({firstRecord:first.record,record,fields});
+  }
+ }
+ const result=pretty({records:rows.length,skippedBlankKeys,conflictingGroups,conflictingRecords,findings,omitted:conflictingRecords-findings.length});
+ if(result.length>400000)throw Error('The report is too large. Use fewer or shorter column headers.');
+ return result;
+},'json');
+list.push({slug:'mock-csv-generator',title:'Mock CSV Generator',category:'Data & spreadsheets',
+ description:'Generate repeatable synthetic test records from a two-line CSV schema. Enter column names then types: id, date, integer, flag, tag or blank. Use a seed from 0 to 4294967295 and up to 500 rows. Do not enter real customer or employee data.',
+ label:'CSV schema: names first, then types',sample:'3\n7\nrecord_id,active,team_label\nid,flag,tag',
+ table:{settings:['Synthetic record count','Seed'],format:'csv'},
+ run:s=>{
+  const {settings:[countText,seedText],csv}=tableParts(s,2),count=Number(countText),seed=Number(seedText);
+  if(!/^\d{1,3}$/.test(countText)||count<1||count>500)throw Error('Enter a record count from 1 to 500.');
+  if(!/^\d{1,10}$/.test(seedText)||!Number.isInteger(seed)||seed>4294967295)throw Error('Enter a whole-number seed from 0 to 4294967295.');
+  const [headers,types,...others]=strictDelimited(csv,',');
+  if(!types||others.length||headers.length>24)throw Error('Enter exactly two schema records with at most 24 columns.');
+  if(headers.some(h=>!/^[\p{L}\p{N}_][\p{L}\p{N}\p{M}_ -]{0,63}$/u.test(h))||new Set(headers).size!==headers.length)
+   throw Error('Use distinct names of 1–64 letters, numbers, spaces, underscores or hyphens. Start each with a letter, number or underscore.');
+  const supported=new Set(['id','date','integer','flag','tag','blank']);
+  if(types.some(t=>!supported.has(t)))throw Error('Use type id, date, integer, flag, tag or blank exactly as shown.');
+  let state=seed>>>0;
+  const draw=()=>{state=(Math.imul(state,1664525)+1013904223)>>>0;return state>>>8;};
+  const values=Array.from({length:count},(_,i)=>types.map(type=>{
+   switch(type){
+    case 'id':return 'SYN-'+String(i+1).padStart(4,'0');
+    case 'date':return new Date(Date.UTC(2024,0,1+draw()%366)).toISOString().slice(0,10);
+    case 'integer':return String(draw()%101-50);
+    case 'flag':return draw()%2?'true':'false';
+    case 'tag':return ['Sample-A','Sample-B','Sample-C','Sample-D'][draw()%4];
+    default:return '';
+   }
+  }));
+  return writeTable(headers,values);
+ }});
 
 // Compact representations derived from the same bounded JSON token scanner.
 type InferredSchema={type?:string;properties?:Record<string,InferredSchema>;required?:string[];items?:InferredSchema;anyOf?:InferredSchema[]};
@@ -1731,6 +1809,57 @@ function bestBulkPackCombination(source:string){
 tableTool('supplier-delivery-scorecard','Supplier Delivery Scorecard','Compare completed delivery promises with actual arrival dates by supplier; get on-time counts and late days.',[],'supplier,promised,received\nNorth,2026-06-10,2026-06-09\nNorth,2026-06-11,2026-06-14',supplierDeliveryScorecard,'json');
 tableTool('invoice-aging-snapshot','Invoice Aging Snapshot','Group outstanding invoice balances by calendar days past their due date on a chosen date.',['Report date (YYYY-MM-DD)'],'2026-04-01\ndue,balance\n2026-04-01,125.50\n2026-03-02,74.50',invoiceAgingSnapshot,'json');
 tableTool('pack-quantity-optimizer','Pack Quantity Optimizer','Find the least-cost mix of two purchasable pack sizes to cover a whole-unit target.',['Required quantity'],'13\nunits,cost\n8,11\n5,9',bestBulkPackCombination,'json');
+
+function seededLineShuffle(source:string){
+ const rows=lines(source);
+ const seed=rows.shift()?.trim()??'';
+ if(!/^[0-9]{1,10}$/.test(seed)||Number(seed)<1||Number(seed)>4294967295)throw Error('Use a whole-number seed from 1 to 4,294,967,295 on the first line.');
+ const trailing=rows.at(-1)==='';
+ if(trailing)rows.pop();
+ if(rows.length<2||rows.length>5000||!rows.some(row=>row.trim()))throw Error('Enter 2 to 5,000 lines, including at least one nonblank line.');
+ let state=Number(seed);
+ for(let i=rows.length-1;i>0;i--){
+  state^=state<<13;state^=state>>>17;state^=state<<5;
+  const j=Math.floor((state>>>0)*(i+1)/4294967296);
+  [rows[i],rows[j]]=[rows[j],rows[i]];
+ }
+ return rows.join('\n')+(trailing?'\n':'');
+}
+function markdownHeadingDepthAudit(source:string){
+ const skips:{line:number;previous:number;current:number}[]=[];
+ let headings=0,previous:number|undefined;
+ for(const {text,line} of plainMarkdownLines(source)){
+  const match=text.match(/^ {0,3}(#{1,6})[ \t]+(?!#+[ \t]*$)\S/);
+  if(!match)continue;
+  const current=match[1].length;
+  if(previous!==undefined&&current>previous+1)skips.push({line,previous,current});
+  previous=current;headings++;
+ }
+ if(!headings)throw Error('Enter Markdown with at least one nonempty # heading.');
+ return pretty({headings,skips:skips.slice(0,150),omitted:Math.max(0,skips.length-150)});
+}
+function glossaryCoverage(source:string){
+ const rows=lines(source);
+ const split=rows.indexOf('---');
+ if(split<1||split>40||!rows.slice(split+1).some(row=>row.trim()))throw Error('Enter 1 to 40 terms, a line containing only ---, then the text to check.');
+ const normalize=(s:string)=>s.normalize('NFC').toLowerCase().normalize('NFC');
+ const glossary=rows.slice(0,split).map(term=>normalize(term.trim()).replace(/[ \t]+/g,' '));
+ if(glossary.some(term=>term.length>80||!/^[\p{L}\p{M}\p{N}]+(?:[ -][\p{L}\p{M}\p{N}]+)*$/u.test(term))||new Set(glossary).size!==glossary.length)throw Error('Use distinct terms of 1 to 80 characters: letters or numbers, optionally joined by spaces or hyphens.');
+ const checks=glossary.map(term=>({term,count:0,lines:[] as number[],pattern:new RegExp('(?<![\\p{L}\\p{M}\\p{N}_])'+term.replace(/ /g,'[ \\t]+')+'(?![\\p{L}\\p{M}\\p{N}_])','gu')}));
+ for(let index=split+1;index<rows.length;index++){
+  const text=normalize(rows[index]);
+  for(const entry of checks){
+   entry.pattern.lastIndex=0;let found=0;
+   while(entry.pattern.exec(text))found++;
+   if(found&&entry.lines.length<20)entry.lines.push(index-split);
+   entry.count+=found;
+  }
+ }
+ return pretty({terms:checks.map(({term,count,lines})=>({term,count,lines})),missing:checks.filter(t=>!t.count).map(t=>t.term)});
+}
+add('shuffle-lines','Seeded Line Shuffle','Text','Reorder entire lines using a seed. Preserves duplicates and internal blank lines, standardizes line endings to LF, and is not for security or prize drawings.','1\nFern\nIvy\nMoss\nOak',seededLineShuffle,'Seed first, then one item per line');
+add('markdown-heading-depth-audit','Markdown Heading Depth Audit','Text','Find downward jumps that skip a heading level in plain # headings. Ignores fences and comments, and does not check Setext headings or rendered accessibility.','# Quick start\n### Install',markdownHeadingDepthAudit,'Markdown to audit');
+add('glossary-coverage','Glossary Coverage Checker','Text','Check a list of required terms against pasted text. Counts exact whole-word or same-line phrase matches regardless of case; it does not check spelling variants or meaning.','access code\nwelcome\n---\nYour access code is ready.',glossaryCoverage,'One term per line, then ---, then text');
 
 export const everydayTools:readonly Utility[]=list;
 export const everydayCategories=[...new Set(list.map(t=>t.category))];

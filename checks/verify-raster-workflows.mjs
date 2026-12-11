@@ -24,3 +24,32 @@ const layer=pixels([0,0,0,0],gray(20),gray(100));
 assert.equal(brightnessStats(layer,255).mean,125);
 assert.equal(brightnessStats(layer,0).mean,40);
 console.log('PASS raster mask arithmetic, 2D mirror alpha, matte histogram, boundaries and six guide vectors.');
+const {applyDuotone,roundRasterCorners,sobelEdgeMap}=await import('../lib/raster-workflows.ts');
+const paper=pixels(gray(0),gray(128),gray(255));
+applyDuotone(paper,'#000080','#FFFF00');
+assert.deepEqual([...paper],[0,0,128,255,128,128,64,255,255,255,0,255]);
+const overlay=pixels([255,255,255,128],gray(0),[0,0,0,0]);
+applyDuotone(overlay,'#000000','#00FF00');
+assert.deepEqual([...overlay],[0,255,0,128,0,0,0,255,0,0,0,0]);
+assert.throws(()=>applyDuotone(overlay,'red','#00FF00'),/six-digit/);
+const rounded=pixels(...Array(48).fill(gray(250)));
+roundRasterCorners(rounded,8,6,3);
+assert.deepEqual([rounded[3],rounded[7],rounded[111],rounded[191]],[0,143,255,0]);
+const soft=pixels(...Array(36).fill([0,0,255,128]));
+roundRasterCorners(soft,6,6,2);
+assert.deepEqual([soft[3],soft[4*(3+3*6)+3],soft[143]],[48,128,48]);
+assert.throws(()=>roundRasterCorners(soft,6,6,4),/whole radius/);
+const twoPanel=()=>pixels(...Array.from({length:25},(_,i)=>gray(i%5>=2?80:0)));
+for(const gain of [1,2]){
+ const edge=twoPanel();sobelEdgeMap(edge,5,5,0,gain);
+ assert.deepEqual([0,1,2,3,4].map(i=>edge[(10+i)*4]),[0,80*gain,80*gain,0,0]);
+}
+for(const matte of [0,255]){
+ const sign=pixels(...Array.from({length:25},(_,i)=>i%5>=2?gray(255):[0,0,0,0]));
+ sobelEdgeMap(sign,5,5,matte,1);
+ const magnitude=matte===0?255:0;
+ assert.deepEqual([0,1,2,3,4].map(i=>sign[(10+i)*4]),[0,magnitude,magnitude,0,0]);
+ assert.ok([...sign].filter((_,i)=>i%4===3).every(alpha=>alpha===255));
+}
+assert.throws(()=>sobelEdgeMap(paper,3,1,0,1),/at least 3/);
+console.log('PASS duotone mapping, rounded corner coverage, Sobel edge maps, and six new guide vectors.');
