@@ -699,6 +699,29 @@ function cssSpriteStrip(source:string){
   .sprite-strip { animation: none; }
 }`;
 }
+export function cssScrollSnapStrip(source:string){
+ if(source.length>64)throw Error('Use three short snap-strip settings.');
+ const [mode,spacing,padding,...extra]=source.trim().toLowerCase().split(/\s+/);
+ const gap=Number(spacing),inset=Number(padding);
+ if(extra.length||!/^\d{1,3}$/.test(spacing)||!/^\d{1,3}$/.test(padding)||gap>64||inset>64||(mode!=='mandatory'&&mode!=='proximity'))
+  throw Error('Use mandatory or proximity, and whole gap and inset values from 0 to 64 px.');
+ return `.snap-strip {
+  display: flex;
+  overflow-x: auto;
+  gap: ${gap}px;
+  padding-inline: ${inset}px;
+  scroll-padding-inline: ${inset}px;
+  scroll-snap-type: x ${mode};
+}
+.snap-strip > * {
+  flex: 0 0 min(75%, 16rem);
+  min-width: 0;
+  overflow-wrap: anywhere;
+  scroll-snap-align: start;
+}`;
+}
+color('css-scroll-snap-strip','CSS Scroll Snap Strip','Generate CSS for a horizontal strip of cards with optional breathing room and mandatory or proximity snap stops. The preview needs no JavaScript scrolling.','mandatory 12 16',cssScrollSnapStrip);
+
 export function cssResponsiveCardGrid(source:string){
  if(source.length>64)throw Error('Use three short card grid settings.');
  const [minimum,gutter,mode,...extra]=source.trim().toLowerCase().split(/\s+/);
@@ -3416,6 +3439,137 @@ list.push({slug:'json-key-whitespace-audit',title:'JSON Key Whitespace Audit',ca
  description:'Spot JSON object keys with whitespace at the beginning or end under JavaScript’s trim rule. The report shows object numbers in depth-first source order and each key’s position, not key names or values. Checks nested objects and arrays; does not modify keys.',
  label:'JSON object or array',sample:'{" id":"01","nested":{"status ":"held"},"valid name":2}',
  run:jsonKeyWhitespaceAudit,table:{settings:[],format:'json'}});
+
+
+
+function b20FormatPipeTable(source:string){
+ const rows=sourceLines(source);
+ let start=0,end=rows.length;
+ while(start<end&&!rows[start].trim())start++;
+ while(end>start&&!rows[end-1].trim())end--;
+ if(end-start<2||end-start>200)throw Error('Enter 2 to 200 rows from one Markdown pipe table.');
+ const parsed=rows.slice(start,end).map(line=>{
+  const raw=line.trim();
+  if(raw[0]!=='|'||raw.at(-1)!=='|'||raw.includes('`'))throw Error('Use outer pipes on each row and no backtick-delimited code.');
+  const cells:string[]=[];
+  let text='';
+  for(let i=1;i<raw.length;i++){
+   const ch=raw[i];
+   if(ch==='\\'&&i+1<raw.length){text+=ch+raw[++i];continue;}
+   if(ch==='|'){cells.push(text.trim());text='';}else text+=ch;
+  }
+  if(text||cells.length<1||cells.length>20)throw Error('Use 1 to 20 complete table cells per row and escape literal pipes.');
+  return cells;
+ });
+ const [header,alignment,...data]=parsed;
+ if(header.some(c=>!c)||parsed.some(row=>row.length!==header.length)||alignment.some(c=>!/^:?-{3,}:?$/.test(c)))throw Error('Use a nonempty header, the same number of cells on every row, and a valid separator.');
+ const width=header.map((h,i)=>Math.max(3+Number(alignment[i].startsWith(':'))+Number(alignment[i].endsWith(':')),[...h].length,...data.map(row=>[...row[i]].length)));
+ const border=alignment.map((v,i)=>{
+  const l=v.startsWith(':')?':':'',r=v.endsWith(':')?':':'';
+  return l+'-'.repeat(width[i]-l.length-r.length)+r;
+ });
+ if((2+width.reduce((a,v)=>a+v+3,0))*parsed.length>250000)throw Error('The aligned table exceeds 250,000 characters.');
+ return [header,border,...data].map(row=>'| '+row.map((v,i)=>v+' '.repeat(width[i]-[...v].length)).join(' | ')+' |').join('\n');
+}
+const b20AuditScriptTests=[
+ ['Latin',/\p{Script=Latin}/u],['Greek',/\p{Script=Greek}/u],['Cyrillic',/\p{Script=Cyrillic}/u]
+] as const;
+function b20AuditSelectedScriptChanges(source:string){
+ const transitions:{line:number;column:number;from:string;to:string}[]=[];
+ let total=0;
+ for(const [i,line] of sourceLines(source).entries()){
+  let before='',column=0;
+  for(const c of line){
+   column++;
+   if(/\p{M}/u.test(c))continue;
+   const current=/\p{L}/u.test(c)?b20AuditScriptTests.find(([,script])=>script.test(c))?.[0]??'':'';
+   if(before&&current&&before!==current){
+    total++;
+    if(transitions.length<1000)transitions.push({line:i+1,column,from:before,to:current});
+   }
+   before=current;
+  }
+ }
+ return JSON.stringify({total,omitted:total-transitions.length,transitions},null,2);
+}
+function b20NormalizeUnorderedMarkers(source:string){
+ const rows=sourceLines(source),marker=rows.shift()?.trim()??'';
+ if(!['-','+','*'].includes(marker))throw Error('On the first line choose -, + or *.');
+ if(!rows.some(x=>x.trim()))throw Error('Enter Markdown on the lines after the marker.');
+ let fence='',comment=false;
+ return rows.map(line=>{
+  if(fence){fence=updateFence(line,fence);return line;}
+  if(comment||line.includes('<!--')){comment=!line.includes('-->');return line;}
+  fence=updateFence(line,'');
+  if(fence||/^ {0,3}([-*])(?:[ \t]*\1){2,}[ \t]*$/.test(line))return line;
+  return line.replace(/^( {0,3})[-+*](?=[ \t]+\S)/,'$1'+marker);
+ }).join('\n');
+}
+add('format-markdown-pipe-table','Format Markdown Pipe Table','Text','Align one existing outer-pipe Markdown table in source using code-point widths. Preserves alignment colons and escaped pipes. Rejects ragged rows and inline code; does not render the table.','|Item|Units|\n|---|---:|\n|Pen|2|',b20FormatPipeTable,'One Markdown table with outer pipes');
+add('audit-latin-greek-cyrillic-boundaries','Latin, Greek and Cyrillic Letter Boundary Audit','Text','Locate directly adjacent letters changing between Latin, Greek and Cyrillic. Combining marks are ignored between letters. Reports only line, column and script names; ordinary multilingual text may correctly trigger a result.','LatinAβ\nМир and hello',b20AuditSelectedScriptChanges,'Plain text to check');
+add('normalize-markdown-unordered-markers','Normalize Markdown Bullet Markers','Text','Choose -, + or * on line one to change basic unordered list marker styles outside top-level code fences, comments and horizontal rules. Preserves indentation and wording. Does not parse nested Markdown blocks; line endings become LF.','-\n* First\n  + Second\n---',b20NormalizeUnorderedMarkers,'Chosen marker on line 1, then Markdown');
+
+function csvDebitCreditBalance(source:string){
+ const {settings:[debit,credit],csv}=tableParts(source,2),{headers,rows}=boundedComparisonTable(csv);
+ const [d,c]=comparisonColumns(headers,[debit,credit].map(quoteCsv).join(','));
+ if(!rows.length)throw Error('Provide at least one data record.');
+ let debitTotal=BigInt(0),creditTotal=BigInt(0);
+ const bothPositive:number[]=[];
+ function amount(cell:string,row:number,side:string){
+  const value=cell.trim();
+  if(!value)return BigInt(0);
+  const m=/^\+?([0-9]{1,24})(?:\.([0-9]{1,12}))?$/u.exec(value);
+  if(!m)throw Error('Data record '+row+' has an invalid '+side+' amount. Use nonnegative plain decimals, up to 24 whole and 12 fractional digits.');
+  return BigInt(m[1]+(m[2]??'').padEnd(12,'0'));
+ }
+ function render(n:bigint){
+  const sign=n<BigInt(0)?'-':'',digits=(n<BigInt(0)?-n:n).toString().padStart(13,'0');
+  const fraction=digits.slice(-12).replace(/0+$/,'');
+  return sign+digits.slice(0,-12)+(fraction?'.'+fraction:'');
+ }
+ for(const [i,row] of rows.entries()){
+  const dv=amount(row[d],i+1,'debit'),cv=amount(row[c],i+1,'credit');
+  debitTotal+=dv;creditTotal+=cv;
+  if(dv>BigInt(0)&&cv>BigInt(0))bothPositive.push(i+1);
+ }
+ const balance=debitTotal-creditTotal;
+ return pretty({records:rows.length,totalDebit:render(debitTotal),totalCredit:render(creditTotal),debitMinusCredit:render(balance),balanced:balance===BigInt(0),bothPositiveRecords:bothPositive});
+}
+tableTool('csv-debit-credit-balance','CSV Debit and Credit Balance','Check whether two CSV amount columns balance using exact decimal arithmetic. Empty amounts are zero; negative amounts and currency marks are rejected. Lists rows where both sides are positive. It checks arithmetic, not accounts, currencies or bookkeeping validity.',['Debit column header','Credit column header'],'debit\ncredit\nentry,debit,credit\nA,1.10,\nB,,1.10',csvDebitCreditBalance,'json');
+
+function csvApplyValueMap(source:string){
+ const {settings:[name,raw],csv}=tableParts(source,2),{headers,rows}=boundedComparisonTable(csv),[field]=comparisonColumns(headers,quoteCsv(name));
+ if(!raw.trim()||raw.length>512)throw Error('Use a JSON mapping list up to 512 characters.');
+ let rules:unknown;
+ try{rules=JSON.parse(raw);}catch{throw Error('Enter a JSON list of pairs of strings.');}
+ if(!Array.isArray(rules)||!rules.length||rules.length>50)throw Error('Provide 1–50 mapping pairs.');
+ const mapping=new Map<string,string>();
+ for(const pair of rules){
+  if(!Array.isArray(pair)||pair.length!==2||pair.some(v=>typeof v!=='string'||/[\u0000\ud800-\udfff]/u.test(v)))throw Error('Use pairs of two valid strings.');
+  const [key,value]=pair as [string,string];
+  if(mapping.has(key))throw Error('Each source value must appear only once in the mapping.');
+  mapping.set(key,value);
+ }
+ return writeTable(headers,rows.map(row=>row.map((v,i)=>i===field?mapping.get(v)??v:v)));
+}
+tableTool('csv-value-map','CSV Value Map','Replace exact cell values in one CSV column using a JSON list of old/new string pairs. Applies each match once, preserves unmatched values and other columns, and distinguishes empty text from spaces. Import untrusted output as literal text.',['Column header','JSON list of old/new pairs'],'status\n[["Y","ready"],["N","hold"]]\nid,status\n001,Y\n002,N',csvApplyValueMap);
+
+function jsonPruneNullFields(source:string){
+ const root=inspectJsonTree(source);
+ if(root.kind!=='object'&&root.kind!=='array')throw Error('Enter one JSON object or array.');
+ function clean(node:InspectedNode){
+  for(const [key,child] of node.next){
+   if(node.kind==='object'&&child.kind==='null')node.next.delete(key);
+   else clean(child);
+  }
+ }
+ clean(root);
+ return displayJsonTree(root);
+}
+list.push({slug:'json-prune-null-fields',title:'JSON Null Field Pruner',category:'Data & spreadsheets',
+ description:'Remove explicit null-valued fields from all objects in a JSON object or array. Keeps null array slots, empty objects, false, zero and strings. Preserves numeric token digits while reformatting. Does not alter the source file.',
+ label:'JSON object or array',sample:'{"note":null,"list":[null,{"label":null,"id":9007199254740993}],"enabled":false}',
+ run:jsonPruneNullFields,table:{settings:[],format:'json'}});
 
 export const everydayTools:readonly Utility[]=list;
 export const everydayCategories=[...new Set(list.map(t=>t.category))];

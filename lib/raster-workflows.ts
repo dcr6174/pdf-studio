@@ -571,3 +571,31 @@ export async function pngChannelClippingAudit(file:File,low:number,high:number){
  const json=JSON.stringify(report,null,2)+'\n';
  return {summary:report.visiblePixels+' eligible pixels · '+report.transparentPixels+' fully transparent pixels skipped\n\n'+json,download:new Blob([json],{type:'application/json'}),filename:'pdf-studio-png-channel-clipping.json'};
 }
+
+export function alphaMorphology(data:Uint8ClampedArray,w:number,h:number,operation:string){
+ channelGeometry(data,w,h);
+ if(operation!=='Expand'&&operation!=='Contract')throw Error('Choose Expand or Contract.');
+ const out=new Uint8ClampedArray(data.length);
+ const sample=(x:number,y:number)=>x>=0&&x<w&&y>=0&&y<h?data[4*(y*w+x)+3]:0;
+ const reduce=operation==='Expand'?Math.max:Math.min;
+ for(let y=0;y<h;y++)for(let x=0;x<w;x++)
+  out[4*(y*w+x)+3]=reduce(sample(x,y),sample(x-1,y),sample(x+1,y),sample(x,y-1),sample(x,y+1));
+ return out;
+}
+export function lumaAlpha(data:Uint8ClampedArray,w:number,h:number){
+ channelGeometry(data,w,h);
+ const out=new Uint8ClampedArray(data.length);
+ for(let i=0;i<data.length;i+=4)
+  out[i+3]=Math.round((2126*data[i]+7152*data[i+1]+722*data[i+2])*data[i+3]/2_550_000);
+ return out;
+}
+export async function pngAlphaMorphology(file:File,operation:string){
+ const src=await decode(file);
+ const output=new ImageData(alphaMorphology(src.data,src.width,src.height,operation),src.width,src.height);
+ return {summary:src.width+' × '+src.height+' pixels · '+operation.toLowerCase()+' by one cross-neighborhood pixel',download:await png(output),filename:'pdf-studio-png-alpha-morphology.png'};
+}
+export async function pngLumaToAlpha(file:File){
+ const src=await decode(file);
+ const output=new ImageData(lumaAlpha(src.data,src.width,src.height),src.width,src.height);
+ return {summary:src.width+' × '+src.height+' pixels · brightness converted to opacity',download:await png(output),filename:'pdf-studio-png-luma-to-alpha.png'};
+}
