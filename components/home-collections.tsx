@@ -1,5 +1,7 @@
 'use client';
-import {useState} from 'react';
+import {DocumentFormatPair, type DocumentFormatName} from './document-format';
+import type {HomeTool} from '@/lib/home-catalog';
+import {useState, type MouseEvent} from 'react';
 import {ArrowRight, ArrowUpRight, AudioLines, Braces, Calculator, FileStack, FileText, ImageIcon, Palette} from 'lucide-react';
 import {collections, homeTools, pdfEntries} from '@/lib/home-catalog';
 import Link from '@/components/browser-link';
@@ -32,7 +34,7 @@ export function DocumentConverters() {
     </div>
     <div className="conversion-links">{conversions[format].map(([label, type, href, note]) =>
       <a key={href} href={href}>
-        <span className="conversion-format" aria-hidden="true">{sources[format]} <ArrowRight size={16}/> <b>{type.toUpperCase()}</b></span>
+        <DocumentFormatPair source={sources[format]} target={type as DocumentFormatName}/>
         <span className="conversion-copy"><b>{label}</b><small>{note}</small></span>
         <ArrowRight size={18} aria-hidden="true"/>
       </a>)}</div>
@@ -78,5 +80,18 @@ export function CollectionDirectory() {
           {collections[id].label}<ArrowUpRight size={14} aria-hidden="true"/></a></h3>
         {links.map(([name, href]) => <a key={name} href={canonicalPublicPath(href)}>{name}</a>)}
       </div>)}</div>
+  </section>;
+}
+
+export function ConversionShortcuts({onOpen}: {onOpen: (event: MouseEvent<HTMLAnchorElement>, tool: HomeTool) => void}) {
+  return <section className="conversion-shortcuts" aria-label="Convert a PDF">
+    <h2>Convert a PDF</h2>
+    {conversions.PDF.map(([label, format, href]) => {
+      const tool = pdfEntries.find(entry => entry.href === href)!;
+      return <a href={href} key={href} onClick={event => onOpen(event, tool)}>
+        <DocumentFormatPair source="PDF" target={format as DocumentFormatName}/>
+        <strong>{label}</strong><ArrowUpRight size={18}/>
+      </a>;
+    })}
   </section>;
 }
