@@ -1,12 +1,16 @@
 import resourceWorkerUrl from './pdf-resource-audit.worker.ts?worker&url';
-import type {inspectPdfEncodedSizes,inspectPdfFontResources} from './pdf-resource-audits';
+import type {inspectPdfEncodedSizes,inspectPdfFontResources,inspectPdfViewerLabels,inspectPdfLayerDefaults,inspectPdfOutputIntents} from './pdf-resource-audits';
 
-type Request={kind:'fonts'|'sizes';file:File};
-type Report=ReturnType<typeof inspectPdfEncodedSizes>|ReturnType<typeof inspectPdfFontResources>;
+type Reports={
+ fonts:ReturnType<typeof inspectPdfFontResources>;
+ sizes:ReturnType<typeof inspectPdfEncodedSizes>;
+ labels:ReturnType<typeof inspectPdfViewerLabels>;
+ layers:ReturnType<typeof inspectPdfLayerDefaults>;
+ intents:ReturnType<typeof inspectPdfOutputIntents>;
+};
 let cancelPrior:(()=>void)|undefined;
-export function readPdfResourceAudit(input:{kind:'fonts';file:File}):Promise<ReturnType<typeof inspectPdfFontResources>>;
-export function readPdfResourceAudit(input:{kind:'sizes';file:File}):Promise<ReturnType<typeof inspectPdfEncodedSizes>>;
-export function readPdfResourceAudit(input:Request){
+export function readPdfResourceAudit<Key extends keyof Reports>(input:{kind:Key;file:File}){
+ type Report=Reports[Key];
  cancelPrior?.();
  return new Promise<Report>((resolve,reject)=>{
   const worker=new Worker(new URL(resourceWorkerUrl,location.origin),{type:'module'});

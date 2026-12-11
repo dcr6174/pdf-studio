@@ -20,6 +20,7 @@ import {linearBarcodeTool} from './linear-barcode-info';
 import {retailSheetTool} from './retail-label-info';
 import {qrScanner} from './qr-scanner';
 import {seatingTool} from './exam-seating-info';
+import {classroomSheets} from './classroom-sheet-info';
 import {omrSheet} from './omr-sheet-info';
 import {findLabEntries, labEntries} from './lab-studios';
 import {audioTools} from './audio-tools';
@@ -72,6 +73,7 @@ const categoryTools = [
   entry(folderInspector, 'utilities', '/utilities/'),
   entry(xlsxInventory, 'utilities', '/utilities/'),
   entry(omrSheet, 'utilities', '/utilities/'),
+  ...classroomSheets.map(tool=>entry(tool, 'utilities', '/utilities/')),
   entry(csvChart, 'utilities', '/utilities/'),
   entry(csvFieldCompare, 'utilities', '/utilities/'),
   entry(zipManifestCompare, 'utilities', '/utilities/'),

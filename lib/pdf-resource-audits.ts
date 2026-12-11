@@ -1,4 +1,4 @@
-import {PDFArray,PDFContext,PDFDict,PDFName,PDFNull,PDFNumber,PDFObject,PDFObjectParser,PDFRef} from 'pdf-lib';
+import {PDFArray,PDFContext,PDFDict,PDFName,PDFNull,PDFNumber,PDFObject,PDFObjectParser,PDFRef,PDFHexString,PDFString} from 'pdf-lib';
 
 export const pdfResourceMaxBytes=8*1024*1024;
 const maxObjects=4000,maxTokens=180_000;
@@ -215,4 +215,167 @@ export function inspectPdfEncodedSizes(bytes:Uint8Array){
  }
  if(encodedStreamBytes>book.fileBytes)throw invalid();
  return {fileBytes:book.fileBytes,indexedObjects:book.entries.length,encodedStreams:largest.length,encodedStreamBytes,otherFileBytes:book.fileBytes-encodedStreamBytes,categories,largest:largest.sort((a,b)=>b.bytes-a.bytes||a.object-b.object).slice(0,10)};
+}
+
+const rootError=(topic:string)=>Error('This PDF contains invalid or unsupported '+topic+' entries.');
+function declarationArray(value:PDFObject|undefined,topic:string,limit:number){
+ if(value===undefined)return [];
+ if(!(value instanceof PDFArray)||value.size()>limit)throw rootError(topic);
+ return Array.from({length:value.size()},(_,i)=>value.get(i));
+}
+function declarationText(value:PDFObject|undefined,topic:string){
+ if(value===undefined)return undefined;
+ if(!(value instanceof PDFString||value instanceof PDFHexString))throw rootError(topic);
+ const decoded=value.decodeText();
+ if(decoded.length>320||Array.from(decoded).length>160)throw rootError(topic);
+ return decoded.replace(/[\p{Cc}\u061c\u200e\u200f\u202a-\u202e\u2066-\u2069]/gu,'�');
+}
+function declarativeInt(value:PDFObject|undefined,min:number,max:number,topic:string){
+ const num=value instanceof PDFNumber?value.asNumber():NaN;
+ if(!Number.isInteger(num)||num<min||num>max)throw rootError(topic);
+ return num;
+}
+function countOrderedPages(book:Book){
+ const seen=new Set<PDFDict>();
+ function walk(node:PDFObject|undefined,depth:number):number{
+  if(!(node instanceof PDFDict)||seen.has(node)||depth>28||seen.size>=2000)throw invalid();
+  seen.add(node);
+  const type=lookup(book,node,'Type');
+  if(type===key('Page'))return 1;
+  if(type!==key('Pages'))throw invalid();
+  const kids=declarationArray(lookup(book,node,'Kids'),'page tree',2000);
+  if(!kids.length)throw invalid();
+  let count=0;
+  for(const child of kids){
+   count+=walk(resolved(book,child),depth+1);
+   if(count>300)throw Error('Choose a PDF with at most 300 pages.');
+  }
+  if(declarativeInt(lookup(book,node,'Count'),1,300,'page tree')!==count)throw invalid();
+  return count;
+ }
+ return walk(lookup(book,book.root,'Pages'),0);
+}
+function romanLabel(value:number){
+ const symbols=[[1000,'M'],[900,'CM'],[500,'D'],[400,'CD'],[100,'C'],[90,'XC'],[50,'L'],[40,'XL'],[10,'X'],[9,'IX'],[5,'V'],[4,'IV'],[1,'I']] as const;
+ let result='';
+ for(const [n,label] of symbols)while(value>=n){result+=label;value-=n;}
+ return result;
+}
+export function inspectPdfViewerLabels(bytes:Uint8Array){
+ const book=readIndexed(bytes),pageCount=countOrderedPages(book),topic='viewer page label';
+ const tree=lookup(book,book.root,'PageLabels');
+ const seen=new Set<PDFDict>();
+ const rules=new Map<number,{style:string;start:number;prefix:string}>();
+ function visit(node:PDFObject|undefined,depth:number):[number,number]{
+  if(!(node instanceof PDFDict)||seen.has(node)||depth>20||seen.size>=600)throw rootError(topic);
+  seen.add(node);
+  const kids=lookup(book,node,'Kids'),nums=lookup(book,node,'Nums');
+  if((kids===undefined)===(nums===undefined))throw rootError(topic);
+  let low=-1,high=-1;
+  if(nums!==undefined){
+   const values=declarationArray(nums,topic,pageCount*2);
+   if(!values.length||values.length%2)throw rootError(topic);
+   for(let i=0;i<values.length;i+=2){
+    const position=declarativeInt(resolved(book,values[i]),0,pageCount-1,topic);
+    if(position<=high||rules.has(position))throw rootError(topic);
+    if(low===-1)low=position;
+    high=position;
+    const rule=resolved(book,values[i+1]);
+    if(!(rule instanceof PDFDict))throw rootError(topic);
+    const raw=lookup(book,rule,'S'),style=raw===undefined?'':named(raw);
+    if(style===undefined||!['','D','R','r','A','a'].includes(style))throw rootError(topic);
+    const st=lookup(book,rule,'St');
+    const start=st===undefined?1:declarativeInt(st,1,style.toUpperCase()==='R'?3999:1_000_000,topic);
+    rules.set(position,{style,start,prefix:declarationText(lookup(book,rule,'P'),topic)??''});
+   }
+  }else{
+   const children=declarationArray(kids,topic,pageCount);
+   if(!children.length)throw rootError(topic);
+   for(const child of children){
+    const [from,to]=visit(resolved(book,child),depth+1);
+    if(from<=high)throw rootError(topic);
+    if(low===-1)low=from;
+    high=to;
+   }
+  }
+  const rawLimits=lookup(book,node,'Limits');
+  if(rawLimits!==undefined){
+   const limits=declarationArray(rawLimits,topic,2);
+   if(limits.length!==2||declarativeInt(resolved(book,limits[0]),0,pageCount-1,topic)!==low||declarativeInt(resolved(book,limits[1]),0,pageCount-1,topic)!==high)throw rootError(topic);
+  }
+  return [low,high];
+ }
+ if(tree!==undefined&&visit(tree,0)[0]!==0)throw rootError(topic);
+ let active={style:'D',start:1,prefix:''},offset=0;
+ const positionsByLabel=new Map<string,number[]>();
+ const pages=Array.from({length:pageCount},(_,i)=>{
+  const next=rules.get(i);
+  if(next){active=next;offset=i;}
+  const n=active.start+i-offset;
+  if((active.style.toUpperCase()==='R'&&n>3999)||(active.style.toUpperCase()==='A'&&n>26*32))throw rootError(topic);
+  const suffix=active.style==='D'?String(n):active.style==='R'?romanLabel(n):active.style==='r'?romanLabel(n).toLowerCase():active.style==='A'||active.style==='a'?String.fromCharCode((active.style==='A'?65:97)+(n-1)%26).repeat(Math.ceil(n/26)):'';
+  const label=active.prefix+suffix;
+  const positions=positionsByLabel.get(label)??[];
+  positions.push(i+1);positionsByLabel.set(label,positions);
+  return {position:i+1,label};
+ });
+ return {pageCount,usesViewerLabels:tree!==undefined,pages,duplicateLabels:[...positionsByLabel].filter(([,positions])=>positions.length>1).map(([label,positions])=>({label,positions}))};
+}
+
+export function inspectPdfLayerDefaults(bytes:Uint8Array){
+ const book=readIndexed(bytes),topic='layer';
+ const properties=lookup(book,book.root,'OCProperties');
+ if(properties===undefined)return {layerCount:0,baseState:null,automaticRules:0,alternateConfigurations:0,layers:[]};
+ if(!(properties instanceof PDFDict))throw rootError(topic);
+ const config=lookup(book,properties,'D');
+ if(!(config instanceof PDFDict))throw rootError(topic);
+ const declared=declarationArray(lookup(book,properties,'OCGs'),topic,500);
+ const base=lookup(book,config,'BaseState'),baseState=base===undefined?'ON':named(base);
+ if(baseState!=='ON'&&baseState!=='OFF'&&baseState!=='Unchanged')throw rootError(topic);
+ const known=new Set<PDFRef>();
+ for(const ref of declared){
+  if(!(ref instanceof PDFRef)||known.has(ref))throw rootError(topic);
+  known.add(ref);
+ }
+ function refs(config:PDFDict,prop:string){
+  const result=new Set<PDFRef>();
+  for(const ref of declarationArray(lookup(book,config,prop),topic,500)){
+   if(!(ref instanceof PDFRef)||!known.has(ref)||result.has(ref))throw rootError(topic);
+   result.add(ref);
+  }
+  return result;
+ }
+ const on=refs(config,'ON'),off=refs(config,'OFF'),locked=refs(config,'Locked');
+ const layers=[...known].map(ref=>{
+  const layer=resolved(book,ref);
+  if(!(layer instanceof PDFDict)||lookup(book,layer,'Type')!==key('OCG'))throw rootError(topic);
+  const name=declarationText(lookup(book,layer,'Name'),topic);
+  if(name===undefined||on.has(ref)&&off.has(ref))throw rootError(topic);
+  const override=on.has(ref)?'ON':off.has(ref)?'OFF':null;
+  const defaultState=override??baseState;
+  return {name,object:ref.objectNumber,generation:ref.generationNumber,defaultState,override,locked:locked.has(ref)};
+ });
+ return {layerCount:layers.length,baseState,automaticRules:declarationArray(lookup(book,config,'AS'),topic,500).length,alternateConfigurations:declarationArray(lookup(book,properties,'Configs'),topic,100).length,layers};
+}
+
+export function inspectPdfOutputIntents(bytes:Uint8Array){
+ const book=readIndexed(bytes),topic='output intent';
+ const list=declarationArray(lookup(book,book.root,'OutputIntents'),topic,50);
+ const intents=list.map((item,i)=>{
+  const obj=resolved(book,item);
+  if(!(obj instanceof PDFDict))throw rootError(topic);
+  const type=lookup(book,obj,'Type');
+  if(type!==undefined&&type!==key('OutputIntent'))throw rootError(topic);
+  const subtype=clean(named(lookup(book,obj,'S')));
+  const conditionIdentifier=declarationText(lookup(book,obj,'OutputConditionIdentifier'),topic);
+  if(!subtype||conditionIdentifier===undefined)throw rootError(topic);
+  const profile=obj.get(key('DestOutputProfile')), external=lookup(book,obj,'DestOutputProfileRef');
+  if(external!==undefined&&!(external instanceof PDFDict)||profile!==undefined&&external!==undefined)throw rootError(topic);
+  const payload=profile instanceof PDFRef?book.byRef.get(profile):undefined;
+  if(profile!==undefined&&(!(payload?.object instanceof PDFDict)||!payload.stream))throw rootError(topic);
+  const profileDict=payload?.object;
+  const channelValue=profileDict instanceof PDFDict?lookup(book,profileDict,'N'):undefined;
+  return {index:i+1,subtype,conditionIdentifier,profile:payload?'Embedded stream present':external?'External profile declaration':'None declared',encodedBytes:payload?.stream??null,declaredChannels:channelValue===undefined?null:declarativeInt(channelValue,1,15,topic)};
+ });
+ return {intentCount:intents.length,intents};
 }
