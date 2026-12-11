@@ -28,17 +28,22 @@ const {designCalendarGuides}=await import(asModule(await readFile(new URL('lib/d
 const {practicalUtilityGuides}=await import(asModule(await readFile(new URL('lib/practical-utility-guides.ts',root),'utf8')));
 const {localDataGuides}=await import(asModule(await readFile(new URL('lib/local-data-guides.ts',root),'utf8')));
 const {textScheduleGuides}=await import(asModule(await readFile(new URL('lib/text-schedule-guides.ts',root),'utf8')));
+const {proofPlanningGuides}=await import(asModule(await readFile(new URL('lib/proof-planning-guides.ts',root),'utf8')));
+const {delimitedDataGuides}=await import(asModule(await readFile(new URL('lib/delimited-data-guides.ts',root),'utf8')));
 const {privacyNetworkGuides}=await import(asModule(await readFile(new URL('lib/privacy-network-guides.ts',root),'utf8')));
 const {subtitleOffsetGuides}=await import(asModule(await readFile(new URL('lib/subtitle-offset-guides.ts',root),'utf8')));
 const {srtTrackGuides}=await import(asModule(await readFile(new URL('lib/srt-track-guides.ts',root),'utf8')));
+const {srtClipCopyGuides}=await import(asModule(await readFile(new URL('lib/srt-clip-and-copy-guides.ts',root),'utf8')));
 const {srtReadingLoadGuides}=await import(asModule(await readFile(new URL('lib/srt-reading-load-guides.ts',root),'utf8')));
 const {subtitleRepairGuides}=await import(asModule(await readFile(new URL('lib/subtitle-repair-guides.ts',root),'utf8')));
 const {pngMetadataGuides}=await import(asModule(await readFile(new URL('lib/png-metadata-guides.ts',root),'utf8')));
 const {docxStructuredGuides}=await import(asModule(await readFile(new URL('lib/docx-structured-guides.ts',root),'utf8')));
+const {docxMarkdownGuides}=await import(asModule(await readFile(new URL('lib/docx-markdown-guides.ts',root),'utf8')));
 const {docxPageSetupGuides}=await import(asModule(await readFile(new URL('lib/docx-page-setup-guides.ts',root),'utf8')));
 const {powerpointVisualGuides}=await import(asModule(await readFile(new URL('lib/powerpoint-visual-guides.ts',root),'utf8')));
 const {csvHeaderGuides}=await import(asModule(await readFile(new URL('lib/csv-header-guides.ts',root),'utf8')));
 const {pdfStructureGuides}=await import(asModule(await readFile(new URL('lib/pdf-structure-guides.ts',root),'utf8')));
+const {pdfResourceAuditGuides}=await import(asModule(await readFile(new URL('lib/pdf-resource-audit-guides.ts',root),'utf8')));
 const {pdfPrintBleedGuides}=await import(asModule(await readFile(new URL('lib/pdf-print-bleed-guides.ts',root),'utf8')));
 const fileSource=await readFile(new URL('lib/file-tools.ts',root),'utf8');
 const {fileTools}=await import(asModule(fileSource));
@@ -83,13 +88,22 @@ const {colorWorkshopTools,colorWorkshopGuides}=await import(asModule(await readF
 const colorWorkshopSources=await Promise.all(['lib/color-workshop-info.ts','lib/color-workshop.ts','lib/image-compare.ts','components/color-workshop.tsx','components/color-workshop-page.tsx','components/color-workshop.css'].map(path=>readFile(new URL(path,root),'utf8')));
 for(const tool of colorWorkshopTools)pages.push({path:'/utilities/'+tool.slug,content:colorWorkshopSources.join('')+await readFile(new URL('app/utilities/'+tool.slug+'/page.tsx',root),'utf8')});
 pages.push(...colorWorkshopGuides.map(g=>({path:'/utilities/guides/'+g.slug,content:JSON.stringify(g)})));
-pages.push(...[...designCalendarGuides,...practicalUtilityGuides,...csvPseudonymizerGuides,...privacyNetworkGuides,...subtitleRepairGuides,...subtitleOffsetGuides,...csvHeaderGuides,...jpegExifGuides,...powerpointVisualGuides,...localDataGuides,...textScheduleGuides,...docxPageSetupGuides,...pngMetadataGuides,...srtReadingLoadGuides,...pdfPrintBleedGuides,...srtTrackGuides,...pdfStructureGuides,...docxStructuredGuides].map(g=>({path:'/utilities/guides/'+g.slug,content:JSON.stringify(g)})));
+const {imageProofTools,imageProofGuides}=await import(asModule(await readFile(new URL('lib/image-proof-info.ts',root),'utf8')));
+const imageProofSources=await Promise.all(['lib/image-proof-info.ts','lib/image-proof.ts','lib/image-compare.ts','components/image-proof.tsx','components/image-proof-page.tsx','components/image-proof.css'].map(path=>readFile(new URL(path,root),'utf8')));
+for(const tool of imageProofTools)pages.push({path:'/utilities/'+tool.slug,content:imageProofSources.join('')+await readFile(new URL('app/utilities/'+tool.slug+'/page.tsx',root),'utf8')});
+pages.push(...imageProofGuides.map(g=>({path:'/utilities/guides/'+g.slug,content:JSON.stringify(g)})));
+pages.push(...[...designCalendarGuides,...practicalUtilityGuides,...csvPseudonymizerGuides,...privacyNetworkGuides,...subtitleRepairGuides,...subtitleOffsetGuides,...csvHeaderGuides,...jpegExifGuides,...powerpointVisualGuides,...localDataGuides,...textScheduleGuides,...proofPlanningGuides,...docxPageSetupGuides,...pngMetadataGuides,...srtReadingLoadGuides,...pdfPrintBleedGuides,...srtTrackGuides,...pdfStructureGuides,...docxStructuredGuides,...delimitedDataGuides,...srtClipCopyGuides,...docxMarkdownGuides,...pdfResourceAuditGuides].map(g=>({path:'/utilities/guides/'+g.slug,content:JSON.stringify(g)})));
 const fileEnginePaths={
+ 'srt-clip-excerpt':['lib/srt-clip-and-copy.ts'],
+ 'srt-replace-cue-text':['lib/srt-clip-and-copy.ts'],
+ 'pdf-font-resource-inspector':['lib/pdf-resource-audits.ts','lib/pdf-resource-audit-client.ts','lib/pdf-resource-audit.worker.ts'],
+ 'pdf-encoded-size-analyzer':['lib/pdf-resource-audits.ts','lib/pdf-resource-audit-client.ts','lib/pdf-resource-audit.worker.ts'],
  'pdf-annotation-inventory':['lib/pdf-structure-reviews.ts','lib/pdf-structure-client.ts','lib/pdf-structure.worker.ts'],
  'pdf-form-structure-compare':['lib/pdf-structure-reviews.ts','lib/pdf-structure-client.ts','lib/pdf-structure.worker.ts'],
  'pdf-print-bleed-audit':['lib/pdf-print-bleed-audit.ts','lib/pdf-print-bleed-client.ts','lib/pdf-print-bleed.worker.ts'],
  'png-metadata-audit':['lib/png-metadata-audit.ts'],
  'docx-page-setup-audit':['lib/docx-page-setup.ts'],
+ 'docx-to-markdown':['lib/docx-page-setup.ts','lib/docx-markdown.ts'],
  'docx-structured-to-pdf':['lib/docx-page-setup.ts','lib/docx-structured-pdf.ts'],
 };
 for(const t of fileTools){

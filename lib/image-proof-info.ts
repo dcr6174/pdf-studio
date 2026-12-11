@@ -1,0 +1,26 @@
+export const imageProofTools=[
+ {slug:'image-color-vision',category:'Design',title:'Image Color Vision Preview',description:'Compare an original still JPG or PNG with approximate protanopia, deuteranopia and tritanopia simulations. Export a local PNG proof.'},
+ {slug:'image-to-ascii',category:'Design',title:'Image to ASCII Art',description:'Turn a still JPG or PNG into plain-text art for a monospace editor or terminal. Preview and download it locally.'},
+] as const;
+export const imageProofGuides=[
+ {tool:'image-color-vision',slug:'review-red-green-status-badges',title:'Review red and green status badges without relying on a hue',
+  input:'An opaque 48 × 24 PNG with a red left tile and a green right tile. Select Deuteranopia.',
+  sampleAsset:'/samples/color-proof-status-v1.png',sampleLabel:'Download the status tile fixture',expected:'48 × 24 PNG; the red tile becomes RGB (163, 144, 0) and the green tile becomes RGB (239, 214, 58).',
+  steps:['Open the preview and use Try status tiles or choose the PNG manually. Set the model to Deuteranopia.','Compare the two panels. The hues become closer, though this example retains a difference in brightness. Check the PNG dimensions after download.'],
+  interpretation:'Keep a text label or different symbol on each badge so users do not need to distinguish green from red. Passing this visual review does not guarantee accessibility.'},
+ {tool:'image-color-vision',slug:'review-blue-yellow-overlay-with-transparency',title:'Check a blue and yellow overlay while preserving transparency',
+  input:'A 48 × 24 PNG with opaque blue and yellow blocks separated by a transparent band. Select Tritanopia.',
+  sampleAsset:'/samples/color-proof-overlay-v1.png',sampleLabel:'Download the transparent overlay fixture',expected:'48 × 24 PNG; blue becomes RGB (0, 107, 150), yellow becomes RGB (255, 238, 217), and the middle remains transparent.',
+  steps:['Load Try transparent overlay and select Tritanopia. Compare hue and apparent separation in both previews.','Download the proof and open it over the background planned for the actual artwork. The checkerboard in the preview is not baked into the PNG.'],
+  interpretation:'This is a quick review of two simulated colors and the preserved alpha channel. The real page backdrop and viewer both affect perceived separation.'},
+ {tool:'image-to-ascii',slug:'turn-a-badge-into-a-monospaced-readme',title:'Turn a black-and-white badge into plain text for a README',
+  input:'A 48 × 24 PNG with a four-sided black frame and white interior. Select 24 columns and Dark characters on light.',
+  sampleAsset:'/samples/ascii-proof-frame-v1.png',sampleLabel:'Download the frame fixture',expected:'24 columns × 6 rows. Top and bottom contain 24 @ characters. The four middle rows have six @ characters on each edge and 12 spaces in the middle.',
+  steps:['Use Try bordered badge. Choose 24 columns with Dark characters on light. Verify the border is recognizable in the preview.','Download the TXT and paste any line into a fixed-width editor. For Markdown, use a fenced code block to preserve spaces.'],
+  interpretation:'The glyphs encode brightness, not edges or object recognition. Plain text remains editable, and fonts with different cell proportions may render it taller or shorter.'},
+ {tool:'image-to-ascii',slug:'use-a-transparent-icon-on-a-dark-terminal',title:'Prepare a transparent icon for a dark terminal',
+  input:'A 48 × 24 PNG with a white vertical stripe in the middle and fully transparent sides. Select 48 columns and Light characters on dark.',
+  sampleAsset:'/samples/ascii-proof-stripe-v1.png',sampleLabel:'Download the transparent stripe fixture',expected:'48 columns × 12 rows. Each row contains 12 spaces, 24 @ characters and 12 spaces.',
+  steps:['Load Try transparent stripe and set 48 columns with Light characters on dark. The preview uses a dark background to match the setting.','Download the TXT and open it in a dark fixed-width terminal viewer or editor. Do not trim trailing spaces if the precise grid width matters.'],
+  interpretation:'The transparent margin is composited over black, so it produces blank cells; white becomes the densest glyph. The .txt contains no terminal control sequences or styling markup.'},
+] as const;

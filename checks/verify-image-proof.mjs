@@ -1,0 +1,17 @@
+import assert from 'node:assert/strict';
+import {simulateVision,simulationSize,asciiSize,imageAscii} from '../lib/image-proof.ts';
+import {imageProofGuides} from '../lib/image-proof-info.ts';
+assert.deepEqual(simulationSize(300,500),[300,500]);
+assert.deepEqual(simulationSize(4096,4),[800,1]);
+assert.deepEqual(asciiSize(48,24,48),[48,12]);
+assert.deepEqual(asciiSize(1,4000,96),[96,120]);
+assert.throws(()=>asciiSize(400,10,120),/valid image/);
+assert.throws(()=>simulateVision(new Uint8ClampedArray(3),'protanopia'),/valid preview/);
+assert.deepEqual([...simulateVision(Uint8ClampedArray.from([255,0,0,126]),'protanopia')],[109,95,0,126]);
+assert.deepEqual([...simulateVision(Uint8ClampedArray.from([0,255,0,255]),'deuteranopia')],[239,214,58,255]);
+assert.deepEqual([...simulateVision(Uint8ClampedArray.from([0,0,255,255]),'tritanopia')],[0,107,150,255]);
+const a=Uint8ClampedArray.from([0,0,0,255,255,255,255,255,0,0,0,0]);
+assert.equal(imageAscii(a,3,1,false),'@  \n');
+assert.equal(imageAscii(a,3,1,true),' @ \n');
+for(const slug of ['image-color-vision','image-to-ascii'])assert.equal(imageProofGuides.filter(g=>g.tool===slug).length,2);
+console.log('PASS: full-strength model colors, alpha, width/height caps, ASCII polarity and all four guide entries.');

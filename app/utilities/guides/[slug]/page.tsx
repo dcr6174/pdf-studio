@@ -1,3 +1,4 @@
+import {imageProofTools} from '@/lib/image-proof-info';
 import Link from '@/components/browser-link';
 import {SiteFrame} from '@/components/site-frame';
 import {colorWorkshopTools} from '@/lib/color-workshop-info';
@@ -16,7 +17,7 @@ export async function generateMetadata({params}:{params:Promise<{slug:string}>})
  return g?pageMeta(base+g.slug,g.title,g.interpretation):{};
 }
 export default async function EverydayGuide({params}:{params:Promise<{slug:string}>}){
- const g=getGuide((await params).slug),tool=g&&(getEverydayTool(g.tool)??getFileTool(g.tool)??colorWorkshopTools.find(t=>t.slug===g.tool));
+ const g=getGuide((await params).slug),tool=g&&(getEverydayTool(g.tool)??getFileTool(g.tool)??[...colorWorkshopTools,...imageProofTools].find(t=>t.slug===g.tool));
  if(!g||!tool)notFound();
  const related=utilityWorkedGuides.find(next=>next.tool===g.tool&&next.slug!==g.slug);
  return <SiteFrame><main className="design-guide-page"><article className="utility-guide">

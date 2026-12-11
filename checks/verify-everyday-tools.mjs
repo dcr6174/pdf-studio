@@ -1,3 +1,5 @@
+import {proofPlanningGuides} from '../lib/proof-planning-guides.ts';
+import {delimitedDataGuides} from '../lib/delimited-data-guides.ts';
 import {textScheduleGuides} from '../lib/text-schedule-guides.ts';
 import assert from 'node:assert/strict';
 import ts from 'typescript';
@@ -5,7 +7,7 @@ import {localDataGuides} from '../lib/local-data-guides.ts';
 import {csvPseudonymizerGuides} from '../lib/csv-pseudonymizer-guides.ts';
 import {indiaSalaryTax2026,everydayTools, everydayCategories, runEverydayTool, searchEverydayTools} from '../lib/everyday-tools.ts';
 import {PDF_TOOL_COUNT} from '../lib/tools.ts';
-assert.equal(everydayTools.length,785,'registered utility inventory');
+assert.equal(everydayTools.length,793,'registered utility inventory');
 assert.equal(new Set(everydayTools.map(t=>t.slug)).size,everydayTools.length,'unique utility routes');
 assert.equal(new Set(everydayTools.map(t=>t.description)).size,everydayTools.length,'distinct utility descriptions');
 assert.ok(PDF_TOOL_COUNT+everydayTools.length>=600,'combined PDF and utility catalogue reaches 600');
@@ -19,6 +21,57 @@ for(const t of everydayTools){
  assert.ok(!/^(NaN|Infinity|-Infinity|undefined)$/.test(result),t.slug+' has a valid sample output');
 }
 const run=runEverydayTool;
+{
+ for(const g of proofPlanningGuides)assert.equal(await run(g.tool,g.input),g.expected,g.slug);
+ const repeated=s=>run('adjacent-word-finder',s).then(JSON.parse);
+ assert.equal((await repeated('caf\u00e9 cafe\u0301')).repetitions,1);
+ assert.equal((await repeated('yes\nYes\nno, no')).repetitions,0);
+ assert.equal((await repeated(Array(203).fill('again').join(' '))).omitted,2);
+ const allocation=s=>run('whole-unit-allocation',s).then(JSON.parse);
+ assert.equal((await allocation('999999999999\nA | 999999999.9999\nB | 999999999.9999')).allocations[0].units,500000000000);
+ await assert.rejects(()=>allocation('5\nA | 0\nB | 0'),/positive/);
+ await assert.rejects(()=>allocation('5\nA | 1\nA | 2'),/unique/);
+ const grade=s=>run('final-grade-target',s).then(JSON.parse);
+ assert.equal((await grade('80 30 81.01')).requiredFinalPercent,83.37);
+ assert.equal((await grade('98 10 75')).requiredFinalPercent,0);
+ await assert.rejects(()=>grade('80 0 85'),/greater than zero/);
+ const recipe=s=>run('recipe-scale-exact',s);
+ assert.equal(await recipe('3 2\n0 | grams salt\n9.375 | cups water'),'0 | grams salt\n6 1/4 | cups water');
+ await assert.rejects(()=>recipe('10 0\n1 | gram salt'),/positive whole/);
+ await assert.rejects(()=>recipe('4 8\n1/0 | cup syrup'),/denominator/);
+ const time=s=>run('whole-frame-timecode-span',s).then(JSON.parse);
+ assert.equal((await time('50 00:00:00:49 00:00:01:00')).frames,1);
+ await assert.rejects(()=>time('29.97 00:00:00:00 00:01:00:00'),/whole fps/);
+ await assert.rejects(()=>time('25 00:00:01:25 00:00:02:00'),/out of range/);
+ const bins=s=>run('decimal-frequency-bins',s).then(JSON.parse);
+ assert.equal((await bins('-0.2 0.1 0.3\n0.100000')).bins[1].count,1);
+ await assert.rejects(()=>bins('0 0.0 1\n0.5'),/strictly increase/);
+ await assert.rejects(()=>bins('0 1\nNaN'),/ordinary signed decimals/);
+ for(const {tool,input,expected,slug} of delimitedDataGuides)assert.equal(await run(tool,input),expected,slug);
+ const delimited=input=>run('delimited-text-converter',input);
+ assert.equal(await delimited('Comma\nPipe\na,b\r\n"x|y","inner\r\nline"\r\n-12.5,001'), 'a|b\r\n"x|y"|"inner\r\nline"\r\n-12.5|001\r\n');
+ assert.equal(await delimited('Tab\nSemicolon\na\tb\nc\t"d;e"'), 'a;b\r\nc;"d;e"\r\n');
+ assert.equal(await delimited('Comma\nTab\na,b\n"",""'), 'a\tb\r\n""\t""\r\n');
+ await assert.rejects(()=>delimited('Comma\nTab\na,b\n"bad,unclosed'),/close the quoted/);
+ await assert.rejects(()=>delimited('Comma\nTab\na,b\n"valid" junk,bad'),/after the closing quote/);
+ await assert.rejects(()=>delimited('Comma\nTab\na,b\n"＝2",ok'),/formula/);
+ await assert.rejects(()=>delimited('Comma\nTab\na,b\n"　\u200b@BOGUS",ok'),/formula/);
+ await assert.rejects(()=>delimited('Pipe\nComma\na|b\nx'),/expected 2/);
+ await assert.rejects(()=>delimited('Pipe\nComma\n'+['x'].concat(Array(101).fill('x')).join('|')),/100 columns/);
+ await assert.rejects(()=>delimited('Comma\nComma\na,b'),/two different/);
+ const audit=(rules,csv)=>run('csv-field-rule-audit',JSON.stringify(rules)+'\n'+csv).then(JSON.parse);
+ const date={fields:[['a','date?'],['b','date']],atMost:[['a','b']]};
+ assert.equal((await audit(date,'a,b\n,2028-02-29')).issueCount,0);
+ assert.equal((await audit(date,'a,b\n2028-02-29,1900-02-29')).issueCount,1);
+ assert.equal((await audit(date,'a,b\n2000-02-29,2000-02-29')).issueCount,0);
+ const number={fields:[['needle','integer'],['limit','decimal']],atMost:[['needle','limit']]};
+ assert.equal((await audit(number,'needle,limit\n-999999999999,-999999999998.999999')).issueCount,0);
+ assert.equal((await audit(number,'needle,limit\n999999999999,999999999998.999999')).issueCount,1);
+ assert.equal((await audit(number,'needle,limit\n'+Array(105).fill('bad,bad').join('\n'))).omitted,110);
+ await assert.rejects(()=>audit({fields:[['a','text'],['b','date']],atMost:[['a','b']]},'a,b\nA,2026-12-11'),/typed numbers or two typed dates/);
+ await assert.rejects(()=>audit(number,'needle,needle\n1,2'),/distinct nonempty/);
+}
+
 {
  for(const {tool,input,expected,slug} of textScheduleGuides)assert.equal(await run(tool,input),expected,slug);
  const toc=input=>run('markdown-toc',input);
@@ -329,7 +382,7 @@ await assert.rejects(()=>run('csv-trim-cells','a,a\n1,2'));
 assert.equal(await run('csv-deduplicate-rows','a,b\n"two\nlines",1\n"two\nlines",1'),'a,b\n"two\nlines",1');
 console.log('PASS: 14 data tools, CSV quoting, Unicode, exact cell values and spreadsheet column bounds.');
 
-assert.equal(searchEverydayTools('', 'Data & spreadsheets').length,37);
+assert.equal(searchEverydayTools('', 'Data & spreadsheets').length,39);
 assert.equal(await run('csv-dedupe-keys','a,b\na,b,value\n"x,y",z,first\nx,"y,z",second\n"x,y",z,third'),'a,b,value\r\n"x,y",z,first\r\nx,"y,z",second');
 assert.equal(await run('csv-fill-blanks','city\nUnknown\nname,city\nAsha,\nDevi,Delhi'),'name,city\r\nAsha,Unknown\r\nDevi,Delhi');
 assert.equal(await run('csv-mask-columns','email\nname,email\nA,private@example.com\nB,'),'name,email\r\nA,[masked]\r\nB,');

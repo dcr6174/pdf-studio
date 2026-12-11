@@ -109,9 +109,11 @@ export function EverydayWorkspace({slug:routeSlug}:{slug:string}){
  const [gstMode,setGstMode]=useState<'gst-inclusive'|'gst-exclusive'|null>(null);
  const slug=gstMode??routeSlug;
  const gst=routeSlug==='gst-inclusive'||routeSlug==='gst-exclusive', instantRupeeResult=rupeeCalculators.has(slug);
+ const delimiterTool=slug==='delimited-text-converter',rulesTool=slug==='csv-field-rule-audit';
+ const delimiterChoices=['Comma','Tab','Semicolon','Pipe'];
  const tool=getEverydayTool(slug);
  const liveConfig=liveCalculatorConfig[slug];
- const [input,setInput]=useState(''),[parts,setParts]=useState<string[]>(()=>liveConfig&&tool?tool.sample.split(/\s+/):[]),[output,setOutput]=useState(''),[error,setError]=useState(''),[done,setDone]=useState(false),[busy,setBusy]=useState(false),[notice,setNotice]=useState('');
+ const [input,setInput]=useState(''),[parts,setParts]=useState<string[]>(()=>delimiterTool?['Comma','Tab']:liveConfig&&tool?tool.sample.split(/\s+/):[]),[output,setOutput]=useState(''),[error,setError]=useState(''),[done,setDone]=useState(false),[busy,setBusy]=useState(false),[notice,setNotice]=useState('');
  const request=useRef(0),outputRef=useRef<HTMLTextAreaElement>(null),resultPane=useRef<HTMLDivElement>(null),fileRef=useRef<HTMLInputElement>(null);
  useEffect(()=>{
   if(done&&window.matchMedia('(max-width: 710px)').matches)resultPane.current?.scrollIntoView({block:'nearest'});
@@ -136,7 +138,7 @@ export function EverydayWorkspace({slug:routeSlug}:{slug:string}){
  }
  const visibleOutput=print||instantRupeeResult?printValue:output,visibleError=print||instantRupeeResult?printError:error;
  const canClear=!!input||parts.some(Boolean)||done||!!error;
- const action=slug==='csv-pseudonymizer'?'Replace selected IDs':isConversion?'Convert':tool.category==='Calculators'?'Calculate':'Run tool';
+ const action=delimiterTool?'Change delimiter':rulesTool?'Check field rules':slug==='csv-pseudonymizer'?'Replace selected IDs':isConversion?'Convert':tool.category==='Calculators'?'Calculate':'Run tool';
  function resetResult(){request.current++;setOutput('');setDone(false);setError('');setNotice('');setBusy(false);}
  function change(s:string){resetResult();setInput(s);}
  async function process(raw:string){
@@ -153,14 +155,14 @@ export function EverydayWorkspace({slug:routeSlug}:{slug:string}){
  async function importFile(file:File|undefined){
   if(!file)return;
   const pseudonymizer=slug==='csv-pseudonymizer';
-  if(pseudonymizer||invisibles||['json-lines-audit','json-duplicate-key-audit','json-structural-diff','json-to-typescript'].includes(slug))change('');
+  if(pseudonymizer||delimiterTool||rulesTool||invisibles||['json-lines-audit','json-duplicate-key-audit','json-structural-diff','json-to-typescript'].includes(slug))change('');
   const current=++request.current;
   setBusy(false);
   try{
    if(file.size>maxInput*4)throw Error('Choose a text file with up to 200,000 characters.');
    if(pseudonymizer&&file.size>200000)throw Error('Choose a UTF-8 CSV file with up to 200,000 bytes.');
    let text:string;
-   if(pseudonymizer||invisibles||slug==='json-lines-audit'||slug==='json-duplicate-key-audit'||slug==='json-structural-diff'||slug==='json-to-typescript'){
+   if(pseudonymizer||delimiterTool||rulesTool||invisibles||slug==='json-lines-audit'||slug==='json-duplicate-key-audit'||slug==='json-structural-diff'||slug==='json-to-typescript'){
     const data=await file.arrayBuffer();
     try{text=new TextDecoder('utf-8',{fatal:true,ignoreBOM:slug==='json-lines-audit'||invisibles}).decode(data);}
     catch{throw Error(pseudonymizer?'This file is not UTF-8 CSV. Export as UTF-8 and try again.':'This file is not UTF-8 text. Export as UTF-8 and try again.');}
@@ -176,10 +178,10 @@ export function EverydayWorkspace({slug:routeSlug}:{slug:string}){
   catch{if(current===request.current){outputRef.current?.focus();outputRef.current?.select();setNotice('Result selected. Copy it using your device.');}}
  }
  const csvOutput=['json-to-csv','tsv-to-csv','csv-transpose','csv-sort-rows','csv-deduplicate-rows','csv-remove-blank-rows','csv-trim-cells','csv-select-columns','csv-rename-column','csv-filter-equals','csv-group-count','csv-group-sum','csv-add-row-number','fixed-width-to-csv'].includes(slug);
- const extension=table?.format??(csvOutput?'csv':['csv-column-statistics','csv-missing-values','csv-to-json','json-duplicate-key-audit','json-lines-audit','json-structural-diff','billable-session-summary','markdown-link-inventory','invisible-unicode-audit','common-availability','binary-confusion-table'].includes(slug)?'json':slug==='markdown-toc'?'md':slug==='csv-to-html-table'?'html':slug==='webvtt-chapter-maker'?'vtt':slug==='json-to-typescript'?'ts':'txt');
+ const extension=delimiterTool?(parts[1]==='Tab'?'tsv':parts[1]==='Comma'?'csv':'txt'):table?.format??(csvOutput?'csv':['csv-column-statistics','csv-missing-values','csv-to-json','json-duplicate-key-audit','json-lines-audit','json-structural-diff','billable-session-summary','markdown-link-inventory','invisible-unicode-audit','common-availability','binary-confusion-table','adjacent-word-finder','whole-unit-allocation','final-grade-target','whole-frame-timecode-span','decimal-frequency-bins'].includes(slug)?'json':slug==='markdown-toc'?'md':slug==='csv-to-html-table'?'html':slug==='webvtt-chapter-maker'?'vtt':slug==='json-to-typescript'?'ts':'txt');
  function download(){
   const format=extension;
-  const mime=format==='csv'?'text/csv':format==='md'?'text/markdown':format==='json'?'application/json':format==='vtt'?'text/vtt':'text/plain';
+  const mime=format==='csv'?'text/csv':format==='tsv'?'text/tab-separated-values':format==='md'?'text/markdown':format==='json'?'application/json':format==='vtt'?'text/vtt':'text/plain';
   const url=URL.createObjectURL(new Blob([visibleOutput],{type:mime+';charset=utf-8'}));
   const a=document.createElement('a');a.href=url;a.download='pdf-studio-'+slug+'.'+format;a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);
   setNotice('Download started.');
@@ -202,11 +204,11 @@ export function EverydayWorkspace({slug:routeSlug}:{slug:string}){
     <div className="everyday-pane-header"><span className="everyday-step" aria-hidden="true">01</span><h2>{fields?'Enter your values':'Your input'}</h2><button className="everyday-button everyday-sample" type="button" onClick={sample}><FlaskConical size={16} aria-hidden="true"/> Try sample</button></div>
     <div className="everyday-pane-content">
     {fields?<div className={'everyday-fields'+(liveConfig?' everyday-live-fields':'')}>{fields.map((field,i)=>{const slider=liveConfig?.sliders[i];const val=Number(canonicalParts[i]);return <div className="everyday-field" key={field.name}><label>{field.name}<input type={field.mode==='date'||field.mode==='month'||field.mode==='time'?field.mode:'text'} inputMode={field.mode==='decimal'?'decimal':undefined} maxLength={field.mode==='decimal'?48:undefined} autoComplete="off" aria-invalid={!!visibleError} value={parts[i]??''} onChange={e=>changePart(i,e.target.value)}/></label>{slider&&<><input className="everyday-range" type="range" aria-label={field.name+' slider'} min={slider.min} max={slider.max} step={slider.step} value={Number.isFinite(val)?Math.max(slider.min,Math.min(slider.max,val)):slider.min} onChange={e=>changePart(i,e.target.value)}/><div className="everyday-range-labels" aria-hidden="true"><span>{slider.min.toLocaleString('en-IN')}</span><span>{slider.max.toLocaleString('en-IN')}</span></div></>}{gst&&i===1&&<div className="everyday-filters everyday-gst-rates" role="group" aria-label="Example GST rates">{[0,5,18,40].map(example=><button type="button" key={example} aria-pressed={Number.isFinite(val)&&val===example&&!!parts[1]?.trim()} onClick={()=>changePart(1,String(example))}>{example}%</button>)}</div>}</div>;})}</div>:
-     <>{settings.length>0&&<div className="everyday-fields everyday-table-settings">{settings.map((name,i)=><div className="everyday-field" key={name}><label>{name}<input type="text" value={parts[i]??''} maxLength={512} autoComplete="off" spellCheck={false} onChange={e=>changePart(i,e.target.value)}/></label></div>)}</div>}<label htmlFor="everyday-input">{tool.label}</label><textarea id="everyday-input" aria-invalid={!!error} maxLength={maxInput} spellCheck={tool.category==='Text'} autoComplete="off" autoCorrect="off" autoCapitalize="off" value={input} onChange={e=>change(e.target.value)} placeholder="Type or paste here" onKeyDown={e=>{if(e.key==='Enter'&&(e.ctrlKey||e.metaKey)&&hasInput&&!busy){e.preventDefault();void process(value);}}}/></>}
+     <>{settings.length>0&&<div className="everyday-fields everyday-table-settings">{settings.map((name,i)=><div className="everyday-field" key={name}><label>{name}{delimiterTool?<select aria-label={name} value={parts[i]??''} onChange={e=>changePart(i,e.target.value)}><option value="">Choose delimiter</option>{delimiterChoices.map(choice=><option key={choice}>{choice}</option>)}</select>:<input type="text" value={parts[i]??''} maxLength={rulesTool?1900:512} autoComplete="off" spellCheck={false} onChange={e=>changePart(i,e.target.value)}/>}</label></div>)}</div>}<label htmlFor="everyday-input">{delimiterTool?'Paste or open comma, tab, semicolon or pipe text':tool.label}</label><textarea id="everyday-input" aria-invalid={!!error} maxLength={maxInput} spellCheck={tool.category==='Text'} autoComplete="off" autoCorrect="off" autoCapitalize="off" value={input} onChange={e=>change(e.target.value)} placeholder="Type or paste here" onKeyDown={e=>{if(e.key==='Enter'&&(e.ctrlKey||e.metaKey)&&hasInput&&!busy){e.preventDefault();void process(value);}}}/></>}
     {visibleError&&<p role="alert" className="everyday-error">{visibleError}</p>}
     </div>
     <div className="everyday-pane-actions">
-     {canImport&&<><input ref={fileRef} type="file" hidden accept={table?'.csv,.txt,text/csv,text/plain':'.txt,.csv,.json,.jsonl,.ndjson,.tsv,.md,.log,.xml,.html,.yaml,.yml,.css,text/plain'} onChange={e=>{void importFile(e.target.files?.[0]);e.target.value='';}}/><button className="everyday-button" type="button" onClick={()=>fileRef.current?.click()}><FileUp size={16} aria-hidden="true"/> {table?'Open CSV file':'Open text file'}</button></>}
+     {canImport&&<><input ref={fileRef} type="file" hidden accept={delimiterTool?'.csv,.tsv,.txt,.psv,text/csv,text/tab-separated-values,text/plain':table?'.csv,.txt,text/csv,text/plain':'.txt,.csv,.json,.jsonl,.ndjson,.tsv,.md,.log,.xml,.html,.yaml,.yml,.css,text/plain'} onChange={e=>{void importFile(e.target.files?.[0]);e.target.value='';}}/><button className="everyday-button" type="button" onClick={()=>fileRef.current?.click()}><FileUp size={16} aria-hidden="true"/> {table&&!delimiterTool?'Open CSV file':'Open text file'}</button></>}
      <button className="everyday-button everyday-clear" type="button" disabled={!canClear} onClick={()=>{change('');setParts([]);}}><RotateCcw size={16} aria-hidden="true"/> Clear</button>
      {print?<span className="everyday-privacy">Updates as you type.</span>:<button className="everyday-button everyday-run" type="submit" disabled={busy||!hasInput}>{busy?'Processing…':action} <ArrowRight size={18} aria-hidden="true"/></button>}
     </div>
@@ -218,7 +220,9 @@ export function EverydayWorkspace({slug:routeSlug}:{slug:string}){
    </div>
   </form>
   <p role="status" className="everyday-notice">{notice||(done?(output?'Result ready.':'Nothing matched this input.'):'')}</p>
-  {(csvOutput||table?.format==='csv')&&<p className="everyday-privacy">If your spreadsheet treats cells as formulas, import untrusted values as text.</p>}
+  {delimiterTool&&<p className="everyday-privacy">Quotes and embedded line breaks are interpreted using the selected delimiter. Record separators in the download are CRLF. Common formula-looking fields are rejected; import untrusted columns as text and verify identifiers with leading zeros. Pasting through a browser can normalize line endings; open the file to preserve the line breaks inside its cells.</p>}
+  {rulesTool&&<p className="everyday-privacy">Use exact header names. Types: text, integer, decimal (up to six places), date (YYYY-MM-DD), boolean (true/false). Append ? to allow an empty cell. The optional atMost list compares two typed columns in each row. Record numbers start below the header and do not include extra physical lines inside quoted cells. Review column names before sharing the report.</p>}
+  {!delimiterTool&&(csvOutput||table?.format==='csv')&&<p className="everyday-privacy">If your spreadsheet treats cells as formulas, import untrusted values as text.</p>}
   {slug==='csv-pseudonymizer'&&<p className="everyday-privacy">Matching is exact and case-sensitive. IDs are assigned within this file only. Blank cells stay blank. Review unselected fields and row patterns before sharing; no lookup file is downloaded.</p>}
   {slug==='jwt-decoder'&&<p className="everyday-privacy">Decoding does not verify authenticity. Do not use decoded claims as proof of identity or permission.</p>}
   {tool.category==='Privacy & security'&&<p className="everyday-privacy">Use test values for secret keys or identifiers. Review masked text before sharing; pattern matching cannot guarantee removal of all private information. Downloads and clipboard copies are outside this page’s control.</p>}

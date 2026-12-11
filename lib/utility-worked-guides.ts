@@ -1,3 +1,9 @@
+import {proofPlanningGuides} from './proof-planning-guides';
+import {delimitedDataGuides} from './delimited-data-guides';
+import {imageProofGuides} from './image-proof-info';
+import {srtClipCopyGuides} from './srt-clip-and-copy-guides';
+import {docxMarkdownGuides} from './docx-markdown-guides';
+import {pdfResourceAuditGuides} from './pdf-resource-audit-guides';
 import {textScheduleGuides} from './text-schedule-guides';
 import {colorWorkshopGuides} from './color-workshop-info';
 import {csvHeaderGuides} from './csv-header-guides';
@@ -18,4 +24,4 @@ import {subtitleOffsetGuides} from './subtitle-offset-guides';
 import {subtitleRepairGuides} from './subtitle-repair-guides';
 
 import {srtTrackGuides} from './srt-track-guides';
-export const utilityWorkedGuides=[...designCalendarGuides,...practicalUtilityGuides,...csvPseudonymizerGuides,...privacyNetworkGuides,...subtitleRepairGuides,...subtitleOffsetGuides,...csvHeaderGuides,...jpegExifGuides,...powerpointVisualGuides,...localDataGuides,...textScheduleGuides,...docxPageSetupGuides,...pngMetadataGuides,...srtReadingLoadGuides,...pdfPrintBleedGuides,...srtTrackGuides,...pdfStructureGuides,...colorWorkshopGuides,...docxStructuredGuides];
+export const utilityWorkedGuides=[...designCalendarGuides,...practicalUtilityGuides,...csvPseudonymizerGuides,...privacyNetworkGuides,...subtitleRepairGuides,...subtitleOffsetGuides,...csvHeaderGuides,...jpegExifGuides,...powerpointVisualGuides,...localDataGuides,...textScheduleGuides,...proofPlanningGuides,...docxPageSetupGuides,...pngMetadataGuides,...srtReadingLoadGuides,...pdfPrintBleedGuides,...srtTrackGuides,...pdfStructureGuides,...colorWorkshopGuides,...docxStructuredGuides,...delimitedDataGuides,...imageProofGuides,...srtClipCopyGuides,...docxMarkdownGuides,...pdfResourceAuditGuides];

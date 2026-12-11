@@ -1,0 +1,218 @@
+import {PDFArray,PDFContext,PDFDict,PDFName,PDFNull,PDFNumber,PDFObject,PDFObjectParser,PDFRef} from 'pdf-lib';
+
+export const pdfResourceMaxBytes=8*1024*1024;
+const maxObjects=4000,maxTokens=180_000;
+const decoder=new TextDecoder('latin1');
+const decode=(v:Uint8Array)=>decoder.decode(v);
+const key=(s:string)=>PDFName.of(s);
+type Entry={ref:PDFRef;offset:number;object:PDFObject;stream?:number};
+type Pending=Entry&{remainder:Uint8Array};
+type Book={fileBytes:number;entries:Entry[];byRef:Map<PDFRef,Entry>;root:PDFDict};
+const invalid=()=>Error('This PDF has an unsupported or inconsistent object layout. Use an unlocked PDF with one classic cross-reference table.');
+type ParserBridge={bytes:{offset():number};parseDict:()=>PDFDict;parseDictOrStream:()=>PDFDict;skipWhitespaceAndComments:()=>void};
+const ws=(c:number)=>c===0||c===9||c===10||c===12||c===13||c===32;
+function skip(buf:Uint8Array,i:number){
+ while(i<buf.length){if(ws(buf[i]))i++;else if(buf[i]===37){while(i<buf.length&&buf[i]!==10&&buf[i]!==13)i++;}else break;}
+ return i;
+}
+function at(buf:Uint8Array,i:number,word:string){return i>=0&&i+word.length<=buf.length&&[...word].every((c,j)=>buf[i+j]===c.charCodeAt(0));}
+function parseBody(bytes:Uint8Array,context:PDFContext,step:()=>void){
+ // PDF-lib handles primitive/object syntax. Override nested stream discovery;
+ // our xref framing validates encoded stream lengths without inflating anything.
+ const parser=PDFObjectParser.forBytes(bytes,context), bridge=parser as unknown as ParserBridge;
+ const original=parser.parseObject.bind(parser);
+ let depth=0;
+ bridge.parseDictOrStream=()=>bridge.parseDict();
+ parser.parseObject=()=>{step();if(++depth>35)throw invalid();try{return original();}finally{depth--;}};
+ bridge.skipWhitespaceAndComments();
+ const object=parser.parseObject();
+ return {object,after:bridge.bytes.offset()};
+}
+function readIndexed(bytes:Uint8Array):Book{
+ if(bytes.length<50||bytes.length>pdfResourceMaxBytes||!/^%PDF-[12]\.\d/.test(decode(bytes.subarray(0,10))))throw Error('Choose a PDF up to 8 MiB with a valid PDF header.');
+ const tail=decode(bytes.subarray(Math.max(0,bytes.length-512)));
+ const final=tail.match(/(?:^|[\r\n])startxref[ \t]*[\r\n][ \t\r\n]*(\d{1,8})[ \t\r\n]+%%EOF[ \t\r\n\f\0]*$/);
+ if(!final)throw invalid();
+ const xref=Number(final[1]), footerStart=bytes.length-tail.length+(final.index??0)+(final[0].startsWith('startxref')?0:1);
+ if(xref<9||footerStart-xref>180_000||xref>=footerStart)throw invalid();
+ const header=decode(bytes.subarray(xref,footerStart));
+ const marker=header.match(/^xref[ \t]*[\r\n]+/);
+ if(!marker)throw Error('Cross-reference streams are not supported. Use a PDF with a classic cross-reference table.');
+ const lines=header.slice(marker[0].length).split(/\r\n|\n|\r/);
+ let line=0,count=0,tokenCount=0;
+ const xrefs:{ref:PDFRef;offset:number}[]=[],ids=new Set<number>(),positions=new Set<number>();
+ for(;line<lines.length;){
+  if(lines[line].trim()==='') {line++;continue;}
+  if(/^trailer(?:\s|<|$)/.test(lines[line]))break;
+  const subsection=lines[line++].match(/^[ \t]*(\d{1,7})[ \t]+(\d{1,5})[ \t]*$/);
+  if(!subsection)throw invalid();
+  const first=Number(subsection[1]),length=Number(subsection[2]);
+  if(!length||(count+=length)>maxObjects||first+length>1_000_001)throw Error('Use at most 4,000 cross-reference entries.');
+  for(let j=0;j<length;j++){
+   const rec=lines[line++]?.match(/^(\d{10}) (\d{5}) ([nf])[ \t]*$/), id=first+j;
+   if(!rec||ids.has(id))throw invalid();
+   ids.add(id);
+   if(rec[3]==='f')continue;
+   const offset=Number(rec[1]),gen=Number(rec[2]);
+   if(!id||gen>65534||offset<9||offset>=xref||positions.has(offset))throw invalid();
+   positions.add(offset);
+   xrefs.push({ref:PDFRef.of(id,gen),offset});
+  }
+ }
+ if(!xrefs.length||line>=lines.length)throw invalid();
+ const trailerBytes=new TextEncoder().encode(lines.slice(line).join('\n').replace(/^trailer/,''));
+ const context=PDFContext.create();
+ const step=()=>{if(++tokenCount>maxTokens)throw Error('This PDF has too many nested values to inspect.');};
+ const parsed=parseBody(trailerBytes,context,step);
+ const trailer=parsed.object;
+ if(!(trailer instanceof PDFDict)||skip(trailerBytes,parsed.after)!==trailerBytes.length)throw invalid();
+ if(trailer.get(key('Encrypt'))&&trailer.get(key('Encrypt'))!==PDFNull)throw Error('Unlock the PDF before inspecting its resources.');
+ if(trailer.has(key('Prev'))||trailer.has(key('XRefStm')))throw Error('Incremental or hybrid PDFs are not supported. Use a freshly exported classic PDF.');
+ const size=trailer.get(key('Size'));
+ if(!(size instanceof PDFNumber)||!Number.isInteger(size.asNumber())||xrefs.some(v=>v.ref.objectNumber>=size.asNumber()))throw invalid();
+ xrefs.sort((a,b)=>a.offset-b.offset);
+ const pending:Pending[]=xrefs.map((entry,i)=>{
+  const section=bytes.subarray(entry.offset,xrefs[i+1]?.offset??xref);
+  const start=decode(section.subarray(0,72)).match(/^(\d{1,7})[ \t\n\r]+(\d{1,5})[ \t\n\r]+obj(?=[\s<\[{(/%])/);
+  if(!start||Number(start[1])!==entry.ref.objectNumber||Number(start[2])!==entry.ref.generationNumber)throw invalid();
+  const body=section.subarray(start[0].length);
+  const {object,after}=parseBody(body,context,step);
+  return {...entry,object,remainder:body.subarray(after)};
+ });
+ const byRef=new Map(pending.map(e=>[e.ref,e]));
+ for(const entry of pending){
+  const body=entry.remainder;
+  let i=skip(body,0);
+  if(at(body,i,'stream')){
+   if(!(entry.object instanceof PDFDict))throw invalid();
+   const rawType=entry.object.get(key('Type'));
+   const type=rawType instanceof PDFRef?byRef.get(rawType)?.object:rawType;
+   if(type===key('ObjStm')||type===key('XRef'))throw invalid();
+   i+=6;
+   if(body[i]===13&&body[i+1]===10)i+=2;
+   else if(body[i]===10)i++;
+   else throw invalid();
+   const lengthVal=entry.object.get(key('Length'));
+   const lengthObject=lengthVal instanceof PDFRef?byRef.get(lengthVal)?.object:lengthVal;
+   const length=lengthObject instanceof PDFNumber?lengthObject.asNumber():NaN;
+   if(!Number.isSafeInteger(length)||length<0||length>body.length-i)throw invalid();
+   i+=length;
+   if(body[i]===13)i++;
+   if(body[i]===10)i++;
+   if(!at(body,i,'endstream'))throw invalid();
+   i=skip(body,i+9);
+   entry.stream=length;
+  }
+  if(!at(body,i,'endobj')||skip(body,i+6)!==body.length||i+6<body.length&&!ws(body[i+6])&&body[i+6]!==37)throw invalid();
+ }
+ const rootRef=trailer.get(key('Root')),root=rootRef instanceof PDFRef?byRef.get(rootRef)?.object:undefined;
+ if(!(root instanceof PDFDict)||root.get(key('Type'))!==key('Catalog'))throw invalid();
+ return {fileBytes:bytes.length,entries:pending,byRef,root};
+}
+const resolved=(book:Book,value:PDFObject|undefined)=>{
+ if(!(value instanceof PDFRef))return value;
+ const entry=book.byRef.get(value);
+ if(!entry)throw invalid();
+ return entry.object;
+};
+const lookup=(book:Book,dict:PDFDict,name:string)=>resolved(book,dict.get(key(name)));
+const named=(o:PDFObject|undefined)=>o instanceof PDFName?o.decodeText():undefined;
+const clean=(s:string|undefined)=>s?.slice(0,140).replace(/[\p{Cc}\u061c\u200e\u200f\u202a-\u202e\u2066-\u2069]/gu,'�');
+function fontInfo(book:Book,font:PDFDict){
+ const subtype=named(lookup(book,font,'Subtype'));
+ const descendants=lookup(book,font,'DescendantFonts');
+ const primary=subtype==='Type0'&&descendants instanceof PDFArray&&descendants.size()===1?resolved(book,descendants.get(0)):font;
+ const desc=primary instanceof PDFDict?lookup(book,primary,'FontDescriptor'):undefined;
+ const indications=desc instanceof PDFDict?['FontFile','FontFile2','FontFile3'].filter(k=>desc.has(key(k))):[];
+ const real=desc instanceof PDFDict?indications.filter(k=>{const ref=desc.get(key(k));return ref instanceof PDFRef&&(book.byRef.get(ref)?.stream??0)>0;}):[];
+ const embedding=subtype==='Type3'?'Type 3 glyph programs':real.length?'Embedded stream present':indications.length?'Unconfirmed declaration':subtype==='Type0'&&primary===font?'Unconfirmed declaration':'No embedded stream';
+ const name=clean(named(lookup(book,font,'BaseFont'))??(desc instanceof PDFDict?named(lookup(book,desc,'FontName')):undefined))||'Unnamed font';
+ return {name,subtype:clean(subtype)||'Unknown',embedding,programKeys:real,subsetName:/^[A-Z]{6}\+/.test(name)};
+}
+export function inspectPdfFontResources(bytes:Uint8Array){
+ const book=readIndexed(bytes), pageNodes=new Set<PDFDict>();
+ const fontMap=new Map<PDFDict,ReturnType<typeof fontInfo>&{pages:number[]}>();
+ let pages=0,walkCount=0;
+ function resources(node:PDFDict,page:number,seen:Set<PDFDict>,depth:number){
+  if(seen.has(node))return;
+  if(++walkCount>20_000||depth>24)throw Error('The PDF resource tree is too large or deeply nested.');
+  seen.add(node);
+  const fonts=lookup(book,node,'Font');
+  if(fonts!==undefined&&!(fonts instanceof PDFDict))throw invalid();
+  if(fonts instanceof PDFDict)for(const [,entry] of fonts.entries()){
+   if(++walkCount>20_000)throw invalid();
+   const font=resolved(book,entry);
+   if(!(font instanceof PDFDict))throw invalid();
+   let info=fontMap.get(font);
+   if(!info){
+    if(fontMap.size>=500)throw Error('Use at most 500 different font resources.');
+    info={...fontInfo(book,font),pages:[]};fontMap.set(font,info);
+   }
+   if(info.pages.at(-1)!==page)info.pages.push(page);
+  }
+  const xobjects=lookup(book,node,'XObject');
+  if(xobjects!==undefined&&!(xobjects instanceof PDFDict))throw invalid();
+  if(xobjects instanceof PDFDict)for(const [,obj] of xobjects.entries()){
+   if(++walkCount>20_000)throw invalid();
+   const child=resolved(book,obj);
+   if(child instanceof PDFDict&&lookup(book,child,'Subtype')===key('Form')){
+    const inner=lookup(book,child,'Resources');
+    if(inner instanceof PDFDict)resources(inner,page,seen,depth+1);
+    else if(inner!==undefined)throw invalid();
+   }
+  }
+ }
+ function visit(node:PDFObject|undefined,inherited:PDFDict|undefined,depth:number){
+  if(!(node instanceof PDFDict)||pageNodes.has(node)||depth>28||pageNodes.size>=2000)throw invalid();
+  pageNodes.add(node);
+  const current=lookup(book,node,'Resources');
+  if(current!==undefined&&!(current instanceof PDFDict))throw invalid();
+  const visible=current??inherited;
+  const type=lookup(book,node,'Type');
+  if(type===key('Page')){
+   if(++pages>300)throw Error('Choose a PDF with at most 300 pages.');
+   if(visible)resources(visible,pages,new Set(),0);
+  }else if(type===key('Pages')){
+   const kids=lookup(book,node,'Kids');
+   if(!(kids instanceof PDFArray)||kids.size()>2000)throw invalid();
+   for(let i=0;i<kids.size();i++)visit(resolved(book,kids.get(i)),visible,depth+1);
+  }else throw invalid();
+ }
+ visit(lookup(book,book.root,'Pages'),undefined,0);
+ if(!pages)throw invalid();
+ return {pageCount:pages,uniqueFontResources:fontMap.size,fonts:[...fontMap.values()]};
+}
+export function inspectPdfEncodedSizes(bytes:Uint8Array){
+ const book=readIndexed(bytes),pagePayloads=new Set<PDFRef>(),fontPayloads=new Set<PDFRef>();
+ const addRef=(target:Set<PDFRef>,v:PDFObject)=>{if(!(v instanceof PDFRef)||book.byRef.get(v)?.stream===undefined)throw invalid();target.add(v);};
+ for(const entry of book.entries){
+  const object=entry.object;
+  if(!(object instanceof PDFDict))continue;
+  const type=lookup(book,object,'Type');
+  if(type===key('Page')){
+   const common=object.get(key('Contents'));
+   if(!common||common===PDFNull)continue;
+   const content=resolved(book,common);
+   if(content instanceof PDFArray){
+    for(let j=0;j<content.size();j++)addRef(pagePayloads,content.get(j));
+   }else addRef(pagePayloads,common);
+  }
+  if(type===key('FontDescriptor'))for(const k of ['FontFile','FontFile2','FontFile3']){
+   const obj=object.get(key(k));if(obj&&obj!==PDFNull)addRef(fontPayloads,obj);
+  }
+ }
+ const categories={
+  images:{streams:0,bytes:0},fontPrograms:{streams:0,bytes:0},attachments:{streams:0,bytes:0},
+  pageContents:{streams:0,bytes:0},formResources:{streams:0,bytes:0},other:{streams:0,bytes:0},
+ };
+ let encodedStreamBytes=0;
+ const largest:{object:number;generation:number;group:keyof typeof categories;bytes:number}[]=[];
+ for(const {ref,object,stream} of book.entries){
+  if(stream===undefined||!(object instanceof PDFDict))continue;
+  const group=lookup(book,object,'Type')===key('EmbeddedFile')?'attachments':lookup(book,object,'Subtype')===key('Image')?'images':fontPayloads.has(ref)?'fontPrograms':pagePayloads.has(ref)?'pageContents':lookup(book,object,'Subtype')===key('Form')?'formResources':'other';
+  categories[group].streams++;categories[group].bytes+=stream;encodedStreamBytes+=stream;
+  largest.push({object:ref.objectNumber,generation:ref.generationNumber,group,bytes:stream});
+ }
+ if(encodedStreamBytes>book.fileBytes)throw invalid();
+ return {fileBytes:book.fileBytes,indexedObjects:book.entries.length,encodedStreams:largest.length,encodedStreamBytes,otherFileBytes:book.fileBytes-encodedStreamBytes,categories,largest:largest.sort((a,b)=>b.bytes-a.bytes||a.object-b.object).slice(0,10)};
+}
