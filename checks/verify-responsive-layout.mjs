@@ -70,5 +70,5 @@ assert.match(columnsAt(1024),/repeat\(8,/);
 assert.match(columnsAt(390),/repeat\(4,/);
 const home=await readFile('components/home-explorer.tsx','utf8');
 assert.equal((home.match(/<SponsorSlots\s*\/>/g)||[]).length,1);
-assert.match(home, /<HomePdfIntake[^]*?<ToolAtlas[^]*?id="desk-results"[^]*?<SponsorSlots\s*\/>/, 'file intake and catalogue precede the sponsor panel');
+assert.match(home, /<HomePdfIntake[^]*?<section\b[^>]*\bid="desk-results"[^]*?<SponsorSlots\s*\/>/, 'file intake and catalogue precede the sponsor panel');
 console.log('PASS: a single sponsor panel follows the tools, with all eight slots in a compact mobile grid.');
