@@ -119,8 +119,18 @@ const {exchangeDataGuides}=await import(asModule(await readFile(new URL('lib/exc
 const {polygonClipGuides}=await import(asModule(await readFile(new URL('lib/polygon-clip-guides.ts',root),'utf8')));
 const {mediaReviewGuides}=await import(asModule(await readFile(new URL('lib/media-review-guides.ts',root),'utf8')));
 const {plainWritingBatch11Guides}=await import(asModule(await readFile(new URL('lib/plain-writing-batch11-guides.ts',root),'utf8')));
-pages.push(...[...plainWritingBatch11Guides,...mediaReviewGuides,...polygonClipGuides,...exchangeDataGuides,...officePresentationAuditGuides,...localWritingBatch10Guides,...textShadowGuides,...wavDeliveryCaptionGuides,...dataPointerRangeGuides,...designCalendarGuides,...practicalUtilityGuides,...csvPseudonymizerGuides,...privacyNetworkGuides,...subtitleRepairGuides,...subtitleOffsetGuides,...csvHeaderGuides,...jpegExifGuides,...powerpointVisualGuides,...localDataGuides,...textScheduleGuides,...proofPlanningGuides,...docxPageSetupGuides,...pngMetadataGuides,...srtReadingLoadGuides,...pdfPrintBleedGuides,...srtTrackGuides,...pdfStructureGuides,...docxStructuredGuides,...delimitedDataGuides,...srtClipCopyGuides,...docxMarkdownGuides,...pdfResourceAuditGuides,...localMediaGuides,...officeInspectionGuides,...pngProductionGuides,...structuredExportGuides,...officeInteroperabilityGuides,...wavSessionGuides,...imageDeclarationGuides,...editorialReviewGuides,...pdfDeclarationEditGuides,...operationReportGuides,...rasterWorkflowGuides,...officeLayoutAuditGuides,...csvReviewGuides,...textReviewBatch09Guides,...wavChannelGuides,...officeSharingAuditGuides].map(g=>({path:'/utilities/guides/'+g.slug,content:JSON.stringify(g)})));
+const {textLayoutBatch12Guides}=await import(asModule(await readFile(new URL('lib/text-layout-batch12-guides.ts',root),'utf8')));
+const {mediaPreflightGuides}=await import(asModule(await readFile(new URL('lib/media-preflight-guides.ts',root),'utf8')));
+const {officeSharingScopeGuides}=await import(asModule(await readFile(new URL('lib/office-sharing-scope-guides.ts',root),'utf8')));
+const {localReconciliationGuides}=await import(asModule(await readFile(new URL('lib/local-reconciliation-guides.ts',root),'utf8')));
+const {alphaEdgeStripeGuides}=await import(asModule(await readFile(new URL('lib/alpha-edge-stripe-guides.ts',root),'utf8')));
+pages.push(...[...alphaEdgeStripeGuides,...localReconciliationGuides,...mediaPreflightGuides,...officeSharingScopeGuides,...textLayoutBatch12Guides,...plainWritingBatch11Guides,...mediaReviewGuides,...polygonClipGuides,...exchangeDataGuides,...officePresentationAuditGuides,...localWritingBatch10Guides,...textShadowGuides,...wavDeliveryCaptionGuides,...dataPointerRangeGuides,...designCalendarGuides,...practicalUtilityGuides,...csvPseudonymizerGuides,...privacyNetworkGuides,...subtitleRepairGuides,...subtitleOffsetGuides,...csvHeaderGuides,...jpegExifGuides,...powerpointVisualGuides,...localDataGuides,...textScheduleGuides,...proofPlanningGuides,...docxPageSetupGuides,...pngMetadataGuides,...srtReadingLoadGuides,...pdfPrintBleedGuides,...srtTrackGuides,...pdfStructureGuides,...docxStructuredGuides,...delimitedDataGuides,...srtClipCopyGuides,...docxMarkdownGuides,...pdfResourceAuditGuides,...localMediaGuides,...officeInspectionGuides,...pngProductionGuides,...structuredExportGuides,...officeInteroperabilityGuides,...wavSessionGuides,...imageDeclarationGuides,...editorialReviewGuides,...pdfDeclarationEditGuides,...operationReportGuides,...rasterWorkflowGuides,...officeLayoutAuditGuides,...csvReviewGuides,...textReviewBatch09Guides,...wavChannelGuides,...officeSharingAuditGuides].map(g=>({path:'/utilities/guides/'+g.slug,content:JSON.stringify(g)})));
 const fileEnginePaths={
+ 'png-edge-extrude':['lib/raster-workflows.ts','lib/png-metadata-audit.ts'],
+ 'png-alpha-threshold':['lib/raster-workflows.ts','lib/png-metadata-audit.ts'],
+ 'wav-dc-bias-report':['lib/wav-bias-and-matrix.ts','lib/wav-audio.ts'],
+ 'wav-mid-side-matrix':['lib/wav-bias-and-matrix.ts','lib/wav-audio.ts'],
+ 'srt-line-wrap':['lib/srt-line-wrap.ts'],
  'pdf-viewer-page-label-editor':['lib/pdf-declaration-edits.ts','lib/pdf-resource-audits.ts'],
  'pdf-print-scaling-preference':['lib/pdf-declaration-edits.ts','lib/pdf-resource-audits.ts'],
  'pdf-trim-box-setter':['lib/pdf-declaration-edits.ts','lib/pdf-resource-audits.ts'],
@@ -144,6 +154,9 @@ const fileEnginePaths={
  'srt-speaker-label-inventory':['lib/srt-speaker-inventory.ts'],
  'png-hue-shift':['lib/raster-workflows.ts','lib/png-metadata-audit.ts'],
  'png-halftone':['lib/raster-workflows.ts','lib/png-metadata-audit.ts'],
+ 'pptx-media-relationship-audit':['lib/office-local-inspections.ts'],
+ 'xlsx-conditional-format-scope':['lib/office-local-inspections.ts'],
+ 'docx-table-header-audit':['lib/office-local-inspections.ts'],
  'pptx-transition-map':['lib/office-local-inspections.ts'],
  'xlsx-pane-layout-audit':['lib/office-local-inspections.ts'],
  'docx-list-instance-audit':['lib/office-local-inspections.ts'],

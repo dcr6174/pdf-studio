@@ -656,3 +656,103 @@ export async function docxListInstanceAudit(input:Uint8Array){
  return JSON.stringify({scope:'Direct main-body numbered paragraphs only; no text, inherited styles or displayed numbers',numberedParagraphs:covered,
   disabledParagraphs:disabled,instances:[...instances].map(([id,v])=>({id:Number(id),declared:declared.has(id),levels:[...v].sort((a,b)=>a[0]-b[0]).map(([level,paragraphs])=>({level,paragraphs}))}))},null,2)+'\n';
 }
+
+// Inspect declarations only. Do not open media targets or follow any external URL.
+export async function pptxMediaRelationshipAudit(input:Uint8Array){
+ const read=await packageReader(input);
+ await mainPart(read,'ppt/presentation.xml','presentationml.presentation.main');
+ const parts=await ordered(read,'ppt/presentation.xml',p,'presentation','sldIdLst','sldId','slide',/^ppt\/slides\/slide\d+\.xml$/);
+ const kinds=new Map([[rel+'/image','image'],[rel+'/audio','audio'],[rel+'/video','video'],['http://schemas.microsoft.com/office/2007/relationships/media','office-media']]);
+ const slides=[];
+ for(const {full} of parts){
+  const slide=await read(full,p,'sld'),hidden=['false','0'].includes(slide.getAttribute('show')??'');
+  const part=await read(full.replace('/slides/','/slides/_rels/')+'.rels',pkg,'Relationships',true);
+  const media=new Map<string,{kind:string;internal:number;external:number}>();
+  for(const r of part?relationships(part):[]){
+   const kind=kinds.get(r.type);
+   if(!kind)continue;
+   if(!r.target||!['Internal','External',''].includes(r.mode))throw Error('A media relationship has a missing target or unsupported mode.');
+   const bucket=media.get(kind)??{kind,internal:0,external:0};
+   if(r.mode==='External')bucket.external++;
+   else bucket.internal++;
+   media.set(kind,bucket);
+  }
+  slides.push({slide:slides.length+1,hidden,relationships:[...media.values()].sort((a,b)=>a.kind<b.kind?-1:a.kind>b.kind?1:0)});
+ }
+ return JSON.stringify({scope:'Direct slide media relationships only; targets and contents omitted. Counts are not distinct assets.',slides},null,2)+'\n';
+}
+
+export async function xlsxConditionScopeAudit(input:Uint8Array){
+ const read=await packageReader(input);
+ await mainPart(read,'xl/workbook.xml','spreadsheetml.sheet.main');
+ const parts=await ordered(read,'xl/workbook.xml',x,'workbook','sheets','sheet','worksheet',/^xl\/worksheets\/sheet\d+\.xml$/);
+ const x14='http://schemas.microsoft.com/office/spreadsheetml/2009/9/main';
+ const ruleKinds=new Set('expression cellIs colorScale dataBar iconSet top10 uniqueValues duplicateValues containsText notContainsText beginsWith endsWith containsBlanks notContainsBlanks containsErrors notContainsErrors timePeriod aboveAverage'.split(' '));
+ const sheets=[];
+ let groupCount=0,ruleCount=0,rangeCount=0;
+ for(const {node,full} of parts){
+  const sheet=await read(full,x,'worksheet'),visibility=node.getAttribute('state')??'visible';
+  if(!['visible','hidden','veryHidden'].includes(visibility))throw Error('Unsupported worksheet visibility.');
+  if(children(sheet,mc,'AlternateContent').length)throw Error('Alternate worksheet markup is outside this audit’s scope.');
+  const groups=children(sheet,x,'conditionalFormatting').map(group=>{
+   if(++groupCount>500)throw Error('Use a workbook with at most 500 conditional formatting groups.');
+   const raw=(group.getAttribute('sqref')??'').trim();
+   if(!raw||raw.length>2400)throw Error('Missing or excessive conditional formatting ranges.');
+   const ranges=raw.split(/[ \t\n\r]+/).map(ref=>{
+    if(++rangeCount>1500)throw Error('Use a workbook with at most 1,500 conditional formatting range records.');
+    const cells=ref.split(':');
+    if(cells.length>2)throw Error('Invalid conditional formatting range.');
+    try{
+     const first=worksheetAddress(cells[0]),last=worksheetAddress(cells[1]??cells[0]);
+     if(first.row>last.row||first.col>last.col)throw Error();
+    }catch{throw Error('Use conditional formatting ranges in forward worksheet A1 notation.');}
+    return ref;
+   });
+   const rules=children(group,x,'cfRule').map(rule=>{
+    if(++ruleCount>1500)throw Error('Use a workbook with at most 1,500 conditional formatting rule records.');
+    const kind=rule.getAttribute('type')??'',priority=rule.getAttribute('priority')??'',stop=rule.getAttribute('stopIfTrue')??'0';
+    if(!kind||!/^\d{1,10}$/.test(priority)||Number(priority)<1||Number(priority)>2147483647||!['0','1','true','false'].includes(stop))
+     throw Error('A conditional formatting rule has unsupported priority, type or stop condition.');
+    return {kind:ruleKinds.has(kind)?kind:'other',priority:Number(priority),stopIfTrue:stop==='1'||stop==='true'};
+   });
+   if(!rules.length)throw Error('A conditional formatting group contains no supported rule record.');
+   return {ranges,rules};
+  });
+  const extendedRulesPresent=sheet.getElementsByTagNameNS(x14,'conditionalFormatting').length>0;
+  sheets.push({sheet:sheets.length+1,visibility,extendedRulesPresent,groups});
+ }
+ return JSON.stringify({scope:'Standard conditional formatting declarations only; rules are not evaluated. Formulas, names and cell values omitted.',sheets},null,2)+'\n';
+}
+
+export async function docxTableHeaderAudit(input:Uint8Array){
+ const read=await packageReader(input);
+ await mainPart(read,'word/document.xml','wordprocessingml.document.main');
+ const body=exactlyOne(await read('word/document.xml',w,'document'),w,'body');
+ const candidates=children(body,w,'tbl');
+ if(candidates.length>300)throw Error('Use a document with at most 300 direct body tables.');
+ if(children(body,mc,'AlternateContent').length)throw Error('Alternate table markup is outside this audit’s scope.');
+ const tables=[];
+ let rows=0;
+ for(const table of candidates){
+  if(Array.from(table.children).some(el=>(el.namespaceURI===w&&['sdt','customXml','ins','del','moveFrom','moveTo'].includes(el.localName))||(el.namespaceURI===mc&&el.localName==='AlternateContent')))
+   throw Error('Wrapped or alternate table rows are outside this audit’s scope.');
+  const declaredRows=children(table,w,'tr'),markedRows:number[]=[],explicitlyOffRows:number[]=[];
+  let leadingHeaderRows=0;
+  for(let i=0;i<declaredRows.length;i++){
+   if(++rows>8000)throw Error('Use a document with at most 8,000 direct table rows.');
+   const props=children(declaredRows[i],w,'trPr');
+   if(props.length>1)throw Error('A table row has repeated properties.');
+   const flags=props.length?children(props[0],w,'tblHeader'):[];
+   if(flags.length>1)throw Error('A table row has repeated header declarations.');
+   if(!flags.length)continue;
+   const value=flags[0].getAttributeNS(w,'val')??'true';
+   if(['1','true','on'].includes(value)){
+    markedRows.push(i+1);
+    if(leadingHeaderRows===i)leadingHeaderRows++;
+   }else if(['0','false','off'].includes(value))explicitlyOffRows.push(i+1);
+   else throw Error('A table row has an invalid repeating header setting.');
+  }
+  tables.push({table:tables.length+1,rows:declaredRows.length,leadingHeaderRows,nonLeadingMarkedRows:markedRows.filter(row=>row>leadingHeaderRows),explicitlyOffRows});
+ }
+ return JSON.stringify({scope:'Direct main-body tables and row declarations only; no pagination, nested tables or cell contents.',tables},null,2)+'\n';
+}

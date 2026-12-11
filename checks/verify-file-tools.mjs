@@ -1,3 +1,4 @@
+import './verify-media-preflight-tools.mjs';
 import './verify-raster-workflows.mjs';
 import './verify-pdf-declaration-edits.mjs';
 import './verify-wav-session-edits.mjs';
@@ -21,12 +22,14 @@ import {fileTools,runFileTool,searchFileTools} from '../lib/file-tools.ts';
 import {everydayTools} from '../lib/everyday-tools.ts';
 const make=(value,name='sample.txt')=>new File([value],name);
 const run=runFileTool;
-assert.equal(fileTools.length,93);
+assert.equal(fileTools.length,101);
 assert.equal(new Set([...fileTools,...everydayTools].map(t=>t.slug)).size,fileTools.length+everydayTools.length,'all utility routes unique');
 assert.equal(new Set([...fileTools,...everydayTools].map(t=>t.description)).size,fileTools.length+everydayTools.length,'all descriptions unique');
 const browserSamples={
+ 'pptx-media-relationship-audit':['.pptx'],'xlsx-conditional-format-scope':['.xlsx'],'docx-table-header-audit':['.docx'],
  'png-rgb-channel-plate':['.png'],'png-seeded-grain':['.png'],
  'pptx-transition-map':['.pptx'],'xlsx-pane-layout-audit':['.xlsx'],'docx-list-instance-audit':['.docx'],
+ 'png-edge-extrude':['.png'],'png-alpha-threshold':['.png'],
  'png-hue-shift':['.png'],'png-halftone':['.png'],
  'pptx-picture-alt-audit':['.pptx'],'xlsx-defined-name-scope':['.xlsx'],'docx-field-type-map':['.docx'],
  'png-duotone':['.png'],'png-rounded-corners':['.png'],'png-edge-map':['.png'],

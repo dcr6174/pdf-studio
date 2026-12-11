@@ -659,6 +659,18 @@ function buildCssPolygon(source:string){
  }
  return 'clip-path: polygon('+points.map(([x,y])=>x+'% '+y+'%').join(', ')+');';
 }
+function cssStripePattern(input:string){
+ if(input.length>120)throw Error('Use five short stripe settings.');
+ const values=input.trim().split(/\s+/);
+ if(values.length!==5)throw Error('Set the angle, both HEX colors and both stripe widths.');
+ const [angle,colorA,widthA,colorB,widthB]=values;
+ if(!/^\d{1,3}$/.test(angle)||Number(angle)>360)throw Error('Use a whole gradient angle from 0 to 360 degrees.');
+ if(![colorA,colorB].every(v=>/^#[0-9a-f]{6}$/i.test(v)))throw Error('Use six-digit HEX colors such as #f7e2ff.');
+ if(![widthA,widthB].every(v=>/^\d{1,3}$/.test(v)&&Number(v)>=1&&Number(v)<=256))throw Error('Use whole stripe widths from 1 to 256 px.');
+ const a=Number(widthA),b=Number(widthB);
+ return 'background-image: repeating-linear-gradient('+Number(angle)+'deg, '+colorA.toLowerCase()+' 0px '+a+'px, '+colorB.toLowerCase()+' '+a+'px '+(a+b)+'px);';
+}
+color('css-stripe-pattern','CSS Stripe Pattern','Build a hard-edged repeating stripe pattern from two HEX colors, two stripe widths and a gradient angle. Preview it and copy the CSS.', '45 #f7e2ff 12 #7135a6 4',cssStripePattern);
 color('css-polygon-clip-builder','CSS Polygon Clip Builder','Create a CSS clipping shape from 3–16 ordered vertices, one x y pair per line. Use whole percentages; nonadjacent edges cannot cross.','0 0\n85 0\n100 15\n100 100\n0 100',buildCssPolygon);
 function buildTextShadowStack(source:string){
  const rows=lines(source).map(line=>line.trim()).filter(Boolean);
@@ -1502,6 +1514,68 @@ function csvShapeAudit(source:string){
  });
 }
 tableTool('csv-shape-audit','CSV Shape Audit','Check a comma-delimited CSV for malformed quotes, mismatched record widths and blank or exactly repeated headers. Returns record and column locations, never CSV values. Stops at the first parsing error; does not fix the table.',[],'asset,status,note\nA,ready,ok\nB,held\nC,ready,ok,extra',csvShapeAudit,'json');
+function boundedComparisonTable(csv:string){
+ const [headers,...rows]=strictDelimited(csv,',');
+ if(headers.some(h=>!h.trim())||new Set(headers).size!==headers.length)throw Error('Use distinct nonblank headers.');
+ return {headers,rows};
+}
+function comparisonColumns(headers:string[],names:string){
+ const [keys,...extra]=strictDelimited(names,',');
+ if(extra.length||keys.some(key=>!key.trim())||new Set(keys).size!==keys.length)throw Error('Enter distinct comma-separated column headers.');
+ return keys.map(key=>{
+  const index=headers.indexOf(key);
+  if(index<0)throw Error('A selected header was not found. Use exact spelling and case.');
+  return index;
+ });
+}
+tableTool('csv-adjacent-change-report','CSV Adjacent Change Report','Find data records where selected columns change from the preceding record. Scan log transitions in source order. The report contains column and record numbers, not cell contents.',['Columns to track'],'status\ntime,status\n08:00,ready\n08:02,ready\n08:05,held',source=>{
+ const {settings:[names],csv}=tableParts(source,1),{headers,rows}=boundedComparisonTable(csv),chosen=comparisonColumns(headers,names);
+ if(rows.length<2)throw Error('Add at least two data records.');
+ const findings:{record:number;columns:number[]}[]=[];
+ let changedRecords=0;
+ for(let i=1;i<rows.length;i++){
+  const changed=chosen.filter(c=>rows[i-1][c]!==rows[i][c]);
+  if(!changed.length)continue;
+  changedRecords++;
+  if(findings.length<200)findings.push({record:i+1,columns:changed.map(c=>c+1)});
+ }
+ return pretty({dataRecords:rows.length,changedRecords,findings,omitted:changedRecords-findings.length});
+},'json');
+list.push({
+ slug:'csv-key-absence-report',title:'CSV Key Absence Report',category:'Data & spreadsheets',
+ description:'Find source rows whose selected key is absent from a reference CSV. Keys can use several same-named columns, in either column order. Compare exactly, skip wholly empty or partly blank keys, and report only source record numbers.',
+ sample:JSON.stringify({keys:'code',source:'code,name\n001,A\n002,B',reference:'code\n002'}),
+ label:'Source CSV with headers',table:{settings:['Key headers (comma-separated)'],format:'json'},
+ run:raw=>{
+  if(inspectJsonStructure(raw).duplicateOccurrences)throw Error('Use one keys, source, and reference field each.');
+  const payload:unknown=JSON.parse(raw);
+  if(!payload||typeof payload!=='object'||Array.isArray(payload))throw Error('Enter a source CSV and a reference CSV.');
+  const {keys,source,reference}=payload as Record<string,unknown>;
+  if(typeof keys!=='string'||typeof source!=='string'||typeof reference!=='string'||Object.keys(payload).length!==3)throw Error('Provide the selected headers and both CSV tables.');
+  const left=boundedComparisonTable(source),right=boundedComparisonTable(reference);
+  const leftColumns=comparisonColumns(left.headers,keys),rightColumns=comparisonColumns(right.headers,keys);
+  if(!left.rows.length||!right.rows.length)throw Error('Use at least one data record in each table.');
+  const key=(row:string[],cols:number[])=>{
+   const values=cols.map(c=>row[c]);
+   return values.some(value=>!value.trim())?null:JSON.stringify(values);
+  };
+  let skippedReferenceBlankKeys=0,skippedSourceBlankKeys=0;
+  const known=new Set<string>();
+  for(const row of right.rows){
+   const entry=key(row,rightColumns);
+   if(entry===null)skippedReferenceBlankKeys++;
+   else known.add(entry);
+  }
+  const missingSourceRecords:number[]=[];
+  for(const [index,row] of left.rows.entries()){
+   const entry=key(row,leftColumns);
+   if(entry===null)skippedSourceBlankKeys++;
+   else if(!known.has(entry))missingSourceRecords.push(index+1);
+  }
+  return pretty({sourceRecords:left.rows.length,referenceRecords:right.rows.length,skippedSourceBlankKeys,skippedReferenceBlankKeys,missingSourceRecords});
+ },
+});
+
 function changeTableDelimiter(source:string){
  const {settings:[from,to],csv}=tableParts(source,2);
  if(!Object.hasOwn(dialects,from)||!Object.hasOwn(dialects,to)||from===to)throw Error('Choose two different delimiters.');
@@ -1856,6 +1930,111 @@ function mergePatchJson(source:string){
  return displayJsonTree(apply(target,patch));
 }
 add('json-merge-patch','JSON Merge Patch','Developer','Preview an RFC 7396 merge patch from a JSON object with target and patch fields. Null members remove keys; arrays are replaced as a whole. Nothing is written back to a file or API.','{"target":{"region":"test","data":[1,2]},"patch":{"region":null,"data":[3],"visible":false}}',mergePatchJson,'JSON object containing target and patch');
+
+function previewJsonPatch(source:string){
+ const envelope=inspectJsonTree(source),target=envelope.next.get('target'),patch=envelope.next.get('patch');
+ if(envelope.kind!=='object'||envelope.next.size!==2||!target||patch?.kind!=='array')throw Error('Use exactly target and patch fields; patch must be an array of operations.');
+ if(patch.next.size>100)throw Error('Use at most 100 operations.');
+ let compared=0;
+ function numberKey(v:string){
+  const [,minus,integer,fraction='',exponent='0']=/^(-?)(\d+)(?:\.(\d+))?(?:e([+-]?\d+))?$/i.exec(v)!;
+  const digits=(integer+fraction).replace(/^0+/,'');
+  if(!digits)return '0';
+  if(exponent.replace(/^[+-]/,'').length>11)throw Error('Test supports number exponents up to 11 digits.');
+  const significant=digits.replace(/0+$/,'');
+  return minus+significant+'e'+(BigInt(exponent)-BigInt(fraction.length)+BigInt(digits.length-significant.length));
+ }
+ function equal(a:InspectedNode,b:InspectedNode):boolean{
+  if(++compared>40000)throw Error('The equality check is too large. Reduce the patch.');
+  if(a===b)return true;
+  if(a.kind!==b.kind||a.next.size!==b.next.size)return false;
+  if(a.kind==='number')return numberKey(String(a.value))===numberKey(String(b.value));
+  if(a.value!==b.value)return false;
+  return [...a.next].every(([k,x])=>{const y=b.next.get(k);return !!y&&equal(x,y);});
+ }
+ function index(k:string,count:number,addItem:boolean){
+  if(k==='-'&&addItem)return count;
+  if(!arrayPosition.test(k)||Number(k)>=(count+(addItem?1:0)))throw Error('No valid array position at that path.');
+  return Number(k);
+ }
+ function lookup(node:InspectedNode,parts:string[]){
+  let curr=node;
+  for(const k of parts){
+   const child=curr.kind==='array'?curr.next.get(String(index(k,curr.next.size,false))):curr.next.get(k);
+   if(!child)throw Error('The operation refers to a missing path.');
+   curr=child;
+  }
+  return curr;
+ }
+ function edit(node:InspectedNode,parts:string[],mode:'add'|'remove'|'replace',value?:InspectedNode,depth=0):InspectedNode{
+  if(!parts.length){
+   if(!value)throw Error('Removing the whole document is not supported in this preview.');
+   return value;
+  }
+  if(depth>=96)throw Error('Use at most 96 pointer levels.');
+  const [key,...rest]=parts;
+  if(node.kind==='array'){
+   const list=[...node.next.values()],pos=index(key,list.length,!rest.length&&mode==='add');
+   if(rest.length)list[pos]=edit(list[pos],rest,mode,value,depth+1);
+   else if(mode==='add')list.splice(pos,0,value!);
+   else if(mode==='remove')list.splice(pos,1);
+   else list[pos]=value!;
+   return {kind:'array',next:new Map(list.map((v,i)=>[String(i),v]))};
+  }
+  if(node.kind!=='object')throw Error('The operation needs an object or array parent.');
+  const next=new Map(node.next),existing=next.get(key);
+  if(!existing&&(rest.length||mode!=='add'))throw Error('The operation refers to a missing path.');
+  if(rest.length)next.set(key,edit(existing!,rest,mode,value,depth+1));
+  else if(mode==='remove')next.delete(key);
+  else next.set(key,value!);
+  return {kind:'object',next};
+ }
+ function boundedDepth(node:InspectedNode,memo=new Map<InspectedNode,number>()):number{
+  if(memo.has(node))return memo.get(node)!;
+  let depth=0;
+  for(const child of node.next.values())depth=Math.max(depth,1+boundedDepth(child,memo));
+  if(depth>96)throw Error('The patched result exceeds 96 levels.');
+  memo.set(node,depth);
+  return depth;
+ }
+ let result=target;
+ for(const [i,operation] of [...patch.next.values()].entries()){
+  try{
+   const op=operation.next.get('op'),path=operation.next.get('path');
+   if(operation.kind!=='object'||op?.kind!=='string'||path?.kind!=='string')throw Error('Include string op and path fields.');
+   const parts=pointerParts(String(path.value)),value=operation.next.get('value');
+   switch(op.value){
+    case 'add':case 'replace':
+     if(!value)throw Error('This operation requires a value field.');
+     result=edit(result,parts,op.value,value);
+     break;
+    case 'remove':
+     result=edit(result,parts,'remove');
+     break;
+    case 'test':
+     if(!value||!equal(lookup(result,parts),value))throw Error('The test did not match.');
+     break;
+    case 'move':case 'copy':{
+     const from=operation.next.get('from');
+     if(from?.kind!=='string')throw Error('This operation requires a string from field.');
+     const fromParts=pointerParts(String(from.value)),moved=lookup(result,fromParts);
+     if(op.value==='move'){
+      if(parts.length>fromParts.length&&fromParts.every((key,j)=>parts[j]===key))throw Error('A value cannot be moved inside itself.');
+      if(parts.length===fromParts.length&&fromParts.every((key,j)=>parts[j]===key))break;
+      if(!parts.length){result=moved;break;}
+      result=edit(result,fromParts,'remove');
+     }
+     result=edit(result,parts,'add',moved);
+     break;
+    }
+    default:throw Error('Use add, remove, replace, move, copy or test.');
+   }
+   boundedDepth(result);
+  }catch(e){throw Error('Operation '+(i+1)+': '+(e instanceof Error?e.message:'could not apply the operation.'));}
+ }
+ return displayJsonTree(result);
+}
+add('json-patch-preview','JSON Patch Preview','Developer','Preview up to 100 RFC 6902 operations in order (add, remove, replace, move, copy and test). Paste a JSON object with target and patch fields. Any invalid operation stops the preview; removing the whole document is not supported. No files or APIs are changed.','{"target":{"colors":["red","blue"]},"patch":[{"op":"test","path":"/colors/0","value":"red"},{"op":"add","path":"/colors/-","value":"green"}]}',previewJsonPatch,'JSON object containing target and patch');
 
 function sqliteInClause(source:string){
  const lineEnd=source.indexOf('\n');
@@ -2235,6 +2414,83 @@ function htmlSnippetMarkdown(source:string){
 add('styled-latin-to-plain','Fancy Latin Text to Plain','Text','Convert styled mathematical Latin letters and digits to ordinary ASCII while leaving other symbols, accents and scripts unchanged.','𝐇𝐞𝐥𝐥𝐨 𝟚𝟘𝟚𝟟 — café',plainStyledLatin,'Text with styled Latin letters or digits');
 add('english-reading-index','English Reading Index','Text','Estimate the Automated Readability Index from English word length and sentence length. Reports segmentation counts and flags short samples; it does not judge writing quality.','Open the blue box. Check the lid.',englishReadingIndex,'English prose to measure');
 add('html-snippet-to-markdown','Simple HTML to Markdown','Text','Convert a simple HTML snippet with headings, paragraphs, flat lists, bold and italic to Markdown. No rendering, links, images or attribute processing.','<h2>Setup</h2>\n<p>Press <strong>Start</strong>.</p>',htmlSnippetMarkdown,'HTML snippet to convert');
+
+const newline = /\r\n?|\n/g;
+function unwrapProse(input: string): string {
+ const rows = input.replace(newline, '\n').split('\n');
+ let hasText = false;
+ const output: string[] = [];
+ let paragraph: string[] = [];
+ function flush() { if (paragraph.length) output.push(paragraph.join(' ')); paragraph = []; }
+ for (const row of rows) {
+  const content = row.replace(/^[ \t]+|[ \t]+$/g, '');
+  if (!content) { flush(); output.push(''); }
+  else {
+   if (/^(?:[-+*]\s|\d+[.)]\s|#{1,6}\s|[>\x60~]|\|)/.test(content)) throw Error('Use plain prose without list markers, headings, block quotes, tables or code fences.');
+   paragraph.push(content); hasText = true;
+  }
+ }
+ if (!hasText) throw Error('Enter at least one line of plain prose.');
+ flush();
+ return output.join('\n');
+}
+function expandTextTabs(input: string): string {
+ const normalized = input.replace(newline, '\n');
+ const split = normalized.indexOf('\n');
+ const stop = normalized.slice(0, split).trim();
+ if (split === -1 || !/^(?:[2-9]|1[0-6])$/.test(stop)) throw Error('Enter a whole tab width from 2 to 16 on line one, then the text.');
+ const body = normalized.slice(split + 1);
+ if (!body.length) throw Error('Enter the text below the tab width.');
+ if (/[^\x20-\x7e\t\n]/.test(body)) throw Error('Use plain ASCII text. Wide characters and combining marks are not supported.');
+ const width = Number(stop);
+ let col = 0, size = 0;
+ const out: string[] = [];
+ for (const char of body) {
+  let chunk = char;
+  if (char === '\n') col = 0;
+  else if (char === '\t') {const spaces = width - col % width; chunk = ' '.repeat(spaces); col += spaces;}
+  else col++;
+  size += chunk.length;
+  if (size > 300_000) throw Error('Expanded text exceeds 300,000 characters. Split the input and retry.');
+  out.push(chunk);
+ }
+ return out.join('');
+}
+type Position = {line: number; column: number};
+const closingFor: Record<string, string> = {'(': ')', '[': ']', '{': '}'};
+const closings = new Set(Object.values(closingFor));
+function auditTextBrackets(input: string): string {
+ if (!input.trim()) throw Error('Enter text with brackets to check.');
+ let line = 1, column = 1, matchedPairs = 0, bracketCount = 0;
+ const openings: Array<Position & {expected: string}> = [];
+ let issue: (Position & {kind: string; found?: string; expected?: string}) | null = null;
+ for (const char of input.replace(newline, '\n')) {
+  if (char === '\n') {line++; column = 1; continue;}
+  const expected = closingFor[char];
+  if (expected) {
+   bracketCount++;
+   if (openings.length >= 5_000) throw Error('Use fewer than 5,001 nested brackets.');
+   openings.push({line, column, expected});
+  } else if (closings.has(char)) {
+   bracketCount++;
+   const opening = openings.at(-1);
+   if (!opening || opening.expected !== char) {
+    issue = {line, column, kind: opening ? 'mismatched-closer' : 'unexpected-closer', found: char, ...(opening ? {expected: opening.expected} : {})};
+    break;
+   }
+   openings.pop(); matchedPairs++;
+  }
+  column++;
+ }
+ const unclosed = openings.at(-1);
+ if (!issue && unclosed) issue = {...unclosed, kind:'unclosed-opener'};
+ if (!bracketCount) throw Error('Include at least one round, square or curly bracket.');
+ return JSON.stringify({balanced: !issue, matchedPairs, issue}, null, 2);
+}
+
+add("unwrap-prose-paragraphs","Unwrap Prose Paragraphs","Text","Join copied soft line wraps inside plain prose while keeping blank-line paragraph gaps. Not designed for Markdown, poetry, tables or code.","Open the sample\nand check the total.\n\nWrite down the result\nfor tomorrow.",unwrapProse,"Wrapped plain prose");
+add("text-tab-stop-expander","Text Tab Stop Expander","Text","Expand tabs to position-aware spaces for monospaced ASCII text. Set a 2–16 column width; column counts restart on each line.","4\nID\tName\n123\tGo",expandTextTabs,"Tab width on the first line, then ASCII text");
+add("plain-text-bracket-audit","Plain Text Bracket Audit","Text","Check matching and nesting of round, square and curly brackets. Report the first issue and its position without including surrounding text.","outer([1,2)]",auditTextBrackets,"Plain text containing brackets");
 
 export const everydayTools:readonly Utility[]=list;
 export const everydayCategories=[...new Set(list.map(t=>t.category))];

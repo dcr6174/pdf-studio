@@ -1,0 +1,8 @@
+003
+00:00:01,080 --> 00:00:04,123
+Wait near the station until the lights switch off.
+
+010
+00:00:04,300 --> 00:00:07,400
+- We can wait.
+- It is getting dark.
