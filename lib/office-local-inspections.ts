@@ -1,5 +1,5 @@
 import JSZip from 'jszip';
-import {readConventionalDocx} from './docx-page-setup';
+import {readConventionalDocx} from './docx-page-setup.ts';
 
 const MiB=1024*1024;
 const rel='http://schemas.openxmlformats.org/officeDocument/2006/relationships';
