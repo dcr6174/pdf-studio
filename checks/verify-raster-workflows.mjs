@@ -147,3 +147,24 @@ assert.deepEqual(remapRgbChannels(pixels([10,20,30,128]),'Blue','Blue','Red'),pi
 assert.throws(()=>remapRgbChannels(pixels([10,20,30,128]),'Alpha','Red','Blue'),/output channel/);
 assert.throws(()=>exportOpacityPixels(new Uint8ClampedArray(3)),/PNG pixels/);
 console.log('PASS exact opacity-mask and RGB remap vectors, including partial alpha and malformed inputs.');
+
+{
+const {alphaWeightedCenter,replaceOpaqueRgb}=await import('../lib/raster-workflows.ts');
+assert.deepEqual(alphaWeightedCenter(pixels([0,0,0,255],[0,0,0,0],[0,0,0,85]),3,1),{width:3,height:1,alphaWeight:340,center:{x:0.5,y:0}});
+assert.deepEqual(alphaWeightedCenter(new Uint8ClampedArray(16),2,2),{width:2,height:2,alphaWeight:0,center:null});
+assert.throws(()=>alphaWeightedCenter(new Uint8ClampedArray(8),2,2),/dimensions/);
+const accent=pixels([255,0,0,255],[0,0,255,255],[255,0,0,255],[128,0,0,255],[255,0,0,128]);
+assert.equal(replaceOpaqueRgb(accent,'#ff0000','#223344'),2);
+assert.deepEqual(accent,pixels([34,51,68,255],[0,0,255,255],[34,51,68,255],[128,0,0,255],[255,0,0,128]));
+const muted=pixels([0,0,255,255],[0,255,0,255]);
+assert.equal(replaceOpaqueRgb(muted,'#ff0000','#ffffff'),0);
+assert.deepEqual(muted,pixels([0,0,255,255],[0,255,0,255]));
+assert.throws(()=>replaceOpaqueRgb(accent,'rgb(1,2,3)','#ffffff'),/six-digit/);
+const {getEverydayTool}=await import('../lib/everyday-tools.ts');
+const {inkBalanceGuides}=await import('../lib/ink-balance-guides.ts');
+const dots=getEverydayTool('css-dot-tile');
+for(const guide of inkBalanceGuides.filter(x=>x.tool==='css-dot-tile'))assert.equal(dots.run(guide.input),guide.expected);
+assert.throws(()=>dots.run('8 12 6 #ffffff #000000'),/diameter/);
+assert.throws(()=>dots.run('8.5 12 2 #ffffff #000000'),/whole pixels/);
+console.log('PASS: PNG weighted anchor, exact opaque replacement, and all dot-tile guide vectors.');
+}

@@ -24,10 +24,12 @@ import {fileTools,runFileTool,searchFileTools} from '../lib/file-tools.ts';
 import {everydayTools} from '../lib/everyday-tools.ts';
 const make=(value,name='sample.txt')=>new File([value],name);
 const run=runFileTool;
-assert.equal(fileTools.length,133);
+assert.equal(fileTools.length,141);
 assert.equal(new Set([...fileTools,...everydayTools].map(t=>t.slug)).size,fileTools.length+everydayTools.length,'all utility routes unique');
 assert.equal(new Set([...fileTools,...everydayTools].map(t=>t.description)).size,fileTools.length+everydayTools.length,'all descriptions unique');
 const browserSamples={
+ 'png-alpha-center':['.png'],'png-replace-exact-rgb':['.png'],
+ 'pptx-slide-visibility-audit':['.pptx'],'xlsx-validation-scope-audit':['.xlsx'],'docx-direct-tab-stop-audit':['.docx'],
  'png-fill-enclosed-transparency':['.png'],'png-alpha-histogram':['.png'],'pptx-picture-crop-audit':['.pptx'],'xlsx-hidden-dimension-audit':['.xlsx'],'docx-explicit-page-break-audit':['.docx'],
  'pptx-legacy-comment-count':['.pptx'],'xlsx-print-margins-audit':['.xlsx'],'docx-proofing-language-audit':['.docx'],
  'pptx-show-setup-audit':['.pptx'],'xlsx-custom-view-audit':['.xlsx'],'docx-content-control-audit':['.docx'],
@@ -213,4 +215,6 @@ console.log('PASS: SRT reading load verifies visible clusters, exact duration an
 await import('./verify-srt-track-tools.mjs');
 
 await import('./verify-media-repair-b16.mjs');
+await import('./verify-media-timing-b17.mjs');
 await import('./verify-office-batch16.mjs');
+await import('./verify-office-batch17.mjs');

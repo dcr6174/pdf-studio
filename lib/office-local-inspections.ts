@@ -1170,3 +1170,72 @@ export async function docxExplicitPageBreakAudit(input:Uint8Array){
  }
  return {scope:'Explicit retained main-body page breaks and paragraph switches only; excludes automatic pagination, inherited styles, rendered break markers and text.',checkedParagraphs:pars.length,paragraphs:[...paragraphIndex.values()].filter(row=>row.pageBreakBefore!==null||row.manualPageBreaks!==0)};
 }
+
+export async function pptxSlideVisibilityAudit(input:Uint8Array){
+ const read=await packageReader(input);
+ await mainPart(read,'ppt/presentation.xml','presentationml.presentation.main');
+ const slides=await ordered(read,'ppt/presentation.xml',p,'presentation','sldIdLst','sldId','slide',/^ppt\/slides\/slide\d+\.xml$/);
+ const result=[];
+ for(const {full} of slides){
+  const slide=await read(full,p,'sld'),raw=slide.getAttribute('show');
+  if(raw!==null&&!['0','1','true','false'].includes(raw))throw Error('A slide has a malformed show flag.');
+  result.push({slide:result.length+1,show:raw===null?null:raw==='1'||raw==='true'});
+ }
+ return {scope:'Stored slide show flags in presentation order. Null means not explicitly declared; excludes custom shows, slide content and names.',slides:result};
+}
+
+export async function xlsxValidationScopeAudit(input:Uint8Array){
+ const read=await packageReader(input);
+ await mainPart(read,'xl/workbook.xml','spreadsheetml.sheet.main');
+ const sheets=await ordered(read,'xl/workbook.xml',x,'workbook','sheets','sheet','worksheet',/^xl\/worksheets\/sheet\d+\.xml$/);
+ const result=[];
+ const types=['none','whole','decimal','list','date','time','textLength','custom'];
+ for(const {full} of sheets){
+  const ws=await read(full,x,'worksheet'),groups=children(ws,x,'dataValidations');
+  if(groups.length>1)throw Error('A worksheet repeats its standard validation group.');
+  const rules=groups[0]?children(groups[0],x,'dataValidation'):[];
+  if(rules.length>1000)throw Error('At most 1,000 validation rules per sheet are supported.');
+  const parsed=rules.map(rule=>{
+   const type=rule.getAttribute('type')??'none';
+   if(!types.includes(type))throw Error('A stored validation type is not supported.');
+   const raw=rule.getAttribute('sqref')??'';
+   if(raw.length>4096)throw Error('A validation range list is too long.');
+   const ranges=raw.trim().split(/\s+/);
+   const cell=(address:string)=>{
+    const match=/^([A-Z]{1,3})([1-9]\d{0,6})$/.exec(address);
+    return !!match&&Number(match[2])<=1048576&&[...match[1]].reduce((n,c)=>26*n+c.charCodeAt(0)-64,0)<=16384;
+   };
+   if(ranges.some(range=>{const edges=range.split(':');return edges.length>2||edges.some(edge=>!cell(edge));}))throw Error('A stored validation range is malformed or out of bounds.');
+   return {type,ranges};
+  });
+  result.push({sheet:result.length+1,rules:parsed});
+ }
+ return {scope:'Standard worksheet data validation types and stored A1 ranges only. No formula, allowed value, prompt, sheet name or cell value is exported.',sheets:result};
+}
+
+export async function docxDirectTabStopAudit(input:Uint8Array){
+ const read=await packageReader(input);
+ await mainPart(read,'word/document.xml','wordprocessingml.document.main');
+ const body=exactlyOne(await read('word/document.xml',w,'document'),w,'body');
+ const paras=children(body,w,'p');
+ if(paras.length>6000)throw Error('At most 6,000 direct body paragraphs are supported.');
+ const paragraphs=[];
+ const alignments=['clear','left','center','right','decimal','bar','num','start','end'];
+ const leaders=['none','dot','hyphen','underscore','heavy','middleDot'];
+ for(const [index,par] of paras.entries()){
+  const props=children(par,w,'pPr');
+  if(props.length>1)throw Error('A paragraph repeats its direct properties.');
+  const groups=props[0]?children(props[0],w,'tabs'):[];
+  if(groups.length>1)throw Error('A paragraph repeats its direct tab list.');
+  if(!groups.length)continue;
+  const tabs=children(groups[0],w,'tab');
+  if(tabs.length>128)throw Error('At most 128 direct stops per paragraph are supported.');
+  const stops=tabs.map(tab=>{
+   const position=tab.getAttributeNS(w,'pos')??'',alignment=tab.getAttributeNS(w,'val')??'',leader=tab.getAttributeNS(w,'leader');
+   if(!/^-?\d{1,7}$/.test(position)||!alignments.includes(alignment)||(leader!==null&&!leaders.includes(leader)))throw Error('A direct tab stop has an unsupported position, alignment or leader.');
+   return {positionTwips:Number(position)||0,alignment,leader};
+  });
+  paragraphs.push({paragraph:index+1,stops});
+ }
+ return {scope:'Direct tab declarations on top-level Word body paragraphs, in saved order. No text, style inheritance, default tabs or rendered positions.',checkedParagraphs:paras.length,paragraphs};
+}
