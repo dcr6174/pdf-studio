@@ -126,3 +126,13 @@ assert.equal(exactPngColorCoverage(pixels([0,0,0,0]),'#000000',1).percentOfEligi
 assert.throws(()=>exactPngColorCoverage(logo,'blue',1),/six-digit/);
 assert.throws(()=>exactPngColorCoverage(logo,'#0000ff',0),/threshold/);
 console.log('PASS PNG per-cell occupancy and exact RGB ratio: four guides, threshold edges, geometry and bounds.');
+
+const {wrapPngPixels,alphaIslandInventory}=await import('../lib/raster-workflows.ts');
+const threeColors=new Uint8ClampedArray([255,0,0,255,0,255,0,255,0,0,255,255]);
+assert.deepEqual([...wrapPngPixels(threeColors,3,1,1,0)],[0,0,255,255,255,0,0,255,0,255,0,255]);
+assert.deepEqual([...wrapPngPixels(threeColors,3,1,-2,-4096)],[0,0,255,255,255,0,0,255,0,255,0,255]);
+assert.throws(()=>wrapPngPixels(threeColors,3,1,4097,0));
+const faded=threeColors.slice();faded[7]=100;
+assert.equal(alphaIslandInventory(faded,3,1,100).islands.length,1);
+assert.deepEqual(alphaIslandInventory(faded,3,1,101),{width:3,height:1,threshold:101,coveredPixels:2,islands:[{left:0,top:0,width:1,height:1,pixels:1},{left:2,top:0,width:1,height:1,pixels:1}]});
+assert.throws(()=>alphaIslandInventory(faded,3,1,0));

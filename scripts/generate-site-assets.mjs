@@ -124,13 +124,20 @@ const {mediaPreflightGuides}=await import(asModule(await readFile(new URL('lib/m
 const {officeSharingScopeGuides}=await import(asModule(await readFile(new URL('lib/office-sharing-scope-guides.ts',root),'utf8')));
 const {localReconciliationGuides}=await import(asModule(await readFile(new URL('lib/local-reconciliation-guides.ts',root),'utf8')));
 const {alphaEdgeStripeGuides}=await import(asModule(await readFile(new URL('lib/alpha-edge-stripe-guides.ts',root),'utf8')));
+const {textLineWorkflowGuides}=await import(asModule(await readFile(new URL('lib/text-line-workflow-guides.ts',root),'utf8')));
 const {textReviewBatch13Guides}=await import(asModule(await readFile(new URL('lib/text-review-batch13-guides.ts',root),'utf8')));
 const {dataContractGuides}=await import(asModule(await readFile(new URL('lib/data-contract-guides.ts',root),'utf8')));
 const {mediaEditPreflightGuides}=await import(asModule(await readFile(new URL('lib/media-edit-preflight-guides.ts',root),'utf8')));
 const {officeStructureGuides}=await import(asModule(await readFile(new URL('lib/office-structure-guides.ts',root),'utf8')));
+const {officeCanvasViewControlsGuides}=await import(asModule(await readFile(new URL('lib/office-canvas-view-controls-guides.ts',root),'utf8')));
+const {mediaCorrectionB14Guides}=await import(asModule(await readFile(new URL('lib/media-correction-b14-guides.ts',root),'utf8')));
+const {batch14DataGuides}=await import(asModule(await readFile(new URL('lib/batch14-data-guides.ts',root),'utf8')));
+const {wrapIslandsSpriteGuides}=await import(asModule(await readFile(new URL('lib/wrap-islands-sprite-guides.ts',root),'utf8')));
 const {pngCoverageEasingGuides}=await import(asModule(await readFile(new URL('lib/png-coverage-easing-guides.ts',root),'utf8')));
-pages.push(...[...pngCoverageEasingGuides,...officeStructureGuides,...mediaEditPreflightGuides,...dataContractGuides,...textReviewBatch13Guides,...alphaEdgeStripeGuides,...localReconciliationGuides,...mediaPreflightGuides,...officeSharingScopeGuides,...textLayoutBatch12Guides,...plainWritingBatch11Guides,...mediaReviewGuides,...polygonClipGuides,...exchangeDataGuides,...officePresentationAuditGuides,...localWritingBatch10Guides,...textShadowGuides,...wavDeliveryCaptionGuides,...dataPointerRangeGuides,...designCalendarGuides,...practicalUtilityGuides,...csvPseudonymizerGuides,...privacyNetworkGuides,...subtitleRepairGuides,...subtitleOffsetGuides,...csvHeaderGuides,...jpegExifGuides,...powerpointVisualGuides,...localDataGuides,...textScheduleGuides,...proofPlanningGuides,...docxPageSetupGuides,...pngMetadataGuides,...srtReadingLoadGuides,...pdfPrintBleedGuides,...srtTrackGuides,...pdfStructureGuides,...docxStructuredGuides,...delimitedDataGuides,...srtClipCopyGuides,...docxMarkdownGuides,...pdfResourceAuditGuides,...localMediaGuides,...officeInspectionGuides,...pngProductionGuides,...structuredExportGuides,...officeInteroperabilityGuides,...wavSessionGuides,...imageDeclarationGuides,...editorialReviewGuides,...pdfDeclarationEditGuides,...operationReportGuides,...rasterWorkflowGuides,...officeLayoutAuditGuides,...csvReviewGuides,...textReviewBatch09Guides,...wavChannelGuides,...officeSharingAuditGuides].map(g=>({path:'/utilities/guides/'+g.slug,content:JSON.stringify(g)})));
+pages.push(...[...officeCanvasViewControlsGuides,...mediaCorrectionB14Guides,...batch14DataGuides,...wrapIslandsSpriteGuides,...pngCoverageEasingGuides,...officeStructureGuides,...mediaEditPreflightGuides,...dataContractGuides,...textLineWorkflowGuides,...textReviewBatch13Guides,...alphaEdgeStripeGuides,...localReconciliationGuides,...mediaPreflightGuides,...officeSharingScopeGuides,...textLayoutBatch12Guides,...plainWritingBatch11Guides,...mediaReviewGuides,...polygonClipGuides,...exchangeDataGuides,...officePresentationAuditGuides,...localWritingBatch10Guides,...textShadowGuides,...wavDeliveryCaptionGuides,...dataPointerRangeGuides,...designCalendarGuides,...practicalUtilityGuides,...csvPseudonymizerGuides,...privacyNetworkGuides,...subtitleRepairGuides,...subtitleOffsetGuides,...csvHeaderGuides,...jpegExifGuides,...powerpointVisualGuides,...localDataGuides,...textScheduleGuides,...proofPlanningGuides,...docxPageSetupGuides,...pngMetadataGuides,...srtReadingLoadGuides,...pdfPrintBleedGuides,...srtTrackGuides,...pdfStructureGuides,...docxStructuredGuides,...delimitedDataGuides,...srtClipCopyGuides,...docxMarkdownGuides,...pdfResourceAuditGuides,...localMediaGuides,...officeInspectionGuides,...pngProductionGuides,...structuredExportGuides,...officeInteroperabilityGuides,...wavSessionGuides,...imageDeclarationGuides,...editorialReviewGuides,...pdfDeclarationEditGuides,...operationReportGuides,...rasterWorkflowGuides,...officeLayoutAuditGuides,...csvReviewGuides,...textReviewBatch09Guides,...wavChannelGuides,...officeSharingAuditGuides].map(g=>({path:'/utilities/guides/'+g.slug,content:JSON.stringify(g)})));
 const fileEnginePaths={
+ 'png-wrap-offset':['lib/raster-workflows.ts','lib/png-metadata-audit.ts'],
+ 'png-alpha-islands':['lib/raster-workflows.ts','lib/png-metadata-audit.ts'],
  'png-tile-occupancy':['lib/raster-workflows.ts','lib/png-metadata-audit.ts'],
  'png-exact-color-coverage':['lib/raster-workflows.ts','lib/png-metadata-audit.ts'],
  'wav-onset-alignment-audit':['lib/media-edit-preflight.ts','lib/wav-audio.ts'],
@@ -167,6 +174,9 @@ const fileEnginePaths={
  'pptx-media-relationship-audit':['lib/office-local-inspections.ts'],
  'xlsx-conditional-format-scope':['lib/office-local-inspections.ts'],
  'docx-table-header-audit':['lib/office-local-inspections.ts'],
+ 'pptx-show-setup-audit':['lib/office-local-inspections.ts'],
+ 'xlsx-custom-view-audit':['lib/office-local-inspections.ts'],
+ 'docx-content-control-audit':['lib/office-local-inspections.ts'],
  'pptx-section-inventory':['lib/office-local-inspections.ts'],
  'xlsx-print-break-inventory':['lib/office-local-inspections.ts'],
  'docx-section-header-footer-map':['lib/office-local-inspections.ts'],
