@@ -1,0 +1,11 @@
+004
+00:00:01,000 --> 00:00:02,000 Y2:50 X2:600 X1:40 Y1:30
+Top caption
+
+12
+00:00:03,000 --> 00:00:04,000 X1:500 X2:100 Y1:20 Y2:30
+Old authored rectangle
+
+12
+00:00:05,000 --> 00:00:06,000 CUSTOM_SECRET_SETTING
+<i>Unsupported setting</i>

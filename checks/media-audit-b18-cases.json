@@ -1,0 +1,209 @@
+[
+ {
+  "settings": {
+   "bins": "16"
+  },
+  "rateHz": 8000,
+  "channels": 1,
+  "frames": 8,
+  "counts": [
+   [
+    1,
+    0,
+    1
+   ],
+   [
+    1,
+    6,
+    1
+   ],
+   [
+    1,
+    7,
+    2
+   ],
+   [
+    1,
+    8,
+    2
+   ],
+   [
+    1,
+    9,
+    1
+   ],
+   [
+    1,
+    15,
+    1
+   ]
+  ],
+  "tool": "wav-pcm-value-histogram",
+  "slug": "check-pcm-bin-boundaries-in-a-mono-test-pulse",
+  "sampleAsset": "/samples/media-audit-b18/mono-test-pulse.wav"
+ },
+ {
+  "settings": {
+   "bins": "64"
+  },
+  "rateHz": 16000,
+  "channels": 2,
+  "frames": 4,
+  "counts": [
+   [
+    1,
+    0,
+    1
+   ],
+   [
+    1,
+    31,
+    1
+   ],
+   [
+    1,
+    32,
+    1
+   ],
+   [
+    1,
+    63,
+    1
+   ],
+   [
+    2,
+    32,
+    2
+   ],
+   [
+    2,
+    36,
+    1
+   ],
+   [
+    2,
+    63,
+    1
+   ]
+  ],
+  "tool": "wav-pcm-value-histogram",
+  "slug": "compare-amplitude-distributions-across-two-stereo-feeds",
+  "sampleAsset": "/samples/media-audit-b18/two-stereo-feeds.wav"
+ },
+ {
+  "settings": {
+   "minimum": "500",
+   "maximum": "4000"
+  },
+  "report": {
+   "cueCount": 3,
+   "minimumMs": 500,
+   "maximumMs": 4000,
+   "belowMinimum": 1,
+   "aboveMaximum": 1,
+   "flagged": [
+    {
+     "row": 1,
+     "cueId": "001",
+     "durationMs": 300,
+     "finding": "shorter"
+    },
+    {
+     "row": 3,
+     "cueId": "3",
+     "durationMs": 4201,
+     "finding": "longer"
+    }
+   ]
+  },
+  "tool": "srt-duration-audit",
+  "slug": "find-too-short-and-too-long-captions-in-a-preview-cut",
+  "sampleAsset": "/samples/media-audit-b18/quick-video.srt"
+ },
+ {
+  "settings": {
+   "minimum": "1000",
+   "maximum": "1200"
+  },
+  "report": {
+   "cueCount": 3,
+   "minimumMs": 1000,
+   "maximumMs": 1200,
+   "belowMinimum": 0,
+   "aboveMaximum": 1,
+   "flagged": [
+    {
+     "row": 2,
+     "cueId": "015",
+     "durationMs": 1201,
+     "finding": "longer"
+    }
+   ]
+  },
+  "tool": "srt-duration-audit",
+  "slug": "locate-the-second-copy-of-a-repeated-caption-number-by-duration",
+  "sampleAsset": "/samples/media-audit-b18/interview-review.srt"
+ },
+ {
+  "settings": {},
+  "report": {
+   "cueCount": 2,
+   "undeclared": 1,
+   "recognized": 1,
+   "unrecognized": 0,
+   "declared": [
+    {
+     "row": 1,
+     "cueId": "7",
+     "status": "recognized",
+     "position": {
+      "x1": 40,
+      "x2": 600,
+      "y1": 330,
+      "y2": 350
+     }
+    }
+   ]
+  },
+  "tool": "srt-position-settings-audit",
+  "slug": "find-a-stored-lower-third-before-changing-caption-layout",
+  "sampleAsset": "/samples/media-audit-b18/positioned-lower-third.srt"
+ },
+ {
+  "settings": {},
+  "report": {
+   "cueCount": 3,
+   "undeclared": 0,
+   "recognized": 1,
+   "unrecognized": 2,
+   "declared": [
+    {
+     "row": 1,
+     "cueId": "004",
+     "status": "recognized",
+     "position": {
+      "x1": 40,
+      "x2": 600,
+      "y1": 30,
+      "y2": 50
+     }
+    },
+    {
+     "row": 2,
+     "cueId": "12",
+     "status": "unrecognized",
+     "position": null
+    },
+    {
+     "row": 3,
+     "cueId": "12",
+     "status": "unrecognized",
+     "position": null
+    }
+   ]
+  },
+  "tool": "srt-position-settings-audit",
+  "slug": "distinguish-an-unusual-coordinate-order-from-broken-legacy-settings",
+  "sampleAsset": "/samples/media-audit-b18/legacy-position-variants.srt"
+ }
+]
