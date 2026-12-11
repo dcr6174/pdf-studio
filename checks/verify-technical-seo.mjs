@@ -117,7 +117,7 @@ const home=await readFile('app/page.tsx','utf8');
 assert(home.includes('<HomeExplorer'),'homepage renders the explorer');
 const explorer=await readFile('components/home-explorer.tsx','utf8');
 const homeHeading=explorer.match(/<h1\b[^>]*>([^]*?)<\/h1>/)?.[1].replace(/<[^>]*>/g,'').trim();
-assert.equal(homeHeading,'Paperwork, in motion.','homepage keeps its visible cross-category heading');
+assert.equal(homeHeading,'Your files. Mapped out.','homepage keeps its visible cross-category heading');
 assert.equal((explorer.match(/<h1/g)||[]).length,1,'no duplicate h1 in the homepage explorer');
 
 const sitemap=await readFile('public/sitemap.xml','utf8');

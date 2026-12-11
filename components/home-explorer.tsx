@@ -14,7 +14,7 @@ import {getRecent} from '@/lib/recent-tools';
 import {toolIcons} from '@/lib/tool-icons';
 import {HomePdfIntake} from './home-pdf-intake';
 import {DocumentConverters} from './home-collections';
-import {PaperStudy} from './paper-study';
+import {ToolAtlas} from './paper-study';
 import {SponsorSlots} from './sponsor-slots';
 import './home-explorer.css';
 
@@ -82,13 +82,13 @@ export function HomeExplorer({onNavigate}: {onNavigate: (id: string) => void}) {
       <section className="desk-hero" aria-labelledby="desk-title">
         <div className="desk-hero-left">
           <div className="desk-hero-copy">
-            <span className="folio-kicker"><i aria-hidden="true"/> Your private file studio</span>
-            <h1 id="desk-title">Paperwork, <em>in motion.</em></h1>
-            <p>Merge, edit and convert PDFs right in your browser. One workspace for documents, images and media. No account needed.</p>
+            <span className="folio-kicker"><i aria-hidden="true"/> On-device file workspace</span>
+            <h1 id="desk-title">Your files. <em>Mapped out.</em></h1>
+            <p>Drop a file for matching tools, or explore the atlas to edit PDFs, resize images and convert media in your browser.</p>
           </div>
           <HomePdfIntake onNavigate={onNavigate} onBrowseAll={() => selectView('all')} onFileSelected={() => selectView('all', false)} registerFileAction={registerFileAction}/>
         </div>
-        <PaperStudy onOpen={follow}/>
+        <ToolAtlas onOpen={follow}/>
         <div className="hero-foot">
           <ul className="desk-proof" aria-label="Community, catalog and privacy">
             <li><i className="desk-pulse" aria-hidden="true"/><span><b>300K+</b> users</span></li>
