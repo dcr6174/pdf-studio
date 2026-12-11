@@ -1,0 +1,36 @@
+export const srtTrackGuides=[
+ {
+  tool:'srt-track-coverage',slug:'find-where-a-translated-srt-track-starts-late',
+  title:'Find where a translated caption track starts late',
+  input:'Select both samples together. Use Original as the first track and Telugu as the second. Swap the tracks if your file picker reverses them, then choose Compare tracks.',
+  sampleAsset:'/samples/srt-track/original.srt',sampleLabel:'Download Original SRT',
+  sampleAsset2:'/samples/srt-track/translated.srt',sampleLabel2:'Download Telugu SRT',
+  expected:'First track only: 1000 ms in 1 span(s).\nSecond track only: 1000 ms in 1 span(s).\nBoth tracks: 3000 ms.',
+  interpretation:'The original’s second cue starts at 4 seconds, but the Telugu second cue starts at 5. The Telugu cue also runs a second later. Check the video from 4 to 5 seconds and 6 to 7 seconds. The different coverage could be intentional, for example if the translation needs a longer reading window.',
+ },
+ {
+  tool:'srt-track-coverage',slug:'check-subtitle-coverage-after-resegmenting-cues',
+  title:'Check whether resegmenting a subtitle kept its coverage',
+  input:'Choose both sample SRTs together and run Compare tracks. The order does not affect the expected result in this example.',
+  sampleAsset:'/samples/srt-track/separate-cues.srt',sampleLabel:'Download Split cue SRT',
+  sampleAsset2:'/samples/srt-track/single-cue.srt',sampleLabel2:'Download Single cue SRT',
+  expected:'First track only: 0 ms in 0 span(s).\nSecond track only: 0 ms in 0 span(s).\nBoth tracks: 2000 ms.',
+  interpretation:'Two touching one-second cues cover the same two seconds as one continuous cue. The cue counts still differ in the JSON report. Use a coverage check rather than comparing cue numbers, but review line breaks and reading speed separately.',
+ },
+ {
+  tool:'srt-merge-repeated',slug:'stop-identical-touching-captions-from-restarting',
+  title:'Combine touching copies of the same styled caption',
+  input:'Select the sample. Keep the maximum gap at 0 ms, choose Merge repeats, then download the SRT.',
+  sampleAsset:'/samples/srt-track/touching-repeats.srt',sampleLabel:'Download SRT with touching repeats',
+  expected:'Kept 2 of 3 cues. Combined 1 repeated cue(s) and filled 0 ms of allowed gaps.',
+  interpretation:'The identical italic captions at 1–2 and 2–3 seconds become one caption at 1–3 seconds with its italic tags intact. The plain caption at 3–4 seconds stays separate. Cue numbering starts over at one; the original file is unchanged.',
+ },
+ {
+  tool:'srt-merge-repeated',slug:'fill-a-short-caption-flicker-without-merging-a-long-pause',
+  title:'Fill a brief caption flicker but keep a longer pause',
+  input:'Select the sample and set the maximum gap to 100 ms. Choose Merge repeats and download the new SRT.',
+  sampleAsset:'/samples/srt-track/gapped-repeats.srt',sampleLabel:'Download SRT with two different gaps',
+  expected:'Kept 2 of 3 cues. Combined 1 repeated cue(s) and filled 90 ms of allowed gaps.',
+  interpretation:'The 90 ms gap between 0.800 and 0.890 seconds is filled, so the first caption now lasts from 0 to 1.600 seconds. The 300 ms pause before 1.900 seconds stays blank even though the next caption says the same words. A gap of 0 preserves both pauses.',
+ },
+];

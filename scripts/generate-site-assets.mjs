@@ -27,14 +27,18 @@ const {everydayTools}=await import(asModule(everydaySource));
 const {designCalendarGuides}=await import(asModule(await readFile(new URL('lib/design-calendar-guides.ts',root),'utf8')));
 const {practicalUtilityGuides}=await import(asModule(await readFile(new URL('lib/practical-utility-guides.ts',root),'utf8')));
 const {localDataGuides}=await import(asModule(await readFile(new URL('lib/local-data-guides.ts',root),'utf8')));
+const {textScheduleGuides}=await import(asModule(await readFile(new URL('lib/text-schedule-guides.ts',root),'utf8')));
 const {privacyNetworkGuides}=await import(asModule(await readFile(new URL('lib/privacy-network-guides.ts',root),'utf8')));
 const {subtitleOffsetGuides}=await import(asModule(await readFile(new URL('lib/subtitle-offset-guides.ts',root),'utf8')));
+const {srtTrackGuides}=await import(asModule(await readFile(new URL('lib/srt-track-guides.ts',root),'utf8')));
 const {srtReadingLoadGuides}=await import(asModule(await readFile(new URL('lib/srt-reading-load-guides.ts',root),'utf8')));
 const {subtitleRepairGuides}=await import(asModule(await readFile(new URL('lib/subtitle-repair-guides.ts',root),'utf8')));
 const {pngMetadataGuides}=await import(asModule(await readFile(new URL('lib/png-metadata-guides.ts',root),'utf8')));
+const {docxStructuredGuides}=await import(asModule(await readFile(new URL('lib/docx-structured-guides.ts',root),'utf8')));
 const {docxPageSetupGuides}=await import(asModule(await readFile(new URL('lib/docx-page-setup-guides.ts',root),'utf8')));
 const {powerpointVisualGuides}=await import(asModule(await readFile(new URL('lib/powerpoint-visual-guides.ts',root),'utf8')));
 const {csvHeaderGuides}=await import(asModule(await readFile(new URL('lib/csv-header-guides.ts',root),'utf8')));
+const {pdfStructureGuides}=await import(asModule(await readFile(new URL('lib/pdf-structure-guides.ts',root),'utf8')));
 const {pdfPrintBleedGuides}=await import(asModule(await readFile(new URL('lib/pdf-print-bleed-guides.ts',root),'utf8')));
 const fileSource=await readFile(new URL('lib/file-tools.ts',root),'utf8');
 const {fileTools}=await import(asModule(fileSource));
@@ -75,11 +79,18 @@ pages.push({path:'/utilities',content:everydaySource+fileSource+(await readFile(
 pages.push(...everydayTools.map(t=>({path:'/utilities/'+t.slug,content:JSON.stringify(t)+t.run.toString()})));
 const {csvPseudonymizerGuides}=await import(asModule(await readFile(new URL('lib/csv-pseudonymizer-guides.ts',root),'utf8')));
 const {jpegExifGuides}=await import(asModule(await readFile(new URL('lib/jpeg-exif-guides.ts',root),'utf8')));
-pages.push(...[...designCalendarGuides,...practicalUtilityGuides,...csvPseudonymizerGuides,...privacyNetworkGuides,...subtitleRepairGuides,...subtitleOffsetGuides,...csvHeaderGuides,...jpegExifGuides,...powerpointVisualGuides,...localDataGuides,...docxPageSetupGuides,...pngMetadataGuides,...srtReadingLoadGuides,...pdfPrintBleedGuides].map(g=>({path:'/utilities/guides/'+g.slug,content:JSON.stringify(g)})));
+const {colorWorkshopTools,colorWorkshopGuides}=await import(asModule(await readFile(new URL('lib/color-workshop-info.ts',root),'utf8')));
+const colorWorkshopSources=await Promise.all(['lib/color-workshop-info.ts','lib/color-workshop.ts','lib/image-compare.ts','components/color-workshop.tsx','components/color-workshop-page.tsx','components/color-workshop.css'].map(path=>readFile(new URL(path,root),'utf8')));
+for(const tool of colorWorkshopTools)pages.push({path:'/utilities/'+tool.slug,content:colorWorkshopSources.join('')+await readFile(new URL('app/utilities/'+tool.slug+'/page.tsx',root),'utf8')});
+pages.push(...colorWorkshopGuides.map(g=>({path:'/utilities/guides/'+g.slug,content:JSON.stringify(g)})));
+pages.push(...[...designCalendarGuides,...practicalUtilityGuides,...csvPseudonymizerGuides,...privacyNetworkGuides,...subtitleRepairGuides,...subtitleOffsetGuides,...csvHeaderGuides,...jpegExifGuides,...powerpointVisualGuides,...localDataGuides,...textScheduleGuides,...docxPageSetupGuides,...pngMetadataGuides,...srtReadingLoadGuides,...pdfPrintBleedGuides,...srtTrackGuides,...pdfStructureGuides,...docxStructuredGuides].map(g=>({path:'/utilities/guides/'+g.slug,content:JSON.stringify(g)})));
 const fileEnginePaths={
+ 'pdf-annotation-inventory':['lib/pdf-structure-reviews.ts','lib/pdf-structure-client.ts','lib/pdf-structure.worker.ts'],
+ 'pdf-form-structure-compare':['lib/pdf-structure-reviews.ts','lib/pdf-structure-client.ts','lib/pdf-structure.worker.ts'],
  'pdf-print-bleed-audit':['lib/pdf-print-bleed-audit.ts','lib/pdf-print-bleed-client.ts','lib/pdf-print-bleed.worker.ts'],
  'png-metadata-audit':['lib/png-metadata-audit.ts'],
  'docx-page-setup-audit':['lib/docx-page-setup.ts'],
+ 'docx-structured-to-pdf':['lib/docx-page-setup.ts','lib/docx-structured-pdf.ts'],
 };
 for(const t of fileTools){
  const sources=await Promise.all((fileEnginePaths[t.slug]??[]).map(path=>readFile(new URL(path,root),'utf8')));
@@ -119,6 +130,13 @@ const {qrScanner,qrScannerGuides}=await import(asModule(await readFile(new URL('
 const {qrGenerator,qrGeneratorGuides}=await import(asModule(await readFile(new URL('lib/qr-generator-info.ts',root),'utf8')));
 const {qrLabelSheet,qrLabelSheetGuides}=await import(asModule(await readFile(new URL('lib/qr-label-sheet-info.ts',root),'utf8')));
 pages.push(...[qrScanner,qrGenerator].map(t=>({path:'/utilities/'+t.slug,content:JSON.stringify(t)})));
+const {csvFieldCompare,csvFieldGuides,zipManifestCompare,zipManifestGuides}=await import(asModule(await readFile(new URL('lib/local-comparisons-info.ts',root),'utf8')));
+for(const [tool,guides] of [[csvFieldCompare,csvFieldGuides],[zipManifestCompare,zipManifestGuides]]){
+ const base='/utilities/'+tool.slug;
+ pages.push({path:base,content:JSON.stringify(tool)+await readFile(new URL('app'+base+'/page.tsx',root),'utf8')});
+ const guideSource=await readFile(new URL('app'+base+'/guides/[slug]/page.tsx',root),'utf8');
+ pages.push(...guides.map(g=>({path:base+'/guides/'+g.slug,content:JSON.stringify(g)+guideSource})));
+}
 const {csvKeyReconcile,csvKeyGuides}=await import(asModule(await readFile(new URL('lib/csv-key-reconcile-info.ts',root),'utf8')));
 const csvKeyBase='/utilities/'+csvKeyReconcile.slug;
 const csvKeyPage=await readFile(new URL('app'+csvKeyBase+'/page.tsx',root),'utf8');

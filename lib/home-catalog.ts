@@ -10,7 +10,9 @@ import {qrGenerator} from './qr-generator-info';
 import {csvChart} from './csv-chart-info';
 import {markdownPngTool} from './markdown-png-guides';
 import {textFaviconTool} from './text-favicon-guides';
+import {colorWorkshopTools} from './color-workshop-info';
 import {imageCompareTool} from './image-compare-info';
+import {csvFieldCompare,zipManifestCompare} from './local-comparisons-info';
 import {csvKeyReconcile} from './csv-key-reconcile-info';
 import {qrLabelSheet} from './qr-label-sheet-info';
 import {linearBarcodeTool} from './linear-barcode-info';
@@ -70,10 +72,13 @@ const categoryTools = [
   entry(xlsxInventory, 'utilities', '/utilities/'),
   entry(omrSheet, 'utilities', '/utilities/'),
   entry(csvChart, 'utilities', '/utilities/'),
+  entry(csvFieldCompare, 'utilities', '/utilities/'),
+  entry(zipManifestCompare, 'utilities', '/utilities/'),
   entry(csvKeyReconcile, 'utilities', '/utilities/'),
   entry(markdownPngTool, 'utilities', '/utilities/'),
   entry(textFaviconTool, 'utilities', '/utilities/'),
   entry(imageCompareTool, 'utilities', '/utilities/'),
+  ...colorWorkshopTools.map(tool=>entry(tool,'utilities','/utilities/')),
   entry(qrGenerator, 'utilities', '/utilities/'),
   entry(qrLabelSheet, 'utilities', '/utilities/'),
   ...archiveTools.map(t => entry(t, 'archives', '/archives/')),

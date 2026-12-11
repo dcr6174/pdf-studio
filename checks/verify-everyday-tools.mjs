@@ -1,10 +1,11 @@
+import {textScheduleGuides} from '../lib/text-schedule-guides.ts';
 import assert from 'node:assert/strict';
 import ts from 'typescript';
 import {localDataGuides} from '../lib/local-data-guides.ts';
 import {csvPseudonymizerGuides} from '../lib/csv-pseudonymizer-guides.ts';
 import {indiaSalaryTax2026,everydayTools, everydayCategories, runEverydayTool, searchEverydayTools} from '../lib/everyday-tools.ts';
 import {PDF_TOOL_COUNT} from '../lib/tools.ts';
-assert.equal(everydayTools.length,779,'registered utility inventory');
+assert.equal(everydayTools.length,785,'registered utility inventory');
 assert.equal(new Set(everydayTools.map(t=>t.slug)).size,everydayTools.length,'unique utility routes');
 assert.equal(new Set(everydayTools.map(t=>t.description)).size,everydayTools.length,'distinct utility descriptions');
 assert.ok(PDF_TOOL_COUNT+everydayTools.length>=600,'combined PDF and utility catalogue reaches 600');
@@ -18,6 +19,34 @@ for(const t of everydayTools){
  assert.ok(!/^(NaN|Infinity|-Infinity|undefined)$/.test(result),t.slug+' has a valid sample output');
 }
 const run=runEverydayTool;
+{
+ for(const {tool,input,expected,slug} of textScheduleGuides)assert.equal(await run(tool,input),expected,slug);
+ const toc=input=>run('markdown-toc',input);
+ await assert.rejects(()=>toc('<!--\n# hidden\n-->\n```\n# code\n```'),/No plain/);
+ assert.equal(await toc('## Café\n##### Deeper\n## Café-1\n## Café'),'- [Café](#caf%C3%A9)\n  - [Deeper](#deeper)\n- [Café-1](#caf%C3%A9-1)\n- [Café](#caf%C3%A9-2)\n');
+ await assert.rejects(()=>toc('# '+'a'.repeat(1600)),/1,600/);
+ const links=input=>run('markdown-link-inventory',input).then(JSON.parse);
+ assert.equal((await links('``hidden ` [No](#no)`` [Yes](#yes)')).links[0].label,'Yes');
+ assert.equal((await links('[No](//example.com) [No](javascript:alert) [No][ref] ![No](#image)')).linksFound,0);
+ assert.equal((await links('[A](#a)\n'.repeat(309))).omitted,9);
+ const invis=input=>run('invisible-unicode-audit',input).then(JSON.parse);
+ assert.deepEqual((await invis('𐐀\u200D\r\n\u200F')).findings.map(x=>[x.line,x.column]),[[1,2],[2,1]]);
+ assert.equal((await invis('\u200B'.repeat(200))).omitted,50);
+ assert.equal((await invis('ordinary words')).findingsCount,0);
+ const fixed=input=>run('fixed-width-to-csv',input);
+ await assert.rejects(()=>fixed('2 3\n12X'),/expected 5/);
+ await assert.rejects(()=>fixed('2 3\n12=2 '),/formula/);
+ assert.equal(await fixed('2 3\n12-3 '),'12,-3');
+ const common=input=>run('common-availability',input).then(JSON.parse);
+ assert.equal((await common('A | 00:00-10:00 | 08:00-10:00\nB | 10:00-24:00')).totalMinutes,0);
+ assert.equal((await common('A | 00:00-24:00\nB | 00:00-24:00')).totalMinutes,1440);
+ await assert.rejects(()=>common('A | 22:30-00:00\nB | 00:00-03:00'),/same-day/);
+ const confusion=input=>run('binary-confusion-table',input).then(JSON.parse);
+ assert.equal((await confusion('0,1\n')).recall,null);
+ assert.equal((await confusion('1,1\n0,0\n')).accuracy,1);
+ await assert.rejects(()=>confusion('0,1\n2,0'),/Row 2/);
+}
+
 {
  for(const guide of localDataGuides)assert.equal(await run(guide.tool,guide.input),guide.expected,guide.slug);
  const duplicate=input=>run('json-duplicate-key-audit',input).then(JSON.parse);
@@ -300,7 +329,7 @@ await assert.rejects(()=>run('csv-trim-cells','a,a\n1,2'));
 assert.equal(await run('csv-deduplicate-rows','a,b\n"two\nlines",1\n"two\nlines",1'),'a,b\n"two\nlines",1');
 console.log('PASS: 14 data tools, CSV quoting, Unicode, exact cell values and spreadsheet column bounds.');
 
-assert.equal(searchEverydayTools('', 'Data & spreadsheets').length,36);
+assert.equal(searchEverydayTools('', 'Data & spreadsheets').length,37);
 assert.equal(await run('csv-dedupe-keys','a,b\na,b,value\n"x,y",z,first\nx,"y,z",second\n"x,y",z,third'),'a,b,value\r\n"x,y",z,first\r\nx,"y,z",second');
 assert.equal(await run('csv-fill-blanks','city\nUnknown\nname,city\nAsha,\nDevi,Delhi'),'name,city\r\nAsha,Unknown\r\nDevi,Delhi');
 assert.equal(await run('csv-mask-columns','email\nname,email\nA,private@example.com\nB,'),'name,email\r\nA,[masked]\r\nB,');

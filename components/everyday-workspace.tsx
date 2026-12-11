@@ -124,7 +124,8 @@ export function EverydayWorkspace({slug:routeSlug}:{slug:string}){
  const canImport=!fields&&(slug==='billable-session-summary'||['Text','Developer','Statistics','SEO & websites','Data & spreadsheets'].includes(tool.category));
  const canonicalParts=instantRupeeResult?parts.map((part,i)=>i===0?normalizeRupees(part??''):part):parts;
  const value=fields?fields.map((_,i)=>canonicalParts[i]??'').join(' '):settings.length?[...settings.map((_,i)=>parts[i]??''),input].join('\n'):input;
- const hasInput=fields?fields.every((_,i)=>!!parts[i]?.trim()):!!input.trim()&&settings.every((_,i)=>!!parts[i]?.trim());
+ const invisibles=slug==='invisible-unicode-audit';
+ const hasInput=fields?fields.every((_,i)=>!!parts[i]?.trim()):(invisibles?!!input:!!input.trim())&&settings.every((_,i)=>!!parts[i]?.trim());
  let printValue='',printError='';
  if((print||instantRupeeResult)&&hasInput){
   try{
@@ -152,16 +153,16 @@ export function EverydayWorkspace({slug:routeSlug}:{slug:string}){
  async function importFile(file:File|undefined){
   if(!file)return;
   const pseudonymizer=slug==='csv-pseudonymizer';
-  if(pseudonymizer||['json-lines-audit','json-duplicate-key-audit','json-structural-diff','json-to-typescript'].includes(slug))change('');
+  if(pseudonymizer||invisibles||['json-lines-audit','json-duplicate-key-audit','json-structural-diff','json-to-typescript'].includes(slug))change('');
   const current=++request.current;
   setBusy(false);
   try{
    if(file.size>maxInput*4)throw Error('Choose a text file with up to 200,000 characters.');
    if(pseudonymizer&&file.size>200000)throw Error('Choose a UTF-8 CSV file with up to 200,000 bytes.');
    let text:string;
-   if(pseudonymizer||slug==='json-lines-audit'||slug==='json-duplicate-key-audit'||slug==='json-structural-diff'||slug==='json-to-typescript'){
+   if(pseudonymizer||invisibles||slug==='json-lines-audit'||slug==='json-duplicate-key-audit'||slug==='json-structural-diff'||slug==='json-to-typescript'){
     const data=await file.arrayBuffer();
-    try{text=new TextDecoder('utf-8',{fatal:true,ignoreBOM:slug==='json-lines-audit'}).decode(data);}
+    try{text=new TextDecoder('utf-8',{fatal:true,ignoreBOM:slug==='json-lines-audit'||invisibles}).decode(data);}
     catch{throw Error(pseudonymizer?'This file is not UTF-8 CSV. Export as UTF-8 and try again.':'This file is not UTF-8 text. Export as UTF-8 and try again.');}
    }else text=await file.text();
    if(text.length>maxInput)throw Error('Choose a text file with up to 200,000 characters.');
@@ -174,8 +175,8 @@ export function EverydayWorkspace({slug:routeSlug}:{slug:string}){
   try{await navigator.clipboard.writeText(visibleOutput);if(current===request.current)setNotice('Result copied.');}
   catch{if(current===request.current){outputRef.current?.focus();outputRef.current?.select();setNotice('Result selected. Copy it using your device.');}}
  }
- const csvOutput=['json-to-csv','tsv-to-csv','csv-transpose','csv-sort-rows','csv-deduplicate-rows','csv-remove-blank-rows','csv-trim-cells','csv-select-columns','csv-rename-column','csv-filter-equals','csv-group-count','csv-group-sum','csv-add-row-number'].includes(slug);
- const extension=table?.format??(csvOutput?'csv':['csv-column-statistics','csv-missing-values','csv-to-json','json-duplicate-key-audit','json-lines-audit','json-structural-diff','billable-session-summary'].includes(slug)?'json':slug==='csv-to-html-table'?'html':slug==='webvtt-chapter-maker'?'vtt':slug==='json-to-typescript'?'ts':'txt');
+ const csvOutput=['json-to-csv','tsv-to-csv','csv-transpose','csv-sort-rows','csv-deduplicate-rows','csv-remove-blank-rows','csv-trim-cells','csv-select-columns','csv-rename-column','csv-filter-equals','csv-group-count','csv-group-sum','csv-add-row-number','fixed-width-to-csv'].includes(slug);
+ const extension=table?.format??(csvOutput?'csv':['csv-column-statistics','csv-missing-values','csv-to-json','json-duplicate-key-audit','json-lines-audit','json-structural-diff','billable-session-summary','markdown-link-inventory','invisible-unicode-audit','common-availability','binary-confusion-table'].includes(slug)?'json':slug==='markdown-toc'?'md':slug==='csv-to-html-table'?'html':slug==='webvtt-chapter-maker'?'vtt':slug==='json-to-typescript'?'ts':'txt');
  function download(){
   const format=extension;
   const mime=format==='csv'?'text/csv':format==='md'?'text/markdown':format==='json'?'application/json':format==='vtt'?'text/vtt':'text/plain';

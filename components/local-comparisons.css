@@ -1,0 +1,22 @@
+.local-compare-page{max-width:72rem;width:100%;box-sizing:border-box;margin:auto;padding:clamp(1rem,4vw,3rem);display:grid;gap:1rem}
+.local-compare-page h1,.local-compare-page h2{margin:.35em 0;line-height:1.15}
+.local-compare-page a{text-decoration:underline;text-underline-offset:.2em}
+.local-compare-card{min-width:0;padding:clamp(.85rem,3vw,1.6rem);border-radius:1rem;border:1px solid var(--border,#aaa);background:var(--card,#fff);color:var(--foreground,#191624)}
+.local-compare-inputs{display:grid;gap:.8rem;grid-template-columns:repeat(auto-fit,minmax(min(100%,16rem),1fr))}
+.local-compare-card fieldset{min-width:0;border:1px solid var(--border,#aaa);border-radius:.75rem;padding:.8rem;margin:0}
+.local-compare-card legend,.local-compare-card label{font-weight:600}
+.local-compare-inputs fieldset,.local-compare-inputs label{display:grid;gap:.45rem}
+.local-compare-inputs input,.local-compare-inputs select{min-height:44px;background:var(--card,#fff);color:inherit;border:1px solid currentColor;border-radius:.45rem;padding:.4rem;box-sizing:border-box;min-width:0;width:100%;font:inherit}
+.local-compare-wrap,.local-compare-fields bdi,.local-compare-table td,.local-compare-table tbody th{overflow-wrap:anywhere}
+.local-compare-card .local-compare-fields{margin-top:.8rem;display:flex;flex-wrap:wrap;gap:.35rem .75rem}
+.local-compare-fields label{display:flex;gap:.35rem;align-items:center;min-height:44px;min-width:0}
+.local-compare-actions{display:flex;flex-wrap:wrap;gap:.55rem;margin-top:1rem}
+.local-compare-card button{min-height:44px;border-radius:.65rem;font:inherit;padding:.4rem .85rem;cursor:pointer;background:transparent;color:inherit;border:1px solid currentColor}
+.local-compare-card button[data-primary]{background:var(--primary,#5131a4);color:var(--primary-foreground,#fff);border-color:transparent;font-weight:700}
+.local-compare-card button:disabled{opacity:.55;cursor:not-allowed}
+.local-compare-card [role=alert]{font-weight:700}
+.local-compare-table{min-width:0;overflow:auto;margin:.7rem 0;max-height:28rem}
+.local-compare-table table{width:100%;border-collapse:collapse}
+.local-compare-table th,.local-compare-table td{text-align:left;padding:.4rem;border-bottom:1px solid var(--border,#aaa)}
+.local-compare-table tbody th{min-width:4rem}
+.local-compare-page :focus-visible{outline:2px solid currentColor;outline-offset:2px}
