@@ -1,0 +1,89 @@
+[
+ {
+  "settings": {
+   "window": "4"
+  },
+  "report": {
+   "rateHz": 8000,
+   "frames": 8,
+   "windowFrames": 4,
+   "negative": 1,
+   "undefinedCount": 0,
+   "windows": [
+    {
+     "startFrame": 0,
+     "endFrameExclusive": 4,
+     "correlation": 1
+    },
+    {
+     "startFrame": 4,
+     "endFrameExclusive": 8,
+     "correlation": -1
+    }
+   ]
+  },
+  "tool": "wav-window-polarity-audit",
+  "slug": "locate-a-negative-correlation-window-between-positive-sections",
+  "sampleAsset": "/samples/media-local-b20/switching-phase.wav"
+ },
+ {
+  "settings": {
+   "window": "3"
+  },
+  "report": {
+   "rateHz": 16000,
+   "frames": 7,
+   "windowFrames": 3,
+   "negative": 1,
+   "undefinedCount": 2,
+   "windows": [
+    {
+     "startFrame": 0,
+     "endFrameExclusive": 3,
+     "correlation": null
+    },
+    {
+     "startFrame": 3,
+     "endFrameExclusive": 6,
+     "correlation": -1
+    },
+    {
+     "startFrame": 6,
+     "endFrameExclusive": 7,
+     "correlation": null
+    }
+   ]
+  },
+  "tool": "wav-window-polarity-audit",
+  "slug": "distinguish-a-constant-channel-from-opposite-stereo-motion",
+  "sampleAsset": "/samples/media-local-b20/constant-tail.wav"
+ },
+ {
+  "settings": {},
+  "report": "2\n00:00:02,200 --> 00:00:03,000\nPRIVATE_LOCAL_CUE [knock]\n\n3\n00:00:03,100 --> 00:00:04,000\nWe can begin now.\n",
+  "tool": "srt-remove-sound-only-cues",
+  "slug": "make-a-dialogue-copy-without-damaging-mixed-cues",
+  "sampleAsset": "/samples/media-local-b20/dialogue-copy.srt"
+ },
+ {
+  "settings": {},
+  "report": "10\n00:00:03,000 --> 00:00:04,000\n<i>[Cheering]</i>\n\n11\n00:00:04,200 --> 00:00:06,000\n[Door opens]\nPlease come in.\n",
+  "tool": "srt-remove-sound-only-cues",
+  "slug": "preserve-styled-captions-in-a-supplementary-dialogue-copy",
+  "sampleAsset": "/samples/media-local-b20/styled-record.srt"
+ },
+ {
+  "settings": {},
+  "report": "[00:01.23]Sing this line\n[00:02.50]Hold the note\n",
+  "tool": "srt-to-lrc",
+  "slug": "convert-rehearsal-cues-into-centisecond-lyrics",
+  "sampleAsset": "/samples/media-local-b20/rehearsal-lines.srt"
+ },
+ {
+  "settings": {},
+  "report": "[00:59.99]Écoute encore\n[01:00.75]తెలుగు పాట\n",
+  "tool": "srt-to-lrc",
+  "slug": "retain-unicode-and-minute-boundaries-in-an-lrc-export",
+  "sampleAsset": "/samples/media-local-b20/minute-boundary.srt"
+ }
+]

@@ -193,3 +193,13 @@ assert.deepEqual(b19.rgbClipCounts(Uint8ClampedArray.from([240,16,150,255,235,8,
 assert.throws(()=>b19.fadeAlphaEdge(bannerB19,4,1,'Right',0));
 assert.throws(()=>b19.rgbClipCounts(bannerB19,4,1,240,16));
 console.log('PASS batch19 PNG fade opacity, thresholds per RGB channel, transparency, geometry and limits.');
+
+const b20=await import('../lib/raster-workflows.ts');
+const maskB20=(alphas)=>Uint8ClampedArray.from(alphas.flatMap(a=>[0,0,0,a]));
+assert.deepEqual(b20.alphaMorphology(maskB20([0,0,0,0,255,0,0,0,0]),3,3,'Expand'),maskB20([0,255,0,255,255,255,0,255,0]));
+assert.deepEqual(b20.alphaMorphology(maskB20(Array(9).fill(128)),3,3,'Contract'),maskB20([0,0,0,0,128,0,0,0,0]));
+assert.deepEqual(b20.lumaAlpha(Uint8ClampedArray.from([255,0,0,255,0,255,0,255,0,0,255,255]),3,1),maskB20([54,182,18]));
+assert.deepEqual(b20.lumaAlpha(Uint8ClampedArray.from([255,255,255,128,0,0,0,255,255,255,255,0]),3,1),maskB20([128,0,0]));
+assert.throws(()=>b20.alphaMorphology(maskB20([0]),1,1,'Unknown'));
+assert.throws(()=>b20.lumaAlpha(maskB20([0]),2,1));
+console.log('PASS batch 20 PNG cross-neighborhood opacity morphology and alpha-weighted luma examples.');

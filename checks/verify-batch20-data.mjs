@@ -1,0 +1,18 @@
+import assert from 'node:assert/strict';
+import {batch20DataGuides as guides} from '../lib/batch20-data-guides.ts';
+import {runEverydayTool as run} from '../lib/everyday-tools.ts';
+assert.equal(guides.length,6);
+for(const g of guides)assert.equal(await run(g.tool,g.input),g.expected,g.slug);
+const balance='csv-debit-credit-balance',mapping='csv-value-map',prune='json-prune-null-fields';
+await assert.rejects(()=>run(balance,'d\nc\nd,c\n-0.01,0'),/invalid debit/);
+await assert.rejects(()=>run(balance,'d\nd\nd,c\n1,1'),/distinct/);
+const cents=JSON.parse(await run(balance,'d\nc\nd,c\n0000.01,0.0010'));
+assert.equal(cents.debitMinusCredit,'0.009');
+assert.deepEqual(cents.bothPositiveRecords,[1]);
+assert.equal(await run(mapping,'v\n[["A",""]]\nv\nA\nB'),'v\r\n""\r\nB');
+await assert.rejects(()=>run(mapping,'v\n[["x","a"],["x","b"]]\nv\nx'),/appear only once/);
+await assert.rejects(()=>run(mapping,'v\n[["x",2]]\nv\nx'),/two valid strings/);
+assert.equal(await run(prune,'{"__proto__":null,"constructor":1e-30}'),'{\n  "constructor": 1e-30\n}');
+await assert.rejects(()=>run(prune,'{"slot":null,"slot":1}'),/Repeated/);
+await assert.rejects(()=>run(prune,'null'),/object or array/);
+console.log('Six exact batch20 data guide cases and malformed-input checks passed.');

@@ -1404,3 +1404,76 @@ export async function docxParagraphBorderAudit(input:Uint8Array){
  }
  return {scope:'Direct border declarations on top-level Word paragraphs only. Styles are stored names, sizes are eighth-points and spacing is points. No colors, inherited styles, rendering or paragraph text.',checkedParagraphs:paragraphs.length,paragraphs:rows};
 }
+
+export async function pptxSlidePlaceholderAudit(input:Uint8Array){
+ const read=await packageReader(input);
+ await mainPart(read,'ppt/presentation.xml','presentationml.presentation.main');
+ const slides=await ordered(read,'ppt/presentation.xml',p,'presentation','sldIdLst','sldId','slide',/^ppt\/slides\/slide\d+\.xml$/);
+ const supported=['title','body','ctrTitle','subTitle','dt','sldNum','ftr','hdr','obj','chart','tbl','clipArt','dgm','media','sldImg','pic'];
+ const rows=[];
+ for(const [i,{full}] of slides.entries()){
+  const root=exactlyOne(exactlyOne(await read(full,p,'sld'),p,'cSld'),p,'spTree');
+  const nodes=Array.from(root.getElementsByTagNameNS(p,'ph')).filter(n=>n.parentElement?.namespaceURI===p&&n.parentElement.localName==='nvPr');
+  if(nodes.length>2000)throw Error('At most 2,000 placeholders per slide are supported.');
+  const placeholders=nodes.map(node=>{
+   const type=node.getAttribute('type'),raw=node.getAttribute('idx');
+   if((type!==null&&!supported.includes(type))||(raw!==null&&(!/^\d{1,10}$/.test(raw)||Number(raw)>4294967295)))throw Error('A stored placeholder type or index is unsupported.');
+   return {type,index:raw===null?null:Number(raw)};
+  });
+  rows.push({slide:i+1,placeholders});
+ }
+ return {scope:'Explicit slide placeholder type and index declarations only. Null means the attribute was not written. No layout inheritance, slide text or names.',slides:rows};
+}
+
+export async function xlsxRowHeightAudit(input:Uint8Array){
+ const read=await packageReader(input);
+ await mainPart(read,'xl/workbook.xml','spreadsheetml.sheet.main');
+ const sheets=await ordered(read,'xl/workbook.xml',x,'workbook','sheets','sheet','worksheet',/^xl\/worksheets\/sheet\d+\.xml$/);
+ const result=[];
+ let examined=0;
+ function height(raw:string|null){
+  if(raw===null)return null;
+  if(!/^(?:\d{1,4}(?:\.\d+)?|\.\d+)$/.test(raw)||Number(raw)>4096)throw Error('A stored row height is malformed or exceeds the supported limit.');
+  return Number(raw);
+ }
+ for(const [i,{full}] of sheets.entries()){
+  const ws=await read(full,x,'worksheet'),formats=children(ws,x,'sheetFormatPr'),rows=children(exactlyOne(ws,x,'sheetData'),x,'row'),overrides=[];
+  if(formats.length>1)throw Error('A worksheet repeats its default row-height declaration.');
+  if((examined+=rows.length)>100000)throw Error('At most 100,000 stored rows are supported.');
+  for(const row of rows){
+   const h=row.getAttribute('ht'),flag=row.getAttribute('customHeight');
+   if(h===null&&flag===null)continue;
+   const n=row.getAttribute('r')??'';
+   if(!/^[1-9]\d{0,6}$/.test(n)||Number(n)>1048576)throw Error('A height-bearing row needs an explicit supported row number.');
+   if(flag!==null&&!['0','1','true','false'].includes(flag))throw Error('A custom-height flag is malformed.');
+   overrides.push({row:Number(n),heightPoints:height(h),customHeight:flag===null?null:flag==='1'||flag==='true'});
+  }
+  result.push({sheet:i+1,defaultHeightPoints:height(formats[0]?.getAttribute('defaultRowHeight')??null),rows:overrides});
+ }
+ return {scope:'Explicit worksheet default height and height-related row declarations, in points. No hidden status, effective rendering, sheet names or cell values.',sheets:result};
+}
+
+export async function docxDirectHiddenRunAudit(input:Uint8Array){
+ const read=await packageReader(input);
+ await mainPart(read,'word/document.xml','wordprocessingml.document.main');
+ const paras=children(exactlyOne(await read('word/document.xml',w,'document'),w,'body'),w,'p'),result=[];
+ if(paras.length>6000)throw Error('At most 6,000 top-level paragraphs are supported.');
+ let examined=0;
+ for(const [i,par] of paras.entries()){
+  const runs=children(par,w,'r');
+  if((examined+=runs.length)>30000)throw Error('At most 30,000 direct runs are supported.');
+  let directVisibilityOn=0,directVisibilityOff=0;
+  for(const run of runs){
+   const props=children(run,w,'rPr');
+   if(props.length>1)throw Error('A run repeats its properties.');
+   const hidden=props[0]?children(props[0],w,'vanish'):[];
+   if(hidden.length>1)throw Error('A run repeats its hidden-text declaration.');
+   if(!hidden.length)continue;
+   const v=hidden[0].getAttributeNS(w,'val')??'true';
+   if(!['true','false','0','1','on','off'].includes(v))throw Error('A direct hidden-text value is malformed.');
+   if(['true','1','on'].includes(v))directVisibilityOn++;else directVisibilityOff++;
+  }
+  if(directVisibilityOn||directVisibilityOff)result.push({paragraph:i+1,directHiddenOn:directVisibilityOn,directHiddenOff:directVisibilityOff});
+ }
+ return {scope:'Explicit hidden-text switches on direct runs of top-level Word paragraphs only. Switch on means hidden is declared. No text, styles, nested content or inherited visibility.',checkedParagraphs:paras.length,paragraphs:result};
+}
