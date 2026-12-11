@@ -719,6 +719,13 @@ function cssCheckerboardPattern(source:string){
  const first=a.toLowerCase(),second=b.toLowerCase();
  return 'background-image: conic-gradient('+first+' 0turn 0.25turn, '+second+' 0.25turn 0.5turn, '+first+' 0.5turn 0.75turn, '+second+' 0.75turn 1turn);\nbackground-size: '+(2*Number(w))+'px '+(2*Number(h))+'px;\nbackground-repeat: repeat;';
 }
+function cssDotTile(source:string){
+ const [pitchX,pitchY,radius,dot,back]=designParts(source,5);
+ const x=designNumber(pitchX,2,256),y=designNumber(pitchY,2,256),r=designNumber(radius,1,128);
+ if(![x,y,r].every(Number.isInteger)||2*r>Math.min(x,y))throw Error('Use whole pixels and a dot diameter no greater than either pitch.');
+ return 'background-image: radial-gradient(circle at center, '+hexString(hexRgb(dot))+' '+r+'px, '+hexString(hexRgb(back))+' '+r+'px);\nbackground-size: '+x+'px '+y+'px;\nbackground-repeat: repeat;';
+}
+color('css-dot-tile','CSS Dot Tile','Build an evenly repeated tile of filled dots with independent horizontal and vertical spacing. Preview and export plain CSS, with no image needed.','12 16 2 #334455 #ddeeff',cssDotTile);
 color('css-checkerboard-pattern','CSS Checkerboard Pattern','Build a two-color CSS checkerboard with square or rectangular tiles. Preview the result and export CSS; no image needed.', '12 12 #f3eefc #9a75df',cssCheckerboardPattern);
 color('css-sprite-strip-animator','CSS Sprite Strip Animator','Generate frame-sized CSS and stepped keyframes for a single horizontal sprite strip. Set your own background image. Reduced-motion users see the first frame.', '32 24 4 800',cssSpriteStrip);
 color('css-bezier-easing','CSS Bézier Easing Builder','Set two cubic Bézier control points, preview the time-to-progress curve without animation, and export a CSS timing function. Supports bounded overshoot.', '0.42 0 1 1',cssBezierEasing);
@@ -1764,6 +1771,63 @@ list.push({slug:'ndjson-scalar-filter',title:'JSON Lines Scalar Filter',category
  description:'Keep complete JSON Lines object records whose chosen top-level field matches one JSON scalar. Distinguishes null from missing and numbers from strings; numeric spellings match literally. Keeps the selected source lines with LF line endings. Stops on malformed or duplicate-key records.',
  label:'JSON Lines objects',sample:'stage\n"ready"\n{"id":1,"stage":"ready"}\n{"id":2,"stage":"held"}',
  run:filterNdjsonScalar,table:{settings:['Top-level field name','Exact JSON scalar'],format:'jsonl'}});
+
+// Batch 17: source-order data preflight. Reports do not echo source rows.
+function csvCommonHeaderCollision(source:string){
+ const [headers]=strictDelimited(source,',');
+ const names=new Map<string,number[]>(),blank:number[]=[];
+ for(const [i,h] of headers.entries()){
+  const key=h.normalize('NFKC').trim().toLowerCase();
+  if(!key){blank.push(i+1);continue;}
+  const positions=names.get(key)??[];positions.push(i+1);names.set(key,positions);
+ }
+ return pretty({columns:headers.length,blankColumns:blank,collisionColumns:[...names.values()].filter(x=>x.length>1)});
+}
+tableTool('csv-normalized-header-collisions','CSV Normalized Header Collisions','Find headings that collapse to the same name after Unicode NFKC normalization, trimming outer whitespace and lowercasing. Reports column numbers, not header names. Compares this stated rule only; does not rename fields or predict every importer.',[],'Product, product ,code\nA,B,001',csvCommonHeaderCollision,'json');
+
+function csvGroupDecimalExtrema(source:string){
+ const {settings:[groupName,valueName],csv}=tableParts(source,2);
+ const {headers,rows}=boundedComparisonTable(csv);
+ const [key,value]=comparisonColumns(headers,[groupName,valueName].map(quoteCsv).join(','));
+ if(!rows.length)throw Error('Add at least one data record.');
+ type Group={min:bigint;max:bigint;minText:string;maxText:string;count:number};
+ const groups=new Map<string,Group>();
+ for(const [i,row] of rows.entries()){
+  const raw=row[value].trim();
+  if(!raw)continue;
+  const m=/^([+-]?)([0-9]{1,24})(?:\.([0-9]{1,12}))?$/u.exec(raw);
+  if(!m)throw Error('CSV record '+(i+2)+' has an invalid decimal. Use up to 24 whole and 12 fractional digits with no exponent.');
+  const n=BigInt((m[1]==='-'?'-':'')+m[2]+(m[3]??'').padEnd(12,'0'));
+  const group=groups.get(row[key]);
+  if(!group){groups.set(row[key],{min:n,max:n,minText:raw,maxText:raw,count:1});continue;}
+  if(n<group.min){group.min=n;group.minText=raw;}
+  if(n>group.max){group.max=n;group.maxText=raw;}
+  group.count++;
+ }
+ if(!groups.size)throw Error('Add at least one nonblank decimal.');
+ return pretty({groups:[...groups].map(([group,{minText,maxText,count}])=>({group,minimum:minText,maximum:maxText,values:count}))});
+}
+tableTool('csv-group-decimal-extrema','CSV Group Decimal Extrema','Find the exact smallest and largest decimal within each group in a CSV. Omits blank numbers, retains the first spelling when tied, and exports group labels, ranges and counts as JSON. No floating-point rounding; no exponent notation.',['Grouping column header','Decimal column header'],'team\nscore\nteam,score\nA,-1.25\nA,1.2\nB,0',csvGroupDecimalExtrema,'json');
+
+function ndjsonRecordByteBudget(input:string){
+ const {settings:[rawLimit],csv:source}=tableParts(input,1),limit=Number(rawLimit);
+ if(!/^[0-9]{1,6}$/u.test(rawLimit)||limit<1||limit>200000)throw Error('Enter a byte limit from 1 to 200,000.');
+ if(source.startsWith('\uFEFF'))throw Error('Remove the UTF-8 byte order mark.');
+ const lines=source.split(/\r?\n/u);
+ if(lines.at(-1)==='')lines.pop();
+ if(!lines.length||lines.length>2000)throw Error('Use 1–2,000 JSON Lines records.');
+ const utf8=new TextEncoder(),oversized:{line:number;bytes:number}[]=[];
+ let largestBytes=0;
+ for(const [i,line] of lines.entries()){
+  if(line.includes('\r'))throw Error('Line '+(i+1)+' contains a stray carriage return.');
+  try{if(inspectJsonTree(line).kind!=='object')throw Error();}catch{throw Error('Line '+(i+1)+' must contain one bounded JSON object without duplicate keys.');}
+  const bytes=utf8.encode(line).length;
+  largestBytes=Math.max(largestBytes,bytes);
+  if(bytes>limit)oversized.push({line:i+1,bytes});
+ }
+ return pretty({limit,records:lines.length,largestBytes,oversized});
+}
+list.push({slug:'ndjson-record-byte-budget',title:'JSON Lines Record Byte Budget',category:'Data & spreadsheets',description:'Check which JSON Lines objects exceed a per-record UTF-8 byte limit. Counts literal source characters including spaces and escapes, but excludes line endings. Exports only line numbers and sizes, not values; rejects ambiguous JSON.',sample:'10\n{"s":"é"}\n{"s":"🌍"}',label:'JSON Lines objects',run:ndjsonRecordByteBudget,table:{settings:['Maximum UTF-8 bytes per record'],format:'json'}});
 
 function csvColumnTypeProfile(source:string){
  const {headers,rows}=boundedComparisonTable(source);
@@ -3066,6 +3130,49 @@ export function decimalDigitSetAudit(source:string){
 add('markdown-image-alt-audit','Markdown Image Alt Audit','Text','Count simple inline Markdown images and find empty alternative text. Does not judge descriptions or require alt text for decorative images. Reference links and HTML are not scanned.','![Logo](logo.png)\n![](chart.png)',markdownAltAudit,'Markdown with inline image syntax');
 add('markdown-repeated-heading-audit','Markdown Repeated Heading Audit','Text','Group repeated hash-style headings by source line without exporting the heading words. Ignores fenced examples; different levels can match.','## Overview\n### Notes\n# OVERVIEW',repeatedHeadingAudit,'Markdown with hash-style headings');
 add('decimal-digit-set-audit','Decimal Digit Set Audit','Text','Find which Unicode decimal digit sets occur in a draft and on which lines. Reports zero code points and line numbers rather than the original digits.','Price 123\nSample ౧౨౩',decimalDigitSetAudit,'Text with decimal digits');
+
+
+const sectionHeading=/^ {0,3}(#{1,6})(?:[ \t]+\S|[ \t]*$)/;
+function extractHeadingSection(source:string){
+ const rows=sourceLines(source),pick=rows.shift()?.trim()??'';
+ if(!/^[1-9][0-9]{0,3}$/.test(pick))throw Error('Enter a positive heading number on the first line.');
+ const headings:{index:number;level:number}[]=[];
+ let fence='';
+ for(const [index,line] of rows.entries()){
+  const next=updateFence(line,fence);
+  if(fence||next){fence=next;continue;}
+  const entry=sectionHeading.exec(line);
+  if(entry)headings.push({index,level:entry[1].length});
+ }
+ const n=Number(pick),chosen=headings[n-1];
+ if(!chosen)throw Error('Choose a number matching a supported hash-style heading.');
+ const after=headings.slice(n).find(x=>x.level<=chosen.level);
+ return rows.slice(chosen.index,after?.index).join('\n');
+}
+function auditTrailingWhitespace(source:string){
+ const rows=sourceLines(source),spans:{line:number;spaces:number;tabs:number}[]=[];
+ for(const [i,row] of rows.entries()){
+  let j=row.length,spaces=0,tabs=0;
+  while(j>0){const c=row[--j];if(c===' ')spaces++;else if(c==='\t')tabs++;else break;}
+  if(spaces||tabs)spans.push({line:i+1,spaces,tabs});
+ }
+ return JSON.stringify({lines:rows.length,spans},null,2);
+}
+function auditMarkdownQuotes(source:string){
+ const markers:{line:number;depth:number}[]=[];
+ let maxDepth=0,fence='';
+ for(const [i,row] of sourceLines(source).entries()){
+  const next=updateFence(row,fence);
+  if(fence||next){fence=next;continue;}
+  let j=/^ {0,3}/.exec(row)![0].length,depth=0;
+  while(row[j]==='>'){depth++;j++;if(row[j]===' '||row[j]==='\t')j++;}
+  if(depth){markers.push({line:i+1,depth});maxDepth=Math.max(maxDepth,depth);}
+ }
+ return JSON.stringify({quotedLines:markers.length,maxDepth,markers},null,2);
+}
+add("markdown-section-extract","Markdown Section Extractor","Text","Extract the selected hash-style heading and all nested content until an equal or higher heading. Heading number counts only supported headings outside fences. Does not parse Setext or nested HTML.","2\n# Manual\n## Setup\nOpen the package.\n### Install\nPress Start.\n## Cleanup\nRemove packing.",extractHeadingSection,"Heading number on line 1, then Markdown");
+add("trailing-whitespace-audit","Trailing Whitespace Audit","Text","Report where lines finish with ASCII spaces, tabs or both. The JSON report includes lengths and line numbers, not source text. Leaves the original unchanged.","alpha  \nbeta\ngamma ",auditTrailingWhitespace,"Text with possible spaces or tabs at ends of lines");
+add("markdown-quote-depth-audit","Markdown Quote Depth Audit","Text","Count explicit quote markers on top-level Markdown source lines. Skips top-level fenced examples; does not infer lazy continuation or render Markdown. The report omits quoted wording.","Opening\n> Comment\n> > Earlier reply\nClosing",auditMarkdownQuotes,"Markdown with explicit block quote markers");
 
 export const everydayTools:readonly Utility[]=list;
 export const everydayCategories=[...new Set(list.map(t=>t.category))];

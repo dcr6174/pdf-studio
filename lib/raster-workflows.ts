@@ -447,3 +447,36 @@ export async function pngAlphaHistogram(file:File){
  const report=JSON.stringify({width:source.width,height:source.height,...counts},null,2)+'\n';
  return {summary:counts.transparent+' transparent · '+counts.partlyTransparent+' partly transparent · '+counts.opaque+' opaque\n\n'+report,download:new Blob([report],{type:'application/json'}),filename:'pdf-studio-png-alpha-histogram.json'};
 }
+
+export function alphaWeightedCenter(data:Uint8ClampedArray,width:number,height:number){
+ if(!Number.isInteger(width)||!Number.isInteger(height)||width<1||height<1||width>4096||height>4096||width*height>maxPixels||data.length!==4*width*height)
+  throw Error('Use valid PNG dimensions within the local pixel limit.');
+ let sum=0,xTotal=0,yTotal=0;
+ for(let y=0;y<height;y++)for(let x=0;x<width;x++){
+  const alpha=data[4*(y*width+x)+3];
+  sum+=alpha;xTotal+=x*alpha;yTotal+=y*alpha;
+ }
+ return {width,height,alphaWeight:sum,center:sum?{x:Number((xTotal/sum).toFixed(6)),y:Number((yTotal/sum).toFixed(6))}:null};
+}
+export async function pngAlphaCenter(file:File){
+ const source=await decode(file);
+ const result=alphaWeightedCenter(source.data,source.width,source.height);
+ const report=JSON.stringify(result,null,2)+'\n';
+ return {summary:(result.center?'Center: ('+result.center.x+', '+result.center.y+') in zero-based pixel coordinates':'The layer is completely transparent; there is no alpha center.')+'\n\n'+report,download:new Blob([report],{type:'application/json'}),filename:'pdf-studio-png-alpha-center.json'};
+}
+
+export function replaceOpaqueRgb(data:Uint8ClampedArray,from:string,to:string){
+ if(!data.length||data.length%4)throw Error('No valid PNG pixels were available.');
+ const [r,g,b]=parseColor(from),[nr,ng,nb]=parseColor(to);
+ let changed=0;
+ if(r===nr&&g===ng&&b===nb)return 0;
+ for(let i=0;i<data.length;i+=4)if(data[i+3]===255&&data[i]===r&&data[i+1]===g&&data[i+2]===b){
+  data[i]=nr;data[i+1]=ng;data[i+2]=nb;changed++;
+ }
+ return changed;
+}
+export async function pngReplaceExactRgb(file:File,from:string,to:string){
+ const source=await decode(file);
+ const changed=replaceOpaqueRgb(source.data,from,to);
+ return {summary:source.width+' × '+source.height+' pixels · '+changed+' fully opaque pixel(s) changed',download:await png(source),filename:'pdf-studio-replaced-exact-color.png'};
+}
