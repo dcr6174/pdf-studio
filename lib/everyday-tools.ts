@@ -1084,6 +1084,185 @@ privacyTool('unicode-invisible-inspector','Inspect invisible Unicode characters'
 privacyTool('ascii-control-cleaner','Remove ASCII control characters','Remove ASCII C0 control characters and DEL except tab, carriage return and newline. Preserve Unicode script formatting.','Hello\u0000 world\u007f!',s=>s.replace(/[\u0000-\u0008\u000b\u000c\u000e-\u001f\u007f]/g,''));
 privacyTool('luhn-checksum-validator','Luhn checksum validator','Check an identifier containing 2–32 decimal digits, spaces or hyphens against the Luhn checksum. This does not verify account validity.','79927398713',s=>{if(!/^[\d -]+$/.test(s))throw Error('Use decimal digits, spaces or hyphens.');const digits=s.replace(/[ -]/g,'');if(digits.length<2||digits.length>32)throw Error('Enter 2–32 digits.');let total=0;for(let i=digits.length-1;i>=0;i--){let n=Number(digits[i]);if((digits.length-1-i)%2){n*=2;if(n>9)n-=9;}total+=n;}return total%10===0?'Valid Luhn checksum':'Invalid Luhn checksum';});
 
+// Browser-only text and schedule utilities. Only headings/links in documented Markdown subset.
+function plainMarkdownLines(source:string){
+ const rows=lines(source);
+ if(rows.length>4000||rows.some(row=>row.length>1600))throw Error('Use at most 4,000 lines and 1,600 characters per line.');
+ let fence:{marker:string;length:number}|undefined,comment=false;
+ return rows.map((text,index)=>{
+  const candidate=text.match(/^ {0,3}(`{3,}|~{3,})(.*)$/);
+  if(fence){
+   if(candidate&&candidate[1][0]===fence.marker&&candidate[1].length>=fence.length&&!candidate[2].trim())fence=undefined;
+   return {line:index+1,text:''};
+  }
+  if(!comment&&candidate){fence={marker:candidate[1][0],length:candidate[1].length};return {line:index+1,text:''};}
+  // Drop each complete comment or remainder until its closer. Do not join text across comments.
+  const parts=[];let cursor=0;
+  while(cursor<text.length){
+   const match=text.indexOf(comment?'-->':'<!--',cursor);
+   if(match<0){if(!comment)parts.push(text.slice(cursor));break;}
+   if(!comment)parts.push(text.slice(cursor,match));
+   cursor=match+(comment?3:4);comment=!comment;
+  }
+  return {line:index+1,text:parts.join(' ')};
+ });
+}
+function plainMarkdownToc(source:string){
+ const used=new Set<string>(),serial=new Map<string,number>();
+ const headings=[];
+ for(const {text} of plainMarkdownLines(source)){
+  const match=text.match(/^ {0,3}(#{1,6})[ \t]+(.+?)\s*$/);
+  if(!match)continue;
+  const title=match[2].replace(/[ \t]+#+[ \t]*$/,'').trim();
+  // Accept simple titles rather than pretending to reproduce renderer-dependent markup anchors.
+  if(!title||!/[\p{L}\p{N}]/u.test(title)||/[^\p{L}\p{N}\p{M} \t.,:;!?()–—-]/u.test(title))continue;
+  const base=title.normalize('NFC').toLowerCase().replace(/[^\p{L}\p{N}\p{M}\s-]/gu,'').trim().replace(/\s+/g,'-');
+  let next=serial.get(base)??0;let target=next===0?base:base+'-'+next;
+  while(used.has(target))target=base+'-'+(++next);
+  serial.set(base,next+1);used.add(target);headings.push({depth:match[1].length,title,target});
+  if(headings.length>200)throw Error('Use up to 200 supported headings at a time.');
+ }
+ if(!headings.length)throw Error('No plain # headings found. Leave a space after the hash marks.');
+ const baseLevel=Math.min(...headings.map(h=>h.depth));
+ // Use an indentation stack so skipping from H2 to H5 does not make a code block.
+ const nesting:number[]=[];
+ return headings.map(h=>{
+  while(nesting.length&&nesting[nesting.length-1]>=h.depth)nesting.pop();
+  const depth=h.depth===baseLevel?0:Math.min(nesting.length,5);
+  nesting.push(h.depth);
+  return '  '.repeat(depth)+'- ['+h.title+'](#'+encodeURIComponent(h.target)+')';
+ }).join('\n')+'\n';
+}
+function inlineMarkdownLinks(source:string){
+ const links:{line:number;label:string;destination:string}[]=[];
+ let omitted=0;
+ for(const {line,text} of plainMarkdownLines(source)){
+  // Support ordinary inline links only: no titles, nested escapes, angle or reference forms.
+  if(/^ {4}|^\t/.test(text))continue;
+  const runs=[...text.matchAll(/`+/g)],nextAt=new Map<number,number>(),endMatch=new Map<number,number>();
+  for(let i=runs.length-1;i>=0;i--){
+   const n=runs[i][0].length,end=nextAt.get(n);
+   if(end!==undefined)endMatch.set(i,end);
+   nextAt.set(n,i);
+  }
+  let codeFree='',start=0;
+  for(let i=0;i<runs.length;i++){
+   const j=endMatch.get(i);
+   if(j===undefined)continue;
+   codeFree+=text.slice(start,runs[i].index)+' ';
+   start=runs[j].index+runs[j][0].length;i=j;
+  }
+  codeFree+=text.slice(start);
+  for(const m of codeFree.matchAll(/(?<![!\\\[])\[([^\[\]\\<>]{1,160})\]\(([^\s()<>"'\\]{1,700})\)/gu)){
+   if(!/^(?:#|\/(?!\/)|\.\.?\/|https?:\/\/[^/])/i.test(m[2]))continue;
+   if(links.length>=300){omitted++;continue;}
+   links.push({line,label:m[1],destination:m[2]});
+  }
+ }
+ return pretty({linksFound:links.length+omitted,links,omitted});
+}
+const invisibleCharacters:Readonly<Record<number,string>>={
+ 0xA0:'No-break space',0xAD:'Soft hyphen',0x61C:'Arabic letter mark',0x180E:'Mongolian vowel separator',
+ 0x2007:'Figure space',0x200B:'Zero-width space',0x200C:'Zero-width non-joiner',0x200D:'Zero-width joiner',
+ 0x200E:'Left-to-right mark',0x200F:'Right-to-left mark',0x202A:'Left-to-right embedding',0x202B:'Right-to-left embedding',
+ 0x202C:'Pop directional formatting',0x202D:'Left-to-right override',0x202E:'Right-to-left override',0x202F:'Narrow no-break space',
+ 0x2060:'Word joiner',0x2066:'Left-to-right isolate',0x2067:'Right-to-left isolate',0x2068:'First strong isolate',
+ 0x2069:'Pop directional isolate',0xFEFF:'Zero-width no-break space or BOM',
+};
+function auditInvisibleCharacters(source:string){
+ const counts:Record<string,number>={},findings:{line:number;column:number;code:string;name:string}[]=[];
+ let line=1,column=1,previousWasCr=false,total=0;
+ for(const ch of source){
+  if(ch==='\r'||ch==='\n'){if(ch==='\r'||!previousWasCr)line++;column=1;previousWasCr=ch==='\r';continue;}
+  previousWasCr=false;
+  const cp=ch.codePointAt(0)!;
+  const name=invisibleCharacters[cp]??(cp>=0xFE00&&cp<=0xFE0F||cp>=0xE0100&&cp<=0xE01EF?'Variation selector':undefined);
+  if(name){
+   const code='U+'+cp.toString(16).toUpperCase().padStart(4,'0');
+   total++;counts[code]=(counts[code]??0)+1;
+   if(findings.length<150)findings.push({line,column,code,name});
+  }
+  column++;
+ }
+ return pretty({findingsCount:total,counts,findings,omitted:total-findings.length});
+}
+function fixedWidthCsv(source:string){
+ const [rawWidths='',...rows]=lines(source);
+ const terms=rawWidths.trim().split(/[ ,\t]+/),widths=terms.map(x=>Number(x));
+ if(terms.length<2||terms.length>40||terms.some(x=>!/^\d{1,3}$/.test(x))||widths.some(x=>x<1||x>300))throw Error('Enter 2–40 column widths, each 1–300 characters, on the first line.');
+ const width=widths.reduce((a,b)=>a+b,0);
+ if(rows.at(-1)==='')rows.pop();
+ if(!rows.length||rows.length>5000)throw Error('Enter 1–5,000 fixed-width records after the widths.');
+ const table=rows.map((row,i)=>{
+  if(/[\t\p{Cc}]/u.test(row))throw Error('Record '+(i+1)+': remove tabs or control characters.');
+  const chars=Array.from(row);
+  if(chars.length!==width)throw Error('Record '+(i+1)+': expected '+width+' code points; found '+chars.length+'.');
+  let index=0;
+  return widths.map(w=>{
+   const val=chars.slice(index,index+=w).join('').replace(/ +$/g,'');
+   const normalized=val.normalize('NFKC').replace(/^[\p{White_Space}\p{Cf}]*/u,'');
+   if(/^[=+@-]/.test(normalized)&&!/^-[0-9]+(?:\.[0-9]+)?$/.test(normalized))throw Error('Record '+(i+1)+': a cell might be interpreted as a spreadsheet formula.');
+   return val;
+  });
+ });
+ return csvString(table);
+}
+function commonAvailability(source:string){
+ const rows=lines(source).map(text=>text.trim()).filter(Boolean);
+ if(rows.length<2||rows.length>30)throw Error('Enter 2–30 people, one per line.');
+ const all=rows.map((row,i)=>{
+  const parts=row.split('|').map(x=>x.trim());
+  if(parts.length<2||parts.length>17||!parts[0]||parts[0].length>80)throw Error('Line '+(i+1)+': use a person label and 1–16 windows separated by |.');
+  return parts.slice(1).map(range=>{
+   const match=range.match(/^(\d\d:\d\d)\s*-\s*(\d\d:\d\d)$/);
+   const clock=(s:string)=>{const [h,m]=s.split(':').map(Number);return m<60&&h<24?h*60+m:s==='24:00'?1440:NaN;};
+   if(!match)throw Error('Line '+(i+1)+': use HH:MM-HH:MM for every window.');
+   const a=clock(match[1]),b=clock(match[2]);
+   if(!(a<b))throw Error('Line '+(i+1)+': every window needs a valid same-day end after its start.');
+   return [a,b];
+  });
+ });
+ // A 1,440-minute fixed sweep unions each person's own overlaps before intersecting people.
+ const together=new Uint8Array(1440);
+ for(const ranges of all){
+  const present=new Uint8Array(1440);
+  for(const [a,b] of ranges)present.fill(1,a,b);
+  for(let i=0;i<present.length;i++)together[i]+=present[i];
+ }
+ const minutes=(n:number)=>String(Math.floor(n/60)).padStart(2,'0')+':'+String(n%60).padStart(2,'0');
+ const windows:{start:string;end:string;minutes:number}[]=[];
+ let totalMinutes=0;
+ for(let i=0;i<1440;){
+  if(together[i]!==all.length){i++;continue;}
+  const a=i++;
+  while(i<1440&&together[i]===all.length)i++;
+  totalMinutes+=i-a;windows.push({start:minutes(a),end:minutes(i),minutes:i-a});
+ }
+ return pretty({people:all.length,totalMinutes,windows});
+}
+function binaryConfusionTable(source:string){
+ const rows=lines(source);
+ if(rows.at(-1)==='')rows.pop();
+ if(!rows.length||rows.length>10000)throw Error('Enter 1–10,000 actual,predicted pairs.');
+ let trueNegative=0,falsePositive=0,falseNegative=0,truePositive=0;
+ for(let i=0;i<rows.length;i++){
+  const m=rows[i].match(/^\s*([01])\s*,\s*([01])\s*$/);
+  if(!m)throw Error('Row '+(i+1)+': enter 0 or 1 for each of actual,predicted.');
+  if(m[1]==='1'){if(m[2]==='1')truePositive++;else falseNegative++;}
+  else if(m[2]==='1')falsePositive++;else trueNegative++;
+ }
+ const total=rows.length,precisionDenominator=truePositive+falsePositive,recallDenominator=truePositive+falseNegative;
+ const rounded=(value:number)=>Number(value.toFixed(6));
+ return pretty({total,trueNegative,falsePositive,falseNegative,truePositive,accuracy:rounded((truePositive+trueNegative)/total),
+  precision:precisionDenominator?rounded(truePositive/precisionDenominator):null,recall:recallDenominator?rounded(truePositive/recallDenominator):null});
+}
+add('markdown-toc','Plain Markdown table of contents','Text','Build a nested Markdown contents list from plain # headings. Skips fences and comments; anchor conventions vary by renderer.','# Setup\n## Install\n## Test',plainMarkdownToc,'Paste Markdown with plain # headings');
+add('markdown-link-inventory','Markdown inline link inventory','Text','List ordinary HTTP(S), slash-relative and anchor inline Markdown links with line numbers. It never opens them and skips images and reference links.','[Setup](#setup)\n[Guide](https://example.com/guide)',inlineMarkdownLinks,'Paste Markdown containing inline links');
+add('invisible-unicode-audit','Invisible Unicode character audit','Text','Locate selected invisible spaces, joiners, directional markers and variation selectors without removing them or echoing private text.','A\u200BB\nC\u00A0D',auditInvisibleCharacters,'Paste text to check for invisible characters');
+add('fixed-width-to-csv','Fixed-width text to CSV','Data & spreadsheets','Split aligned text records at explicit Unicode code-point widths, remove right-padding spaces and download CSV. Not a byte-offset or display-width converter.','4 5\n0123Blue \n0456Red  ',fixedWidthCsv,'First line: column widths. Then paste fixed-width records.');
+add('common-availability','Common availability finder','Dates & time','Intersect 2–30 people’s same-day availability windows on one clock, without sharing schedules or assuming time zones.','Ana | 09:00-12:00\nBala | 10:30-13:00',commonAvailability,'One person per line: label | HH:MM-HH:MM | optional extra windows');
+add('binary-confusion-table','Binary classification confusion table','Statistics','Count true and false positives and negatives from binary actual,predicted pairs. Compute descriptive accuracy, precision and recall without uploading labels.','1,1\n1,0\n0,1\n0,0',binaryConfusionTable,'One actual,predicted pair per line, using 0 and 1');
+
 export const everydayTools:readonly Utility[]=list;
 export const everydayCategories=[...new Set(list.map(t=>t.category))];
 const utilityBySlug=new Map(list.map(tool=>[tool.slug,tool]));

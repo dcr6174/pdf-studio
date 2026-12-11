@@ -3,6 +3,7 @@ import {useEffect,useMemo,useRef,useState} from 'react';
 import {ArrowDown,ArrowRight,ArrowUpRight,CalendarDays,Calculator,ChartColumn,Code2,Layers3,LockKeyhole,Palette,Search,Type,X} from 'lucide-react';
 import Link from '@/components/browser-link';
 import {everydayCategories,everydayTools,getEverydayTool,isConversionCategory,searchEverydayTools,type Utility} from '@/lib/everyday-tools';
+import {csvFieldCompare,zipManifestCompare} from '@/lib/local-comparisons-info';
 import {csvKeyReconcile} from '@/lib/csv-key-reconcile-info';
 import {linearBarcodeTool} from '@/lib/linear-barcode-info';
 import {filenameAudit} from '@/lib/filename-collision-audit';
@@ -18,6 +19,8 @@ import './everyday-tools.css';
 
 const pageSize=24;
 const metadataTools=[
+ [csvFieldCompare,'spreadsheet data comparison changes diff value ID table revision'],
+ [zipManifestCompare,'compare ZIP archive directory inventory paths checksum crc audit'],
  [csvKeyReconcile,'csv reconcile reconciliation match id records inventory counts compare stock attendance'],
  [retailSheetTool,'retail barcode label sheet print ean13 upca copies repeat cutting'],
  [xlsxInventory,'excel spreadsheet audit workbook xlsx sheet inventory hidden formula tabs'],

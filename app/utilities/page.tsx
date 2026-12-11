@@ -6,12 +6,14 @@ import {scientificTool} from '@/lib/scientific-calculator';
 import {filenameAudit} from '@/lib/filename-collision-audit';
 import {markdownPngTool} from "@/lib/markdown-png-guides";
 import {textFaviconTool} from "@/lib/text-favicon-guides";
+import {colorWorkshopTools} from '@/lib/color-workshop-info';
 import {imageCompareTool} from "@/lib/image-compare-info";
 import {xlsxInventory} from '@/lib/xlsx-inventory-info';
 import {retailSheetTool} from '@/lib/retail-label-info';
 import {folderInspector} from '@/lib/folder-inspector';
 import {fileTools} from '@/lib/file-tools';
 import {csvChart} from '@/lib/csv-chart-info';
+import {csvFieldCompare,zipManifestCompare} from '@/lib/local-comparisons-info';
 import {csvKeyReconcile} from '@/lib/csv-key-reconcile-info';
 import {qrGenerator} from '@/lib/qr-generator-info';
 import {qrLabelSheet} from '@/lib/qr-label-sheet-info';
@@ -25,7 +27,7 @@ export default function Utilities(){return <SiteFrame><main className="everyday-
  <h2 id="utility-index-title">Browse all utilities by category</h2>
  <p>Expand a category to see every tool and preset.</p>
  {[...everydayCategories,'Files'].map(category=>{
-  const items=[scientificTool,...everydayTools,...fileTools,linearBarcodeTool,retailSheetTool,folderInspector,xlsxInventory,filenameAudit,markdownPngTool,textFaviconTool,imageCompareTool,seatingTool,omrSheet,qrScanner,qrGenerator,qrLabelSheet,csvChart,csvKeyReconcile].filter(tool=>tool.category===category);
+  const items=[scientificTool,...everydayTools,...fileTools,linearBarcodeTool,retailSheetTool,folderInspector,xlsxInventory,filenameAudit,markdownPngTool,textFaviconTool,imageCompareTool,...colorWorkshopTools,seatingTool,omrSheet,qrScanner,qrGenerator,qrLabelSheet,csvChart,csvKeyReconcile,csvFieldCompare,zipManifestCompare].filter(tool=>tool.category===category);
   return <details key={category}><summary>{category} <span>{items.length}</span></summary>
    <ul>{items.map(tool=><li key={tool.slug}><Link href={'/utilities/'+tool.slug}>{tool.title}</Link></li>)}</ul>
   </details>;

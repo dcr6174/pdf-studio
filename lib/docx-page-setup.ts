@@ -111,7 +111,7 @@ function sectionReport(el:Element|undefined,index:number){
   storedColumnCount:columnCount,explicitColumnDefinitions:customColumns};
 }
 
-export async function auditDocxPageSetup(input:Uint8Array){
+export async function readConventionalDocx(input:Uint8Array){
  const count=directoryCount(input),zip=await JSZip.loadAsync(input,{createFolders:false});
  const entries=Object.values(zip.files);
  if(entries.length!==count||entries.some(e=>(e.unsafeOriginalName!==undefined&&e.unsafeOriginalName!==e.name)
@@ -124,6 +124,11 @@ export async function auditDocxPageSetup(input:Uint8Array){
  const doc=await boundedXml(zip,'word/document.xml');
  const body=one(doc,'body');
  if(!native(doc,'document')||!body)throw Error('Only conventional Word DOCX packages are supported.');
+ return {zip,body,readPart:(path:string)=>boundedXml(zip,path)};
+}
+
+export async function auditDocxPageSetup(input:Uint8Array){
+ const {zip,body}=await readConventionalDocx(input);
  const sections:ReturnType<typeof sectionReport>[]=[];
  const known=new Set<Element>();
  let runPageBreaks=0,paragraphPageBreakBefore=0;
