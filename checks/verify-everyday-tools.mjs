@@ -1,3 +1,6 @@
+import {pngCoverageEasingGuides} from '../lib/png-coverage-easing-guides.ts';
+import './verify-data-contracts.mjs';
+import './verify-text-review-batch13.mjs';
 import {alphaEdgeStripeGuides} from '../lib/alpha-edge-stripe-guides.ts';
 import './verify-local-reconciliation.mjs';
 import './verify-text-layout-batch12.mjs';
@@ -21,7 +24,7 @@ import {localDataGuides} from '../lib/local-data-guides.ts';
 import {csvPseudonymizerGuides} from '../lib/csv-pseudonymizer-guides.ts';
 import {indiaSalaryTax2026,everydayTools, everydayCategories, runEverydayTool, searchEverydayTools} from '../lib/everyday-tools.ts';
 import {PDF_TOOL_COUNT} from '../lib/tools.ts';
-assert.equal(everydayTools.length,829,'registered utility inventory');
+assert.equal(everydayTools.length,836,'registered utility inventory');
 assert.equal(new Set(everydayTools.map(t=>t.slug)).size,everydayTools.length,'unique utility routes');
 assert.equal(new Set(everydayTools.map(t=>t.description)).size,everydayTools.length,'distinct utility descriptions');
 assert.ok(PDF_TOOL_COUNT+everydayTools.length>=600,'combined PDF and utility catalogue reaches 600');
@@ -408,7 +411,7 @@ await assert.rejects(()=>run('csv-trim-cells','a,a\n1,2'));
 assert.equal(await run('csv-deduplicate-rows','a,b\n"two\nlines",1\n"two\nlines",1'),'a,b\n"two\nlines",1');
 console.log('PASS: 14 data tools, CSV quoting, Unicode, exact cell values and spreadsheet column bounds.');
 
-assert.equal(searchEverydayTools('', 'Data & spreadsheets').length,50);
+assert.equal(searchEverydayTools('', 'Data & spreadsheets').length,52);
 assert.equal(await run('csv-dedupe-keys','a,b\na,b,value\n"x,y",z,first\nx,"y,z",second\n"x,y",z,third'),'a,b,value\r\n"x,y",z,first\r\nx,"y,z",second');
 assert.equal(await run('csv-fill-blanks','city\nUnknown\nname,city\nAsha,\nDevi,Delhi'),'name,city\r\nAsha,Unknown\r\nDevi,Delhi');
 assert.equal(await run('csv-mask-columns','email\nname,email\nA,private@example.com\nB,'),'name,email\r\nA,[masked]\r\nB,');
@@ -635,3 +638,6 @@ console.log('PASS: 11 network and privacy routes, including IPv6 directions and 
 
 for(const g of alphaEdgeStripeGuides.filter(g=>g.tool==="css-stripe-pattern"))assert.equal(await run(g.tool,g.input),g.expected,g.slug);
 for(const bad of ["181 #ddeeff 0 #001122 8","361 #ddeeff 8 #001122 8","1 red 8 #001122 8","1 #ddeeff 8 #001122 8;"])await assert.rejects(()=>run("css-stripe-pattern",bad));
+
+for(const g of pngCoverageEasingGuides.filter(entry=>entry.tool==='css-bezier-easing'))assert.equal(await run(g.tool,g.input),g.expected,g.slug);
+await assert.rejects(()=>run('css-bezier-easing','1.01 2 0 1'));

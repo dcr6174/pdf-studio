@@ -108,3 +108,21 @@ assert.deepEqual(binaryProof,pixels([0,0,0,0],[0,0,0,0],[1,2,3,255],[1,2,3,255])
 assert.deepEqual(thresholdPngAlpha(pixels([1,2,3,254],[10,20,30,255],[1,2,3,32]),255),{opaque:1,transparent:2});
 assert.throws(()=>thresholdPngAlpha(binaryProof,0),/whole alpha/);
 console.log('PASS PNG edge replication and binary alpha: exact pixels, partial alpha, equality and bounds.');
+
+const {gridAlphaOccupancy,exactPngColorCoverage}=await import('../lib/raster-workflows.ts');
+const atlas=pixels(...[255,0,0,0,255,128,0,0].map(a=>[50,100,200,a]));
+assert.deepEqual(gridAlphaOccupancy(atlas,4,2,2,2,1).tiles,[
+ {row:0,column:0,x:0,y:0,coveredPixels:3},{row:0,column:1,x:2,y:0,coveredPixels:0},
+]);
+const imageRules=pixels(...[255,254,0,0,254,253,0,0].map(a=>[30,60,120,a]));
+assert.deepEqual(gridAlphaOccupancy(imageRules,2,4,2,2,255).tiles.map(v=>[v.y,v.coveredPixels]),[[0,1],[2,0]]);
+assert.throws(()=>gridAlphaOccupancy(atlas,4,2,3,2,128),/divide/);
+assert.throws(()=>gridAlphaOccupancy(new Uint8ClampedArray(4097*4),4097,1,1,1,1),/4,096/);
+const logo=pixels([0,0,255,255],[0,0,255,255],[0,128,0,255],[90,20,10,0]);
+assert.deepEqual(exactPngColorCoverage(logo,'#0000FF',1),{targetHex:'#0000ff',minimumAlpha:1,totalPixels:4,eligiblePixels:3,excludedPixels:1,matchingPixels:2,percentOfEligible:66.6667});
+const overlayProof=pixels([255,0,0,255],[255,0,0,128],[255,0,0,0],[0,0,255,192]);
+assert.equal(exactPngColorCoverage(overlayProof,'#ff0000',192).percentOfEligible,50);
+assert.equal(exactPngColorCoverage(pixels([0,0,0,0]),'#000000',1).percentOfEligible,null);
+assert.throws(()=>exactPngColorCoverage(logo,'blue',1),/six-digit/);
+assert.throws(()=>exactPngColorCoverage(logo,'#0000ff',0),/threshold/);
+console.log('PASS PNG per-cell occupancy and exact RGB ratio: four guides, threshold edges, geometry and bounds.');
