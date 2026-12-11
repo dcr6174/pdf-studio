@@ -1,0 +1,13 @@
+import assert from 'node:assert/strict';
+import {batch16DataGuides as guides} from '../lib/batch16-data-guides.ts';
+import {runEverydayTool as run} from '../lib/everyday-tools.ts';
+assert.equal(guides.length,6);
+for(const g of guides)assert.equal(await run(g.tool,g.input),g.expected,g.slug);
+const f=(text)=>run('ndjson-scalar-filter',text);
+await assert.rejects(()=>f('x\nnull\n{"x":null}\n{"x":null,"x":null}'),/Line 2/);
+await assert.rejects(()=>f('x\nnull\n{"y":null}'),/No record matches/);
+assert.equal(await f('x\ntrue\n\uFEFF{"x":true}\r\n{"x":"true"}\r\n'),'{"x":true}\n');
+await assert.rejects(()=>run('csv-exact-decimal-rescale','n\n2\nn\n4\n4e2'),/CSV record 3/);
+await assert.rejects(()=>run('csv-clear-null-markers','value\nNA,NA\nvalue\nNA'),/distinct nonblank markers/);
+assert.equal(await run('csv-exact-decimal-rescale','n\n0\nn\n-000.000'),'n\r\n0');
+console.log('Six batch 16 data guides and strict edge fixtures passed.');

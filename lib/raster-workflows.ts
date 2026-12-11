@@ -405,3 +405,45 @@ export async function pngRemapRgb(file:File,red:string,green:string,blue:string)
  remapRgbChannels(source.data,red,green,blue);
  return {summary:source.width+' × '+source.height+' pixels · output RGB: '+[red,green,blue].join(' / ')+' · alpha unchanged',download:await png(source),filename:'pdf-studio-remapped-rgb.png'};
 }
+
+/** Fill only fully clear components with no four-edge path to the canvas perimeter. */
+export function fillEnclosedAlpha(data:Uint8ClampedArray,width:number,height:number,color:string){
+ const count=width*height;
+ if(!Number.isInteger(width)||!Number.isInteger(height)||width<1||height<1||count>1_048_576||data.length!==4*count)throw Error('Use up to 1,048,576 total pixels.');
+ const [r,g,b]=parseColor(color),seen=new Uint8Array(count),queue=new Uint32Array(count);
+ let head=0,tail=0;
+ const add=(i:number)=>{if(!seen[i]&&data[4*i+3]===0){seen[i]=1;queue[tail++]=i;}};
+ for(let x=0;x<width;x++){add(x);add((height-1)*width+x);}
+ for(let y=0;y<height;y++){add(y*width);add((y+1)*width-1);}
+ while(head<tail){
+  const i=queue[head++],x=i%width;
+  if(x>0)add(i-1);if(x+1<width)add(i+1);
+  if(i>=width)add(i-width);if(i+width<count)add(i+width);
+ }
+ let filled=0;
+ for(let i=0;i<count;i++)if(!seen[i]&&data[4*i+3]===0){
+  const p=4*i;data[p]=r;data[p+1]=g;data[p+2]=b;data[p+3]=255;filled++;
+ }
+ return filled;
+}
+
+export async function pngFillEnclosedAlpha(file:File,color:string){
+ const source=await decode(file,1_048_576);
+ const filled=fillEnclosedAlpha(source.data,source.width,source.height,color);
+ return {summary:source.width+' × '+source.height+' pixels · '+filled+' enclosed transparent pixel(s) filled',download:await png(source),filename:'pdf-studio-enclosed-transparency-fill.png'};
+}
+
+export function pngAlphaCounts(data:Uint8ClampedArray){
+ if(!data.length||data.length%4)throw Error('No valid PNG pixels were available.');
+ const bins=new Uint32Array(256);
+ for(let i=3;i<data.length;i+=4)bins[data[i]]++;
+ const total=data.length/4;
+ return {total,transparent:bins[0],partlyTransparent:total-bins[0]-bins[255],opaque:bins[255],bins:Array.from(bins,(pixels,alpha)=>({alpha,pixels})).filter(x=>x.pixels>0)};
+}
+
+export async function pngAlphaHistogram(file:File){
+ const source=await decode(file);
+ const counts=pngAlphaCounts(source.data);
+ const report=JSON.stringify({width:source.width,height:source.height,...counts},null,2)+'\n';
+ return {summary:counts.transparent+' transparent · '+counts.partlyTransparent+' partly transparent · '+counts.opaque+' opaque\n\n'+report,download:new Blob([report],{type:'application/json'}),filename:'pdf-studio-png-alpha-histogram.json'};
+}
