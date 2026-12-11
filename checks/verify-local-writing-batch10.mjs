@@ -1,0 +1,34 @@
+import assert from 'node:assert/strict';
+import {runEverydayTool as run} from '../lib/everyday-tools.ts';
+import {localWritingBatch10Guides as guides} from '../lib/local-writing-batch10-guides.ts';
+assert.equal(guides.length,6);
+assert.equal(new Set(guides.map(g=>g.slug)).size,6);
+for(const tool of new Set(guides.map(g=>g.tool)))assert.equal(guides.filter(g=>g.tool===tool).length,2);
+for(const g of guides)assert.equal(await run(g.tool,g.input),g.expected,g.slug);
+const amount=s=>run('cheque-amount-in-words',s);
+assert.equal(await amount('INR\n1.01'),'One rupee and one paisa only');
+assert.equal(await amount('USD\n0.1'),'Zero dollars and ten cents only');
+assert.equal(await amount('INR\n999999999.99'),'Ninety-nine crore ninety-nine lakh ninety-nine thousand nine hundred ninety-nine rupees and ninety-nine paise only');
+for(const value of ['-1','21.001','1,000','1e3','1000000000','₹1'])await assert.rejects(()=>amount('INR\n'+value),/nonnegative amount/);
+await assert.rejects(()=>amount('EUR\n20'),/INR or USD/);
+const diff=s=>run('markdown-ordered-line-diff',s).then(JSON.parse);
+assert.deepEqual(await diff('---COMPARE---\r\n**కొత్త**\r\n'),{unchanged:0,removed:0,added:1,changes:[{operation:'add',line:1,text:'**కొత్త**'}]});
+assert.deepEqual(await diff('café  \n---COMPARE---\ncafé\n'),{unchanged:0,removed:1,added:1,changes:[{operation:'remove',line:1,text:'café  '},{operation:'add',line:1,text:'café'}]});
+for(let n=1;n<=5;n++)for(let m=1;m<=5;m++){
+ const l=Array.from({length:n},(_,i)=>'ABC'[i%3]),r=Array.from({length:m},(_,i)=>'BCA'[i%3]);
+ const patch=await diff([...l,'---COMPARE---',...r].join('\n'));
+ const left=new Set(patch.changes.filter(x=>x.operation==='remove').map(x=>x.line));
+ const right=new Set(patch.changes.filter(x=>x.operation==='add').map(x=>x.line));
+ assert.deepEqual(l.filter((_,i)=>!left.has(i+1)),r.filter((_,i)=>!right.has(i+1)));
+}
+await assert.rejects(()=>diff('before\n---COMPARE---\nafter\n---COMPARE---'),/exactly one/);
+await assert.rejects(()=>diff(Array(401).fill('before').join('\n')+'\n---COMPARE---\nafter'),/400 lines/);
+const mix=s=>run('keyword-phrase-mixer',s);
+const groups=['A','B','C'].map(label=>Array.from({length:8},(_,i)=>label+i).join('\n'));
+const mixed=(await mix(groups.join('\n---\n'))).split('\n');
+assert.equal(mixed.length,512);
+assert.equal(new Set(mixed).size,512);
+assert.ok(mixed.every(x=>/^A[0-7] B[0-7] C[0-7]$/.test(x)));
+assert.equal(await mix('x\nx x\n---\nx x\nx'),'x x x\nx x\nx x x x');
+for(const bad of ['A\nA\n---\nB','A','A\n---\n---\nB','A\u200b\n---\nB','x'.repeat(49)+'\n---\nB'])await assert.rejects(()=>mix(bad));
+console.log('PASS: six original writing guides with currency precision and grammar, ordered multi-line changes, and all 512 distinct three-group phrase combinations.');

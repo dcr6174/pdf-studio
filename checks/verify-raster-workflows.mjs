@@ -53,3 +53,23 @@ for(const matte of [0,255]){
 }
 assert.throws(()=>sobelEdgeMap(paper,3,1,0,1),/at least 3/);
 console.log('PASS duotone mapping, rounded corner coverage, Sobel edge maps, and six new guide vectors.');
+const {rotateRasterHue,makeRasterHalftone}=await import('../lib/raster-workflows.ts');
+const prim=pixels([255,0,0,255],[0,255,0,255],[0,0,255,255]);
+const rgb=new Uint8ClampedArray(prim);
+rotateRasterHue(rgb,120);
+assert.deepEqual([...rgb],[0,255,0,255,0,0,255,255,255,0,0,255]);
+rotateRasterHue(rgb,-120);
+assert.deepEqual(rgb,prim);
+const accent=pixels([255,255,0,128],gray(128),[0,0,0,0]);
+rotateRasterHue(accent,-60);
+assert.deepEqual([...accent],[255,0,0,128,128,128,128,255,0,0,0,0]);
+assert.throws(()=>rotateRasterHue(accent,360.5),/whole number/);
+const dots=pixels(...Array.from({length:48},(_,i)=>gray([0,128,255][Math.floor((i%12)/4)])));
+makeRasterHalftone(dots,12,4,4);
+assert.deepEqual(Array.from({length:12},(_,i)=>dots[4*(12+i)]),[21,0,0,21,171,0,0,171,255,255,255,255]);
+const translucent=pixels(...Array.from({length:32},(_,i)=>[0,0,0,i%8<4?127:0]));
+makeRasterHalftone(translucent,8,4,4);
+assert.deepEqual(Array.from({length:8},(_,i)=>translucent[4*(8+i)]),[171,0,0,171,255,255,255,255]);
+assert.ok([...translucent].filter((_,i)=>i%4===3).every(alpha=>alpha===255));
+assert.throws(()=>makeRasterHalftone(dots,12,4,65),/4 to 64/);
+console.log('PASS PNG hue rotations, hue/alpha preservation, dot coverage, transparency composite and four guide vectors.');

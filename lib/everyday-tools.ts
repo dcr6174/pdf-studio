@@ -635,6 +635,19 @@ function hexString(rgb:number[]){return '#'+rgb.map(n=>Math.round(n).toString(16
 color('color-grayscale','Color to grayscale','Convert HEX to a grayscale HEX using weighted RGB channels.','#6a4dff',s=>{const [r,g,b]=hexRgb(s),v=.2126*r+.7152*g+.0722*b;return hexString([v,v,v]);});
 color('color-mix','Mix two colors','Enter two HEX colors and percentage of the second color (0–100).','#ff0000 #0000ff 50',s=>{const p=s.trim().split(/\s+/),n=Number(p[2]);if(p.length!==3||!Number.isFinite(n)||n<0||n>100)throw Error('Enter two HEX colors and a percentage.');const a=hexRgb(p[0]),b=hexRgb(p[1]);return hexString(a.map((v,i)=>v+(b[i]-v)*n/100));});
 color('hex-to-css-rgba','HEX to RGBA','Enter a HEX color and alpha from 0 to 1.','#6a4dff 0.5',s=>{const p=s.trim().split(/\s+/),a=Number(p[1]);if(p.length!==2||!Number.isFinite(a)||a<0||a>1)throw Error('Enter a HEX color and alpha from 0 to 1.');return 'rgba('+hexRgb(p[0]).join(', ')+', '+a+')';});
+function buildTextShadowStack(source:string){
+ const rows=lines(source).map(line=>line.trim()).filter(Boolean);
+ if(!rows.length||rows.length>8)throw Error('Enter one to eight text shadow layers.');
+ const shadows=rows.map((line,i)=>{
+  const match=/^([+-]?\d{1,3})[ \t]+([+-]?\d{1,3})[ \t]+(\d{1,3})[ \t]+(#[\da-f]{6}(?:[\da-f]{2})?)$/i.exec(line);
+  if(!match)throw Error('Line '+(i+1)+' needs x, y, nonnegative blur, and a six- or eight-digit HEX color.');
+  const [x,y,blur]=match.slice(1,4).map(Number);
+  if(Math.abs(x)>512||Math.abs(y)>512||blur>256)throw Error('Use x/y offsets of −512 to 512 px and a blur of 0 to 256 px.');
+  return x+'px '+y+'px '+blur+'px '+match[4].toLowerCase();
+ });
+ return 'text-shadow: '+shadows.join(',\n             ')+';';
+}
+color('css-text-shadow-stack','CSS Text Shadow Stack','Generate a single text-shadow declaration with up to eight layers. Each line: x y blur color; all lengths are whole pixels. HEX may include alpha.','0 1 0 #000000\n0 3 6 #00000080',buildTextShadowStack);
 color('css-box-shadow','CSS box shadow generator','Enter x, y, blur and spread in pixels followed by a HEX color.','0 4 16 0 #222222',s=>{const p=s.trim().split(/\s+/);if(p.length!==5)throw Error('Enter four numbers and a HEX color.');const [x,y,b,spread]=nums(p.slice(0,4).join(' '),4);return [x,y,nonnegative(b),spread].map(n=>fmt(n)+'px').join(' ')+' '+hexString(hexRgb(p[4]));});
 
 calc('fd-calculator','Fixed deposit calculator','Enter deposit, annual interest percent, months and compounding periods per year. Returns maturity before tax.','100000 7 36 4',4,([p,r,m,n])=>{if(!Number.isSafeInteger(m)||m<1||m>600||![1,2,4,12].includes(n)||m*n%12!==0)throw Error('Use 1–600 months and 1, 2, 4 or 12 compounding periods per year, with a whole number of periods.');return nonnegative(p)*Math.exp(m*n/12*Math.log1p(nonnegative(r)/(100*n)));});
@@ -1557,6 +1570,36 @@ tableTool('csv-sequence-gap-report','CSV Sequence Gap Report','Find missing cons
  if(next<=end)record(next,end);
  return pretty({records:rows.length,expectedStart:start,expectedEnd:end,distinctSeen:seen.size,missing:end-start+1-seen.size,repeatedInRangeRecords:repeated,outOfRangeRecords:outside,gapCount,gaps,omittedGaps:gapCount-gaps.length});
 },'json');
+tableTool('csv-range-overlap-audit','CSV Range Overlap Audit','Find intersecting half-open whole-number ranges for the same resource, such as station time slots or shelf spans. Touching endpoints do not overlap. Reports one earlier intersecting record for each flag, not every pair, with no resource labels in the result.',['Resource header','Start header','End header'],'station\nstart\nend\nstation,start,end\nA,10,50\nA,20,30\nB,20,30\nA,45,55',source=>{
+ const {headers,rows,settings}=reviewCsv(source,3),indices=settings.map(h=>column(headers,h));
+ const [resource,start,end]=indices;
+ if(new Set(indices).size!==3)throw Error('Choose three different columns for resource, start and end.');
+ const groups=new Map<string,{start:number;end:number;record:number}[]>();
+ const valid=(s:string)=>/^-?\d{1,12}$/u.test(s);
+ for(const [i,row] of rows.entries()){
+  const key=row[resource],a=row[start],b=row[end],record=i+1;
+  if(!key.trim())throw Error('Data record '+record+' needs a resource label.');
+  if(!valid(a)||!valid(b)||Number(a)>=Number(b))throw Error('Data record '+record+' needs ascending whole-number bounds of up to 12 digits.');
+  if(!groups.has(key))groups.set(key,[]);
+  groups.get(key)!.push({start:Number(a),end:Number(b),record});
+ }
+ const findings:{record:number;conflictsWith:number;overlapLength:number}[]=[];
+ let flagged=0,resourcesWithOverlaps=0;
+ for(const group of groups.values()){
+  group.sort((a,b)=>a.start-b.start||a.record-b.record);
+  let previous=group[0],resourceFlagged=false;
+  for(let i=1;i<group.length;i++){
+   const current=group[i];
+   if(current.start<previous.end){
+    flagged++;resourceFlagged=true;
+    if(findings.length<100)findings.push({record:current.record,conflictsWith:previous.record,overlapLength:Math.min(current.end,previous.end)-current.start});
+   }
+   if(current.end>previous.end)previous=current;
+  }
+  if(resourceFlagged)resourcesWithOverlaps++;
+ }
+ return pretty({records:rows.length,resources:groups.size,resourcesWithOverlaps,flaggedRecords:flagged,findings,omitted:flagged-findings.length});
+},'json');
 tableTool('csv-key-conflict-audit','CSV Key Conflict Audit','Find repeated keys with inconsistent values in selected fields. For each key, compare later records with its first record; report positions and field names without showing the key or cell values. Keeps source rows intact.',['Key headers','Fields that should agree'],'sku\nunit\nsku,unit\nA,kg\nA,kg\nB,ea\nA,lb',s=>{
  const {headers,rows,settings:[keyFields,checkFields]}=reviewCsv(s,2),keys=columns(headers,keyFields),checks=columns(headers,checkFields);
  const keySet=new Set(keys);
@@ -1662,6 +1705,90 @@ function flattenPointerJson(source:string){
  if(out.length>500000)throw Error('Use a smaller JSON document; the flat index is too large.');
  return out;
 }
+function pointerParts(path:string){
+ if(path==='')return [];
+ if(!path.startsWith('/')||path.length>4096||/~(?![01])/u.test(path))throw Error('Use a JSON Pointer starting with /, escaping ~ as ~0 and / as ~1.');
+ const segments=path.slice(1).split('/');
+ if(segments.length>96)throw Error('Use at most 96 pointer levels.');
+ return segments.map(key=>key.replace(/~1/g,'/').replace(/~0/g,'~'));
+}
+const arrayPosition=/^(?:0|[1-9]\d{0,3})$/u;
+const jsonNumberLexeme=/^-?(?:0|[1-9]\d*)(?:\.\d+)?(?:[eE][+-]?\d+)?$/u;
+function displayJsonTree(node:InspectedNode){
+ const chunks:string[]=[];
+ let size=0;
+ function push(part:string){size+=part.length;if(size>450000)throw Error('The formatted result is too large. Try a smaller selection.');chunks.push(part);}
+ function walk(current:InspectedNode,depth:number){
+  const array=current.kind==='array',object=current.kind==='object';
+  if(!array&&!object){
+   push(current.kind==='number'?String(current.value):current.kind==='null'?'null':JSON.stringify(current.value));
+   return;
+  }
+  push(array?'[':'{');
+  const indent='  '.repeat(depth),childIndent=indent+'  ';
+  const entries=[...current.next];
+  if(array)entries.sort(([a],[b])=>Number(a)-Number(b));
+  for(const [i,[key,child]] of entries.entries()){
+   push((i?',':'')+'\n'+childIndent);
+   if(object)push(JSON.stringify(key)+': ');
+   walk(child,depth+1);
+  }
+  if(entries.length)push('\n'+indent);
+  push(array?']':'}');
+ }
+ walk(node,0);
+ return chunks.join('');
+}
+function restorePointerJson(source:string){
+ if(inspectJsonStructure(source).duplicateOccurrences)throw Error('Repeated index property names are ambiguous. Remove duplicates first.');
+ const index:unknown=JSON.parse(source);
+ if(!Array.isArray(index)||!index.length||index.length>4000)throw Error('Enter a typed pointer index with 1–4,000 entries.');
+ const nodes=new Map<string,InspectedNode>();
+ for(const [i,raw] of index.entries()){
+  function invalid(){return Error('Index entry '+(i+1)+' has an invalid type or value. Use the typed flatten output.');}
+  if(!raw||typeof raw!=='object'||Array.isArray(raw)||typeof raw.path!=='string'||typeof raw.kind!=='string'||Object.keys(raw).some(k=>!['path','kind','value'].includes(k)))
+   throw invalid();
+  const {path,kind,value}=raw;
+  pointerParts(path);
+  if(nodes.has(path))throw Error('Index entry '+(i+1)+' repeats a pointer.');
+  const valid=kind==='number'?typeof value==='string'&&jsonNumberLexeme.test(value):kind==='string'?typeof value==='string':
+   kind==='boolean'?typeof value==='boolean':kind==='null'?value===null:['array','object'].includes(kind)&&!Object.hasOwn(raw,'value');
+  if(!valid)throw invalid();
+  nodes.set(path,{kind,...(kind!=='null'&&value!==undefined?{value}:{}),next:new Map()});
+ }
+ const root=nodes.get('');
+ if(!root)throw Error('Include the root entry with an empty path.');
+ for(const [path,node] of nodes){
+  if(!path)continue;
+  const split=path.lastIndexOf('/'),parent=nodes.get(path.slice(0,split)),key=pointerParts(path.slice(split))[0];
+  if(!parent||!['array','object'].includes(parent.kind))throw Error('Each non-root entry needs an existing object or array parent.');
+  if(parent.kind==='array'&&!arrayPosition.test(key))throw Error('Array entry keys must be nonnegative indices without leading zeros.');
+  parent.next.set(key,node);
+ }
+ for(const node of nodes.values()){
+  if(node.kind==='array'){
+   for(let i=0;i<node.next.size;i++)if(!node.next.has(String(i)))throw Error('Array indices must be contiguous, starting at zero.');
+  }
+ }
+ return displayJsonTree(root);
+}
+function extractPointerJson(source:string){
+ const first=source.indexOf('\n');
+ if(first<0)throw Error('Enter a pointer on the first line, then the JSON document. Use ROOT for the entire document.');
+ const selector=source.slice(0,first).replace(/\r$/u,'');
+ if(!selector)throw Error('Enter a pointer, or ROOT for the entire document.');
+ const parts=selector==='ROOT'?[]:pointerParts(selector);
+ let node=inspectJsonTree(source.slice(first+1));
+ for(const [i,key] of parts.entries()){
+  if(node.kind==='array'&&!arrayPosition.test(key))throw Error('Array index at pointer step '+(i+1)+' must be a zero-based index without leading zeros.');
+  const next=node.next.get(key);
+  if(!next)throw Error('No value was found at pointer step '+(i+1)+'. Check spelling and zero-based array positions.');
+  node=next;
+ }
+ return displayJsonTree(node);
+}
+add('json-pointer-unflatten','JSON Pointer Unflatten','Developer','Rebuild nested JSON from this site’s typed pointer index. Keeps empty arrays and objects, literal property names, and number tokens without rounding. Dot-path maps are not supported.','[{"path":"","kind":"object"},{"path":"/items","kind":"array"},{"path":"/items/0","kind":"number","value":"9007199254740993"}]',restorePointerJson,'Typed JSON pointer index');
+add('json-pointer-extract','JSON Pointer Extract','Developer','Enter a JSON Pointer on the first line, or ROOT for the whole document; put the JSON below. Copy or download the exact matching value, preserving number tokens. No wildcard, filtering or JSONPath expressions.','/records/0/id\n{"records":[{"id":9007199254740993},{"id":24}]}',extractPointerJson,'JSON Pointer on line one; document below');
 function csvToSqliteInserts(source:string){
  const {settings:[table],csv}=tableParts(source,1);
  const identifier=/^[A-Za-z_][A-Za-z_0-9]{0,62}$/;
@@ -1860,6 +1987,75 @@ function glossaryCoverage(source:string){
 add('shuffle-lines','Seeded Line Shuffle','Text','Reorder entire lines using a seed. Preserves duplicates and internal blank lines, standardizes line endings to LF, and is not for security or prize drawings.','1\nFern\nIvy\nMoss\nOak',seededLineShuffle,'Seed first, then one item per line');
 add('markdown-heading-depth-audit','Markdown Heading Depth Audit','Text','Find downward jumps that skip a heading level in plain # headings. Ignores fences and comments, and does not check Setext headings or rendered accessibility.','# Quick start\n### Install',markdownHeadingDepthAudit,'Markdown to audit');
 add('glossary-coverage','Glossary Coverage Checker','Text','Check a list of required terms against pasted text. Counts exact whole-word or same-line phrase matches regardless of case; it does not check spelling variants or meaning.','access code\nwelcome\n---\nYour access code is ready.',glossaryCoverage,'One term per line, then ---, then text');
+
+const smallNumberWords=['zero','one','two','three','four','five','six','seven','eight','nine','ten','eleven','twelve','thirteen','fourteen','fifteen','sixteen','seventeen','eighteen','nineteen'];
+const tensNumberWords=['','','twenty','thirty','forty','fifty','sixty','seventy','eighty','ninety'];
+function amountGroupWords(n:number):string{
+ if(n<20)return smallNumberWords[n];
+ if(n<100)return tensNumberWords[Math.floor(n/10)]+(n%10?'-'+smallNumberWords[n%10]:'');
+ return smallNumberWords[Math.floor(n/100)]+' hundred'+(n%100?' '+amountGroupWords(n%100):'');
+}
+function chequeAmountWords(source:string){
+ const rows=lines(source.trim());
+ const currency=rows[0]?.trim().toUpperCase();
+ if(rows.length!==2||(currency!=='INR'&&currency!=='USD'))throw Error('Put INR or USD on line 1 and the amount on line 2.');
+ const match=rows[1].trim().match(/^([0-9]{1,9})(?:\.([0-9]{1,2}))?$/);
+ if(!match)throw Error('Enter a nonnegative amount with up to nine whole digits and at most two decimal places, without commas or a currency symbol.');
+ const whole=Number(match[1]),minor=Number((match[2]??'').padEnd(2,'0'));
+ const groups:readonly [number,string][]=currency==='INR'?[[10000000,'crore'],[100000,'lakh'],[1000,'thousand']]:[[1000000,'million'],[1000,'thousand']];
+ const phrase=[];let rest=whole;
+ for(const [size,label] of groups){
+  const quotient=Math.floor(rest/size);
+  if(quotient)phrase.push(amountGroupWords(quotient)+' '+label);
+  rest%=size;
+ }
+ if(rest||!phrase.length)phrase.push(amountGroupWords(rest));
+ const unit=currency==='INR'?(whole===1?'rupee':'rupees'):(whole===1?'dollar':'dollars');
+ const sub=currency==='INR'?(minor===1?'paisa':'paise'):(minor===1?'cent':'cents');
+ return (phrase.join(' ')+' '+unit+(minor?' and '+amountGroupWords(minor)+' '+sub:'')+' only').replace(/^[a-z]/,c=>c.toUpperCase());
+}
+function markdownOrderedLineDiff(source:string){
+ const rows=lines(source);
+ if(rows.at(-1)==='')rows.pop();
+ const marker='---COMPARE---',split=rows.indexOf(marker);
+ if(split<0||rows.indexOf(marker,split+1)!==-1||(split===0&&rows.length===1))throw Error('Use exactly one ---COMPARE--- separator line between the two documents, with content on at least one side.');
+ const left=rows.slice(0,split),right=rows.slice(split+1);
+ if(left.length>400||right.length>400)throw Error('Use at most 400 lines per document.');
+ const stride=right.length+1,table=new Uint16Array((left.length+1)*stride);
+ for(let i=left.length-1;i>=0;i--)for(let j=right.length-1;j>=0;j--){
+  const here=i*stride+j;
+  table[here]=left[i]===right[j]?1+table[here+stride+1]:Math.max(table[here+stride],table[here+1]);
+ }
+ const changes:{operation:'remove'|'add';line:number;text:string}[]=[];
+ let i=0,j=0;
+ while(i<left.length||j<right.length){
+  if(i<left.length&&j<right.length&&left[i]===right[j]){i++;j++;}
+  else if(i<left.length&&(j===right.length||table[(i+1)*stride+j]>=table[i*stride+j+1])){changes.push({operation:'remove',line:i+1,text:left[i]});i++;}
+  else{changes.push({operation:'add',line:j+1,text:right[j]});j++;}
+ }
+ return pretty({unchanged:table[0],removed:left.length-table[0],added:right.length-table[0],changes});
+}
+function keywordPhraseMixer(source:string){
+ const buckets:string[][]=[[]];
+ for(const raw of lines(source.trim())){
+  const phrase=raw.trim();
+  if(!phrase)continue;
+  if(phrase==='---'){buckets.push([]);if(buckets.length>3)throw Error('Use two or three phrase groups.');continue;}
+  const bucket=buckets[buckets.length-1];
+  if(phrase.length>48||/[\p{Cc}\p{Cf}]/u.test(phrase)||bucket.length>=8)throw Error('Use up to eight phrases per group, with up to 48 characters each and no control characters.');
+  if(bucket.includes(phrase))throw Error('Use different phrases within a group. Matching is case-sensitive.');
+  bucket.push(phrase);
+ }
+ if(buckets.length<2||buckets.some(b=>!b.length))throw Error('Enter two or three nonempty phrase groups separated by lines containing only ---.');
+ const results=new Set<string>();
+ for(const first of buckets[0])for(const second of buckets[1])for(const third of buckets[2]??['']){
+  results.add(first+' '+second+(third?' '+third:''));
+ }
+ return [...results].join('\n');
+}
+add('cheque-amount-in-words','Amount in Words','Business','Write an INR or USD amount in English, including paise or cents. Uses crore/lakh for INR and million for USD. Check the required wording before using it on a cheque.','INR\n125000.50',chequeAmountWords,'Currency first, then the amount');
+add('markdown-ordered-line-diff','Markdown Ordered Line Diff','Text','Compare two Markdown documents without rendering them. Retains repeated lines and detects order changes that an unordered list comparison misses.','# Setup\nOpen Notes.\n---COMPARE---\n# Setup\nOpen Settings.',markdownOrderedLineDiff,'Before, then ---COMPARE---, then after');
+add('keyword-phrase-mixer','Keyword Phrase Mixer','Text','Combine one phrase from each of two or three groups in the same order. Generates plain wording options without fetching search data or suggesting rankings.','local\nprivate\n---\nphoto organizer\nimage organizer',keywordPhraseMixer,'Two or three phrase groups, separated by ---');
 
 export const everydayTools:readonly Utility[]=list;
 export const everydayCategories=[...new Set(list.map(t=>t.category))];

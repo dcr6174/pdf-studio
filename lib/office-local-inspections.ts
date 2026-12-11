@@ -454,3 +454,94 @@ export async function documentBookmarkMap(input:Uint8Array){
   unpairedStarts:bookmarks.filter(b=>b.endBlock===null).length,
   unmatchedEndMarkers:[...ends].filter(id=>!starts.has(id)||starts.get(id)?.endBlock===null).length,bookmarks},null,2)+'\n';
 }
+
+// Inspect declared descriptions, without reading picture pixels or exposing their text.
+export async function powerpointPictureAltAudit(input:Uint8Array){
+ const read=await packageReader(input);
+ await mainPart(read,'ppt/presentation.xml','presentationml.presentation.main');
+ const parts=await ordered(read,'ppt/presentation.xml',p,'presentation','sldIdLst','sldId','slide',/^ppt\/slides\/slide\d+\.xml$/);
+ let pictures=0,missing=0;
+ const slides=[];
+ for(let i=0;i<parts.length;i++){
+  const slide=await read(parts[i].full,p,'sld');
+  const tree=exactlyOne(exactlyOne(slide,p,'cSld'),p,'spTree');
+  if(tree.getElementsByTagNameNS(mc,'AlternateContent').length)throw Error('Alternate picture markup cannot be audited reliably.');
+  const items=Array.from(tree.getElementsByTagNameNS(p,'pic'));
+  const withoutDescription:number[]=[];
+  for(let j=0;j<items.length;j++){
+   if(++pictures>1500)throw Error('Use a deck with no more than 1,500 picture elements.');
+   const props=exactlyOne(exactlyOne(items[j],p,'nvPicPr'),p,'cNvPr');
+   if(!(props.getAttribute('descr')??'').trim()){withoutDescription.push(j+1);missing++;}
+  }
+  slides.push({slide:i+1,hidden:['0','false'].includes(slide.getAttribute('show')??''),pictures:items.length,withoutDescription});
+ }
+ return JSON.stringify({scope:'Stored picture descriptions only; not accessibility certification',pictures,missingDescriptions:missing,slides},null,2)+'\n';
+}
+
+export async function excelNameScopeAudit(input:Uint8Array){
+ const read=await packageReader(input);
+ await mainPart(read,'xl/workbook.xml','spreadsheetml.sheet.main');
+ const main=await read('xl/workbook.xml',x,'workbook');
+ const sheets=children(exactlyOne(main,x,'sheets'),x,'sheet');
+ if(!sheets.length||sheets.length>80)throw Error('Use a workbook with 1 to 80 sheets.');
+ const groups=children(main,x,'definedNames');
+ if(groups.length>1)throw Error('Workbook has more than one defined-name section.');
+ const entries=groups.length?children(groups[0],x,'definedName'):[];
+ if(entries.length>1200)throw Error('Use a workbook with at most 1,200 defined names.');
+ const names=entries.map(el=>{
+  const name=el.getAttribute('name')??'',visibility=el.getAttribute('hidden')??'0',sheetID=el.getAttribute('localSheetId');
+  if(!name.trim()||name.length>255||!['0','1','false','true'].includes(visibility))throw Error('A name has invalid text or visibility.');
+  let sheet:number|null=null;
+  if(sheetID!==null){
+   if(!/^(?:0|[1-9]\d?)$/.test(sheetID)||Number(sheetID)>=sheets.length)throw Error('A defined name points outside the workbook sheet order.');
+   sheet=Number(sheetID)+1;
+  }
+  return {name,scope:sheet===null?'workbook':'worksheet',sheet,hidden:visibility==='1'||visibility==='true'};
+ });
+ return JSON.stringify({scope:'Declared names only; targets, cell values and expressions omitted',nameCount:names.length,names},null,2)+'\n';
+}
+
+const recognizedFields=new Set(['AUTHOR','DATE','DOCPROPERTY','FILENAME','HYPERLINK','INCLUDEPICTURE','INCLUDETEXT','LINK','MERGEFIELD','NUMPAGES','PAGE','PAGEREF','REF','SEQ','TOC']);
+const fieldType=(s:string)=>{
+ const token=/^\s*([A-Za-z]+)(?=\s|$)/.exec(s)?.[1]?.toUpperCase();
+ return token&&recognizedFields.has(token)?token:'OTHER';
+};
+export async function wordFieldTypeMap(input:Uint8Array){
+ const read=await packageReader(input);
+ await mainPart(read,'word/document.xml','wordprocessingml.document.main');
+ const body=exactlyOne(await read('word/document.xml',w,'document'),w,'body');
+ const fields:{block:number;kind:string;encoding:string}[]=[],open:{block:number;parts:string;startedResult:boolean}[]=[];
+ const record=(block:number,parts:string,encoding:string)=>{
+  if(fields.length>=1000)throw Error('The main body exceeds the 1,000 supported field marker limit.');
+  fields.push({block,kind:fieldType(parts),encoding});
+ };
+ let unmatchedBoundaryMarkers=0;
+ for(let i=0;i<body.children.length;i++){
+  const stack=[body.children[i]];
+  while(stack.length){
+   const el=stack.pop()!;
+   if(el.namespaceURI===mc&&el.localName==='AlternateContent')throw Error('Alternate field markup is outside the supported scope.');
+   if(el.namespaceURI===w){
+    if(['txbxContent','altChunk','del','moveFrom'].includes(el.localName))continue;
+    if(el.localName==='fldSimple')record(i+1,el.getAttributeNS(w,'instr')??'','simple');
+    if(el.localName==='fldChar'){
+     const type=el.getAttributeNS(w,'fldCharType'),current=open.at(-1);
+     if(type==='begin'){
+      if(open.length>=40)throw Error('Too many nested field boundaries.');
+      open.push({block:i+1,parts:'',startedResult:false});
+     }else if(type==='separate'&&current&&!current.startedResult){current.startedResult=true;}
+     else if(type==='end'&&current){open.pop();record(current.block,current.parts,'complex');}
+     else unmatchedBoundaryMarkers++;
+    }
+    if(el.localName==='instrText'){
+     const current=open.at(-1);
+     if(current&&!current.startedResult)current.parts=(current.parts+(el.textContent??'').slice(0,128)).slice(0,128);
+    }
+   }
+   for(let j=el.children.length-1;j>=0;j--)stack.push(el.children[j]);
+  }
+ }
+ fields.sort((a,b)=>a.block-b.block);
+ return JSON.stringify({scope:'Main body field types only; instructions, arguments and displayed values omitted',
+  completeFields:fields.length,unfinishedFields:open.length,unmatchedBoundaryMarkers,fields},null,2)+'\n';
+}
