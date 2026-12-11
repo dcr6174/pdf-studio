@@ -670,6 +670,16 @@ function cssStripePattern(input:string){
  const a=Number(widthA),b=Number(widthB);
  return 'background-image: repeating-linear-gradient('+Number(angle)+'deg, '+colorA.toLowerCase()+' 0px '+a+'px, '+colorB.toLowerCase()+' '+a+'px '+(a+b)+'px);';
 }
+function cssBezierEasing(input:string){
+ if(input.length>100)throw Error('Use four short decimal values.');
+ const parts=input.trim().split(/\s+/);
+ if(parts.length!==4||parts.some(v=>!/^[-+]?(?:\d{1,2}(?:\.\d{1,4})?|\.\d{1,4})$/.test(v)))throw Error('Enter four decimals with at most four digits after the point.');
+ const values=parts.map(Number);
+ if([values[0],values[2]].some(x=>x<0||x>1))throw Error('Both time coordinates (X) must be from 0 to 1.');
+ if([values[1],values[3]].some(y=>y<-2||y>3))throw Error('Use progress coordinates (Y) from −2 to 3.');
+ return 'animation-timing-function: cubic-bezier('+values.join(', ')+');';
+}
+color('css-bezier-easing','CSS Bézier Easing Builder','Set two cubic Bézier control points, preview the time-to-progress curve without animation, and export a CSS timing function. Supports bounded overshoot.', '0.42 0 1 1',cssBezierEasing);
 color('css-stripe-pattern','CSS Stripe Pattern','Build a hard-edged repeating stripe pattern from two HEX colors, two stripe widths and a gradient angle. Preview it and copy the CSS.', '45 #f7e2ff 12 #7135a6 4',cssStripePattern);
 color('css-polygon-clip-builder','CSS Polygon Clip Builder','Create a CSS clipping shape from 3–16 ordered vertices, one x y pair per line. Use whole percentages; nonadjacent edges cannot cross.','0 0\n85 0\n100 15\n100 100\n0 100',buildCssPolygon);
 function buildTextShadowStack(source:string){
@@ -1576,6 +1586,49 @@ list.push({
  },
 });
 
+tableTool('csv-header-contract-audit','CSV Header Contract Audit','Check a CSV export against a fixed expected header layout. Report missing, unexpected and misplaced columns at one-based positions without changing the file. Checks exact names and sequence, not cell values.',['Expected headers (comma-separated)'],'code,item,quantity\nitem,code,status\nTray,004,held',s=>{
+ const {settings:[spec],csv}=tableParts(s,1),{headers:actual}=boundedComparisonTable(csv);
+ const [expected,...extra]=strictDelimited(spec,',');
+ if(extra.length||expected.some(x=>!x.trim())||new Set(expected).size!==expected.length)throw Error('Enter one CSV record of distinct nonblank expected headers.');
+ const expectedPositions=new Map(expected.map((name,i)=>[name,i+1])),actualPositions=new Map(actual.map((name,i)=>[name,i+1]));
+ const missing=expected.flatMap((name,i)=>actualPositions.has(name)?[]:[{header:name,expectedColumn:i+1}]);
+ const unexpected=actual.flatMap((name,i)=>expectedPositions.has(name)?[]:[{header:name,actualColumn:i+1}]);
+ const misplaced=expected.flatMap((name,i)=>{
+  const found=actualPositions.get(name);
+  return found&&found!==i+1?[{header:name,expectedColumn:i+1,actualColumn:found}]:[];
+ });
+ return pretty({conforms:!(missing.length||unexpected.length||misplaced.length),expectedColumns:expected.length,actualColumns:actual.length,missing,unexpected,misplaced});
+},'json');
+
+tableTool('csv-integer-width-audit','CSV Integer Width Audit','Check one CSV column against a signed or unsigned 8, 16, 32 or 64-bit integer range. Compare exact decimal digits without rounding. The report uses record numbers and does not include field values.',['Column header','Integer width (for example Signed 16)'],'reading\nSigned 16\nreading\n32767\n32768\n-32769',s=>{
+ const {settings:[name,rawWidth],csv}=tableParts(s,2),{headers,rows}=boundedComparisonTable(csv);
+ const i=comparisonColumns(headers,quoteCsv(name))[0];
+ const width=rawWidth.trim().match(/^(Signed|Unsigned) (8|16|32|64)$/i);
+ if(!width)throw Error('Use Signed or Unsigned followed by 8, 16, 32 or 64.');
+ if(!rows.length)throw Error('Add at least one data record.');
+ const signed=width[1].toLowerCase()==='signed',bits=Number(width[2]);
+ const one=BigInt(1),zero=BigInt(0),bound=one<<BigInt(bits-(signed?1:0));
+ const min=signed?-bound:zero,max=bound-one;
+ const counts={valid:0,blank:0,notInteger:0,outOfRange:0},findings:{record:number;issue:'blank'|'notInteger'|'outOfRange'}[]=[];
+ for(const [r,row] of rows.entries()){
+  const field=row[i].trim();
+  let issue:'blank'|'notInteger'|'outOfRange'|null=null;
+  if(!field)issue='blank';
+  else if(!/^[+-]?[0-9]+$/.test(field))issue='notInteger';
+  else {
+   const digits=field.replace(/^[+-]?0*/u,'')||'0';
+   if(digits.length>20)issue='outOfRange';
+   else {
+    const value=BigInt(digits)*(field.startsWith('-')?-one:one);
+    if(value<min||value>max)issue='outOfRange';
+   }
+  }
+  counts[issue??'valid']++;
+  if(issue&&findings.length<200)findings.push({record:r+1,issue});
+ }
+ return pretty({bits,signed,minimum:String(min),maximum:String(max),dataRecords:rows.length,counts,findings,omitted:rows.length-counts.valid-findings.length});
+},'json');
+
 function changeTableDelimiter(source:string){
  const {settings:[from,to],csv}=tableParts(source,2);
  if(!Object.hasOwn(dialects,from)||!Object.hasOwn(dialects,to)||from===to)throw Error('Choose two different delimiters.');
@@ -2036,6 +2089,26 @@ function previewJsonPatch(source:string){
 }
 add('json-patch-preview','JSON Patch Preview','Developer','Preview up to 100 RFC 6902 operations in order (add, remove, replace, move, copy and test). Paste a JSON object with target and patch fields. Any invalid operation stops the preview; removing the whole document is not supported. No files or APIs are changed.','{"target":{"colors":["red","blue"]},"patch":[{"op":"test","path":"/colors/0","value":"red"},{"op":"add","path":"/colors/-","value":"green"}]}',previewJsonPatch,'JSON object containing target and patch');
 
+function jsonArrayShapeProfile(source:string){
+ const root=inspectJsonTree(source);
+ if(root.kind!=='array'||!root.next.size)throw Error('Enter a nonempty JSON array of objects.');
+ const fields=new Map<string,{present:number;types:Record<string,number>}>();
+ for(const [index,row] of root.next){
+  if(row.kind!=='object')throw Error('Array record '+(Number(index)+1)+' is not an object.');
+  for(const [name,node] of row.next){
+   let counts=fields.get(name);
+   if(!counts){
+    if(fields.size>=150)throw Error('Use at most 150 distinct top-level field names.');
+    if(name.length>160)throw Error('Use field names of at most 160 characters.');
+    counts={present:0,types:{}};fields.set(name,counts);
+   }
+   counts.present++;counts.types[node.kind]=(counts.types[node.kind]??0)+1;
+  }
+ }
+ return pretty({records:root.next.size,fields:[...fields].map(([field,counts])=>({field,present:counts.present,missing:root.next.size-counts.present,types:counts.types}))});
+}
+add('json-array-shape-profile','JSON Array Shape Profile','Developer','Profile top-level field presence and observed JSON types across an array of objects. Reports field names and counts, not values. Null is present and counted separately from missing. Does not infer a schema or inspect nested fields.','[{"id":1,"tag":null},{"id":2,"tag":"draft"},{"id":3}]',jsonArrayShapeProfile,'JSON array of objects');
+
 function sqliteInClause(source:string){
  const lineEnd=source.indexOf('\n');
  if(lineEnd<0)throw Error('Enter Text or Integer on line one, then one value per line.');
@@ -2491,6 +2564,95 @@ function auditTextBrackets(input: string): string {
 add("unwrap-prose-paragraphs","Unwrap Prose Paragraphs","Text","Join copied soft line wraps inside plain prose while keeping blank-line paragraph gaps. Not designed for Markdown, poetry, tables or code.","Open the sample\nand check the total.\n\nWrite down the result\nfor tomorrow.",unwrapProse,"Wrapped plain prose");
 add("text-tab-stop-expander","Text Tab Stop Expander","Text","Expand tabs to position-aware spaces for monospaced ASCII text. Set a 2–16 column width; column counts restart on each line.","4\nID\tName\n123\tGo",expandTextTabs,"Tab width on the first line, then ASCII text");
 add("plain-text-bracket-audit","Plain Text Bracket Audit","Text","Check matching and nesting of round, square and curly brackets. Report the first issue and its position without including surrounding text.","outer([1,2)]",auditTextBrackets,"Plain text containing brackets");
+
+
+const reviewLineEndings=(s:string)=>s.replace(/\r\n?/g,'\n');
+
+function exactLineContext(raw:string){
+ const lines=reviewLineEndings(raw).split('\n');
+ const radiusText=lines.shift()??'',query=lines.shift()??'';
+ if(!/^(?:[0-9]|1[0-9]|2[0-5])$/.test(radiusText)||!query.trim()||query.length>1000||!lines.some(row=>row.trim()))
+  throw Error('Use a context count from 0 to 25 on line one, a nonblank search phrase on line two, and text below.');
+ if(lines.length>12000)throw Error('Use at most 12,000 lines of text.');
+ const radius=Number(radiusText),ranges:Array<[number,number]>=[],matches=new Set<number>();
+ for(let i=0;i<lines.length;i++){
+  if(!lines[i].includes(query))continue;
+  matches.add(i);
+  const start=Math.max(0,i-radius),end=Math.min(lines.length-1,i+radius);
+  const previous=ranges.at(-1);
+  if(previous&&start<=previous[1]+1)previous[1]=end;
+  else ranges.push([start,end]);
+ }
+ if(!ranges.length)throw Error('No lines contain that exact phrase. Check capitals and spaces.');
+ const width=String(lines.length).length;
+ return ranges.map(([start,end])=>lines.slice(start,end+1).map((row,j)=>{
+  const i=j+start;
+  return String(i+1).padStart(width,' ')+(matches.has(i)?' > ':' | ')+row;
+ }).join('\n')).join('\n...\n');
+}
+
+function plainSideBySide(raw:string){
+ const rows=reviewLineEndings(raw).split('\n'),marker='===RIGHT===',split=rows.indexOf(marker);
+ if(split<1||split===rows.length-1||rows.indexOf(marker,split+1)!==-1)throw Error('Use one line containing only ===RIGHT=== between two nonempty text blocks.');
+ const left=rows.slice(0,split),right=rows.slice(split+1);
+ if(right.at(-1)==='')right.pop();
+ if(!left.some(s=>s.trim())||!right.some(s=>s.trim()))throw Error('Enter both a left and a right text block.');
+ if(left.length>5000||right.length>5000)throw Error('Use at most 5,000 lines per side.');
+ if([...left,...right].some(row=>/[^\x20-\x7e]/.test(row)||row.length>160))throw Error('Use ASCII without tabs and no more than 160 characters per line, so the columns stay aligned.');
+ const width=left.reduce((n,row)=>Math.max(n,row.length),0);
+ let chars=0;
+ const result:string[]=[];
+ for(let i=0;i<Math.max(left.length,right.length);i++){
+  const line=(left[i]??'').padEnd(width)+' | '+(right[i]??'');
+  chars+=line.length+1;
+  if(chars>300000)throw Error('The combined layout is too long. Split the blocks and try again.');
+  result.push(line);
+ }
+ return result.join('\n');
+}
+
+function markdownFootnoteAudit(raw:string){
+ const rows=reviewLineEndings(raw).split('\n');
+ if(!raw.trim()||rows.length>6000)throw Error('Use nonblank Markdown with at most 6,000 lines.');
+ const label='[A-Za-z0-9_-]{1,40}',definition=new RegExp('^ {0,3}\\[\\^('+label+')\\]:');
+ const refs=new Map<string,number[]>(),defs=new Map<string,number[]>();
+ let fence:{symbol:string;length:number}|undefined,occurrences=0;
+ function record(map:Map<string,number[]>,id:string,line:number){
+  if(++occurrences>4000)throw Error('Use at most 4,000 footnote markers and definitions.');
+  const list=map.get(id)??[];
+  list.push(line);map.set(id,list);
+ }
+ for(let i=0;i<rows.length;i++){
+  const row=rows[i],f=row.match(/^ {0,3}(\x60{3,}|~{3,})(.*)$/);
+  if(fence){if(f&&f[1][0]===fence.symbol&&f[1].length>=fence.length&&!f[2].trim())fence=undefined;continue;}
+  if(f){fence={symbol:f[1][0],length:f[1].length};continue;}
+  if(/^(?: {4}|\t)/.test(row))continue;
+  const def=definition.exec(row);
+  if(def){record(defs,def[1],i+1);continue;}
+  const re=new RegExp('\\\\.|(\x60+)|\\[\\^('+label+')\\]','g');
+  const tokens=[...row.matchAll(re)];
+  const next=new Map<number,number>(),byLength=new Map<number,number>();
+  for(let j=tokens.length-1;j>=0;j--){
+   const tick=tokens[j][1];
+   if(!tick)continue;
+   next.set(j,byLength.get(tick.length)??-1);byLength.set(tick.length,j);
+  }
+  for(let j=0;j<tokens.length;j++){
+   const token=tokens[j];
+   if(token[1]&&(next.get(j)??-1)>j){j=next.get(j)!;continue;}
+   if(token[2])record(refs,token[2],i+1);
+  }
+ }
+ if(!occurrences)throw Error('No simple footnote references or definitions found. Use labels made from letters, digits, underscores or hyphens.');
+ const missing=[...refs].filter(([key])=>!defs.has(key)).map(([label,referenceLines])=>({label,referenceLines}));
+ const unused=[...defs].filter(([key])=>!refs.has(key)).map(([label,definitionLines])=>({label,definitionLines}));
+ const duplicate=[...defs].filter(([,locations])=>locations.length>1).map(([label,definitionLines])=>({label,definitionLines}));
+ return JSON.stringify({referenceOccurrences:[...refs.values()].reduce((sum,v)=>sum+v.length,0),definedLabels:defs.size,missing,unused,duplicate},null,2);
+}
+
+add("exact-text-context","Exact Text Context","Text","Extract literal case-sensitive matches and a bounded number of surrounding lines, preserving source line numbers and merging overlapping windows.","1\nWARN\nStart\nWARN pump\nWARN valve\nNormal\nWARN bleed\nConfirm\nShutdown\nArchive",exactLineContext,"Context count on line one, exact phrase on line two, then text");
+add("plain-text-side-by-side","Plain Text Side-by-Side","Text","Align two ASCII blocks in monospaced columns without matching, reordering, or interpreting their content.","NORTH\nEntry\n===RIGHT===\nSOUTH\nExit\nBay 3",plainSideBySide,"Left block, a line containing ===RIGHT===, then right block");
+add("markdown-footnote-audit","Markdown Footnote Audit","Text","Find missing, unused and duplicate simple Markdown footnote labels without including surrounding prose or note bodies.","Report[^sample] and reply[^missing].\nAgain[^sample].\n\n[^sample]: First source.\n[^unused]: Older source.\n[^sample]: Second source.",markdownFootnoteAudit,"Markdown with simple footnotes to check");
 
 export const everydayTools:readonly Utility[]=list;
 export const everydayCategories=[...new Set(list.map(t=>t.category))];

@@ -1,0 +1,16 @@
+import assert from 'node:assert/strict';
+import {runEverydayTool as run} from '../lib/everyday-tools.ts';
+import {textReviewBatch13Guides as guides} from '../lib/text-review-batch13-guides.ts';
+assert.equal(new Set(guides.map(g=>g.slug)).size,6);
+const slugs=new Set(guides.map(g=>g.tool));
+assert.equal(slugs.size,3);
+for(const slug of slugs)assert.equal(guides.filter(g=>g.tool===slug).length,2);
+for(const g of guides)assert.equal(await run(g.tool,g.input),g.expected,g.slug);
+assert.equal(await run('exact-text-context','0\r\nCat\r\nCat copy\r\nA Cat'),'1 > Cat copy\n2 > A Cat');
+await assert.rejects(()=>run('exact-text-context','0\ncat\nCat'),/No lines contain/);
+await assert.rejects(()=>run('exact-text-context','26\nCat\nCat'),/0 to 25/);
+await assert.rejects(()=>run('plain-text-side-by-side','a\n===RIGHT===\nＡ'),/ASCII/);
+await assert.rejects(()=>run('plain-text-side-by-side','a\n===RIGHT===\n\n '),/both a left/);
+await assert.rejects(()=>run('markdown-footnote-audit','~~~~\n[^fake]\n~~~\n[^more]\n~~~~'),/No simple footnote/);
+assert.deepEqual(JSON.parse(await run('markdown-footnote-audit','A[^X] another[^X].\n\n[^x]: text')).missing,[{label:'X',referenceLines:[1,1]}]);
+console.log('PASS: six text/context/Markdown guides, exact results, source line numbering and supported syntax bounds.');

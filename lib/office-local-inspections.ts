@@ -756,3 +756,121 @@ export async function docxTableHeaderAudit(input:Uint8Array){
  }
  return JSON.stringify({scope:'Direct main-body tables and row declarations only; no pagination, nested tables or cell contents.',tables},null,2)+'\n';
 }
+
+export async function pptxSectionInventory(input:Uint8Array){
+ const read=await packageReader(input);
+ await mainPart(read,'ppt/presentation.xml','presentationml.presentation.main');
+ const main=await read('ppt/presentation.xml',p,'presentation');
+ const list=children(exactlyOne(main,p,'sldIdLst'),p,'sldId');
+ if(!list.length||list.length>80)throw Error('Use a deck with between 1 and 80 slides.');
+ const numbers=new Map<string,number>();
+ const slideID=(s:string|null)=>{
+  if(!s||!/^\d{1,10}$/.test(s)||Number(s)<256||Number(s)>2147483647)throw Error('Invalid PowerPoint slide ID.');
+  return String(Number(s));
+ };
+ for(const item of list){
+  const id=slideID(item.getAttribute('id'));
+  if(numbers.has(id))throw Error('The deck declares duplicate slide IDs.');
+  numbers.set(id,numbers.size+1);
+ }
+ const p14='http://schemas.microsoft.com/office/powerpoint/2010/main';
+ const lists=children(main,p,'extLst').flatMap(e=>children(e,p,'ext')).flatMap(e=>children(e,p14,'sectionLst'));
+ if(lists.length>1)throw Error('The deck has conflicting PowerPoint section lists.');
+ const ranges=lists.length?children(lists[0],p14,'section'):[];
+ if(ranges.length>120)throw Error('Use no more than 120 stored sections.');
+ const used=new Set<number>();
+ const sections=ranges.map((node,i)=>{
+  const ids=children(exactlyOne(node,p14,'sldIdLst'),p14,'sldId');
+  const slides=ids.map(node=>{
+   const index=numbers.get(slideID(node.getAttribute('id')));
+   if(index===undefined||used.has(index))throw Error('A section repeats or refers to an unknown slide.');
+   used.add(index);
+   return index;
+  });
+  return {section:i+1,slides};
+ });
+ const unassignedSlides=[...numbers.values()].filter(n=>!used.has(n));
+ return JSON.stringify({scope:'Stored PowerPoint 2010 section list only; titles, content and section names omitted.',slideCount:numbers.size,sections,unassignedSlides},null,2)+'\n';
+}
+
+export async function xlsxPrintBreakInventory(input:Uint8Array){
+ const read=await packageReader(input);
+ await mainPart(read,'xl/workbook.xml','spreadsheetml.sheet.main');
+ const parts=await ordered(read,'xl/workbook.xml',x,'workbook','sheets','sheet','worksheet',/^xl\/worksheets\/sheet\d+\.xml$/);
+ const sheets=[];
+ let total=0;
+ const integer=(raw:string,min:number,max:number)=>{
+  if(!/^\d{1,7}$/.test(raw)||Number(raw)<min||Number(raw)>max)throw Error('A page break lies outside the supported worksheet grid.');
+  return Number(raw);
+ };
+ for(const {full} of parts){
+  const worksheet=await read(full,x,'worksheet');
+  if(children(worksheet,mc,'AlternateContent').length)throw Error('Alternate worksheet markup is outside this audit’s scope.');
+  const breaks=(tag:string,axisLimit:number,spanLimit:number)=>{
+   const containers=children(worksheet,x,tag);
+   if(containers.length>1)throw Error('The worksheet has repeated page break groups.');
+   if(!containers.length)return [];
+   return children(containers[0],x,'brk').map(el=>{
+    if(++total>1500)throw Error('Use a workbook with no more than 1,500 stored page break records.');
+    const after=integer(el.getAttribute('id')??'',0,axisLimit-1);
+    const start=integer(el.getAttribute('min')??'0',0,spanLimit-1);
+    const end=integer(el.getAttribute('max')??'0',0,spanLimit-1);
+    const manual=el.getAttribute('man')??'0',pivot=el.getAttribute('pt')??'0';
+    if(start>end||!['0','1','true','false'].includes(manual)||!['0','1','true','false'].includes(pivot))throw Error('A stored page break has invalid flags or span.');
+    return {after,spanStart:start+1,spanEnd:end+1,manual:manual==='1'||manual==='true',pivot:pivot==='1'||pivot==='true'};
+   });
+  };
+  sheets.push({sheet:sheets.length+1,rowBreaks:breaks('rowBreaks',1048576,16384),columnBreaks:breaks('colBreaks',16384,1048576)});
+ }
+ return JSON.stringify({scope:'Stored worksheet page break records only. No print area, computed pagination, sheet names or cell values.',sheets},null,2)+'\n';
+}
+
+export async function docxSectionStories(input:Uint8Array){
+ const read=await packageReader(input);
+ await mainPart(read,'word/document.xml','wordprocessingml.document.main');
+ const body=exactlyOne(await read('word/document.xml',w,'document'),w,'body');
+ // Section properties are on paragraph properties for intermediate sections and directly on body for the final section.
+ const ends=children(body,w,'sectPr');
+ if(ends.length>1||(ends.length&&body.lastElementChild!==ends[0]))throw Error('Invalid final Word section properties.');
+ if(children(body,mc,'AlternateContent').length)throw Error('Alternate Word markup is outside this audit’s scope.');
+ const sections:Element[]=[];
+ for(const paragraph of children(body,w,'p')){
+  const props=children(paragraph,w,'pPr');
+  if(props.length>1)throw Error('A paragraph has repeated properties.');
+  if(!props.length)continue;
+  const item=children(props[0],w,'sectPr');
+  if(item.length>1)throw Error('A paragraph has repeated section properties.');
+  sections.push(...item);
+ }
+ if(sections.length>299)throw Error('Use a document with no more than 300 main-body sections.');
+ const r=await read('word/_rels/document.xml.rels',pkg,'Relationships',true);
+ const refs=new Map((r?relationships(r):[]).map(v=>[v.id,v]));
+ const variants=['default','first','even'] as const;
+ type Variant=typeof variants[number];
+ const previous={header:new Map<Variant,number>(),footer:new Map<Variant,number>()};
+ const rows=[...sections,ends[0]??null].map((node,i)=>{
+  const seq=i+1;
+  const story=(kind:'header'|'footer')=>{
+   const direct=new Map<Variant,string>();
+   for(const entry of node?children(node,w,kind+'Reference'):[]){
+    const variant=entry.getAttributeNS(w,'type');
+    if(!variant||!variants.includes(variant as Variant)||direct.has(variant as Variant))throw Error('A section has an unsupported or duplicate header/footer variant.');
+    const id=entry.getAttributeNS(rel,'id')??'';
+    direct.set(variant as Variant,id);
+   }
+   return variants.map(variant=>{
+    if(direct.has(variant)){
+     const relation=refs.get(direct.get(variant)!);
+     const valid=!!relation&&relation.type===rel+'/'+kind&&['Internal',''].includes(relation.mode)&&RegExp('^(?:/word/)?'+kind+'[0-9]+[.]xml$').test(relation.target);
+     if(valid)previous[kind].set(variant,seq);
+     else previous[kind].delete(variant);
+     return {variant,state:valid?'direct-reference':'unresolved-reference',sourceSection:valid?seq:null};
+    }
+    const source=previous[kind].get(variant)??null;
+    return {variant,state:source===null?'no-prior-reference':'candidate-inherited-reference',sourceSection:source};
+   });
+  };
+  return {section:seq,headers:story('header'),footers:story('footer')};
+ });
+ return JSON.stringify({scope:'Direct main-body section references and candidate previous-section lineage. Does not determine rendered pages, settings or target contents.',sections:rows},null,2)+'\n';
+}

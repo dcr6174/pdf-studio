@@ -124,8 +124,18 @@ const {mediaPreflightGuides}=await import(asModule(await readFile(new URL('lib/m
 const {officeSharingScopeGuides}=await import(asModule(await readFile(new URL('lib/office-sharing-scope-guides.ts',root),'utf8')));
 const {localReconciliationGuides}=await import(asModule(await readFile(new URL('lib/local-reconciliation-guides.ts',root),'utf8')));
 const {alphaEdgeStripeGuides}=await import(asModule(await readFile(new URL('lib/alpha-edge-stripe-guides.ts',root),'utf8')));
-pages.push(...[...alphaEdgeStripeGuides,...localReconciliationGuides,...mediaPreflightGuides,...officeSharingScopeGuides,...textLayoutBatch12Guides,...plainWritingBatch11Guides,...mediaReviewGuides,...polygonClipGuides,...exchangeDataGuides,...officePresentationAuditGuides,...localWritingBatch10Guides,...textShadowGuides,...wavDeliveryCaptionGuides,...dataPointerRangeGuides,...designCalendarGuides,...practicalUtilityGuides,...csvPseudonymizerGuides,...privacyNetworkGuides,...subtitleRepairGuides,...subtitleOffsetGuides,...csvHeaderGuides,...jpegExifGuides,...powerpointVisualGuides,...localDataGuides,...textScheduleGuides,...proofPlanningGuides,...docxPageSetupGuides,...pngMetadataGuides,...srtReadingLoadGuides,...pdfPrintBleedGuides,...srtTrackGuides,...pdfStructureGuides,...docxStructuredGuides,...delimitedDataGuides,...srtClipCopyGuides,...docxMarkdownGuides,...pdfResourceAuditGuides,...localMediaGuides,...officeInspectionGuides,...pngProductionGuides,...structuredExportGuides,...officeInteroperabilityGuides,...wavSessionGuides,...imageDeclarationGuides,...editorialReviewGuides,...pdfDeclarationEditGuides,...operationReportGuides,...rasterWorkflowGuides,...officeLayoutAuditGuides,...csvReviewGuides,...textReviewBatch09Guides,...wavChannelGuides,...officeSharingAuditGuides].map(g=>({path:'/utilities/guides/'+g.slug,content:JSON.stringify(g)})));
+const {textReviewBatch13Guides}=await import(asModule(await readFile(new URL('lib/text-review-batch13-guides.ts',root),'utf8')));
+const {dataContractGuides}=await import(asModule(await readFile(new URL('lib/data-contract-guides.ts',root),'utf8')));
+const {mediaEditPreflightGuides}=await import(asModule(await readFile(new URL('lib/media-edit-preflight-guides.ts',root),'utf8')));
+const {officeStructureGuides}=await import(asModule(await readFile(new URL('lib/office-structure-guides.ts',root),'utf8')));
+const {pngCoverageEasingGuides}=await import(asModule(await readFile(new URL('lib/png-coverage-easing-guides.ts',root),'utf8')));
+pages.push(...[...pngCoverageEasingGuides,...officeStructureGuides,...mediaEditPreflightGuides,...dataContractGuides,...textReviewBatch13Guides,...alphaEdgeStripeGuides,...localReconciliationGuides,...mediaPreflightGuides,...officeSharingScopeGuides,...textLayoutBatch12Guides,...plainWritingBatch11Guides,...mediaReviewGuides,...polygonClipGuides,...exchangeDataGuides,...officePresentationAuditGuides,...localWritingBatch10Guides,...textShadowGuides,...wavDeliveryCaptionGuides,...dataPointerRangeGuides,...designCalendarGuides,...practicalUtilityGuides,...csvPseudonymizerGuides,...privacyNetworkGuides,...subtitleRepairGuides,...subtitleOffsetGuides,...csvHeaderGuides,...jpegExifGuides,...powerpointVisualGuides,...localDataGuides,...textScheduleGuides,...proofPlanningGuides,...docxPageSetupGuides,...pngMetadataGuides,...srtReadingLoadGuides,...pdfPrintBleedGuides,...srtTrackGuides,...pdfStructureGuides,...docxStructuredGuides,...delimitedDataGuides,...srtClipCopyGuides,...docxMarkdownGuides,...pdfResourceAuditGuides,...localMediaGuides,...officeInspectionGuides,...pngProductionGuides,...structuredExportGuides,...officeInteroperabilityGuides,...wavSessionGuides,...imageDeclarationGuides,...editorialReviewGuides,...pdfDeclarationEditGuides,...operationReportGuides,...rasterWorkflowGuides,...officeLayoutAuditGuides,...csvReviewGuides,...textReviewBatch09Guides,...wavChannelGuides,...officeSharingAuditGuides].map(g=>({path:'/utilities/guides/'+g.slug,content:JSON.stringify(g)})));
 const fileEnginePaths={
+ 'png-tile-occupancy':['lib/raster-workflows.ts','lib/png-metadata-audit.ts'],
+ 'png-exact-color-coverage':['lib/raster-workflows.ts','lib/png-metadata-audit.ts'],
+ 'wav-onset-alignment-audit':['lib/media-edit-preflight.ts','lib/wav-audio.ts'],
+ 'wav-zero-cut-finder':['lib/media-edit-preflight.ts','lib/wav-audio.ts'],
+ 'srt-cue-index-csv':['lib/media-edit-preflight.ts'],
  'png-edge-extrude':['lib/raster-workflows.ts','lib/png-metadata-audit.ts'],
  'png-alpha-threshold':['lib/raster-workflows.ts','lib/png-metadata-audit.ts'],
  'wav-dc-bias-report':['lib/wav-bias-and-matrix.ts','lib/wav-audio.ts'],
@@ -157,6 +167,9 @@ const fileEnginePaths={
  'pptx-media-relationship-audit':['lib/office-local-inspections.ts'],
  'xlsx-conditional-format-scope':['lib/office-local-inspections.ts'],
  'docx-table-header-audit':['lib/office-local-inspections.ts'],
+ 'pptx-section-inventory':['lib/office-local-inspections.ts'],
+ 'xlsx-print-break-inventory':['lib/office-local-inspections.ts'],
+ 'docx-section-header-footer-map':['lib/office-local-inspections.ts'],
  'pptx-transition-map':['lib/office-local-inspections.ts'],
  'xlsx-pane-layout-audit':['lib/office-local-inspections.ts'],
  'docx-list-instance-audit':['lib/office-local-inspections.ts'],

@@ -265,3 +265,54 @@ export async function pngAlphaThreshold(file:File,value:string){
  const {opaque,transparent}=thresholdPngAlpha(source.data,threshold);
  return {summary:source.width+' × '+source.height+' pixels · '+opaque+' opaque · '+transparent+' transparent · threshold '+threshold,download:await png(source),filename:'pdf-studio-alpha-threshold.png'};
 }
+
+// Analyze the fixed grid without extracting or copying artwork into the report.
+export function gridAlphaOccupancy(data:Uint8ClampedArray,w:number,h:number,tileW:number,tileH:number,alpha:number){
+ if(data.length!==w*h*4||!Number.isInteger(w)||!Number.isInteger(h)||w<1||h<1)throw Error('No valid PNG pixels were available.');
+ if([tileW,tileH].some(v=>!Number.isInteger(v)||v<1||v>512))throw Error('Use whole tile sizes from 1 to 512 pixels.');
+ if(!Number.isInteger(alpha)||alpha<1||alpha>255)throw Error('Use a whole alpha threshold from 1 to 255.');
+ if(w%tileW||h%tileH)throw Error('Tile width and height must divide the PNG dimensions exactly.');
+ const columns=w/tileW,rows=h/tileH;
+ if(columns*rows>4096)throw Error('Use at most 4,096 tile positions.');
+ const tiles=[];
+ let empty=0;
+ for(let row=0;row<rows;row++)for(let column=0;column<columns;column++){
+  let coveredPixels=0;
+  const x=column*tileW,y=row*tileH;
+  for(let dy=0;dy<tileH;dy++){
+   const base=((y+dy)*w+x)*4+3;
+   for(let dx=0;dx<tileW;dx++)if(data[base+4*dx]>=alpha)coveredPixels++;
+  }
+  if(!coveredPixels)empty++;
+  tiles.push({row,column,x,y,coveredPixels});
+ }
+ return {width:w,height:h,tileWidth:tileW,tileHeight:tileH,columns,rows,minimumAlpha:alpha,occupied:tiles.length-empty,empty,tiles};
+}
+const unsignedRasterSetting=(s:string)=>/^\d{1,3}$/.test(s)?Number(s):NaN;
+
+export async function pngTileOccupancy(file:File,tileW:string,tileH:string,alpha:string){
+ const source=await decode(file);
+ const report=gridAlphaOccupancy(source.data,source.width,source.height,unsignedRasterSetting(tileW),unsignedRasterSetting(tileH),unsignedRasterSetting(alpha));
+ const summary=JSON.stringify(report,null,2)+'\n';
+ return {summary,download:new Blob([summary],{type:'application/json'}),filename:'pdf-studio-png-tile-occupancy.json'};
+}
+
+export function exactPngColorCoverage(data:Uint8ClampedArray,target:string,alpha:number){
+ if(!data.length||data.length%4)throw Error('No valid PNG pixels were available.');
+ if(!Number.isInteger(alpha)||alpha<1||alpha>255)throw Error('Use a whole alpha threshold from 1 to 255.');
+ const [r,g,b]=parseColor(target);
+ let eligible=0,matches=0;
+ for(let i=0;i<data.length;i+=4){
+  if(data[i+3]<alpha)continue;
+  eligible++;
+  if(data[i]===r&&data[i+1]===g&&data[i+2]===b)matches++;
+ }
+ const total=data.length/4;
+ return {targetHex:target.toLowerCase(),minimumAlpha:alpha,totalPixels:total,eligiblePixels:eligible,excludedPixels:total-eligible,matchingPixels:matches,percentOfEligible:eligible?Number((100*matches/eligible).toFixed(4)):null};
+}
+export async function pngExactColorCoverage(file:File,target:string,alpha:string){
+ const source=await decode(file);
+ const report=exactPngColorCoverage(source.data,target,unsignedRasterSetting(alpha));
+ const summary=JSON.stringify({width:source.width,height:source.height,...report},null,2)+'\n';
+ return {summary,download:new Blob([summary],{type:'application/json'}),filename:'pdf-studio-png-exact-color-coverage.json'};
+}
