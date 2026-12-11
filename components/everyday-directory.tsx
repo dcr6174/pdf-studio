@@ -1,7 +1,7 @@
 'use client';
 import {UtilityMark} from './utility-mark';
 import {useEffect,useMemo,useRef,useState} from 'react';
-import {ArrowDown,ArrowRight,ArrowUpRight,CalendarDays,Calculator,ChartColumn,Code2,Layers3,LockKeyhole,Palette,Search,Type,X} from 'lucide-react';
+import {ArrowDown,ArrowRight,ArrowUpRight,Layers3,LockKeyhole,Search,X} from 'lucide-react';
 import Link from '@/components/browser-link';
 import {everydayCategories,everydayTools,getEverydayTool,isConversionCategory,searchEverydayTools,type Utility} from '@/lib/everyday-tools';
 import {csvFieldCompare,zipManifestCompare} from '@/lib/local-comparisons-info';
