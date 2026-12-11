@@ -635,6 +635,31 @@ function hexString(rgb:number[]){return '#'+rgb.map(n=>Math.round(n).toString(16
 color('color-grayscale','Color to grayscale','Convert HEX to a grayscale HEX using weighted RGB channels.','#6a4dff',s=>{const [r,g,b]=hexRgb(s),v=.2126*r+.7152*g+.0722*b;return hexString([v,v,v]);});
 color('color-mix','Mix two colors','Enter two HEX colors and percentage of the second color (0–100).','#ff0000 #0000ff 50',s=>{const p=s.trim().split(/\s+/),n=Number(p[2]);if(p.length!==3||!Number.isFinite(n)||n<0||n>100)throw Error('Enter two HEX colors and a percentage.');const a=hexRgb(p[0]),b=hexRgb(p[1]);return hexString(a.map((v,i)=>v+(b[i]-v)*n/100));});
 color('hex-to-css-rgba','HEX to RGBA','Enter a HEX color and alpha from 0 to 1.','#6a4dff 0.5',s=>{const p=s.trim().split(/\s+/),a=Number(p[1]);if(p.length!==2||!Number.isFinite(a)||a<0||a>1)throw Error('Enter a HEX color and alpha from 0 to 1.');return 'rgba('+hexRgb(p[0]).join(', ')+', '+a+')';});
+function buildCssPolygon(source:string){
+ const rows=lines(source).map(row=>row.trim()).filter(Boolean);
+ if(rows.length<3||rows.length>16)throw Error('Enter three to sixteen perimeter vertices.');
+ const points=rows.map((row,i)=>{
+  const match=/^(\d{1,3})[ \t]+(\d{1,3})$/.exec(row);
+  if(!match||+match[1]>100||+match[2]>100)throw Error('Vertex '+(i+1)+' needs two whole percentages from 0 to 100.');
+  return [+match[1],+match[2]];
+ });
+ if(new Set(points.map(p=>p.join(','))).size!==points.length)throw Error('Vertices must be unique. The final edge closes automatically.');
+ const cross=(a:number[],b:number[],c:number[])=>(b[0]-a[0])*(c[1]-a[1])-(b[1]-a[1])*(c[0]-a[0]);
+ const within=(a:number[],b:number[],c:number[])=>[0,1].every(k=>c[k]>=Math.min(a[k],b[k])&&c[k]<=Math.max(a[k],b[k]));
+ const n=points.length;
+ for(let i=0;i<n;i++){
+  const a=points[i],b=points[(i+1)%n],c=points[(i+2)%n];
+  if(cross(a,b,c)===0)throw Error('Remove unnecessary vertices on the same straight edge.');
+  for(let j=i+2;j<n;j++){
+   if(i===0&&j===n-1)continue;
+   const d=points[j],e=points[(j+1)%n],p=cross(a,b,d),q=cross(a,b,e),r=cross(d,e,a),t=cross(d,e,b);
+   if((p*q<0&&r*t<0)||(p===0&&within(a,b,d))||(q===0&&within(a,b,e))||(r===0&&within(d,e,a))||(t===0&&within(d,e,b)))
+    throw Error('Edges cannot cross or touch. List vertices around the perimeter.');
+  }
+ }
+ return 'clip-path: polygon('+points.map(([x,y])=>x+'% '+y+'%').join(', ')+');';
+}
+color('css-polygon-clip-builder','CSS Polygon Clip Builder','Create a CSS clipping shape from 3–16 ordered vertices, one x y pair per line. Use whole percentages; nonadjacent edges cannot cross.','0 0\n85 0\n100 15\n100 100\n0 100',buildCssPolygon);
 function buildTextShadowStack(source:string){
  const rows=lines(source).map(line=>line.trim()).filter(Boolean);
  if(!rows.length||rows.length>8)throw Error('Enter one to eight text shadow layers.');
@@ -1416,7 +1441,7 @@ add('whole-frame-timecode-span','Video timecode frame span','Dates & time','Find
 add('decimal-frequency-bins','Decimal frequency table','Statistics','Group decimal observations into custom, lower-inclusive bins with exact boundaries and counts for values outside the bins.','0 1 2\n-1 0 0.999999 1 2',decimalFrequencyBins,'First line: increasing bin edges. Then paste the numeric observations.');
 // Explicit, bounded quoted-dialect parser shared by two independent table workflows.
 const dialects:Readonly<Record<string,string>>={Comma:',',Tab:'\t',Semicolon:';',Pipe:'|'};
-function strictDelimited(source:string,delimiter:string){
+function strictDelimited(source:string,delimiter:string,onRagged?:(record:number,fields:number)=>void){
  const input=source.replace(/^\uFEFF/,'');
  if(!input||input.length>180000)throw Error('Enter 1–180,000 characters of table data.');
  if(/[\x00-\x08\x0B\x0C\x0E-\x1F\x7F]/u.test(input))throw Error('Remove unsupported control characters.');
@@ -1428,7 +1453,10 @@ function strictDelimited(source:string,delimiter:string){
  }
  function pushRow(){
   pushCell();if(rows.length>=5001)throw Error('Use at most 5,001 records including the header, if present.');
-  if(rows.length&&row.length!==rows[0].length)throw Error('Record '+(rows.length+1)+' has '+row.length+' fields; expected '+rows[0].length+'. Check the selected delimiter.');
+  if(rows.length&&row.length!==rows[0].length){
+   if(!onRagged)throw Error('Record '+(rows.length+1)+' has '+row.length+' fields; expected '+rows[0].length+'. Check the selected delimiter.');
+   onRagged(rows.length+1,row.length);
+  }
   rows.push(row);row=[];
  }
  for(let i=0;i<input.length;i++){
@@ -1450,6 +1478,30 @@ function strictDelimited(source:string,delimiter:string){
  if(!rows.length)throw Error('Enter a table with at least one record.');
  return rows;
 }
+function csvShapeAudit(source:string){
+ const ragged:{record:number;fields:number}[]=[];
+ let widthMismatches=0,rows:string[][];
+ try{
+  rows=strictDelimited(source,',',(record,fields)=>{widthMismatches++;if(ragged.length<100)ragged.push({record,fields});});
+ }catch(e){
+  // The strict reader emits structure/limit messages only, never raw CSV fields.
+  const reason=e instanceof Error?e.message:'The CSV structure could not be read.';
+  return pretty({status:'invalid',parseError:reason});
+ }
+ const [headers]=rows,seen=new Map<string,number[]>(),blankHeaderColumns:number[]=[];
+ for(const [i,value] of headers.entries()){
+  if(!value.trim()){blankHeaderColumns.push(i+1);continue;}
+  if(!seen.has(value))seen.set(value,[]);
+  seen.get(value)!.push(i+1);
+ }
+ const duplicateHeaderColumns=[...seen.values()].filter(positions=>positions.length>1);
+ return pretty({
+  status:widthMismatches||blankHeaderColumns.length||duplicateHeaderColumns.length?'invalid':'valid',
+  headerFields:headers.length,dataRecords:rows.length-1,
+  blankHeaderColumns,duplicateHeaderColumns,widthMismatches,ragged,omitted:widthMismatches-ragged.length,
+ });
+}
+tableTool('csv-shape-audit','CSV Shape Audit','Check a comma-delimited CSV for malformed quotes, mismatched record widths and blank or exactly repeated headers. Returns record and column locations, never CSV values. Stops at the first parsing error; does not fix the table.',[],'asset,status,note\nA,ready,ok\nB,held\nC,ready,ok,extra',csvShapeAudit,'json');
 function changeTableDelimiter(source:string){
  const {settings:[from,to],csv}=tableParts(source,2);
  if(!Object.hasOwn(dialects,from)||!Object.hasOwn(dialects,to)||from===to)throw Error('Choose two different delimiters.');
@@ -1789,6 +1841,44 @@ function extractPointerJson(source:string){
 }
 add('json-pointer-unflatten','JSON Pointer Unflatten','Developer','Rebuild nested JSON from this site’s typed pointer index. Keeps empty arrays and objects, literal property names, and number tokens without rounding. Dot-path maps are not supported.','[{"path":"","kind":"object"},{"path":"/items","kind":"array"},{"path":"/items/0","kind":"number","value":"9007199254740993"}]',restorePointerJson,'Typed JSON pointer index');
 add('json-pointer-extract','JSON Pointer Extract','Developer','Enter a JSON Pointer on the first line, or ROOT for the whole document; put the JSON below. Copy or download the exact matching value, preserving number tokens. No wildcard, filtering or JSONPath expressions.','/records/0/id\n{"records":[{"id":9007199254740993},{"id":24}]}',extractPointerJson,'JSON Pointer on line one; document below');
+function mergePatchJson(source:string){
+ const envelope=inspectJsonTree(source),target=envelope.next.get('target'),patch=envelope.next.get('patch');
+ if(envelope.kind!=='object'||envelope.next.size!==2||!target||!patch)throw Error('Enter exactly two named JSON fields: target and patch.');
+ function apply(current:InspectedNode|undefined,change:InspectedNode):InspectedNode{
+  if(change.kind!=='object')return change;
+  const next=current?.kind==='object'?new Map(current.next):new Map<string,InspectedNode>();
+  for(const [name,value] of change.next){
+   if(value.kind==='null')next.delete(name);
+   else next.set(name,apply(next.get(name),value));
+  }
+  return {kind:'object',next};
+ }
+ return displayJsonTree(apply(target,patch));
+}
+add('json-merge-patch','JSON Merge Patch','Developer','Preview an RFC 7396 merge patch from a JSON object with target and patch fields. Null members remove keys; arrays are replaced as a whole. Nothing is written back to a file or API.','{"target":{"region":"test","data":[1,2]},"patch":{"region":null,"data":[3],"visible":false}}',mergePatchJson,'JSON object containing target and patch');
+
+function sqliteInClause(source:string){
+ const lineEnd=source.indexOf('\n');
+ if(lineEnd<0)throw Error('Enter Text or Integer on line one, then one value per line.');
+ const mode=source.slice(0,lineEnd).replace(/\r$/u,'');
+ if(mode!=='Text'&&mode!=='Integer')throw Error('Choose Text or Integer on the first line.');
+ const values=source.slice(lineEnd+1).replace(/\r\n/g,'\n').split('\n');
+ if(values.at(-1)==='')values.pop();
+ if(!values.length||values.length>500)throw Error('Enter 1–500 values.');
+ const out=values.map((value,i)=>{
+  if(!value.length||value.length>1800||/[\x00-\x1F\x7F\uD800-\uDFFF]/u.test(value))
+   throw Error('Value line '+(i+1)+' must be nonempty and up to 1,800 characters, with no controls or unpaired surrogates.');
+  if(mode==='Text')return "'"+value.replace(/'/g,"''")+"'";
+  if(!/^(?:0|-?[1-9]\d{0,18})$/u.test(value))throw Error('Value line '+(i+1)+' must be a whole integer without spaces, plus signs or leading zeros. Use Text for identifiers.');
+  const parsed=BigInt(value);
+  if(parsed<BigInt('-9223372036854775808')||parsed>BigInt('9223372036854775807'))throw Error('Integer on value line '+(i+1)+' is outside the SQLite signed 64-bit range.');
+  return value;
+ });
+ const result='IN ('+out.join(', ')+')';
+ if(result.length>400000)throw Error('The clause is too large. Use fewer values.');
+ return result;
+}
+add('sqlite-in-clause-maker','SQLite IN Clause Maker','Developer','Turn up to 500 values into a SQLite IN clause. Put Text or Integer on line one, then one value per line. This emits text only; use bound parameters for dynamic application queries.','Text\n001\ncafé\nO’Reilly\nO\'Reilly',sqliteInClause,'Text or Integer on line one; values below');
 function csvToSqliteInserts(source:string){
  const {settings:[table],csv}=tableParts(source,1);
  const identifier=/^[A-Za-z_][A-Za-z_0-9]{0,62}$/;
@@ -2056,6 +2146,95 @@ function keywordPhraseMixer(source:string){
 add('cheque-amount-in-words','Amount in Words','Business','Write an INR or USD amount in English, including paise or cents. Uses crore/lakh for INR and million for USD. Check the required wording before using it on a cheque.','INR\n125000.50',chequeAmountWords,'Currency first, then the amount');
 add('markdown-ordered-line-diff','Markdown Ordered Line Diff','Text','Compare two Markdown documents without rendering them. Retains repeated lines and detects order changes that an unordered list comparison misses.','# Setup\nOpen Notes.\n---COMPARE---\n# Setup\nOpen Settings.',markdownOrderedLineDiff,'Before, then ---COMPARE---, then after');
 add('keyword-phrase-mixer','Keyword Phrase Mixer','Text','Combine one phrase from each of two or three groups in the same order. Generates plain wording options without fetching search data or suggesting rankings.','local\nprivate\n---\nphoto organizer\nimage organizer',keywordPhraseMixer,'Two or three phrase groups, separated by ---');
+
+const historicalLatinStyleLetters=new Set('ℂℊℋℌℍℎℐℑℒℕℙℚℛℜℝℤℨℬℭℯℰℱℳℴ');
+function plainStyledLatin(source:string){
+ return Array.from(source,char=>{
+  const cp=char.codePointAt(0)!;
+  if((cp<0x1d400||cp>0x1d7ff)&&!historicalLatinStyleLetters.has(char))return char;
+  const plain=char.normalize('NFKC');
+  return /^[A-Za-z0-9]$/.test(plain)?plain:char;
+ }).join('');
+}
+function englishReadingIndex(source:string){
+ if(!/^[\p{Script=Latin}\p{M}\p{N}\p{P}\p{S}\s]+$/u.test(source)||source.length>40000)throw Error('Use up to 40,000 characters of English prose.');
+ if(typeof Intl.Segmenter!=='function')throw Error('Use a current browser with sentence and word segmentation.');
+ const sentences=new Intl.Segmenter('en',{granularity:'sentence'});
+ const wordSegments=new Intl.Segmenter('en',{granularity:'word'});
+ let wordCount=0,sentenceCount=0,characters=0;
+ for(const {segment} of sentences.segment(source)){
+  let sentenceWords=0;
+  for(const {segment:word,isWordLike} of wordSegments.segment(segment)){
+   if(!isWordLike)continue;
+   const n=(word.match(/[\p{L}\p{N}]/gu)??[]).length;
+   if(n){characters+=n;sentenceWords++;}
+  }
+  if(sentenceWords){wordCount+=sentenceWords;sentenceCount++;}
+ }
+ if(!wordCount)throw Error('Enter English prose with letters or numbers.');
+ const round=(n:number)=>Number(n.toFixed(2));
+ return pretty({characters,words:wordCount,sentences:sentenceCount,index:round(4.71*characters/wordCount+0.5*wordCount/sentenceCount-21.43),shortSample:wordCount<100});
+}
+type SafeHtmlMarkdownNode={tag:string;children:(SafeHtmlMarkdownNode|string)[]};
+const supportedBlocks=new Set(['h1','h2','h3','h4','h5','h6','p','ul','ol']);
+const supportedInline=new Set(['b','strong','i','em']);
+function decodeBasicHtmlText(text:string){
+ const entities:Record<string,string>={amp:'&',lt:'<',gt:'>',quot:'"',apos:"'",nbsp:' '};
+ return text.replace(/&([A-Za-z][A-Za-z0-9]{0,20}|#[xX][0-9a-fA-F]{1,6}|#[0-9]{1,7});/g,(_,key:string)=>{
+  if(Object.hasOwn(entities,key))return entities[key];
+  const cp=key.startsWith('#')?(key[1]?.toLowerCase()==='x'?parseInt(key.slice(2),16):Number(key.slice(1))):NaN;
+  if(!Number.isInteger(cp)||cp<32||(cp>=0x7f&&cp<=0x9f)||cp>0x10ffff||(cp>=0xd800&&cp<=0xdfff))throw Error('Use common entities or valid numbers for printable characters.');
+  return String.fromCodePoint(cp);
+ });
+}
+function htmlSnippetMarkdown(source:string){
+ if(source.length>30000)throw Error('Use up to 30,000 HTML characters.');
+ const root:SafeHtmlMarkdownNode={tag:'root',children:[]},stack=[root];
+ for(const {0:token} of source.matchAll(/<[^<>]*>|[^<]+|</g)){
+  const parent=stack[stack.length-1];
+  if(!token.startsWith('<')){
+   if(parent.tag==='root'||parent.tag==='ul'||parent.tag==='ol'){
+    if(token.trim())throw Error('Put text inside a paragraph, heading, or list item.');
+   }else parent.children.push(decodeBasicHtmlText(token));
+   continue;
+  }
+  const match=token.match(/^<(\/?)([a-zA-Z][a-zA-Z0-9]*)[ \t]*>$/);
+  if(!match)throw Error('Use simple HTML tags without attributes, comments, or declarations.');
+  const tag=match[2].toLowerCase();
+  if(match[1]){
+   if(stack.length<2||parent.tag!==tag)throw Error('Close each tag in the order it was opened.');
+   stack.pop();continue;
+  }
+  const isList=parent.tag==='ul'||parent.tag==='ol';
+  if(!(parent.tag==='root'?supportedBlocks.has(tag):isList?tag==='li':!supportedInline.has(parent.tag)&&supportedInline.has(tag)))throw Error('Use simple headings, paragraphs and flat lists, with bold or italic inline text. Links and images are not supported.');
+  const node={tag,children:[]};parent.children.push(node);stack.push(node);
+  if(stack.length>12)throw Error('Use fewer than 12 levels of inline markup.');
+ }
+ if(stack.length!==1)throw Error('Close all open HTML tags before converting.');
+ if(!root.children.length)throw Error('Enter at least one heading, paragraph or list.');
+ function inline(node:SafeHtmlMarkdownNode):string{
+  return node.children.map(child=>{
+   if(typeof child==='string')return child.replace(/\s+/gu,' ').replace(/[\\*_#\x60[\]<>&|~]/g,'\\$&');
+   const text=inline(child);
+   if(!text.trim())return text;
+   const mark=child.tag==='b'||child.tag==='strong'?'**':'_';
+   return (text.startsWith(' ')?' ':'')+mark+text.trim()+mark+(text.endsWith(' ')?' ':'');
+  }).join('').replace(/ {2,}/g,' ');
+ }
+ function paragraph(node:SafeHtmlMarkdownNode){
+  return inline(node).trim().replace(/^([-+])(?= )/,'\\$1').replace(/^(\d{1,9})([.)])(?= )/,'$1\\$2').replace(/^-{3,}$/,'\\$&').replace(/^={2,}$/,'\\$&');
+ }
+ const blocks=(root.children as SafeHtmlMarkdownNode[]).map(node=>{
+  if(node.tag==='ul'||node.tag==='ol')return (node.children as SafeHtmlMarkdownNode[]).map((item,i)=>(node.tag==='ul'?'- ':i+1+'. ')+paragraph(item)).join('\n');
+  const content=paragraph(node);
+  return node.tag==='p'?content:'#'.repeat(Number(node.tag[1]))+' '+content;
+ }).filter(Boolean);
+ if(!blocks.length)throw Error('No Markdown text to return.');
+ return blocks.join('\n\n')+'\n';
+}
+add('styled-latin-to-plain','Fancy Latin Text to Plain','Text','Convert styled mathematical Latin letters and digits to ordinary ASCII while leaving other symbols, accents and scripts unchanged.','𝐇𝐞𝐥𝐥𝐨 𝟚𝟘𝟚𝟟 — café',plainStyledLatin,'Text with styled Latin letters or digits');
+add('english-reading-index','English Reading Index','Text','Estimate the Automated Readability Index from English word length and sentence length. Reports segmentation counts and flags short samples; it does not judge writing quality.','Open the blue box. Check the lid.',englishReadingIndex,'English prose to measure');
+add('html-snippet-to-markdown','Simple HTML to Markdown','Text','Convert a simple HTML snippet with headings, paragraphs, flat lists, bold and italic to Markdown. No rendering, links, images or attribute processing.','<h2>Setup</h2>\n<p>Press <strong>Start</strong>.</p>',htmlSnippetMarkdown,'HTML snippet to convert');
 
 export const everydayTools:readonly Utility[]=list;
 export const everydayCategories=[...new Set(list.map(t=>t.category))];

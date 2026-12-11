@@ -545,3 +545,114 @@ export async function wordFieldTypeMap(input:Uint8Array){
  return JSON.stringify({scope:'Main body field types only; instructions, arguments and displayed values omitted',
   completeFields:fields.length,unfinishedFields:open.length,unmatchedBoundaryMarkers,fields},null,2)+'\n';
 }
+
+// Report stored transition declarations; do not render or execute slide effects.
+export async function pptxTransitionMap(input:Uint8Array){
+ const read=await packageReader(input);
+ await mainPart(read,'ppt/presentation.xml','presentationml.presentation.main');
+ const parts=await ordered(read,'ppt/presentation.xml',p,'presentation','sldIdLst','sldId','slide',/^ppt\/slides\/slide\d+\.xml$/);
+ const recognized=new Set(['blinds','checker','circle','comb','cover','cut','diamond','dissolve','fade','newsflash','plus','pull','push','random','randomBar','split','strips','wedge','wheel','wipe','zoom']);
+ const slides=[];
+ for(let i=0;i<parts.length;i++){
+  const slide=await read(parts[i].full,p,'sld');
+  if(children(slide,mc,'AlternateContent').length)throw Error('Alternate slide transition markup is outside this report’s scope.');
+  const items=children(slide,p,'transition');
+  if(items.length>1)throw Error('A slide contains multiple transition declarations.');
+  const hidden=['false','0'].includes(slide.getAttribute('show')??'');
+  if(!items.length){slides.push({slide:i+1,hidden,transition:null});continue;}
+  const item=items[0],speed=item.getAttribute('spd'),time=item.getAttribute('advTm'),click=item.getAttribute('advClick')??'true';
+  if((speed!==null&&!['slow','med','fast'].includes(speed))||(time!==null&&(!/^\d{1,10}$/.test(time)||Number(time)>4294967295))||!['0','1','false','true'].includes(click))
+   throw Error('A slide declares unsupported transition timing.');
+  const effects=Array.from(item.children).filter(e=>!(e.namespaceURI===p&&['sndAc','extLst'].includes(e.localName)));
+  if(effects.length>1)throw Error('Multiple transition effects are not supported.');
+  const effect=effects.length?effects[0].namespaceURI===p&&recognized.has(effects[0].localName)?effects[0].localName:'other':null;
+  slides.push({slide:i+1,hidden,transition:{effect,speed,advanceAfterMs:time===null?null:Number(time),advanceOnClick:click==='true'||click==='1'}});
+ }
+ return JSON.stringify({scope:'Stored per-slide transition declarations; not playback timing',slides},null,2)+'\n';
+}
+
+export async function xlsxViewPaneAudit(input:Uint8Array){
+ const read=await packageReader(input);
+ await mainPart(read,'xl/workbook.xml','spreadsheetml.sheet.main');
+ const parts=await ordered(read,'xl/workbook.xml',x,'workbook','sheets','sheet','worksheet',/^xl\/worksheets\/sheet\d+\.xml$/);
+ const sheets=[];
+ let viewCount=0;
+ for(const {full} of parts){
+  const sheet=await read(full,x,'worksheet'),views=children(sheet,x,'sheetViews');
+  if(views.length>1)throw Error('A worksheet defines multiple view sections.');
+  const options=views.length?children(views[0],x,'sheetView'):[];
+  const panes=[];
+  for(let v=0;v<options.length;v++){
+   if(++viewCount>240)throw Error('Use a workbook with no more than 240 stored worksheet views.');
+   const candidates=children(options[v],x,'pane');
+   if(candidates.length>1)throw Error('A worksheet view contains more than one pane.');
+   if(!candidates.length){panes.push({view:v+1,pane:null});continue;}
+   const node=candidates[0],state=node.getAttribute('state')??'split',topLeftCell=node.getAttribute('topLeftCell');
+   const activePane=node.getAttribute('activePane')??'topLeft';
+   if(!['frozen','frozenSplit','split'].includes(state)||!['bottomRight','topRight','bottomLeft','topLeft'].includes(activePane))throw Error('Unsupported worksheet pane mode or active pane.');
+   if(topLeftCell!==null)worksheetAddress(topLeftCell);
+   const value=(axis:string,max:number)=>{
+    const src=node.getAttribute(axis)??'0';
+    if(!/^\d{1,10}(?:\.\d{1,8})?$/.test(src)||(state!=='split'&&(!Number.isInteger(Number(src))||Number(src)>max)))throw Error('Unsupported stored worksheet split amount.');
+    return Number(src);
+   };
+   panes.push({view:v+1,pane:{state,horizontalSplit:value('xSplit',16384),verticalSplit:value('ySplit',1048576),unit:state==='split'?'twips':'cells',topLeftCell,activePane}});
+  }
+  sheets.push({sheet:sheets.length+1,views:panes});
+ }
+ return JSON.stringify({scope:'Stored worksheet pane settings; no cell contents or sheet names',sheets},null,2)+'\n';
+}
+
+export async function docxListInstanceAudit(input:Uint8Array){
+ const read=await packageReader(input);
+ await mainPart(read,'word/document.xml','wordprocessingml.document.main');
+ const body=exactlyOne(await read('word/document.xml',w,'document'),w,'body');
+ const rels=await read('word/_rels/document.xml.rels',pkg,'Relationships',true);
+ const numberingRelations=rels?relationships(rels).filter(x=>x.type===rel+'/numbering'):[];
+ if(numberingRelations.length>1||numberingRelations.some(x=>!['','Internal'].includes(x.mode)||!['numbering.xml','/word/numbering.xml'].includes(x.target)))
+  throw Error('Unsupported Word numbering part relationship.');
+ const numbering=numberingRelations.length?await read('word/numbering.xml',w,'numbering'):undefined;
+ const declared=new Set<string>(),instances=new Map<string,Map<number,number>>();
+ const id=(src:string|null)=>{
+  if(!src||!/^\d{1,10}$/.test(src))throw Error('Invalid numbering ID.');
+  return String(Number(src));
+ };
+ for(const e of numbering?children(numbering,w,'num'):[]){
+  const k=id(e.getAttributeNS(w,'numId'));
+  if(declared.has(k)||declared.size===4000)throw Error('Duplicate or excessive declared numbering instances.');
+  declared.add(k);
+ }
+ let covered=0,disabled=0;
+ const pending=Array.from(body.children).reverse();
+ while(pending.length){
+  const el=pending.pop()!;
+  if(el.namespaceURI===mc&&el.localName==='AlternateContent')throw Error('Alternate Word markup is outside this audit’s scope.');
+  if(el.namespaceURI===w){
+   if(['txbxContent','altChunk','del','moveFrom'].includes(el.localName))continue;
+   if(el.localName==='p'){
+    const props=children(el,w,'pPr');
+    if(props.length>1)throw Error('A paragraph has repeated properties.');
+    const group=props.length?children(props[0],w,'numPr'):[];
+    if(group.length>1)throw Error('A paragraph has repeated numbering properties.');
+    if(group.length){
+     const nums=children(group[0],w,'numId'),levels=children(group[0],w,'ilvl');
+     if(nums.length>1||levels.length>1)throw Error('A paragraph has repeated numbering identifiers.');
+     if(nums.length){
+      const k=id(nums[0].getAttributeNS(w,'val'));
+      if(k==='0'){disabled++;}
+      else{
+       const level=levels.length?(levels[0].getAttributeNS(w,'val')??''):'0';
+       if(!/^[0-8]$/.test(level)||++covered>8000)throw Error('Unsupported list level or too many numbered paragraphs.');
+       const record=instances.get(k)??new Map<number,number>();
+       record.set(Number(level),(record.get(Number(level))??0)+1);
+       instances.set(k,record);
+      }
+     }
+    }
+   }
+  }
+  for(let j=el.children.length-1;j>=0;j--)pending.push(el.children[j]);
+ }
+ return JSON.stringify({scope:'Direct main-body numbered paragraphs only; no text, inherited styles or displayed numbers',numberedParagraphs:covered,
+  disabledParagraphs:disabled,instances:[...instances].map(([id,v])=>({id:Number(id),declared:declared.has(id),levels:[...v].sort((a,b)=>a[0]-b[0]).map(([level,paragraphs])=>({level,paragraphs}))}))},null,2)+'\n';
+}

@@ -1,3 +1,6 @@
+import './verify-exchange-data.mjs';
+import {polygonClipGuides} from '../lib/polygon-clip-guides.ts';
+import './verify-plain-writing-batch11.mjs';
 import './verify-data-pointer-range.mjs';
 import {textShadowGuides} from '../lib/text-shadow-guides.ts';
 import './verify-local-writing-batch10.mjs';
@@ -15,7 +18,7 @@ import {localDataGuides} from '../lib/local-data-guides.ts';
 import {csvPseudonymizerGuides} from '../lib/csv-pseudonymizer-guides.ts';
 import {indiaSalaryTax2026,everydayTools, everydayCategories, runEverydayTool, searchEverydayTools} from '../lib/everyday-tools.ts';
 import {PDF_TOOL_COUNT} from '../lib/tools.ts';
-assert.equal(everydayTools.length,815,'registered utility inventory');
+assert.equal(everydayTools.length,822,'registered utility inventory');
 assert.equal(new Set(everydayTools.map(t=>t.slug)).size,everydayTools.length,'unique utility routes');
 assert.equal(new Set(everydayTools.map(t=>t.description)).size,everydayTools.length,'distinct utility descriptions');
 assert.ok(PDF_TOOL_COUNT+everydayTools.length>=600,'combined PDF and utility catalogue reaches 600');
@@ -29,6 +32,12 @@ for(const t of everydayTools){
  assert.ok(!/^(NaN|Infinity|-Infinity|undefined)$/.test(result),t.slug+' has a valid sample output');
 }
 const run=runEverydayTool;
+for(const g of polygonClipGuides)assert.equal(await run(g.tool,g.input),g.expected,g.slug);
+await assert.rejects(()=>run('css-polygon-clip-builder','0 0\n100 100\n0 100\n100 0'),/cannot cross/);
+await assert.rejects(()=>run('css-polygon-clip-builder','0 0\n100 0\n100 100\n0 0'),/unique/);
+await assert.rejects(()=>run('css-polygon-clip-builder','0 0\n101 0\n100 100'),/percentages/);
+await assert.rejects(()=>run('css-polygon-clip-builder','0 0\n50 50\n100 100'),/straight edge/);
+
 for(const g of textShadowGuides)assert.equal(await run(g.tool,g.input),g.expected,g.slug);
 await assert.rejects(()=>run('css-text-shadow-stack','0 1 -2 #000000'),/nonnegative blur/);
 await assert.rejects(()=>run('css-text-shadow-stack','0 1 0 #000000; color:red'),/six- or eight-digit/);
@@ -396,7 +405,7 @@ await assert.rejects(()=>run('csv-trim-cells','a,a\n1,2'));
 assert.equal(await run('csv-deduplicate-rows','a,b\n"two\nlines",1\n"two\nlines",1'),'a,b\n"two\nlines",1');
 console.log('PASS: 14 data tools, CSV quoting, Unicode, exact cell values and spreadsheet column bounds.');
 
-assert.equal(searchEverydayTools('', 'Data & spreadsheets').length,47);
+assert.equal(searchEverydayTools('', 'Data & spreadsheets').length,48);
 assert.equal(await run('csv-dedupe-keys','a,b\na,b,value\n"x,y",z,first\nx,"y,z",second\n"x,y",z,third'),'a,b,value\r\n"x,y",z,first\r\nx,"y,z",second');
 assert.equal(await run('csv-fill-blanks','city\nUnknown\nname,city\nAsha,\nDevi,Delhi'),'name,city\r\nAsha,Unknown\r\nDevi,Delhi');
 assert.equal(await run('csv-mask-columns','email\nname,email\nA,private@example.com\nB,'),'name,email\r\nA,[masked]\r\nB,');

@@ -198,3 +198,33 @@ export async function pngHalftone(file:File,spacing:string){
  makeRasterHalftone(image.data,image.width,image.height,Number(spacing));
  return {summary:image.width+' × '+image.height+' pixels · '+Number(spacing)+' px dot spacing · white background',download:await png(image),filename:'pdf-studio-halftone.png'};
 }
+
+export function extractRasterChannel(data:Uint8ClampedArray,channel:string){
+ const index=['Red','Green','Blue'].indexOf(channel);
+ if(index<0)throw Error('Choose Red, Green or Blue.');
+ for(let i=0;i<data.length;i+=4){
+  const value=data[i+index];data[i]=value;data[i+1]=value;data[i+2]=value;
+ }
+}
+export async function pngChannelPlate(file:File,channel:string){
+ const image=await decode(file,2_097_152);
+ extractRasterChannel(image.data,channel);
+ return {summary:image.width+' × '+image.height+' pixels · '+channel.toLowerCase()+' channel as grayscale',download:await png(image),filename:'pdf-studio-'+channel.toLowerCase()+'-channel.png'};
+}
+export function addRasterGrain(data:Uint8ClampedArray,seed:number,strength:number){
+ if(!Number.isInteger(seed)||seed<1||seed>4_294_967_295)throw Error('Use a whole seed from 1 to 4,294,967,295.');
+ if(!Number.isInteger(strength)||strength<0||strength>100)throw Error('Use whole grain strength from 0 to 100.');
+ if(strength===0)return;
+ let state=seed>>>0;
+ for(let i=0;i<data.length;i+=4){
+  state^=state<<13;state^=state>>>17;state^=state<<5;
+  if(!data[i+3])continue;
+  const delta=(state>>>0)%(2*strength+1)-strength;
+  data[i]+=delta;data[i+1]+=delta;data[i+2]+=delta;
+ }
+}
+export async function pngSeededGrain(file:File,seed:number,strength:number){
+ const image=await decode(file,2_097_152);
+ addRasterGrain(image.data,seed,strength);
+ return {summary:image.width+' × '+image.height+' pixels · grain strength '+strength+' · seed '+seed,download:await png(image),filename:'pdf-studio-seeded-grain.png'};
+}
