@@ -166,3 +166,19 @@ remain unverified against the reference.
 - Purchase Order Maker is the buyer-to-supplier document workflow, separate
   from a seller's quote or invoice. It exports a searchable PDF with
   itemized costs, manual tax and shipping, and does not send or place orders.
+
+### Scope notes after batch 06
+
+- **File Inspector** overlaps three existing local pages: [File information](/utilities/file-information)
+  uses the browser-reported type, [File signature inspector](/utilities/file-signature)
+  matches known signatures from leading bytes, and [Binary hex viewer](/utilities/file-hex-preview)
+  displays up to the first 4,096 bytes. This is split coverage, not a complete
+  metadata or forensic analyzer.
+- **Video Metadata** is partly covered by [MP4 Track Inspector](/utilities/mp4-track-inspector):
+  it reads bounded, declared track metadata from nonfragmented MP4 and reports
+  encoded dimensions, not display rotation. It does not decode or preview the
+  video and does not accept WebM or MOV.
+- **ToolAdda's Worksheet Generator** is partly covered by
+  [Arithmetic Worksheet Maker](/utilities/arithmetic-worksheet-maker), which
+  exports a separate answer key. The reference also offers handwriting and
+  other printable worksheet types.

@@ -1,0 +1,18 @@
+import assert from 'node:assert/strict';
+import {readFile} from 'node:fs/promises';
+import {inspectFont,pairingCss} from '../lib/local-design.ts';
+const sample=name=>readFile(new URL('../public/fonts/'+name,import.meta.url));
+const [great,kalam]=await Promise.all([sample('GreatVibes-Regular.ttf'),sample('handwriting/kalam.ttf')]);
+const a=inspectFont(great),b=inspectFont(kalam);
+assert.deepEqual([a.format,a.family,a.style,a.weightClass,a.declaredGlyphs],['TrueType','Great Vibes','Regular',400,2025]);
+assert.deepEqual([b.family,b.unitsPerEm,b.declaredGlyphs,b.hasVariationTable],['Kalam',1000,1027,false]);
+assert.throws(()=>inspectFont(great.subarray(0,24)),/valid table directory/);
+const renamed=Uint8Array.from(great);
+new DataView(renamed.buffer).setUint32(4+16,0xffffffff);
+assert.throws(()=>inspectFont(renamed),/valid table directory/);
+const x=pairingCss('serif','sans',18,1.75,1.65),y=pairingCss('humanist','mono',14,1.5,1.8);
+assert.equal(x.headingPx,31.5);assert.match(x.css,/Georgia, serif;\n  font-size: 31.5px/);assert.match(x.css,/system-ui, sans-serif;\n  font-size: 18px;\n  line-height: 1.65/);
+assert.equal(y.headingPx,21);assert.match(y.css,/Verdana, Geneva, sans-serif/);assert.match(y.css,/ui-monospace, monospace;\n  font-size: 14px;\n  line-height: 1.8/);
+assert.throws(()=>pairingCss('custom','sans',18,2,1.65),/supported/);
+assert.throws(()=>pairingCss('serif','sans',99,2,1.65),/valid sizes/);
+console.log('PASS: both font pairing and font metadata guides, header/table bounds and allowed CSS values.');
