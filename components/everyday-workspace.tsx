@@ -138,7 +138,7 @@ export function EverydayWorkspace({slug:routeSlug}:{slug:string}){
  }
  const visibleOutput=print||instantRupeeResult?printValue:output,visibleError=print||instantRupeeResult?printError:error;
  const canClear=!!input||parts.some(Boolean)||done||!!error;
- const action=slug==='csv-to-sqlite-inserts'?'Generate INSERT statements':slug==='json-schema-generator'?'Infer schema':slug==='json-pointer-flatten'?'Flatten JSON':delimiterTool?'Change delimiter':rulesTool?'Check field rules':slug==='csv-pseudonymizer'?'Replace selected IDs':isConversion?'Convert':tool.category==='Calculators'?'Calculate':'Run tool';
+ const action=slug==='supplier-delivery-scorecard'?'Summarize deliveries':slug==='invoice-aging-snapshot'?'Group balances':slug==='pack-quantity-optimizer'?'Compare pack combinations':slug==='straighten-smart-quotes'?'Straighten quotes':slug==='repeated-phrase-finder'?'Find repeated phrases':slug==='markdown-reference-link-audit'?'Check reference links':slug==='csv-to-sqlite-inserts'?'Generate INSERT statements':slug==='json-schema-generator'?'Infer schema':slug==='json-pointer-flatten'?'Flatten JSON':delimiterTool?'Change delimiter':rulesTool?'Check field rules':slug==='csv-pseudonymizer'?'Replace selected IDs':isConversion?'Convert':tool.category==='Calculators'?'Calculate':'Run tool';
  function resetResult(){request.current++;setOutput('');setDone(false);setError('');setNotice('');setBusy(false);}
  function change(s:string){resetResult();setInput(s);}
  async function process(raw:string){
@@ -155,14 +155,15 @@ export function EverydayWorkspace({slug:routeSlug}:{slug:string}){
  async function importFile(file:File|undefined){
   if(!file)return;
   const pseudonymizer=slug==='csv-pseudonymizer';
-  if(pseudonymizer||delimiterTool||rulesTool||invisibles||['json-lines-audit','json-duplicate-key-audit','json-structural-diff','json-to-typescript'].includes(slug))change('');
+  const privateNewInput=['straighten-smart-quotes','repeated-phrase-finder','markdown-reference-link-audit','supplier-delivery-scorecard','invoice-aging-snapshot','pack-quantity-optimizer'].includes(slug);
+  if(privateNewInput||pseudonymizer||delimiterTool||rulesTool||invisibles||['json-lines-audit','json-duplicate-key-audit','json-structural-diff','json-to-typescript'].includes(slug))change('');
   const current=++request.current;
   setBusy(false);
   try{
    if(file.size>maxInput*4)throw Error('Choose a text file with up to 200,000 characters.');
    if(pseudonymizer&&file.size>200000)throw Error('Choose a UTF-8 CSV file with up to 200,000 bytes.');
    let text:string;
-   if(pseudonymizer||delimiterTool||rulesTool||invisibles||slug==='json-lines-audit'||slug==='json-duplicate-key-audit'||slug==='json-structural-diff'||slug==='json-to-typescript'){
+   if(privateNewInput||pseudonymizer||delimiterTool||rulesTool||invisibles||slug==='json-lines-audit'||slug==='json-duplicate-key-audit'||slug==='json-structural-diff'||slug==='json-to-typescript'){
     const data=await file.arrayBuffer();
     try{text=new TextDecoder('utf-8',{fatal:true,ignoreBOM:slug==='json-lines-audit'||invisibles}).decode(data);}
     catch{throw Error(pseudonymizer?'This file is not UTF-8 CSV. Export as UTF-8 and try again.':'This file is not UTF-8 text. Export as UTF-8 and try again.');}
@@ -178,7 +179,7 @@ export function EverydayWorkspace({slug:routeSlug}:{slug:string}){
   catch{if(current===request.current){outputRef.current?.focus();outputRef.current?.select();setNotice('Result selected. Copy it using your device.');}}
  }
  const csvOutput=['json-to-csv','tsv-to-csv','csv-transpose','csv-sort-rows','csv-deduplicate-rows','csv-remove-blank-rows','csv-trim-cells','csv-select-columns','csv-rename-column','csv-filter-equals','csv-group-count','csv-group-sum','csv-add-row-number','fixed-width-to-csv'].includes(slug);
- const extension=delimiterTool?(parts[1]==='Tab'?'tsv':parts[1]==='Comma'?'csv':'txt'):table?.format??(csvOutput?'csv':['csv-column-statistics','csv-missing-values','csv-to-json','json-duplicate-key-audit','json-lines-audit','json-structural-diff','billable-session-summary','markdown-link-inventory','invisible-unicode-audit','common-availability','binary-confusion-table','adjacent-word-finder','whole-unit-allocation','final-grade-target','whole-frame-timecode-span','decimal-frequency-bins','json-schema-generator','json-pointer-flatten'].includes(slug)?'json':slug==='markdown-toc'?'md':slug==='csv-to-html-table'?'html':slug==='webvtt-chapter-maker'?'vtt':slug==='json-to-typescript'?'ts':'txt');
+ const extension=delimiterTool?(parts[1]==='Tab'?'tsv':parts[1]==='Comma'?'csv':'txt'):table?.format??(csvOutput?'csv':['csv-column-statistics','csv-missing-values','csv-to-json','json-duplicate-key-audit','json-lines-audit','json-structural-diff','billable-session-summary','markdown-link-inventory','invisible-unicode-audit','common-availability','binary-confusion-table','adjacent-word-finder','whole-unit-allocation','final-grade-target','whole-frame-timecode-span','decimal-frequency-bins','json-schema-generator','json-pointer-flatten','repeated-phrase-finder','markdown-reference-link-audit'].includes(slug)?'json':slug==='markdown-toc'?'md':slug==='csv-to-html-table'?'html':slug==='webvtt-chapter-maker'?'vtt':slug==='json-to-typescript'?'ts':'txt');
  function download(){
   const format=extension;
   const mime=format==='csv'?'text/csv':format==='tsv'?'text/tab-separated-values':format==='md'?'text/markdown':format==='json'?'application/json':format==='vtt'?'text/vtt':'text/plain';
@@ -221,6 +222,11 @@ export function EverydayWorkspace({slug:routeSlug}:{slug:string}){
   </form>
   <p role="status" className="everyday-notice">{notice||(done?(output?'Result ready.':'Nothing matched this input.'):'')}</p>
   {delimiterTool&&<p className="everyday-privacy">Quotes and embedded line breaks are interpreted using the selected delimiter. Record separators in the download are CRLF. Common formula-looking fields are rejected; import untrusted columns as text and verify identifiers with leading zeros. Pasting through a browser can normalize line endings; open the file to preserve the line breaks inside its cells.</p>}
+  {slug==='markdown-reference-link-audit'&&<p className="everyday-privacy">Checks same-line [text][label] links and one-line definitions with simple ASCII labels and no optional title. Ignores shortcut, collapsed, nested and image references. Does not validate links or reproduce a full Markdown renderer.</p>}
+  {slug==='repeated-phrase-finder'&&<p className="everyday-privacy">Reports up to 100 phrases and their first five occurrence line numbers, including overlaps. It does not split words within scripts that are written without spaces.</p>}
+  {slug==='supplier-delivery-scorecard'&&<p className="everyday-privacy">CSV header: supplier,promised,received. Use completed deliveries and YYYY-MM-DD dates. Supplier spellings are grouped exactly and the report includes those names. Dates are compared in calendar days; weekends are not skipped.</p>}
+  {slug==='invoice-aging-snapshot'&&<p className="everyday-privacy">CSV header: due,balance. Enter positive outstanding balances in one currency without symbols. Due today is not overdue. This does not validate payments, determine legal due dates or apply penalties.</p>}
+  {slug==='pack-quantity-optimizer'&&<p className="everyday-privacy">CSV header: units,cost. Enter exactly two pack offers, one per line, in the same currency. Results minimize price, then surplus, then pack count. The report excludes taxes, shipping, stock limits and quantity discounts.</p>}
   {slug==='json-schema-generator'&&<p className="everyday-privacy">Treat this as a draft, not a complete contract. Observed object keys are marked required; unobserved keys are allowed. Arrays with different observed shapes list alternatives. Empty arrays do not constrain items. No date formats, value constraints or external schema loading are inferred.</p>}
   {slug==='json-pointer-flatten'&&<p className="everyday-privacy">The empty path points to the whole document. Within paths, ~0 represents a tilde and ~1 a slash. Number tokens are exported as strings to keep large integers and exponent spellings intact. The output includes your values.</p>}
   {slug==='csv-to-sqlite-inserts'&&<p className="everyday-privacy">This generates text only and never opens a database. Each CSV cell is quoted as text; the table’s SQLite affinity can still convert it during import. Choose TEXT columns to preserve leading zeros. Review the script and try it on a copy; it does not create a table or wrap imports in a transaction.</p>}

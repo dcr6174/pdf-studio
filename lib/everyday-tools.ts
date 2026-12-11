@@ -1133,12 +1133,7 @@ function plainMarkdownToc(source:string){
   return '  '.repeat(depth)+'- ['+h.title+'](#'+encodeURIComponent(h.target)+')';
  }).join('\n')+'\n';
 }
-function inlineMarkdownLinks(source:string){
- const links:{line:number;label:string;destination:string}[]=[];
- let omitted=0;
- for(const {line,text} of plainMarkdownLines(source)){
-  // Support ordinary inline links only: no titles, nested escapes, angle or reference forms.
-  if(/^ {4}|^\t/.test(text))continue;
+function markdownWithoutInlineCode(text:string){
   const runs=[...text.matchAll(/`+/g)],nextAt=new Map<number,number>(),endMatch=new Map<number,number>();
   for(let i=runs.length-1;i>=0;i--){
    const n=runs[i][0].length,end=nextAt.get(n);
@@ -1152,7 +1147,15 @@ function inlineMarkdownLinks(source:string){
    codeFree+=text.slice(start,runs[i].index)+' ';
    start=runs[j].index+runs[j][0].length;i=j;
   }
-  codeFree+=text.slice(start);
+  codeFree+=text.slice(start); return codeFree;
+}
+function inlineMarkdownLinks(source:string){
+ const links:{line:number;label:string;destination:string}[]=[];
+ let omitted=0;
+ for(const {line,text} of plainMarkdownLines(source)){
+  // Support ordinary inline links only: no titles, nested escapes, angle or reference forms.
+  if(/^ {4}|^\t/.test(text))continue;
+  const codeFree=markdownWithoutInlineCode(text);
   for(const m of codeFree.matchAll(/(?<![!\\\[])\[([^\[\]\\<>]{1,160})\]\(([^\s()<>"'\\]{1,700})\)/gu)){
    if(!/^(?:#|\/(?!\/)|\.\.?\/|https?:\/\/[^/])/i.test(m[2]))continue;
    if(links.length>=300){omitted++;continue;}
@@ -1603,6 +1606,131 @@ function csvToSqliteInserts(source:string){
 add('json-schema-generator','JSON Schema Generator','Developer','Infer a draft 2020-12 schema from sample JSON. Reports observed types and object keys without echoing sample values.','{"item":"test","quantity":2,"tags":["example"]}',inferDraftSchema,'Sample JSON');
 add('json-pointer-flatten','JSON Pointer Flatten','Developer','Index every JSON value and container by its escaped JSON Pointer. Preserves empty containers and the spelling of numbers.','{"order":{"items":["tea",null]},"a/b":9007199254740993}',flattenPointerJson,'Nested JSON');
 tableTool('csv-to-sqlite-inserts','CSV to SQLite INSERT','Generate reviewed SQLite INSERT statements for an existing table. Every CSV cell is a quoted text literal, including empty fields.',['SQLite table name'],"inventory\ncode,note\n001,Owner's copy",csvToSqliteInserts,'sql');
+
+function repeatedWordPhrases(source:string){
+ const rows=lines(source);
+ if(rows.length>4000||rows.some(row=>row.length>1600))throw Error('Use at most 4,000 lines and 1,600 characters on each line.');
+ const found=new Map<string,{phrase:string;count:number;firstLines:number[]}>();
+ let wordsSeen=0;
+ for(let i=0;i<rows.length;i++){
+  const row=rows[i],words=[...row.matchAll(/[\p{L}\p{N}][\p{L}\p{M}\p{N}]*(?:['’\-][\p{L}\p{N}][\p{L}\p{M}\p{N}]*)*/gu)];
+  if((wordsSeen+=words.length)>20000)throw Error('Use at most 20,000 words.');
+  for(let j=0;j<words.length;j++){
+   const phrase:string[]=[];
+   for(let k=j;k<Math.min(j+3,words.length);k++){
+    const word=words[k];
+    if(k>j&&!/^[ \t]+$/.test(row.slice(words[k-1].index+words[k-1][0].length,word.index)))break;
+    phrase.push(word[0].normalize('NFC').toLowerCase().replace(/’/g,"'"));
+    if(k===j)continue;
+    const key=phrase.join(' ');
+    const current=found.get(key);
+    if(current){
+     current.count++;
+     if(current.firstLines.length<5)current.firstLines.push(i+1);
+    }else found.set(key,{phrase:key,count:1,firstLines:[i+1]});
+   }
+  }
+ }
+ const repeated=[...found.values()].filter(x=>x.count>1).sort((a,b)=>b.count-a.count||(a.phrase<b.phrase?-1:1));
+ return pretty({repeatedPhrases:repeated.length,phrases:repeated.slice(0,100),omitted:Math.max(0,repeated.length-100)});
+}
+function neutralQuotes(source:string){
+ return source.replace(/[‘’“”]/g,q=>q==='‘'||q==='’'?"'":'"');
+}
+function markdownReferenceAudit(source:string){
+ const definitions=new Map<string,number[]>(),uses=new Map<string,number[]>();
+ const key=(label:string)=>label.trim().replace(/[ \t]+/g,' ').toLowerCase();
+ function remember(target:Map<string,number[]>,label:string,line:number){
+  const normalized=key(label);
+  if(!normalized)return;
+  const existing=target.get(normalized);
+  if(existing){
+   if(existing.at(-1)!==line)existing.push(line);
+  }else target.set(normalized,[line]);
+ }
+ for(const {text,line} of plainMarkdownLines(source)){
+  if(/^(?: {4}|\t| {0,3}>)/.test(text))continue;
+  const def=text.match(/^ {0,3}\[([A-Za-z0-9][A-Za-z0-9_ .:\t-]{0,79})\]:[ \t]+(?:<[^<>\s]+>|[^<>\s]+)[ \t]*$/);
+  if(def){remember(definitions,def[1],line);if(definitions.size+uses.size>600)throw Error('Use at most 600 distinct reference label entries.');continue;}
+  // Avoid accepting malformed/multiline definition candidates as regular usages.
+  if(/^ {0,3}\[[^\]]+\]:/.test(text))continue;
+  for(const match of markdownWithoutInlineCode(text).matchAll(/(?<![!\\[])(?:\[[^\[\]\\<>]{1,160}\])\[([A-Za-z0-9][A-Za-z0-9_ .:\t-]{0,79})\]/g)){
+   remember(uses,match[1],line);
+  }
+  if(definitions.size+uses.size>600)throw Error('Use at most 600 distinct reference label entries.');
+ }
+ const duplicateDefinitions=[...definitions].filter(([,entries])=>entries.length>1).map(([label,locations])=>({label,lines:locations}));
+ const missingDefinitions=[...uses].filter(([label])=>!definitions.has(label)).map(([label,locations])=>({label,lines:locations}));
+ // Only report actual matches. A definition can still be used with a shortcut the tool ignores.
+ const explicitMatches=[...uses].filter(([label])=>definitions.has(label)).map(([label,locations])=>({label,referenceLines:locations,firstDefinitionLine:definitions.get(label)![0]}));
+ return pretty({duplicateDefinitions,missingDefinitions,explicitMatches});
+}
+add('straighten-smart-quotes','Smart Quotes to Straight','Text','Replace four common curly quotation marks with straight quotes without changing dashes, prime symbols or other text.','“It’s ready,” she said.',neutralQuotes,'Text with curly quotes');
+add('repeated-phrase-finder','Repeated Phrase Finder','Text','Find two- and three-word phrases used more than once on the same or different lines. Counts case-insensitively and does not cross punctuation or line breaks.','Draft review starts now.\nA draft review follows.',repeatedWordPhrases,'Text to check for repeated phrases');
+add('markdown-reference-link-audit','Markdown Reference Link Audit','Text','Find missing definitions and duplicates for simple explicit Markdown reference links. Does not open link destinations.','Read [the guide][guide].\n\n[guide]: /docs/setup',markdownReferenceAudit,'Markdown with explicit references');
+/** Three private operational reports with exact integer arithmetic. */
+function operationRows(csv:string,header:string){
+ const [keys,...rows]=strictDelimited(csv,',');
+ if(keys.join(',')!==header||keys.length!==header.split(',').length||!rows.length||rows.length>1000)
+  throw Error('Use 1–1,000 records and this exact CSV header: '+header+'.');
+ return rows;
+}
+function operationDate(v:string){
+ if(!/^\d{4}-\d{2}-\d{2}$/.test(v)||v<'1900-01-01')throw Error('Enter a valid calendar date from 1900 in YYYY-MM-DD form.');
+ const time=Date.parse(v);
+ if(!Number.isFinite(time)||new Date(time).toISOString().slice(0,10)!==v)throw Error('Enter a valid calendar date from 1900 in YYYY-MM-DD form.');
+ return time/86400000;
+}
+function operationMoney(value:string,allowZero=false){
+ const match=/^(0|[1-9]\d{0,7})(?:\.(\d{1,2}))?$/.exec(value);
+ if(!match)throw Error('Amounts need up to eight whole digits and at most two decimal places. Use one currency, without symbols or thousands separators.');
+ const minor=Number(match[1])*100+Number((match[2]??'').padEnd(2,'0'));
+ if(minor===0&&!allowZero)throw Error('Enter positive outstanding balances only.');
+ return minor;
+}
+function operationAmount(minor:number){return Math.floor(minor/100)+'.'+String(minor%100).padStart(2,'0');}
+function supplierDeliveryScorecard(csv:string){
+ const group=new Map<string,{deliveries:number;onTime:number;late:number;totalLateDays:number;longestLateDays:number}>();
+ for(const [supplier,promised,received] of operationRows(csv,'supplier,promised,received')){
+  if(!supplier.trim()||supplier.length>80||/[\p{Cc}\p{Cf}]/u.test(supplier))throw Error('Each supplier needs a name of at most 80 characters without line breaks or control marks.');
+  const days=operationDate(received)-operationDate(promised),row=group.get(supplier)??{deliveries:0,onTime:0,late:0,totalLateDays:0,longestLateDays:0};
+  row.deliveries++;
+  if(days>0){row.late++;row.totalLateDays+=days;row.longestLateDays=Math.max(row.longestLateDays,days);}
+  else row.onTime++;
+  group.set(supplier,row);
+ }
+ return pretty([...group].map(([supplier,row])=>({supplier,...row,onTimePercent:Math.round(row.onTime*10000/row.deliveries)/100})));
+}
+function invoiceAgingSnapshot(source:string){
+ const {settings:[asOf],csv}=tableParts(source,1);
+ const cutoff=operationDate(asOf);
+ const buckets=['not overdue','1–30 days','31–60 days','61–90 days','91+ days'].map(bucket=>({bucket,invoices:0,total:0}));
+ let total=0;
+ for(const [due,balance] of operationRows(csv,'due,balance')){
+  const age=cutoff-operationDate(due),amount=operationMoney(balance);
+  const slot=buckets[age<=0?0:age<=30?1:age<=60?2:age<=90?3:4];
+  slot.invoices++;slot.total+=amount;total+=amount;
+ }
+ return pretty({asOf,total:operationAmount(total),buckets:buckets.map(({bucket,invoices,total})=>({bucket,invoices,balance:operationAmount(total)}))});
+}
+function bestBulkPackCombination(source:string){
+ const {settings:[targetRaw],csv}=tableParts(source,1);
+ const qty=(s:string)=>{if(!/^[1-9]\d{0,4}$/.test(s))throw Error('Use whole quantities between 1 and 99,999.');return Number(s);};
+ const target=qty(targetRaw),options=operationRows(csv,'units,cost');
+ if(options.length!==2)throw Error('Enter exactly two pack options.');
+ const [[a,ac],[b,bc]]=options.map(([units,cost])=>[qty(units),operationMoney(cost,true)]);
+ let best:{aPacks:number;bPacks:number;units:number;total:number}|undefined;
+ for(let x=0;x<=Math.ceil(target/a);x++){
+  const y=Math.ceil(Math.max(0,target-x*a)/b),units=x*a+y*b,total=x*ac+y*bc;
+  if(!best||total<best.total||(total===best.total&&(units<best.units||(units===best.units&&x+y<best.aPacks+best.bPacks))))
+   best={aPacks:x,bPacks:y,units,total};
+ }
+ const {aPacks,bPacks,units,total}=best!;
+ return pretty({target,aPacks,bPacks,units,surplus:units-target,total:operationAmount(total)});
+}
+tableTool('supplier-delivery-scorecard','Supplier Delivery Scorecard','Compare completed delivery promises with actual arrival dates by supplier; get on-time counts and late days.',[],'supplier,promised,received\nNorth,2026-06-10,2026-06-09\nNorth,2026-06-11,2026-06-14',supplierDeliveryScorecard,'json');
+tableTool('invoice-aging-snapshot','Invoice Aging Snapshot','Group outstanding invoice balances by calendar days past their due date on a chosen date.',['Report date (YYYY-MM-DD)'],'2026-04-01\ndue,balance\n2026-04-01,125.50\n2026-03-02,74.50',invoiceAgingSnapshot,'json');
+tableTool('pack-quantity-optimizer','Pack Quantity Optimizer','Find the least-cost mix of two purchasable pack sizes to cover a whole-unit target.',['Required quantity'],'13\nunits,cost\n8,11\n5,9',bestBulkPackCombination,'json');
 
 export const everydayTools:readonly Utility[]=list;
 export const everydayCategories=[...new Set(list.map(t=>t.category))];

@@ -379,3 +379,36 @@ export function inspectPdfOutputIntents(bytes:Uint8Array){
  });
  return {intentCount:intents.length,intents};
 }
+
+// Perform bounded structure preflight before the general-purpose writer loads a file.
+export function preflightPdfDeclarationEdit(bytes:Uint8Array){
+ const book=readIndexed(bytes);
+ if(skip(bytes.subarray(0,book.entries[0].offset),0)!==book.entries[0].offset)throw invalid();
+ const pageCount=countOrderedPages(book);
+ const pagesKey=key('Pages'), parentKey=key('Parent'), kidsKey=key('Kids'),typeKey=key('Type');
+ const pageRoot=book.root.get(pagesKey);
+ const root=resolved(book,pageRoot);
+ if(!(pageRoot instanceof PDFRef)||!(root instanceof PDFDict)||root.has(parentKey))throw invalid();
+ function verifyParents(node:PDFDict,reference:PDFRef){
+  if(node.get(typeKey)!==pagesKey)return;
+  const kids=resolved(book,node.get(kidsKey));
+  if(!(kids instanceof PDFArray))throw invalid();
+  for(let index=0;index<kids.size();index++){
+   const ref=kids.get(index);
+   const child=resolved(book,ref);
+   if(!(child instanceof PDFDict)||!(ref instanceof PDFRef)||child.get(parentKey)!==reference)throw invalid();
+   verifyParents(child,ref);
+  }
+ }
+ verifyParents(root,pageRoot);
+ if(book.root.has(key('Perms')))throw Error('Certified PDFs are not supported. Start with an unsigned source copy.');
+ function checkSigned(o:PDFObject){
+  if(o instanceof PDFArray){for(let i=0;i<o.size();i++)checkSigned(o.get(i));}
+  else if(o instanceof PDFDict){
+   if(o.has(key('ByteRange'))||o.has(key('XFA'))||o.get(key('Type'))===key('Sig'))throw Error('Signed or XFA PDFs are not supported. Start with an unsigned standard source copy.');
+   for(const [,value] of o.entries())checkSigned(value);
+  }
+ }
+ for(const entry of book.entries)checkSigned(entry.object);
+ return pageCount;
+}

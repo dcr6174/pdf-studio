@@ -1,4 +1,4 @@
-import {getVideoTool} from './video-tools';
+import {getVideoTool,isVideoTransform} from './video-tools';
 export const MAX_VIDEO_BYTES=64*1024*1024;
 export type VideoInfo={width:number;height:number;duration:number;bytes:number;name:string;type:string};
 export type VideoResult={blob?:Blob;filename?:string;summary:string;kind?:'image'|'video';width?:number;height?:number};
@@ -70,6 +70,14 @@ export async function processVideo(source:VideoSource,slug:string,values:Record<
   await seek(source,start,signal);
   const result=await recordSilentClip(source.element,range,signal,progress);
   return {...result,filename:'pdf-studio-video-clip.webm',kind:'video',summary:'Silent WebM clip · '+result.width+' × '+result.height+' px · requested '+range.duration.toFixed(2)+' seconds. Frame timing can vary slightly.'};
+ }
+ if(isVideoTransform(slug)){
+  const [{clipRange,recordSilentClip},{planVideoTransform,paintVideoTransform}]=await Promise.all([import('./video-trim-engine'),import('./video-transform')]);
+  const start=value(values,'start',0,info.duration),duration=value(values,'duration',.5,20),range=clipRange(start,duration,info.duration);
+  const plan=planVideoTransform(slug,info.width,info.height,values);
+  await seek(source,start,signal);
+  const result=await recordSilentClip(source.element,range,signal,progress,{...plan,paint:ctx=>paintVideoTransform(ctx,source.element,plan)});
+  return {...result,filename:'pdf-studio-'+slug+'.webm',kind:'video',summary:'Silent WebM · '+result.width+' × '+result.height+' px · requested '+range.duration.toFixed(2)+' seconds. Frame timing can vary slightly.'};
  }
  if(slug==='video-frame-capture'){
   const t=value(values,'time',0,info.duration);await seek(source,t,signal);

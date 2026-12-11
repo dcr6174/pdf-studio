@@ -98,9 +98,21 @@ const {imageProofTools,imageProofGuides}=await import(asModule(await readFile(ne
 const imageProofSources=await Promise.all(['lib/image-proof-info.ts','lib/image-proof.ts','lib/image-compare.ts','components/image-proof.tsx','components/image-proof-page.tsx','components/image-proof.css'].map(path=>readFile(new URL(path,root),'utf8')));
 for(const tool of imageProofTools)pages.push({path:'/utilities/'+tool.slug,content:imageProofSources.join('')+await readFile(new URL('app/utilities/'+tool.slug+'/page.tsx',root),'utf8')});
 pages.push(...imageProofGuides.map(g=>({path:'/utilities/guides/'+g.slug,content:JSON.stringify(g)})));
+const {operationReportGuides}=await import(asModule(await readFile(new URL('lib/operation-report-guides.ts',root),'utf8')));
+
+const {pdfDeclarationEditGuides}=await import(asModule(await readFile(new URL('lib/pdf-declaration-edit-guides.ts',root),'utf8')));
 const {structuredExportGuides}=await import(asModule(await readFile(new URL('lib/structured-export-guides.ts',root),'utf8')));
-pages.push(...[...designCalendarGuides,...practicalUtilityGuides,...csvPseudonymizerGuides,...privacyNetworkGuides,...subtitleRepairGuides,...subtitleOffsetGuides,...csvHeaderGuides,...jpegExifGuides,...powerpointVisualGuides,...localDataGuides,...textScheduleGuides,...proofPlanningGuides,...docxPageSetupGuides,...pngMetadataGuides,...srtReadingLoadGuides,...pdfPrintBleedGuides,...srtTrackGuides,...pdfStructureGuides,...docxStructuredGuides,...delimitedDataGuides,...srtClipCopyGuides,...docxMarkdownGuides,...pdfResourceAuditGuides,...localMediaGuides,...officeInspectionGuides,...pngProductionGuides,...structuredExportGuides,...officeInteroperabilityGuides,...wavSessionGuides,...imageDeclarationGuides].map(g=>({path:'/utilities/guides/'+g.slug,content:JSON.stringify(g)})));
+const {rasterWorkflowGuides}=await import(asModule(await readFile(new URL('lib/raster-workflow-guides.ts',root),'utf8')));
+
+const {editorialReviewGuides}=await import(asModule(await readFile(new URL('lib/editorial-review-guides.ts',root),'utf8')));
+pages.push(...[...designCalendarGuides,...practicalUtilityGuides,...csvPseudonymizerGuides,...privacyNetworkGuides,...subtitleRepairGuides,...subtitleOffsetGuides,...csvHeaderGuides,...jpegExifGuides,...powerpointVisualGuides,...localDataGuides,...textScheduleGuides,...proofPlanningGuides,...docxPageSetupGuides,...pngMetadataGuides,...srtReadingLoadGuides,...pdfPrintBleedGuides,...srtTrackGuides,...pdfStructureGuides,...docxStructuredGuides,...delimitedDataGuides,...srtClipCopyGuides,...docxMarkdownGuides,...pdfResourceAuditGuides,...localMediaGuides,...officeInspectionGuides,...pngProductionGuides,...structuredExportGuides,...officeInteroperabilityGuides,...wavSessionGuides,...imageDeclarationGuides,...editorialReviewGuides,...pdfDeclarationEditGuides,...operationReportGuides,...rasterWorkflowGuides].map(g=>({path:'/utilities/guides/'+g.slug,content:JSON.stringify(g)})));
 const fileEnginePaths={
+ 'pdf-viewer-page-label-editor':['lib/pdf-declaration-edits.ts','lib/pdf-resource-audits.ts'],
+ 'pdf-print-scaling-preference':['lib/pdf-declaration-edits.ts','lib/pdf-resource-audits.ts'],
+ 'pdf-trim-box-setter':['lib/pdf-declaration-edits.ts','lib/pdf-resource-audits.ts'],
+ 'apply-png-opacity-mask':['lib/raster-workflows.ts','lib/png-metadata-audit.ts'],
+ 'mirror-repeat-png':['lib/raster-workflows.ts','lib/png-metadata-audit.ts'],
+ 'png-brightness-histogram':['lib/raster-workflows.ts','lib/png-metadata-audit.ts'],
  'pptx-speaker-notes-export':['lib/office-local-inspections.ts'],
  'xlsx-stored-values-to-csv':['lib/office-local-inspections.ts'],
  'docx-hyperlink-inventory':['lib/office-local-inspections.ts'],
@@ -241,6 +253,8 @@ const {quietAuditGuides}=await import(asModule(await readFile(new URL('lib/wav-q
 const {stereoAuditGuides}=await import(asModule(await readFile(new URL('lib/wav-stereo-audit-guides.ts',root),'utf8')));
 const {peakAuditGuides}=await import(asModule(await readFile(new URL('lib/wav-peak-audit-guides.ts',root),'utf8')));
 pages.push(...[...audioJoinGuides,...waveformGuides,...audioInspectorGuides,...audioTempoGuides,...peakAuditGuides,...stereoAuditGuides,...quietAuditGuides].map(g=>({path:'/media/guides/'+g.slug,content:JSON.stringify(g)})));
+const {videoSpatialGuides}=await import(asModule(await readFile(new URL('lib/video-spatial-guides.ts',root),'utf8')));
+pages.push(...videoSpatialGuides.map(g=>({path:'/media/guides/'+g.slug,content:JSON.stringify(g)})));
 pages.push(...videoTools.map(t=>({path:'/media/'+t.slug,content:JSON.stringify(t)})));
 const planningSource=await readFile(new URL('lib/planning-tools.ts',root),'utf8');
 const {planningTools}=await import(asModule(planningSource));
