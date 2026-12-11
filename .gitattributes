@@ -1,2 +1,3 @@
 # PDF xref entries have required fixed-width byte padding.
 public/samples/*.pdf binary
+public/samples/pdf-resource-audit/*.pdf binary

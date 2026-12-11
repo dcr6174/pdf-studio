@@ -1,3 +1,4 @@
+import {imageProofTools} from './image-proof-info';
 import {tools, type Tool} from './tools';
 import {seoTools} from './seo-tools';
 import {canonicalPublicPath} from './canonical-routes';
@@ -78,6 +79,7 @@ const categoryTools = [
   entry(markdownPngTool, 'utilities', '/utilities/'),
   entry(textFaviconTool, 'utilities', '/utilities/'),
   entry(imageCompareTool, 'utilities', '/utilities/'),
+  ...imageProofTools.map(tool=>entry(tool,'utilities','/utilities/')),
   ...colorWorkshopTools.map(tool=>entry(tool,'utilities','/utilities/')),
   entry(qrGenerator, 'utilities', '/utilities/'),
   entry(qrLabelSheet, 'utilities', '/utilities/'),

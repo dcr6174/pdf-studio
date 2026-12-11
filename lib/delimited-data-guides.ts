@@ -1,0 +1,23 @@
+const json=(v:unknown)=>JSON.stringify(v,null,2);
+export const delimitedDataGuides=[
+ {tool:'delimited-text-converter',slug:'turn-semicolon-price-export-into-tab-table',title:'Turn a semicolon price export into a tab-separated table',
+  input:'Semicolon\nTab\nsku;price;note\n001;18,50;"Tomatoes; red"\n002;7,00;""',
+  expected:'sku\tprice\tnote\r\n001\t18,50\tTomatoes; red\r\n002\t7,00\t""\r\n',
+  steps:['Set Source delimiter to Semicolon and Output delimiter to Tab. Paste only the lines starting at sku, or save and open them as a text file.','Download the TSV. In your spreadsheet’s text-import dialog choose Tab, and import sku and price as text if you need to retain leading zeroes and decimal commas.'],
+  interpretation:'There are three columns on each row. The semicolon in the quoted note becomes ordinary text, 18,50 is one cell, and the last note remains empty.'},
+ {tool:'delimited-text-converter',slug:'preserve-quoted-notes-when-changing-pipe-to-csv',title:'Preserve a quoted multiline note in a pipe-delimited handover',
+  input:'Pipe\nComma\nid|note\nA12|"Requires ""red"", then green\nKeep at desk"\nB83|Ready',
+  expected:'id,note\r\nA12,"Requires ""red"", then green\nKeep at desk"\r\nB83,Ready\r\n',
+  steps:['Choose Pipe and Comma. Keep the double quotes and the line break inside the note as shown. Paste the table beginning at id.','Download and open the result with a CSV reader that supports quoted line breaks. Check that A12 has one note, and B83 starts the next record.'],
+  interpretation:'The comma, double quotes and break stay inside a single note. CRLF separates records in the output; the in-cell break is kept from the input.'},
+ {tool:'csv-field-rule-audit',slug:'find-backwards-booking-date-ranges',title:'Find reversed booking dates and invalid calendar days in an export',
+  input:'{"fields":[["check_in","date"],["check_out","date"],["confirmed","boolean"]],"atMost":[["check_in","check_out"]]}\ncheck_in,check_out,confirmed\n2028-02-29,2028-03-02,true\n2028-03-09,2028-03-07,false\n2027-02-29,2027-03-02,true',
+  expected:json({records:3,invalidRecords:2,issueCount:2,issues:[{record:2,columns:['check_in','check_out'],problem:'First field exceeds second field'},{record:3,columns:['check_in'],problem:'Expected date'}],omitted:0}),
+  steps:['Copy the first line into JSON field rules. Paste the remaining lines into CSV with headers. The atMost pair means check_in may not be later than check_out.','Use report record numbers to inspect your original export. Correct records 2 and 3 at source, then run the check again before import.'],
+  interpretation:'The valid leap-day booking passes. The reversed booking and the nonexistent 2027 leap day are separate findings. The report does not reproduce anyone’s actual dates.'},
+ {tool:'csv-field-rule-audit',slug:'check-deposits-against-amounts-with-optional-references',title:'Check deposit limits on rows with optional references',
+  input:'{"fields":[["deposit","decimal"],["amount","decimal"],["reference","text?"]],"atMost":[["deposit","amount"]]}\ndeposit,amount,reference\n20.100001,20.10,"Memo, internal"\n18.00,20.00,\n10.50,,Pending',
+  expected:json({records:3,invalidRecords:2,issueCount:2,issues:[{record:1,columns:['deposit','amount'],problem:'First field exceeds second field'},{record:3,columns:['amount'],problem:'Required value is empty'}],omitted:0}),
+  steps:['Paste the first line into JSON field rules and the rest into CSV with headers. Keep the blank last field in record 2.','Check record 1 for a difference of one millionth and record 3 for a missing amount. Leave record 2 alone because reference is optional.'],
+  interpretation:'Exact decimal comparison detects the small excess without rounding it away. Optional blanks are accepted; missing amounts and out-of-order values are distinct findings. Reports contain column names but no cell values.'},
+];

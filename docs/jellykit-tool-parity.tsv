@@ -88,7 +88,7 @@ https://jellykit.site/tools/css-shadow/	design		needs-review
 https://jellykit.site/tools/csv-analyzer/	data		needs-review
 https://jellykit.site/tools/csv-chart/	data	/utilities/csv-chart	partially-matched-live
 https://jellykit.site/tools/csv-cleaner/	data		needs-review
-https://jellykit.site/tools/csv-delimiter-converter/	data		needs-review
+https://jellykit.site/tools/csv-delimiter-converter/	data	/utilities/delimited-text-converter	partial
 https://jellykit.site/tools/csv-duplicates/	data		needs-review
 https://jellykit.site/tools/csv-formatter/	data		needs-review
 https://jellykit.site/tools/csv-merge-columns/	data		needs-review
@@ -116,7 +116,7 @@ https://jellykit.site/tools/dpi-calculator/	design,utilities		needs-review
 https://jellykit.site/tools/dtmf-generator/	media		needs-review
 https://jellykit.site/tools/duotone-generator/	images		needs-review
 https://jellykit.site/tools/duplicate-files/	files	/utilities/find-duplicate-files	source-match
-https://jellykit.site/tools/duplicate-word-finder/	text		needs-review
+https://jellykit.site/tools/duplicate-word-finder/	text	/utilities/adjacent-word-finder	partial
 https://jellykit.site/tools/duration-calculator/	utilities		needs-review
 https://jellykit.site/tools/ean-barcode/	utilities	/utilities/barcode-generator	partially-matched-staged
 https://jellykit.site/tools/edge-detection/	images		needs-review
@@ -190,7 +190,7 @@ https://jellykit.site/tools/http-status/	developer		needs-review
 https://jellykit.site/tools/httpie-generator/	developer		needs-review
 https://jellykit.site/tools/hue-shift/	images		needs-review
 https://jellykit.site/tools/image-border/	images	/lab/image-border	slug-match-needs-review
-https://jellykit.site/tools/image-color-blindness/	images		needs-review
+https://jellykit.site/tools/image-color-blindness/	images	/utilities/image-color-vision	partial
 https://jellykit.site/tools/image-combine/	images		needs-review
 https://jellykit.site/tools/image-compare/	images	/utilities/image-compare	partially-matched-staged
 https://jellykit.site/tools/image-compress/	images		needs-review
@@ -208,7 +208,7 @@ https://jellykit.site/tools/image-redact/	images,security		needs-review
 https://jellykit.site/tools/image-resize/	images		needs-review
 https://jellykit.site/tools/image-rotate/	images	/lab/image-rotate	slug-match-needs-review
 https://jellykit.site/tools/image-split/	images		needs-review
-https://jellykit.site/tools/image-to-ascii/	images,text		needs-review
+https://jellykit.site/tools/image-to-ascii/	images,text	/utilities/image-to-ascii	partial
 https://jellykit.site/tools/image-to-base64/	images,developer		needs-review
 https://jellykit.site/tools/image-to-ico/	images		needs-review
 https://jellykit.site/tools/image-transform/	images		needs-review
@@ -320,7 +320,7 @@ https://jellykit.site/tools/pdf-editor/	pdf		needs-review
 https://jellykit.site/tools/pdf-extract-odd-even/	pdf	/tools/extract-odd-even-pages	source-match
 https://jellykit.site/tools/pdf-extract/	pdf	/tools/extract-pdf-pages	source-match
 https://jellykit.site/tools/pdf-flatten/	pdf	/tools/flatten-pdf-form-fields	source-match
-https://jellykit.site/tools/pdf-fonts/	pdf		needs-review
+https://jellykit.site/tools/pdf-fonts/	pdf	/utilities/pdf-font-resource-inspector	partial
 https://jellykit.site/tools/pdf-header-footer/	pdf	/tools/headers-and-footers	source-match
 https://jellykit.site/tools/pdf-images/	images,pdf	/tools/extract-pdf-images	source-match
 https://jellykit.site/tools/pdf-inspector/	pdf		needs-review
@@ -343,7 +343,7 @@ https://jellykit.site/tools/pdf-reverse/	pdf		needs-review
 https://jellykit.site/tools/pdf-rotate/	pdf	/tools/rotate-pdf	source-match
 https://jellykit.site/tools/pdf-screenshot/	pdf		needs-review
 https://jellykit.site/tools/pdf-sign/	pdf	/tools/sign-pdf	source-match
-https://jellykit.site/tools/pdf-size-analyzer/	pdf		needs-review
+https://jellykit.site/tools/pdf-size-analyzer/	pdf	/utilities/pdf-encoded-size-analyzer	partial
 https://jellykit.site/tools/pdf-split/	pdf	/tools/split-pdf	source-match
 https://jellykit.site/tools/pdf-structure/	pdf		needs-review
 https://jellykit.site/tools/pdf-studio/	pdf		needs-review

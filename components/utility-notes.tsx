@@ -13,7 +13,7 @@ const pdfCard=(slug:string):Card[]=>{const t=seoPages.find(p=>p.slug===slug);ret
 function pickRelated(tool:UtilityRow):UtilityRow[]{
  const scoped=tool.slug.startsWith('print-')||('printFields' in tool&&!!tool.printFields);
  const groups=[
-  ['docx','docx-structured-to-pdf','docx-page-setup-audit','pdf-print-bleed-audit'],
+  ['docx','docx-structured-to-pdf','docx-to-markdown','docx-page-setup-audit','pdf-print-bleed-audit'],
   ['webvtt', 'srt-to-vtt', 'subtitle-transcript', 'subtitle-timing-report'],
   ['json', 'json-structural-diff', 'json-duplicate-key-audit','json-formatter','json-validator','json-minifier','csv-to-json'],
   ['csv', 'csv-to-json','csv-pivot-count','csv-unpivot-columns','csv-deduplicate-by-keys'],

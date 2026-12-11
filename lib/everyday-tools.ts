@@ -710,7 +710,7 @@ dataTool('spreadsheet-column-label','Spreadsheet column label','Convert a one-ba
 dataTool('spreadsheet-column-index','Spreadsheet column index','Convert an Excel-style column label A–XFD into a one-based index.','AA',s=>{const k=s.trim().toUpperCase();if(!/^[A-Z]{1,3}$/.test(k))throw Error('Enter a column label A–XFD.');const n=Array.from(k).reduce((a,c)=>a*26+c.charCodeAt(0)-64,0);if(n>16384)throw Error('Enter a column label A–XFD.');return String(n);});
 
 // Each table tool handles a distinct job and shares the existing quoted CSV parser.
-type TableFormat='csv'|'md';
+type TableFormat='csv'|'md'|'json';
 function tableTool(slug:string,title:string,description:string,settings:string[],sample:string,run:Utility['run'],format:TableFormat='csv'){
  list.push({slug,title,description,category:'Data & spreadsheets',sample,label:'CSV with headers',run,table:{settings,format}});
 }
@@ -1262,6 +1262,271 @@ add('invisible-unicode-audit','Invisible Unicode character audit','Text','Locate
 add('fixed-width-to-csv','Fixed-width text to CSV','Data & spreadsheets','Split aligned text records at explicit Unicode code-point widths, remove right-padding spaces and download CSV. Not a byte-offset or display-width converter.','4 5\n0123Blue \n0456Red  ',fixedWidthCsv,'First line: column widths. Then paste fixed-width records.');
 add('common-availability','Common availability finder','Dates & time','Intersect 2–30 people’s same-day availability windows on one clock, without sharing schedules or assuming time zones.','Ana | 09:00-12:00\nBala | 10:30-13:00',commonAvailability,'One person per line: label | HH:MM-HH:MM | optional extra windows');
 add('binary-confusion-table','Binary classification confusion table','Statistics','Count true and false positives and negatives from binary actual,predicted pairs. Compute descriptive accuracy, precision and recall without uploading labels.','1,1\n1,0\n0,1\n0,0',binaryConfusionTable,'One actual,predicted pair per line, using 0 and 1');
+
+// Additional privacy-first workflows: proofreading, exact allocation and practical planning.
+function findAdjacentWords(source:string){
+ const findings:{line:number;column:number;word:string}[]=[];let total=0;
+ const rows=lines(source);
+ if(rows.length>10000)throw Error('Use up to 10,000 lines.');
+ for(let line=0;line<rows.length;line++){
+  const row=rows[line];
+  let previous='',end=0,offset=0,column=1;
+  for(const m of row.matchAll(/[\p{L}\p{N}][\p{L}\p{M}\p{N}]*(?:['’][\p{L}\p{M}\p{N}]+)*/gu)){
+   const key=m[0].normalize('NFC').toLowerCase();
+   if(previous===key&&/^[ \t]+$/.test(row.slice(end,m.index))){
+    total++;
+    if(findings.length<200){
+     // Count Unicode code points, not UTF-16 units. Report the second occurrence.
+     column+=Array.from(row.slice(offset,m.index)).length;offset=m.index;
+     findings.push({line:line+1,column,word:m[0].slice(0,160)});
+    }
+   }
+   previous=key;end=m.index+m[0].length;
+  }
+ }
+ return pretty({repetitions:total,findings,omitted:total-findings.length});
+}
+function allocateWholeUnits(source:string){
+ const [totalRaw,...rest]=lines(source);
+ if(!/^\d{1,12}$/.test(totalRaw.trim()))throw Error('First line: enter a whole-unit total of up to 12 digits.');
+ const rows=rest.filter(x=>x.trim());
+ if(rows.length<2||rows.length>100)throw Error('Enter 2–100 labels with nonnegative weights.');
+ const used=new Set<string>(),value=BigInt(totalRaw.trim());
+ const parts=rows.map((line,index)=>{
+  const [label,weight,...extra]=line.split('|').map(s=>s.trim());
+  if(extra.length||!label||label.length>100||used.has(label)||!weight||!/^\d{1,9}(?:\.\d{1,4})?$/.test(weight))throw Error('Row '+(index+1)+': use a unique label | weight, with up to four decimal places.');
+  used.add(label);
+  const [whole,fraction='']=weight.split('.');
+  return {label,weight:BigInt(whole+fraction.padEnd(4,'0')),i:index,units:BigInt(0),remainder:BigInt(0)};
+ });
+ const weights=parts.reduce((n,x)=>n+x.weight,BigInt(0));
+ if(weights===BigInt(0))throw Error('At least one weight must be positive.');
+ let remaining=value;
+ for(const part of parts){
+  const share=value*part.weight;
+  part.units=share/weights;part.remainder=share%weights;remaining-=part.units;
+ }
+ const largest=parts.slice().sort((a,b)=>a.remainder===b.remainder?a.i-b.i:a.remainder>b.remainder?-1:1);
+ for(let i=0;i<Number(remaining);i++)largest[i].units+=BigInt(1);
+ return pretty({total:Number(value),allocations:parts.map(p=>({label:p.label,units:Number(p.units)}))});
+}
+function finalMarkTarget(source:string){
+ // Score and percent inputs have at most two decimals, computed as basis points.
+ const parts=source.trim().split(/[\s,]+/);
+ function integer(value:string){
+  if(!/^\d{1,3}(?:\.\d{1,2})?$/.test(value))throw Error('Use percentages between 0 and 100 with up to two decimal places.');
+  const [whole,decimal='']=value.split('.');const number=Number(whole+decimal.padEnd(2,'0'));
+  if(number>10000)throw Error('Use percentages between 0 and 100.');
+  return number;
+ }
+ if(parts.length!==3)throw Error('Enter current average, final exam weight and desired overall grade, in that order.');
+ const [current,weight,target]=parts.map(integer);
+ if(!weight)throw Error('The final exam weight must be greater than zero.');
+ const minimumNeeded=Math.max(0,Math.ceil((target*10000-current*(10000-weight))/weight));
+ return pretty({reachable:minimumNeeded<=10000,requiredFinalPercent:minimumNeeded/100,
+  overallAtZeroPercent:current*(10000-weight)/1000000,
+  overallAtPerfectPercent:(current*(10000-weight)+10000*weight)/1000000});
+}
+const gcdBig=(a:bigint,b:bigint):bigint=>b===BigInt(0)?a:gcdBig(b,a%b);
+function recipeScaleExact(source:string){
+ const [settings='',...rawRows]=lines(source);
+ const numbers=settings.trim().split(/[ \t]+/);
+ if(numbers.length!==2||numbers.some(x=>!/^\d{1,4}$/.test(x)||!Number(x)))throw Error('First line: enter two positive whole serving counts (original then new).');
+ const [original,next]=numbers.map(BigInt);
+ const rows=rawRows.filter(x=>x.trim());
+ if(!rows.length||rows.length>60)throw Error('Enter 1–60 ingredient lines.');
+ return rows.map((row,i)=>{
+  const [qty,label,...extra]=row.split('|').map(x=>x.trim());
+  if(extra.length||!label||label.length>160)throw Error('Ingredient '+(i+1)+': write quantity | ingredient name and unit.');
+  const frac=qty.match(/^(?:(\d{1,5})[ \t]+)?(\d{1,5})\/(\d{1,5})$/);
+  const dec=qty.match(/^(\d{1,5})(?:\.(\d{1,4}))?$/);
+  let n:bigint,d:bigint;
+  if(frac){d=BigInt(frac[3]);n=BigInt(frac[1]||'0')*d+BigInt(frac[2]);if(!d)throw Error('Ingredient '+(i+1)+': fraction denominator must be positive.');}
+  else if(dec){d=BigInt(10)**BigInt((dec[2]??'').length);n=BigInt(dec[1]+(dec[2]??''));}
+  else throw Error('Ingredient '+(i+1)+': enter a number, a fraction or a mixed number.');
+  n*=next;d*=original;
+  const g=gcdBig(n,d);n/=g;d/=g;
+  const whole=n/d,remainder=n%d;
+  const amount=!remainder?String(whole):(whole>BigInt(0)?String(whole)+' ':'')+remainder+'/'+d;
+  return amount+' | '+label;
+ }).join('\n');
+}
+function frameSpan(source:string){
+ const data=source.trim().split(/\s+/);
+ if(data.length!==3||!['24','25','30','48','50','60'].includes(data[0]))throw Error('Enter a supported whole fps rate (24, 25, 30, 48, 50 or 60), then start and exclusive end in HH:MM:SS:FF.');
+ const fps=Number(data[0]);
+ const read=(code:string)=>{
+  if(!/^\d{2}:\d{2}:\d{2}:\d{2}$/.test(code))throw Error('Use HH:MM:SS:FF non-drop timecode with colons.');
+  const [hours,minutes,seconds,frame]=code.split(':').map(Number);
+  if(hours>=24||minutes>=60||seconds>=60||frame>=fps)throw Error('Timecode fields are out of range for this frame rate.');
+  return (hours*3600+minutes*60+seconds)*fps+frame;
+ };
+ const start=read(data[1]),end=read(data[2]);
+ if(end<=start)throw Error('Use an exclusive end after the start within the same timecode day.');
+ const count=end-start,seconds=Math.floor(count/fps);
+ const code=[Math.floor(seconds/3600),Math.floor(seconds/60)%60,seconds%60,count%fps].map(v=>String(v).padStart(2,'0')).join(':');
+ return pretty({fps,frames:count,durationTimecode:code});
+}
+function decimalFrequencyBins(source:string){
+ const [ranges='',...rows]=lines(source);
+ const parse=(value:string)=>{
+  const m=value.match(/^(-?)(\d{1,8})(?:\.(\d{1,6}))?$/);
+  if(!m)throw Error('Use ordinary signed decimals with up to 8 whole digits and 6 decimal places.');
+  return BigInt(m[1]+m[2]+(m[3]??'').padEnd(6,'0'));
+ };
+ const raw=ranges.trim().split(/[ ,\t]+/);
+ if(raw.length<2||raw.length>41)throw Error('First line: enter 2–41 increasing numeric bin edges.');
+ const edges=raw.map(parse);
+ if(edges.some((e,i)=>i>0&&e<=edges[i-1]))throw Error('Bin edges must strictly increase.');
+ const samples=rows.join('\n').trim().split(/[ ,\t\n]+/);
+ if(!samples[0]||samples.length>15000)throw Error('Enter 1–15,000 numeric observations below the edges.');
+ const counts=raw.slice(1).map((upper,i)=>({lower:raw[i],upper,count:0}));
+ let below=0,above=0;
+ for(const str of samples){
+  const x=parse(str);
+  if(x<edges[0]){below++;continue;}
+  if(x>=edges.at(-1)!){above++;continue;}
+  let low=0,high=counts.length;
+  while(high-low>1){const mid=(low+high)>>1;if(x<edges[mid])high=mid;else low=mid;}
+  counts[low].count++;
+ }
+ return pretty({observations:samples.length,belowFirstEdge:below,atOrAboveLastEdge:above,bins:counts});
+}
+add('adjacent-word-finder','Repeated word finder','Text','Locate adjacent repeated words across spaces or tabs, case-insensitively, without altering the source.','Check the the agenda.\nPlease please review.',findAdjacentWords,'Paste the text you want to proofread');
+add('whole-unit-allocation','Weighted whole-unit allocator','Statistics','Distribute a whole-number total across weighted groups without losing or creating units. Equal remainders use input order.','11\nA | 1\nB | 2\nC | 1',allocateWholeUnits,'First line: total units. Then one group | weight per line.');
+add('final-grade-target','Final exam grade target','Statistics','Find the minimum final exam percentage to reach a target, based on the current grade and final weight.','82 30 85',finalMarkTarget,'Current grade %, final exam weight %, desired overall %');
+add('recipe-scale-exact','Scale a recipe by servings','Planning','Resize a list of ingredient quantities for a different number of servings. Keeps exact fractions and does not change units.','4 6\n1 1/2 | cups rice\n3/4 | cup water',recipeScaleExact,'First line: original and new servings. Then quantity | ingredient with unit.');
+add('whole-frame-timecode-span','Video timecode frame span','Dates & time','Find exact frame counts and durations between two non-drop timecodes at a supported whole frame rate.','25 00:00:01:24 00:00:03:00',frameSpan,'Whole fps, start HH:MM:SS:FF, exclusive end HH:MM:SS:FF');
+add('decimal-frequency-bins','Decimal frequency table','Statistics','Group decimal observations into custom, lower-inclusive bins with exact boundaries and counts for values outside the bins.','0 1 2\n-1 0 0.999999 1 2',decimalFrequencyBins,'First line: increasing bin edges. Then paste the numeric observations.');
+// Explicit, bounded quoted-dialect parser shared by two independent table workflows.
+const dialects:Readonly<Record<string,string>>={Comma:',',Tab:'\t',Semicolon:';',Pipe:'|'};
+function strictDelimited(source:string,delimiter:string){
+ const input=source.replace(/^\uFEFF/,'');
+ if(!input||input.length>180000)throw Error('Enter 1–180,000 characters of table data.');
+ if(/[\x00-\x08\x0B\x0C\x0E-\x1F\x7F]/u.test(input))throw Error('Remove unsupported control characters.');
+ const rows:string[][]=[];let row:string[]=[],cell='',state:'start'|'bare'|'quote'|'closed'='start';
+ const invalid=(reason:string)=>Error('Record '+(rows.length+1)+', field '+(row.length+1)+': '+reason);
+ function pushCell(){
+  if(row.length>=100)throw invalid('use at most 100 columns.');
+  row.push(cell);cell='';state='start';
+ }
+ function pushRow(){
+  pushCell();if(rows.length>=5001)throw Error('Use at most 5,001 records including the header, if present.');
+  if(rows.length&&row.length!==rows[0].length)throw Error('Record '+(rows.length+1)+' has '+row.length+' fields; expected '+rows[0].length+'. Check the selected delimiter.');
+  rows.push(row);row=[];
+ }
+ for(let i=0;i<input.length;i++){
+  const c=input[i];
+  if(state==='quote'){
+   if(c!=='"')cell+=c;
+   else if(input[i+1]==='"'){cell+='"';i++;}
+   else state='closed';
+   continue;
+  }
+  if(c===delimiter){pushCell();continue;}
+  if(c==='\r'||c==='\n'){if(c==='\r'&&input[i+1]==='\n')i++;pushRow();continue;}
+  if(state==='closed')throw invalid('expected the delimiter or line end after the closing quote.');
+  if(c==='"'){if(state!=='start')throw invalid('an unquoted field contains a double quote.');state='quote';}
+  else{cell+=c;state='bare';}
+ }
+ if(state==='quote')throw invalid('close the quoted field.');
+ if(row.length||state!=='start')pushRow();
+ if(!rows.length)throw Error('Enter a table with at least one record.');
+ return rows;
+}
+function changeTableDelimiter(source:string){
+ const {settings:[from,to],csv}=tableParts(source,2);
+ if(!Object.hasOwn(dialects,from)||!Object.hasOwn(dialects,to)||from===to)throw Error('Choose two different delimiters.');
+ const target=dialects[to],rows=strictDelimited(csv,dialects[from]);
+ const literal=(val:string)=>{
+  const prefix=val.normalize('NFKC');
+  const trimmed=prefix.replace(/^[\p{White_Space}\p{Cf}]*/u,'');
+  // Never silently rewrite private data or prepare spreadsheet formulas for execution.
+  if(/^[\t\r\n]|^[=+@-]/u.test(prefix)||/^[=+@-]/u.test(trimmed)){
+   if(!/^-[0-9]+(?:\.[0-9]+)?$/.test(prefix))return false;
+  }
+  return true;
+ };
+ const output=rows.map((row,i)=>row.map((val,j)=>{
+  if(!literal(val))throw Error('Record '+(i+1)+', field '+(j+1)+' may be read as a spreadsheet formula or begins with a control separator. Correct it in the source or use a plain-text workflow.');
+  return val===''||val.includes(target)||/["\r\n]|^\s|\s$/.test(val)?'"'+val.replace(/"/g,'""')+'"':val;
+ }).join(target)).join('\r\n');
+ return output+'\r\n';
+}
+type FieldKind='text'|'integer'|'decimal'|'date'|'boolean';
+const supportedFieldKinds=new Set<FieldKind>(['text','integer','decimal','date','boolean']);
+function readColumnRules(raw:string){
+ let input:unknown;
+ try{input=JSON.parse(raw);}catch{throw Error('Enter rules as one JSON object. Use the sample format shown below.');}
+ if(!input||typeof input!=='object'||Array.isArray(input)||Object.keys(input).some(k=>!['fields','atMost'].includes(k)))throw Error('Use a JSON object with fields and optionally atMost.');
+ const {fields,atMost=[]}=input as {fields?:unknown;atMost?:unknown};
+ if(!Array.isArray(fields)||!fields.length||fields.length>16||!Array.isArray(atMost)||atMost.length>12)throw Error('Enter 1–16 typed fields and no more than 12 order checks.');
+ const result=new Map<string,{kind:FieldKind;optional:boolean}>();
+ for(const pair of fields){
+  if(!Array.isArray(pair)||pair.length!==2||typeof pair[0]!=='string'||typeof pair[1]!=='string'||!pair[0].trim()||pair[0].length>100||result.has(pair[0]))throw Error('List each field once as ["header","type"].');
+  const [key,type]=pair,optional=type.endsWith('?'),kind=(optional?type.slice(0,-1):type) as FieldKind;
+  if(!supportedFieldKinds.has(kind))throw Error('Choose text, integer, decimal, date, or boolean; add ? for optional values.');
+  result.set(key,{kind,optional});
+ }
+ const orders:[string,string][]=[];
+ for(const check of atMost){
+  if(!Array.isArray(check)||check.length!==2||typeof check[0]!=='string'||typeof check[1]!=='string'||check[0]===check[1])throw Error('List each order check as ["lower header","upper header"].');
+  const a=result.get(check[0])?.kind,b=result.get(check[1])?.kind;
+  const numeric=(kind?:FieldKind)=>kind==='integer'||kind==='decimal';
+  if(!(numeric(a)&&numeric(b)||a==='date'&&b==='date'))throw Error('Order checks must compare two typed numbers or two typed dates.');
+  if(orders.some(pair=>pair[0]===check[0]&&pair[1]===check[1]))throw Error('List each order check once.');
+  orders.push([check[0],check[1]]);
+ }
+ return {fields:result,orders};
+}
+function csvValue(kind:FieldKind,val:string):string|bigint|undefined{
+ if(kind==='text')return val.trim()?val:undefined;
+ if(kind==='boolean')return val==='true'||val==='false'?val:undefined;
+ if(kind==='date'){
+  const m=val.match(/^(\d{4})-(\d{2})-(\d{2})$/);
+  if(!m)return;
+  const [,y,mo,d]=m.map(Number),leap=y%4===0&&(y%100!==0||y%400===0);
+  return y>=1&&mo>=1&&mo<=12&&d>=1&&d<=[31,leap?29:28,31,30,31,30,31,31,30,31,30,31][mo-1]?val:undefined;
+ }
+ const m=val.match(/^(-?)(\d{1,12})(?:\.(\d{1,6}))?$/);
+ if(!m||(kind==='integer'&&m[3]))return;
+ const units=BigInt(m[2]+(m[3]??'').padEnd(6,'0'));
+ return m[1]?-units:units;
+}
+function checkCsvFieldRules(source:string){
+ const {settings:[schema],csv}=tableParts(source,1);
+ if(schema.length>1900)throw Error('Use up to 1,900 characters of rules.');
+ const {fields,orders}=readColumnRules(schema);
+ const [headers,...rows]=strictDelimited(csv,',');
+ if(!rows.length)throw Error('Enter at least one data record below the CSV header.');
+ if(headers.some(v=>!v.trim())||new Set(headers).size!==headers.length)throw Error('Use distinct nonempty CSV headers.');
+ const indices=new Map(headers.map((header,i)=>[header,i]));
+ for(const key of fields.keys())if(!indices.has(key))throw Error('A rule points to a missing header: compare the spelling and case.');
+ const issues:{record:number;columns:string[];problem:string}[]=[];
+ let issueCount=0,invalidRecords=0;
+ for(let i=0;i<rows.length;i++){
+  const before=issueCount;
+  function report(columns:string[],problem:string){
+   if(issueCount<100)issues.push({record:i+1,columns,problem});
+   issueCount++;
+  }
+  const values=new Map<string,bigint|string>();
+  for(const [key,{kind,optional}] of fields){
+   const val=rows[i][indices.get(key)!];
+   if(!val){if(!optional)report([key],'Required value is empty');continue;}
+   const parsed=csvValue(kind,val);
+   if(parsed===undefined)report([key],'Expected '+kind);else values.set(key,parsed);
+  }
+  for(const [a,b] of orders){
+   const first=values.get(a),second=values.get(b);
+   if(first!==undefined&&second!==undefined&&first>second)report([a,b],'First field exceeds second field');
+  }
+  if(issueCount!==before)invalidRecords++;
+ }
+ return pretty({records:rows.length,invalidRecords,issueCount,issues,omitted:issueCount-issues.length});
+}
+tableTool('delimited-text-converter','Delimited text converter','Change comma, tab, semicolon or pipe separators in a quoted table. Keep cell text and multiline values intact.',['Source delimiter','Output delimiter'],'Semicolon\nComma\nid;note\n001;"Moved; late"',changeTableDelimiter);
+tableTool('csv-field-rule-audit','CSV field rule audit','Check CSV field types and same-row relationships, such as a start date after its end date. Reports identify records but omit their values.',['JSON field rules'],'{"fields":[["start","date"],["end","date"]],"atMost":[["start","end"]]}\nstart,end\n2026-12-09,2026-12-10\n2026-12-13,2026-12-11',checkCsvFieldRules,'json');
 
 export const everydayTools:readonly Utility[]=list;
 export const everydayCategories=[...new Set(list.map(t=>t.category))];
