@@ -1,9 +1,9 @@
 reference_url	pdf_studio_path	status
 https://tooladda.online/ats-resume-checker.html		needs-review
-https://tooladda.online/barcode-generator.html	/utilities/barcode-generator	partially-matched-staged
+https://tooladda.online/barcode-generator.html	/utilities/barcode-generator	partially-matched-live
 https://tooladda.online/bingo-card-generator.html		needs-review
 https://tooladda.online/calculators/age-calculator.html		needs-review
-https://tooladda.online/calculators/attendance-calculator.html		needs-review
+https://tooladda.online/calculators/attendance-calculator.html	/planning/attendance-target	partially-matched-live
 https://tooladda.online/calculators/bmi-calculator.html	/utilities/bmi-calculator	slug-match-needs-review
 https://tooladda.online/calculators/calculator.html		needs-review
 https://tooladda.online/calculators/car-loan-calculator.html		needs-review
@@ -48,7 +48,7 @@ https://tooladda.online/cyber-tools/id-card-sheet-generator.html		needs-review
 https://tooladda.online/cyber-tools/luxembourg-invoice-generator.html		needs-review
 https://tooladda.online/developer-tools/htaccess-generator.html		needs-review
 https://tooladda.online/developer-tools/json-formatter.html	/utilities/json-formatter	slug-match-needs-review
-https://tooladda.online/developer-tools/json-to-typescript.html	/utilities/json-to-typescript	partially-matched-staged
+https://tooladda.online/developer-tools/json-to-typescript.html	/utilities/json-to-typescript	partially-matched-live
 https://tooladda.online/developer-tools/json-to-yaml.html		needs-review
 https://tooladda.online/developer-tools/markdown-live-previewer.html		needs-review
 https://tooladda.online/developer-tools/markdown-to-notion.html		needs-review
@@ -69,7 +69,7 @@ https://tooladda.online/game-2048.html		needs-review
 https://tooladda.online/games/checkers.html		needs-review
 https://tooladda.online/games/connect-four.html		needs-review
 https://tooladda.online/games/reversi.html		needs-review
-https://tooladda.online/handwriting-tracing-worksheet.html		needs-review
+https://tooladda.online/handwriting-tracing-worksheet.html	/lab/handwriting-practice	partially-matched-live
 https://tooladda.online/hash-generator.html		needs-review
 https://tooladda.online/heic-converter.html		needs-review
 https://tooladda.online/html-to-pdf.html		needs-review
@@ -128,10 +128,10 @@ https://tooladda.online/qr-code-scanner.html	/utilities/qr-scanner	live-needs-pa
 https://tooladda.online/random-name-picker.html		needs-review
 https://tooladda.online/redact-pdf.html	/tools/redact-pdf	slug-match-needs-review
 https://tooladda.online/regex-tester.html		needs-review
-https://tooladda.online/rent-receipt-generator.html	/business/rent-receipt	partially-matched-staged
+https://tooladda.online/rent-receipt-generator.html	/business/rent-receipt	partially-matched-live
 https://tooladda.online/resume-builder.html		needs-review
 https://tooladda.online/robots-txt-generator.html	/utilities/robots-txt-generator	slug-match-needs-review
-https://tooladda.online/salary-slip-generator.html	/business/salary-slip	partially-matched-staged
+https://tooladda.online/salary-slip-generator.html	/business/salary-slip	partially-matched-live
 https://tooladda.online/scientific-calculator.html		needs-review
 https://tooladda.online/screen-ruler.html		needs-review
 https://tooladda.online/signature-resizer.html		needs-review
@@ -157,7 +157,7 @@ https://tooladda.online/utm-builder.html		needs-review
 https://tooladda.online/uuid-generator.html	/utilities/uuid-generator	slug-match-needs-review
 https://tooladda.online/website-seo-checker.html		needs-review
 https://tooladda.online/whatsapp-chat-analyzer.html		needs-review
-https://tooladda.online/worksheet-generator.html		needs-review
+https://tooladda.online/worksheet-generator.html	/utilities/arithmetic-worksheet-maker	partially-matched-staged
 https://tooladda.online/xml-to-json-converter.html		needs-review
 https://toolsadda.com/add-pdf-bookmarks	/tools/add-pdf-bookmarks	slug-match-needs-review
 https://toolsadda.com/adsense-calculator		needs-review
@@ -300,7 +300,7 @@ https://toolsadda.com/loan-calculator		needs-review
 https://toolsadda.com/lorem-ipsum-generator		needs-review
 https://toolsadda.com/lumpsum-calculator		needs-review
 https://toolsadda.com/margin-calculator		needs-review
-https://toolsadda.com/markdown-screenshot	/utilities/markdown-to-png	partially-matched-staged
+https://toolsadda.com/markdown-screenshot	/utilities/markdown-to-png	partially-matched-live
 https://toolsadda.com/markdown-to-html		needs-review
 https://toolsadda.com/markdown-to-pdf	/tools/markdown-to-pdf	slug-match-needs-review
 https://toolsadda.com/md5-generator		needs-review

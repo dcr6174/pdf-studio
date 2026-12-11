@@ -1,9 +1,12 @@
+import './verify-local-media.mjs';
 import './verify-srt-clip-and-copy.mjs';
 import {csvHeaderGuides} from '../lib/csv-header-guides.ts';
 import {subtitleRepairGuides} from '../lib/subtitle-repair-guides.ts';
 import assert from 'node:assert/strict';
 import './verify-subtitle-offset.mjs';
 import './verify-png-metadata-audit.mjs';
+import './verify-png-production-tools.mjs';
+import './verify-pdf-declarations.mjs';
 import './verify-pdf-print-bleed.mjs';
 import './verify-pdf-structure-reviews.mjs';
 import './verify-pdf-resource-audits.mjs';
@@ -11,10 +14,19 @@ import {fileTools,runFileTool,searchFileTools} from '../lib/file-tools.ts';
 import {everydayTools} from '../lib/everyday-tools.ts';
 const make=(value,name='sample.txt')=>new File([value],name);
 const run=runFileTool;
-assert.equal(fileTools.length,41);
+assert.equal(fileTools.length,53);
 assert.equal(new Set([...fileTools,...everydayTools].map(t=>t.slug)).size,fileTools.length+everydayTools.length,'all utility routes unique');
 assert.equal(new Set([...fileTools,...everydayTools].map(t=>t.description)).size,fileTools.length+everydayTools.length,'all descriptions unique');
-for(const t of fileTools){if(t.browserOnly){assert.ok(['pptx-text-to-pdf','pptx-visual-to-pdf','docx-page-setup-audit','docx-structured-to-pdf','docx-to-markdown'].includes(t.slug));assert.ok(t.sample()[0].name.endsWith(t.slug.startsWith('docx-')?'.docx':'.pptx'));continue;}const r=await run(t.slug,t.sample());assert.ok(r.summary,t.slug);if(r.download){assert.ok(r.filename?.startsWith('pdf-studio-'),t.slug);assert.ok(r.download instanceof Blob);}}
+const browserSamples={
+ 'pptx-text-to-pdf':['.pptx'],'pptx-visual-to-pdf':['.pptx'],'pptx-slide-outline':['.pptx'],
+ 'docx-page-setup-audit':['.docx'],'docx-structured-to-pdf':['.docx'],'docx-to-markdown':['.docx'],'docx-revision-audit':['.docx'],
+ 'xlsx-formula-inventory':['.xlsx'],'png-transparent-margin-audit':['.png'],'sprite-atlas-frame-extractor':['.png','.json'],
+};
+for(const t of fileTools){
+ if(t.browserOnly){assert.deepEqual(t.sample().map(file=>file.name.slice(file.name.lastIndexOf('.'))),browserSamples[t.slug],t.slug);continue;}
+ const r=await run(t.slug,t.sample());assert.ok(r.summary,t.slug);
+ if(r.download){assert.ok(r.filename?.startsWith('pdf-studio-'),t.slug);assert.ok(r.download instanceof Blob);}
+}
 assert.equal((await run('file-sha-256',[make('abc')])).summary,'ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad');
 assert.equal((await run('file-sha-384',[make('abc')])).summary,'cb00753f45a35e8bb5a03d699ac65007272c32ab0eded1631a8b605a43ff5bed8086072ba1e7cc2358baeca134c825a7');
 assert.equal((await run('file-sha-512',[make('abc')])).summary,'ddaf35a193617abacc417349ae20413112e6fa4e89a97ea20a9eeee64b55d39a2192992a274fc1a836ba3c23a3feebbd454d4423643ce80e2a9ac94fa54ca49f');

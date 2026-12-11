@@ -62,7 +62,7 @@ https://jellykit.site/tools/clamp-generator/	developer,design		needs-review
 https://jellykit.site/tools/code-point-converter/	developer		needs-review
 https://jellykit.site/tools/code-to-image/	developer,design,social		needs-review
 https://jellykit.site/tools/color-blindness-simulator/	images,design		needs-review
-https://jellykit.site/tools/color-extractor/	images,design	/utilities/image-palette	partially-matched-staged
+https://jellykit.site/tools/color-extractor/	images,design	/utilities/image-palette	partially-matched-live
 https://jellykit.site/tools/color-tools/	developer,design		needs-review
 https://jellykit.site/tools/colorize-image/	images		needs-review
 https://jellykit.site/tools/commission-calculator/	business		needs-review
@@ -110,7 +110,7 @@ https://jellykit.site/tools/decrypt-text/	text,security		needs-review
 https://jellykit.site/tools/dice-roller/	utilities		needs-review
 https://jellykit.site/tools/diff-checker/	developer		needs-review
 https://jellykit.site/tools/discount-calculator/	utilities	/utilities/discount-calculator	slug-match-needs-review
-https://jellykit.site/tools/docx-to-pdf/	pdf	/utilities/docx-structured-to-pdf	partially-matched-staged
+https://jellykit.site/tools/docx-to-pdf/	pdf	/utilities/docx-structured-to-pdf	partially-matched-live
 https://jellykit.site/tools/dot-case/	developer,text		needs-review
 https://jellykit.site/tools/dpi-calculator/	design,utilities		needs-review
 https://jellykit.site/tools/dtmf-generator/	media		needs-review
@@ -118,7 +118,7 @@ https://jellykit.site/tools/duotone-generator/	images		needs-review
 https://jellykit.site/tools/duplicate-files/	files	/utilities/find-duplicate-files	source-match
 https://jellykit.site/tools/duplicate-word-finder/	text	/utilities/adjacent-word-finder	partial
 https://jellykit.site/tools/duration-calculator/	utilities		needs-review
-https://jellykit.site/tools/ean-barcode/	utilities	/utilities/barcode-generator	partially-matched-staged
+https://jellykit.site/tools/ean-barcode/	utilities	/utilities/barcode-generator	partially-matched-live
 https://jellykit.site/tools/edge-detection/	images		needs-review
 https://jellykit.site/tools/electricity-cost-calculator/	utilities		needs-review
 https://jellykit.site/tools/emboss-image/	images		needs-review
@@ -126,8 +126,8 @@ https://jellykit.site/tools/emi-calculator/	utilities	/utilities/emi-calculator	
 https://jellykit.site/tools/encrypt-file/	files,security		needs-review
 https://jellykit.site/tools/encrypt-text/	text,security		needs-review
 https://jellykit.site/tools/exif-remover/	security		needs-review
-https://jellykit.site/tools/exif-viewer/	security	/utilities/jpeg-exif-audit	partially-matched-staged
-https://jellykit.site/tools/expense-report/	business	/business/expense-report	staged-not-live
+https://jellykit.site/tools/exif-viewer/	security	/utilities/jpeg-exif-audit	partially-matched-live
+https://jellykit.site/tools/expense-report/	business	/business/expense-report	live-needs-parity-review
 https://jellykit.site/tools/exponent-calculator/	utilities		needs-review
 https://jellykit.site/tools/extract-audio/	media		needs-review
 https://jellykit.site/tools/extract-emails/	text	/utilities/extract-emails	slug-match-needs-review
@@ -192,7 +192,7 @@ https://jellykit.site/tools/hue-shift/	images		needs-review
 https://jellykit.site/tools/image-border/	images	/lab/image-border	slug-match-needs-review
 https://jellykit.site/tools/image-color-blindness/	images	/utilities/image-color-vision	partial
 https://jellykit.site/tools/image-combine/	images		needs-review
-https://jellykit.site/tools/image-compare/	images	/utilities/image-compare	partially-matched-staged
+https://jellykit.site/tools/image-compare/	images	/utilities/image-compare	partially-matched-live
 https://jellykit.site/tools/image-compress/	images		needs-review
 https://jellykit.site/tools/image-convert/	images		needs-review
 https://jellykit.site/tools/image-crop/	images	/lab/image-crop	slug-match-needs-review
@@ -202,7 +202,7 @@ https://jellykit.site/tools/image-filters/	images		needs-review
 https://jellykit.site/tools/image-flip/	images		needs-review
 https://jellykit.site/tools/image-metadata/	images,security		needs-review
 https://jellykit.site/tools/image-optimizer/	images		needs-review
-https://jellykit.site/tools/image-palette/	images,design	/utilities/image-palette	partially-matched-staged
+https://jellykit.site/tools/image-palette/	images,design	/utilities/image-palette	partially-matched-live
 https://jellykit.site/tools/image-pixelate/	images	/lab/image-pixelate	slug-match-needs-review
 https://jellykit.site/tools/image-redact/	images,security		needs-review
 https://jellykit.site/tools/image-resize/	images		needs-review
@@ -220,7 +220,7 @@ https://jellykit.site/tools/instagram-post-image/	social		needs-review
 https://jellykit.site/tools/instagram-story-image/	social		needs-review
 https://jellykit.site/tools/invert-image/	images		needs-review
 https://jellykit.site/tools/invoice-generator/	business	/business/invoice	partial
-https://jellykit.site/tools/invoice-hours/	business	/utilities/billable-session-summary	partially-matched-staged
+https://jellykit.site/tools/invoice-hours/	business	/utilities/billable-session-summary	partially-matched-live
 https://jellykit.site/tools/ip-converter/	developer		needs-review
 https://jellykit.site/tools/ip-range-to-cidr/	developer		needs-review
 https://jellykit.site/tools/ipv6-calculator/	developer		needs-review
@@ -229,7 +229,7 @@ https://jellykit.site/tools/italic-text-generator/	text,social		needs-review
 https://jellykit.site/tools/javascript-playground/	developer		needs-review
 https://jellykit.site/tools/jpg-to-png/	images	/lab/jpg-to-png	slug-match-needs-review
 https://jellykit.site/tools/jpg-to-webp/	images		needs-review
-https://jellykit.site/tools/json-diff/	data,developer	/utilities/json-structural-diff	partially-matched-staged
+https://jellykit.site/tools/json-diff/	data,developer	/utilities/json-structural-diff	partially-matched-live
 https://jellykit.site/tools/json-escape/	data,developer		needs-review
 https://jellykit.site/tools/json-flatten/	data,developer		needs-review
 https://jellykit.site/tools/json-formatter/	data,developer	/utilities/json-formatter	slug-match-needs-review
@@ -240,7 +240,7 @@ https://jellykit.site/tools/json-sort-keys/	data,developer	/utilities/json-sort-
 https://jellykit.site/tools/json-studio/	data,developer	/utilities/json-formatter	partial
 https://jellykit.site/tools/json-to-csv/	data	/utilities/json-to-csv	slug-match-needs-review
 https://jellykit.site/tools/json-to-sql/	data,developer		needs-review
-https://jellykit.site/tools/json-to-typescript/	data,developer	/utilities/json-to-typescript	partially-matched-staged
+https://jellykit.site/tools/json-to-typescript/	data,developer	/utilities/json-to-typescript	partially-matched-live
 https://jellykit.site/tools/json-unescape/	data,developer		needs-review
 https://jellykit.site/tools/json-unflatten/	data,developer		needs-review
 https://jellykit.site/tools/json-validator/	data,developer	/utilities/json-validator	slug-match-needs-review
@@ -296,7 +296,7 @@ https://jellykit.site/tools/octal-converter/	developer		needs-review
 https://jellykit.site/tools/og-image-maker/	developer,social		needs-review
 https://jellykit.site/tools/pace-calculator/	utilities	/utilities/pace-calculator	slug-match-needs-review
 https://jellykit.site/tools/packing-slip/	business	/business/packing-slip	partial
-https://jellykit.site/tools/palette-generator/	design	/utilities/color-harmony	partially-matched-staged
+https://jellykit.site/tools/palette-generator/	design	/utilities/color-harmony	partially-matched-live
 https://jellykit.site/tools/paragraph-counter/	text	/utilities/paragraph-counter	slug-match-needs-review
 https://jellykit.site/tools/pascal-case/	developer,text	/utilities/pascal-case	slug-match-needs-review
 https://jellykit.site/tools/passphrase-generator/	security		needs-review
@@ -323,7 +323,7 @@ https://jellykit.site/tools/pdf-flatten/	pdf	/tools/flatten-pdf-form-fields	sour
 https://jellykit.site/tools/pdf-fonts/	pdf	/utilities/pdf-font-resource-inspector	partial
 https://jellykit.site/tools/pdf-header-footer/	pdf	/tools/headers-and-footers	source-match
 https://jellykit.site/tools/pdf-images/	images,pdf	/tools/extract-pdf-images	source-match
-https://jellykit.site/tools/pdf-inspector/	pdf		needs-review
+https://jellykit.site/tools/pdf-inspector/	pdf	/tools/edit-metadata	live-needs-parity-review
 https://jellykit.site/tools/pdf-interleave/	pdf	/tools/alternate-and-mix	source-match
 https://jellykit.site/tools/pdf-margins/	pdf		needs-review
 https://jellykit.site/tools/pdf-merge/	pdf	/tools/merge-pdf	source-match
@@ -371,7 +371,7 @@ https://jellykit.site/tools/png-to-jpg/	images	/lab/png-to-jpg	slug-match-needs-
 https://jellykit.site/tools/png-to-webp/	images		needs-review
 https://jellykit.site/tools/pomodoro-timer/	utilities		needs-review
 https://jellykit.site/tools/posterize-image/	images		needs-review
-https://jellykit.site/tools/pptx-to-pdf/	pdf	/utilities/pptx-visual-to-pdf	partially-matched-staged
+https://jellykit.site/tools/pptx-to-pdf/	pdf	/utilities/pptx-visual-to-pdf	partially-matched-live
 https://jellykit.site/tools/prime-checker/	utilities		needs-review
 https://jellykit.site/tools/profile-picture-maker/	social		needs-review
 https://jellykit.site/tools/profit-margin/	business	/utilities/profit-margin	slug-match-needs-review
@@ -473,7 +473,7 @@ https://jellykit.site/tools/temperature-converter/	utilities		needs-review
 https://jellykit.site/tools/text-analyzer/	text		needs-review
 https://jellykit.site/tools/text-cleaner/	text		needs-review
 https://jellykit.site/tools/text-diff/	text		needs-review
-https://jellykit.site/tools/text-favicon/	images,design	/utilities/text-favicon	partially-matched-staged
+https://jellykit.site/tools/text-favicon/	images,design	/utilities/text-favicon	partially-matched-live
 https://jellykit.site/tools/text-redactor/	text,security		needs-review
 https://jellykit.site/tools/text-shadow-generator/	design		needs-review
 https://jellykit.site/tools/text-to-pdf/	pdf,text		needs-review
@@ -495,10 +495,10 @@ https://jellykit.site/tools/unicode-inspector/	developer,text	/utilities/invisib
 https://jellykit.site/tools/unit-converter/	utilities		needs-review
 https://jellykit.site/tools/unit-price/	utilities		needs-review
 https://jellykit.site/tools/unix-timestamp/	developer,utilities		needs-review
-https://jellykit.site/tools/upc-barcode/	utilities	/utilities/barcode-generator	partially-matched-staged
+https://jellykit.site/tools/upc-barcode/	utilities	/utilities/barcode-generator	partially-matched-live
 https://jellykit.site/tools/uppercase/	developer,text	/utilities/uppercase	slug-match-needs-review
 https://jellykit.site/tools/upside-down-text/	text,social		needs-review
-https://jellykit.site/tools/url-cleaner/	developer,social,security	/utilities/link-tracking-cleaner	partially-matched-staged
+https://jellykit.site/tools/url-cleaner/	developer,social,security	/utilities/link-tracking-cleaner	partially-matched-live
 https://jellykit.site/tools/url-decoder/	developer		needs-review
 https://jellykit.site/tools/url-encoder/	developer		needs-review
 https://jellykit.site/tools/url-parser/	developer	/utilities/url-parser	slug-match-needs-review
@@ -512,7 +512,7 @@ https://jellykit.site/tools/video-compress/	media		needs-review
 https://jellykit.site/tools/video-converter/	media		needs-review
 https://jellykit.site/tools/video-crop/	media		needs-review
 https://jellykit.site/tools/video-frames/	media	/media/video-frame-capture	partial
-https://jellykit.site/tools/video-inspector/	media		needs-review
+https://jellykit.site/tools/video-inspector/	media	/utilities/mp4-track-inspector	partial
 https://jellykit.site/tools/video-resize/	media		needs-review
 https://jellykit.site/tools/video-rotate/	media		needs-review
 https://jellykit.site/tools/video-speed/	media		needs-review

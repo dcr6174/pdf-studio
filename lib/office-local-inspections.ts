@@ -1,0 +1,206 @@
+import JSZip from 'jszip';
+import {readConventionalDocx} from './docx-page-setup';
+
+const MiB=1024*1024;
+const rel='http://schemas.openxmlformats.org/officeDocument/2006/relationships';
+const pkg='http://schemas.openxmlformats.org/package/2006/relationships';
+const ct='http://schemas.openxmlformats.org/package/2006/content-types';
+const p='http://schemas.openxmlformats.org/presentationml/2006/main';
+const a='http://schemas.openxmlformats.org/drawingml/2006/main';
+const x='http://schemas.openxmlformats.org/spreadsheetml/2006/main';
+const w='http://schemas.openxmlformats.org/wordprocessingml/2006/main';
+const mc='http://schemas.openxmlformats.org/markup-compatibility/2006';
+const children=(el:Element,ns:string,name:string)=>Array.from(el.children).filter(e=>e.namespaceURI===ns&&e.localName===name);
+function exactlyOne(el:Element,ns:string,name:string){
+ const options=children(el,ns,name);
+ if(options.length!==1)throw Error('Office XML is missing a required element, or defines it more than once.');
+ return options[0];
+}
+
+function directory(input:Uint8Array){
+ const view=new DataView(input.buffer,input.byteOffset,input.byteLength);
+ for(let end=input.length-22;end>=Math.max(0,input.length-65557);end--){
+  if(view.getUint32(end,true)!==0x06054b50||end+22+view.getUint16(end+20,true)!==input.length)continue;
+  const count=view.getUint16(end+10,true),start=view.getUint32(end+16,true);
+  if(!count||count>500||view.getUint16(end+4,true)||view.getUint16(end+6,true)||view.getUint16(end+8,true)!==count||start+view.getUint32(end+12,true)!==end)break;
+  let pos=start;
+  for(let i=0;i<count;i++){
+   if(pos+46>end||view.getUint32(pos,true)!==0x02014b50)throw Error('Invalid Office ZIP directory.');
+   if((view.getUint16(pos+8,true)&0x2041)||![0,8].includes(view.getUint16(pos+10,true))
+    ||[20,24,42].some(off=>view.getUint32(pos+off,true)===0xffffffff)||view.getUint16(pos+34,true)!==0)
+    throw Error('Encrypted or nonstandard Office ZIP packages are not supported.');
+   pos+=46+view.getUint16(pos+28,true)+view.getUint16(pos+30,true)+view.getUint16(pos+32,true);
+  }
+  if(pos===end)return count;
+  break;
+ }
+ throw Error('Choose a standard, unencrypted Office ZIP package with at most 500 entries.');
+}
+type Stream={
+ on(event:'data',listener:(data:Uint8Array)=>void):Stream;
+ on(event:'error',listener:(error:unknown)=>void):Stream;
+ on(event:'end',listener:()=>void):Stream;
+ pause():void;resume():void;
+};
+async function packageReader(input:Uint8Array){
+ if(input.length>8*MiB)throw Error('Choose an Office file up to 8 MiB.');
+ const count=directory(input),zip=await JSZip.loadAsync(input,{createFolders:false});
+ const entries=Object.values(zip.files);
+ if(count!==entries.length||entries.some(e=>(e.unsafeOriginalName!==undefined&&e.unsafeOriginalName!==e.name)||e.name.startsWith('/')||e.name.includes('\\')||e.name.split('/').includes('..')))
+  throw Error('Ambiguous or nonstandard Office component paths.');
+ let total=0;
+ return async function read(path:string,ns:string,root:string){
+  const entry=zip.file(path);
+  if(!entry)throw Error('A required Office XML part is missing.');
+  const text=await new Promise<string>((resolve,reject)=>{
+   const stream=(entry as typeof entry&{internalStream(type:'uint8array'):Stream}).internalStream('uint8array');
+   const decoder=new TextDecoder('utf-8',{fatal:true}),parts:string[]=[];
+   let size=0;
+   stream.on('data',part=>{
+    size+=part.length;total+=part.length;
+    if(size>MiB||total>8*MiB){stream.pause();reject(Error('Office XML exceeds the 1 MiB per-part or 8 MiB total expansion limit.'));return;}
+    try{parts.push(decoder.decode(part,{stream:true}));}catch(e){stream.pause();reject(e);}
+   }).on('error',reject).on('end',()=>{try{parts.push(decoder.decode());resolve(parts.join(''));}catch(e){reject(e);}}).resume();
+  });
+  if(/<!DOCTYPE|<!ENTITY/i.test(text))throw Error('DTD and entity declarations are not supported.');
+  const parsed=new DOMParser().parseFromString(text,'application/xml'),element=parsed.documentElement;
+  if(parsed.getElementsByTagNameNS('*','parsererror').length||element.namespaceURI!==ns||element.localName!==root)
+   throw Error('The package contains malformed or unsupported Office XML.');
+  return element;
+ };
+}
+type Read=Awaited<ReturnType<typeof packageReader>>;
+async function mainPart(read:Read,path:string,type:string){
+ const types=await read('[Content_Types].xml',ct,'Types');
+ const overrides=children(types,ct,'Override').filter(e=>e.getAttribute('PartName')==='/'+path);
+ if(overrides.length!==1||overrides[0].getAttribute('ContentType')!=='application/vnd.openxmlformats-officedocument.'+type+'+xml')
+  throw Error('The package is not the expected non-macro Office document type.');
+ const root=await read('_rels/.rels',pkg,'Relationships');
+ const roots=children(root,pkg,'Relationship').filter(e=>e.getAttribute('Type')===rel+'/officeDocument');
+ if(roots.length!==1||!['', 'Internal'].includes(roots[0].getAttribute('TargetMode')??'')||(roots[0].getAttribute('Target')??'').replace(/^\//,'')!==path)
+  throw Error('The main Office part uses a nonstandard package path.');
+}
+async function ordered(read:Read,mainPath:string,mainNs:string,root:string,list:string,item:string,kind:string,partPattern:RegExp){
+ const doc=await read(mainPath,mainNs,root),parts=children(exactlyOne(doc,mainNs,list),mainNs,item);
+ if(!parts.length||parts.length>80)throw Error('Use an Office document with between 1 and 80 parts.');
+ const split=mainPath.lastIndexOf('/')+1,folder=mainPath.slice(0,split);
+ const relationships=await read(folder+'_rels/'+mainPath.slice(split)+'.rels',pkg,'Relationships');
+ const lookup=new Map<string,Element>();
+ for(const relation of children(relationships,pkg,'Relationship')){
+  const id=relation.getAttribute('Id');
+  if(!id||lookup.has(id))throw Error('Invalid or repeated Office relationship ID.');
+  lookup.set(id,relation);
+ }
+ const seen=new Set<string>();
+ return parts.map(node=>{
+  const relation=lookup.get(node.getAttributeNS(rel,'id')??'');
+  if(!relation||relation.getAttribute('Type')!==rel+'/'+kind||!['','Internal'].includes(relation.getAttribute('TargetMode')??''))
+   throw Error('Unsupported or missing '+kind+' relationship.');
+  const target=relation.getAttribute('Target')??'';
+  const full=target.startsWith('/')?target.slice(1):folder+target;
+  if(!partPattern.test(full)||seen.has(full))throw Error('Unsupported or repeated '+kind+' part path.');
+  seen.add(full);
+  return {node,full};
+ });
+}
+
+const lineSafe=(s:string)=>s.replace(/[\r\n\t]+/g,' ').replace(/[\u0000-\u001f\u007f\u202a-\u202e\u2066-\u2069]/g,'').trim();
+function shapeText(shape:Element){
+ const body=children(shape,p,'txBody')[0];
+ if(!body)return [];
+ return children(body,a,'p').flatMap(par=>{
+  const text=Array.from(par.children).map(el=>{
+   if(el.namespaceURI!==a)return '';
+   if(el.localName==='br')return ' ';
+   if(!['r','fld'].includes(el.localName))return '';
+   return children(el,a,'t')[0]?.textContent??'';
+  }).join('');
+  const value=lineSafe(text);
+  return value?[value]:[];
+ });
+}
+export async function powerpointOutline(input:Uint8Array){
+ const read=await packageReader(input);
+ await mainPart(read,'ppt/presentation.xml','presentationml.presentation.main');
+ const parts=await ordered(read,'ppt/presentation.xml',p,'presentation','sldIdLst','sldId','slide',/^ppt\/slides\/slide\d+\.xml$/);
+ let output='';
+ for(let i=0;i<parts.length;i++){
+  const slide=await read(parts[i].full,p,'sld'),tree=exactlyOne(exactlyOne(slide,p,'cSld'),p,'spTree');
+  const hidden=['0','false'].includes(slide.getAttribute('show')??'');
+  const headings:string[]=[],body:string[]=[];
+  const pending=[...Array.from(tree.children)].reverse();
+  while(pending.length){
+   const node=pending.pop()!;
+   if(node.namespaceURI!==p)continue;
+   if(node.localName==='grpSp'){for(let j=node.children.length-1;j>=0;j--)pending.push(node.children[j]);continue;}
+   if(node.localName!=='sp')continue;
+   const ph=children(node,p,'nvSpPr').flatMap(e=>children(e,p,'nvPr')).flatMap(e=>children(e,p,'ph'))[0]?.getAttribute('type');
+   const target=ph==='title'||ph==='ctrTitle'?headings:body;
+   for(const line of shapeText(node))target.push(line);
+  }
+  const section=[`Slide ${i+1}${hidden?' [hidden]':''}${headings.length?': '+headings.join(' / '):''}`,...(body.length?body.map(t=>'• '+t):headings.length?[]:['[No supported shape text]'])].join('\n');
+  output+=(output?'\n\n':'')+section;
+  if(output.length>128000)throw Error('The editable outline exceeds 128,000 characters.');
+ }
+ return output+'\n';
+}
+
+export async function spreadsheetFormulaInventory(input:Uint8Array){
+ const read=await packageReader(input);
+ await mainPart(read,'xl/workbook.xml','spreadsheetml.sheet.main');
+ const parts=await ordered(read,'xl/workbook.xml',x,'workbook','sheets','sheet','worksheet',/^xl\/worksheets\/sheet\d+\.xml$/);
+ const sheets=[];
+ let total=0;
+ for(const {node,full} of parts){
+  const sheet=await read(full,x,'worksheet'),formulas:Record<string,number>={normal:0,shared:0,array:0,dataTable:0,other:0},locations:string[]=[];
+  let count=0;
+  for(const row of children(exactlyOne(sheet,x,'sheetData'),x,'row')){
+   for(const cell of children(row,x,'c')){
+    const f=children(cell,x,'f');
+    if(!f.length)continue;
+    const addr=cell.getAttribute('r')??'';
+    if(f.length!==1||!/^[A-Z]{1,3}[1-9][0-9]{0,6}$/.test(addr))throw Error('A formula cell is missing its conventional Excel address or has duplicate formula records.');
+    const kind=f[0].getAttribute('t')??'normal';
+    const key=Object.hasOwn(formulas,kind)?kind:'other';
+    formulas[key]++;
+    if(locations.length<40)locations.push(addr);
+    count++;
+   }
+  }
+  total+=count;
+  const name=node.getAttribute('name')??'';
+  const state=node.getAttribute('state')??'visible';
+  if(!name||name.length>31||!['visible','hidden','veryHidden'].includes(state))throw Error('A worksheet has an unsupported name or visibility state.');
+  sheets.push({name,state,formulaRecords:count,kinds:formulas,firstLocations:locations,omittedLocations:count-locations.length});
+ }
+ return JSON.stringify({formulaRecords:total,sheets},null,2)+'\n';
+}
+
+const revisionKind=new Map([
+ ['ins','insertions'],['del','deletions'],['moveFrom','moveFrom'],['moveTo','moveTo'],
+ ['rPrChange','propertyChanges'],['pPrChange','propertyChanges'],['tblPrChange','propertyChanges'],
+ ['tblPrExChange','propertyChanges'],['tblGridChange','propertyChanges'],['trPrChange','propertyChanges'],
+ ['tcPrChange','propertyChanges'],['sectPrChange','propertyChanges'],['numberingChange','propertyChanges'],
+ ['cellIns','cellChanges'],['cellDel','cellChanges'],['cellMerge','cellChanges'],
+]);
+export async function wordRevisionAudit(input:Uint8Array){
+ const {body}=await readConventionalDocx(input);
+ const counts:Record<string,number>={insertions:0,deletions:0,moveFrom:0,moveTo:0,propertyChanges:0,cellChanges:0};
+ const firstLocations: {bodyBlock:number;marker:string}[]=[];
+ let total=0;
+ for(let index=0;index<body.children.length;index++){
+  const pending=[body.children[index]];
+  while(pending.length){
+   const node=pending.pop()!;
+   if(node.namespaceURI===mc&&node.localName==='AlternateContent')throw Error('Alternate-content Word markup cannot be audited reliably.');
+   if(node.namespaceURI===w&&['txbxContent','altChunk'].includes(node.localName))continue;
+   const key=node.namespaceURI===w?revisionKind.get(node.localName):undefined;
+   if(key){
+    counts[key]++;total++;
+    if(firstLocations.length<60)firstLocations.push({bodyBlock:index+1,marker:node.localName});
+   }
+   for(let j=node.children.length-1;j>=0;j--)pending.push(node.children[j]);
+  }
+ }
+ return JSON.stringify({scope:'Main document body only',markerCount:total,counts,firstLocations,omittedLocations:total-firstLocations.length},null,2)+'\n';
+}

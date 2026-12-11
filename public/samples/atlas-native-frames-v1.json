@@ -1,0 +1,21 @@
+{
+  "image": "sprite-sheet.png",
+  "width": 16,
+  "height": 12,
+  "frames": [
+    {
+      "key": "badge",
+      "x": 2,
+      "y": 3,
+      "width": 10,
+      "height": 7
+    },
+    {
+      "key": "gutter",
+      "x": 0,
+      "y": 0,
+      "width": 2,
+      "height": 3
+    }
+  ]
+}

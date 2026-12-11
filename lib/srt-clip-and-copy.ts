@@ -75,3 +75,45 @@ export function replaceSrtText(source:string,edited:string){
  }));
  return {text,cues:original.length,changed};
 }
+
+function timestampInput(values:number[]){
+ if(values.some(n=>!Number.isSafeInteger(n)||n<0||n>maxTime))throw Error('Enter whole milliseconds between 0 and 35,999,999,999.');
+}
+export function adjustSrtDrift(source:string,oldFirst:number,oldLast:number,newFirst:number,newLast:number){
+ timestampInput([oldFirst,oldLast,newFirst,newLast]);
+ if(oldFirst>=oldLast||newFirst>=newLast)throw Error('Enter two increasing times for the original track and two increasing times for the destination.');
+ const anchored=BigInt(oldLast-oldFirst),destination=BigInt(newLast-newFirst);
+ function apply(value:number){
+  const numerator=BigInt(newFirst)*anchored+(BigInt(value)-BigInt(oldFirst))*destination;
+  if(numerator<BigInt(0))throw Error('A corrected time would be negative. Choose different anchors.');
+  const mapped=Number((numerator+anchored/BigInt(2))/anchored);
+  if(mapped>maxTime)throw Error('A corrected time is above the supported range.');
+  return mapped;
+ }
+ let adjusted=0;
+ const original=cues(source);
+ const text=output(original.map(cue=>{
+  const start=apply(cue.start),end=apply(cue.end);
+  if(end<=start)throw Error('The correction would leave a cue shorter than one millisecond.');
+  if(start!==cue.start||end!==cue.end)adjusted++;
+  return cue.id+'\n'+stamp(start)+' --> '+stamp(end)+cue.settings+'\n'+cue.text;
+ }));
+ return {text,adjusted,count:original.length};
+}
+export function srtCaptionFreeIntervals(source:string,endMs:number,minimumMs:number){
+ timestampInput([endMs,minimumMs]);
+ if(endMs<1||minimumMs<1||minimumMs>endMs)throw Error('Use a positive video end and a minimum gap no longer than the video.');
+ const ordered=cues(source).sort((a,b)=>a.start-b.start);
+ if(ordered.some(c=>c.end>endMs))throw Error('At least one cue ends after the supplied video end.');
+ const gaps:{startMs:number;endMs:number;durationMs:number}[]=[];
+ let cursor=0,captionFreeMs=0;
+ function record(end:number){
+  if(end<=cursor)return;
+  const durationMs=end-cursor;
+  captionFreeMs+=durationMs;
+  if(durationMs>=minimumMs)gaps.push({startMs:cursor,endMs:end,durationMs});
+ }
+ for(const cue of ordered){record(cue.start);cursor=Math.max(cursor,cue.end);}
+ record(endMs);
+ return {endMs,minimumMs,cueCount:ordered.length,captionFreeMs,gaps};
+}

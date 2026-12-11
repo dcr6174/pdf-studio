@@ -33,11 +33,14 @@ const {delimitedDataGuides}=await import(asModule(await readFile(new URL('lib/de
 const {privacyNetworkGuides}=await import(asModule(await readFile(new URL('lib/privacy-network-guides.ts',root),'utf8')));
 const {subtitleOffsetGuides}=await import(asModule(await readFile(new URL('lib/subtitle-offset-guides.ts',root),'utf8')));
 const {srtTrackGuides}=await import(asModule(await readFile(new URL('lib/srt-track-guides.ts',root),'utf8')));
+const {localMediaGuides}=await import(asModule(await readFile(new URL('lib/local-media-guides.ts',root),'utf8')));
 const {srtClipCopyGuides}=await import(asModule(await readFile(new URL('lib/srt-clip-and-copy-guides.ts',root),'utf8')));
 const {srtReadingLoadGuides}=await import(asModule(await readFile(new URL('lib/srt-reading-load-guides.ts',root),'utf8')));
 const {subtitleRepairGuides}=await import(asModule(await readFile(new URL('lib/subtitle-repair-guides.ts',root),'utf8')));
+const {pngProductionGuides}=await import(asModule(await readFile(new URL('lib/png-production-guides.ts',root),'utf8')));
 const {pngMetadataGuides}=await import(asModule(await readFile(new URL('lib/png-metadata-guides.ts',root),'utf8')));
 const {docxStructuredGuides}=await import(asModule(await readFile(new URL('lib/docx-structured-guides.ts',root),'utf8')));
+const {officeInspectionGuides}=await import(asModule(await readFile(new URL('lib/office-local-inspection-guides.ts',root),'utf8')));
 const {docxMarkdownGuides}=await import(asModule(await readFile(new URL('lib/docx-markdown-guides.ts',root),'utf8')));
 const {docxPageSetupGuides}=await import(asModule(await readFile(new URL('lib/docx-page-setup-guides.ts',root),'utf8')));
 const {powerpointVisualGuides}=await import(asModule(await readFile(new URL('lib/powerpoint-visual-guides.ts',root),'utf8')));
@@ -92,11 +95,23 @@ const {imageProofTools,imageProofGuides}=await import(asModule(await readFile(ne
 const imageProofSources=await Promise.all(['lib/image-proof-info.ts','lib/image-proof.ts','lib/image-compare.ts','components/image-proof.tsx','components/image-proof-page.tsx','components/image-proof.css'].map(path=>readFile(new URL(path,root),'utf8')));
 for(const tool of imageProofTools)pages.push({path:'/utilities/'+tool.slug,content:imageProofSources.join('')+await readFile(new URL('app/utilities/'+tool.slug+'/page.tsx',root),'utf8')});
 pages.push(...imageProofGuides.map(g=>({path:'/utilities/guides/'+g.slug,content:JSON.stringify(g)})));
-pages.push(...[...designCalendarGuides,...practicalUtilityGuides,...csvPseudonymizerGuides,...privacyNetworkGuides,...subtitleRepairGuides,...subtitleOffsetGuides,...csvHeaderGuides,...jpegExifGuides,...powerpointVisualGuides,...localDataGuides,...textScheduleGuides,...proofPlanningGuides,...docxPageSetupGuides,...pngMetadataGuides,...srtReadingLoadGuides,...pdfPrintBleedGuides,...srtTrackGuides,...pdfStructureGuides,...docxStructuredGuides,...delimitedDataGuides,...srtClipCopyGuides,...docxMarkdownGuides,...pdfResourceAuditGuides].map(g=>({path:'/utilities/guides/'+g.slug,content:JSON.stringify(g)})));
+pages.push(...[...designCalendarGuides,...practicalUtilityGuides,...csvPseudonymizerGuides,...privacyNetworkGuides,...subtitleRepairGuides,...subtitleOffsetGuides,...csvHeaderGuides,...jpegExifGuides,...powerpointVisualGuides,...localDataGuides,...textScheduleGuides,...proofPlanningGuides,...docxPageSetupGuides,...pngMetadataGuides,...srtReadingLoadGuides,...pdfPrintBleedGuides,...srtTrackGuides,...pdfStructureGuides,...docxStructuredGuides,...delimitedDataGuides,...srtClipCopyGuides,...docxMarkdownGuides,...pdfResourceAuditGuides,...localMediaGuides,...officeInspectionGuides,...pngProductionGuides].map(g=>({path:'/utilities/guides/'+g.slug,content:JSON.stringify(g)})));
 const fileEnginePaths={
+ 'mp4-track-inspector':['lib/mp4-track-inspector.ts'],
+ 'srt-drift-correction':['lib/srt-clip-and-copy.ts'],
+ 'srt-caption-free-intervals':['lib/srt-clip-and-copy.ts'],
+ 'pptx-slide-outline':['lib/office-local-inspections.ts'],
+ 'xlsx-formula-inventory':['lib/office-local-inspections.ts'],
+ 'docx-revision-audit':['lib/office-local-inspections.ts','lib/docx-page-setup.ts'],
+ 'png-print-resolution':['lib/png-production-tools.ts','lib/png-metadata-audit.ts'],
+ 'png-transparent-margin-audit':['lib/png-production-tools.ts','lib/png-metadata-audit.ts'],
+ 'sprite-atlas-frame-extractor':['lib/png-production-tools.ts','lib/png-metadata-audit.ts'],
  'srt-clip-excerpt':['lib/srt-clip-and-copy.ts'],
  'srt-replace-cue-text':['lib/srt-clip-and-copy.ts'],
  'pdf-font-resource-inspector':['lib/pdf-resource-audits.ts','lib/pdf-resource-audit-client.ts','lib/pdf-resource-audit.worker.ts'],
+ 'pdf-viewer-page-label-map':['lib/pdf-resource-audits.ts','lib/pdf-resource-audit-client.ts','lib/pdf-resource-audit.worker.ts'],
+ 'pdf-layer-defaults-inspector':['lib/pdf-resource-audits.ts','lib/pdf-resource-audit-client.ts','lib/pdf-resource-audit.worker.ts'],
+ 'pdf-output-intent-audit':['lib/pdf-resource-audits.ts','lib/pdf-resource-audit-client.ts','lib/pdf-resource-audit.worker.ts'],
  'pdf-encoded-size-analyzer':['lib/pdf-resource-audits.ts','lib/pdf-resource-audit-client.ts','lib/pdf-resource-audit.worker.ts'],
  'pdf-annotation-inventory':['lib/pdf-structure-reviews.ts','lib/pdf-structure-client.ts','lib/pdf-structure.worker.ts'],
  'pdf-form-structure-compare':['lib/pdf-structure-reviews.ts','lib/pdf-structure-client.ts','lib/pdf-structure.worker.ts'],
@@ -162,6 +177,13 @@ const csvChartSource=await Promise.all(['lib/csv-chart.ts','components/csv-chart
 const csvChartGuideSource=await readFile(new URL('app/utilities/csv-chart/guides/[slug]/page.tsx',root),'utf8');
 pages.push({path:'/utilities/'+csvChart.slug,content:JSON.stringify(csvChart)+csvChartSource.join('')});
 pages.push(...csvChartGuides.map(guide=>({path:'/utilities/csv-chart/guides/'+guide.slug,content:JSON.stringify(guide)+csvChartGuideSource})));
+const {classroomSheets}=await import(asModule(await readFile(new URL('lib/classroom-sheet-info.ts',root),'utf8')));
+const classroomSource=await Promise.all(['lib/classroom-sheets.ts','components/classroom-workspace.tsx','components/classroom-pages.tsx','app/utilities/arithmetic-worksheet-maker/sheets.css'].map(file=>readFile(new URL(file,root),'utf8')));
+for(const tool of classroomSheets){
+ const base='/utilities/'+tool.slug;
+ pages.push({path:base,content:JSON.stringify(tool)+classroomSource.join('')});
+ pages.push(...tool.guides.map(guide=>({path:base+'/guides/'+guide.slug,content:JSON.stringify(guide)+classroomSource[2]})));
+}
 const {omrSheet,omrGuides}=await import(asModule(await readFile(new URL('lib/omr-sheet-info.ts',root),'utf8')));
 const omrSource=await Promise.all(['lib/omr-sheet.ts','components/omr-sheet-workspace.tsx','app/utilities/omr-sheet-maker/page.tsx','app/utilities/omr-sheet-maker/omr.css'].map(file=>readFile(new URL(file,root),'utf8')));
 const omrGuideSource=await readFile(new URL('app/utilities/omr-sheet-maker/guides/[slug]/page.tsx',root),'utf8');
