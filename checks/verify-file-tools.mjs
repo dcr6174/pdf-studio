@@ -24,10 +24,11 @@ import {fileTools,runFileTool,searchFileTools} from '../lib/file-tools.ts';
 import {everydayTools} from '../lib/everyday-tools.ts';
 const make=(value,name='sample.txt')=>new File([value],name);
 const run=runFileTool;
-assert.equal(fileTools.length,125);
+assert.equal(fileTools.length,133);
 assert.equal(new Set([...fileTools,...everydayTools].map(t=>t.slug)).size,fileTools.length+everydayTools.length,'all utility routes unique');
 assert.equal(new Set([...fileTools,...everydayTools].map(t=>t.description)).size,fileTools.length+everydayTools.length,'all descriptions unique');
 const browserSamples={
+ 'png-fill-enclosed-transparency':['.png'],'png-alpha-histogram':['.png'],'pptx-picture-crop-audit':['.pptx'],'xlsx-hidden-dimension-audit':['.xlsx'],'docx-explicit-page-break-audit':['.docx'],
  'pptx-legacy-comment-count':['.pptx'],'xlsx-print-margins-audit':['.xlsx'],'docx-proofing-language-audit':['.docx'],
  'pptx-show-setup-audit':['.pptx'],'xlsx-custom-view-audit':['.xlsx'],'docx-content-control-audit':['.docx'],
  'png-tile-occupancy':['.png'],'png-exact-color-coverage':['.png'],
@@ -210,3 +211,6 @@ assert.equal(JSON.parse(await (await audit(sample('<s>Hi</s> &lt;3'))).download.
 console.log('PASS: SRT reading load verifies visible clusters, exact duration and threshold, private JSON, malformed/over-limit input and both original guide samples.');
 
 await import('./verify-srt-track-tools.mjs');
+
+await import('./verify-media-repair-b16.mjs');
+await import('./verify-office-batch16.mjs');

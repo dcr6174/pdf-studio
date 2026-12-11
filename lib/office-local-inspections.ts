@@ -1076,3 +1076,97 @@ export async function docxProofingLanguageAudit(input:Uint8Array){
  const sorted=(map:Map<string,number>)=>[...map.keys()].sort().map(tag=>({tag,runs:map.get(tag)!}));
  return {scope:'Direct retained main-body run declarations only; no text, inherited styles, headers or effective proofing.',checkedRuns,directLanguageRuns,noProofOn,noProofOff,languages:{latin:sorted(groups.latin),eastAsia:sorted(groups.eastAsia),bidi:sorted(groups.bidi)}};
 }
+export async function pptxPictureCropAudit(input:Uint8Array){
+ const read=await packageReader(input);
+ await mainPart(read,'ppt/presentation.xml','presentationml.presentation.main');
+ const slides=await ordered(read,'ppt/presentation.xml',p,'presentation','sldIdLst','sldId','slide',/^ppt\/slides\/slide\d+\.xml$/);
+ const audit=[];
+ for(const {full} of slides){
+  const tree=exactlyOne(exactlyOne(await read(full,p,'sld'),p,'cSld'),p,'spTree');
+  const pending=[...tree.children].reverse(),pictures=[];
+  let visited=0;
+  while(pending.length){
+   const node=pending.pop()!;
+   if(++visited>3000)throw Error('At most 3,000 picture and shape nodes per slide are supported.');
+   if(node.namespaceURI!==p)continue;
+   if(node.localName==='grpSp'){pending.push(...Array.from(node.children).reverse());continue;}
+   if(node.localName!=='pic')continue;
+   const rects=children(exactlyOne(node,p,'blipFill'),a,'srcRect');
+   if(rects.length>1)throw Error('A picture repeats its source crop rectangle.');
+   const rect=rects[0];
+   const edge=(side:string)=>{
+    const raw=rect.getAttribute(side)??'0';
+    if(!/^[+-]?\d{1,6}$/.test(raw)||Math.abs(Number(raw))>100000)throw Error('A source crop edge is outside the supported signed ±100% range.');
+    return Number(raw)/1000||0;
+   };
+   pictures.push({picture:pictures.length+1,cropPercent:rect?{left:edge('l'),right:edge('r'),top:edge('t'),bottom:edge('b')}:null});
+  }
+  audit.push({slide:audit.length+1,pictures});
+ }
+ return {scope:'Direct slide pictures and pictures in groups only; stored source rectangle percentages, not the rendered crop. No images, names or links are exported.',slides:audit};
+}
+
+export async function xlsxHiddenDimensionAudit(input:Uint8Array){
+ const read=await packageReader(input);
+ await mainPart(read,'xl/workbook.xml','spreadsheetml.sheet.main');
+ const sheets=await ordered(read,'xl/workbook.xml',x,'workbook','sheets','sheet','worksheet',/^xl\/worksheets\/sheet\d+\.xml$/);
+ const audit=[];
+ const hidden=(node:Element)=>{
+  const raw=node.getAttribute('hidden')??'0';
+  if(!['0','1','false','true'].includes(raw))throw Error('A stored visibility flag is malformed.');
+  return raw==='1'||raw==='true';
+ };
+ const index=(raw:string|null,max:number)=>{
+  if(!raw||!/^\d{1,7}$/.test(raw)||Number(raw)<1||Number(raw)>max)throw Error('A stored row or column index is out of range.');
+  return Number(raw);
+ };
+ for(const {full} of sheets){
+  const ws=await read(full,x,'worksheet'),data=exactlyOne(ws,x,'sheetData');
+  const rows=children(data,x,'row'),defs=children(ws,x,'cols').flatMap(group=>children(group,x,'col'));
+  if(rows.length>10000||defs.length>5000)throw Error('Choose a workbook with at most 10,000 stored rows and 5,000 column declarations per sheet.');
+  const hiddenRows=rows.filter(hidden).map(row=>index(row.getAttribute('r'),1048576));
+  if(new Set(hiddenRows).size!==hiddenRows.length)throw Error('A worksheet repeats a hidden row index.');
+  const hiddenColumnRanges=defs.filter(hidden).map(col=>{
+   const from=index(col.getAttribute('min'),16384),through=index(col.getAttribute('max'),16384);
+   if(through<from)throw Error('A stored column range runs backwards.');
+   return {from,through};
+  });
+  audit.push({sheet:audit.length+1,hiddenRows,hiddenColumnRanges});
+ }
+ return {scope:'Explicit hidden row flags and column ranges in stored worksheet declarations; no cell values, sheet names or inferred effective visibility.',sheets:audit};
+}
+
+export async function docxExplicitPageBreakAudit(input:Uint8Array){
+ const read=await packageReader(input);
+ await mainPart(read,'word/document.xml','wordprocessingml.document.main');
+ const body=exactlyOne(await read('word/document.xml',w,'document'),w,'body');
+ const isRetained=(el:Element)=>{
+  for(let par=el.parentElement,depth=0;par&&par!==body;par=par.parentElement){
+   if(++depth>256)throw Error('The document exceeds the supported nesting depth.');
+   if(par.namespaceURI===mc||(par.namespaceURI===w&&['del','moveFrom','txbxContent'].includes(par.localName)))return false;
+  }
+  return true;
+ };
+ const pars=Array.from(body.getElementsByTagNameNS(w,'p')).filter(isRetained);
+ if(pars.length>6000)throw Error('Choose a document with at most 6,000 retained main-body paragraphs.');
+ const paragraphIndex=new Map(pars.map((par,i)=>[par,{paragraph:i+1,pageBreakBefore:null as boolean|null,manualPageBreaks:0}]));
+ for(const [par,row] of paragraphIndex){
+  const props=children(par,w,'pPr');
+  if(props.length>1)throw Error('A paragraph repeats its property declaration.');
+  const flags=props[0]?children(props[0],w,'pageBreakBefore'):[];
+  if(flags.length>1)throw Error('A paragraph repeats its page-break-before switch.');
+  if(flags[0]){
+   const raw=flags[0].getAttributeNS(w,'val')??'true';
+   if(!['on','off','true','false','1','0'].includes(raw))throw Error('A stored page-break-before switch is malformed.');
+   row.pageBreakBefore=['on','true','1'].includes(raw);
+  }
+ }
+ for(const br of Array.from(body.getElementsByTagNameNS(w,'br'))){
+  if(br.getAttributeNS(w,'type')!=='page'||!isRetained(br))continue;
+  let par=br.parentElement;
+  while(par&&par!==body&&!paragraphIndex.has(par))par=par.parentElement;
+  const row=par&&paragraphIndex.get(par);
+  if(row)row.manualPageBreaks++;
+ }
+ return {scope:'Explicit retained main-body page breaks and paragraph switches only; excludes automatic pagination, inherited styles, rendered break markers and text.',checkedParagraphs:pars.length,paragraphs:[...paragraphIndex.values()].filter(row=>row.pageBreakBefore!==null||row.manualPageBreaks!==0)};
+}

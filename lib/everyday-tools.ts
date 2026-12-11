@@ -699,6 +699,18 @@ function cssSpriteStrip(source:string){
   .sprite-strip { animation: none; }
 }`;
 }
+function cssMeasuringGrid(source:string){
+ if(source.length>80)throw Error('Use four short grid settings.');
+ const fields=source.trim().split(/\s+/);
+ if(fields.length!==4||!fields.slice(0,3).every(x=>/^\d{1,3}$/.test(x)))throw Error('Enter horizontal pitch, vertical pitch, line thickness and a six-digit HEX color.');
+ const [x,y,t]=fields.slice(0,3).map(Number),color=fields[3].toLowerCase();
+ if(x<2||y<2||x>512||y>512||t<1||t>=Math.min(x,y)||!/^#[0-9a-f]{6}$/.test(color))throw Error('Use pitches from 2 to 512, a positive thickness smaller than both pitches, and a six-digit HEX color.');
+ return `background-image: linear-gradient(to right, ${color} 0 ${t}px, transparent ${t}px), linear-gradient(to bottom, ${color} 0 ${t}px, transparent ${t}px);
+background-size: ${x}px ${y}px;
+background-repeat: repeat;`;
+}
+color('css-measuring-grid','CSS Measuring Grid','Draw two sets of intersecting CSS guide lines with independently spaced columns and rows. The cells stay transparent so the grid can sit over a design proof.','16 12 2 #335577',cssMeasuringGrid);
+
 function cssCheckerboardPattern(source:string){
  if(source.length>80)throw Error('Use four short checkerboard settings.');
  const [w,h,a,b,...extra]=source.trim().split(/\s+/);
@@ -1689,6 +1701,69 @@ list.push({slug:'json-array-to-json-lines',title:'JSON Array to JSON Lines',cate
   return [...root.next.values()].map(compact).join('\n')+'\n';
  }
 });
+
+function clearCsvSentinels(source:string){
+ const {settings:[columns,markers],csv}=tableParts(source,2);
+ const {headers,rows}=boundedComparisonTable(csv),chosen=comparisonColumns(headers,columns);
+ const [tokens,...extra]=strictDelimited(markers,',');
+ if(extra.length||tokens.length>20||tokens.some(t=>!t.trim())||new Set(tokens).size!==tokens.length)throw Error('Enter 1–20 distinct nonblank markers on one CSV line.');
+ if(!rows.length)throw Error('Add at least one data record.');
+ const selected=new Set(tokens);
+ for(const row of rows)for(const i of chosen)if(selected.has(row[i]))row[i]='';
+ return writeTable(headers,rows);
+}
+tableTool('csv-clear-null-markers','CSV Null Marker Cleaner','Clear specific literal missing-value markers in selected CSV columns without touching the same text in other fields. Matching is case- and whitespace-sensitive; results keep the original order and headers. This writes empty fields, not SQL NULL.',['Column headers (comma-separated)','Exact markers (comma-separated)'],'score\nN/A,-999\nid,score,note\n001,N/A,N/A\n002,-999,check\n003,0,done',clearCsvSentinels);
+
+function rescaleCsvDecimals(source:string){
+ const {settings:[columnName,factorValue],csv}=tableParts(source,2);
+ const {headers,rows}=boundedComparisonTable(csv),[index]=comparisonColumns(headers,quoteCsv(columnName));
+ const decimal=(text:string)=>{
+  const m=/^([+-]?)([0-9]{1,24})(?:\.([0-9]{1,12}))?$/.exec(text);
+  if(!m)return null;
+  const scale=m[3]?.length??0;
+  return {value:BigInt((m[1]==='-'?'-':'')+m[2]+(m[3]??'')),scale};
+ };
+ const factor=decimal(factorValue.trim());
+ if(!factor)throw Error('Enter a plain decimal scale factor with up to 24 integer and 12 fractional digits.');
+ if(!rows.length)throw Error('Add at least one data record.');
+ for(const [record,row] of rows.entries()){
+  if(row[index]==='')continue;
+  const value=decimal(row[index].trim());
+  if(!value)throw Error('CSV record '+(record+2)+' contains a number outside the supported decimal syntax in the selected column.');
+  const product=factor.value*value.value,scale=factor.scale+value.scale;
+  const absolute=(product<BigInt(0)?-product:product).toString().padStart(scale+1,'0');
+  const frac=scale?absolute.slice(-scale).replace(/0+$/,''):'';
+  row[index]=(product<BigInt(0)?'-':'')+(scale?absolute.slice(0,-scale):absolute)+(frac?'.'+frac:'');
+ }
+ return writeTable(headers,rows);
+}
+tableTool('csv-exact-decimal-rescale','CSV Exact Decimal Rescale','Multiply one CSV column by a plain decimal factor without floating-point rounding. Keeps truly empty fields empty. Rejects invalid fields before any download; leaves other columns alone. No grouping separators, exponents or unit inference.',['Column header','Decimal scale factor'],'amount\n0.01\nid,amount\n001,120\n002,-5\n003,',rescaleCsvDecimals);
+
+function filterNdjsonScalar(raw:string){
+ const {settings:[name,value],csv:source}=tableParts(raw,2);
+ if(!name.trim()||name.length>256)throw Error('Enter one nonblank top-level field name up to 256 characters.');
+ let target:InspectedNode;
+ try{target=inspectJsonTree(value);}catch{throw Error('Enter a JSON scalar, such as true, null, 42 or "ready".');}
+ if(target.kind==='object'||target.kind==='array')throw Error('Enter a JSON scalar, not an array or object.');
+ const rows=source.replace(/^\uFEFF/,'').split(/\r?\n/u);
+ if(rows.at(-1)==='')rows.pop();
+ if(!rows.length||rows.length>2000)throw Error('Use 1–2,000 JSON Lines records.');
+ const selected:string[]=[];
+ for(const [i,line] of rows.entries()){
+  if(line.includes('\r'))throw Error('Line '+(i+1)+' uses a stray carriage return. Use LF or CRLF.');
+  let root:InspectedNode;
+  try{root=inspectJsonTree(line);}catch{throw Error('Line '+(i+1)+' must contain one valid, bounded JSON object with no duplicate keys.');}
+  if(root.kind!=='object')throw Error('Line '+(i+1)+' is not a JSON object.');
+  const field=root.next.get(name);
+  if(field?.kind===target.kind&&field.value===target.value)selected.push(line);
+ }
+ if(!selected.length)throw Error('No record matches that exact field value.');
+ return selected.join('\n')+'\n';
+}
+list.push({slug:'ndjson-scalar-filter',title:'JSON Lines Scalar Filter',category:'Data & spreadsheets',
+ description:'Keep complete JSON Lines object records whose chosen top-level field matches one JSON scalar. Distinguishes null from missing and numbers from strings; numeric spellings match literally. Keeps the selected source lines with LF line endings. Stops on malformed or duplicate-key records.',
+ label:'JSON Lines objects',sample:'stage\n"ready"\n{"id":1,"stage":"ready"}\n{"id":2,"stage":"held"}',
+ run:filterNdjsonScalar,table:{settings:['Top-level field name','Exact JSON scalar'],format:'jsonl'}});
 
 function csvColumnTypeProfile(source:string){
  const {headers,rows}=boundedComparisonTable(source);
@@ -2920,6 +2995,77 @@ export function auditOutlineIndent(source:string){
 add('mask-text-line-range','Text Line Range Masker','Text','Replace whole lines in an inclusive range with a fixed redaction label. Keeps the other lines and their positions. Export a new plain-text copy; review it before sharing.','2-3\nPublic\nInternal\nPrivate\nReady',maskTextLineRange,'Range on line 1, then source text');
 add('extract-markdown-fenced-block','Markdown Fenced Block Extractor','Text','Extract one closed Markdown fenced block by its position, without its fence or language tag. Keeps its content as plain text.','2\n~~~js\nconst a = 1\n~~~\n~~~text\nReady\n~~~',extractMarkdownFence,'Block number on line 1, then Markdown');
 add('outline-indentation-audit','Outline Indentation Audit','Text','Find tab-indented lines, partial levels and jumps in a plain-text outline. Returns line numbers and reasons, not the outline wording.','2\nPlan\n  Review\n      Jump\n Next',auditOutlineIndent,'Spaces per level on line 1, then outline');
+
+function b16AuditLines(source:string){
+ const rows=source.replace(/\r\n?/g,'\n').split('\n');
+ if(!source.trim()||rows.length>5000)throw Error('Paste nonblank text with at most 5,000 lines.');
+ return rows;
+}
+function b16Markdown(source:string){
+ let marker='',count=0;
+ return b16AuditLines(source).flatMap((line,i)=>{
+  const fence=/^ {0,3}(`{3,}|~{3,})(.*)$/.exec(line);
+  if(marker){
+   if(fence&&fence[1][0]===marker&&fence[1].length>=count&&!fence[2].trim()){marker='';count=0;}
+   return [];
+  }
+  if(fence){marker=fence[1][0];count=fence[1].length;return [];}
+  return [{line,n:i+1}];
+ });
+}
+export function markdownAltAudit(source:string){
+ const missing:number[]=[];
+ let images=0;
+ for(const {line,n} of b16Markdown(source)){
+  const plain=line.replace(/`[^`]*`/g,'');
+  for(const m of plain.matchAll(/(?<![\\])!\[([^\[\]\\]*)\]\(([^()\s]+)\)/g)){
+   images++;
+   if(!m[1].trim())missing.push(n);
+  }
+ }
+ return JSON.stringify({images,emptyAltCount:missing.length,lines:missing},null,2);
+}
+export function repeatedHeadingAudit(source:string){
+ const groups=new Map<string,number[]>();
+ let headings=0;
+ for(const {line,n} of b16Markdown(source)){
+  const match=/^ {0,3}#{1,6}[ \t]+(.+)$/.exec(line);
+  if(!match)continue;
+  const title=match[1].replace(/[ \t]+#+[ \t]*$/,'').trim().replace(/[ \t]+/g,' ').normalize('NFC').toLowerCase();
+  if(!title)continue;
+  headings++;
+  const seen=groups.get(title);
+  if(seen)seen.push(n);else groups.set(title,[n]);
+ }
+ return JSON.stringify({headings,repeatGroups:[...groups.values()].filter(g=>g.length>1)},null,2);
+}
+const b16DecimalDigit=/^\p{Nd}$/u;
+export function decimalDigitSetAudit(source:string){
+ const rows=b16AuditLines(source),sets=new Map<number,number[]>();
+ let count=0;
+ const cpCache=new Map<number,number>();
+ for(const [i,row] of rows.entries())for(const ch of row){
+  if(!b16DecimalDigit.test(ch))continue;
+  count++;
+  const cp=ch.codePointAt(0)!;
+  let zero=cpCache.get(cp);
+  if(zero===undefined){
+   let first=cp;
+   while(first>0&&b16DecimalDigit.test(String.fromCodePoint(first-1)))first--;
+   zero=cp-(cp-first)%10;
+   for(let k=0;k<10;k++)cpCache.set(zero+k,zero);
+  }
+  const seen=sets.get(zero);
+  if(!seen)sets.set(zero,[i+1]);
+  else if(seen.at(-1)!==i+1)seen.push(i+1);
+ }
+ const digitSets=[...sets].sort((a,b)=>a[0]-b[0]).map(([zero,positions])=>({zero:'U+'+zero.toString(16).toUpperCase().padStart(4,'0'),lines:positions}));
+ return JSON.stringify({decimalDigits:count,mixedSets:digitSets.length>1,digitSets},null,2);
+}
+
+add('markdown-image-alt-audit','Markdown Image Alt Audit','Text','Count simple inline Markdown images and find empty alternative text. Does not judge descriptions or require alt text for decorative images. Reference links and HTML are not scanned.','![Logo](logo.png)\n![](chart.png)',markdownAltAudit,'Markdown with inline image syntax');
+add('markdown-repeated-heading-audit','Markdown Repeated Heading Audit','Text','Group repeated hash-style headings by source line without exporting the heading words. Ignores fenced examples; different levels can match.','## Overview\n### Notes\n# OVERVIEW',repeatedHeadingAudit,'Markdown with hash-style headings');
+add('decimal-digit-set-audit','Decimal Digit Set Audit','Text','Find which Unicode decimal digit sets occur in a draft and on which lines. Reports zero code points and line numbers rather than the original digits.','Price 123\nSample ౧౨౩',decimalDigitSetAudit,'Text with decimal digits');
 
 export const everydayTools:readonly Utility[]=list;
 export const everydayCategories=[...new Set(list.map(t=>t.category))];
