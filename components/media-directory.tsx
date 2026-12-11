@@ -1,0 +1,22 @@
+'use client';
+import {useState} from 'react';
+import {FileAudio,Film,Search} from 'lucide-react';
+import Link from './browser-link';
+import {audioTools} from '@/lib/audio-tools';
+import {videoTools} from '@/lib/video-tools';
+
+const sections=[{name:'Video & GIF',tools:videoTools,Icon:Film},{name:'Audio',tools:audioTools,Icon:FileAudio}];
+export function MediaDirectory(){
+  const [query,setQuery]=useState('');
+  const [group,setGroup]=useState('All');
+  const terms=query.toLowerCase().trim().split(/\s+/);
+  const results=sections.filter(s=>group==='All'||s.name===group).map(s=>({...s,tools:s.tools.filter(t=>terms.every(term=>(t.title+' '+t.description).toLowerCase().includes(term)))}));
+  const count=results.reduce((total,s)=>total+s.tools.length,0);
+  return <>
+    <label className="studio-directory-search"><Search size={19}/><input type="search" aria-label="Search media tools" placeholder="Search audio, video and GIF tools" value={query} onChange={e=>setQuery(e.target.value)}/></label>
+    <div className="everyday-filters studio-media-filters" role="group" aria-label="Media type">{['All',...sections.map(s=>s.name)].map(name=><button key={name} aria-pressed={name===group} onClick={()=>setGroup(name)}>{name}</button>)}</div>
+    <p role="status">{count} {count===1?'tool':'tools'}</p>
+    {results.map(({name,tools,Icon})=>tools.length>0&&<section key={name}><h2 className="media-section-title">{name}</h2><div className="audio-directory">{tools.map(t=><Link className="audio-card" href={'/media/'+t.slug} key={t.slug}><Icon size={21} aria-hidden="true"/><h3>{t.title}</h3><p>{t.description}</p></Link>)}</div></section>)}
+    {!count&&<button onClick={()=>{setQuery('');setGroup('All');}}>Clear filters</button>}
+  </>;
+}

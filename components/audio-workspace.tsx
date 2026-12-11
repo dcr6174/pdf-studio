@@ -1,4 +1,5 @@
 'use client';
+import {MediaField} from './media-field';
 import {useEffect,useRef,useState} from 'react';
 import {ArrowLeft,Download,FileAudio,FlaskConical,LockKeyhole,UploadCloud} from 'lucide-react';
 import Link from '@/components/browser-link';
@@ -76,7 +77,7 @@ export function AudioWorkspace({slug}:{slug:string}){
     <button type="button" className="audio-drop" disabled={busy} onClick={()=>input.current?.click()} onDragOver={e=>e.preventDefault()} onDrop={e=>{e.preventDefault();void load(e.dataTransfer.files[0]);}}><UploadCloud size={28} aria-hidden="true"/><strong>{source?'Choose another WAV':'Choose or drop a WAV'}</strong><span>PCM 16-bit · mono or stereo · up to 32 MiB</span></button>
     <div className="audio-actions"><button type="button" disabled={busy} onClick={example}><FlaskConical size={16} aria-hidden="true"/> Try sample</button><button type="button" disabled={!source||busy} onClick={reset}>Clear</button></div>
     {source&&<><p className="audio-filename"><FileAudio size={17} aria-hidden="true"/> {source.name}</p><Waveform peaks={source.info.peaks}/><audio key={source.url} controls preload="auto" src={source.url} aria-label="Original audio" onError={()=>setError("Audio preview could not load. Try reloading or another WAV file.")}/><a className="audio-original-download" href={source.url} download={source.name}>Download original WAV</a><p className="audio-meta">{source.info.seconds.toFixed(3)} s · {source.info.rate.toLocaleString()} Hz · {source.info.channels===1?'Mono':'Stereo'} · Peak {db(source.info.peakDb)}</p></>}
-    <form onSubmit={e=>{e.preventDefault();void run();}}><div className="audio-fields">{tool.fields.map(f=><label key={f.id}>{f.label}<input type="number" step="any" min={f.min} max={f.id==='frequency'&&source?Math.min(f.max,source.info.rate/2):f.max} required disabled={busy} value={values[f.id]??''} onChange={e=>{clearOutput();setError('');setValues(v=>({...v,[f.id]:e.target.value}));}}/></label>)}</div>
+    <form onSubmit={e=>{e.preventDefault();void run();}}><div className="audio-fields">{tool.fields.map(f=><MediaField key={f.id} field={{...f,max:f.id==='frequency'&&source?Math.min(f.max,source.info.rate/2):f.max}} value={values[f.id]??''} numberStep="any" disabled={busy} onChange={value=>{clearOutput();setError('');setValues(v=>({...v,[f.id]:value}));}}/>)}</div>
     <button className="audio-primary" type="submit" disabled={!source||busy}>{busy?'Processing…':'Process audio'}</button>{busy&&<div className="audio-actions"><button type="button" onClick={cancel}>Cancel operation</button></div>}</form>
    </section>
    <section className="audio-panel audio-output" aria-busy={busy}><h2>02 · Result</h2>

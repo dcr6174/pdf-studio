@@ -56,19 +56,6 @@ const icons: Record<string, typeof Camera> = {
   "remove-watermark": Eraser,
 };
 
-const tiles = [
-  "linear-gradient(135deg,#6366f1,#8b5cf6)",
-  "linear-gradient(135deg,#ec4899,#f43f5e)",
-  "linear-gradient(135deg,#f59e0b,#f97316)",
-  "linear-gradient(135deg,#10b981,#14b8a6)",
-  "linear-gradient(135deg,#0ea5e9,#3b82f6)",
-  "linear-gradient(135deg,#8b5cf6,#d946ef)",
-  "linear-gradient(135deg,#ef4444,#f97316)",
-  "linear-gradient(135deg,#22c55e,#84cc16)",
-  "linear-gradient(135deg,#06b6d4,#0ea5e9)",
-  "linear-gradient(135deg,#a855f7,#6366f1)",
-];
-
 export type LabHomeTool = { slug: string; title: string; description: string };
 
 export function LabHome({ tools }: { tools: LabHomeTool[] }) {
@@ -84,12 +71,17 @@ export function LabHome({ tools }: { tools: LabHomeTool[] }) {
   return (
     <main className="lh-main">
       <header className="lh-hero">
-        <span className="lh-pill">{tools.length} free tools · 100% private</span>
+        <span className="lh-pill">{tools.length} browser tools</span>
         <h1>
-          Everything beyond PDFs.
-          <span> Nothing leaves your device.</span>
+          Images & creative tools
+
         </h1>
         <p>Photo tools, printables, drawing and study aids. Completely free, right in your browser.</p>
+      <p className="lh-studios">
+        <Link href="/lab/image-studio">Image Studio</Link>
+        {" · "}
+        <Link href="/lab/creative-studio">Creative Studio</Link>
+      </p>
         <label className="lh-search">
           <Search size={18} aria-hidden="true" />
           <input
@@ -105,16 +97,16 @@ export function LabHome({ tools }: { tools: LabHomeTool[] }) {
         <div className="lh-tools-head">
           <span className="lh-pill">{shown.length} tools</span>
           <h2>
-            Every tool you need. <span>Free forever.</span>
+            {q ? "Search results" : "All Lab tools"}
           </h2>
         </div>
         {shown.length ? (
           <div className="lh-grid">
-            {shown.map((t, i) => {
+            {shown.map((t) => {
               const Icon = icons[t.slug] ?? Sparkles;
               return (
                 <Link key={t.slug} className="lh-card" href={"/lab/" + t.slug}>
-                  <span className="lh-tile" style={{ background: tiles[i % tiles.length] }}>
+                  <span className="lh-tile">
                     <Icon size={26} aria-hidden="true" />
                   </span>
                   <b>{t.title}</b>
@@ -134,11 +126,7 @@ export function LabHome({ tools }: { tools: LabHomeTool[] }) {
           </p>
         )}
       </section>
-      <p className="lh-studios">
-        Browse by studio: <Link href="/lab/image-studio">Image Studio</Link>
-        {" · "}
-        <Link href="/lab/creative-studio">Creative Studio</Link>
-      </p>
+
     </main>
   );
 }

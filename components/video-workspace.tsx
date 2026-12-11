@@ -1,4 +1,5 @@
 'use client';
+import {MediaField} from './media-field';
 import {useEffect,useRef,useState} from 'react';
 import {ArrowLeft,Download,Film,LockKeyhole,UploadCloud} from 'lucide-react';
 import Link from '@/components/browser-link';
@@ -65,7 +66,7 @@ export function VideoWorkspace({slug}:{slug:string}){
     <button type="button" className="audio-drop" disabled={busy||sampleLoading} onClick={()=>input.current?.click()} onDragOver={e=>e.preventDefault()} onDrop={e=>{e.preventDefault();if(!sampleLoading)void load(e.dataTransfer.files[0]);}}><UploadCloud size={28} aria-hidden="true"/><strong>{source?'Choose another video':'Choose or drop a video'}</strong><span>Browser-supported video · up to 64 MiB</span></button>
     {source&&<><p className="audio-filename"><Film size={16} aria-hidden="true"/>{source.info.name}</p><video className="video-preview" aria-label="Original video" controls playsInline preload="metadata" src={source.url}/><p className="audio-meta">{source.info.width} × {source.info.height} px · {source.info.duration.toFixed(3)} seconds · {(source.info.bytes/1048576).toFixed(2)} MiB</p></>}
     <div className="audio-actions">{silent&&<button type="button" disabled={busy||sampleLoading} onClick={()=>void sample()}>{sampleLoading?'Loading sample…':'Try sample'}</button>}<button type="button" disabled={busy||sampleLoading||!source} onClick={reset}>Clear</button></div>
-    {tool.fields.length>0&&<div className="audio-fields">{tool.fields.map(f=><label key={f.id}>{f.label}{f.choices?<select value={values[f.id]} disabled={busy} onChange={e=>update(f.id,e.target.value)}>{f.choices.map(angle=><option key={angle} value={angle}>{angle}°</option>)}</select>:<input type="number" value={values[f.id]??''} min={f.min} max={f.max} step={f.step} disabled={busy} onChange={e=>update(f.id,e.target.value)}/>}</label>)}</div>}
+    {tool.fields.length>0&&<div className="audio-fields">{tool.fields.map(f=>f.choices?<label key={f.id}>{f.label}<select value={values[f.id]} disabled={busy} onChange={e=>update(f.id,e.target.value)}>{f.choices.map(angle=><option key={angle} value={angle}>{angle}°</option>)}</select></label>:<MediaField key={f.id} field={f} value={values[f.id]??''} disabled={busy} onChange={value=>update(f.id,value)}/>)}</div>}
     <button type="button" className="audio-primary" disabled={!source||busy||sampleLoading} onClick={()=>void run()}>{busy?'Processing…':silent?'Create silent clip':'Run tool'}</button>
     {busy&&<div className="audio-actions"><button type="button" onClick={()=>{stop();setNotice('Operation cancelled.');}}>Cancel</button></div>}
     {progress&&<div className="video-progress"><progress aria-label={silent?'Clip export progress':'Frames processed'} value={progress.done} max={progress.total}/><p>{silent?'Keep this tab visible during export.':progress.done+' / '+progress.total+' frames'}</p></div>}
