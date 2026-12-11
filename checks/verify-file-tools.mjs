@@ -1,4 +1,6 @@
+import './verify-wav-session-edits.mjs';
 import './verify-local-media.mjs';
+import './verify-image-declarations.mjs';
 import './verify-srt-clip-and-copy.mjs';
 import {csvHeaderGuides} from '../lib/csv-header-guides.ts';
 import {subtitleRepairGuides} from '../lib/subtitle-repair-guides.ts';
@@ -14,10 +16,11 @@ import {fileTools,runFileTool,searchFileTools} from '../lib/file-tools.ts';
 import {everydayTools} from '../lib/everyday-tools.ts';
 const make=(value,name='sample.txt')=>new File([value],name);
 const run=runFileTool;
-assert.equal(fileTools.length,53);
+assert.equal(fileTools.length,62);
 assert.equal(new Set([...fileTools,...everydayTools].map(t=>t.slug)).size,fileTools.length+everydayTools.length,'all utility routes unique');
 assert.equal(new Set([...fileTools,...everydayTools].map(t=>t.description)).size,fileTools.length+everydayTools.length,'all descriptions unique');
 const browserSamples={
+ 'pptx-speaker-notes-export':['.pptx'],'xlsx-stored-values-to-csv':['.xlsx'],'docx-hyperlink-inventory':['.docx'],'png-tile-seam-audit':['.png'],
  'pptx-text-to-pdf':['.pptx'],'pptx-visual-to-pdf':['.pptx'],'pptx-slide-outline':['.pptx'],
  'docx-page-setup-audit':['.docx'],'docx-structured-to-pdf':['.docx'],'docx-to-markdown':['.docx'],'docx-revision-audit':['.docx'],
  'xlsx-formula-inventory':['.xlsx'],'png-transparent-margin-audit':['.png'],'sprite-atlas-frame-extractor':['.png','.json'],

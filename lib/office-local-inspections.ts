@@ -49,9 +49,11 @@ async function packageReader(input:Uint8Array){
  if(count!==entries.length||entries.some(e=>(e.unsafeOriginalName!==undefined&&e.unsafeOriginalName!==e.name)||e.name.startsWith('/')||e.name.includes('\\')||e.name.split('/').includes('..')))
   throw Error('Ambiguous or nonstandard Office component paths.');
  let total=0;
- return async function read(path:string,ns:string,root:string){
+ function read(path:string,ns:string,root:string):Promise<Element>;
+ function read(path:string,ns:string,root:string,optional:true):Promise<Element|undefined>;
+ async function read(path:string,ns:string,root:string,optional:boolean=false):Promise<Element|undefined>{
   const entry=zip.file(path);
-  if(!entry)throw Error('A required Office XML part is missing.');
+  if(!entry){if(optional)return undefined;throw Error('A required Office XML part is missing.');}
   const text=await new Promise<string>((resolve,reject)=>{
    const stream=(entry as typeof entry&{internalStream(type:'uint8array'):Stream}).internalStream('uint8array');
    const decoder=new TextDecoder('utf-8',{fatal:true}),parts:string[]=[];
@@ -67,7 +69,8 @@ async function packageReader(input:Uint8Array){
   if(parsed.getElementsByTagNameNS('*','parsererror').length||element.namespaceURI!==ns||element.localName!==root)
    throw Error('The package contains malformed or unsupported Office XML.');
   return element;
- };
+ }
+ return read;
 }
 type Read=Awaited<ReturnType<typeof packageReader>>;
 async function mainPart(read:Read,path:string,type:string){
@@ -203,4 +206,157 @@ export async function wordRevisionAudit(input:Uint8Array){
   }
  }
  return JSON.stringify({scope:'Main document body only',markerCount:total,counts,firstLocations,omittedLocations:total-firstLocations.length},null,2)+'\n';
+}
+
+type Relation = {id:string; type:string; mode:string; target:string};
+function relationships(element:Element):Relation[]{
+ const ids=new Set<string>();
+ return children(element,pkg,'Relationship').map(child=>{
+  const id=child.getAttribute('Id')??'',type=child.getAttribute('Type')??'';
+  const target=child.getAttribute('Target')??'',mode=child.getAttribute('TargetMode')??'Internal';
+  if(!id||ids.has(id)||target.length>2048)throw Error('An Office relationship is missing, repeated or too long.');
+  ids.add(id);
+  return {id,type,mode,target};
+ });
+}
+
+export async function powerpointSpeakerNotes(input:Uint8Array){
+ const read=await packageReader(input);
+ await mainPart(read,'ppt/presentation.xml','presentationml.presentation.main');
+ const parts=await ordered(read,'ppt/presentation.xml',p,'presentation','sldIdLst','sldId','slide',/^ppt\/slides\/slide\d+\.xml$/);
+ let output='';
+ const used=new Set<string>();
+ for(let i=0;i<parts.length;i++){
+  const path=parts[i].full;
+  const slide=await read(path,p,'sld');
+  const linked=await read('ppt/slides/_rels/'+path.split('/').pop()+'.rels',pkg,'Relationships',true);
+  const notes=linked?relationships(linked).filter(item=>item.type===rel+'/notesSlide'):[];
+  if(notes.length>1)throw Error('More than one notes part is linked to a slide.');
+  let lines:string[]=[];
+  if(notes.length){
+   const {mode,target}=notes[0];
+   if(mode!=='Internal'||! /^(?:\.\.\/notesSlides\/|\/ppt\/notesSlides\/)notesSlide\d+\.xml$/.test(target))throw Error('Nonstandard PowerPoint notes relationships are not supported.');
+   const item='ppt/notesSlides/'+target.split('/').pop();
+   if(used.has(item))throw Error('The same notes component is linked from more than one slide.');
+   used.add(item);
+   const doc=await read(item,p,'notes');
+   const tree=exactlyOne(exactlyOne(doc,p,'cSld'),p,'spTree');
+   const noteShapes=children(tree,p,'sp').filter(shape=>children(shape,p,'nvSpPr').flatMap(e=>children(e,p,'nvPr')).flatMap(e=>children(e,p,'ph')).some(e=>e.getAttribute('type')==='body'));
+   lines=noteShapes.flatMap(shapeText);
+  }
+  const state=['0','false'].includes(slide.getAttribute('show')??'')?' [hidden]':'';
+  output+=(i?'\n\n':'')+['Slide '+(i+1)+state,...(lines.length?lines:['[No supported speaker notes]'])].join('\n');
+  if(output.length>128000)throw Error('The exported speaker notes exceed 128,000 characters.');
+ }
+ return output+'\n';
+}
+
+export async function wordHyperlinkInventory(input:Uint8Array){
+ const read=await packageReader(input);
+ await mainPart(read,'word/document.xml','wordprocessingml.document.main');
+ const doc=await read('word/document.xml',w,'document');
+ const body=exactlyOne(doc,w,'body');
+ const relationshipPart=await read('word/_rels/document.xml.rels',pkg,'Relationships',true);
+ const links=new Map((relationshipPart?relationships(relationshipPart):[]).filter(r=>r.type===rel+'/hyperlink').map(r=>[r.id,r]));
+ const results:{bodyBlock:number;kind:'external'|'bookmark'|'unresolved';target?:string;anchor?:string}[]=[];
+ for(let index=0;index<body.children.length;index++){
+  const pending=[body.children[index]];
+  while(pending.length){
+   const node=pending.pop()!;
+   if(node.namespaceURI===mc&&node.localName==='AlternateContent')throw Error('Alternate Word markup is outside this audit’s scope.');
+   if(node.namespaceURI===w){
+    if(['txbxContent','altChunk','del','moveFrom'].includes(node.localName))continue;
+    if(node.localName==='hyperlink'){
+     const id=node.getAttributeNS(rel,'id'),anchor=node.getAttributeNS(w,'anchor')??'';
+     if(anchor.length>512||results.length===500)throw Error('Use at most 500 explicit links with bookmark names up to 512 characters.');
+     const match=id?links.get(id):undefined;
+     if(match?.mode==='External'&&match.target)results.push({bodyBlock:index+1,kind:'external',target:match.target,...(anchor?{anchor}:{})});
+     else if(!id&&anchor)results.push({bodyBlock:index+1,kind:'bookmark',anchor});
+     else results.push({bodyBlock:index+1,kind:'unresolved'});
+    }
+   }
+   for(let j=node.children.length-1;j>=0;j--)pending.push(node.children[j]);
+  }
+ }
+ const report=JSON.stringify({scope:'Main document body: explicit hyperlink elements only',count:results.length,links:results},null,2)+'\n';
+ if(report.length>180000)throw Error('The destination report exceeds 180,000 characters.');
+ return report;
+}
+
+const scalarNumber=/^-?(?:\d+\.?\d*|\.\d+)(?:[eE][+-]?\d+)?$/;
+const dangerText=/^[\s\u0000-\u001f\u007f\ufeff\u200b-\u200f\u202a-\u202e\u2060-\u206f]*[=+\-@＝＋－＠]/u;
+function csvCell(value:string,text:boolean){
+ if(text&&dangerText.test(value))throw Error('A text cell looks like a spreadsheet formula. Change it to safe plain text before exporting.');
+ return /[",\r\n]/.test(value)?'"'+value.replace(/"/g,'""')+'"':value;
+}
+function officeString(node:Element){
+ const direct=children(node,x,'t');
+ const runs=children(node,x,'r');
+ if(direct.length>1||(direct.length&&runs.length))throw Error('Mixed or repeated string nodes are not supported.');
+ return direct.length?(direct[0].textContent??''):runs.map(run=>exactlyOne(run,x,'t').textContent??'').join('');
+}
+export async function spreadsheetStoredValues(input:Uint8Array,sheetNumber:number){
+ const read=await packageReader(input);
+ await mainPart(read,'xl/workbook.xml','spreadsheetml.sheet.main');
+ const parts=await ordered(read,'xl/workbook.xml',x,'workbook','sheets','sheet','worksheet',/^xl\/worksheets\/sheet\d+\.xml$/);
+ if(!Number.isInteger(sheetNumber)||sheetNumber<1||sheetNumber>parts.length)throw Error('Choose a worksheet number from 1 to '+parts.length+' in workbook order.');
+ const selection=parts[sheetNumber-1];
+ if(!['','visible'].includes(selection.node.getAttribute('state')??''))throw Error('This worksheet is hidden. Unhide it in Excel before exporting it.');
+ const sheet=await read(selection.full,x,'worksheet');
+ const rows=children(exactlyOne(sheet,x,'sheetData'),x,'row');
+ const grid=new Map<number,Map<number,string>>();let height=0,width=0,budget=0;
+ let strings:string[]|undefined;
+ for(const row of rows){
+  const r=Number(row.getAttribute('r'));
+  if(!Number.isSafeInteger(r)||r<1||r>2000||grid.has(r))throw Error('Use 1–2,000 explicitly numbered worksheet rows without duplicates.');
+  const dest=new Map<number,string>();
+  grid.set(r,dest);
+  for(const cell of children(row,x,'c')){
+   const addr=/^([A-Z]{1,3})([1-9][0-9]{0,4})$/.exec(cell.getAttribute('r')??'');
+   const c=addr?[...addr[1]].reduce((n,b)=>n*26+b.charCodeAt(0)-64,0):0;
+   if(!addr||Number(addr[2])!==r||c<1||c>128||dest.has(c))throw Error('Use simple worksheet addresses in up to 128 columns without duplicates.');
+   const type=cell.getAttribute('t')??'n';
+   const stored=children(cell,x,'v'), inline=children(cell,x,'is'), formulas=children(cell,x,'f');
+   if(stored.length>1||inline.length>1||formulas.length>1)throw Error('Repeated cell data elements are not supported.');
+   let value=stored[0]?.textContent??'';
+   if(formulas.length&&!value)throw Error('A worksheet formula has no cached value. Recalculate and save the file in Excel, then try again.');
+   if(!stored.length&&!inline.length){dest.set(c,'');continue;}
+   let asText=false;
+   if(type==='s'){
+    if(!strings){
+     const rels=await read('xl/_rels/workbook.xml.rels',pkg,'Relationships');
+     const matches=relationships(rels).filter(link=>link.type===rel+'/sharedStrings');
+     if(matches.length!==1||matches[0].mode!=='Internal'||!['sharedStrings.xml','/xl/sharedStrings.xml'].includes(matches[0].target))throw Error('A standard shared-string part is required.');
+     const table=await read('xl/sharedStrings.xml',x,'sst');
+     const entries=children(table,x,'si');
+     if(entries.length>50000)throw Error('This shared-string table contains too many items.');
+     strings=entries.map(officeString);
+    }
+    if(!/^\d{1,6}$/.test(value)||Number(value)>=strings.length)throw Error('A shared-string index is outside the stored table.');
+    value=strings[Number(value)];asText=true;
+   }else if(type==='inlineStr'){
+    value=officeString(exactlyOne(cell,x,'is'));asText=true;
+   }else if(type==='str'||type==='e'||type==='d'){asText=true;}
+   else if(type==='b'){
+    if(!['0','1'].includes(value))throw Error('A stored Boolean has an invalid form.');
+    value=value==='1'?'TRUE':'FALSE';
+   }else if(type==='n'){
+    if(value&&!scalarNumber.test(value))throw Error('A stored number has an unsupported form.');
+   }else throw Error('Unsupported worksheet cell type.');
+   if(value.length>16000||/[\x00-\x08\x0b\x0c\x0e-\x1f\x7f]/.test(value))throw Error('A worksheet cell has too much text or unsupported control characters.');
+   const encoded=csvCell(value,asText);
+   budget+=encoded.length;
+   if(budget>200000)throw Error('The CSV would exceed 200,000 characters.');
+   dest.set(c,encoded);
+   height=Math.max(height,r);width=Math.max(width,c);
+  }
+ }
+ if(!width||!height)throw Error('No stored data cells were found.');
+ let csv='';
+ for(let row=1;row<=height;row++){
+  const cells=grid.get(row);
+  csv+=Array.from({length:width},(_,i)=>cells?.get(i+1)??'').join(',')+'\r\n';
+  if(csv.length>200000)throw Error('The CSV would exceed 200,000 characters.');
+ }
+ return csv;
 }

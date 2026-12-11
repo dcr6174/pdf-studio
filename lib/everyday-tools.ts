@@ -710,7 +710,7 @@ dataTool('spreadsheet-column-label','Spreadsheet column label','Convert a one-ba
 dataTool('spreadsheet-column-index','Spreadsheet column index','Convert an Excel-style column label A–XFD into a one-based index.','AA',s=>{const k=s.trim().toUpperCase();if(!/^[A-Z]{1,3}$/.test(k))throw Error('Enter a column label A–XFD.');const n=Array.from(k).reduce((a,c)=>a*26+c.charCodeAt(0)-64,0);if(n>16384)throw Error('Enter a column label A–XFD.');return String(n);});
 
 // Each table tool handles a distinct job and shares the existing quoted CSV parser.
-type TableFormat='csv'|'md'|'json';
+type TableFormat='csv'|'md'|'json'|'sql';
 function tableTool(slug:string,title:string,description:string,settings:string[],sample:string,run:Utility['run'],format:TableFormat='csv'){
  list.push({slug,title,description,category:'Data & spreadsheets',sample,label:'CSV with headers',run,table:{settings,format}});
 }
@@ -1527,6 +1527,82 @@ function checkCsvFieldRules(source:string){
 }
 tableTool('delimited-text-converter','Delimited text converter','Change comma, tab, semicolon or pipe separators in a quoted table. Keep cell text and multiline values intact.',['Source delimiter','Output delimiter'],'Semicolon\nComma\nid;note\n001;"Moved; late"',changeTableDelimiter);
 tableTool('csv-field-rule-audit','CSV field rule audit','Check CSV field types and same-row relationships, such as a start date after its end date. Reports identify records but omit their values.',['JSON field rules'],'{"fields":[["start","date"],["end","date"]],"atMost":[["start","end"]]}\nstart,end\n2026-12-09,2026-12-10\n2026-12-13,2026-12-11',checkCsvFieldRules,'json');
+
+// Compact representations derived from the same bounded JSON token scanner.
+type InferredSchema={type?:string;properties?:Record<string,InferredSchema>;required?:string[];items?:InferredSchema;anyOf?:InferredSchema[]};
+type InspectedNode={kind:string;value?:string|boolean;next:Map<string,InspectedNode>};
+function inspectJsonTree(source:string){
+ let root:InspectedNode|undefined,count=0;
+ const nodes=new Map<string,InspectedNode>();
+ const duplicates=inspectJsonStructure(source,(path,kind,value)=>{
+  if(++count>4000)throw Error('Use JSON with at most 4,000 nodes.');
+  const node={kind,value,next:new Map<string,InspectedNode>()};
+  if(!path){root=node;nodes.set(path,node);return;}
+  const split=path.lastIndexOf('/');
+  const key=path.slice(split+1).replace(/~1/g,'/').replace(/~0/g,'~');
+  nodes.get(path.slice(0,split))!.next.set(key,node);
+  nodes.set(path,node);
+ });
+ if(duplicates.duplicateOccurrences)throw Error('Repeated object keys are ambiguous. Remove duplicates first.');
+ return root!;
+}
+function inferDraftSchema(source:string){
+ function visit(node:InspectedNode):InferredSchema{
+  if(node.kind==='object'){
+   const entries=[...node.next].sort(([a],[b])=>a<b?-1:a>b?1:0);
+   return {type:'object',properties:Object.fromEntries(entries.map(([key,child])=>[key,visit(child)])),required:entries.map(([key])=>key)};
+  }
+  if(node.kind==='array'){
+   const alternatives=new Map<string,InferredSchema>();
+   for(const child of node.next.values()){
+    const schema=visit(child);
+    alternatives.set(JSON.stringify(schema),schema);
+   }
+   if(!alternatives.size)return {type:'array'};
+   const found=[...alternatives.values()];
+   return {type:'array',items:found.length===1?found[0]:{anyOf:found}};
+  }
+  const type=node.kind==='number'&&/^-?\d+$/.test(String(node.value))?'integer':node.kind;
+  return {type};
+ }
+ const schema=JSON.stringify({$schema:'https://json-schema.org/draft/2020-12/schema',...visit(inspectJsonTree(source))},null,2);
+ if(schema.length>400000)throw Error('The inferred schema is too large. Try a smaller sample.');
+ return schema;
+}
+function flattenPointerJson(source:string){
+ const entries:{path:string;kind:string;value?:string|boolean|null}[]=[];
+ let size=0;
+ const inspected=inspectJsonStructure(source,(path,kind,value)=>{
+  if(entries.length>=4000||(size+=path.length+(typeof value==='string'?value.length:8))>340000)throw Error('Use a smaller JSON document; the flat index is too large.');
+  entries.push({path,kind,...(kind==='null'?{value:null}:value!==undefined?{value}:{})});
+ });
+ if(inspected.duplicateOccurrences)throw Error('Repeated object keys are ambiguous. Remove duplicates first.');
+ const out=pretty(entries);
+ if(out.length>500000)throw Error('Use a smaller JSON document; the flat index is too large.');
+ return out;
+}
+function csvToSqliteInserts(source:string){
+ const {settings:[table],csv}=tableParts(source,1);
+ const identifier=/^[A-Za-z_][A-Za-z_0-9]{0,62}$/;
+ if(!identifier.test(table)||/^sqlite_/i.test(table))throw Error('Use a simple SQLite table name, up to 63 ASCII letters, digits and underscores. It cannot start with a digit or sqlite_.');
+ if(/[\u0000\ud800-\udfff]/u.test(csv))throw Error('The CSV contains a NUL or an invalid Unicode character.');
+ const [headers,...rows]=strictDelimited(csv,',');
+ if(headers.length>100||headers.some(h=>!identifier.test(h))||new Set(headers.map(h=>h.toLowerCase())).size!==headers.length)throw Error('Use up to 100 distinct, simple ASCII column names. SQLite names are case-insensitive.');
+ if(!rows.length||rows.length>1000)throw Error('Enter between 1 and 1,000 data rows.');
+ const prefix='INSERT INTO "'+table+'" ('+headers.map(h=>'"'+h+'"').join(', ')+') VALUES (';
+ const inserts:string[]=[];
+ let outputSize=0;
+ for(const row of rows){
+  const line=prefix+row.map(v=>"'"+v.replace(/'/g,"''")+"'").join(', ')+');';
+  outputSize+=line.length+1;
+  if(outputSize>600000)throw Error('The generated SQL is too large. Split your CSV into smaller batches.');
+  inserts.push(line);
+ }
+ return inserts.join('\n')+'\n';
+}
+add('json-schema-generator','JSON Schema Generator','Developer','Infer a draft 2020-12 schema from sample JSON. Reports observed types and object keys without echoing sample values.','{"item":"test","quantity":2,"tags":["example"]}',inferDraftSchema,'Sample JSON');
+add('json-pointer-flatten','JSON Pointer Flatten','Developer','Index every JSON value and container by its escaped JSON Pointer. Preserves empty containers and the spelling of numbers.','{"order":{"items":["tea",null]},"a/b":9007199254740993}',flattenPointerJson,'Nested JSON');
+tableTool('csv-to-sqlite-inserts','CSV to SQLite INSERT','Generate reviewed SQLite INSERT statements for an existing table. Every CSV cell is a quoted text literal, including empty fields.',['SQLite table name'],"inventory\ncode,note\n001,Owner's copy",csvToSqliteInserts,'sql');
 
 export const everydayTools:readonly Utility[]=list;
 export const everydayCategories=[...new Set(list.map(t=>t.category))];

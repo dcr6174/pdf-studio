@@ -1,3 +1,4 @@
+import {localDesignTools} from './local-design-info';
 import {imageProofTools} from './image-proof-info';
 import {tools, type Tool} from './tools';
 import {seoTools} from './seo-tools';
@@ -74,6 +75,7 @@ const categoryTools = [
   entry(xlsxInventory, 'utilities', '/utilities/'),
   entry(omrSheet, 'utilities', '/utilities/'),
   ...classroomSheets.map(tool=>entry(tool, 'utilities', '/utilities/')),
+  ...localDesignTools.map(tool=>entry(tool, 'utilities', '/utilities/')),
   entry(csvChart, 'utilities', '/utilities/'),
   entry(csvFieldCompare, 'utilities', '/utilities/'),
   entry(zipManifestCompare, 'utilities', '/utilities/'),

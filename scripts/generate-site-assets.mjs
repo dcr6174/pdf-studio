@@ -33,13 +33,16 @@ const {delimitedDataGuides}=await import(asModule(await readFile(new URL('lib/de
 const {privacyNetworkGuides}=await import(asModule(await readFile(new URL('lib/privacy-network-guides.ts',root),'utf8')));
 const {subtitleOffsetGuides}=await import(asModule(await readFile(new URL('lib/subtitle-offset-guides.ts',root),'utf8')));
 const {srtTrackGuides}=await import(asModule(await readFile(new URL('lib/srt-track-guides.ts',root),'utf8')));
+const {wavSessionGuides}=await import(asModule(await readFile(new URL('lib/wav-session-guides.ts',root),'utf8')));
 const {localMediaGuides}=await import(asModule(await readFile(new URL('lib/local-media-guides.ts',root),'utf8')));
 const {srtClipCopyGuides}=await import(asModule(await readFile(new URL('lib/srt-clip-and-copy-guides.ts',root),'utf8')));
 const {srtReadingLoadGuides}=await import(asModule(await readFile(new URL('lib/srt-reading-load-guides.ts',root),'utf8')));
 const {subtitleRepairGuides}=await import(asModule(await readFile(new URL('lib/subtitle-repair-guides.ts',root),'utf8')));
+const {imageDeclarationGuides}=await import(asModule(await readFile(new URL('lib/image-declaration-guides.ts',root),'utf8')));
 const {pngProductionGuides}=await import(asModule(await readFile(new URL('lib/png-production-guides.ts',root),'utf8')));
 const {pngMetadataGuides}=await import(asModule(await readFile(new URL('lib/png-metadata-guides.ts',root),'utf8')));
 const {docxStructuredGuides}=await import(asModule(await readFile(new URL('lib/docx-structured-guides.ts',root),'utf8')));
+const {officeInteroperabilityGuides}=await import(asModule(await readFile(new URL('lib/office-interoperability-guides.ts',root),'utf8')));
 const {officeInspectionGuides}=await import(asModule(await readFile(new URL('lib/office-local-inspection-guides.ts',root),'utf8')));
 const {docxMarkdownGuides}=await import(asModule(await readFile(new URL('lib/docx-markdown-guides.ts',root),'utf8')));
 const {docxPageSetupGuides}=await import(asModule(await readFile(new URL('lib/docx-page-setup-guides.ts',root),'utf8')));
@@ -95,8 +98,18 @@ const {imageProofTools,imageProofGuides}=await import(asModule(await readFile(ne
 const imageProofSources=await Promise.all(['lib/image-proof-info.ts','lib/image-proof.ts','lib/image-compare.ts','components/image-proof.tsx','components/image-proof-page.tsx','components/image-proof.css'].map(path=>readFile(new URL(path,root),'utf8')));
 for(const tool of imageProofTools)pages.push({path:'/utilities/'+tool.slug,content:imageProofSources.join('')+await readFile(new URL('app/utilities/'+tool.slug+'/page.tsx',root),'utf8')});
 pages.push(...imageProofGuides.map(g=>({path:'/utilities/guides/'+g.slug,content:JSON.stringify(g)})));
-pages.push(...[...designCalendarGuides,...practicalUtilityGuides,...csvPseudonymizerGuides,...privacyNetworkGuides,...subtitleRepairGuides,...subtitleOffsetGuides,...csvHeaderGuides,...jpegExifGuides,...powerpointVisualGuides,...localDataGuides,...textScheduleGuides,...proofPlanningGuides,...docxPageSetupGuides,...pngMetadataGuides,...srtReadingLoadGuides,...pdfPrintBleedGuides,...srtTrackGuides,...pdfStructureGuides,...docxStructuredGuides,...delimitedDataGuides,...srtClipCopyGuides,...docxMarkdownGuides,...pdfResourceAuditGuides,...localMediaGuides,...officeInspectionGuides,...pngProductionGuides].map(g=>({path:'/utilities/guides/'+g.slug,content:JSON.stringify(g)})));
+const {structuredExportGuides}=await import(asModule(await readFile(new URL('lib/structured-export-guides.ts',root),'utf8')));
+pages.push(...[...designCalendarGuides,...practicalUtilityGuides,...csvPseudonymizerGuides,...privacyNetworkGuides,...subtitleRepairGuides,...subtitleOffsetGuides,...csvHeaderGuides,...jpegExifGuides,...powerpointVisualGuides,...localDataGuides,...textScheduleGuides,...proofPlanningGuides,...docxPageSetupGuides,...pngMetadataGuides,...srtReadingLoadGuides,...pdfPrintBleedGuides,...srtTrackGuides,...pdfStructureGuides,...docxStructuredGuides,...delimitedDataGuides,...srtClipCopyGuides,...docxMarkdownGuides,...pdfResourceAuditGuides,...localMediaGuides,...officeInspectionGuides,...pngProductionGuides,...structuredExportGuides,...officeInteroperabilityGuides,...wavSessionGuides,...imageDeclarationGuides].map(g=>({path:'/utilities/guides/'+g.slug,content:JSON.stringify(g)})));
 const fileEnginePaths={
+ 'pptx-speaker-notes-export':['lib/office-local-inspections.ts'],
+ 'xlsx-stored-values-to-csv':['lib/office-local-inspections.ts'],
+ 'docx-hyperlink-inventory':['lib/office-local-inspections.ts'],
+ 'wav-overlay-mixer':['lib/wav-session-edits.ts','lib/wav-audio.ts'],
+ 'wav-split-at-time':['lib/wav-session-edits.ts','lib/wav-audio.ts'],
+ 'wav-mute-interval':['lib/wav-session-edits.ts','lib/wav-audio.ts'],
+ 'jpeg-encoding-inspector':['lib/image-declarations.ts','lib/png-metadata-audit.ts'],
+ 'webp-animation-timeline':['lib/image-declarations.ts','lib/png-metadata-audit.ts'],
+ 'png-tile-seam-audit':['lib/image-declarations.ts','lib/png-metadata-audit.ts'],
  'mp4-track-inspector':['lib/mp4-track-inspector.ts'],
  'srt-drift-correction':['lib/srt-clip-and-copy.ts'],
  'srt-caption-free-intervals':['lib/srt-clip-and-copy.ts'],
@@ -177,6 +190,13 @@ const csvChartSource=await Promise.all(['lib/csv-chart.ts','components/csv-chart
 const csvChartGuideSource=await readFile(new URL('app/utilities/csv-chart/guides/[slug]/page.tsx',root),'utf8');
 pages.push({path:'/utilities/'+csvChart.slug,content:JSON.stringify(csvChart)+csvChartSource.join('')});
 pages.push(...csvChartGuides.map(guide=>({path:'/utilities/csv-chart/guides/'+guide.slug,content:JSON.stringify(guide)+csvChartGuideSource})));
+const {localDesignTools}=await import(asModule(await readFile(new URL('lib/local-design-info.ts',root),'utf8')));
+const designSource=await Promise.all(['lib/local-design.ts','components/local-design-workspace.tsx','components/local-design-pages.tsx','app/utilities/font-pairing-playground/design.css'].map(file=>readFile(new URL(file,root),'utf8')));
+for(const tool of localDesignTools){
+ const base='/utilities/'+tool.slug;
+ pages.push({path:base,content:JSON.stringify(tool)+designSource.join('')});
+ pages.push(...tool.guides.map(guide=>({path:base+'/guides/'+guide.slug,content:JSON.stringify(guide)+designSource[2]})));
+}
 const {classroomSheets}=await import(asModule(await readFile(new URL('lib/classroom-sheet-info.ts',root),'utf8')));
 const classroomSource=await Promise.all(['lib/classroom-sheets.ts','components/classroom-workspace.tsx','components/classroom-pages.tsx','app/utilities/arithmetic-worksheet-maker/sheets.css'].map(file=>readFile(new URL(file,root),'utf8')));
 for(const tool of classroomSheets){

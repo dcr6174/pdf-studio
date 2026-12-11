@@ -97,7 +97,7 @@ https://jellykit.site/tools/csv-sort-filter/	data		needs-review
 https://jellykit.site/tools/csv-split-column/	data		needs-review
 https://jellykit.site/tools/csv-studio/	data		split-across-existing-utilities
 https://jellykit.site/tools/csv-to-json/	data	/utilities/csv-to-json	slug-match-needs-review
-https://jellykit.site/tools/csv-to-sql/	data,developer		needs-review
+https://jellykit.site/tools/csv-to-sql/	data,developer	/utilities/csv-to-sqlite-inserts	partially-matched-staged
 https://jellykit.site/tools/csv-to-tsv/	data	/utilities/csv-to-tsv	slug-match-needs-review
 https://jellykit.site/tools/csv-validator/	data		needs-review
 https://jellykit.site/tools/ctr-calculator/	business		needs-review
@@ -143,14 +143,14 @@ https://jellykit.site/tools/favicon-generator/	images,developer,design	/lab/favi
 https://jellykit.site/tools/fetch-generator/	developer		needs-review
 https://jellykit.site/tools/file-compare/	files	/utilities/file-compare	slug-match-needs-review
 https://jellykit.site/tools/file-hash/	developer,files,security		needs-review
-https://jellykit.site/tools/file-inspector/	files,security		needs-review
+https://jellykit.site/tools/file-inspector/	files,security		split-across-existing-utilities
 https://jellykit.site/tools/file-size-analyzer/	files		needs-review
 https://jellykit.site/tools/file-type-detector/	files		needs-review
 https://jellykit.site/tools/film-grain/	images		needs-review
 https://jellykit.site/tools/find-replace/	text		needs-review
 https://jellykit.site/tools/folder-inspector/	files	/utilities/folder-inspector	partially-matched-live
-https://jellykit.site/tools/font-inspector/	design		needs-review
-https://jellykit.site/tools/font-pairing/	design		needs-review
+https://jellykit.site/tools/font-inspector/	design	/utilities/font-metadata-inspector	partially-matched-staged
+https://jellykit.site/tools/font-pairing/	design	/utilities/font-pairing-playground	partially-matched-staged
 https://jellykit.site/tools/fraction-calculator/	utilities		needs-review
 https://jellykit.site/tools/freelance-rate-calculator/	utilities,business		needs-review
 https://jellykit.site/tools/frequency-sweep/	media		needs-review
@@ -231,11 +231,11 @@ https://jellykit.site/tools/jpg-to-png/	images	/lab/jpg-to-png	slug-match-needs-
 https://jellykit.site/tools/jpg-to-webp/	images		needs-review
 https://jellykit.site/tools/json-diff/	data,developer	/utilities/json-structural-diff	partially-matched-live
 https://jellykit.site/tools/json-escape/	data,developer		needs-review
-https://jellykit.site/tools/json-flatten/	data,developer		needs-review
+https://jellykit.site/tools/json-flatten/	data,developer	/utilities/json-pointer-flatten	partially-matched-staged
 https://jellykit.site/tools/json-formatter/	data,developer	/utilities/json-formatter	slug-match-needs-review
 https://jellykit.site/tools/json-minifier/	data,developer	/utilities/json-minifier	slug-match-needs-review
 https://jellykit.site/tools/json-path/	data,developer		needs-review
-https://jellykit.site/tools/json-schema/	data,developer		needs-review
+https://jellykit.site/tools/json-schema/	data,developer	/utilities/json-schema-generator	partially-matched-staged
 https://jellykit.site/tools/json-sort-keys/	data,developer	/utilities/json-sort-keys	slug-match-needs-review
 https://jellykit.site/tools/json-studio/	data,developer	/utilities/json-formatter	partial
 https://jellykit.site/tools/json-to-csv/	data	/utilities/json-to-csv	slug-match-needs-review
@@ -465,7 +465,7 @@ https://jellykit.site/tools/stopwatch/	utilities		needs-review
 https://jellykit.site/tools/strikethrough-text/	text,social		needs-review
 https://jellykit.site/tools/strip-html-tags/	text		needs-review
 https://jellykit.site/tools/subnet-calculator/	developer		needs-review
-https://jellykit.site/tools/svg-inspector/	design		needs-review
+https://jellykit.site/tools/svg-inspector/	design	/utilities/svg-structure-inspector	partially-matched-staged
 https://jellykit.site/tools/svg-optimizer/	design		needs-review
 https://jellykit.site/tools/svg-to-png/	images,design		needs-review
 https://jellykit.site/tools/svg-tools/	design		needs-review
@@ -512,7 +512,7 @@ https://jellykit.site/tools/video-compress/	media		needs-review
 https://jellykit.site/tools/video-converter/	media		needs-review
 https://jellykit.site/tools/video-crop/	media		needs-review
 https://jellykit.site/tools/video-frames/	media	/media/video-frame-capture	partial
-https://jellykit.site/tools/video-inspector/	media	/utilities/mp4-track-inspector	partial
+https://jellykit.site/tools/video-inspector/	media	/utilities/mp4-track-inspector	partially-matched-live
 https://jellykit.site/tools/video-resize/	media		needs-review
 https://jellykit.site/tools/video-rotate/	media		needs-review
 https://jellykit.site/tools/video-speed/	media		needs-review

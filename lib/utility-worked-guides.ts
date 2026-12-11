@@ -1,9 +1,13 @@
+import {structuredExportGuides} from './structured-export-guides';
+import {wavSessionGuides} from './wav-session-guides';
+import {imageDeclarationGuides} from './image-declaration-guides';
 import {localMediaGuides} from './local-media-guides';
 import {pngProductionGuides} from './png-production-guides';
 import {proofPlanningGuides} from './proof-planning-guides';
 import {delimitedDataGuides} from './delimited-data-guides';
 import {imageProofGuides} from './image-proof-info';
 import {srtClipCopyGuides} from './srt-clip-and-copy-guides';
+import {officeInteroperabilityGuides} from './office-interoperability-guides';
 import {officeInspectionGuides} from './office-local-inspection-guides';
 import {docxMarkdownGuides} from './docx-markdown-guides';
 import {pdfResourceAuditGuides} from './pdf-resource-audit-guides';
@@ -27,4 +31,4 @@ import {subtitleOffsetGuides} from './subtitle-offset-guides';
 import {subtitleRepairGuides} from './subtitle-repair-guides';
 
 import {srtTrackGuides} from './srt-track-guides';
-export const utilityWorkedGuides=[...designCalendarGuides,...practicalUtilityGuides,...csvPseudonymizerGuides,...privacyNetworkGuides,...subtitleRepairGuides,...subtitleOffsetGuides,...csvHeaderGuides,...jpegExifGuides,...powerpointVisualGuides,...localDataGuides,...textScheduleGuides,...proofPlanningGuides,...docxPageSetupGuides,...pngMetadataGuides,...srtReadingLoadGuides,...pdfPrintBleedGuides,...srtTrackGuides,...pdfStructureGuides,...colorWorkshopGuides,...docxStructuredGuides,...delimitedDataGuides,...imageProofGuides,...srtClipCopyGuides,...docxMarkdownGuides,...pdfResourceAuditGuides,...localMediaGuides,...officeInspectionGuides,...pngProductionGuides];
+export const utilityWorkedGuides=[...designCalendarGuides,...practicalUtilityGuides,...csvPseudonymizerGuides,...privacyNetworkGuides,...subtitleRepairGuides,...subtitleOffsetGuides,...csvHeaderGuides,...jpegExifGuides,...powerpointVisualGuides,...localDataGuides,...textScheduleGuides,...proofPlanningGuides,...docxPageSetupGuides,...pngMetadataGuides,...srtReadingLoadGuides,...pdfPrintBleedGuides,...srtTrackGuides,...pdfStructureGuides,...colorWorkshopGuides,...docxStructuredGuides,...delimitedDataGuides,...imageProofGuides,...srtClipCopyGuides,...docxMarkdownGuides,...pdfResourceAuditGuides,...localMediaGuides,...officeInspectionGuides,...pngProductionGuides,...structuredExportGuides,...officeInteroperabilityGuides,...wavSessionGuides,...imageDeclarationGuides];
