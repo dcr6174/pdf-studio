@@ -599,3 +599,71 @@ export async function pngLumaToAlpha(file:File){
  const output=new ImageData(lumaAlpha(src.data,src.width,src.height),src.width,src.height);
  return {summary:src.width+' × '+src.height+' pixels · brightness converted to opacity',download:await png(output),filename:'pdf-studio-png-luma-to-alpha.png'};
 }
+
+export function snapThreeColorPalette(data:Uint8ClampedArray,w:number,h:number,palette:readonly string[]){
+ channelGeometry(data,w,h);
+ if(palette.length!==3||palette.some(c=>!/^#[a-f\d]{6}$/i.test(c))||new Set(palette.map(c=>c.toLowerCase())).size!==3)
+  throw Error('Choose three distinct six-digit RGB colors.');
+ const colors=palette.map(c=>[1,3,5].map(i=>parseInt(c.slice(i,i+2),16)));
+ const counts=[0,0,0];
+ for(let i=0;i<data.length;i+=4){
+  if(data[i+3]===0){data.fill(0,i,i+3);continue;}
+  let best=0,score=Infinity;
+  for(let n=0;n<3;n++){
+   const [r,g,b]=colors[n],distance=(r-data[i])**2+(g-data[i+1])**2+(b-data[i+2])**2;
+   if(distance<score){best=n;score=distance;}
+  }
+  data.set(colors[best],i); counts[best]++;
+ }
+ return counts;
+}
+export async function pngThreeColorPalette(file:File,palette:readonly string[]){
+ const src=await decode(file);
+ const counts=snapThreeColorPalette(src.data,src.width,src.height,palette);
+ return {summary:src.width+' × '+src.height+' pixels · selected color assignments: '+counts.join(', ')+' · original alpha retained',download:await png(src),filename:'pdf-studio-png-three-color-palette.png'};
+}
+
+export function duplicatePngScanlines(data:Uint8ClampedArray,width:number,height:number,direction:string){
+ channelGeometry(data,width,height);
+ if(direction!=='Rows'&&direction!=='Columns')throw Error('Choose Rows or Columns.');
+ const rows=direction==='Rows',lines=rows?height:width,length=rows?width:height;
+ const groups:{first:number;last:number;lines:number}[]=[];
+ let first=0;
+ const append=(last:number)=>{if(last>first)groups.push({first,last,lines:last-first+1});};
+ for(let line=1;line<lines;line++){
+  let equal=true;
+  for(let i=0;i<length;i++){
+   const at=4*(rows?line*width+i:i*width+line),prev=at-4*(rows?width:1);
+   if(data[prev+3]!==data[at+3]||(data[at+3]!==0&&(data[prev]!==data[at]||data[prev+1]!==data[at+1]||data[prev+2]!==data[at+2]))){equal=false;break;}
+  }
+  if(!equal){append(line-1);first=line;}
+ }
+ append(lines-1);
+ return {width,height,axis:rows?'rows':'columns',groups};
+}
+export async function pngDuplicateScanlineReport(file:File,direction:string){
+ const src=await decode(file);
+ const report=duplicatePngScanlines(src.data,src.width,src.height,direction);
+ const json=JSON.stringify(report,null,2)+'\n';
+ return {summary:report.groups.length+' adjacent repeated '+report.axis+' group(s) · zero-based positions\n\n'+json,download:new Blob([json],{type:'application/json'}),filename:'pdf-studio-png-duplicate-scanline.json'};
+}
+
+export function samplePngAxis(data:Uint8ClampedArray,width:number,height:number,direction:string,line:number,start:number,end:number){
+ channelGeometry(data,width,height);
+ if(direction!=='Row'&&direction!=='Column')throw Error('Choose Row or Column.');
+ const row=direction==='Row',lines=row?height:width,length=row?width:height;
+ if(![line,start,end].every(Number.isInteger)||line<0||line>=lines||start<0||end<start||end>=length||end-start>=256)
+  throw Error('Use in-image zero-based coordinates and select up to 256 pixels, inclusive.');
+ const pixels=[];
+ for(let i=start;i<=end;i++){
+  const x=row?i:line,y=row?line:i,k=4*(y*width+x),a=data[k+3];
+  pixels.push({x,y,r:a?data[k]:0,g:a?data[k+1]:0,b:a?data[k+2]:0,a});
+ }
+ return {width,height,pixels};
+}
+export async function pngPixelLineSampler(file:File,direction:string,line:number,start:number,end:number){
+ const src=await decode(file);
+ const report=samplePngAxis(src.data,src.width,src.height,direction,line,start,end);
+ const json=JSON.stringify(report,null,2)+'\n';
+ return {summary:report.pixels.length+' pixel(s) sampled · decoded RGBA values\n\n'+json,download:new Blob([json],{type:'application/json'}),filename:'pdf-studio-png-pixel-line.json'};
+}

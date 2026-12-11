@@ -1477,3 +1477,70 @@ export async function docxDirectHiddenRunAudit(input:Uint8Array){
  }
  return {scope:'Explicit hidden-text switches on direct runs of top-level Word paragraphs only. Switch on means hidden is declared. No text, styles, nested content or inherited visibility.',checkedParagraphs:paras.length,paragraphs:result};
 }
+
+// Batch 21: stored presentation and worksheet view switches and Word line numbering.
+function optionalOfficeBoolean(raw:string|null){
+ if(raw===null)return null;
+ if(!['0','1','false','true'].includes(raw))throw Error('A stored Office view switch is malformed.');
+ return raw==='1'||raw==='true';
+}
+
+export async function pptxMasterArtworkAudit(input:Uint8Array){
+ const read=await packageReader(input);
+ await mainPart(read,'ppt/presentation.xml','presentationml.presentation.main');
+ const slides=await ordered(read,'ppt/presentation.xml',p,'presentation','sldIdLst','sldId','slide',/^ppt\/slides\/slide\d+\.xml$/);
+ const result=[];
+ for(const [i,{full}] of slides.entries()){
+  const node=await read(full,p,'sld');
+  result.push({slide:i+1,showMasterShapes:optionalOfficeBoolean(node.getAttribute('showMasterSp'))});
+ }
+ return {scope:'Explicit slide-level master-shape visibility switches only. Null means undeclared. No layout inheritance, artwork, slide names or text.',slides:result};
+}
+
+export async function xlsxGridlineViewAudit(input:Uint8Array){
+ const read=await packageReader(input);
+ await mainPart(read,'xl/workbook.xml','spreadsheetml.sheet.main');
+ const sheets=await ordered(read,'xl/workbook.xml',x,'workbook','sheets','sheet','worksheet',/^xl\/worksheets\/sheet\d+\.xml$/);
+ const result=[];
+ for(const [i,{full}] of sheets.entries()){
+  const node=await read(full,x,'worksheet'),groups=children(node,x,'sheetViews');
+  if(groups.length>1)throw Error('A worksheet repeats its view container.');
+  const views=groups[0]?children(groups[0],x,'sheetView'):[];
+  if(views.length>64)throw Error('At most 64 views per worksheet are supported.');
+  result.push({sheet:i+1,views:views.map((v,j)=>({view:j+1,showGridlines:optionalOfficeBoolean(v.getAttribute('showGridLines')),showRowColumnHeaders:optionalOfficeBoolean(v.getAttribute('showRowColHeaders'))}))});
+ }
+ return {scope:'Explicit worksheet screen-view gridline and row/column header switches only. Null means undeclared. No print settings, cell values or worksheet names.',sheets:result};
+}
+
+export async function docxLineNumberingAudit(input:Uint8Array){
+ const read=await packageReader(input);
+ await mainPart(read,'word/document.xml','wordprocessingml.document.main');
+ const body=exactlyOne(await read('word/document.xml',w,'document'),w,'body');
+ if(children(body,mc,'AlternateContent').length)throw Error('Alternate Word markup is outside this audit’s scope.');
+ const final=children(body,w,'sectPr'),sections:Element[]=[];
+ if(final.length>1||(final.length&&Array.from(body.children).at(-1)!==final[0]))throw Error('Invalid final Word section properties.');
+ for(const paragraph of children(body,w,'p')){
+  const props=children(paragraph,w,'pPr');
+  if(props.length>1)throw Error('A paragraph repeats its properties.');
+  const section=props[0]?children(props[0],w,'sectPr'):[];
+  if(section.length>1)throw Error('A paragraph repeats its section properties.');
+  sections.push(...section);
+ }
+ if(sections.length>=300)throw Error('At most 300 main-body sections are supported.');
+ const rows=[...sections,final[0]??null].map((sec,i)=>{
+  const entries=sec?children(sec,w,'lnNumType'):[];
+  if(entries.length>1)throw Error('A Word section repeats its line-numbering declaration.');
+  const node=entries[0];
+  if(!node)return {section:i+1,numbering:null};
+  const bounded=(name:string,limit:number)=>{
+   const raw=node.getAttributeNS(w,name);
+   if(raw===null)return null;
+   if(!/^\d{1,10}$/.test(raw)||Number(raw)>limit)throw Error('A Word line-numbering value is outside the supported range.');
+   return Number(raw);
+  };
+  const restart=node.getAttributeNS(w,'restart');
+  if(restart!==null&&!['newPage','newSection','continuous'].includes(restart))throw Error('A stored line-number restart rule is malformed.');
+  return {section:i+1,numbering:{countBy:bounded('countBy',65535),start:bounded('start',2147483647),distanceTwips:bounded('distance',2147483647),restart}};
+ });
+ return {scope:'Explicit Word main-body section line-numbering settings only. Null means undeclared. No rendered line count, paragraph text or inherited settings.',sections:rows};
+}
