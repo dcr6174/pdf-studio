@@ -21,7 +21,7 @@ def save(page, title):
 def home(page):
     page.goto(origin)
     page.wait_for_load_state("networkidle")
-    expect(page.get_by_role("heading", name="Paperwork, in motion.")).to_be_visible()
+    expect(page.get_by_role("heading", name="Your files. Mapped out.")).to_be_visible()
 
 
 def verify(browser):
@@ -50,12 +50,12 @@ def verify(browser):
     expect(page.get_by_role("button", name="Choose a file", exact=True)).to_have_count(1)
     expect(page.get_by_role("region", name="Browse by collection")).to_have_count(0)
     save(page, "PDF-Studio-Homepage-Desktop.png")
-    study = page.get_by_role("group", name="Interactive PDF tool preview")
-    for mode, path in (("Split", "/tools/split-pdf"), ("Rotate", "/tools/rotate-pdf"), ("Merge", "/tools/merge-pdf")):
+    study = page.get_by_role("region", name="Tool atlas")
+    for mode, path in (("Images", "/lab/image-resizer"), ("Media", "/media/video-to-gif"), ("Documents", "/tools/merge-pdf")):
         control = study.get_by_role("button", name=mode)
         control.click()
         expect(control).to_have_attribute("aria-pressed", "true")
-        expect(study.get_by_role("link")).to_have_attribute("href", path)
+        expect(study.get_by_role("link").first).to_have_attribute("href", path)
     search = page.get_by_role("searchbox", name="Search tools")
     page.get_by_role("button", name="Find a tool").click()
     expect(search).to_be_focused()
@@ -149,7 +149,7 @@ def verify(browser):
         state = page.evaluate("""() => {
           const rect=(q)=>document.querySelector(q).getBoundingClientRect().toJSON();
           return {pageWidth:document.documentElement.clientWidth,scrollWidth:document.documentElement.scrollWidth,hero:rect('.desk-hero'),
-            sponsor:rect('.studio-sponsors'),study:rect('.paper-study'),intro:rect('.desk-hero-left'),popular:rect('.desk-library'),
+            sponsor:rect('.studio-sponsors'),study:rect('.atlas'),intro:rect('.desk-hero-left'),popular:rect('.desk-library'),
             drop:rect('.hx-drop'),search:rect('.desk-search'),choose:rect('.hx-choose-pdf')};
         }""")
         assert state["scrollWidth"] <= state["pageWidth"]+1, state
