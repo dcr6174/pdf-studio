@@ -3146,3 +3146,67 @@ export async function setPowerPointStartingNumber(input:Uint8Array,first:number)
  deck.setAttribute('firstSlideNum',String(first));
  return write(path,deck,`Set the deck's starting number to ${first}. Slide order, ranges, and placeholders are unchanged. Only existing automatic slide-number fields can display the offset.`);
 }
+
+export async function setWordParagraphAlignment(input:Uint8Array,index:number,mode:string){
+ boundedOfficeInteger(index,1,2000,'Paragraph number');
+ const alignment:Record<string,string>={'Left':'left','Center':'center','Right':'right'};
+ const inherit=mode==='Inherit from style';
+ if(!inherit&&!Object.hasOwn(alignment,mode))throw Error('Choose a paragraph alignment.');
+ const {read,write}=await editOfficePackage(input,'Word'),path='word/document.xml';
+ await mainPart(read,path,'wordprocessingml.document.main');
+ const document=await read(path,w,'document'),body=exactlyOne(document,w,'body'),paragraph=children(body,w,'p')[index-1];
+ if(!paragraph)throw Error('Choose an existing top-level paragraph. Count blank paragraphs but not table cells.');
+ const declarations=children(paragraph,w,'pPr');
+ if(declarations.length>1||declarations.length&&paragraph.children[0]!==declarations[0])throw Error('Choose a paragraph with standard properties.');
+ let props=declarations[0];
+ const settings=props?children(props,w,'jc'):[];
+ if(settings.length>1||props&&(children(props,w,'pPrChange').length||children(props,mc,'AlternateContent').length))throw Error('Duplicate, tracked, or alternate paragraph properties are not supported.');
+ if(inherit){
+  if(!settings.length)throw Error('That paragraph has no direct alignment to remove.');
+  props.removeChild(settings[0]);
+ }else{
+  if(!props){props=document.ownerDocument.createElementNS(w,'w:pPr');paragraph.insertBefore(props,paragraph.firstChild);}
+  let node=settings[0];
+  if(!node){
+   const before=new Set(['pStyle','keepNext','keepLines','pageBreakBefore','framePr','widowControl','numPr','suppressLineNumbers','pBdr','shd','tabs','suppressAutoHyphens','kinsoku','wordWrap','overflowPunct','topLinePunct','autoSpaceDE','autoSpaceDN','bidi','adjustRightInd','snapToGrid','spacing','ind','contextualSpacing','mirrorIndents','suppressOverlap']);
+   node=document.ownerDocument.createElementNS(w,'w:jc');
+   props.insertBefore(node,Array.from(props.children).find(e=>e.namespaceURI!==w||!before.has(e.localName))??null);
+  }
+  node.setAttributeNS(w,'w:val',alignment[mode]);
+ }
+ return write(path,document,`Paragraph ${index}: ${mode.toLowerCase()}. Only its direct alignment changed; paragraph text and styles remain in place.`);
+}
+
+export async function setExcelPrintGridlines(input:Uint8Array,index:number,mode:string){
+ boundedOfficeInteger(index,1,80,'Worksheet number');
+ if(!['Print gridlines','Do not print gridlines'].includes(mode))throw Error('Choose whether to print gridlines.');
+ const {read,write}=await editOfficePackage(input,'Excel');
+ await mainPart(read,'xl/workbook.xml','spreadsheetml.sheet.main');
+ const parts=await ordered(read,'xl/workbook.xml',x,'workbook','sheets','sheet','worksheet',/^xl\/worksheets\/sheet\d+\.xml$/);
+ const part=parts[index-1];
+ if(!part||![null,'visible'].includes(part.node.getAttribute('state')))throw Error('Choose an existing visible worksheet in workbook order.');
+ const worksheet=await read(part.full,x,'worksheet'),options=children(worksheet,x,'printOptions');
+ if(options.length>1||children(worksheet,mc,'AlternateContent').length)throw Error('Duplicate or alternate worksheet print options are not supported.');
+ const node=options[0]??worksheet.ownerDocument.createElementNS(x,worksheet.prefix?worksheet.prefix+':printOptions':'printOptions');
+ if(!options.length){
+  const before=new Set(['sheetPr','dimension','sheetViews','sheetFormatPr','cols','sheetData','sheetCalcPr','sheetProtection','protectedRanges','scenarios','autoFilter','sortState','dataConsolidate','customSheetViews','mergeCells','phoneticPr','conditionalFormatting','dataValidations','hyperlinks']);
+  worksheet.insertBefore(node,Array.from(worksheet.children).find(e=>e.namespaceURI!==x||!before.has(e.localName))??null);
+ }
+ node.setAttribute('gridLinesSet','1');
+ node.setAttribute('gridLines',mode==='Print gridlines'?'1':'0');
+ return write(part.full,worksheet,`Worksheet ${index}: ${mode.toLowerCase()}. Screen gridlines, explicit cell borders and other print settings were not changed.`);
+}
+
+export async function setPowerPointMasterShapes(input:Uint8Array,index:number,mode:string){
+ boundedOfficeInteger(index,1,250,'Slide number');
+ if(!['Show master artwork','Hide master artwork'].includes(mode))throw Error('Choose whether to show master artwork.');
+ const {read,write}=await editOfficePackage(input,'PowerPoint'),path='ppt/presentation.xml';
+ await mainPart(read,path,'presentationml.presentation.main');
+ const parts=await ordered(read,path,p,'presentation','sldIdLst','sldId','slide',/^ppt\/slides\/slide\d+\.xml$/);
+ const part=parts[index-1];
+ if(!part)throw Error('Choose a slide that exists in deck order.');
+ const slide=await read(part.full,p,'sld');
+ exactlyOne(slide,p,'cSld');
+ slide.setAttribute('showMasterSp',mode==='Show master artwork'?'1':'0');
+ return write(part.full,slide,`Slide ${index}: ${mode.toLowerCase()}. Slide visibility, its own content, and the shared master remain unchanged.`);
+}

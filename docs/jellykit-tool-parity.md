@@ -226,3 +226,17 @@ faithful full document layout, large documents, or archival compliance.
 dimensions for one image. Native checks covered JPEG size ceilings and
 PNG transparency; batch ZIP, minimum-size limits and HEIC coverage are
 not claimed. Neither existing tool is counted again.
+
+
+Batch 43 checked two existing partial counterparts. JellyKit's File Size
+Analyzer overlaps [Folder Inspector](/utilities/folder-inspector), which
+totals file sizes by top-level folder and extension, lists the 10 largest
+relative paths and downloads local JSON. It uses a browser folder picker,
+not loose-file drop, and only sees files the browser makes available.
+
+ToolAdda's Bingo Card Generator overlaps
+[Custom Bingo Maker](/lab/custom-bingo): one to 40 unique, seeded 5 × 5
+word cards with optional free centre and A4 or Letter PDF export. Numeric
+and picture presets, batch PNG ZIP and the generator's integrated caller
+are not matched by that page. Neither existing page counts as a Batch 43
+addition.

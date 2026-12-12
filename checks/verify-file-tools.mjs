@@ -34,14 +34,18 @@ import {fileTools,runFileTool,searchFileTools} from '../lib/file-tools.ts';
 import {everydayTools} from '../lib/everyday-tools.ts';
 const make=(value,name='sample.txt')=>new File([value],name);
 const run=runFileTool;
-assert.equal(fileTools.length,378);
+assert.equal(fileTools.length,390);
 assert.equal(new Set([...fileTools,...everydayTools].map(t=>t.slug)).size,fileTools.length+everydayTools.length,'all utility routes unique');
 assert.equal(new Set([...fileTools,...everydayTools].map(t=>t.description)).size,fileTools.length+everydayTools.length,'all descriptions unique');
-const officeAssetIds=new Set(['docx-set-keep-with-next','xlsx-set-screen-zoom','pptx-set-starting-slide-number','docx-set-widow-control','xlsx-set-zero-visibility','pptx-set-show-range','docx-set-section-line-numbering','xlsx-set-worksheet-gridlines','pptx-set-show-loop','docx-compare-paragraphs','xlsx-compare-rectangle-literals','pptx-set-slide-auto-advance','docx-combine-editable-bodies','xlsx-expand-merged-labels-csv','pptx-replace-presenter-notes']);
+const officeAssetIds=new Set(['docx-set-paragraph-alignment','xlsx-set-print-gridlines','pptx-set-slide-master-artwork','docx-set-keep-with-next','xlsx-set-screen-zoom','pptx-set-starting-slide-number','docx-set-widow-control','xlsx-set-zero-visibility','pptx-set-show-range','docx-set-section-line-numbering','xlsx-set-worksheet-gridlines','pptx-set-show-loop','docx-compare-paragraphs','xlsx-compare-rectangle-literals','pptx-set-slide-auto-advance','docx-combine-editable-bodies','xlsx-expand-merged-labels-csv','pptx-replace-presenter-notes']);
 const officeAssetFetch=globalThis.fetch;
 const browserSamples={
+ 'docx-set-paragraph-alignment':['.docx'],'xlsx-set-print-gridlines':['.xlsx'],'pptx-set-slide-master-artwork':['.pptx'],
+ 'csv-cross-list-interval-intersection':['.csv'],'csv-dependency-waves':['.csv'],'json-unsafe-integer-literal-audit':['.json'],
  'csv-status-dwell-report':['.csv'],'csv-pareto-frontier':['.csv'],'json-shape-drift-audit':['.json'],
+ 'wav-peak-compressor':['.wav'],'wav-sample-bit-use-audit':['.wav'],'srt-rolling-prefix-cleaner':['.srt'],
  'wav-stereo-width':['.wav'],'wav-to-raw-pcm16':['.wav'],'srt-directional-control-audit':['.srt'],
+ 'jpeg-grid-seam-audit':['.jpg'],'png-light-dark-proof':['.png'],'png-to-binary-pbm':['.png'],
  'png-pixel-art-edge-upscale':['.png'],'png-local-contrast-map':['.png'],
  'wav-high-pass-rumble-filter':['.wav'],'wav-isolated-click-repair':['.wav'],'srt-mask-literal-phrase':['.srt'],
  'docx-set-keep-with-next':['.docx'],'xlsx-set-screen-zoom':['.xlsx'],'pptx-set-starting-slide-number':['.pptx'],
@@ -124,7 +128,7 @@ for(const t of fileTools){
  if(officeAssetIds.has(t.slug)){
   const {readFile}=await import('node:fs/promises');
   globalThis.fetch=async url=>{
-   if(typeof url==='string'&&/^\/samples\/office-b(?:38|39|40|41|42)\/[a-z-]+\.(zip|docx|xlsx|pptx)$/.test(url))return new Response(await readFile(new URL('../public'+url,import.meta.url)));
+   if(typeof url==='string'&&/^\/samples\/office-b(?:38|39|40|41|42|43)\/[a-z-]+\.(zip|docx|xlsx|pptx)$/.test(url))return new Response(await readFile(new URL('../public'+url,import.meta.url)));
    throw Error('Unexpected office sample URL: '+url);
   };
   try{assert.deepEqual((await t.sampleAsync()).map(file=>file.name.slice(file.name.lastIndexOf('.'))),browserSamples[t.slug],t.slug);}
@@ -355,7 +359,12 @@ await import('./verify-media-b41.mjs');
 await import('./verify-raster-b41.mjs');
 
 await import('./verify-office-b42.mjs');
+await import('./verify-office-b43.mjs');
 await import('./verify-data-b42.mjs');
+await import('./verify-data-b43.mjs');
 await import('./verify-raster-b42.mjs');
 
 await import('./verify-media-b42.mjs');
+await import('./verify-media-b43.mjs');
+
+await import('./verify-raster-b43.mjs');

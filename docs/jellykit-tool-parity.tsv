@@ -144,7 +144,7 @@ https://jellykit.site/tools/fetch-generator/	developer		needs-review
 https://jellykit.site/tools/file-compare/	files	/utilities/file-compare	slug-match-needs-review
 https://jellykit.site/tools/file-hash/	developer,files,security		needs-review
 https://jellykit.site/tools/file-inspector/	files,security		split-across-existing-utilities
-https://jellykit.site/tools/file-size-analyzer/	files		needs-review
+https://jellykit.site/tools/file-size-analyzer/	files	/utilities/folder-inspector	partially-matched-live
 https://jellykit.site/tools/file-type-detector/	files		needs-review
 https://jellykit.site/tools/film-grain/	images	/utilities/png-seeded-grain	partially-matched-staged
 https://jellykit.site/tools/find-replace/	text		needs-review
