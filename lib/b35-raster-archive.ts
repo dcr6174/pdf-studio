@@ -90,7 +90,7 @@ async function inflateExact(chunks:Uint8Array[],size:number){
     return out;
   } finally {await reader.cancel().catch(()=>undefined);reader.releaseLock()}
 }
-export async function decodePngScanlines(chunks:Uint8Array[],w:number,h:number,channels:3|4=4) {
+export async function decodePngScanlines(chunks:Uint8Array[],w:number,h:number,channels:1|3|4=4) {
   const stride=w*channels, raw=await inflateExact(chunks,(stride+1)*h), rgba=new Uint8Array(stride*h);
   for(let y=0;y<h;y++){
     const start=y*(stride+1), filter=raw[start];

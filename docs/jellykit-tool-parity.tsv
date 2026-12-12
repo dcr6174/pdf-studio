@@ -68,7 +68,7 @@ https://jellykit.site/tools/colorize-image/	images		needs-review
 https://jellykit.site/tools/commission-calculator/	business	/utilities/tiered-sales-commission	partial
 https://jellykit.site/tools/compound-interest/	utilities	/utilities/compound-interest	slug-match-needs-review
 https://jellykit.site/tools/constant-case/	developer,text		needs-review
-https://jellykit.site/tools/contact-sheet/	images,files		needs-review
+https://jellykit.site/tools/contact-sheet/	images,files	/lab/image-contact-sheet	partial
 https://jellykit.site/tools/contrast-checker/	developer,design		needs-review
 https://jellykit.site/tools/conventional-commit/	developer		needs-review
 https://jellykit.site/tools/conversion-rate/	business		needs-review

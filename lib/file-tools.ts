@@ -1,3 +1,5 @@
+import {dataB39Sample} from './data-b39-samples.ts';
+import {rasterB39Sample} from './raster-b39-samples.ts';
 import {dataB38Sample} from './data-b38-samples.ts';
 import {dataB37Sample} from './data-b37-samples.ts';
 import {rasterB38Sample} from './raster-b38-samples.ts';
@@ -1033,6 +1035,18 @@ export const fileTools:readonly FileUtility[]=[
  ,tool('apng-frames-to-png-zip','APNG Animation Frames to PNG ZIP','Export composited APNG animation frames as numbered full-size PNGs with a timing index, on your device.',async([f])=>(await import('./raster-b35.ts')).makeFrameZip(f),{browserOnly:true,maxBytes:8*MiB,sample:()=>[rasterB35Sample('indicator.apng')]}),
  tool('jpeg-extract-exif-thumbnail','JPEG EXIF Embedded Thumbnail Extractor','Download the original JPEG preview stored inside your photo without resizing or recompressing the full image.',async([f])=>(await import('./raster-b35.ts')).makeExifThumbnail(f),{browserOnly:true,maxBytes:8*MiB,sample:()=>[rasterB35Sample('camera-preview.jpg')]}),
  tool('png-layer-stack-to-openraster','PNG Layer Stack to OpenRaster','Package ordered PNGs as editable OpenRaster layers with optional pixel offsets and a flattened preview.',async(files,v)=>(await import('./raster-b35.ts')).makeOpenRaster(files,v.offsets??'',v.name??''),{count:2,maxCount:6,browserOnly:true,maxBytes:4*MiB,maxBatchBytes:16*MiB,fields:[{id:'offsets',label:'Overlay offsets',initial:'',text:true,textMax:64,optional:true},{id:'name',label:'Top layer name',initial:'',text:true,textMax:80,optional:true}],sample:()=>[rasterB35Sample('red-base.png'),rasterB35Sample('blue-mark.png')]})
+ ,tool('docx-compare-paragraphs','Compare Word Paragraphs','Find added and removed plain paragraphs between two Word versions. Formatting, tables and other document parts are not compared.',async(files)=>{
+  const r=await (await import('./office-b39.ts')).compareWordParagraphs(await Promise.all(files.map(bytes)));
+  return out(r.summary,r.report,'text/plain;charset=utf-8','pdf-studio-word-paragraph-changes.txt');
+ },{count:2,browserOnly:true,maxBytes:4*MiB,maxBatchBytes:8*MiB,sampleAsync:async()=>(await import('./office-b39-samples.ts')).officeB39Sample('word')})
+ ,tool('xlsx-compare-rectangle-literals','Compare Excel Cell Values','Compare stored literal cell values and types at the same worksheet coordinates in two Excel workbooks. Export only changed addresses and values as JSON.',async(files,v)=>{
+  const r=await (await import('./office-local-inspections.ts')).compareExcelRectangleLiterals(await Promise.all(files.map(bytes)),Number(v.sheet),v.range??'');
+  return out(r.summary,r.report,'application/json','pdf-studio-excel-cell-changes.json');
+ },{count:2,browserOnly:true,maxBytes:8*MiB,maxBatchBytes:16*MiB,sampleAsync:async()=>(await import('./office-b39-samples.ts')).officeB39Sample('excel'),fields:[wholeField('sheet','Worksheet number',1,1,80),{id:'range',label:'Cell rectangle',initial:'B2:C4',text:true,textMax:24}]})
+ ,tool('pptx-set-slide-auto-advance','Set a PowerPoint Slide Timer','Set or remove automatic advance on one visible PowerPoint slide, while preserving its visual effect, contents and speaker notes.',async([file],v)=>{
+  const r=await (await import('./office-local-inspections.ts')).setPowerPointAutoAdvance(await bytes(file),Number(v.slide),Number(v.milliseconds),v.click??'');
+  return out(r.summary,r.bytes,'application/vnd.openxmlformats-officedocument.presentationml.presentation','pdf-studio-slide-timer.pptx');
+ },{browserOnly:true,maxBytes:8*MiB,sampleAsync:async()=>(await import('./office-b39-samples.ts')).officeB39Sample('slides'),fields:[wholeField('slide','Slide number',1,1,80),wholeField('milliseconds','Advance after (ms)',5000,0,600000),{id:'click',label:'Click advance',initial:'Allow click as well',choices:['Allow click as well','Timer only']}]})
  ,tool('docx-combine-editable-bodies','Combine Simple Word Documents','Join supported English or multilingual Word paragraphs and built-in headings into one editable DOCX, with a numbered divider per source. Original styling and other parts are not copied.',async(files,v)=>{
   const r=await (await import('./office-b38.ts')).combineWordBodies(await Promise.all(files.map(bytes)),v.boundaries==='Start each on a new page');
   return out(r.summary,new Uint8Array(r.bytes),'application/vnd.openxmlformats-officedocument.wordprocessingml.document','pdf-studio-combined-word.docx');
@@ -1069,6 +1083,18 @@ export const fileTools:readonly FileUtility[]=[
   const result=await (await import('./office-b36.ts')).odtToEditableWord(await bytes(file));
   return out(result.summary,result.bytes,'application/vnd.openxmlformats-officedocument.wordprocessingml.document','pdf-studio-writer-document.docx');
  },{browserOnly:true,maxBytes:4*MiB,sampleAsync:async()=>(await import('./office-b36-samples.ts')).officeB36Sample('odt')})
+ ,tool('csv-flatten-multirow-header','CSV Flatten Multirow Headers','Combine two to four explicit heading records into one unique CSV header without transposing or recalculating data.',async([file],v)=>{
+  const mod=await import('./data-b39.ts'),r=mod.flattenCsvHeader(await mod.readDataB39(file),Number(v.levels),v.separator??'');
+  return out(r.columns+' columns, '+r.records+' data record(s). '+r.guarded+' formula-like cell(s) apostrophe-prefixed.',r.text,'text/csv;charset=utf-8','pdf-studio-flattened-headers.csv');
+ },{browserOnly:true,maxBytes:256*1024,sample:()=>dataB39Sample('csv-flatten-multirow-header'),fields:[wholeField('levels','Heading rows',2,2,4),{id:'separator',label:'Column separator',initial:' / ',text:true,textMax:24}]})
+ ,tool('csv-append-composite-key','CSV Add Composite Key Column','Append a reversible JSON-array key from two to six exact CSV fields. Keep repeated keys and original row order.',async([file],v)=>{
+  const mod=await import('./data-b39.ts'),r=mod.appendCsvTupleKey(await mod.readDataB39(file),v.keyColumns??'',v.keyHeader??'');
+  return out(r.records+' data record(s). '+r.duplicates+' repeated key(s). '+r.guarded+' formula-like cell(s) apostrophe-prefixed.',r.text,'text/csv;charset=utf-8','pdf-studio-composite-keys.csv');
+ },{browserOnly:true,maxBytes:256*1024,sample:()=>dataB39Sample('csv-append-composite-key'),fields:[{id:'keyColumns',label:'Key columns',initial:'vendor,part',text:true,textMax:1600},{id:'keyHeader',label:'New header',initial:'composite_key',text:true,textMax:100}]})
+ ,tool('json-index-records-by-id','JSON Index Records by ID','Convert an array of objects to a lookup object using a unique text ID from each record. Keep whole records and exact number tokens.',async([file],v)=>{
+  const mod=await import('./data-b39.ts'),r=mod.indexJsonRecords(await mod.readDataB39(file),v.idProperty??'');
+  return out(r.records+' record(s) indexed by exact text ID. Whole records are included.',r.text,'application/json;charset=utf-8','pdf-studio-record-lookup.json');
+ },{browserOnly:true,maxBytes:256*1024,sample:()=>dataB39Sample('json-index-records-by-id'),fields:[{id:'idProperty',label:'Record ID property',initial:'id',text:true,textMax:128}]})
  ,tool('csv-expand-integer-ranges','CSV Expand Integer Ranges','Expand each inclusive ascending integer range into individual CSV records, keeping the other fields in order.',async([file],v)=>{
   const mod=await import('./data-b38.ts'),r=mod.expandIntegerRanges(await mod.readB38(file),v.startColumn??'',v.endColumn??'');
   return out(r.count+' expanded row(s). '+r.guarded+' formula-like copied cell(s) apostrophe-prefixed.',r.text,'text/csv;charset=utf-8','pdf-studio-expanded-integer-ranges.csv');
@@ -1105,6 +1131,21 @@ export const fileTools:readonly FileUtility[]=[
   const mod=await import('./data-b36.ts'),r=mod.shareVcards(await mod.readDataB36(file,2*MiB),v.fields);
   return out(r.count+' new vCard(s), using '+v.fields.toLowerCase()+'. Check the kept personal details before sharing.',r.output,'text/vcard;charset=utf-8','pdf-studio-contact-sharing-copy.vcf');
  },{maxBytes:2*MiB,sample:()=>dataB36Sample('vcard-sharing-copy'),fields:[{id:'fields',label:'Fields to keep',initial:'Names only',choices:['Names only','Names and email','Names and phone','Names, email and phone']}]})
+ ,tool('srt-hold-short-cues','SRT Extend Short Cues into Gaps','Extend short captions into unused time without moving starts, shortening long cues or allowing overlaps.',async([file],v)=>{
+  const {holdShortSrtCues}=await import('./srt-clip-and-copy.ts');
+  const r=holdShortSrtCues(await decodeEditInput(file,'SRT captions'),Number(v.minimum),Number(v.gap),Number(v.end));
+  return out(r.extended+' of '+r.count+' cue(s) extended · '+r.stillShort+' still below target · '+r.addedMs+' ms added. Cue starts are unchanged.',r.text,'application/x-subrip;charset=utf-8','pdf-studio-srt-longer-holds.srt');
+ },{browserOnly:true,maxBytes:2*MiB,sampleAsync:async()=>(await import('./media-b39-samples.ts')).mediaB39Sample('hold'),fields:[wholeField('minimum','Target duration (ms)',800,100,10000),wholeField('gap','Gap to keep (ms)',100,0,3000),wholeField('end','Video end (ms)',3000,1,35_999_999_999)]})
+ ,tool('csv-chapters-to-ffmetadata','CSV Chapters to FFmetadata','Create a chapter-only FFmpeg metadata file from exact start and end times and short titles in a local CSV.',async([file])=>{
+  const {makeChapterMetadata}=await import('./media-b39.ts'),r=makeChapterMetadata(await decodeEditInput(file,'chapter CSV'));
+  return out(r.count+' chapter(s) · final end '+r.lastEndMs+' ms. Apply the metadata to a separate media copy in FFmpeg.',r.text,'text/plain;charset=utf-8','pdf-studio-chapters.ffmeta');
+ },{browserOnly:true,maxBytes:128*1024,sampleAsync:async()=>(await import('./media-b39-samples.ts')).mediaB39Sample('lessons')})
+ ,tool('wav-stereo-delay-estimate','WAV Stereo Channel Delay Estimate','Estimate which stereo channel is late near a shared sound. This reports approximate timing and does not edit audio.',async([file],v)=>{
+  const {stereoDelayReport}=await import('./media-b39.ts'),{decodeWav}=await import('./wav-audio.ts');
+  const r=stereoDelayReport(decodeWav(await file.arrayBuffer()),Number(v.start),Number(v.range));
+  const summary=r.reason?'No reliable delay estimate: '+r.reason+'. Choose a distinct shared sound or adjust the search range.':r.laterChannel==='Neither'?'No whole-frame delay found in the chosen window. '+r.polarity+' polarity.':r.laterChannel+' channel later by '+Math.abs(r.lagFrames!)+' frame(s) ('+Math.abs(r.delayMs!)+' ms). '+r.polarity+' polarity.';
+  return out(summary,JSON.stringify(r,null,2)+'\n','application/json;charset=utf-8','pdf-studio-stereo-delay.json');
+ },{browserOnly:true,maxBytes:12*MiB,sampleAsync:async()=>(await import('./media-b39-samples.ts')).mediaB39Sample('right'),fields:[wholeField('start','Window start (ms)',100,0,60000),wholeField('range','Search plus or minus (ms)',10,1,20)]})
  ,tool('wav-align-named-cue','WAV Align by Named Cue','Shift one PCM16 WAV to a shared named RIFF cue in a reference WAV, trimming and padding to the reference length.',async([reference,moving],v)=>{
   const {alignNamedCue}=await import('./media-b38.ts'),{encodeWav}=await import('./wav-audio.ts');
   const r=alignNamedCue(await reference.arrayBuffer(),await moving.arrayBuffer(),v.label??'');
@@ -1146,6 +1187,9 @@ export const fileTools:readonly FileUtility[]=[
   const {pseudonymizeSrt}=await import('./media-b36.ts'),r=pseudonymizeSrt(await decodeEditInput(file,'SRT captions'));
   return out(r.replaced+' label occurrence(s) · '+r.labels+' speaker aliases · '+r.cues+' cues. Dialogue is not anonymized.',r.text,'application/x-subrip;charset=utf-8','pdf-studio-speaker-aliases.srt');
  },{browserOnly:true,maxBytes:512*1024,sampleAsync:async()=>(await import('./media-b36-samples.ts')).mediaB36Sample('captions')})
+ ,tool('png-alpha-skeleton','PNG Alpha Skeleton','Thin a thresholded PNG silhouette into white centerlines on a transparent canvas.',async([f],v)=>(await import('./raster-b39-client.ts')).runRasterB39({kind:'skeleton',file:f,threshold:Number(v.threshold)}),{browserOnly:true,maxBytes:4*MiB,sample:()=>[rasterB39Sample('sign-stroke.png')],fields:[wholeField('threshold','Alpha threshold',128,1,255)]})
+ ,tool('png-radial-twirl','PNG Radial Twirl','Twist pixels around a chosen point with rotation that fades toward a circular rim.',async([f],v)=>(await import('./raster-b39-client.ts')).runRasterB39({kind:'twirl',file:f,x:Number(v.twirlX),y:Number(v.twirlY),radius:Number(v.twirlRadius),angle:Number(v.twirlAngle)}),{browserOnly:true,maxBytes:4*MiB,sample:()=>[rasterB39Sample('four-signals.png')],fields:[wholeField('twirlX','Center X (px, zero-based)',3,0,767),wholeField('twirlY','Center Y (px, zero-based)',3,0,767),wholeField('twirlRadius','Radius (px)',2,1,768),wholeField('twirlAngle','Angle (degrees)',180,-720,720)]})
+ ,tool('png-depth-fog-composite','PNG Depth Fog Composite','Use a matching grayscale PNG depth map to blend colored fog into the distance without changing scene opacity.',async([scene,depth],v)=>(await import('./raster-b39-client.ts')).runRasterB39({kind:'fog',file:scene,depth,color:v.fogColor??'',strength:Number(v.fogStrength),far:v.fogFar??''}),{count:2,maxCount:2,browserOnly:true,maxBytes:4*MiB,maxBatchBytes:8*MiB,sample:()=>[rasterB39Sample('ridge-scene.png'),rasterB39Sample('ridge-depth.png')],fields:[{id:'fogColor',label:'Fog color',initial:'#c8dcf0',text:true,textMax:7},wholeField('fogStrength','Maximum fog (%)',60,0,100),{id:'fogFar',label:'Distant areas are',initial:'White',choices:['White','Black']}]})
  ,tool('png-alpha-signed-distance-field','PNG Alpha Signed Distance Field','Build an opaque grayscale texture that encodes distance inside and outside an alpha silhouette.',async([f],v)=>(await import('./raster-b38-client.ts')).runRasterB38({kind:'distance',file:f,threshold:Number(v.threshold),radius:Number(v.radius)}),{browserOnly:true,maxBytes:4*MiB,sample:()=>[rasterB38Sample('cross-silhouette.png')],fields:[wholeField('threshold','Alpha threshold',128,1,255),wholeField('radius','Distance radius (px)',4,1,16)]})
  ,tool('png-manual-palette-match','PNG Manual Palette Match','Replace the RGB of visible PNG pixels with the nearest color from a palette you enter. Keeps original opacity.',async([f],v)=>(await import('./raster-b38-client.ts')).runRasterB38({kind:'palette',file:f,colors:v.palette??''}),{browserOnly:true,maxBytes:4*MiB,sample:()=>[rasterB38Sample('brand-swatches.png')],fields:[{id:'palette',label:'Palette colors (#RRGGBB)',initial:'#16204c, #faaf36',text:true,textMax:160}]})
  ,tool('png-content-aware-width-reduction','PNG Content-Aware Width Reduction','Narrow a PNG by removing low-contrast seams between pixels, without blending the pixels that remain.',async([f],v)=>(await import('./raster-b38-client.ts')).runRasterB38({kind:'width',file:f,columns:Number(v.columns)}),{browserOnly:true,maxBytes:4*MiB,sample:()=>[rasterB38Sample('logo-gutter.png')],fields:[wholeField('columns','Columns to remove',2,1,16)]})
