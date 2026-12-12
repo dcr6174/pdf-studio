@@ -1,0 +1,14 @@
+.practical-b30{display:grid;gap:16px;padding:clamp(12px,3vw,28px);width:100%;min-width:0;box-sizing:border-box}
+.p30-fields{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,190px),1fr));gap:12px}
+.practical-b30 label{display:grid;gap:.4rem;min-width:0;font-weight:600}
+.practical-b30 input,.practical-b30 select,.practical-b30 textarea{box-sizing:border-box;width:100%;min-height:44px;padding:8px;border:1px solid currentColor;border-radius:9px;background:transparent;color:inherit;font:inherit}
+.practical-b30 option{color:#14171a;background:#fff}
+.p30-actions{display:flex;flex-wrap:wrap;gap:8px}
+.p30-actions button,.p30-result>button{min-height:44px;border:1px solid currentColor;border-radius:12px;padding:8px 14px;background:transparent;color:inherit;font:inherit;font-weight:600}
+.p30-result{display:grid;gap:12px;padding:12px;border:1px solid currentColor;border-radius:14px;overflow-wrap:anywhere;min-width:0}
+.p30-result>button{justify-self:start}
+.p30-preview{padding:16px;border:1px solid #888;border-radius:10px;min-width:0}
+.p30-demo{font:inherit;cursor:pointer;padding:var(--p30-y) var(--p30-x);border-radius:var(--p30-radius);border:2px solid var(--p30-border);color:var(--p30-text);background-color:var(--p30-fill);max-width:100%;overflow-wrap:anywhere}
+.p30-demo:hover{background-color:var(--p30-hover)}
+.p30-demo:focus-visible{outline:3px solid var(--p30-ring);outline-offset:3px}
+.p30-demo:focus{scroll-margin:5rem}

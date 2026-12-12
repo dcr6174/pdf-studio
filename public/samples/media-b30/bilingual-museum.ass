@@ -1,0 +1,7 @@
+﻿[Script Info]
+ScriptType: v4.00+
+
+[Events]
+Format: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text
+Dialogue: 0,0:00:00.95,0:00:02.10,Default,,0,0,0,,తెలుగు\hస్వాగతం
+Dialogue: 0,0:00:02.10,0:00:06.21,Default,,0,0,0,,Bienvenidos, музей.

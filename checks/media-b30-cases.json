@@ -1,0 +1,8 @@
+[
+ {"tool":"g711-wav-to-pcm","slug":"open-an-alaw-phone-export-in-a-pcm-editor","asset":"desk-phone-alaw.wav","rate":8000,"channels":1,"samples":[8,-8,5504,-5504,32256]},
+ {"tool":"g711-wav-to-pcm","slug":"preserve-two-channels-in-a-mulaw-transfer","asset":"paired-line-mulaw.wav","rate":16000,"channels":2,"samples":[0,0,32124,-32124,8,-8,16764,-16764]},
+ {"tool":"ass-dialogue-to-srt","slug":"export-a-lesson-caption-track-without-ass-styling","asset":"lesson-handoff.ass","cues":[["00:00:01,250","00:00:03,000","Welcome, class!\nBring your notebook."],["00:00:04,500","00:00:06,000","Open page twelve."]]},
+ {"tool":"ass-dialogue-to-srt","slug":"retain-multilingual-caption-text-and-touching-times","asset":"bilingual-museum.ass","cues":[["00:00:00,950","00:00:02,100","తెలుగు\u00a0స్వాగతం"],["00:00:02,100","00:00:06,210","Bienvenidos, музей."]]},
+ {"tool":"bwf-time-reference-setter","slug":"correct-a-morning-slate-reference-without-trimming","asset":"morning-slate.wav","time":"00:00:12.345","reference":544415,"old":441000},
+ {"tool":"bwf-time-reference-setter","slug":"set-a-late-stereo-recording-reference","asset":"late-shift-stereo.wav","time":"23:59:59.999","reference":8294399904,"old":48}
+]

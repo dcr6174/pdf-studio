@@ -1,3 +1,4 @@
+import {officeB30Md,officeB30Xlsx,officeB30Docx} from './office-b30-samples.ts';
 import {officeB29Csv,officeB29Markdown,officeB29Photos} from './office-b29-samples.ts';
 import {officeB28Sample} from './office-b28-samples.ts';
 import {rasterB28Sample} from './raster-b28-samples.ts';
@@ -925,6 +926,36 @@ export const fileTools:readonly FileUtility[]=[
   const result=await (await import('./office-local-inspections.ts')).spreadsheetFormulaText(await bytes(file),Number(values.sheet));
   return out(result,result,'application/json','pdf-studio-excel-formulas.json');
  },{browserOnly:true,maxBytes:8*MiB,fields:[{id:'sheet',label:'Worksheet number (in workbook order)',initial:'1',min:1,max:80}],sample:()=>officeB26Sample('xlsx')})
+,tool('g711-wav-to-pcm','G.711 WAV to PCM','Decode A-law or μ-law WAV into editable PCM16 WAV, retaining rate, channels and frames.',async([file])=>{
+  const {decodeG711Wav}=await import('./media-b30.ts');
+  const r=decodeG711Wav(new Uint8Array(await file.arrayBuffer()));
+  return out(r.law+' decoded to PCM16 · '+r.frames+' frames · '+r.channels+' channel(s) · '+r.rate+' Hz. Optional WAV metadata is not kept.',r.output,'audio/wav','pdf-studio-g711-decoded.wav');
+ },{maxBytes:16*MiB,sample:()=>[correctionWav('desk-phone-alaw.wav','UklGRjgAAABXQVZFZm10IBIAAAAGAAEAQB8AAEAfAAABAAgAAABmYWN0BAAAAAUAAABkYXRhBQAAANVVgACqAA==')]}),
+ tool('ass-dialogue-to-srt','ASS Dialogue to SRT','Convert supported ASS dialogue into plain SubRip text with original timing. Complex overlays, drawings and overlaps are not supported.',async([file])=>{
+  const {assDialogueToSrt}=await import('./media-b30.ts');
+  const r=assDialogueToSrt(await decodeEditInput(file,'ASS subtitles'));
+  return out(r.cues+' dialogue cue(s) exported · '+r.comments+' event comment(s) omitted · '+r.styling+' basic inline style block(s) removed.',r.srt,'application/x-subrip;charset=utf-8','pdf-studio-ass-dialogue.srt');
+ },{maxBytes:256*1024,sample:()=>[make('[Events]\nFormat: Start, End, Text\nDialogue: 0:00:00.25,0:00:02.10,Welcome, everyone.\n','dialogue-sample.ass')]}),
+ tool('bwf-time-reference-setter','Broadcast WAV Time Reference Setter','Set the first-sample time since midnight in existing Broadcast WAV metadata, without moving or re-encoding audio.',async([file],v)=>{
+  const {setBroadcastWavReference}=await import('./media-b30.ts');
+  const r=setBroadcastWavReference(new Uint8Array(await file.arrayBuffer()),v.time??'');
+  return out('Time reference '+r.old+' → '+r.reference+' sample frames since midnight at '+r.rate+' Hz. All '+r.frames+' audio frames and other bytes are unchanged.',r.output,'audio/wav','pdf-studio-broadcast-wave-time.wav');
+ },{maxBytes:16*MiB,fields:[{id:'time',label:'First sample time (HH:MM:SS.mmm)',initial:'00:00:12.345',text:true}],sample:()=>[correctionWav('morning-slate.wav','UklGRp4CAABXQVZFZm10IBAAAAABAAEARKwAAIhYAQACABAAYmV4dFoCAABNb3JuaW5nIHJlY29yZGVyAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAKi6BgAAAAAAAQAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAEpVTksHAAAAa2VlcCBtZQBkYXRhCAAAAGQAzv8EAPv/')]}),
+ tool('png-clone-patch-repair','PNG Clone Patch Repair','Copy a rectangle of pixels to another spot on the same still PNG, including the original opacity. Overlap reads from the unchanged source.',async([f],v)=>(await import('./raster-b30.ts')).makeClonePatch(f,Number(v.sx),Number(v.sy),Number(v.dx),Number(v.dy),Number(v.width),Number(v.height)),{browserOnly:true,maxBytes:4*MiB,sample:()=>[new File([Uint8Array.from(atob('iVBORw0KGgoAAAANSUhEUgAAAAUAAAADCAYAAABbNsX4AAAALElEQVR4nGM8wcDw38LoDoMDXwoDHMidYPjPwMDA4ODg8B8GGB0cHP4zoAEAQrsRHSGw/SQAAAAASUVORK5CYII='),c=>c.charCodeAt(0))],'repair-tile.png',{type:'image/png'})],fields:[{id:'sx',label:'Source x',initial:'0',min:0,max:1023},{id:'sy',label:'Source y',initial:'0',min:0,max:1023},{id:'dx',label:'Destination x',initial:'3',min:0,max:1023},{id:'dy',label:'Destination y',initial:'1',min:0,max:1023},{id:'width',label:'Width',initial:'2',min:1,max:1024},{id:'height',label:'Height',initial:'2',min:1,max:1024}]}),
+ tool('png-split-visible-parts','PNG Split Visible Parts','Export edge-connected visible parts as separate cropped PNGs and include their original positions in one ZIP.',async([f],v)=>(await import('./raster-b30.ts')).makePartZip(f,Number(v.minimum)),{browserOnly:true,maxBytes:4*MiB,sample:()=>[new File([Uint8Array.from(atob('iVBORw0KGgoAAAANSUhEUgAAAAUAAAADCAYAAABbNsX4AAAAKklEQVR4nG3JIQEAIAwAsJ0sJEDRX109AV2OwDK7SHoTYJ2GAUmDmi9/LjPUBsuLUkmSAAAAAElFTkSuQmCC'),c=>c.charCodeAt(0))],'sprite-icons.png',{type:'image/png'})],fields:[{id:'minimum',label:'Minimum alpha',initial:'1',min:1,max:255}]}),
+ tool('png-transparent-color-bleed','PNG Transparent Color Bleed','Extend neighboring RGB colors under fully transparent pixels without changing the canvas or any alpha values. Export a still PNG.',async([f],v)=>(await import('./raster-b30.ts')).makeBleed(f,Number(v.radius)),{browserOnly:true,maxBytes:4*MiB,sample:()=>[new File([Uint8Array.from(atob('iVBORw0KGgoAAAANSUhEUgAAAAUAAAABCAYAAAAW/mTzAAAAEUlEQVR4nGNggIITDAz/YWwAEmwByJU5whIAAAAASUVORK5CYII='),c=>c.charCodeAt(0))],'texture-gutter.png',{type:'image/png'})],fields:[{id:'radius',label:'Bleed distance',initial:'1',min:1,max:32}]})
+ ,tool('markdown-to-powerpoint','Markdown to PowerPoint','Create editable widescreen slides from UTF-8 Markdown level-2 headings, plain lines and simple bullets. Inline markup stays literal.',async([file])=>{
+  const result=await (await import('./office-b30.ts')).markdownToPowerPoint(file);
+  return out(result.summary,result.bytes,'application/vnd.openxmlformats-officedocument.presentationml.presentation','pdf-studio-markdown-slides.pptx');
+ },{browserOnly:true,maxBytes:32*1024,sample:officeB30Md})
+ ,tool('xlsx-values-only-copy','Excel Values-Only Copy','Build a fresh workbook of visible-sheet stored values and supported cached formula results, with no formulas, links or styles. Does not recalculate.',async([file])=>{
+  const result=await (await import('./office-local-inspections.ts')).excelValuesOnlyCopy(await bytes(file));
+  return out(result.summary,result.bytes,'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet','pdf-studio-values-only.xlsx');
+ },{browserOnly:true,maxBytes:8*MiB,sample:officeB30Xlsx})
+ ,tool('docx-embedded-images-zip','Word Embedded Images to ZIP','Recover unique embedded JPEG and PNG files from the main DOCX body in drawing order. Linked images are not loaded.',async([file])=>{
+  const result=await (await import('./office-local-inspections.ts')).wordEmbeddedImagesZip(await bytes(file));
+  return out(result.summary,result.bytes,'application/zip','pdf-studio-word-images.zip');
+ },{browserOnly:true,maxBytes:8*MiB,sample:officeB30Docx})
  ,tool('markdown-to-docx','Markdown to Word','Turn UTF-8 Markdown headings, ordinary paragraphs and single-level bullets into an editable DOCX. Unsupported formatting or links stay literal.',async([file])=>{
   const result=await (await import('./office-b29.ts')).markdownToOffice(file);
   return out(result.summary,result.bytes,'application/vnd.openxmlformats-officedocument.wordprocessingml.document','pdf-studio-markdown.docx');

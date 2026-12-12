@@ -1,3 +1,5 @@
+import "./verify-media-b30.mjs";
+import "./verify-raster-b30.mjs";
 import './verify-media-timeline-b15.mjs';
 import './verify-media-edit-preflight-tools.mjs';
 import './verify-media-preflight-tools.mjs';
@@ -24,10 +26,11 @@ import {fileTools,runFileTool,searchFileTools} from '../lib/file-tools.ts';
 import {everydayTools} from '../lib/everyday-tools.ts';
 const make=(value,name='sample.txt')=>new File([value],name);
 const run=runFileTool;
-assert.equal(fileTools.length,235);
+assert.equal(fileTools.length,244);
 assert.equal(new Set([...fileTools,...everydayTools].map(t=>t.slug)).size,fileTools.length+everydayTools.length,'all utility routes unique');
 assert.equal(new Set([...fileTools,...everydayTools].map(t=>t.description)).size,fileTools.length+everydayTools.length,'all descriptions unique');
 const browserSamples={
+ 'markdown-to-powerpoint':['.md'],'xlsx-values-only-copy':['.xlsx'],'docx-embedded-images-zip':['.docx'],'png-clone-patch-repair':['.png'],'png-split-visible-parts':['.png'],'png-transparent-color-bleed':['.png'],
  'markdown-to-docx':['.md'],'csv-to-xlsx-text':['.csv'],'photos-to-powerpoint':['.png'],
  'png-matte-fringe-correction':['.png'],'png-opacity-align':['.png','.png'],'png-color-separation-zip':['.png'],
  'docx-text-box-to-txt':['.docx'],'xlsx-number-format-profile':['.xlsx'],'pptx-animated-slide-finder':['.pptx'],

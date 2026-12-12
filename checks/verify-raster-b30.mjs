@@ -1,0 +1,36 @@
+import assert from 'node:assert/strict';
+import {inflateSync} from 'node:zlib';
+import {clonePatch,splitVisibleParts,bleedTransparentRgb,encodeRgba} from '../lib/raster-b30.ts';
+import {auditPngMetadata} from '../lib/png-metadata-audit.ts';
+const R=[200,0,0,255],G=[30,200,0,255],B=[0,50,220,255],T=[0,0,0,0],K=[64,64,64,255],F=[12,30,220,64],RH=[200,0,0,0],BH=[0,50,220,0];
+const raster=(width,height,pixels)=>({width,height,data:new Uint8ClampedArray(pixels.flat())});
+const pixels=image=>Array.from({length:image.width*image.height},(_,i)=>[...image.data.subarray(i*4,i*4+4)]);
+const tile=raster(5,3,[R,B,K,K,K,G,T,K,K,K,K,K,K,K,K]);
+assert.deepEqual(pixels(clonePatch(tile,0,0,3,1,2,2)),[R,B,K,K,K,G,T,K,R,B,K,K,K,G,T]);
+assert.deepEqual(pixels(clonePatch(raster(5,1,[R,B,G,K,T]),0,0,1,0,3,1)),[R,R,B,G,T]);
+assert.throws(()=>clonePatch(tile,0,0,4,1,2,2),/fit completely/);
+assert.throws(()=>clonePatch(tile,0,0,0,0,2,2),/different/);
+
+const islands=raster(5,3,[R,T,T,B,B,R,R,T,T,B,T,T,T,T,T]);
+assert.deepEqual(splitVisibleParts(islands,1).map(p=>[p.x,p.y,p.count,pixels(p.image)]),[[0,0,3,[R,T,R,R]],[3,0,3,[B,B,T,B]]]);
+const spots=raster(4,3,[R,T,T,F,T,B,T,G,T,T,T,T]);
+assert.deepEqual(splitVisibleParts(spots,128).map(p=>[p.x,p.y,p.count,pixels(p.image)]),[[0,0,1,[R]],[1,1,1,[B]],[3,1,1,[G]]]);
+assert.throws(()=>splitVisibleParts(raster(2,1,[T,T]),1),/No visible parts/);
+assert.throws(()=>splitVisibleParts(raster(65,1,Array.from({length:65},(_,i)=>i%2?T:R)),1),/More than 32/);
+
+const stripe=bleedTransparentRgb(raster(5,1,[T,T,R,T,T]),1);
+assert.equal(stripe.changed,2);
+assert.deepEqual(pixels(stripe.image),[T,RH,R,RH,T]);
+const dots=raster(5,3,[T,T,T,T,T,T,R,T,B,T,T,T,T,T,T]);
+const dual=bleedTransparentRgb(dots,2);
+assert.equal(dual.changed,13);
+assert.deepEqual(pixels(dual.image),[RH,RH,RH,BH,BH,RH,R,RH,B,BH,RH,RH,RH,BH,BH]);
+assert.throws(()=>bleedTransparentRgb(raster(1,1,[R]),1),/both visible and fully transparent/);
+assert.throws(()=>bleedTransparentRgb(dots,33),/1 to 32/);
+const png=await encodeRgba(stripe.image);
+const meta=await auditPngMetadata(new File([png],'stripe.png',{type:'image/png'}));
+assert.deepEqual([meta.width,meta.height,meta.trailingBytes],[5,1,0]);
+const bytes=Buffer.from(await png.arrayBuffer()),idatLength=bytes.readUInt32BE(33);
+assert.equal(bytes.subarray(37,41).toString(),'IDAT');
+assert.deepEqual([...inflateSync(bytes.subarray(41,41+idatLength))],[0,...stripe.image.data]);
+console.log('B30 raster six independent outputs, hidden alpha-zero RGB bytes, and invalid/limit cases passed.');
