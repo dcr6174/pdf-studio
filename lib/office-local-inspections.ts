@@ -2419,3 +2419,83 @@ export async function setPowerPointSlideVisibility(input:Uint8Array,index:number
  slide.setAttribute('show',mode==='show'?'1':'0');
  return write(part.full,slide,`Updated slide ${index} to ${mode==='show'?'shown':'hidden'} in slide-show playback. Its content and notes remain; this is not deletion or redaction.`);
 }
+
+export async function setWordParagraphBreak(input:Uint8Array,index:number,mode:string){
+ boundedOfficeInteger(index,1,2000,'Paragraph number');
+ if(!['on','off','inherit'].includes(mode))throw Error('Choose on, off, or inherit.');
+ const {read,write}=await editOfficePackage(input,'Word');
+ const path='word/document.xml';
+ await mainPart(read,path,'wordprocessingml.document.main');
+ const document=await read(path,w,'document'),body=exactlyOne(document,w,'body');
+ const para=children(body,w,'p')[index-1];
+ if(!para)throw Error('That top-level body paragraph was not found. Count blank paragraphs but not paragraphs inside tables.');
+ const found=children(para,w,'pPr');
+ if(found.length>1||found.length===1&&para.firstElementChild!==found[0])throw Error('This paragraph has nonstandard properties.');
+ let props=found[0];
+ if(!props){
+  if(mode==='inherit')throw Error('No direct Page break before setting was found on that paragraph.');
+  props=document.ownerDocument.createElementNS(w,'w:pPr');para.insertBefore(props,para.firstChild);
+ }
+ const breaks=children(props,w,'pageBreakBefore');
+ if(breaks.length>1||children(props,w,'pPrChange').length)throw Error('Duplicate or tracked paragraph settings are not supported.');
+ if(mode==='inherit'){
+  if(!breaks.length)throw Error('No direct Page break before setting was found on that paragraph.');
+  props.removeChild(breaks[0]);
+ }else{
+  let sw=breaks[0];
+  if(!sw){
+   const prev=new Set(['pStyle','keepNext','keepLines']);
+   const anchor=Array.from(props.children).find(c=>c.namespaceURI!==w||!prev.has(c.localName))??null;
+   sw=document.ownerDocument.createElementNS(w,'w:pageBreakBefore');props.insertBefore(sw,anchor);
+  }
+  sw.setAttributeNS(w,'w:val',mode==='on'?'1':'0');
+ }
+ return write(path,document,`Updated top-level Word paragraph ${index}: Page break before ${mode==='inherit'?'inherits from the style':mode==='on'?'is explicitly on':'is explicitly off'}. Manual breaks and other paragraphs are unchanged.`);
+}
+
+export async function setWorksheetTabColor(input:Uint8Array,index:number,choice:string){
+ boundedOfficeInteger(index,1,80,'Worksheet number');
+ const hex=choice.trim();
+ if(hex!==''&&!/^#[0-9a-fA-F]{6}$/.test(hex))throw Error('Enter an sRGB color in #RRGGBB format, or enter default to reset.');
+ const {read,write}=await editOfficePackage(input,'Excel');
+ await mainPart(read,'xl/workbook.xml','spreadsheetml.sheet.main');
+ const parts=await ordered(read,'xl/workbook.xml',x,'workbook','sheets','sheet','worksheet',/^xl\/worksheets\/sheet\d+\.xml$/);
+ const part=parts[index-1];
+ if(!part)throw Error('That workbook-order worksheet number is not present.');
+ if(![null,'visible'].includes(part.node.getAttribute('state')))throw Error('Choose a visible worksheet. Hidden sheets retain their position in the numbering.');
+ const sheet=await read(part.full,x,'worksheet'),all=children(sheet,x,'sheetPr');
+ if(all.length>1||all.length===1&&sheet.firstElementChild!==all[0])throw Error('This worksheet has nonstandard properties.');
+ let props=all[0];
+ if(!props){
+  if(!hex)throw Error('That worksheet has no stored tab color to reset.');
+  props=sheet.ownerDocument.createElementNS(x,'sheetPr');sheet.insertBefore(props,sheet.firstChild);
+ }
+ const vals=children(props,x,'tabColor');
+ if(vals.length>1)throw Error('This worksheet has multiple tab colors.');
+ if(vals[0])props.removeChild(vals[0]);
+ else if(!hex)throw Error('That worksheet has no stored tab color to reset.');
+ if(hex){
+  const color=sheet.ownerDocument.createElementNS(x,'tabColor');
+  color.setAttribute('rgb','FF'+hex.slice(1).toUpperCase());props.insertBefore(color,props.firstChild);
+ }
+ return write(part.full,sheet,`Updated worksheet ${index}: tab color ${hex?hex.toUpperCase():'reset to the default'}. Cell values and formulas are not recalculated or rewritten.`);
+}
+
+export async function reorderPowerPointSlides(input:Uint8Array,requested:string){
+ if(requested.length>400||!/^[1-9]\d?(?:\s*,\s*[1-9]\d?)*$/.test(requested.trim()))throw Error('Enter the order as comma-separated original slide numbers, for example 2, 1, 3.');
+ const indices=requested.trim().split(',').map(Number);
+ const {read,write}=await editOfficePackage(input,'PowerPoint');
+ const path='ppt/presentation.xml';
+ await mainPart(read,path,'presentationml.presentation.main');
+ const presentation=await read(path,p,'presentation'),list=exactlyOne(presentation,p,'sldIdLst');
+ if(children(presentation,p,'custShowLst').length||children(presentation,p,'extLst').length)
+  throw Error('Decks with custom shows or presentation extensions (including sections) are not supported.');
+ const ids=children(list,p,'sldId');
+ const parts=await ordered(read,path,p,'presentation','sldIdLst','sldId','slide',/^ppt\/slides\/slide\d+\.xml$/);
+ if(ids.length!==parts.length||ids.length!==list.children.length||ids.length<2||ids.length>80)throw Error('Use a deck with 2–80 standard slides.');
+ if(indices.length!==ids.length||new Set(indices).size!==ids.length||indices.some(n=>n>ids.length))
+  throw Error('Use every original slide number exactly once, including hidden slides.');
+ if(indices.every((n,i)=>n===i+1))throw Error('That is already the presentation order.');
+ for(const n of indices)list.appendChild(ids[n-1]);
+ return write(path,presentation,`Reordered ${ids.length} slides: ${indices.join(', ')}. Slide parts, notes and hidden flags are unchanged.`);
+}

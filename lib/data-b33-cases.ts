@@ -1,0 +1,8 @@
+export const dataB33Cases=[
+ {tool:'csv-promote-record-to-header',slug:'lift-the-header-from-a-stock-export', raw:'Stock snapshot\nGenerated,fictional\nCode,Quantity,Notes\n0012,7,"blue, tall"\n',params:['3'], output:'Code,Quantity,Notes\n0012,7,"blue, tall"\n'},
+ {tool:'csv-promote-record-to-header',slug:'count-a-multiline-note-as-one-csv-record',raw:'"Quarterly\nnotes"\r\n\r\nCode,Caption\r\n0005,"line a\nline b"\r\n',params:['2'],output:'Code,Caption\n0005,"line a\nline b"\n'},
+ {tool:'markdown-heading-inventory-csv',slug:'export-an-editorial-heading-inventory',raw:'# Handbook\nIntro\n## Set up\n### Access, credentials\n## Publish\n',params:[],output:'Line,Level,Heading,Parent lines\n1,1,Handbook,""\n3,2,Set up,1\n4,3,"Access, credentials",1 > 3\n5,2,Publish,1\n'},
+ {tool:'markdown-heading-inventory-csv',slug:'skip-comment-and-fenced-example-headings',raw:'---\ntitle: Draft\n---\n# 旅程\n<!--\n## Ignore this\n-->\n```md\n### Also ignore\n```\n### 東京 ###\n',params:[],output:'Line,Level,Heading,Parent lines\n4,1,旅程,""\n11,3,東京,4\n'},
+ {tool:'csv-weighted-mean-by-group',slug:'roll-up-service-scores-with-ticket-weights',raw:'Team,Score,Tickets\nCity,70,1\nCity,100,3\nRemote,80,0\nRemote,90,0\n',params:['Team','Score','Tickets'],output:'Group,Records,Total weight,Weighted mean\nCity,2,4.000000,92.500000\nRemote,2,0.000000,""\n'},
+ {tool:'csv-weighted-mean-by-group',slug:'combine-signed-readings-with-fractional-weights',raw:'Station,Change,Duration\n北,-1,0.1\n北,0,0.2\nSouth,-0.000001,1\nSouth,0,1\n',params:['Station','Change','Duration'],output:'Group,Records,Total weight,Weighted mean\n北,2,0.300000,-0.333333\nSouth,2,2.000000,-0.000001\n'},
+] as const;

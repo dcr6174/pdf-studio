@@ -1,0 +1,83 @@
+[
+  {
+    "tool": "aiff-to-wav-pcm16",
+    "slug": "move-mono-voice-fixture-from-aiff-to-wav",
+    "asset": "mono-edit.aiff",
+    "values": {},
+    "rate": 8000,
+    "channels": 1,
+    "pcm": [
+      -32768,
+      -997,
+      0,
+      1102,
+      32767
+    ]
+  },
+  {
+    "tool": "aiff-to-wav-pcm16",
+    "slug": "preserve-stereo-order-from-offset-aiff",
+    "asset": "stereo-offset.aiff",
+    "values": {},
+    "rate": 22050,
+    "channels": 2,
+    "pcm": [
+      1,
+      -3,
+      14000,
+      22000,
+      -32768,
+      32767
+    ]
+  },
+  {
+    "tool": "sbv-to-srt",
+    "slug": "move-two-line-lesson-captions-from-sbv",
+    "asset": "lesson.sbv",
+    "values": {},
+    "expected": "1\n00:00:00,100 --> 00:00:01,500\nDraw a line.\nMark the end.\n\n2\n00:00:02,000 --> 00:00:04,000\nLabel the angle.\n"
+  },
+  {
+    "tool": "sbv-to-srt",
+    "slug": "retain-telugu-and-overlap-in-hour-long-sbv",
+    "asset": "field-notes.sbv",
+    "values": {},
+    "expected": "1\n01:02:03,004 --> 01:02:05,006\nనమస్కారం\n\n2\n01:02:04,500 --> 01:02:06,200\n[Door closes]\n"
+  },
+  {
+    "tool": "flac-text-tags-to-json",
+    "slug": "check-flac-title-and-artist-unicode",
+    "asset": "unicode-title.flac",
+    "values": {},
+    "tags": [
+      [
+        "TITLE",
+        "తెలుగు"
+      ],
+      [
+        "ARTIST",
+        "Morning Demo"
+      ]
+    ]
+  },
+  {
+    "tool": "flac-text-tags-to-json",
+    "slug": "preserve-two-flac-credits-with-the-same-tag",
+    "asset": "credits.flac",
+    "values": {},
+    "tags": [
+      [
+        "ARTIST",
+        "First"
+      ],
+      [
+        "ARTIST",
+        "Second"
+      ],
+      [
+        "COMMENT",
+        "Mix=rev2"
+      ]
+    ]
+  }
+]
