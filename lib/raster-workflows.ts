@@ -903,6 +903,36 @@ export async function makeAlphaDifference(first:File,second:File){
  return {summary:w+' × '+h+' · alpha increased at '+r.increased+' pixels · decreased at '+r.decreased+' pixels · maximum difference '+r.max+' / 255',
   download:await png(new ImageData(r.data,w,h)),filename:'pdf-studio-png-alpha-difference-map.png'};
 }
+export async function makeWhiteKnockout(file:File,minimum:number){
+ const image=await decode(file),{whiteKnockout}=await import('./raster-b26.ts');
+ const {output,removed}=whiteKnockout(image.data,minimum);
+ return {summary:image.width+' × '+image.height+' pixels · '+removed+' visible pixels cleared',download:await png(new ImageData(output,image.width,image.height)),filename:'pdf-studio-png-white-knockout.png'};
+}
+export async function makeOrderedGray(file:File,levels:number){
+ const image=await decode(file),{orderedGray}=await import('./raster-b26.ts');
+ return {summary:image.width+' × '+image.height+' pixels · '+levels+' gray levels · ordered 4 × 4 pattern',download:await png(new ImageData(orderedGray(image.data,image.width,levels),image.width,image.height)),filename:'pdf-studio-png-ordered-dither.png'};
+}
+export async function makePngFrameGif(files:File[],delay:number,mode:string,matte:string){
+ const {gifRecipe,gifMatte}=await import('./raster-b26.ts');
+ const recipe=gifRecipe(files.length,delay,mode);
+ const {gifWorker}=await import('./lab-gif.ts');
+ const controller=new AbortController(),encoder=gifWorker(controller.signal);
+ const timer=window.setTimeout(()=>controller.abort(),25_000);
+ let width=0,height=0;
+ try{
+  await encoder.start();
+  for(const file of files){
+   controller.signal.throwIfAborted();
+   const frame=await decode(file,262144);
+   if(frame.width>512||frame.height>512)throw Error('Use frames of at most 512 pixels on each side.');
+   if(width&&(frame.width!==width||frame.height!==height))throw Error('All PNG frames must be the same size.');
+   width=frame.width;height=frame.height;
+   await encoder.frame(gifMatte(frame.data,matte),width,height,recipe.delay,recipe.loop);
+  }
+  return {summary:width+' × '+height+' pixels · '+files.length+' frames · '+recipe.delay+' ms each · '+mode,download:await encoder.finish(),filename:'pdf-studio-png-frames-to-gif.gif'};
+ }finally{clearTimeout(timer);encoder.close();}
+}
+
 export async function makeSeamEqualizedPng(file:File,axis:string,band:number){
  const a=await decode(file,b25MaxPixels),{width:w,height:h}=a;
  const data=equalizePngSeams(a.data,w,h,axis,band);

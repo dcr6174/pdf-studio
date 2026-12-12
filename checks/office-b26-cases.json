@@ -1,0 +1,54 @@
+[
+ {
+  "tool": "docx-referenced-footnotes-to-text",
+  "slug": "export-citations-in-first-reference-order",
+  "asset": "editor-source-note-order.docx",
+  "settings": {},
+  "expected": "Note 1 (stored ID 7)\nArchive folder A2.\n\nNote 2 (stored ID 4)\nFollow-up interview, 2026.\n"
+ },
+ {
+  "tool": "docx-referenced-footnotes-to-text",
+  "slug": "carry-a-two-paragraph-note-into-an-editable-handoff",
+  "asset": "handoff-note-paragraphs.docx",
+  "settings": {},
+  "expected": "Note 1 (stored ID 2)\nCafé archive: revisão.\nKeep original spelling.\n"
+ },
+ {
+  "tool": "pptx-table-to-markdown",
+  "slug": "move-the-second-slide-table-into-status-notes",
+  "asset": "status-slide-tables.pptx",
+  "settings": {
+   "Slide number (in presentation order)": "1",
+   "Table number (in drawing order)": "2"
+  },
+  "expected": "| Owner | State |\n| --- | --- |\n| Ana | Ready |\n| Ivo | Review |\n"
+ },
+ {
+  "tool": "pptx-table-to-markdown",
+  "slug": "keep-pipes-and-markup-in-table-cell-text",
+  "asset": "special-markup-table.pptx",
+  "settings": {
+   "Slide number (in presentation order)": "1",
+   "Table number (in drawing order)": "1"
+  },
+  "expected": "| Text | Markup |\n| --- | --- |\n| A \\| B | &lt;img&gt; &amp; \\*stars\\* |\n"
+ },
+ {
+  "tool": "xlsx-formulas-to-json",
+  "slug": "take-model-formulas-without-cached-cell-results",
+  "asset": "check-model-formulas.xlsx",
+  "settings": {
+   "Worksheet number (in workbook order)": "1"
+  },
+  "expected": "{\n  \"worksheet\": 1,\n  \"formulas\": [\n    {\n      \"cell\": \"B2\",\n      \"formula\": \"=A2*2\"\n    },\n    {\n      \"cell\": \"D2\",\n      \"formula\": \"=SUM(B2:C2)\"\n    }\n  ],\n  \"skipped\": []\n}\n"
+ },
+ {
+  "tool": "xlsx-formulas-to-json",
+  "slug": "separate-shared-excel-formulas-from-editable-expressions",
+  "asset": "check-shared-and-ordinary-formulas.xlsx",
+  "settings": {
+   "Worksheet number (in workbook order)": "2"
+  },
+  "expected": "{\n  \"worksheet\": 2,\n  \"formulas\": [\n    {\n      \"cell\": \"C2\",\n      \"formula\": \"=IF(A2<0,0,A2)\"\n    }\n  ],\n  \"skipped\": [\n    {\n      \"cell\": \"B1\",\n      \"type\": \"shared\"\n    },\n    {\n      \"cell\": \"B2\",\n      \"type\": \"shared\"\n    }\n  ]\n}\n"
+ }
+]

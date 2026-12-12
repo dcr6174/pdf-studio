@@ -1,0 +1,37 @@
+import assert from 'node:assert/strict';
+import {readFile} from 'node:fs/promises';
+import {createCanvas,loadImage} from '@napi-rs/canvas';
+import {gifMatte,gifRecipe,orderedGray,whiteKnockout} from '../lib/raster-b26.ts';
+const rgba=(...cells)=>new Uint8ClampedArray(cells.flat());
+const gray=(n,a=255)=>[n,n,n,a];
+const clear=gray(0,0);
+async function pixels(name){
+ const image=await loadImage(await readFile(new URL('../public/samples/png-raster-b26/'+name+'.png',import.meta.url)));
+ const c=createCanvas(image.width,image.height),ctx=c.getContext('2d');ctx.drawImage(image,0,0);
+ return ctx.getImageData(0,0,image.width,image.height).data;
+}
+const paper=await pixels('paper-label'),paperOut=whiteKnockout(paper,250);
+assert.equal(paperOut.removed,5);
+assert.deepEqual(paperOut.output,rgba(clear,gray(30),clear,gray(30),clear,gray(30),clear,gray(30),clear));
+const proofOut=whiteKnockout(await pixels('cream-sticker'),240);
+assert.equal(proofOut.removed,1);
+assert.deepEqual(proofOut.output,rgba([247,241,230,255],clear,gray(237),gray(70,128)));
+const swatch=orderedGray(await pixels('midgray-print'),4,2);
+assert.deepEqual(swatch,rgba(...[255,0,255,0,0,255,0,255,255,0,255,0,0,255,0,255].map(n=>gray(n))));
+assert.deepEqual(orderedGray(await pixels('tonal-icon'),4,4),rgba(gray(0),gray(85,153),gray(170),gray(255)));
+assert.deepEqual(gifRecipe(2,250,'Loop'),{delay:250,loop:true});
+assert.deepEqual(gifMatte(await pixels('amber-status'),'#000000'),rgba([255,255,0,255],gray(0)));
+assert.deepEqual(gifMatte(await pixels('ready-status'),'#000000'),rgba([0,255,0,255],gray(0)));
+assert.deepEqual(gifRecipe(2,700,'Play once'),{delay:700,loop:false});
+assert.deepEqual(gifMatte(await pixels('tile-dark'),'#ffffff'),rgba(gray(0),gray(255),gray(255),gray(0)));
+assert.deepEqual(gifMatte(await pixels('tile-inverse'),'#ffffff'),rgba(gray(255),gray(0),gray(0),gray(255)));
+assert.deepEqual(gifMatte(rgba([255,0,0,128]),'#0000ff'),rgba([128,0,127,255]));
+assert.throws(()=>whiteKnockout(paper,179),/180 to 255/);
+assert.throws(()=>orderedGray(paper,0,2),/valid still/);
+assert.throws(()=>orderedGray(paper,3,9),/2 to 8/);
+assert.throws(()=>gifMatte(paper,'red'),/six-digit/);
+assert.throws(()=>gifRecipe(1,250,'Loop'),/2–12/);
+assert.throws(()=>gifRecipe(2,251,'Loop'),/steps of 10/);
+assert.throws(()=>gifRecipe(2,250,'Forever please'),/playback/);
+assert.throws(()=>whiteKnockout(new Uint8ClampedArray(16_777_220),255),/4,194,304/);
+console.log('PASS raster B26: six exact guide vectors, bounded settings and input');
