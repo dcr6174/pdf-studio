@@ -1,0 +1,6 @@
+cue,start_ms,end_ms,word_ms,word
+intro,0,1600,0,తెలుగు
+intro,0,1600,700,A&B
+second,1900,3400,1900,"Look,"
+second,1900,3400,2250,<left>
+second,1900,3400,2700,now.

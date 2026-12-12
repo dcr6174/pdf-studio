@@ -90,13 +90,13 @@ async function inflateExact(chunks:Uint8Array[],size:number){
     return out;
   } finally {await reader.cancel().catch(()=>undefined);reader.releaseLock()}
 }
-async function decodeRgba(chunks:Uint8Array[],w:number,h:number) {
-  const stride=w*4, raw=await inflateExact(chunks,(stride+1)*h), rgba=new Uint8Array(stride*h);
+export async function decodePngScanlines(chunks:Uint8Array[],w:number,h:number,channels:3|4=4) {
+  const stride=w*channels, raw=await inflateExact(chunks,(stride+1)*h), rgba=new Uint8Array(stride*h);
   for(let y=0;y<h;y++){
     const start=y*(stride+1), filter=raw[start];
     requireValid(filter<=4,"Invalid APNG scanline filter.");
     for(let x=0;x<stride;x++){
-      const i=y*stride+x,a=x>=4?rgba[i-4]:0,b=y?rgba[i-stride]:0,c=y&&x>=4?rgba[i-stride-4]:0;
+      const i=y*stride+x,a=x>=channels?rgba[i-channels]:0,b=y?rgba[i-stride]:0,c=y&&x>=channels?rgba[i-stride-channels]:0;
       rgba[i]=raw[start+x+1]+(filter===1?a:filter===2?b:filter===3?(a+b)>>>1:filter===4?paeth(a,b,c):0);
     }
   }
@@ -112,10 +112,10 @@ export function blendPixel(dest: Uint8Array, di:number, src:Uint8Array, si:numbe
 }
 export async function apngFrames(a:Uint8Array) {
   const doc=parseApng(a), {width,height}=doc, canvas=new Uint8Array(width*height*4);
-  if(doc.poster.length) await decodeRgba(doc.poster,width,height);
+  if(doc.poster.length) await decodePngScanlines(doc.poster,width,height);
   const rendered=[];
   for (const [index,f] of doc.frames.entries()) {
-    const frame=await decodeRgba(f.chunks,f.width,f.height);
+    const frame=await decodePngScanlines(f.chunks,f.width,f.height);
     const before=f.dispose===2&&index>0?canvas.slice():null;
     for(let y=0;y<f.height;y++)for(let x=0;x<f.width;x++){
       const di=((f.y+y)*width+f.x+x)*4,si=(y*f.width+x)*4;

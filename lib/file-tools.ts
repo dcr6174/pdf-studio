@@ -1,4 +1,6 @@
+import {dataB38Sample} from './data-b38-samples.ts';
 import {dataB37Sample} from './data-b37-samples.ts';
+import {rasterB38Sample} from './raster-b38-samples.ts';
 import {rasterB37Sample} from './raster-b37-samples.ts';
 import {dataB36Sample} from './data-b36-samples.ts';
 import {rasterB36Sample} from './raster-b36-samples.ts';
@@ -1031,6 +1033,18 @@ export const fileTools:readonly FileUtility[]=[
  ,tool('apng-frames-to-png-zip','APNG Animation Frames to PNG ZIP','Export composited APNG animation frames as numbered full-size PNGs with a timing index, on your device.',async([f])=>(await import('./raster-b35.ts')).makeFrameZip(f),{browserOnly:true,maxBytes:8*MiB,sample:()=>[rasterB35Sample('indicator.apng')]}),
  tool('jpeg-extract-exif-thumbnail','JPEG EXIF Embedded Thumbnail Extractor','Download the original JPEG preview stored inside your photo without resizing or recompressing the full image.',async([f])=>(await import('./raster-b35.ts')).makeExifThumbnail(f),{browserOnly:true,maxBytes:8*MiB,sample:()=>[rasterB35Sample('camera-preview.jpg')]}),
  tool('png-layer-stack-to-openraster','PNG Layer Stack to OpenRaster','Package ordered PNGs as editable OpenRaster layers with optional pixel offsets and a flattened preview.',async(files,v)=>(await import('./raster-b35.ts')).makeOpenRaster(files,v.offsets??'',v.name??''),{count:2,maxCount:6,browserOnly:true,maxBytes:4*MiB,maxBatchBytes:16*MiB,fields:[{id:'offsets',label:'Overlay offsets',initial:'',text:true,textMax:64,optional:true},{id:'name',label:'Top layer name',initial:'',text:true,textMax:80,optional:true}],sample:()=>[rasterB35Sample('red-base.png'),rasterB35Sample('blue-mark.png')]})
+ ,tool('docx-combine-editable-bodies','Combine Simple Word Documents','Join supported English or multilingual Word paragraphs and built-in headings into one editable DOCX, with a numbered divider per source. Original styling and other parts are not copied.',async(files,v)=>{
+  const r=await (await import('./office-b38.ts')).combineWordBodies(await Promise.all(files.map(bytes)),v.boundaries==='Start each on a new page');
+  return out(r.summary,new Uint8Array(r.bytes),'application/vnd.openxmlformats-officedocument.wordprocessingml.document','pdf-studio-combined-word.docx');
+ },{count:2,maxCount:5,browserOnly:true,maxBytes:4*MiB,maxBatchBytes:12*MiB,sampleAsync:async()=>(await import('./office-b38-samples.ts')).officeB38Sample('docx'),fields:[{id:'boundaries',label:'Document boundaries',initial:'Start each on a new page',choices:['Start each on a new page','Continue on the same page']}]})
+ ,tool('xlsx-expand-merged-labels-csv','Expand Excel Merged Labels into CSV','Export one visible worksheet rectangle as CSV, filling selected merged cells with their top-left stored values. No other sheets, formatting or formulas are copied.',async([file],v)=>{
+  const r=await (await import('./office-local-inspections.ts')).excelExpandMergedLabelsCsv(await bytes(file),Number(v.sheet),v.range??'');
+  return out(r.summary,r.csv,'text/csv;charset=utf-8','pdf-studio-expanded-merged-labels.csv');
+ },{browserOnly:true,maxBytes:8*MiB,sampleAsync:async()=>(await import('./office-b38-samples.ts')).officeB38Sample('xlsx'),fields:[wholeField('sheet','Worksheet number',1,1,80),{id:'range',label:'Cell rectangle',initial:'B2:D4',text:true,textMax:24}]})
+ ,tool('pptx-replace-presenter-notes','Write PowerPoint Presenter Notes','Replace one visible slide’s existing standard body notes with your own plain text. Slide art, content and other notes stay unchanged.',async([file],v)=>{
+  const r=await (await import('./office-local-inspections.ts')).replacePowerPointPresenterNotes(await bytes(file),Number(v.slide),v.notes??'');
+  return out(r.summary,r.bytes,'application/vnd.openxmlformats-officedocument.presentationml.presentation','pdf-studio-presenter-notes.pptx');
+ },{browserOnly:true,maxBytes:8*MiB,sampleAsync:async()=>(await import('./office-b38-samples.ts')).officeB38Sample('pptx'),fields:[wholeField('slide','Slide number',1,1,80),{id:'notes',label:'New presenter notes',initial:'',text:true,textMax:1200}]})
  ,tool('pptx-replace-slide-literal-text','PowerPoint Replace Literal Slide Text','Replace case-sensitive text inside supported runs of direct text shapes on one visible slide, in an editable copy.',async([file],v)=>{
   const r=await (await import('./office-local-inspections.ts')).replaceSlideLiteralText(await bytes(file),Number(v.slide),v.find??'',v.replacement??'');
   return out(r.summary,r.bytes,'application/vnd.openxmlformats-officedocument.presentationml.presentation','pdf-studio-relabelled-slide.pptx');
@@ -1055,6 +1069,18 @@ export const fileTools:readonly FileUtility[]=[
   const result=await (await import('./office-b36.ts')).odtToEditableWord(await bytes(file));
   return out(result.summary,result.bytes,'application/vnd.openxmlformats-officedocument.wordprocessingml.document','pdf-studio-writer-document.docx');
  },{browserOnly:true,maxBytes:4*MiB,sampleAsync:async()=>(await import('./office-b36-samples.ts')).officeB36Sample('odt')})
+ ,tool('csv-expand-integer-ranges','CSV Expand Integer Ranges','Expand each inclusive ascending integer range into individual CSV records, keeping the other fields in order.',async([file],v)=>{
+  const mod=await import('./data-b38.ts'),r=mod.expandIntegerRanges(await mod.readB38(file),v.startColumn??'',v.endColumn??'');
+  return out(r.count+' expanded row(s). '+r.guarded+' formula-like copied cell(s) apostrophe-prefixed.',r.text,'text/csv;charset=utf-8','pdf-studio-expanded-integer-ranges.csv');
+ },{browserOnly:true,maxBytes:256*1024,sample:()=>dataB38Sample('csv-expand-integer-ranges'),fields:[{id:'startColumn',label:'Start column',initial:'start',text:true,textMax:256},{id:'endColumn',label:'End column',initial:'end',text:true,textMax:256}]})
+ ,tool('html-table-grid-to-csv','Plain HTML Table Grid to CSV','Convert one explicitly closed plain HTML table into CSV, repeating values across its row and column spans without rendering the source.',async([file])=>{
+  const mod=await import('./data-b38.ts'),r=mod.htmlGridToCsv(await mod.readB38(file));
+  return out(r.count+' row(s) by '+r.width+' column(s). '+r.guarded+' formula-like cell(s) apostrophe-prefixed.',r.text,'text/csv;charset=utf-8','pdf-studio-table-grid.csv');
+ },{browserOnly:true,maxBytes:256*1024,sample:()=>dataB38Sample('html-table-grid-to-csv')})
+ ,tool('json-patch-generator-local','JSON Patch Generator','Compare two JSON files and generate an RFC 6902 JSON Patch with exact number tokens and escaped JSON Pointers. No patch is applied.',async([base,updated])=>{
+  const mod=await import('./data-b38.ts'),r=mod.generateJsonPatch(await mod.readB38(base),await mod.readB38(updated));
+  return out(r.count+' patch operation(s). The original document has not changed.',r.text,'application/json-patch+json;charset=utf-8','pdf-studio-json-patch.json');
+ },{count:2,maxCount:2,browserOnly:true,maxBytes:256*1024,maxBatchBytes:512*1024,sample:()=>dataB38Sample('json-patch-generator-local')})
  ,tool('browser-bookmarks-to-csv','Browser Bookmark Export to CSV','List saved HTTP and HTTPS bookmarks from a Netscape HTML export in a CSV with folder paths, titles and URLs. No links are opened.',async([file])=>{
   const mod=await import('./data-b37.ts'),r=mod.bookmarksToCsv(await mod.readDataB37(file));
   return out(r.count+' bookmark(s). '+r.skipped+' unsupported or credential-bearing link(s) skipped. '+r.guarded+' formula-like cell(s) apostrophe-prefixed.',r.text,'text/csv;charset=utf-8','pdf-studio-bookmarks.csv');
@@ -1079,6 +1105,20 @@ export const fileTools:readonly FileUtility[]=[
   const mod=await import('./data-b36.ts'),r=mod.shareVcards(await mod.readDataB36(file,2*MiB),v.fields);
   return out(r.count+' new vCard(s), using '+v.fields.toLowerCase()+'. Check the kept personal details before sharing.',r.output,'text/vcard;charset=utf-8','pdf-studio-contact-sharing-copy.vcf');
  },{maxBytes:2*MiB,sample:()=>dataB36Sample('vcard-sharing-copy'),fields:[{id:'fields',label:'Fields to keep',initial:'Names only',choices:['Names only','Names and email','Names and phone','Names, email and phone']}]})
+ ,tool('wav-align-named-cue','WAV Align by Named Cue','Shift one PCM16 WAV to a shared named RIFF cue in a reference WAV, trimming and padding to the reference length.',async([reference,moving],v)=>{
+  const {alignNamedCue}=await import('./media-b38.ts'),{encodeWav}=await import('./wav-audio.ts');
+  const r=alignNamedCue(await reference.arrayBuffer(),await moving.arrayBuffer(),v.label??'');
+  return out('Shift '+r.offset+' frames · aligned at frame '+r.anchor+' · '+r.trimmed+' target frames trimmed · '+r.padded+' zero frames added. No speed change; embedded markers are not copied.',encodeWav(r.audio),'audio/wav','pdf-studio-cue-aligned.wav');
+ },{count:2,maxCount:2,browserOnly:true,maxBytes:6*MiB,maxBatchBytes:12*MiB,sampleAsync:async()=>(await import('./media-b38-samples.ts')).mediaB38Sample('align'),fields:[{id:'label',label:'Cue label (optional)',initial:'',text:true,textMax:80,optional:true}]})
+ ,tool('word-times-csv-to-webvtt','Word-Timed CSV to WebVTT','Build WebVTT with inline word timestamps from explicit cue and word times in a local CSV. No automatic transcription.',async([file])=>{
+  const {timedWordsVtt}=await import('./media-b38.ts'),r=timedWordsVtt(await decodeEditInput(file,'timing CSV'));
+  return out(r.cues+' cues · '+r.words+' words · '+r.tags+' inline timestamps.',r.text,'text/vtt;charset=utf-8','pdf-studio-word-timed-captions.vtt');
+ },{browserOnly:true,maxBytes:512*1024,sampleAsync:async()=>(await import('./media-b38-samples.ts')).mediaB38Sample('caption')})
+ ,tool('wav-estimate-sustained-note','WAV Sustained Note Estimator','Estimate a steady mono WAV fundamental and its nearest equal-tempered note. Use a short, isolated tone rather than mixed audio.',async([file])=>{
+  const {estimateWavPitch}=await import('./media-b38.ts'),{decodeWav}=await import('./wav-audio.ts');
+  const r=estimateWavPitch(decodeWav(await file.arrayBuffer()));
+  return out(r.note+' · '+r.frequencyHz.toFixed(2)+' Hz · '+(r.centsFromNearest>0?'+':'')+r.centsFromNearest+' cents (A4 = 440 Hz). Approximate single-tone estimate.',JSON.stringify(r,null,2)+'\n','application/json;charset=utf-8','pdf-studio-note-estimate.json');
+ },{browserOnly:true,maxBytes:512*1024,sampleAsync:async()=>(await import('./media-b38-samples.ts')).mediaB38Sample('a')})
  ,tool('wav-loop-room-tone-fill','WAV Room-Tone Loop Fill','Fill a longer interval with a short, looping room-tone WAV while preserving the surrounding audio and its timing.',async([base,bed],v)=>{
   const {repeatRoomTone}=await import('./media-b37.ts'),{decodeWav,encodeWav}=await import('./wav-audio.ts');
   const r=repeatRoomTone(decodeWav(await base.arrayBuffer()),decodeWav(await bed.arrayBuffer()),v.start??'',v.end??'',v.overlap??'');
@@ -1106,6 +1146,9 @@ export const fileTools:readonly FileUtility[]=[
   const {pseudonymizeSrt}=await import('./media-b36.ts'),r=pseudonymizeSrt(await decodeEditInput(file,'SRT captions'));
   return out(r.replaced+' label occurrence(s) · '+r.labels+' speaker aliases · '+r.cues+' cues. Dialogue is not anonymized.',r.text,'application/x-subrip;charset=utf-8','pdf-studio-speaker-aliases.srt');
  },{browserOnly:true,maxBytes:512*1024,sampleAsync:async()=>(await import('./media-b36-samples.ts')).mediaB36Sample('captions')})
+ ,tool('png-alpha-signed-distance-field','PNG Alpha Signed Distance Field','Build an opaque grayscale texture that encodes distance inside and outside an alpha silhouette.',async([f],v)=>(await import('./raster-b38-client.ts')).runRasterB38({kind:'distance',file:f,threshold:Number(v.threshold),radius:Number(v.radius)}),{browserOnly:true,maxBytes:4*MiB,sample:()=>[rasterB38Sample('cross-silhouette.png')],fields:[wholeField('threshold','Alpha threshold',128,1,255),wholeField('radius','Distance radius (px)',4,1,16)]})
+ ,tool('png-manual-palette-match','PNG Manual Palette Match','Replace the RGB of visible PNG pixels with the nearest color from a palette you enter. Keeps original opacity.',async([f],v)=>(await import('./raster-b38-client.ts')).runRasterB38({kind:'palette',file:f,colors:v.palette??''}),{browserOnly:true,maxBytes:4*MiB,sample:()=>[rasterB38Sample('brand-swatches.png')],fields:[{id:'palette',label:'Palette colors (#RRGGBB)',initial:'#16204c, #faaf36',text:true,textMax:160}]})
+ ,tool('png-content-aware-width-reduction','PNG Content-Aware Width Reduction','Narrow a PNG by removing low-contrast seams between pixels, without blending the pixels that remain.',async([f],v)=>(await import('./raster-b38-client.ts')).runRasterB38({kind:'width',file:f,columns:Number(v.columns)}),{browserOnly:true,maxBytes:4*MiB,sample:()=>[rasterB38Sample('logo-gutter.png')],fields:[wholeField('columns','Columns to remove',2,1,16)]})
  ,tool('png-perspective-stamp','PNG Perspective Stamp','Place a still PNG into four destination corners on a new transparent canvas with a projective transform.',async([f],v)=>(await import('./raster-b37.ts')).makeStamp(f,Number(v.canvasW),Number(v.canvasH),v.corners??''),{browserOnly:true,maxBytes:4*MiB,sample:()=>[rasterB37Sample('label-grid.png')],fields:[wholeField('canvasW','Canvas width (px)',8,1,768),wholeField('canvasH','Canvas height (px)',6,1,768),{id:'corners',label:'Clockwise corners (x,y pairs)',initial:'1,1; 7,1; 7,5; 1,5',text:true,textMax:80}]})
  ,tool('png-reference-luminance-match','PNG Reference Luminance Match','Borrow the brightness distribution of a separate reference PNG while keeping the source pixel layout.',async([a,b])=>(await import('./raster-b37.ts')).makeLuminance(a,b),{count:2,maxCount:2,browserOnly:true,maxBytes:4*MiB,maxBatchBytes:8*MiB,sample:()=>[rasterB37Sample('slate-src.png'),rasterB37Sample('slate-ref.png')]})
  ,tool('png-straight-motion-blur','PNG Straight Motion Blur','Create a transparent-safe linear trail with custom horizontal and vertical offsets on the original PNG canvas.',async([f],v)=>(await import('./raster-b37.ts')).makeMotion(f,Number(v.motionX),Number(v.motionY)),{browserOnly:true,maxBytes:4*MiB,sample:()=>[rasterB37Sample('signal.png')],fields:[wholeField('motionX','Horizontal motion (px)',2,-12,12),wholeField('motionY','Vertical motion (px)',0,-12,12)]})
