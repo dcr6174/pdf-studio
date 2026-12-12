@@ -16,11 +16,15 @@ const conversions = {
   Word: [['Word text to PDF', 'PDF', pdf('docx'), 'Convert document text into a clean PDF.'],
     ['Structured Word to PDF','PDF','/utilities/docx-structured-to-pdf','Keep supported headings and tables.'],['Word to Markdown','MD','/utilities/docx-to-markdown','Export paragraphs, headings and tables.']],
   Excel: [['Spreadsheet to PDF', 'PDF', pdf('sheet'), 'Turn a sheet into a printable PDF.'],['Excel to CSV','CSV','/utilities/xlsx-stored-values-to-csv','Export stored worksheet values.']],
-  Images: [['Images to PDF','PDF',pdf('images'),'Combine your photos in page order.'],['Scan to PDF','PDF',pdf('scan'),'Make a document from page photos.']],
+  Images: [['Images to PDF','PDF',pdf('images'),'Combine your photos in page order.'],['Scan to PDF','PDF',pdf('scan'),'Make a document from page photos.'],
+    ['Photos to PowerPoint','PPTX','/utilities/photos-to-powerpoint','Put each PNG or JPEG on its own slide.']],
+  Markdown: [['Markdown to Word','DOCX','/utilities/markdown-to-docx','Make editable headings, paragraphs and simple lists.'],
+    ['Markdown to PowerPoint','PPTX','/utilities/markdown-to-powerpoint','Turn level-two headings into editable slides.']],
+  CSV: [['CSV to Excel','XLSX','/utilities/csv-to-xlsx-text','Keep codes and leading zeros as text.']],
   PowerPoint: [['Slide layout to PDF','PDF','/utilities/pptx-visual-to-pdf','Render supported slides locally.'],['Slide text to PDF', 'PDF', '/utilities/pptx-text-to-pdf', 'Convert slide text into a PDF.'],
     ['Export with slide layout', 'Guide', '/guides/powerpoint-to-pdf', 'Keep your slide layout when exporting.']],
 };
-const sources = {PDF: 'PDF', Word: 'DOCX', Excel: 'XLSX', PowerPoint: 'PPTX', Images:'Images'} as const;
+const sources = {PDF: 'PDF', Word: 'DOCX', Excel: 'XLSX', PowerPoint: 'PPTX', Images:'Images', Markdown:'MD', CSV:'CSV'} as const;
 type Format = keyof typeof conversions;
 export function DocumentConverters({onOpen}:{onOpen:(event:MouseEvent<HTMLAnchorElement>,tool:HomeTool)=>void}) {
   const [format, setFormat] = useState<Format>('PDF');
