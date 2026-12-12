@@ -1,3 +1,4 @@
+import './verify-public-cache.mjs';
 import fs from 'node:fs';
 import ts from 'typescript';
 import assert from 'node:assert/strict';

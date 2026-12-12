@@ -1,4 +1,4 @@
-import {cacheablePublicRequest} from './public-page-cache';
+import {cacheablePublicRequest,storableHtml} from './public-page-cache';
 /**
  * Serve anonymous public HTML from the colo's Cache API before running the page renderer.
  * The renderer is the expensive part of a request; when it exceeds the Worker CPU limit the
@@ -8,14 +8,13 @@ import {cacheablePublicRequest} from './public-page-cache';
  */
 const FRESH_SECONDS=45,MAX_SECONDS=180;
 function cacheKey(request:Request){const u=new URL(request.url);u.search='';u.hash='';return new Request(u.toString(),{method:'GET'});}
-function storable(r:Response){return r.status===200&&!!r.headers.get('content-type')?.includes('text/html')&&!r.headers.has('set-cookie')&&!/no-store|private/i.test(r.headers.get('cache-control')??'');}
 export async function edgeCachedHtml(request:Request,ctx:{waitUntil(p:Promise<unknown>):void},render:()=>Promise<Response>){
  if(!cacheablePublicRequest(request))return render();
  const store=(caches as unknown as {default?:Cache}).default;
  if(!store)return render();
  const key=cacheKey(request);
  const save=async(r:Response)=>{try{const h=new Headers(r.headers);h.set('X-Edge-Stored-At',String(Date.now()));h.set('Cache-Control',`public, max-age=0, s-maxage=${MAX_SECONDS}`);await store.put(key,new Response(r.body,{status:r.status,statusText:r.statusText,headers:h}));}catch{}};
- const refresh=async()=>{try{const r=await render();if(storable(r))await save(r.clone());}catch{}};
+ const refresh=async()=>{try{const r=await render();if(storableHtml(r))await save(r.clone());}catch{}};
  let hit:Response|undefined;
  try{hit=await store.match(key);}catch{}
  if(hit){
@@ -27,6 +26,6 @@ export async function edgeCachedHtml(request:Request,ctx:{waitUntil(p:Promise<un
   }
  }
  const r=await render();
- if(storable(r))ctx.waitUntil(save(r.clone()));
+ if(storableHtml(r))ctx.waitUntil(save(r.clone()));
  return r;
 }
