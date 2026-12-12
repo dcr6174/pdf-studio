@@ -65,7 +65,7 @@ https://jellykit.site/tools/color-blindness-simulator/	images,design		needs-revi
 https://jellykit.site/tools/color-extractor/	images,design	/utilities/image-palette	partially-matched-live
 https://jellykit.site/tools/color-tools/	developer,design		needs-review
 https://jellykit.site/tools/colorize-image/	images		needs-review
-https://jellykit.site/tools/commission-calculator/	business		needs-review
+https://jellykit.site/tools/commission-calculator/	business	/utilities/tiered-sales-commission	partial
 https://jellykit.site/tools/compound-interest/	utilities	/utilities/compound-interest	slug-match-needs-review
 https://jellykit.site/tools/constant-case/	developer,text		needs-review
 https://jellykit.site/tools/contact-sheet/	images,files		needs-review
@@ -422,7 +422,7 @@ https://jellykit.site/tools/rounded-corners/	images	/utilities/png-rounded-corne
 https://jellykit.site/tools/rsa-key-generator/	developer,security		needs-review
 https://jellykit.site/tools/rule-of-72/	utilities		needs-review
 https://jellykit.site/tools/salary-calculator/	utilities,business		needs-review
-https://jellykit.site/tools/savings-goal/	utilities		needs-review
+https://jellykit.site/tools/savings-goal/	utilities	/utilities/savings-goal-timeline	partial
 https://jellykit.site/tools/scientific-calculator-pro/	utilities		needs-review
 https://jellykit.site/tools/scientific-calculator/	utilities		needs-review
 https://jellykit.site/tools/screen-recorder/	media		needs-review

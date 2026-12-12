@@ -24,10 +24,12 @@ import {fileTools,runFileTool,searchFileTools} from '../lib/file-tools.ts';
 import {everydayTools} from '../lib/everyday-tools.ts';
 const make=(value,name='sample.txt')=>new File([value],name);
 const run=runFileTool;
-assert.equal(fileTools.length,226);
+assert.equal(fileTools.length,235);
 assert.equal(new Set([...fileTools,...everydayTools].map(t=>t.slug)).size,fileTools.length+everydayTools.length,'all utility routes unique');
 assert.equal(new Set([...fileTools,...everydayTools].map(t=>t.description)).size,fileTools.length+everydayTools.length,'all descriptions unique');
 const browserSamples={
+ 'markdown-to-docx':['.md'],'csv-to-xlsx-text':['.csv'],'photos-to-powerpoint':['.png'],
+ 'png-matte-fringe-correction':['.png'],'png-opacity-align':['.png','.png'],'png-color-separation-zip':['.png'],
  'docx-text-box-to-txt':['.docx'],'xlsx-number-format-profile':['.xlsx'],'pptx-animated-slide-finder':['.pptx'],
  'png-nine-slice-resize':['.png'],'png-alpha-silhouette':['.png'],'png-rgb-mask-pack':['.png','.png','.png'],
  'xml-syntax-check':['.xml'],'xml-namespace-inventory':['.xml'],
@@ -77,6 +79,7 @@ for(const t of fileTools){
  const r=await run(t.slug,t.sample());assert.ok(r.summary,t.slug);
  if(r.download){assert.ok(r.filename?.startsWith('pdf-studio-'),t.slug);assert.ok(r.download instanceof Blob);}
 }
+await assert.rejects(()=>run('png-color-separation-zip',fileTools.find(t=>t.slug==='png-color-separation-zip').sample(),{colors:' '}),/1–143 characters/);
 await assert.rejects(()=>run('png-duotone',fileTools.find(t=>t.slug==='png-duotone').sample(),{shadow:'red'}),/six-digit HEX color/);
 assert.equal((await run('file-sha-256',[make('abc')])).summary,'ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad');
 assert.equal((await run('file-sha-384',[make('abc')])).summary,'cb00753f45a35e8bb5a03d699ac65007272c32ab0eded1631a8b605a43ff5bed8086072ba1e7cc2358baeca134c825a7');

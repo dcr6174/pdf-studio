@@ -66,11 +66,12 @@ export function rgbMaskPack(red:Raster,green:Raster,blue:Raster):Raster{
  }
  return {width,height,data};
 }
-async function openStillPng(file:File):Promise<Raster>{
+export async function openStillPng(file:File,maxSide=edgeLimit,maxPixels=pixelLimit):Promise<Raster>{
  if(file.size>fileLimit)throw Error('Choose still PNG files up to 4 MiB each.');
  const meta=await auditPngMetadata(file);
  const {width,height,trailingBytes,animationChunks,exifChunks}=meta;
  checkDimensions(width,height);
+ if(width>maxSide||height>maxSide||width*height>maxPixels)throw Error('Use at most '+maxSide.toLocaleString()+' pixels per side and '+maxPixels.toLocaleString()+' pixels total for this tool.');
  if(trailingBytes||animationChunks||exifChunks)throw Error('Choose a still PNG without EXIF, animation or appended bytes.');
  let bitmap:ImageBitmap;
  try{bitmap=await createImageBitmap(file);}catch{throw Error('This PNG could not be decoded.');}
@@ -84,7 +85,7 @@ async function openStillPng(file:File):Promise<Raster>{
   return {width,height,data:context.getImageData(0,0,width,height).data};
  }finally{bitmap.close();canvas.width=0;}
 }
-async function encodePng({width,height,data}:Raster){
+export async function encodePng({width,height,data}:Raster){
  const canvas=document.createElement('canvas');
  canvas.width=width;canvas.height=height;
  try{
