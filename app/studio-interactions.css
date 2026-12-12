@@ -71,3 +71,32 @@ body .pdf-site-footer .footer-intro .footer-map{
  font-weight:600;font-size:var(--ps-small);text-decoration:underline;text-underline-offset:3px;
 }
 .ps-cover-note{font-size:var(--ps-small);line-height:1.45;max-width:34ch;white-space:normal;flex:1 0 15ch;overflow-wrap:anywhere}
+
+/* Keep image intake and the mobile action bar on the active theme.
+   The image canvas itself retains its neutral proofing background. */
+html[data-theme=dark] body .lab-image-hub .image-hub-footer,
+html[data-theme=dark] body .iw-root .iw-mobile-action{
+ background:var(--ps-panel);border-color:var(--ps-keyline);color:var(--foreground)
+}
+html[data-theme=dark] body .lab-image-hub .image-hub-footer a{color:var(--ps-focus)}
+html[data-theme=dark] body .iw-root :is(.iw-stage,.iw-canvas-area,.iv-holder):has(.iw-empty){background:var(--background)}
+html[data-theme=dark] body .iw-root .iw-empty h2{color:var(--foreground)}
+html[data-theme=dark] body .iw-root .iw-empty :is(p,small,.iw-eyebrow,.iw-empty-trust),
+html[data-theme=dark] body .iw-root .iw-mobile-action .iw-status{color:var(--muted)}
+html[data-theme=dark] body .iw-root .iw-empty h2 em{color:var(--ps-focus)}
+html[data-theme=dark] body .iw-root .iw-mobile-action .iw-settings-launch{
+ background:var(--ps-tint);color:var(--foreground);border-color:var(--ps-keyline)
+}
+html[data-theme=dark] body .iw-root :is(.iw-panel,.iw-dialog,.iw-actions,.iw-panel-heading){
+ background:var(--ps-panel);color:var(--foreground);border-color:var(--ps-keyline)
+}
+html[data-theme=dark] body .iw-root :is(.iw-panel,.iw-dialog) :is(h2,label,summary,.iw-eyebrow,button:not(.iw-primary)){
+ color:var(--foreground)
+}
+html[data-theme=dark] body .iw-root :is(.iw-panel,.iw-dialog) :is(.iw-status,.iw-hint,.iw-guide){color:var(--muted)!important}
+html[data-theme=dark] body .iw-root :is(.iw-panel,.iw-dialog) :is(details,select,textarea,input:not([type=checkbox],[type=range],[type=color]),button:not(.iw-primary)){
+ background:var(--soft);border-color:var(--ps-keyline);color:var(--foreground)
+}
+html[data-theme=dark] body .iw-root .iw-settings button[aria-pressed=true]{
+ background:var(--ps-tint);border-color:var(--ps-action);box-shadow:inset 0 0 0 1px var(--ps-action)
+}
