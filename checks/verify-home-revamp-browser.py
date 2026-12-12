@@ -41,11 +41,11 @@ def verify(browser):
     expect(page.locator("#desk-sitemap")).to_have_count(0)
     support = page.get_by_role("navigation", name="Support and contact")
     expect(support.get_by_role("link", name="Buy me a coffee")).to_have_attribute("href", "https://buymeacoffee.com/dcr6174")
-    expect(support.get_by_role("link", name="Contact me")).to_have_attribute("href", "/contact")
-    email = support.get_by_role("link", name="pdf.studio.in@gmail.com")
-    expect(email).to_have_attribute("href", "mailto:pdf.studio.in@gmail.com")
-    expect(email).to_have_text("pdf.studio.in@gmail.com")
-    expect(email.locator("svg")).to_have_count(0)
+    expect(support.get_by_role("link")).to_have_count(2)
+    contact = support.get_by_role("link", name="Contact me", exact=True)
+    expect(contact).to_have_attribute("href", "mailto:pdf.studio.in@gmail.com")
+    expect(contact.locator("svg.lucide-mail")).to_be_visible()
+    expect(support).not_to_contain_text("@")
     expect(page.locator(".desk-hero + .desk-support + .home-promotion")).to_have_count(1)
     expect(page.locator(".footer-group")).to_have_count(4)
     expect(page.locator(".footer-items a, .footer-items button")).to_have_count(16)
@@ -176,7 +176,15 @@ def verify(browser):
         support = page.get_by_role("navigation", name="Support and contact")
         expect(page.locator('.desk-assurances')).to_contain_text('No sign-up')
         expect(page.locator('.desk-assurances')).to_contain_text('No watermark')
-        assert support.locator('.desk-email').evaluate('a=>parseFloat(getComputedStyle(a).borderRadius)>=20 && a.scrollWidth<=a.clientWidth+1')
+        expect(support.get_by_role('link')).to_have_count(2)
+        assert support.evaluate("""nav=>{
+          const [a,b]=[...nav.children].map(l=>l.getBoundingClientRect());
+          return a.top===b.top && Math.abs(a.width-b.width)<=1 && a.right<b.left &&
+            [...nav.children].every(l=>parseFloat(getComputedStyle(l).borderRadius)>=20 && l.scrollWidth<=l.clientWidth+1);
+        }""")
+        expect(page.locator('.studio-sponsors .sponsor-label')).to_have_text('Ad')
+        assert page.evaluate("""()=>document.querySelector('.sponsor-partner img').getBoundingClientRect().left >=
+            document.querySelector('.studio-wordmark a').getBoundingClientRect().left + 20""")
         for link in support.get_by_role("link").all():
             expect(link).to_be_visible()
             box = link.bounding_box()

@@ -1,7 +1,7 @@
 'use client';
 import {useCallback, useEffect, useMemo, useRef, useState, type MouseEvent} from 'react';
 import {
-  ChevronDown, BadgeCheck, Check, UsersRound, Layers3, Coffee, FileStack, ImageIcon, LayoutGrid, List, ArrowRight, MessageSquare, Search,
+  ChevronDown, BadgeCheck, Check, UsersRound, Layers3, Coffee, FileStack, ImageIcon, LayoutGrid, List, ArrowRight, Mail, Search,
   ShieldCheck, Star, X, AudioLines, Repeat2, Wrench, Flame, Grid2X2, SlidersHorizontal,
 } from 'lucide-react';
 import Link from '@/components/browser-link';
@@ -126,11 +126,8 @@ export function HomeExplorer({onNavigate}: {onNavigate: (id: string) => void}) {
         </div>
       </section>
       <nav className="desk-support" aria-label="Support and contact">
-        <a className="coffee-link" href={COFFEE_URL} target="_blank" rel="noopener noreferrer"><Coffee size={17} aria-hidden="true"/>Buy me a coffee</a>
-        <div className="desk-contact">
-          <Link href="/contact"><MessageSquare size={17} aria-hidden="true"/>Contact me</Link>
-          <a className="desk-email" href={'mailto:' + CONTACT_EMAIL}>{CONTACT_EMAIL}</a>
-        </div>
+        <a className="coffee-link" href={COFFEE_URL} target="_blank" rel="noopener noreferrer"><Coffee size={19} aria-hidden="true"/>Buy me a coffee</a>
+        <a className="contact-link" href={'mailto:' + CONTACT_EMAIL}><Mail size={20} aria-hidden="true"/>Contact me</a>
       </nav>
       <HomePromotion/>
       <section className="desk-library" aria-labelledby="hx-popular-title" id="desk-results" data-catalog-size={homeTools.length}>

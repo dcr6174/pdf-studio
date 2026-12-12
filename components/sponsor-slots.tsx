@@ -11,15 +11,16 @@ export function SponsorSlots() {
   if (dismissed) return null;
   return <aside className="studio-sponsors" aria-label="Sponsored placement">
     <div className="sponsor-inner">
+      <span className="sponsor-label">Ad</span>
       <a className="studio-sponsor-card sponsor-partner" data-sponsor-slot="1"
         href="https://speakflew.com/" target="_blank" rel="sponsored noopener noreferrer">
-        <Image src="/brand/speakflew-mark-v1.svg" width={40} height={40} alt=""/>
+        <Image src="/brand/speakflew-mark-v1.svg" width={32} height={32} alt=""/>
         <span className="sponsor-brand"><strong>SpeakFlew</strong></span>
-        <span className="sponsor-message">Practise spoken English<span> with AI</span></span>
+        <span className="sponsor-message">Practise <span>spoken </span>English<span> with AI</span></span>
         <svg aria-hidden="true" className="sponsor-wave" viewBox="0 0 108 36" fill="none" stroke="currentColor" strokeWidth="4" strokeLinecap="round">
           <path d="M4 17v2m10-8v14m10-18v22m10-16v10m10-7v4m10-13v22m10-25v28m10-20v12m10-15v18m10-13v8m10-5v2"/>
         </svg>
-        <span className="sponsor-explore">Explore <ArrowRight size={16} aria-hidden="true"/></span>
+        <span className="sponsor-explore">Explore <ArrowUpRight size={16} aria-hidden="true"/></span>
       </a>
       <button className="sponsor-dismiss" type="button" aria-label="Dismiss sponsor" onClick={()=>{
         setDismissed(true);
