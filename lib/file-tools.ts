@@ -1,3 +1,4 @@
+import {rasterB42Sample} from './raster-b42-samples.ts';
 import {rasterB41Sample} from './raster-b41-samples.ts';
 import {rasterB40Sample} from './raster-b40-samples.ts';
 import {dataB39Sample} from './data-b39-samples.ts';
@@ -1037,6 +1038,18 @@ export const fileTools:readonly FileUtility[]=[
  ,tool('apng-frames-to-png-zip','APNG Animation Frames to PNG ZIP','Export composited APNG animation frames as numbered full-size PNGs with a timing index, on your device.',async([f])=>(await import('./raster-b35.ts')).makeFrameZip(f),{browserOnly:true,maxBytes:8*MiB,sample:()=>[rasterB35Sample('indicator.apng')]}),
  tool('jpeg-extract-exif-thumbnail','JPEG EXIF Embedded Thumbnail Extractor','Download the original JPEG preview stored inside your photo without resizing or recompressing the full image.',async([f])=>(await import('./raster-b35.ts')).makeExifThumbnail(f),{browserOnly:true,maxBytes:8*MiB,sample:()=>[rasterB35Sample('camera-preview.jpg')]}),
  tool('png-layer-stack-to-openraster','PNG Layer Stack to OpenRaster','Package ordered PNGs as editable OpenRaster layers with optional pixel offsets and a flattened preview.',async(files,v)=>(await import('./raster-b35.ts')).makeOpenRaster(files,v.offsets??'',v.name??''),{count:2,maxCount:6,browserOnly:true,maxBytes:4*MiB,maxBatchBytes:16*MiB,fields:[{id:'offsets',label:'Overlay offsets',initial:'',text:true,textMax:64,optional:true},{id:'name',label:'Top layer name',initial:'',text:true,textMax:80,optional:true}],sample:()=>[rasterB35Sample('red-base.png'),rasterB35Sample('blue-mark.png')]})
+ ,tool('docx-set-keep-with-next','Set Word Keep With Next','Keep one top-level Word paragraph with the following paragraph, allow separation, or inherit its style rule.',async([file],v)=>{
+  const r=await (await import('./office-local-inspections.ts')).setWordKeepNext(await bytes(file),Number(v.paragraph),v.mode??'');
+  return out(r.summary,r.bytes,'application/vnd.openxmlformats-officedocument.wordprocessingml.document','pdf-studio-docx-set-keep-with-next.docx');
+ },{browserOnly:true,maxBytes:8*MiB,sampleAsync:async()=>(await import('./office-b42-samples.ts')).officeB42Sample('heading.docx'),fields:[wholeField('paragraph','Paragraph number',2,1,2000),{id:'mode',label:'Paragraph flow',initial:'Keep with next',choices:['Keep with next','Allow separation','Inherit from style']}]})
+ ,tool('xlsx-set-screen-zoom','Set Excel Worksheet Screen Zoom','Set the stored Normal-view magnification for one visible Excel worksheet without changing print settings.',async([file],v)=>{
+  const r=await (await import('./office-local-inspections.ts')).setExcelScreenZoom(await bytes(file),Number(v.sheet),Number(v.zoom));
+  return out(r.summary,r.bytes,'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet','pdf-studio-xlsx-set-screen-zoom.xlsx');
+ },{browserOnly:true,maxBytes:8*MiB,sampleAsync:async()=>(await import('./office-b42-samples.ts')).officeB42Sample('closeup.xlsx'),fields:[wholeField('sheet','Worksheet number',2,1,80),wholeField('zoom','Screen zoom (%)',150,10,400)]})
+ ,tool('pptx-set-starting-slide-number','Set PowerPoint Starting Slide Number','Set the starting number for existing automatic slide numbers without changing slide order or show ranges.',async([file],v)=>{
+  const r=await (await import('./office-local-inspections.ts')).setPowerPointStartingNumber(await bytes(file),Number(v.start));
+  return out(r.summary,r.bytes,'application/vnd.openxmlformats-officedocument.presentationml.presentation','pdf-studio-pptx-set-starting-slide-number.pptx');
+ },{browserOnly:true,maxBytes:8*MiB,sampleAsync:async()=>(await import('./office-b42-samples.ts')).officeB42Sample('chapter.pptx'),fields:[wholeField('start','Starting slide number',12,0,9999)]})
  ,tool('docx-set-widow-control','Set Word Widow and Orphan Control','Choose whether to prevent a single paragraph line from being stranded across a page break, for one top-level Word paragraph.',async([file],v)=>{
   const r=await (await import('./office-local-inspections.ts')).setWordWidowControl(await bytes(file),Number(v.paragraph),v.mode??'');
   return out(r.summary,r.bytes,'application/vnd.openxmlformats-officedocument.wordprocessingml.document','pdf-studio-word-widow-control.docx');
@@ -1109,6 +1122,18 @@ export const fileTools:readonly FileUtility[]=[
   const result=await (await import('./office-b36.ts')).odtToEditableWord(await bytes(file));
   return out(result.summary,result.bytes,'application/vnd.openxmlformats-officedocument.wordprocessingml.document','pdf-studio-writer-document.docx');
  },{browserOnly:true,maxBytes:4*MiB,sampleAsync:async()=>(await import('./office-b36-samples.ts')).officeB36Sample('odt')})
+ ,tool('csv-status-dwell-report','CSV Status Dwell Report','Total the elapsed time spent in each state per stream from ordered event times and an explicit closing time.',async([file],v)=>{
+  const m=await import('./data-b42.ts'),raw=await m.readDataB42(file),r=m.dwellReport(raw,v.group??'',v.state??'',v.stamp??'',v.end??'');
+  return out(r.length+' report row(s). Labels are included.',JSON.stringify(r,null,2)+'\n','application/json;charset=utf-8','pdf-studio-csv-status-dwell-report.json');
+ },{browserOnly:true,maxBytes:256*1024,sampleAsync:async()=>(await import('./data-b42-samples.ts')).dataB42Sample('csv-status-dwell-report'),fields:[{"id": "group", "label": "Stream column", "initial": "id", "text": true, "textMax": 256}, {"id": "state", "label": "State column", "initial": "state", "text": true, "textMax": 256}, {"id": "stamp", "label": "Time column", "initial": "time", "text": true, "textMax": 256}, {"id": "end", "label": "End time", "initial": "30", "text": true, "textMax": 256}]})
+ ,tool('csv-pareto-frontier','CSV Pareto Frontier','Find CSV candidates with no lower-cost or higher-benefit alternative that is at least as good on both measures.',async([file],v)=>{
+  const m=await import('./data-b42.ts'),raw=await m.readDataB42(file),r=m.paretoFrontier(raw,v.id??'',v.cost??'',v.benefit??'');
+  return out(r.length+' report row(s). Labels are included.',JSON.stringify(r,null,2)+'\n','application/json;charset=utf-8','pdf-studio-csv-pareto-frontier.json');
+ },{browserOnly:true,maxBytes:256*1024,sampleAsync:async()=>(await import('./data-b42-samples.ts')).dataB42Sample('csv-pareto-frontier'),fields:[{"id": "id", "label": "ID column", "initial": "id", "text": true, "textMax": 256}, {"id": "cost", "label": "Cost column", "initial": "cost", "text": true, "textMax": 256}, {"id": "benefit", "label": "Benefit column", "initial": "benefit", "text": true, "textMax": 256}]})
+ ,tool('json-shape-drift-audit','JSON Shape Drift Audit','Compare observed path type sets across before and after JSON snapshots without exporting raw values.',async([file])=>{
+  const m=await import('./data-b42.ts'),raw=await m.readDataB42(file),r=m.shapeBundle(raw);
+  return out(r.count+' changed path(s). Property names are included.',r.text,'application/json;charset=utf-8','pdf-studio-json-shape-drift-audit.json');
+ },{browserOnly:true,maxBytes:256*1024,sampleAsync:async()=>(await import('./data-b42-samples.ts')).dataB42Sample('json-shape-drift-audit')})
  ,tool('csv-peak-concurrent-demand','CSV Peak Concurrent Demand','Find the maximum simultaneous bookings and their half-open spans for each resource in a CSV. Touching endpoints do not overlap.',async([file],v)=>{
   const mod=await import('./data-b41.ts'),r=mod.peakConcurrent(await mod.readDataB41(file),v.resource??'',v.start??'',v.end??'');
   return out(r.resources.length+' resource(s) with exact peak spans.',JSON.stringify(r,null,2)+'\n','application/json;charset=utf-8','pdf-studio-peak-concurrent-demand.json');
@@ -1182,6 +1207,19 @@ export const fileTools:readonly FileUtility[]=[
   return out(r.count+' new vCard(s), using '+v.fields.toLowerCase()+'. Check the kept personal details before sharing.',r.output,'text/vcard;charset=utf-8','pdf-studio-contact-sharing-copy.vcf');
  },{maxBytes:2*MiB,sample:()=>dataB36Sample('vcard-sharing-copy'),fields:[{id:'fields',label:'Fields to keep',initial:'Names only',choices:['Names only','Names and email','Names and phone','Names, email and phone']}]})
 
+
+ ,tool('wav-stereo-width','WAV Stereo Width','Narrow or widen a stereo PCM16 WAV while preserving each frame’s left-plus-right sample sum.',async([file],v)=>{
+  const r=(await import('./media-b42.ts')).setStereoWidth(await file.arrayBuffer(),Number(v.width));
+  return out(r.frames+' stereo frames. '+r.limited+' frame(s) limited by sample headroom.',r.buffer,'audio/wav','pdf-studio-stereo-width.wav');
+ },{browserOnly:true,maxBytes:8*MiB,sampleAsync:async()=>(await import('./media-b42-samples.ts')).mediaB42Sample('narrow.wav'),fields:[wholeField('width','Stereo width (%)',50,0,200)]})
+ ,tool('wav-to-raw-pcm16','WAV to Raw PCM16','Export signed PCM16 samples with a chosen byte order, without a WAV header or metadata.',async([file],v)=>{
+  const r=(await import('./media-b42.ts')).wavToRawPcm(await file.arrayBuffer(),v.order);
+  return out(v.order+' signed PCM16 · '+r.rate+' Hz · '+r.channels+' channel(s) · '+r.frames+' frames. Set these parameters manually when importing.',r.buffer,'application/octet-stream','pdf-studio-raw-audio.pcm');
+ },{browserOnly:true,maxBytes:8*MiB,sampleAsync:async()=>(await import('./media-b42-samples.ts')).mediaB42Sample('little.wav'),fields:[{id:'order',label:'PCM byte order',initial:'Little-endian',choices:['Little-endian','Big-endian']}]})
+ ,tool('srt-directional-control-audit','SRT Directional Control Audit','Find Unicode directional marks and isolates in subtitle text without exporting or editing the dialogue.',async([file])=>{
+  const r=(await import('./srt-clip-and-copy.ts')).srtDirectionalControlAudit(await decodeEditInput(file,'SRT captions'));
+  return out(r.markCount+' direction mark(s) across '+r.cueCount+' cue(s) checked.',JSON.stringify(r,null,2)+'\n','application/json','pdf-studio-caption-direction-audit.json');
+ },{browserOnly:true,maxBytes:512*1024,sampleAsync:async()=>(await import('./media-b42-samples.ts')).mediaB42Sample('rtl-marks.srt')})
  ,tool('wav-high-pass-rumble-filter','WAV High-Pass Rumble Filter','Reduce low-frequency rumble in a PCM16 WAV using a simple high-pass filter. Preserve the sample rate, duration and channel order.',async([file],v)=>{
   const r=(await import('./media-b41.ts')).highPassWav(await file.arrayBuffer(),Number(v.cutoff));
   return out(r.frames+' frames filtered. '+r.clipped+' clipped sample(s). Listen before replacing the original.',r.buffer,'audio/wav','pdf-studio-high-pass.wav');
@@ -1264,6 +1302,12 @@ export const fileTools:readonly FileUtility[]=[
   const {pseudonymizeSrt}=await import('./media-b36.ts'),r=pseudonymizeSrt(await decodeEditInput(file,'SRT captions'));
   return out(r.replaced+' label occurrence(s) · '+r.labels+' speaker aliases · '+r.cues+' cues. Dialogue is not anonymized.',r.text,'application/x-subrip;charset=utf-8','pdf-studio-speaker-aliases.srt');
  },{browserOnly:true,maxBytes:512*1024,sampleAsync:async()=>(await import('./media-b36-samples.ts')).mediaB36Sample('captions')})
+ ,tool('attachment-set-budget-finder','Attachment Set Budget Finder','Find the largest group of unchanged files that fits a combined byte limit. Download an anonymous selection report without reading file contents.',async(files,v)=>{
+  const r=(await import('./raster-b42.ts')).attachmentSetBudget(files.map(f=>f.size),Number(v.setBudget));
+  return out(r.chosenCount+' of '+files.length+' chosen · '+r.chosenBytes+' bytes used · '+r.unusedBytes+' bytes left.\n'+r.entries.map(x=>'File '+x.fileNumber+' · '+x.bytes+' bytes · '+(x.chosen?'Chosen':'Not chosen')).join('\n'),JSON.stringify(r,null,2)+'\n','application/json','pdf-studio-attachment-set-budget.json');
+ },{count:2,maxCount:12,maxBytes:100_000_000,maxBatchBytes:1200_000_000,sample:()=>[rasterB42Sample('budget-1.png'),rasterB42Sample('budget-2.png'),rasterB42Sample('budget-3.png'),rasterB42Sample('budget-4.png')],fields:[wholeField('setBudget','Combined maximum bytes',380,1,100_000_000)]})
+ ,tool('png-pixel-art-edge-upscale','PNG Pixel-Art Edge Upscale','Double a still PNG using exact neighbor matches so stepped edges can round without introducing blended colors.',async([f])=>(await import('./raster-b42-client.ts')).runRasterB42({kind:'upscale',file:f}),{browserOnly:true,maxBytes:4*MiB,sample:()=>[rasterB42Sample('pixel-stair.png')]})
+ ,tool('png-local-contrast-map','PNG Local Contrast Map','Preview the luminance range in each square neighborhood as a grayscale PNG. Fully transparent samples do not count.',async([f],v)=>(await import('./raster-b42-client.ts')).runRasterB42({kind:'contrast',file:f,radius:Number(v.localContrastRadius)}),{browserOnly:true,maxBytes:4*MiB,sample:()=>[rasterB42Sample('three-tones.png')],fields:[wholeField('localContrastRadius','Neighborhood radius (px)',1,1,12)]})
  ,tool('photo-attachment-batch-check','Photo Attachment Batch Check','Compare several already-prepared PNG or JPEG photos against your exact stored pixel dimensions, format and maximum bytes. Download a file-numbered report without names or metadata values.',async(files,v)=>(await import('./raster-b41-client.ts')).runRasterB41({kind:'photo',files,format:v.photoFormat??'',width:Number(v.photoWidth),height:Number(v.photoHeight),ceiling:Number(v.photoBytes)}),{browserOnly:true,count:1,maxCount:8,maxBytes:8*MiB,maxBatchBytes:24*MiB,sample:()=>[rasterB41Sample('portrait-a.png'),rasterB41Sample('landscape.png')],fields:[{id:'photoFormat',label:'Allowed format',initial:'PNG or JPEG',choices:['PNG or JPEG','PNG only','JPEG only']},wholeField('photoWidth','Required width (px)',12,1,12000),wholeField('photoHeight','Required height (px)',16,1,12000),wholeField('photoBytes','Maximum bytes per image',1000,1,8388608)]})
  ,tool('png-connected-region-isolator','PNG Connected Region Isolator','Keep the thresholded alpha region connected to one chosen seed pixel, on the original transparent canvas.',async([f],v)=>(await import('./raster-b41-client.ts')).runRasterB41({kind:'isolate',file:f,x:Number(v.seedX),y:Number(v.seedY),threshold:Number(v.seedAlpha)}),{browserOnly:true,maxBytes:4*MiB,sample:()=>[rasterB41Sample('game-pieces.png')],fields:[wholeField('seedX','Seed X (px, zero-based)',1,0,767),wholeField('seedY','Seed Y (px, zero-based)',1,0,767),wholeField('seedAlpha','Alpha threshold',128,1,255)]})
  ,tool('png-ring-to-strip','PNG Ring to Strip','Unroll a chosen concentric ring into a straight PNG strip to inspect circular art, border seams or repeating marks.',async([f],v)=>(await import('./raster-b41-client.ts')).runRasterB41({kind:'ring',file:f,x:Number(v.ringX),y:Number(v.ringY),inner:Number(v.ringInner),outer:Number(v.ringOuter),width:Number(v.ringColumns)}),{browserOnly:true,maxBytes:4*MiB,sample:()=>[rasterB41Sample('dial.png')],fields:[wholeField('ringX','Center X (px, zero-based)',4,0,767),wholeField('ringY','Center Y (px, zero-based)',4,0,767),wholeField('ringInner','Inner radius (px)',2,0,767),wholeField('ringOuter','Outer radius (px)',4,1,768),wholeField('ringColumns','Output columns',8,8,1024)]})

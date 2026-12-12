@@ -1,0 +1,6 @@
+id,state,time
+A,Idle,0
+B,Run,5
+A,Run,10
+B,Idle,20
+A,Idle,25

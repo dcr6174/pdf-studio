@@ -217,3 +217,12 @@ control, heading navigation and richer import are not verified equivalents.
 [Random Name Picker](/utilities/random-name-picker) supports simple,
 nonrepeating classroom picks; weighted raffles and multiple winners are not
 part of the verified scope. Neither existing workflow was counted again.
+
+Batch 42 independently checked two existing, partial reference matches.
+[ODT Text to PDF](/utilities/odt-text-to-pdf) creates selectable PDF text
+from supported Writer content; the verified scope is simple text, not
+faithful full document layout, large documents, or archival compliance.
+[Image Size Reducer](/lab/image-size-reducer) checks a maximum size and
+dimensions for one image. Native checks covered JPEG size ceilings and
+PNG transparency; batch ZIP, minimum-size limits and HEIC coverage are
+not claimed. Neither existing tool is counted again.

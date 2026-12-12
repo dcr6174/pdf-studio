@@ -3087,3 +3087,62 @@ export async function setPowerPointShowRange(input:Uint8Array,mode:string,first:
  else show.insertBefore(selection,Array.from(show.children).find(e=>['penClr','extLst'].includes(e.localName))??null);
  return write(path,props,(range?`Show slides ${first} through ${last}.`:'Show all slides.')+' Every slide, its notes and hidden-slide flags remain; this is not redaction.');
 }
+export async function setWordKeepNext(input:Uint8Array,index:number,mode:string){
+ boundedOfficeInteger(index,1,2000,'Paragraph number');
+ if(!['Keep with next','Allow separation','Inherit from style'].includes(mode))throw Error('Choose a paragraph line-break rule.');
+ const {read,write}=await editOfficePackage(input,'Word');
+ const path='word/document.xml';
+ await mainPart(read,path,'wordprocessingml.document.main');
+ const document=await read(path,w,'document'),body=exactlyOne(document,w,'body'),paragraph=children(body,w,'p')[index-1];
+ const siblings=Array.from(body.children),following=paragraph?siblings[siblings.indexOf(paragraph)+1]:null;
+ if(!paragraph||!following||following.namespaceURI!==w||following.localName!=='p')throw Error('Choose a top-level paragraph before the final one that immediately precedes another paragraph. Count blanks, not table cells.');
+ const declarations=children(paragraph,w,'pPr');
+ if(declarations.length>1||declarations.length&&paragraph.children[0]!==declarations[0])throw Error('Choose a paragraph with standard properties.');
+ let props=declarations[0];
+ const inherit=mode==='Inherit from style';
+ const settings=props?children(props,w,'keepNext'):[];
+ if(settings.length>1||props&&(children(props,w,'pPrChange').length||children(props,mc,'AlternateContent').length))throw Error('Duplicate, tracked, or alternate paragraph properties are not supported.');
+ if(inherit){
+  if(!settings.length)throw Error('That paragraph has no direct keep-with-next setting to remove.');
+  props.removeChild(settings[0]);
+ }else{
+  if(!props){props=document.ownerDocument.createElementNS(w,'w:pPr');paragraph.insertBefore(props,paragraph.firstChild);}
+  let node=settings[0];
+  if(!node){
+   const prior=new Set(['pStyle']);
+   node=document.ownerDocument.createElementNS(w,'w:keepNext');
+   props.insertBefore(node,Array.from(props.children).find(e=>e.namespaceURI!==w||!prior.has(e.localName))??null);
+  }
+  node.setAttributeNS(w,'w:val',mode==='Keep with next'?'1':'0');
+ }
+ return write(path,document,`Paragraph ${index}: ${mode.toLowerCase()}. Only the keep-with-next setting changed; page layout depends on your Word viewer.`);
+}
+
+export async function setExcelScreenZoom(input:Uint8Array,index:number,zoom:number){
+ boundedOfficeInteger(index,1,80,'Worksheet number');
+ boundedOfficeInteger(zoom,10,400,'Screen zoom');
+ const {read,write}=await editOfficePackage(input,'Excel');
+ await mainPart(read,'xl/workbook.xml','spreadsheetml.sheet.main');
+ const parts=await ordered(read,'xl/workbook.xml',x,'workbook','sheets','sheet','worksheet',/^xl\/worksheets\/sheet\d+\.xml$/);
+ const part=parts[index-1];
+ if(!part||![null,'visible'].includes(part.node.getAttribute('state')))throw Error('Choose an existing visible worksheet in workbook order.');
+ const worksheet=await read(part.full,x,'worksheet'),views=exactlyOne(worksheet,x,'sheetViews'),view=exactlyOne(views,x,'sheetView');
+ if(children(views,mc,'AlternateContent').length||view.getAttribute('workbookViewId')!=='0')throw Error('Choose a worksheet with one standard view.');
+ if(![null,'normal'].includes(view.getAttribute('view')))throw Error('Choose a worksheet saved in Normal view.');
+ view.setAttribute('zoomScale',String(zoom));
+ view.setAttribute('zoomScaleNormal',String(zoom));
+ return write(part.full,worksheet,`Worksheet ${index}: set Normal screen zoom to ${zoom}%. Cell values, formulas and print setup remain unchanged.`);
+}
+
+
+export async function setPowerPointStartingNumber(input:Uint8Array,first:number){
+ boundedOfficeInteger(first,0,9999,'Starting slide number');
+ const {read,write}=await editOfficePackage(input,'PowerPoint');
+ const path='ppt/presentation.xml';
+ await mainPart(read,path,'presentationml.presentation.main');
+ const deck=await read(path,p,'presentation');
+ const slides=await ordered(read,path,p,'presentation','sldIdLst','sldId','slide',/^ppt\/slides\/slide\d+\.xml$/);
+ if(!slides.length)throw Error('Choose a presentation containing at least one conventional slide.');
+ deck.setAttribute('firstSlideNum',String(first));
+ return write(path,deck,`Set the deck's starting number to ${first}. Slide order, ranges, and placeholders are unchanged. Only existing automatic slide-number fields can display the offset.`);
+}

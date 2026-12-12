@@ -31,11 +31,11 @@ jobs:
       - name: No critical or high dependency advisories
         if: ${{ !cancelled() && steps.install.outcome == 'success' }}
         run: npm audit --audit-level=high
-      - name: Prepare independent PDF and GIF inspection
+      - name: Prepare independent PDF, GIF and audio inspection
         if: ${{ !cancelled() && steps.install.outcome == 'success' }}
         run: |
           sudo apt-get update
-          sudo apt-get install -y poppler-utils
+          sudo apt-get install -y poppler-utils ffmpeg
           python3 -m pip install Pillow
       - name: Reproducible guide examples and overlap inventory
         if: ${{ !cancelled() && steps.install.outcome == 'success' }}
