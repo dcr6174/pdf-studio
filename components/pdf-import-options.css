@@ -1,0 +1,68 @@
+.pdf-import {
+  --import-accent:var(--desk-brand,var(--theme-accent,var(--primary)));
+  --import-line:color-mix(in srgb,var(--import-accent) 18%,var(--border));
+  container-type:inline-size;
+  width:min(100%,510px); min-width:0; margin:16px auto 12px;
+  color:var(--foreground); text-align:center;
+}
+.pdf-import .pdf-import-divider {
+  display:flex; align-items:center; justify-content:center; gap:12px;
+  font-size:.84rem; line-height:1.4; font-weight:500; margin:0 0 12px;
+  color:color-mix(in srgb,var(--foreground) 74%,transparent);
+}
+.pdf-import-divider::before,.pdf-import-divider::after {
+  content:""; flex:1; height:1px; background:var(--import-line);
+}
+.pdf-import .pdf-import-choices {
+  display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:10px;
+}
+.pdf-import .pdf-import-choices button {
+  display:flex; flex-flow:column; align-items:center; justify-content:center; gap:6px;
+  border-radius:14px; border:1px solid var(--import-line); background:var(--card);
+  color:var(--foreground); font:inherit; font-size:.9rem; font-weight:650; line-height:1.25;
+  width:100%; min-width:0; min-height:80px; height:auto; padding:10px 3px; margin:0;
+  box-shadow:0 2px 4px #16084009; cursor:pointer; white-space:normal; text-wrap:balance;
+  transition:background-color .15s,border-color .15s;
+}
+.pdf-import .pdf-import-choices button span {font:inherit;color:inherit;letter-spacing:normal}
+.pdf-import .pdf-import-choices button:is(:hover,:focus-visible) {
+  border-color:var(--import-accent);
+  background:color-mix(in srgb,var(--import-accent) 8%,var(--card));
+}
+.pdf-import .pdf-import-choices button:active {background:color-mix(in srgb,var(--import-accent) 14%,var(--card))}
+.pdf-import .pdf-import-choices button:disabled {cursor:wait;opacity:.65}
+.pdf-import .pdf-import-choices button svg {color:var(--import-accent);width:24px;height:24px}
+.pdf-import .pdf-import-choices button img,.pdf-import-title img {width:26px;height:26px;object-fit:contain;border-radius:0}
+.pdf-import.pdf-import-compact {margin:12px 0 0;width:min(100%,443px)}
+.pdf-import.pdf-import-compact button {
+  min-height:45px;flex-direction:row;font-size:.83rem;padding:6px 4px;
+  background:color-mix(in srgb,var(--card) 62%,transparent);border-radius:11px;box-shadow:none;
+}
+.pdf-import.pdf-import-compact button :is(img,svg) {width:19px;height:19px;flex:none}
+@container (max-width:395px) {
+  .pdf-import .pdf-import-choices {gap:6px}
+  .pdf-import .pdf-import-choices button {min-height:67px;font-size:clamp(.7rem,3.9cqi,.82rem);padding:8px 2px;gap:5px;border-radius:11px}
+  .pdf-import.pdf-import-compact button {flex-direction:column;min-height:57px;padding:6px 2px;gap:4px}
+  .pdf-import .pdf-import-choices button :is(img,svg) {width:22px;height:22px}
+}
+.pdf-import-dialog[data-slot=dialog-content] {
+  border-radius:20px;padding:22px;gap:16px;line-height:1.55;color:var(--foreground);
+  background:var(--card);font-size:.95rem;
+}
+.pdf-import-dialog .pdf-import-title {display:flex;align-items:center;gap:9px;margin:0;padding-right:24px;font-size:1.15rem;line-height:1.3}
+.pdf-import-dialog p {font-size:.93rem;margin:0;color:color-mix(in srgb,var(--foreground) 80%,transparent)}
+.pdf-import-dialog form {display:grid;min-width:0;gap:10px}
+.pdf-import-dialog label {font-size:.9rem;font-weight:650}
+.pdf-import-dialog input {width:100%;min-width:0;padding:10px 12px;border:1px solid var(--border);border-radius:10px;font-size:1rem;background:var(--background);color:inherit}
+.pdf-import-dialog p[role=alert] {font-weight:600;color:var(--foreground);border-left:3px solid var(--destructive);padding-left:10px}
+.pdf-import-dialog .pdf-import-primary,.pdf-import-dialog .pdf-import-cancel {
+  display:flex;align-items:center;justify-content:center;gap:9px;min-height:46px;border-radius:12px;cursor:pointer;
+  border:0;font-size:.95rem;font-weight:650;background:var(--primary);color:var(--primary-foreground);
+}
+.pdf-import-dialog .pdf-import-primary:disabled {opacity:.8;cursor:wait}
+.pdf-import-dialog .pdf-import-cancel {background:var(--secondary);color:var(--foreground)}
+.pdf-import-dialog p a {color:inherit;text-decoration:underline;text-underline-offset:3px;font-weight:650}
+.pdf-import-dialog p svg {display:inline;vertical-align:middle}
+.pdf-import-dialog [data-slot=dialog-close] {width:44px;height:44px;top:9px;right:9px;display:grid;place-items:center}
+.pdf-import-dialog :focus-visible,.pdf-import button:focus-visible {outline:3px solid var(--ring);outline-offset:2px}
+@media (prefers-reduced-motion:reduce) {.pdf-import .pdf-import-choices button {transition:none}}

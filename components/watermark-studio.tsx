@@ -1,4 +1,5 @@
 'use client';
+import {PdfImportOptions} from '@/components/pdf-import-options';
 import {StudioGlyph} from '@/components/studio-glyph';
 import {brandDownloadName} from '@/lib/export-filename';
 
@@ -44,6 +45,7 @@ export function WatermarkStudio(){
    <header className="wm-hero"><span className="wm-eyebrow"><Sparkles size={15}/>USEFUL TOOLS</span><h1><StudioGlyph id="remove-watermark" size={36}/>A cleaner PDF.<br/><span>One watermark at a time.</span></h1><p>Select a separate text or image watermark, preview the change, and save a clean copy.</p></header>
    <div className={'wm-upload '+(drag?'wm-drag':'')} onDragOver={e=>{e.preventDefault();if(!busy)setDrag(true);}} onDragLeave={()=>setDrag(false)} onDrop={e=>{e.preventDefault();setDrag(false);if(!busy&&e.dataTransfer.files[0])void load(e.dataTransfer.files[0]);}}>
     <span className="wm-upload-icon"><Upload size={30}/></span><h2>Drop your PDF here</h2><p>Or choose a file from your device</p><button className="wm-primary" disabled={!!busy} onClick={()=>input.current?.click()}>{busy?<LoaderCircle className="wm-spin" size={18}/>:<FileText size={18}/>} {busy||'Choose PDF'}</button><span className="wm-private"><ShieldCheck size={15}/>Processed on your device</span>
+    <PdfImportOptions browse={()=>input.current?.click()} onPDF={file=>void load(file)} disabled={!!busy}/>
    </div>
    <div className="wm-steps">{['Upload your PDF','Select the watermark','Preview & download'].map((s,i)=><div key={s}><span>{i+1}</span>{s}</div>)}</div>
    <p className="wm-scope">Works with separate text and image objects. Watermarks baked into scans, grouped graphics and annotations are not supported.</p>

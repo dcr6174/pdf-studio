@@ -1,0 +1,104 @@
+'use client';
+import {useEffect,useId,useRef,useState,type FormEvent} from 'react';
+import {ArrowUpRight,FolderOpen,Link2,LoaderCircle} from 'lucide-react';
+import {Dialog,DialogContent,DialogDescription,DialogTitle} from '@/components/ui/dialog';
+import Image from './browser-image';
+import './pdf-import-options.css';
+
+const providers = {
+  drive: {name:'Google Drive', icon:'/brand/google-drive-v1.png', href:'https://drive.google.com/'},
+  dropbox: {name:'Dropbox', icon:'/brand/dropbox-v1.svg', href:'https://www.dropbox.com/home'},
+};
+type Source = keyof typeof providers | 'link';
+type Props = {browse:()=>void; onPDF:(file:File)=>void; disabled?:boolean; compact?:boolean};
+function SourceIcon({source}:{source:Source}) {
+  return source==='link' ? <Link2 aria-hidden="true" size={24}/> :
+    <Image src={providers[source].icon} width={26} height={26} alt=""/>;
+}
+
+export function PdfImportOptions({browse,onPDF,disabled=false,compact=false}:Props) {
+  const [source,setSource]=useState<Source|null>(null);
+  const [error,setError]=useState('');
+  const [loading,setLoading]=useState(false);
+  const link=useRef<HTMLInputElement>(null);
+  const trigger=useRef<HTMLButtonElement|null>(null);
+  const id=useId();
+  const active=useRef<Worker|null>(null);
+  const timeout=useRef<number|undefined>(undefined);
+  const cloud=source && source!=='link' ? providers[source] : null;
+
+  function stop(){
+    active.current?.terminate();
+    active.current=null;
+    window.clearTimeout(timeout.current);
+  }
+  useEffect(()=>stop,[]);
+  function close(){
+    stop();
+    setSource(null);
+    setError('');
+    setLoading(false);
+  }
+  function fail(message:string){
+    stop();
+    setLoading(false);
+    setError(message);
+    requestAnimationFrame(()=>link.current?.focus());
+  }
+  function start(event:FormEvent) {
+    event.preventDefault();
+    const value=link.current?.value.trim();
+    if(!value || disabled || active.current)return;
+    setError('');
+    setLoading(true);
+    try{
+      const worker=new Worker('/pdf-link-v1.js');
+      active.current=worker;
+      timeout.current=window.setTimeout(()=>fail('The download timed out. Try again or choose a downloaded copy.'),30000);
+      worker.onerror=()=>{if(active.current===worker)fail('Link import is unavailable. Choose a downloaded copy instead.');};
+      worker.onmessage=({data})=>{
+        if(active.current!==worker)return;
+        if(data.error)return fail(data.error);
+        close();
+        onPDF(data.file);
+      };
+      worker.postMessage(value);
+    }catch{fail('Link import is unavailable. Choose a downloaded copy instead.');}
+  }
+
+  return <div className={'pdf-import'+(compact?' pdf-import-compact':'')} role="group" aria-label="More ways to open a file">
+    {!compact&&<div className="pdf-import-divider">or open from</div>}
+    <div className="pdf-import-choices">
+      {(['drive','dropbox','link'] as const).map(key=>
+        <button key={key} type="button" aria-haspopup="dialog" disabled={disabled} onClick={e=>{trigger.current=e.currentTarget;setSource(key);}}>
+          <SourceIcon source={key}/>
+          <span>{key==='link'?'Paste link':providers[key].name}</span>
+        </button>)}
+    </div>
+    <Dialog open={!!source} onOpenChange={open=>{if(!open)close();}}>
+      {source&&<DialogContent className="pdf-import-dialog" style={{width:'min(440px, calc(100vw - 28px))'}}
+         onCloseAutoFocus={e=>{e.preventDefault();trigger.current?.focus({preventScroll:true});}}>
+        <DialogTitle className="pdf-import-title"><SourceIcon source={source}/>{cloud?'Open from '+cloud.name:'Open a PDF link'}</DialogTitle>
+        {cloud ? <>
+          <DialogDescription>Choose <strong>Browse files</strong>, then select {cloud.name} in your device’s file picker. This works with connected folders.</DialogDescription>
+          <button type="button" className="pdf-import-primary" onClick={()=>{close();browse();}}><FolderOpen size={19}/>Browse files</button>
+          <p>Can’t see {cloud.name}? <a href={cloud.href} target="_blank" rel="noreferrer noopener">Open {cloud.name} <ArrowUpRight size={15}/></a> and download your file. Then choose it from Downloads.</p>
+        </> : <>
+          <DialogDescription>Your browser downloads the PDF directly from its host. Use a public link that allows browser access, up to 50 MB.</DialogDescription>
+          <form onSubmit={start} aria-busy={loading}>
+            <label htmlFor={id}>Direct PDF link</label>
+            <input id={id} ref={link} required type="url" inputMode="url" autoComplete="off" spellCheck={false} autoCapitalize="none"
+              placeholder="https://example.com/file.pdf" readOnly={loading} aria-invalid={!!error} aria-describedby={error?id+'-error':undefined}
+              onChange={()=>setError('')} />
+            {error&&<p role="alert" id={id+'-error'}>{error}</p>}
+            <button className="pdf-import-primary" disabled={loading||disabled} type="submit">
+              {loading?<LoaderCircle aria-hidden="true" size={18}/>:<Link2 aria-hidden="true" size={18}/>}
+              <span role="status">{loading?'Downloading PDF…':'Open PDF'}</span>
+            </button>
+            {loading&&<button className="pdf-import-cancel" type="button" onClick={close}>Cancel download</button>}
+          </form>
+        </>}
+      </DialogContent>}
+    </Dialog>
+  </div>;
+}

@@ -1,4 +1,5 @@
 'use client';
+import {PdfImportOptions} from '@/components/pdf-import-options';
 import {useCallback, useEffect, useMemo, useRef, useState, type MouseEvent, type RefObject} from 'react';
 import {LayoutGrid, FileText, Search, Upload, X} from 'lucide-react';
 import {type HomeTool, pdfEntries} from '@/lib/home-catalog';
@@ -136,6 +137,7 @@ export function HomePdfIntake({dropTarget,onNavigate,onBrowseAll,onFileSelected,
         <button ref={chooseButton} type="button" className="hx-choose-pdf" onClick={() => fileInput.current?.click()}><span><Upload size={21} aria-hidden="true"/>Choose a file</span></button>
         <span className="drop-hint">or drag and drop here</span>
       </div>
+      <PdfImportOptions compact browse={()=>fileInput.current?.click()} onPDF={file=>{pick(file);requestAnimationFrame(()=>removeButton.current?.focus());}}/>
     </>}
   </div>;
 }

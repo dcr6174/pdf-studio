@@ -1,4 +1,5 @@
 'use client';
+import {PdfImportOptions} from '@/components/pdf-import-options';
 /* eslint-disable @next/next/no-img-element -- Page previews are local blob data and never leave the browser. */
 import {StudioGlyph} from '@/components/studio-glyph';
 import {useEffect,useRef,useState} from 'react';
@@ -113,10 +114,11 @@ export function PdfToolPage({id}:{id:string}){
    <div data-export-workspace tabIndex={-1} hidden={visible}>
     <div className="tool-heading np-heading"><h1>{page.heading.length<=48?page.heading:tool.name}</h1><p>{tool.description}</p></div>
     <input ref={input} aria-label="Choose the main PDF" type="file" accept=".pdf,application/pdf" hidden onChange={e=>void open(e.target.files)}/>
-    {!file?<button type="button" className={`dropzone tool-drop np-drop${drag?' is-drag':''}`} disabled={opening} onClick={()=>input.current?.click()}
+    {!file?<><button type="button" className={`dropzone tool-drop np-drop${drag?' is-drag':''}`} disabled={opening} onClick={()=>input.current?.click()}
       onDragOver={e=>{e.preventDefault();setDrag(true);}} onDragLeave={()=>setDrag(false)} onDrop={e=>{e.preventDefault();setDrag(false);void open(e.dataTransfer.files);}}>
       <StudioGlyph id={id} size={76}/><h2>{opening?'Opening your file…':'Choose your PDF'}</h2><p>Drag and drop here, or choose from your device.</p><span className="primary"><Upload size={19} aria-hidden="true"/>Choose files</span><small>PDF · Stays on your device</small>
      </button>
+     <PdfImportOptions browse={()=>input.current?.click()} onPDF={file=>void open([file])} disabled={opening||busy}/></>
      :<section className="np-card" aria-label="Your document and settings">
       <div className="np-file">
        {thumb?<img src={thumb} alt="First page preview" className="np-thumb"/>:<div className="np-thumb np-thumb-empty" aria-hidden="true"/>}
