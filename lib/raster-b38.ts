@@ -4,11 +4,11 @@ import {auditPngMetadata} from './png-metadata-audit.ts';
 type Raster={width:number;height:number;data:Uint8Array|Uint8ClampedArray};
 type RGB=[number,number,number];
 const edge=768;
-async function open(file:File){
+export async function openBoundedRgbPng(file:File,allowGray=false){
  if(file.size<1||file.size>4*1024*1024)throw Error('Choose a nonempty PNG up to 4 MiB.');
  const meta=await auditPngMetadata(file),{width,height,colorType}=meta;
  const bytes=new Uint8Array(await file.arrayBuffer());
- if(meta.bitDepth!==8||(colorType!==2&&colorType!==6)||bytes[28]!==0||meta.animationChunks||meta.exifChunks||meta.trailingBytes||meta.ancillaryChunks.some(c=>['gAMA','iCCP','cHRM','cICP','mDCV','cLLI','sBIT','tRNS'].includes(c.type)))throw Error('Use a non-interlaced 8-bit RGB/RGBA still PNG without embedded profiles, color-key transparency, EXIF or appended bytes.');
+ if(meta.bitDepth!==8||(colorType!==2&&colorType!==6&&!(allowGray&&colorType===0))||bytes[28]!==0||meta.animationChunks||meta.exifChunks||meta.trailingBytes||meta.ancillaryChunks.some(c=>['gAMA','iCCP','cHRM','cICP','mDCV','cLLI','sBIT','tRNS'].includes(c.type)))throw Error('Use a non-interlaced 8-bit '+(allowGray?'grayscale or RGB/RGBA':'RGB/RGBA')+' still PNG without embedded profiles, color-key transparency, EXIF or appended bytes.');
  if(width>edge||height>edge)throw Error('Use a PNG up to 768 pixels per side.');
  const view=new DataView(bytes.buffer),chunks:Uint8Array[]=[];
  for(let p=8;p<bytes.length;){
@@ -16,10 +16,10 @@ async function open(file:File){
   if(view.getUint32(p+4)===0x49444154)chunks.push(bytes.subarray(p+8,p+8+n)); // IDAT
   p+=n+12;
  }
- const pixels=await decodePngScanlines(chunks,width,height,colorType===6?4:3).catch(()=>{throw Error('The PNG scanlines could not be decoded.');});
+ const pixels=await decodePngScanlines(chunks,width,height,colorType===6?4:colorType===0?1:3).catch(()=>{throw Error('The PNG scanlines could not be decoded.');});
  if(colorType===6)return {width,height,data:pixels};
  const data=new Uint8Array(width*height*4);
- for(let i=0;i<width*height;i++){data.set(pixels.subarray(i*3,i*3+3),i*4);data[i*4+3]=255;}
+ for(let i=0;i<width*height;i++){if(colorType===0)data.fill(pixels[i],i*4,i*4+3);else data.set(pixels.subarray(i*3,i*3+3),i*4);data[i*4+3]=255;}
  return {width,height,data};
 }
 const squared=(x:number)=>x*x;
@@ -130,14 +130,14 @@ async function download(width:number,height:number,pixels:Uint8Array,filename:st
  return {summary,download:new Blob([await encodeRgba(width,height,pixels)],{type:'image/png'}),filename:'pdf-studio-'+filename+'.png'};
 }
 export async function makeDistance(file:File,threshold:number,radius:number){
- const s=await open(file),out=signedDistance(s,threshold,radius);
+ const s=await openBoundedRgbPng(file),out=signedDistance(s,threshold,radius);
  return download(s.width,s.height,out,'alpha-signed-distance-field',s.width+' × '+s.height+' opaque grayscale field · lighter inside, darker outside; radius '+radius+' px.');
 }
 export async function makePalette(file:File,palette:string){
- const colors=parsePalette(palette),s=await open(file),r=applyPalette(s,colors);
+ const colors=parsePalette(palette),s=await openBoundedRgbPng(file),r=applyPalette(s,colors);
  return download(s.width,s.height,r.out,'manual-palette',r.used+' of '+colors.length+' palette colors used · opacity and dimensions unchanged.');
 }
 export async function makeWidth(file:File,columns:number){
- const s=await open(file),d=reduceWidth(s,columns),w=s.width-columns;
+ const s=await openBoundedRgbPng(file),d=reduceWidth(s,columns),w=s.width-columns;
  return download(w,s.height,d,'content-aware-width',w+' × '+s.height+' PNG · removed '+columns+' low-gradient seam(s); retained original values of surviving pixels.');
 }

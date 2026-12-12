@@ -122,7 +122,7 @@ export function htmlGridToCsv(source:string){
 }
 
 type JsonNode={type:'object';entries:Map<string,JsonNode>}|{type:'array';items:JsonNode[]}|{type:'value';raw:string};
-function readJson(source:string){
+export function readJson(source:string){
  bound(source);
  try{JSON.parse(source);}catch{throw Error('Choose a syntactically valid JSON document.');}
  const tokens=source.matchAll(/"(?:[^"\\]|\\[\s\S])*"|[^\s{}\[\],:]+|[{}\[\],:]/g);
@@ -150,7 +150,7 @@ function readJson(source:string){
  }
  return read(0);
 }
-function serialize(node:JsonNode):string{
+export function serialize(node:JsonNode):string{
  if(node.type==='value')return node.raw;
  if(node.type==='array')return '['+node.items.map(serialize).join(',')+']';
  return '{'+[...node.entries].map(([key,value])=>JSON.stringify(key)+':'+serialize(value)).join(',')+'}';

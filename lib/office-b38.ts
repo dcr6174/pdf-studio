@@ -4,7 +4,7 @@ const w='http://schemas.openxmlformats.org/wordprocessingml/2006/main';
 const named=(e:Element,n:string)=>e.namespaceURI===w&&e.localName===n;
 const direct=(e:Element,n:string)=>Array.from(e.children).filter(c=>named(c,n));
 
-export async function combineWordBodies(inputs:Uint8Array[],newPage:boolean){
+export async function readSimpleWordBodies(inputs:Uint8Array[]){
  if(inputs.length<2||inputs.length>5||inputs.some(f=>f.byteLength>4*1024*1024)||inputs.reduce((n,f)=>n+f.byteLength,0)>12*1024*1024)
   throw Error('Choose two to five DOCX files up to 4 MiB each and 12 MiB combined.');
  const documents:{text:string;heading:number}[][]=[];
@@ -49,6 +49,11 @@ export async function combineWordBodies(inputs:Uint8Array[],newPage:boolean){
   if(!paragraphs.some(q=>q.text.trim()))throw Error('Each source needs at least one nonempty supported paragraph.');
   documents.push(paragraphs);
  }
+ return {documents,blocks};
+}
+
+export async function combineWordBodies(inputs:Uint8Array[],newPage:boolean){
+ const {documents,blocks}=await readSimpleWordBodies(inputs);
  const {Document,HeadingLevel,Paragraph,TextRun,Tab,Packer}=await import('docx');
  const headings=[undefined,HeadingLevel.HEADING_1,HeadingLevel.HEADING_2,HeadingLevel.HEADING_3] as const;
  const output=documents.flatMap((paragraphs,index)=>[

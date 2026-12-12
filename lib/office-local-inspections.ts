@@ -2095,7 +2095,7 @@ function storedDecimalKey(raw:string){
  return (neg?'-':'')+trimmed+'e'+(Number(exp??0)-fraction.length+coefficient.length-trimmed.length);
 }
 /** Build a fresh standard workbook with no copied relationships, formulas, styles or private metadata. */
-async function buildExcelValuesCopy(input:Uint8Array,selection?:{index:number;firstRow:number;lastRow:number;firstCol:number;lastCol:number;expandMerged?:boolean}){
+async function buildExcelValuesCopy(input:Uint8Array,selection?:{index:number;firstRow:number;lastRow:number;firstCol:number;lastCol:number;expandMerged?:boolean;compareLiterals?:boolean}){
  const read=await packageReader(input);
  await mainPart(read,'xl/workbook.xml','spreadsheetml.sheet.main');
  const parts=await ordered(read,'xl/workbook.xml',x,'workbook','sheets','sheet','worksheet',/^xl\/worksheets\/sheet\d+\.xml$/);
@@ -2143,7 +2143,7 @@ async function buildExcelValuesCopy(input:Uint8Array,selection?:{index:number;fi
     if(f.length>1||v.length>1||inline.length>1||(inline.length>0&&v.length>0))throw Error('A worksheet cell has conflicting stored data.');
     const raw=v[0]?.textContent??'';
     if(f.length){
-     if(selection?.expandMerged)throw Error('Choose a range containing only stored literal values, not formulas.');
+     if(selection?.expandMerged||selection?.compareLiterals)throw Error('Choose a range containing only stored literal values, not formulas.');
      if(!v.length||(!raw&&kind!=='str'))throw Error('A formula has no cached value. Save a copy with the results present and try again.');
      formulas++;
     }
@@ -2177,6 +2177,10 @@ async function buildExcelValuesCopy(input:Uint8Array,selection?:{index:number;fi
     const destination=selection?api.utils.encode_cell({r:index-selection.firstRow,c:col-selection.firstCol}):address;
     sheet[destination]=result;maxRow=Math.max(maxRow,index);maxCol=Math.max(maxCol,col);
    }
+  }
+  if(selection?.compareLiterals){
+   if(worksheet.getElementsByTagNameNS(mc,'AlternateContent').length)throw Error('Alternate worksheet content is not supported.');
+   return {sheet};
   }
   if(selection?.expandMerged){
    if(worksheet.getElementsByTagNameNS(mc,'AlternateContent').length)throw Error('Alternate worksheet content is not supported.');
@@ -2250,6 +2254,26 @@ function excelRectangle(inputIndex:number,range:string){
 }
 export async function excelRangeValuesCopy(input:Uint8Array,index:number,range:string){
  const r=await buildExcelValuesCopy(input,excelRectangle(index,range));if(!r.bytes)throw Error('Workbook export did not produce bytes.');return {bytes:r.bytes,summary:r.summary};
+}
+export async function compareExcelRectangleLiterals(inputs:Uint8Array[],index:number,range:string){
+ if(inputs.length!==2)throw Error('Choose the earlier XLSX and then the revised XLSX.');
+ const selection=excelRectangle(index,range);
+ const api=await import('xlsx');
+ const {sheet:first}=await buildExcelValuesCopy(inputs[0],{...selection,compareLiterals:true});
+ const {sheet:second}=await buildExcelValuesCopy(inputs[1],{...selection,compareLiterals:true});
+ if(!first||!second)throw Error('Both worksheets are required.');
+ function cell(c:import('xlsx').CellObject|undefined){
+  return !c?null:c.t==='s'?{type:'text',value:String(c.v??'')}:c.t==='b'?{type:'boolean',value:c.v===true}:{type:'number',value:Number(c.v)};
+ }
+ const changes:{cell:string;earlier:ReturnType<typeof cell>;revised:ReturnType<typeof cell>}[]=[];
+ for(let row=selection.firstRow;row<=selection.lastRow;row++)for(let col=selection.firstCol;col<=selection.lastCol;col++){
+  const rel=api.utils.encode_cell({r:row-selection.firstRow,c:col-selection.firstCol});
+  const earlier=cell(first[rel]),revised=cell(second[rel]);
+  if(earlier?.type===revised?.type&&earlier?.value===revised?.value)continue;
+  changes.push({cell:api.utils.encode_cell({r:row-1,c:col-1}),earlier,revised});
+ }
+ const summary=changes.length+' changed stored cell(s) in worksheet '+index+', '+api.utils.encode_range({s:{r:selection.firstRow-1,c:selection.firstCol-1},e:{r:selection.lastRow-1,c:selection.lastCol-1}})+'.';
+ return {summary:summary+(changes.length?' Changed addresses: '+changes.slice(0,15).map(c=>c.cell).join(', ')+(changes.length>15?', …':'.'):''),report:JSON.stringify({scope:'Stored literal cell types and values only; no formatting, formula evaluation or hidden data.',worksheet:index,changes},null,2)+'\n'};
 }
 export async function excelExpandMergedLabelsCsv(input:Uint8Array,index:number,range:string){
  const r=await buildExcelValuesCopy(input,{...excelRectangle(index,range),expandMerged:true});
@@ -2492,6 +2516,34 @@ export async function freezeWorksheetPanes(input:Uint8Array, index:number, rows:
   view.insertBefore(selection,before);
  }
  return write(part.full,worksheet,`Updated worksheet ${index}: froze ${rows} top row(s) and ${columns} left column(s). Active selection is ${anchor}; other sheets, cells and formulas remain in the package.`);
+}
+
+export async function setPowerPointAutoAdvance(input:Uint8Array,index:number,milliseconds:number,clickMode:string){
+ boundedOfficeInteger(index,1,80,'Slide number');
+ boundedOfficeInteger(milliseconds,0,600000,'Milliseconds');
+ if(milliseconds>0&&milliseconds<250)throw Error('Enter 250–600,000 milliseconds, or 0 to remove the timer.');
+ if(!['Allow click as well','Timer only'].includes(clickMode)||!milliseconds&&clickMode==='Timer only')
+  throw Error('Choose Allow click as well when removing the timer.');
+ const {read,write}=await editOfficePackage(input,'PowerPoint');
+ await mainPart(read,'ppt/presentation.xml','presentationml.presentation.main');
+ const parts=await ordered(read,'ppt/presentation.xml',p,'presentation','sldIdLst','sldId','slide',/^ppt\/slides\/slide\d+\.xml$/);
+ const part=parts[index-1];
+ if(!part)throw Error('That presentation-order slide number is not present.');
+ const slide=await read(part.full,p,'sld');
+ if(![null,'1','true'].includes(slide.getAttribute('show')))throw Error('Choose a visible slide.');
+ const order=['cSld','clrMapOvr','transition','timing','extLst'];
+ const elements=Array.from(slide.children);
+ const ranks=elements.map(e=>e.namespaceURI===p?order.indexOf(e.localName):-1);
+ if(ranks[0]!==0||ranks.some((rank,i)=>rank<0||i>0&&rank<=ranks[i-1]))throw Error('Use a standard slide with no alternate transition markup.');
+ let transition=children(slide,p,'transition')[0];
+ if(!transition){
+  transition=slide.ownerDocument.createElementNS(p,slide.prefix?slide.prefix+':transition':'transition');
+  const after=elements.find(e=>e.localName==='timing'||e.localName==='extLst');
+  slide.insertBefore(transition,after??null);
+ }
+ if(milliseconds)transition.setAttribute('advTm',String(milliseconds));else transition.removeAttribute('advTm');
+ transition.setAttribute('advClick',clickMode==='Timer only'?'0':'1');
+ return write(part.full,slide,'Slide '+index+': '+(milliseconds?'advance after '+milliseconds+' ms'+(clickMode==='Timer only'?' (timer only).':' or on click.'):'automatic timer removed; advance on click.')+' Existing effects and all other slide parts are kept. Playback also depends on the presentation’s slideshow settings.');
 }
 
 export async function setPowerPointSlideVisibility(input:Uint8Array,index:number,mode:string){

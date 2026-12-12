@@ -182,3 +182,12 @@ remain unverified against the reference.
   [Arithmetic Worksheet Maker](/utilities/arithmetic-worksheet-maker), which
   exports a separate answer key. The reference also offers handwriting and
   other printable worksheet types.
+
+
+Batch 39 confirmed two scoped counterparts already live, not new tools.
+[Image Contact Sheet](/lab/image-contact-sheet) locally exports a PNG grid and
+optional filename captions. The verified sample types were PNG, JPEG, WebP,
+GIF, BMP and SVG; broader captions, format and layout parity are not claimed.
+[Giant Poster](/lab/giant-poster) tiles an image to measured PDF sheets with
+overlap and page labels. Native output size, image coverage and overlap were
+checked; ToolAdda's complete trim, assembly and calibration options were not.

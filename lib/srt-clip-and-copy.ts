@@ -55,6 +55,26 @@ export function clipSrt(source:string,clipStart:number,clipEnd:number){
  if(!result.length)throw Error('No captions overlap this clip. Check its start and end.');
  return {text:output(result),kept:result.length,trimmed,skipped:original.length-result.length};
 }
+/** Grow ends into existing gaps only; the original cue starts and text are retained. */
+export function holdShortSrtCues(source:string,minimum:number,keepGap:number,endOfVideo:number){
+ timestampInput([minimum,keepGap,endOfVideo]);
+ if(minimum<100||minimum>10000||keepGap>3000||!endOfVideo)throw Error("Use a 100–10,000 ms target, a 0–3,000 ms gap and a positive video end.");
+ const original=cues(source);
+ if(original.some((cue,i)=>cue.end>endOfVideo||(i>0&&cue.start<original[i-1].end)))throw Error("Use sorted non-overlapping SRT cues that end within the supplied video length.");
+ let extended=0,stillShort=0,addedMs=0;
+ const edited=original.map((cue,i)=>{
+  const next=original[i+1];
+  const stop=next?next.start-keepGap:endOfVideo;
+  const end=Math.max(cue.end,Math.min(cue.start+minimum,stop));
+  if(end>cue.end)extended++;
+  if(end-cue.start<minimum)stillShort++;
+  addedMs+=end-cue.end;
+  const line=end===cue.end?cue.line:cue.line.replace(/^(.*?[ \t]+-->[ \t]+)[^ \t]+/u,(_match,prefix:string)=>prefix+stamp(end));
+  return cue.id+"\n"+line+"\n"+cue.text;
+ });
+ return {text:output(edited),count:original.length,extended,stillShort,addedMs};
+}
+
 export function replaceSrtText(source:string,edited:string){
  const original=cues(source),lookup=new Map<string,string>();
  if(new Set(original.map(cue=>cue.id)).size!==original.length)throw Error('Original SRT cue numbers must be unique.');
