@@ -12,3 +12,6 @@ public/samples/text-layout-b18/*.txt binary
 # Classic PDF sample xref records have significant fixed-width whitespace.
 /public/samples/pdf-b22/*.pdf binary
 /public/samples/pdf-b23/*.pdf binary
+
+# Preserve significant fixed-width PDF cross-reference records.
+/public/samples/pdf-b24/*.pdf binary

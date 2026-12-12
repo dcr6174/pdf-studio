@@ -24,10 +24,11 @@ import {fileTools,runFileTool,searchFileTools} from '../lib/file-tools.ts';
 import {everydayTools} from '../lib/everyday-tools.ts';
 const make=(value,name='sample.txt')=>new File([value],name);
 const run=runFileTool;
-assert.equal(fileTools.length,186);
+assert.equal(fileTools.length,192);
 assert.equal(new Set([...fileTools,...everydayTools].map(t=>t.slug)).size,fileTools.length+everydayTools.length,'all utility routes unique');
 assert.equal(new Set([...fileTools,...everydayTools].map(t=>t.description)).size,fileTools.length+everydayTools.length,'all descriptions unique');
 const browserSamples={
+ 'png-pencil-sketch':['.png'],'png-circle-avatar':['.png'],'stitch-two-pngs':['.png','.png'],
  'png-emboss':['.png'],'png-solarize':['.png'],'png-chroma-key':['.png'],
  'pptx-table-merge-audit':['.pptx'],'xlsx-error-cell-audit':['.xlsx'],'docx-comment-anchor-audit':['.docx'],
  'png-three-color-palette':['.png'],'png-duplicate-scanline-report':['.png'],'png-pixel-line-sampler':['.png'],
@@ -249,3 +250,6 @@ await import('./verify-raster-b22.mjs');
 
 await import('./verify-pdf-b22.mjs');
 await import('./verify-pdf-b23.mjs');
+await import('./verify-pdf-b24.mjs');
+
+await import('./verify-raster-b24.mjs');

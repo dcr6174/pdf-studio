@@ -1,4 +1,4 @@
-import {PDFArray,PDFContext,PDFDict,PDFName,PDFNull,PDFNumber,PDFObject,PDFObjectParser,PDFRef,PDFHexString,PDFString} from 'pdf-lib';
+import {PDFArray,PDFBool,PDFContext,PDFDict,PDFName,PDFNull,PDFNumber,PDFObject,PDFObjectParser,PDFRef,PDFHexString,PDFString} from 'pdf-lib';
 
 export const pdfResourceMaxBytes=8*1024*1024;
 const maxObjects=4000,maxTokens=180_000;
@@ -630,4 +630,68 @@ export function inspectPdfTextMarkupGeometry(bytes:Uint8Array){
   return [{page:i+1,entry:j+1,kind,status,quadCount:q&&validList?q.length/8:0,degenerateQuads:degenerate,outsideRectQuads:outside}];
  }));
  return {pageCount:pages.length,totalMarks:marks.length,needsReview:marks.filter(x=>x.status!=='No issue in checked geometry').length,marks,scope:'Checks stored quad list shape, collinear or coincident corners, and rectangle enclosure. Does not check point order, appearance streams, selected text, or rendering.'};
+}
+
+const viewerLayouts={SinglePage:'Single page',OneColumn:'Continuous single column',TwoColumnLeft:'Continuous two columns, odd pages on left',TwoColumnRight:'Continuous two columns, odd pages on right',TwoPageLeft:'Two-page spread, odd pages on left',TwoPageRight:'Two-page spread, odd pages on right'} as const;
+const viewerPanels={UseNone:'No panel',UseOutlines:'Bookmarks panel',UseThumbs:'Thumbnails panel',FullScreen:'Full screen',UseOC:'Layers panel',UseAttachments:'Attachments panel'} as const;
+function fixedDeclaration<T extends Record<string,string>>(raw:PDFObject|undefined,allowed:T){
+ if(raw===undefined)return 'Not declared';
+ const n=named(raw);
+ return n!==undefined&&Object.hasOwn(allowed,n)?allowed[n]:'Unrecognized declaration';
+}
+function declaredBoolean(raw:PDFObject|undefined){
+ if(raw===undefined)return 'Not declared';
+ if(raw===PDFBool.True)return 'Yes';
+ if(raw===PDFBool.False)return 'No';
+ return 'Invalid declaration';
+}
+export function inspectPdfInitialView(bytes:Uint8Array){
+ const book=readIndexed(bytes),cat=book.root;
+ const prefs=lookup(book,cat,'ViewerPreferences'),valid=prefs instanceof PDFDict;
+ const flag=(n:string)=>valid?declaredBoolean(lookup(book,prefs,n)):(prefs===undefined?'Not declared':'Invalid preferences dictionary');
+ const request=lookup(book,cat,'OpenAction');
+ return {pageLayout:fixedDeclaration(lookup(book,cat,'PageLayout'),viewerLayouts),
+  openingPanel:fixedDeclaration(lookup(book,cat,'PageMode'),viewerPanels),
+  fitWindow:flag('FitWindow'),centerWindow:flag('CenterWindow'),displayTitle:flag('DisplayDocTitle'),
+  openRequest:request===undefined?'Not declared':request instanceof PDFArray?'Destination array':request instanceof PDFDict?'Action dictionary':'Unrecognized declaration',
+  scope:'Catalog declarations only. Reader behavior can differ. No opening action, view target, title or document data is used or displayed.'};
+}
+const blendSpaces={DeviceGray:'Device gray',DeviceRGB:'Device RGB',DeviceCMYK:'Device CMYK'} as const;
+export function inspectPdfPageTransparencyGroups(bytes:Uint8Array){
+ const book=readIndexed(bytes);
+ const pages=reviewPages(book).map(({dict},i)=>{
+  const group=lookup(book,dict,'Group');
+  const valid=group instanceof PDFDict&&lookup(book,group,'S')===key('Transparency');
+  const space=valid?lookup(book,group,'CS'):undefined;
+  return {page:i+1,status:valid?'Transparency group':group===undefined?'Not declared':'Unrecognized group',
+   blendingSpace:space instanceof PDFArray?'Array-based color space':fixedDeclaration(space,blendSpaces),
+   isolated:declaredBoolean(valid?lookup(book,group,'I'):undefined),
+   knockout:declaredBoolean(valid?lookup(book,group,'K'):undefined)};
+ });
+ return {pageCount:pages.length,transparencyGroups:pages.filter(p=>p.status==='Transparency group').length,pages,
+  scope:'Reads direct page group declarations, not images, nested forms, actual transparency, print profiles or compliance.'};
+}
+export function inspectPdfLinkActionTypes(bytes:Uint8Array){
+ const book=readIndexed(bytes),pages=reviewPages(book),annotations=reviewPageAnnotations(book,pages);
+ const counts={internal:0,uri:0,externalDocument:0,other:0,missing:0,ambiguous:0};
+ const links:{page:number;entry:number;kind:keyof typeof counts}[]=[];
+ for(const [p,annots] of annotations.entries())for(const [i,annotation] of annots.entries()){
+  if(lookup(book,annotation,'Subtype')!==key('Link'))continue;
+  const dest=annotation.get(key('Dest')),action=lookup(book,annotation,'A');
+  let kind:keyof typeof counts;
+  if(dest!==undefined&&action!==undefined)kind='ambiguous';
+  else if(dest!==undefined){
+   const target=resolved(book,dest);
+   kind=target instanceof PDFArray||target instanceof PDFName||target instanceof PDFString||target instanceof PDFHexString?'internal':'missing';
+  }else if(action instanceof PDFDict){
+   const actionType=lookup(book,action,'S');
+   kind=actionType===key('GoTo')?'internal':actionType===key('URI')?'uri':
+    actionType===key('GoToR')||actionType===key('GoToE')?'externalDocument':
+    actionType===undefined?'missing':'other';
+  }else kind=action===undefined?'missing':'other';
+  counts[kind]++;
+  links.push({page:p+1,entry:i+1,kind});
+ }
+ return {pageCount:pages.length,totalLinks:links.length,counts,links,
+  scope:'Checks declaration categories on direct link annotations. It does not inspect target content, follow links, reveal addresses or test that destinations work.'};
 }

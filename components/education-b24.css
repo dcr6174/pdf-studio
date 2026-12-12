@@ -1,0 +1,23 @@
+.edu24{max-width:800px;margin:0 auto 2rem;padding:clamp(1rem,3vw,2rem);border:1px solid var(--line,#b8c1ca);border-radius:24px;background:var(--card,Canvas);color:inherit}
+.edu24 h1{margin:.25em 0}
+.edu24 header{margin-bottom:1rem}
+.edu24 fieldset{min-width:0;border:0;padding:0;margin:0;display:grid;gap:.9rem}
+.edu24 label{display:grid;gap:.35rem;font-weight:600;min-width:0}
+.edu24 textarea,.edu24 input:not([type=checkbox]),.edu24 select,.edu24 button{box-sizing:border-box;min-height:44px;color:inherit;background:var(--card,Canvas);border:1px solid var(--line,#b8c1ca);border-radius:12px;font:inherit;padding:.55rem .7rem}
+.edu24 textarea,.edu24 input:not([type=checkbox]){width:100%;min-width:0}
+.edu24 textarea{resize:vertical;line-height:1.5}
+.edu24 button{cursor:pointer;font-weight:650}
+.edu24 button:hover:not(:disabled){outline:1px solid currentColor}
+.edu24 button:disabled{opacity:.58;cursor:not-allowed}
+.edu24 :focus-visible{outline:2px solid currentColor;outline-offset:2px}
+.edu24 .edu24-actions{display:flex;gap:.55rem;flex-wrap:wrap}
+.edu24 .edu24-actions button:first-child{background:#15484e;color:white;border-color:#15484e}
+.edu24 .edu24-check{display:flex;align-items:center;min-height:44px;gap:.6rem}
+.edu24 .edu24-result{border:1px solid var(--line,#b8c1ca);padding:.9rem;border-radius:16px;overflow-wrap:anywhere}
+.edu24 .edu24-result dl{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.5rem}
+.edu24 .edu24-result dd{margin:0;font-weight:700;font-size:1.25rem}
+.edu24 .edu24-result p{margin:.4rem 0 .8rem}
+.edu24 .edu24-grade-rows{list-style:none;padding:0;margin:0;display:grid;gap:.65rem}
+.edu24 .edu24-grade{display:grid;grid-template-columns:1fr 1fr auto;gap:.45rem;align-items:end}
+.edu24 summary{min-height:44px;align-content:center;cursor:pointer}
+@media(max-width:430px){.edu24 .edu24-grade{grid-template-columns:1fr 1fr}.edu24 .edu24-grade button{grid-column:2}}

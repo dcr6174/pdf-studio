@@ -10,7 +10,7 @@ https://tooladda.online/calculators/car-loan-calculator.html		needs-review
 https://tooladda.online/calculators/credit-card-payoff-calculator.html		needs-review
 https://tooladda.online/calculators/emi-calculator.html	/utilities/emi-calculator	slug-match-needs-review
 https://tooladda.online/calculators/fd-calculator.html	/utilities/fd-calculator	slug-match-needs-review
-https://tooladda.online/calculators/gpa-cgpa-calculator.html		needs-review
+https://tooladda.online/calculators/gpa-cgpa-calculator.html	/utilities/credit-weighted-gpa	partially-matched-staged
 https://tooladda.online/calculators/gst-calculator.html	/utilities/gst-inclusive	partially-matched-live
 https://tooladda.online/calculators/home-loan-calculator.html		needs-review
 https://tooladda.online/calculators/kundli-maker.html		needs-review
@@ -125,7 +125,7 @@ https://tooladda.online/ppk-to-pem.html		needs-review
 https://tooladda.online/qr-barcode-label-sheet-generator.html		needs-review
 https://tooladda.online/qr-code-generator.html		needs-review
 https://tooladda.online/qr-code-scanner.html	/utilities/qr-scanner	live-needs-parity-review
-https://tooladda.online/random-name-picker.html		needs-review
+https://tooladda.online/random-name-picker.html	/utilities/random-name-picker	partially-matched-staged
 https://tooladda.online/redact-pdf.html	/tools/redact-pdf	slug-match-needs-review
 https://tooladda.online/regex-tester.html		needs-review
 https://tooladda.online/rent-receipt-generator.html	/business/rent-receipt	partially-matched-live
@@ -149,7 +149,7 @@ https://tooladda.online/text-tools/fancy-font-generator.html		needs-review
 https://tooladda.online/text-tools/linkedin-post-previewer.html		needs-review
 https://tooladda.online/text-tools/text-sorter.html		needs-review
 https://tooladda.online/tic-tac-toe.html		needs-review
-https://tooladda.online/typing-speed-test.html		needs-review
+https://tooladda.online/typing-speed-test.html	/utilities/typing-speed-test	partially-matched-staged
 https://tooladda.online/unit-converter.html		needs-review
 https://tooladda.online/url-encoder-decoder.html		needs-review
 https://tooladda.online/url-shortener.html		needs-review
