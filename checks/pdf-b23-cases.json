@@ -1,0 +1,158 @@
+[
+ {
+  "slug": "check-which-pages-carry-an-embedded-thumbnail",
+  "api": "inspectPdfPageThumbnails",
+  "label": "Review embedded thumbnails",
+  "heading": "pages with embedded thumbnail entries",
+  "expected": {
+   "pageCount": 2,
+   "declaredPages": 1,
+   "pages": [
+    {
+     "page": 1,
+     "status": "Declared",
+     "width": 4,
+     "height": 3
+    },
+    {
+     "page": 2,
+     "status": "Not declared",
+     "width": null,
+     "height": null
+    }
+   ]
+  }
+ },
+ {
+  "slug": "spot-a-thumbnail-that-points-to-the-wrong-kind-of-stream",
+  "api": "inspectPdfPageThumbnails",
+  "label": "Review embedded thumbnails",
+  "heading": "pages with embedded thumbnail entries",
+  "expected": {
+   "pageCount": 1,
+   "declaredPages": 1,
+   "pages": [
+    {
+     "page": 1,
+     "status": "Not an indexed image stream",
+     "width": null,
+     "height": null
+    }
+   ]
+  }
+ },
+ {
+  "slug": "check-whether-two-pages-reference-one-image-resource",
+  "api": "inspectPdfPageImageDimensions",
+  "label": "List image pixel dimensions",
+  "heading": "unique direct page image resources",
+  "expected": {
+   "pageCount": 2,
+   "uniqueImageResources": 1,
+   "images": [
+    {
+     "resource": 1,
+     "width": 4,
+     "height": 2,
+     "bitsPerComponent": 8,
+     "pages": [
+      1,
+      2
+     ]
+    }
+   ]
+  }
+ },
+ {
+  "slug": "compare-two-declared-image-sizes-without-viewing-pixels",
+  "api": "inspectPdfPageImageDimensions",
+  "label": "List image pixel dimensions",
+  "heading": "unique direct page image resources",
+  "expected": {
+   "pageCount": 1,
+   "uniqueImageResources": 2,
+   "images": [
+    {
+     "resource": 1,
+     "width": 2,
+     "height": 2,
+     "bitsPerComponent": 8,
+     "pages": [
+      1
+     ]
+    },
+    {
+     "resource": 2,
+     "width": 6,
+     "height": 2,
+     "bitsPerComponent": 8,
+     "pages": [
+      1
+     ]
+    }
+   ]
+  }
+ },
+ {
+  "slug": "find-highlight-points-outside-the-annotation-rectangle",
+  "api": "inspectPdfTextMarkupGeometry",
+  "label": "Check text markup geometry",
+  "heading": "text markup entries",
+  "expected": {
+   "pageCount": 1,
+   "totalMarks": 2,
+   "needsReview": 1,
+   "marks": [
+    {
+     "page": 1,
+     "entry": 1,
+     "kind": "Highlight",
+     "status": "No issue in checked geometry",
+     "quadCount": 1,
+     "degenerateQuads": 0,
+     "outsideRectQuads": 0
+    },
+    {
+     "page": 1,
+     "entry": 2,
+     "kind": "Highlight",
+     "status": "Outside Rect",
+     "quadCount": 1,
+     "degenerateQuads": 0,
+     "outsideRectQuads": 1
+    }
+   ]
+  }
+ },
+ {
+  "slug": "separate-missing-quad-points-from-a-flat-markup-quad",
+  "api": "inspectPdfTextMarkupGeometry",
+  "label": "Check text markup geometry",
+  "heading": "text markup entries",
+  "expected": {
+   "pageCount": 1,
+   "totalMarks": 2,
+   "needsReview": 2,
+   "marks": [
+    {
+     "page": 1,
+     "entry": 2,
+     "kind": "Underline",
+     "status": "Missing or invalid QuadPoints",
+     "quadCount": 0,
+     "degenerateQuads": 0,
+     "outsideRectQuads": 0
+    },
+    {
+     "page": 1,
+     "entry": 3,
+     "kind": "StrikeOut",
+     "status": "Degenerate quad",
+     "quadCount": 1,
+     "degenerateQuads": 1,
+     "outsideRectQuads": 0
+    }
+   ]
+  }
+ }
+]

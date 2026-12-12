@@ -413,24 +413,25 @@ export function preflightPdfDeclarationEdit(bytes:Uint8Array){
  return pageCount;
 }
 
-type ReviewPage={dict:PDFDict;media:PDFObject|undefined;crop:PDFObject|undefined};
+type ReviewPage={dict:PDFDict;media:PDFObject|undefined;crop:PDFObject|undefined;resources:PDFObject|undefined};
 function reviewPages(book:Book){
  const pages:ReviewPage[]=[],seen=new Set<PDFDict>();
- function walk(node:PDFObject|undefined,depth:number,media?:PDFObject,crop?:PDFObject):number{
+ function walk(node:PDFObject|undefined,depth:number,media?:PDFObject,crop?:PDFObject,resources?:PDFObject):number{
   if(!(node instanceof PDFDict)||seen.has(node)||depth>28||seen.size>=2000)throw invalid();
   seen.add(node);
   media=lookup(book,node,'MediaBox')??media;
   crop=lookup(book,node,'CropBox')??crop;
+  resources=node.get(key('Resources'))??resources;
   const type=lookup(book,node,'Type');
   if(type===key('Page')){
    if(pages.length>=300)throw Error('Choose a PDF with at most 300 pages.');
-   pages.push({dict:node,media,crop});
+   pages.push({dict:node,media,crop,resources});
    return 1;
   }
   if(type!==key('Pages'))throw invalid();
   const kids=declarationArray(lookup(book,node,'Kids'),'page tree',2000);
   if(!kids.length)throw invalid();
-  const count=kids.reduce((sum,child)=>sum+walk(resolved(book,child),depth+1,media,crop),0);
+  const count=kids.reduce((sum,child)=>sum+walk(resolved(book,child),depth+1,media,crop,resources),0);
   if(declarativeInt(lookup(book,node,'Count'),1,300,'page tree')!==count)throw invalid();
   return count;
  }
@@ -549,4 +550,84 @@ export function inspectPdfWidgetAppearances(bytes:Uint8Array){
  });
  return {pageCount:pages.length,widgetCount,needsReview,pages:results,
   scope:'Normal appearance declarations on page Widget annotations only. Streams, field names, answers and selected state names are not exported. Actual rendering is not checked.'};
+}
+
+function b23ImageInfo(book:Book,stream:PDFDict){
+ const dim=(label:string)=>{
+  const value=lookup(book,stream,label);
+  const n=value instanceof PDFNumber?value.asNumber():0;
+  return Number.isSafeInteger(n)&&n>0?n:null;
+ };
+ const w=dim('Width'),h=dim('Height');
+ const bits=dim('BitsPerComponent');
+ return {width:w,height:h,bitsPerComponent:bits!==null&&[1,2,4,8,16].includes(bits)?bits:null};
+}
+export function inspectPdfPageThumbnails(bytes:Uint8Array){
+ const book=readIndexed(bytes);
+ const pages=reviewPages(book).map(({dict},i)=>{
+  const thumb=dict.get(key('Thumb')),entry=thumb instanceof PDFRef?book.byRef.get(thumb):undefined;
+  const image=entry?.object instanceof PDFDict&&entry.stream!==undefined&&lookup(book,entry.object,'Subtype')===key('Image')?entry.object:undefined;
+  const info=image?b23ImageInfo(book,image):null;
+  const status=thumb===undefined?'Not declared':!image?'Not an indexed image stream':!info?.width||!info.height?'Invalid dimensions':'Declared';
+  return {page:i+1,status,width:info?.width??null,height:info?.height??null};
+ });
+ return {pageCount:pages.length,declaredPages:pages.filter(p=>p.status!=='Not declared').length,pages,scope:'Page-level embedded thumbnail declarations only. A viewer can generate other previews. No pixels are decoded or checked.'};
+}
+export function inspectPdfPageImageDimensions(bytes:Uint8Array){
+ const book=readIndexed(bytes),pages=reviewPages(book);
+ const images=new Map<PDFRef,ReturnType<typeof b23ImageInfo>&{resource:number;pages:number[]}>();
+ let visited=0;
+ for(const [i,{resources}] of pages.entries()){
+  const dict=resolved(book,resources);
+  if(dict===undefined)continue;
+  if(!(dict instanceof PDFDict))throw rootError('page resource');
+  const xobjects=lookup(book,dict,'XObject');
+  if(xobjects===undefined)continue;
+  if(!(xobjects instanceof PDFDict))throw rootError('page XObject');
+  for(const [,ref] of xobjects.entries()){
+   if(++visited>12000)throw Error('Use at most 12,000 page resource references.');
+   const entry=ref instanceof PDFRef?book.byRef.get(ref):undefined;
+   if(!(ref instanceof PDFRef)||!entry)throw rootError('image resource reference');
+   if(!(entry.object instanceof PDFDict)||entry.stream===undefined)throw rootError('XObject stream');
+   if(lookup(book,entry.object,'Subtype')!==key('Image'))continue;
+   let image=images.get(ref);
+   if(!image){
+    if(images.size>=500)throw Error('Use at most 500 distinct page image resources.');
+    image={resource:images.size+1,...b23ImageInfo(book,entry.object),pages:[]};
+    images.set(ref,image);
+   }
+   if(image.pages.at(-1)!==i+1)image.pages.push(i+1);
+  }
+ }
+ return {pageCount:pages.length,uniqueImageResources:images.size,images:[...images.values()],scope:'Direct page image XObject declarations, including inherited page resources. No names, drawn placements, DPI, pixels, inline images or nested form images. A resource may be declared but not drawn.'};
+}
+export function inspectPdfTextMarkupGeometry(bytes:Uint8Array){
+ const book=readIndexed(bytes),pages=reviewPages(book),annotations=reviewPageAnnotations(book,pages);
+ const kinds=['Highlight','Underline','StrikeOut','Squiggly'];
+ const numberList=(item:PDFObject|undefined)=>{
+  if(!(item instanceof PDFArray)||item.size()>1024)return null;
+  const numbers=item.asArray().map(x=>{const v=resolved(book,x);return v instanceof PDFNumber?v.asNumber():NaN;});
+  return numbers.every(n=>Number.isFinite(n)&&Math.abs(n)<=1e7)?numbers:null;
+ };
+ const marks=annotations.flatMap((entries,i)=>entries.flatMap((dict,j)=>{
+  const kind=named(lookup(book,dict,'Subtype'));
+  if(!kind||!kinds.includes(kind))return [];
+  const r=numberList(lookup(book,dict,'Rect')),q=numberList(lookup(book,dict,'QuadPoints'));
+  const rectOK=r?.length===4&&r[0]!==r[2]&&r[1]!==r[3];
+  const validList=!!q?.length&&q.length%8===0;
+  let degenerate=0,outside=0;
+  if(q&&validList)for(let p=0;p<q.length;p+=8){
+   const pts=[0,2,4,6].map(n=>[q[p+n],q[p+n+1]]);
+   let straight=false;
+   for(let a=0;a<2;a++)for(let b=a+1;b<3;b++)for(let c=b+1;c<4;c++){
+    const [x,y]=pts[a], [u,v]=pts[b],[m,n]=pts[c];
+    if((u-x)*(n-y)===(v-y)*(m-x))straight=true;
+   }
+   if(straight)degenerate++;
+   if(rectOK&&pts.some(([x,y])=>x<Math.min(r[0],r[2])||x>Math.max(r[0],r[2])||y<Math.min(r[1],r[3])||y>Math.max(r[1],r[3])))outside++;
+  }
+  const status=!rectOK?'Invalid Rect':!validList?'Missing or invalid QuadPoints':degenerate?'Degenerate quad':outside?'Outside Rect':'No issue in checked geometry';
+  return [{page:i+1,entry:j+1,kind,status,quadCount:q&&validList?q.length/8:0,degenerateQuads:degenerate,outsideRectQuads:outside}];
+ }));
+ return {pageCount:pages.length,totalMarks:marks.length,needsReview:marks.filter(x=>x.status!=='No issue in checked geometry').length,marks,scope:'Checks stored quad list shape, collinear or coincident corners, and rectangle enclosure. Does not check point order, appearance streams, selected text, or rendering.'};
 }

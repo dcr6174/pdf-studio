@@ -24,7 +24,7 @@ import {fileTools,runFileTool,searchFileTools} from '../lib/file-tools.ts';
 import {everydayTools} from '../lib/everyday-tools.ts';
 const make=(value,name='sample.txt')=>new File([value],name);
 const run=runFileTool;
-assert.equal(fileTools.length,183);
+assert.equal(fileTools.length,186);
 assert.equal(new Set([...fileTools,...everydayTools].map(t=>t.slug)).size,fileTools.length+everydayTools.length,'all utility routes unique');
 assert.equal(new Set([...fileTools,...everydayTools].map(t=>t.description)).size,fileTools.length+everydayTools.length,'all descriptions unique');
 const browserSamples={
@@ -248,3 +248,4 @@ await import('./verify-media-edit-b21.mjs');
 await import('./verify-raster-b22.mjs');
 
 await import('./verify-pdf-b22.mjs');
+await import('./verify-pdf-b23.mjs');

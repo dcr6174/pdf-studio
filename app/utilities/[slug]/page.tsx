@@ -4,6 +4,10 @@ import {everydayTools,getEverydayTool} from '@/lib/everyday-tools';
 import {fileTools,getFileTool} from '@/lib/file-tools';
 import {FileUtilityWorkspace} from '@/components/file-utility-workspace';
 import {EverydayWorkspace} from '@/components/everyday-workspace';
+import {DesignB23Workspace} from '@/components/design-b23-workspace';
+import {isDesignB23} from '@/lib/design-b23';
+import {RasterGeneratorWorkspace} from '@/components/raster-generator-b23';
+import {isRasterGenerator} from '@/lib/raster-generator-b23';
 import {UtilityNotes} from '@/components/utility-notes';
 import {notFound} from 'next/navigation';
 /** Adds the missing noun, so "Celsius to Fahrenheit" reads as a converter and "Uppercase" as a tool. */
@@ -19,4 +23,4 @@ function utilityDescription(title:string,description:string){
 }
 export function generateStaticParams(){return [...everydayTools,...fileTools].map(t=>({slug:t.slug}));}
 export async function generateMetadata({params}:{params:Promise<{slug:string}>}){const {slug}=await params;const t=getEverydayTool(slug)??getFileTool(slug);return t?pageMeta('/utilities/'+slug,t.title+' — free online',utilityDescription(t.title,t.description)):{};}
-export default async function UtilityPage({params}:{params:Promise<{slug:string}>}){const {slug}=await params;const fileTool=getFileTool(slug);const tool=getEverydayTool(slug);if(!tool&&!fileTool)notFound();return <SiteFrame><main className="everyday-page">{fileTool?<FileUtilityWorkspace key={slug} slug={slug}/>:<EverydayWorkspace key={slug} slug={slug}/>}<UtilityNotes tool={(fileTool??tool)!}/></main></SiteFrame>;}
+export default async function UtilityPage({params}:{params:Promise<{slug:string}>}){const {slug}=await params;const fileTool=getFileTool(slug);const tool=getEverydayTool(slug);if(!tool&&!fileTool)notFound();return <SiteFrame><main className="everyday-page">{fileTool?<FileUtilityWorkspace key={slug} slug={slug}/>:isDesignB23(slug)?<DesignB23Workspace key={slug} slug={slug} title={tool!.title} description={tool!.description}/>:isRasterGenerator(slug)?<RasterGeneratorWorkspace key={slug} slug={slug}/>:<EverydayWorkspace key={slug} slug={slug}/>}<UtilityNotes tool={(fileTool??tool)!}/></main></SiteFrame>;}

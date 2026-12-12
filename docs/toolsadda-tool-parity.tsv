@@ -34,7 +34,7 @@ https://tooladda.online/coin-flip.html		needs-review
 https://tooladda.online/compare-pdfs.html	/tools/compare-pdfs	slug-match-needs-review
 https://tooladda.online/cron-expression-generator.html		needs-review
 https://tooladda.online/css-to-tailwind.html		needs-review
-https://tooladda.online/css-tools/bento-grid-generator.html		needs-review
+https://tooladda.online/css-tools/bento-grid-generator.html	/utilities/css-bento-grid	partially-matched-staged
 https://tooladda.online/css-tools/css-flexbox-grid-playground.html		needs-review
 https://tooladda.online/css-tools/css-glassmorphism-ui-builder.html		needs-review
 https://tooladda.online/css-tools/css-neumorphic-element-designer.html		needs-review
@@ -371,7 +371,7 @@ https://toolsadda.com/server-status-checker		needs-review
 https://toolsadda.com/sha256-generator		needs-review
 https://toolsadda.com/simple-image-resizer		needs-review
 https://toolsadda.com/sip-calculator	/utilities/sip-calculator	slug-match-needs-review
-https://toolsadda.com/social-sharing-link-generator		needs-review
+https://toolsadda.com/social-sharing-link-generator	/utilities/share-composer-link-maker	partially-matched-staged
 https://toolsadda.com/speed-converter		needs-review
 https://toolsadda.com/split-pdf	/tools/split-pdf	slug-match-needs-review
 https://toolsadda.com/sql-formatter		needs-review

@@ -1,3 +1,5 @@
+import {shareComposerLinks,auditCanonicalMap,checkLocaleReturns} from './link-review-b23.ts';
+import {bentoSample,codeReport,codeSample,exportBento,exportScale,scaleSample} from "./design-b23.ts";
 export type Utility = {slug:string;title:string;category:string;description:string;sample:string;label:string;run:(input:string)=>string|Promise<string>;table?:{settings:string[];format:TableFormat};printFields?:string[]};
 const list:Utility[]=[];
 function add(slug:string,title:string,category:string,description:string,sample:string,run:Utility['run'],label='Input'){list.push({slug,title,category,description,sample,label,run});}
@@ -3779,6 +3781,96 @@ list.push({slug:'json-selected-path-masker',title:'JSON Selected Path Masker',ca
  description:'Replace only the selected JSON values or entire subtrees with the string [MASKED]. Uses exact JSON Pointers, preserves keys and array positions, and rejects missing, repeated or overlapping paths. It does not discover other sensitive fields; review the full copy before sharing.',
  label:'JSON object or array',sample:'["/profile/email"]\n{"profile":{"email":"example@example.test","region":"North"},"case":1}',
  run:maskJsonSelectedPaths,table:{settings:['Pointers as a JSON array'],format:'json'}});
+
+list.push(
+ {slug:'share-composer-link-maker',title:'Share Composer Link Maker',category:'SEO & websites',
+ description:'Build copyable draft links for X and email with a public page and optional caption. Never opens a platform or posts for you. Do not use private or signed links.',
+ label:'Public page URL, then an optional caption on a new line',sample:'https://events.example/workshop?day=2&room=C\nOpen lab & Q&A',run:shareComposerLinks},
+ {slug:'canonical-map-review',title:'Canonical Map Review',category:'SEO & websites',
+ description:'Check pasted source-to-canonical pairs for direct routes, extra hops, cycles and unlisted targets. Reports record numbers rather than repeating the URLs. Does not fetch the web.',
+ label:'Source URL and declared canonical URL, separated by a tab',sample:'https://shop.example/old\thttps://shop.example/item\nhttps://shop.example/item\thttps://shop.example/item',run:auditCanonicalMap,table:{settings:[],format:'json'}},
+ {slug:'hreflang-return-link-check',title:'Hreflang Return Link Check',category:'SEO & websites',
+ description:'Check return links from pasted source URL, locale and target rows. Separates absent return links from targets that are not listed in your input. Does not crawl or predict indexing.',
+ label:'Source URL, locale label and target URL, separated by tabs',sample:'https://docs.example/en\ten\thttps://docs.example/en\nhttps://docs.example/en\tte\thttps://docs.example/te\nhttps://docs.example/te\tte\thttps://docs.example/te\nhttps://docs.example/te\ten\thttps://docs.example/en',run:checkLocaleReturns,table:{settings:[],format:'json'}}
+);
+// Review data shape and sensitive inputs without copying source values to reports.
+function fixedWidthRecordAudit(source:string){
+ const {settings:[spec],csv}=tableParts(source,1);
+ const widths=spec.trim().split(/ +/u);
+ if(widths.length>24||widths.some(width=>!/^(?:[1-9]\d?|[12]\d{2}|300)$/u.test(width)))
+  throw Error('Enter 1–24 whole widths from 1 through 300, separated by spaces.');
+ if(/[\x00-\x08\x0b\x0c\x0e-\x1f\x7f]/u.test(csv))throw Error('Remove non-printing control characters.');
+ const records=csv.replace(/^\uFEFF/u,'').split(/\r\n|\r|\n/u);
+ if(records.at(-1)==='')records.pop();
+ if(!records.length||records.length>5000)throw Error('Enter 1–5,000 fixed-width records.');
+ const expectedColumns=widths.reduce((sum,w)=>sum+Number(w),0);
+ let totalIssues=0;
+ const issues:{record:number;issue:string;columns?:number}[]=[];
+ for(const [i,text] of records.entries()){
+  const hasTabs=text.includes('\t'), columns=[...text].length;
+  if(!hasTabs&&columns===expectedColumns)continue;
+  totalIssues++;
+  if(issues.length<100)issues.push(hasTabs?{record:i+1,issue:'Tab present'}:{record:i+1,issue:columns<expectedColumns?'Short':'Long',columns});
+ }
+ return pretty({expectedColumns,recordsScanned:records.length,totalIssues,issues,omitted:totalIssues-issues.length});
+}
+list.push({slug:'fixed-width-record-audit',title:'Fixed-Width Record Alignment Audit',category:'Data & spreadsheets',
+ description:'Check record lengths against specified field widths before importing fixed-width text. Counts Unicode code points, not bytes or display columns. Reports tabs as separate issues without guessing how to expand them. Reports positions only; no source text.',
+ label:'Fixed-width source text',sample:'3 2\n001OK\n002X\n003YES',
+ run:fixedWidthRecordAudit,table:{settings:['Field widths separated by spaces'],format:'json'}});
+
+function jsonPointerTypeAudit(source:string){
+ const {settings:[contract],csv}=tableParts(source,1);
+ if(contract.length>512)throw Error('Use at most 512 characters for the path/type rules.');
+ let raw:unknown;
+ try{raw=JSON.parse(contract);}catch{throw Error('Enter a JSON array of path/type pairs, such as [["/active","boolean"]].');}
+ const types=new Set(['null','boolean','number','string','array','object']);
+ const paths=new Set<string>();
+ if(!Array.isArray(raw)||!raw.length||raw.length>20)throw Error('Enter 1–20 path/type rules.');
+ const rules=raw.map((rule:unknown)=>{
+  if(!Array.isArray(rule)||rule.length!==2||typeof rule[0]!=='string'||typeof rule[1]!=='string'||!types.has(rule[1]))
+   throw Error('Each rule needs a pointer and one type: null, boolean, number, string, array or object.');
+  const [path,expected]=rule as [string,string];
+  if(paths.has(path))throw Error('Use each pointer only once.');
+  paths.add(path);
+  return {path,expected,parts:pointerParts(path)};
+ });
+ const root=inspectJsonTree(csv);
+ const checks=rules.map(({path,expected,parts})=>{
+  let node:InspectedNode|undefined=root;
+  for(const part of parts)node=node?.next.get(part);
+  const found=node?.kind??'missing';
+  return {path,expected,found,status:found==='missing'?'Missing':found===expected?'Pass':'Wrong type'};
+ });
+ return pretty({checks,allPassed:checks.every(check=>check.status==='Pass')});
+}
+list.push({slug:'json-pointer-type-audit',title:'JSON Path Type Audit',category:'Data & spreadsheets',
+ description:'Check whether declared JSON Pointer paths exist and have the expected JSON types, including nested objects and zero-based array indexes. Reports only the provided paths, found types and statuses, not source values. This is not a full JSON Schema validator.',
+ label:'Source JSON',sample:'[["/items/0/sku","string"],["/active","boolean"]]\n{"items":[{"sku":"0001"}],"active":null}',
+ run:jsonPointerTypeAudit,table:{settings:['Path and type pairs as JSON'],format:'json'}});
+
+function csvCellEdgeWhitespaceAudit(source:string){
+ const [, ...rows]=strictDelimited(source,',');
+ if(!rows.length)throw Error('Add at least one data record after the header.');
+ const issues:{record:number;column:number;leading:boolean;trailing:boolean}[]=[];
+ let totalIssues=0;
+ for(const [i,row] of rows.entries())for(const [j,cell] of row.entries()){
+  const leading=/[ \t\u00a0]/u.test(cell.charAt(0)),trailing=/[ \t\u00a0]/u.test(cell.charAt(cell.length-1));
+  if(!leading&&!trailing)continue;
+  totalIssues++;
+  if(issues.length<100)issues.push({record:i+2,column:j+1,leading,trailing});
+ }
+ return pretty({rowsScanned:rows.length,totalIssues,issues,omitted:totalIssues-issues.length});
+}
+tableTool('csv-cell-edge-whitespace-audit','CSV Cell Edge Whitespace Audit','Find data cells with spaces, tabs or nonbreaking spaces at the start or end, without rewriting the CSV. Empty cells and unpadded cells do not count. Reports one-based record and column positions (header is record 1), never field values or header names. Quoted line breaks do not add records.',[],'id,label\n001," blue"\n002,"green "',
+ csvCellEdgeWhitespaceAudit,'json');
+add('css-bento-grid','Responsive Bento Grid Builder','Design','Arrange cards across desktop, tablet and phone grids. Preview each layout and download standalone HTML or CSS.',JSON.stringify(bentoSample),exportBento,'Sample layout settings');
+add('css-type-scale','CSS Type Scale Generator','Design','Build a modular typography scale from a base size and ratio, preview the steps, and download pixel or rem CSS variables.',JSON.stringify(scaleSample),exportScale,'Sample scale settings');
+add('code-to-image','Code to Image','Design','Render JavaScript, JSON or plain text into a PNG with basic highlighting. The code stays on your device and is never run.',JSON.stringify(codeSample),codeReport,'Sample code settings');
+// Browser canvas exports for no-input image workflows.
+add('placeholder-image-maker','Placeholder Image Maker','Design','Create an exact-size PNG with a solid background and an optional centered label. No source image is needed.','{"width":"640","height":"360","background":"#26334a","foreground":"#ffffff","label":"Product preview"}',async input=>JSON.stringify((await import('./raster-generator-b23.ts')).readRasterRecipe('placeholder-image-maker',input)));
+add('seeded-noise-texture','Seeded Noise Texture','Design','Generate a repeatable grayscale or transparent PNG noise tile. Save the seed to recreate the same pixels.','{"width":"128","height":"128","seed":"42","strength":"48","mode":"Opaque gray"}',async input=>JSON.stringify((await import('./raster-generator-b23.ts')).readRasterRecipe('seeded-noise-texture',input)));
+add('mesh-gradient-image','Mesh Gradient Image','Design','Blend independently placed color points into a soft PNG background. Control colors, positions and blending.','{"width":"640","height":"360","smoothness":"8","points":"0 12 #ef7589\\n95 20 #ffcd76\\n15 88 #674ad1\\n82 86 #4372d4"}',async input=>JSON.stringify((await import('./raster-generator-b23.ts')).readRasterRecipe('mesh-gradient-image',input)));
 
 export const everydayTools:readonly Utility[]=list;
 export const everydayCategories=[...new Set(list.map(t=>t.category))];
