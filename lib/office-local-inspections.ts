@@ -3011,3 +3011,79 @@ export async function setPowerPointShowLoop(input:Uint8Array,mode:string){
  show.setAttribute('loop',mode==='Loop until Esc'?'1':'0');
  return write(path,props,mode==='Loop until Esc'?'Slide show set to loop. No slide timing was added.':'Slide show loop disabled. Existing slide timings remain.');
 }
+
+export async function setWordWidowControl(input:Uint8Array,index:number,mode:string){
+ boundedOfficeInteger(index,1,2000,'Paragraph number');
+ if(!['Prevent isolated lines','Allow isolated lines','Inherit from style'].includes(mode))throw Error('Choose a paragraph line-break rule.');
+ const {read,write}=await editOfficePackage(input,'Word');
+ const path='word/document.xml';
+ await mainPart(read,path,'wordprocessingml.document.main');
+ const document=await read(path,w,'document'),body=exactlyOne(document,w,'body'),paragraph=children(body,w,'p')[index-1];
+ if(!paragraph)throw Error('That top-level body paragraph was not found. Count blank paragraphs but not paragraphs inside tables.');
+ const declarations=children(paragraph,w,'pPr');
+ if(declarations.length>1||declarations.length&&paragraph.children[0]!==declarations[0])throw Error('Choose a paragraph with standard properties.');
+ let props=declarations[0];
+ const inherit=mode==='Inherit from style';
+ const settings=props?children(props,w,'widowControl'):[];
+ if(settings.length>1||props&&(children(props,w,'pPrChange').length||children(props,mc,'AlternateContent').length))throw Error('Duplicate, tracked, or alternate paragraph properties are not supported.');
+ if(inherit){
+  if(!settings.length)throw Error('That paragraph has no direct widow/orphan setting to remove.');
+  props.removeChild(settings[0]);
+ }else{
+  if(!props){props=document.ownerDocument.createElementNS(w,'w:pPr');paragraph.insertBefore(props,paragraph.firstChild);}
+  let node=settings[0];
+  if(!node){
+   const prior=new Set(['pStyle','keepNext','keepLines','pageBreakBefore','framePr']);
+   node=document.ownerDocument.createElementNS(w,'w:widowControl');
+   props.insertBefore(node,Array.from(props.children).find(e=>e.namespaceURI!==w||!prior.has(e.localName))??null);
+  }
+  node.setAttributeNS(w,'w:val',mode==='Prevent isolated lines'?'1':'0');
+ }
+ return write(path,document,`Paragraph ${index}: ${mode.toLowerCase()}. Only the widow/orphan setting changed; page layout depends on your Word viewer.`);
+}
+
+export async function setExcelZeroVisibility(input:Uint8Array,index:number,mode:string){
+ boundedOfficeInteger(index,1,80,'Worksheet number');
+ if(!['Hide numeric zeros','Show numeric zeros'].includes(mode))throw Error('Choose whether to show numeric zeros.');
+ const {read,write}=await editOfficePackage(input,'Excel');
+ await mainPart(read,'xl/workbook.xml','spreadsheetml.sheet.main');
+ const parts=await ordered(read,'xl/workbook.xml',x,'workbook','sheets','sheet','worksheet',/^xl\/worksheets\/sheet\d+\.xml$/);
+ const part=parts[index-1];
+ if(!part||![null,'visible'].includes(part.node.getAttribute('state')))throw Error('Choose an existing visible worksheet in workbook order.');
+ const worksheet=await read(part.full,x,'worksheet'),views=exactlyOne(worksheet,x,'sheetViews'),view=exactlyOne(views,x,'sheetView');
+ if(children(views,mc,'AlternateContent').length||view.getAttribute('workbookViewId')!=='0')throw Error('Choose a worksheet with one standard view.');
+ view.setAttribute('showZeros',mode==='Show numeric zeros'?'1':'0');
+ return write(part.full,worksheet,`Worksheet ${index}: ${mode.toLowerCase()} on screen. Numeric cells, formulas and other settings remain in the copy.`);
+}
+
+export async function setPowerPointShowRange(input:Uint8Array,mode:string,first:number,last:number){
+ if(!['Use slide range','Use all slides'].includes(mode))throw Error('Choose a slide range or all slides.');
+ const range=mode==='Use slide range';
+ if(range&&(!Number.isInteger(first)||!Number.isInteger(last)||first<1||last<first||last>1000))throw Error('Enter a start and end in order between 1 and 1,000.');
+ const {read,write}=await editOfficePackage(input,'PowerPoint');
+ await mainPart(read,'ppt/presentation.xml','presentationml.presentation.main');
+ const deck=await ordered(read,'ppt/presentation.xml',p,'presentation','sldIdLst','sldId','slide',/^ppt\/slides\/slide\d+\.xml$/);
+ if(!deck.length||range&&last>deck.length)throw Error('The selected range is outside the deck.');
+ const rels=await read('ppt/_rels/presentation.xml.rels',pkg,'Relationships');
+ const refs=children(rels,pkg,'Relationship').filter(e=>e.getAttribute('Type')===rel+'/presProps');
+ if(refs.length!==1||!['','Internal'].includes(refs[0].getAttribute('TargetMode')??'')||!['presProps.xml','/ppt/presProps.xml'].includes(refs[0].getAttribute('Target')??''))throw Error('A standard internal presentation-properties relationship is required.');
+ const types=await read('[Content_Types].xml',ct,'Types');
+ const tags=children(types,ct,'Override').filter(e=>e.getAttribute('PartName')==='/ppt/presProps.xml');
+ if(tags.length!==1||tags[0].getAttribute('ContentType')!=='application/vnd.openxmlformats-officedocument.presentationml.presProps+xml')throw Error('Unsupported presentation-properties content type.');
+ const path='ppt/presProps.xml',props=await read(path,p,'presentationPr'),shows=children(props,p,'showPr');
+ if(shows.length>1||children(props,mc,'AlternateContent').length)throw Error('Duplicate or alternate slideshow settings are not supported.');
+ const make=(name:string)=>props.ownerDocument.createElementNS(p,props.prefix?props.prefix+':'+name:name);
+ const show=shows[0]??make('showPr');
+ const ranks=Array.from(show.children).map(e=>e.namespaceURI!==p?-1:['present','browse','kiosk'].includes(e.localName)?0:['sldAll','sldRg'].includes(e.localName)?1:e.localName==='penClr'?2:e.localName==='extLst'?3:-1);
+ if(ranks.some((rank,i)=>rank<0||i>0&&rank<=ranks[i-1])||children(show,p,'kiosk').length)throw Error('Choose an ordinary deck without custom, kiosk or alternate show selection.');
+ if(!shows.length){
+  const before=new Set(['htmlPubPr','webPr','prnPr']);
+  props.insertBefore(show,Array.from(props.children).find(e=>e.namespaceURI!==p||!before.has(e.localName))??null);
+ }
+ const current=Array.from(show.children).find(e=>['sldAll','sldRg'].includes(e.localName));
+ const selection=make(range?'sldRg':'sldAll');
+ if(range){selection.setAttribute('st',String(first));selection.setAttribute('end',String(last));}
+ if(current)show.replaceChild(selection,current);
+ else show.insertBefore(selection,Array.from(show.children).find(e=>['penClr','extLst'].includes(e.localName))??null);
+ return write(path,props,(range?`Show slides ${first} through ${last}.`:'Show all slides.')+' Every slide, its notes and hidden-slide flags remain; this is not redaction.');
+}

@@ -1,0 +1,7 @@
+id,state
+A,Queued
+B,Ready
+A,Queued
+A,Packed
+B,Sent
+A,Sent

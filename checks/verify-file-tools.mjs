@@ -34,15 +34,19 @@ import {fileTools,runFileTool,searchFileTools} from '../lib/file-tools.ts';
 import {everydayTools} from '../lib/everyday-tools.ts';
 const make=(value,name='sample.txt')=>new File([value],name);
 const run=runFileTool;
-assert.equal(fileTools.length,354);
+assert.equal(fileTools.length,366);
 assert.equal(new Set([...fileTools,...everydayTools].map(t=>t.slug)).size,fileTools.length+everydayTools.length,'all utility routes unique');
 assert.equal(new Set([...fileTools,...everydayTools].map(t=>t.description)).size,fileTools.length+everydayTools.length,'all descriptions unique');
-const officeAssetIds=new Set(['docx-set-section-line-numbering','xlsx-set-worksheet-gridlines','pptx-set-show-loop','docx-compare-paragraphs','xlsx-compare-rectangle-literals','pptx-set-slide-auto-advance','docx-combine-editable-bodies','xlsx-expand-merged-labels-csv','pptx-replace-presenter-notes']);
+const officeAssetIds=new Set(['docx-set-widow-control','xlsx-set-zero-visibility','pptx-set-show-range','docx-set-section-line-numbering','xlsx-set-worksheet-gridlines','pptx-set-show-loop','docx-compare-paragraphs','xlsx-compare-rectangle-literals','pptx-set-slide-auto-advance','docx-combine-editable-bodies','xlsx-expand-merged-labels-csv','pptx-replace-presenter-notes']);
 const officeAssetFetch=globalThis.fetch;
 const browserSamples={
+ 'wav-high-pass-rumble-filter':['.wav'],'wav-isolated-click-repair':['.wav'],'srt-mask-literal-phrase':['.srt'],
+ 'docx-set-widow-control':['.docx'],'xlsx-set-zero-visibility':['.xlsx'],'pptx-set-show-range':['.pptx'],
  'docx-set-section-line-numbering':['.docx'],'xlsx-set-worksheet-gridlines':['.xlsx'],'pptx-set-show-loop':['.pptx'],
+ 'csv-peak-concurrent-demand':['.csv'],'csv-status-transition-matrix':['.csv'],'json-expand-nested-arrays':['.json'],
  'csv-resource-coverage-gaps':['.csv'],'csv-fill-numeric-gaps':['.csv'],'json-field-value-frequencies':['.json'],
  'wav-to-aiff-pcm16':['.wav'],'srt-to-plain-ttml':['.srt'],'wav-frequency-band-snapshot':['.wav'],
+ 'photo-attachment-batch-check':['.png','.png'],'png-connected-region-isolator':['.png'],'png-ring-to-strip':['.png'],
  'png-print-safe-area-proof':['.png'],'png-radial-color-fringe':['.png'],'png-isometric-tile-projection':['.png'],
  'csv-flatten-multirow-header':['.csv'],'csv-append-composite-key':['.csv'],'json-index-records-by-id':['.json'],
  'srt-hold-short-cues':['.srt'],'csv-chapters-to-ffmetadata':['.csv'],'wav-stereo-delay-estimate':['.wav'],
@@ -116,7 +120,7 @@ for(const t of fileTools){
  if(officeAssetIds.has(t.slug)){
   const {readFile}=await import('node:fs/promises');
   globalThis.fetch=async url=>{
-   if(typeof url==='string'&&/^\/samples\/office-b(?:38|39|40)\/[a-z-]+\.(zip|docx|xlsx|pptx)$/.test(url))return new Response(await readFile(new URL('../public'+url,import.meta.url)));
+   if(typeof url==='string'&&/^\/samples\/office-b(?:38|39|40|41)\/[a-z-]+\.(zip|docx|xlsx|pptx)$/.test(url))return new Response(await readFile(new URL('../public'+url,import.meta.url)));
    throw Error('Unexpected office sample URL: '+url);
   };
   try{assert.deepEqual((await t.sampleAsync()).map(file=>file.name.slice(file.name.lastIndexOf('.'))),browserSamples[t.slug],t.slug);}
@@ -339,3 +343,9 @@ await import('./verify-office-b40.mjs');
 
 await import('./verify-data-b40.mjs');
 await import('./verify-raster-b40.mjs');
+
+await import('./verify-office-b41.mjs');
+await import('./verify-data-b41.mjs');
+
+await import('./verify-media-b41.mjs');
+await import('./verify-raster-b41.mjs');

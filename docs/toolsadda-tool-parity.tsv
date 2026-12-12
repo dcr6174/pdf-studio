@@ -99,9 +99,9 @@ https://tooladda.online/markdown-to-html.html		needs-review
 https://tooladda.online/minesweeper.html		needs-review
 https://tooladda.online/omr-sheet-generator.html	/utilities/omr-sheet-maker	partially-matched-live
 https://tooladda.online/online-notepad.html		needs-review
-https://tooladda.online/online-teleprompter.html	/utilities/local-teleprompter	partially-matched-staged
+https://tooladda.online/online-teleprompter.html	/utilities/local-teleprompter	partially-matched-live
 https://tooladda.online/paper-generator.html	/utilities/music-manuscript-pdf	partially-matched-live
-https://tooladda.online/passport-photo-maker.html		needs-review
+https://tooladda.online/passport-photo-maker.html	/lab/passport-photo	partially-matched-live
 https://tooladda.online/password-generator.html	/utilities/password-generator	slug-match-needs-review
 https://tooladda.online/password-strength-checker.html		needs-review
 https://tooladda.online/pdf-compress.html		needs-review
@@ -125,7 +125,7 @@ https://tooladda.online/ppk-to-pem.html		needs-review
 https://tooladda.online/qr-barcode-label-sheet-generator.html	/utilities/qr-label-sheet	partially-matched-live
 https://tooladda.online/qr-code-generator.html		needs-review
 https://tooladda.online/qr-code-scanner.html	/utilities/qr-scanner	live-needs-parity-review
-https://tooladda.online/random-name-picker.html	/utilities/random-name-picker	partially-matched-staged
+https://tooladda.online/random-name-picker.html	/utilities/random-name-picker	partially-matched-live
 https://tooladda.online/redact-pdf.html	/tools/redact-pdf	slug-match-needs-review
 https://tooladda.online/regex-tester.html		needs-review
 https://tooladda.online/rent-receipt-generator.html	/business/rent-receipt	partially-matched-live
