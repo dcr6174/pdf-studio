@@ -1,0 +1,120 @@
+[
+  {
+    "tool": "wav-embed-cue-markers",
+    "slug": "carry-pickup-locations-inside-a-voice-wav",
+    "assets": [
+      "voice-take.wav",
+      "voice-take.txt"
+    ],
+    "markers": [
+      [
+        0,
+        "Start"
+      ],
+      [
+        2400,
+        "Pickup"
+      ]
+    ]
+  },
+  {
+    "tool": "wav-embed-cue-markers",
+    "slug": "mark-the-last-frame-of-a-stereo-rehearsal",
+    "assets": [
+      "stereo-rehearsal.wav",
+      "stereo-rehearsal.txt"
+    ],
+    "markers": [
+      [
+        799,
+        "Count in"
+      ],
+      [
+        3199,
+        "Last beat"
+      ]
+    ]
+  },
+  {
+    "tool": "mp3-extract-cover-art",
+    "slug": "recover-a-podcast-thumbnail-from-the-mp3",
+    "assets": [
+      "episode-art.mp3"
+    ],
+    "size": [
+      8,
+      6
+    ],
+    "format": "PNG",
+    "count": 1,
+    "frontIndex": 0
+  },
+  {
+    "tool": "mp3-extract-cover-art",
+    "slug": "recover-the-front-cover-instead-of-back-art",
+    "assets": [
+      "two-album-pictures.mp3"
+    ],
+    "size": [
+      12,
+      9
+    ],
+    "format": "JPEG",
+    "count": 2,
+    "frontIndex": 1
+  },
+  {
+    "tool": "srt-split-long-cues",
+    "slug": "split-a-museum-caption-at-its-sentence-break",
+    "assets": [
+      "museum-intro.srt"
+    ],
+    "max": 19,
+    "min": 500,
+    "kept": 0,
+    "cues": [
+      [
+        "00:00:01,000",
+        "00:00:02,190",
+        "Look left."
+      ],
+      [
+        "00:00:02,190",
+        "00:00:04,001",
+        "Find the blue door."
+      ],
+      [
+        "00:00:05,000",
+        "00:00:06,000",
+        "Welcome."
+      ]
+    ]
+  },
+  {
+    "tool": "srt-split-long-cues",
+    "slug": "keep-a-short-classroom-cue-whole-when-splitting",
+    "assets": [
+      "classroom-sequence.srt"
+    ],
+    "max": 17,
+    "min": 600,
+    "kept": 1,
+    "cues": [
+      [
+        "00:00:02,000",
+        "00:00:03,912",
+        "Read each step."
+      ],
+      [
+        "00:00:03,912",
+        "00:00:06,000",
+        "Write the answer."
+      ],
+      [
+        "00:00:07,000",
+        "00:00:07,500",
+        "Now close all notebooks."
+      ]
+    ]
+  }
+]

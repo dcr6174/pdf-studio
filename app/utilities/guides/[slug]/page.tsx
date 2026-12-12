@@ -27,6 +27,7 @@ export default async function EverydayGuide({params}:{params:Promise<{slug:strin
   <h2>{'input2' in g?'Save the first CSV file':('minimum' in g||'offset' in g)?'Save this sample as an SRT file':'sampleAsset' in g?'Get the sample file':'Enter these values'}</h2><pre>{g.input}</pre>
   {'sampleAsset' in g&&typeof g.sampleAsset==='string'&&<p><a className="design-guide-link" href={g.sampleAsset} download>{'sampleLabel' in g&&typeof g.sampleLabel==='string'?g.sampleLabel:'Download sample'}</a></p>}
   {'sampleAsset2' in g&&typeof g.sampleAsset2==='string'&&<p><a className="design-guide-link" href={g.sampleAsset2} download>{'sampleLabel2' in g&&typeof g.sampleLabel2==='string'?g.sampleLabel2:'Download second sample'}</a></p>}
+  {'sampleAsset3' in g&&typeof g.sampleAsset3==='string'&&<p><a className="design-guide-link" href={g.sampleAsset3} download>{'sampleLabel3' in g&&typeof g.sampleLabel3==='string'?g.sampleLabel3:'Download third sample'}</a></p>}
   {'secondSampleAsset' in g&&typeof g.secondSampleAsset==='string'&&<p><a className="design-guide-link" href={g.secondSampleAsset} download>{'secondSampleLabel' in g&&typeof g.secondSampleLabel==='string'?g.secondSampleLabel:'Download second sample'}</a></p>}
   {'input2' in g&&typeof g.input2==='string'&&<><h2>Save the second CSV file</h2><pre>{g.input2}</pre></>}
   {'minimum' in g&&typeof g.minimum==='string'&&<p>Minimum duration after trimming: {g.minimum} ms.</p>}

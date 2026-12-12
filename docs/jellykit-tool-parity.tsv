@@ -72,7 +72,7 @@ https://jellykit.site/tools/contact-sheet/	images,files		needs-review
 https://jellykit.site/tools/contrast-checker/	developer,design		needs-review
 https://jellykit.site/tools/conventional-commit/	developer		needs-review
 https://jellykit.site/tools/conversion-rate/	business		needs-review
-https://jellykit.site/tools/countdown-timer/	utilities		needs-review
+https://jellykit.site/tools/countdown-timer/	utilities	/utilities/event-countdown	partially-matched-staged
 https://jellykit.site/tools/cpc-calculator/	business		needs-review
 https://jellykit.site/tools/cpm-calculator/	business		needs-review
 https://jellykit.site/tools/credit-note/	business		needs-review
@@ -519,7 +519,7 @@ https://jellykit.site/tools/video-speed/	media		needs-review
 https://jellykit.site/tools/video-thumbnails/	media	/media/video-contact-sheet	source-match
 https://jellykit.site/tools/video-to-gif/	media	/media/video-to-gif	slug-match-needs-review
 https://jellykit.site/tools/video-trim/	media	/media/video-trim	partial
-https://jellykit.site/tools/viewport-calculator/	developer,design,utilities		needs-review
+https://jellykit.site/tools/viewport-calculator/	developer,design,utilities	/utilities/css-viewport-unit-calculator	partially-matched-staged
 https://jellykit.site/tools/vignette-effect/	images		needs-review
 https://jellykit.site/tools/voice-recorder/	media		needs-review
 https://jellykit.site/tools/volume-converter/	utilities		needs-review
@@ -535,12 +535,12 @@ https://jellykit.site/tools/wifi-qr/	utilities		needs-review
 https://jellykit.site/tools/windows-window-frame/	images		needs-review
 https://jellykit.site/tools/word-counter/	text	/utilities/word-counter	slug-match-needs-review
 https://jellykit.site/tools/working-days/	utilities		needs-review
-https://jellykit.site/tools/world-clock/	utilities		needs-review
+https://jellykit.site/tools/world-clock/	utilities	/utilities/world-clock	partially-matched-staged
 https://jellykit.site/tools/x-header-image/	social		needs-review
 https://jellykit.site/tools/x-post-image/	social		needs-review
 https://jellykit.site/tools/xlsx-to-pdf/	pdf	/tools/spreadsheet-to-pdf	partial
 https://jellykit.site/tools/xml-formatter/	developer		needs-review
-https://jellykit.site/tools/xml-validator/	developer		needs-review
+https://jellykit.site/tools/xml-validator/	developer	/utilities/xml-syntax-check	partially-matched-staged
 https://jellykit.site/tools/yaml-formatter/	developer		needs-review
 https://jellykit.site/tools/yaml-json/	data,developer		needs-review
 https://jellykit.site/tools/youtube-banner-image/	social		needs-review

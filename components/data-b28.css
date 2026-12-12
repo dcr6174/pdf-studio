@@ -1,0 +1,12 @@
+.data-b28{max-width:850px;margin:auto;padding:clamp(14px,3vw,32px);border:1px solid var(--line,#aaa8);border-radius:24px}
+.data-b28-stack{display:grid;gap:12px;min-width:0;padding:0;margin:0;border:0}
+.data-b28-stack label{display:grid;min-width:0;gap:6px}
+.data-b28-fields{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:12px;align-items:end}
+.data-b28-actions{display:flex;flex-wrap:wrap;gap:8px}
+.data-b28 :is(input,select,textarea,button){box-sizing:border-box;border:1px solid var(--line,#aaa8);border-radius:12px;padding:8px 12px;min-height:44px;min-width:0;max-width:100%;font:inherit;color:inherit;background:transparent}
+.data-b28 :is(input,select,textarea){width:100%}.data-b28 select option{color:#171821;background:#fff}.data-b28 textarea{resize:vertical;font-family:ui-monospace,monospace;font-size:1rem}
+.data-b28 button{cursor:pointer}.data-b28 button:disabled{opacity:.55;cursor:default}.data-b28 :is(input,select,textarea,button):focus-visible{outline:2px solid currentColor;outline-offset:2px}
+.data-b28 button.data-b28-primary{font-weight:700;border-color:currentColor}
+.data-b28-result{border:1px solid var(--line,#aaa8);padding:12px;border-radius:16px;overflow-wrap:anywhere}
+.data-b28-result dl{display:grid;grid-template-columns:auto minmax(0,1fr);gap:6px 12px}.data-b28-result dd{margin:0}
+@media(max-width:560px){.data-b28-fields{grid-template-columns:minmax(0,1fr)}.data-b28-fields>button{justify-self:start}}
