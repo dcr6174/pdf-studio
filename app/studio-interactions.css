@@ -63,13 +63,6 @@ body :is(.guide-card,.tool-card,.audio-card,.planning-card,.biz-card,.everyday-c
  body [aria-pressed=true]{outline:2px solid Highlight}
 }
 
-body .pdf-site-footer .footer-intro:has(.footer-map){
- display:flex;flex-direction:row;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:var(--ps-2);
-}
-body .pdf-site-footer .footer-intro .footer-map{
- display:inline-flex;min-height:var(--ps-touch);align-items:center;margin-inline-start:auto;
- font-weight:600;font-size:var(--ps-small);text-decoration:underline;text-underline-offset:3px;
-}
 .ps-cover-note{font-size:var(--ps-small);line-height:1.45;max-width:34ch;white-space:normal;flex:1 0 15ch;overflow-wrap:anywhere}
 
 /* Keep image intake and the mobile action bar on the active theme.
