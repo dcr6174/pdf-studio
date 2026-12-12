@@ -1,0 +1,82 @@
+[
+ {
+  "tool": "wav-swap-stereo-channels",
+  "slug": "move-a-miswired-dialogue-mic-to-the-right-channel",
+  "sampleAsset": "/samples/media-edit-b21/miswired-dialogue.wav",
+  "settings": {},
+  "report": [
+   0,
+   100,
+   -10,
+   200,
+   -20,
+   300
+  ],
+  "channels": 2,
+  "rate": 8000
+ },
+ {
+  "tool": "wav-swap-stereo-channels",
+  "slug": "restore-a-stereo-ambience-pair-without-clipping",
+  "sampleAsset": "/samples/media-edit-b21/swapped-ambience.wav",
+  "settings": {},
+  "report": [
+   32767,
+   -32768,
+   22,
+   -11,
+   0,
+   0
+  ],
+  "channels": 2,
+  "rate": 16000
+ },
+ {
+  "tool": "wav-invert-polarity",
+  "slug": "flip-a-mono-reference-and-check-the-signed-limit",
+  "sampleAsset": "/samples/media-edit-b21/mono-reference.wav",
+  "settings": {
+   "target": "All channels"
+  },
+  "report": [
+   32767,
+   100,
+   0,
+   -32767
+  ],
+  "channels": 1,
+  "rate": 8000
+ },
+ {
+  "tool": "wav-invert-polarity",
+  "slug": "invert-one-stereo-side-and-preserve-the-other",
+  "sampleAsset": "/samples/media-edit-b21/stereo-right.wav",
+  "settings": {
+   "target": "Right only"
+  },
+  "report": [
+   12,
+   12,
+   32767,
+   32767,
+   -5,
+   -8
+  ],
+  "channels": 2,
+  "rate": 16000
+ },
+ {
+  "tool": "srt-strip-emphasis",
+  "slug": "share-an-unstyled-caption-preview-with-original-timing",
+  "sampleAsset": "/samples/media-edit-b21/preview-copy.srt",
+  "settings": {},
+  "report": "07\n00:00:01,000 --> 00:00:02,500 X1:10 X2:20 Y1:30 Y2:40\nPRIVATE_B21_DIALOGUE &amp; notes\n\n8\n00:00:03,000 --> 00:00:04,000\nThe math says 4 < 7.\n"
+ },
+ {
+  "tool": "srt-strip-emphasis",
+  "slug": "remove-nested-emphasis-from-a-multilingual-caption-copy",
+  "sampleAsset": "/samples/media-edit-b21/handoff-copy.srt",
+  "settings": {},
+  "report": "11\n00:00:02,500 --> 00:00:03,500\nÉcoute encore.\n<font color=\"green\">Keep this color marker.</font>\n\n12\n00:00:04,010 --> 00:00:04,500\nతెలుగు మాట\n"
+ }
+]

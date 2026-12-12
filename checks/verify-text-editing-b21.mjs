@@ -1,0 +1,10 @@
+import assert from 'node:assert/strict';
+import {runEverydayTool} from '../lib/everyday-tools.ts';
+import {textEditingB21Guides} from '../lib/text-editing-b21-guides.ts';
+for(const g of textEditingB21Guides)assert.equal(await runEverydayTool(g.tool,g.input),g.expected,g.slug);
+await assert.rejects(runEverydayTool('alternate-text-block-lines','one\n---'),/Separate two nonempty/);
+await assert.rejects(runEverydayTool('ascii-punctuation-run-audit','?'.repeat(3001)),/3,000/);
+const limited=JSON.parse(await runEverydayTool('ascii-punctuation-run-audit','?? '.repeat(270)));
+assert.equal(limited.total,270);assert.equal(limited.omitted,20);
+assert.equal(limited.matches.length,250);
+console.log('Six exact batch21 text guides and boundaries passed.');

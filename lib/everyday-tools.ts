@@ -3571,6 +3571,110 @@ list.push({slug:'json-prune-null-fields',title:'JSON Null Field Pruner',category
  label:'JSON object or array',sample:'{"note":null,"list":[null,{"label":null,"id":9007199254740993}],"enabled":false}',
  run:jsonPruneNullFields,table:{settings:[],format:'json'}});
 
+
+function b21Lines(raw:string){
+ if(!raw.trim()||raw.length>120000)throw Error('Enter 1–120,000 characters of nonblank text.');
+ const lines=raw.replace(/\r\n?/g,'\n').replace(/\n$/,'').split('\n');
+ if(lines.length>6000||lines.some(line=>line.length>3000))throw Error('Use at most 6,000 lines and 3,000 code units per line.');
+ return lines;
+}
+function b21Interleave(raw:string){
+ const rows=b21Lines(raw), splits=rows.flatMap((line,i)=>line==='---'?[i]:[]);
+ if(splits.length!==1||!splits[0]||splits[0]===rows.length-1)throw Error('Separate two nonempty blocks with one line containing only ---.');
+ const left=rows.slice(0,splits[0]),right=rows.slice(splits[0]+1),out:string[]=[];
+ for(let i=0;i<Math.max(left.length,right.length);i++){if(i<left.length)out.push(left[i]);if(i<right.length)out.push(right[i]);}
+ return out.join('\n');
+}
+function b21PunctuationRuns(raw:string){
+ const rows=b21Lines(raw), matches:{line:number,column:number,mark:string,count:number}[]=[];
+ let total=0;
+ for(const [i,text] of rows.entries()){
+  let column=1, last='', count=0;
+  for(const ch of text+'\0'){
+   if(ch===last&&'!?.,;:'.includes(ch)){count++; column++;continue;}
+   if(count>=2){total++;if(matches.length<250)matches.push({line:i+1,column:column-count,mark:last,count});}
+   last=ch;count='!?.,;:'.includes(ch)?1:0;column++;
+  }
+ }
+ return pretty({total,omitted:total-matches.length,matches});
+}
+function b21MarkdownBreaks(raw:string){
+ const rows=b21Lines(raw);const matches:{line:number,kind:string}[]=[];let total=0, fence:{char:string,len:number}|null=null;
+ for(const [i,line] of rows.entries()){
+  const mark=line.match(/^ {0,3}([~]{3,}|[\x60]{3,})(.*)$/);
+  if(fence){if(mark&&mark[1][0]===fence.char&&mark[1].length>=fence.len&&!mark[2].trim())fence=null;continue;}
+  if(mark){fence={char:mark[1][0],len:mark[1].length};continue;}
+  if(!rows[i+1]?.trim()||!line.trim()||/^(?: {4}|\t| {0,3}[>#])/.test(line))continue;
+  const kind=/ {2,}$/.test(line)?'trailing-spaces':/\\+$/.test(line)&&line.match(/\\+$/)![0].length%2?'backslash':'';
+  if(kind){total++;if(matches.length<250)matches.push({line:i+1,kind});}
+ }
+ return pretty({total,omitted:total-matches.length,matches});
+}
+add('alternate-text-block-lines','Alternate Lines from Two Text Blocks','Text','Combine two vertical lists as alternating lines, starting with the first block. Separate them using a line containing only ---. Keeps empty entries in each block and appends an unmatched tail without padding. Outputs LF line endings.','Name one\nName two\n---\nValue one\nValue two',b21Interleave,'First list, a separator line (---), then second list');
+add('ascii-punctuation-run-audit','Repeated Punctuation Audit','Text','Locate runs of the same ASCII punctuation mark (! ? . , ; :) that repeat two or more times. Use one-based Unicode code point columns and check intentional ellipses manually. The report omits surrounding text.','Looks good!!\nWait...',b21PunctuationRuns,'Paste the draft you want to check');
+add('markdown-hard-break-audit','Markdown Hard Break Candidate Audit','Text','Find trailing spaces and unescaped terminal backslashes that may create visible line breaks. Skips simple fenced code blocks, quote or heading lines, indented code, final lines and blank transitions. It is a source-level audit, not a full Markdown renderer.','First line  \nSecond line\nThird line\\\nFourth line',b21MarkdownBreaks,'Paste Markdown source');
+
+
+
+function csvExpandListCells(source:string){
+ const {settings:[name,separator],csv}=tableParts(source,2),{headers,rows}=boundedComparisonTable(csv);
+ const [field]=comparisonColumns(headers,quoteCsv(name));
+ if(!separator.trim()||[...separator].length>16||/[\u0000\ud800-\udfff]/u.test(separator))throw Error('Enter a visible literal separator of at most 16 characters.');
+ const output:string[][]=[];
+ let chars=0;
+ for(const row of rows){
+  // Check both bounds before accumulating copies of a potentially long row.
+  const stableWidth=row.reduce((n,v,i)=>n+(i===field?0:quoteCsv(v).length),row.length+1);
+  for(const item of row[field].split(separator)){
+   if(output.length>=10000||(chars+=stableWidth+quoteCsv(item).length)>400000)throw Error('The expanded table is too large. Use a smaller input.');
+   output.push(row.map((v,i)=>i===field?item:v));
+  }
+ }
+ return writeTable(headers,output);
+}
+tableTool('csv-expand-list-cells','CSV Expand List Cells','Split one CSV column on a literal separator into one record per item. Other fields are copied, exact item text and empty entries are kept, and row and item order are preserved. Separators inside a cell are always split; there is no secondary quoting syntax. Import untrusted output as literal text.',['List column header','Literal item separator'],'tags\n|\nid,tags\n001,red|blue\n002,green',csvExpandListCells);
+
+function csvAppendGroupShare(source:string){
+ const {settings:[group,value,label],csv}=tableParts(source,3),{headers,rows}=boundedComparisonTable(csv);
+ const [g,v]=comparisonColumns(headers,[group,value].map(quoteCsv).join(','));
+ if(!label.trim()||label.length>80||/[\u0000\ud800-\udfff]/u.test(label)||headers.includes(label))throw Error('Give the result column a new nonblank header of at most 80 characters.');
+ const totals=new Map<string,bigint>();
+ const zero=BigInt(0),one=BigInt(1),hundred=BigInt(100),factor=BigInt(10000),two=BigInt(2);
+ const amounts=rows.map((row,i)=>{
+  const amount=row[v];
+  if(amount.trim()!==amount||!/^\d{1,24}(?:\.\d{1,6})?$/u.test(amount))throw Error('Data record '+(i+1)+' must use a nonnegative decimal with up to 24 whole and six fractional digits.');
+  const [whole,fraction='']=amount.split('.');
+  const exact=BigInt(whole+fraction.padEnd(6,'0'));
+  totals.set(row[g],(totals.get(row[g])??zero)+exact);
+  return exact;
+ });
+ const output=rows.map((row,i)=>{
+  const total=totals.get(row[g])!;
+  if(total===zero)throw Error('Data record '+(i+1)+' belongs to a group with a zero total; its share is undefined.');
+  const scaled=amounts[i]*factor;
+  const units=scaled/total+(scaled%total*two>=total?one:zero);
+  const percentage=(units/hundred).toString()+'.'+(units%hundred).toString().padStart(2,'0');
+  return [...row,percentage];
+ });
+ return writeTable([...headers,label],output);
+}
+tableTool('csv-group-share-column','CSV Group Share Column','Append each amount’s percentage of its exact group total. Accepts nonnegative plain decimals (up to six fractional digits), preserves row order and rounds each percentage half up to two places. Outputs percentage points without a percent sign. Rejects zero-total groups; rounded shares may not sum to 100.00. Import untrusted output as literal text.',['Grouping column header','Amount column header','New percentage header'],'team\nqty\nshare\nteam,qty\nA,1\nA,3\nB,5',csvAppendGroupShare);
+
+function jsonZipArrays(source:string){
+ const root=inspectJsonTree(source),left=root.next.get('left'),right=root.next.get('right');
+ if(root.kind!=='object'||root.next.size!==2||left?.kind!=='array'||right?.kind!=='array')throw Error('Enter a JSON object with exactly two array fields: left and right.');
+ if(left.next.size!==right.next.size)throw Error('Both arrays must have the same number of entries.');
+ const items=new Map<string,InspectedNode>();
+ for(const [key,item] of left.next)items.set(key,{kind:'array',next:new Map([['0',item],['1',right.next.get(key)!]])});
+ return displayJsonTree({kind:'array',next:items});
+}
+list.push({slug:'json-zip-arrays',title:'JSON Zip Arrays',category:'Data & spreadsheets',
+ description:'Pair entries of two equally sized JSON arrays by position. Export an array of two-item pairs. Nested values and numeric digits are retained. This does not match by key, broadcast a single value or pad a shorter array.',
+ label:'JSON object with left and right arrays',sample:'{"left":["small","large"],"right":[12,18]}',
+ run:jsonZipArrays,table:{settings:[],format:'json'}});
+
+
+
 export const everydayTools:readonly Utility[]=list;
 export const everydayCategories=[...new Set(list.map(t=>t.category))];
 const utilityBySlug=new Map(list.map(tool=>[tool.slug,tool]));

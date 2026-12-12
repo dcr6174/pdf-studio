@@ -1,0 +1,8 @@
+11
+00:00:02,500 --> 00:00:03,500
+<B>Écoute</B> <u>encore</u>.
+<font color="green">Keep this color marker.</font>
+
+12
+00:00:04,010 --> 00:00:04,500
+<b><i>తెలుగు మాట</i></b>

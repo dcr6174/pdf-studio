@@ -1,0 +1,18 @@
+import assert from 'node:assert/strict';
+import {batch21DataGuides as guides} from '../lib/batch21-data-guides.ts';
+import {runEverydayTool as run} from '../lib/everyday-tools.ts';
+assert.equal(guides.length,6);
+for(const g of guides)assert.equal(await run(g.tool,g.input),g.expected,g.slug);
+const expand='csv-expand-list-cells',share='csv-group-share-column',zip='json-zip-arrays';
+assert.equal(await run(expand,'tags\n|\ntags\n"|a|"\n'), 'tags\r\n""\r\na\r\n""');
+await assert.rejects(()=>run(expand,'tags\n|\ntags,name\na'),/fields/);
+await assert.rejects(()=>run(expand,'list\n|\nlist\n'+('x|'.repeat(10001))),/too large/);
+await assert.rejects(()=>run(share,'g\nv\npercent\ng,v\nA,0'),/zero total/);
+await assert.rejects(()=>run(share,'g\nv\npercent\ng,v\nA,-2'),/nonnegative decimal/);
+await assert.rejects(()=>run(share,'g\nv\npercent\ng,v,percent\nA,3,0'),/new nonblank header/);
+assert.equal(await run(share,'g\nv\np\ng,v\nA,0.000003\nA,0.000001'),'g,v,p\r\nA,0.000003,75.00\r\nA,0.000001,25.00');
+assert.equal(await run(zip,'{"left":[],"right":[]}'),'[]');
+await assert.rejects(()=>run(zip,'{"left":[1],"right":[]}'),/same number/);
+await assert.rejects(()=>run(zip,'{"left":[],"left":[0],"right":[1]}'),/Repeated/);
+await assert.rejects(()=>run(zip,'{"left":[],"right":[],"other":true}'),/exactly two array fields/);
+console.log('Six exact batch21 data guide cases and malformed-input/bound checks passed.');

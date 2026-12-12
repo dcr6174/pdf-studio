@@ -203,3 +203,23 @@ assert.deepEqual(b20.lumaAlpha(Uint8ClampedArray.from([255,255,255,128,0,0,0,255
 assert.throws(()=>b20.alphaMorphology(maskB20([0]),1,1,'Unknown'));
 assert.throws(()=>b20.lumaAlpha(maskB20([0]),2,1));
 console.log('PASS batch 20 PNG cross-neighborhood opacity morphology and alpha-weighted luma examples.');
+
+const b21=await import('../lib/raster-workflows.ts');
+const px21=(p)=>Uint8ClampedArray.from(p.flat());
+const red21=[255,0,0,255],green21=[0,255,0,255],blue21=[0,0,255,255],clear21=[3,9,7,0],black21=[0,0,0,255],white21=[255,255,255,255];
+const emblem21=px21([[220,30,18,255],[22,180,40,255],[44,54,220,255],clear21]);
+assert.deepEqual(b21.snapThreeColorPalette(emblem21,4,1,['#ff0000','#00ff00','#0000ff']),[1,1,1]);
+assert.deepEqual(emblem21,px21([red21,green21,blue21,[0,0,0,0]]));
+const proof21=px21([[48,48,48,255],[48,48,48,128],[211,211,211,255]]);
+assert.deepEqual(b21.snapThreeColorPalette(proof21,3,1,['#000000','#606060','#ffffff']),[2,0,1]);
+assert.deepEqual(proof21,px21([black21,[0,0,0,128],white21]));
+assert.throws(()=>b21.snapThreeColorPalette(proof21,3,1,['#000000','#FFFFFF','#ffffff']));
+assert.deepEqual(b21.duplicatePngScanlines(px21([red21,green21,red21,green21,green21,blue21,blue21,red21,blue21,red21]),2,5,'Rows'),{width:2,height:5,axis:'rows',groups:[{first:0,last:1,lines:2},{first:3,last:4,lines:2}]});
+assert.deepEqual(b21.duplicatePngScanlines(px21([red21,clear21,[0,0,0,0],green21,green21,blue21,clear21,[0,0,0,0],red21,red21]),5,2,'Columns'),{width:5,height:2,axis:'columns',groups:[{first:1,last:2,lines:2},{first:3,last:4,lines:2}]});
+assert.deepEqual(b21.duplicatePngScanlines(px21([red21]),1,1,'Rows').groups,[]);
+assert.throws(()=>b21.duplicatePngScanlines(px21([red21]),1,1,'Diagonal'));
+assert.deepEqual(b21.samplePngAxis(px21([white21,white21,white21,white21,black21,red21,green21,blue21]),4,2,'Row',1,1,3).pixels,[{x:1,y:1,r:255,g:0,b:0,a:255},{x:2,y:1,r:0,g:255,b:0,a:255},{x:3,y:1,r:0,g:0,b:255,a:255}]);
+assert.deepEqual(b21.samplePngAxis(px21([red21,blue21,green21,clear21,white21,[0,0,0,128],red21,black21]),2,4,'Column',1,0,2).pixels,[{x:1,y:0,r:0,g:0,b:255,a:255},{x:1,y:1,r:0,g:0,b:0,a:0},{x:1,y:2,r:0,g:0,b:0,a:128}]);
+assert.throws(()=>b21.samplePngAxis(new Uint8ClampedArray(4*300),300,1,'Row',0,0,256));
+assert.throws(()=>b21.samplePngAxis(px21([red21]),1,1,'Row',0,1,1));
+console.log('PASS batch 21 palette assignments/ties, duplicate rows/columns, RGBA sampling, geometry and bounds.');

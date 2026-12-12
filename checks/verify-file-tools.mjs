@@ -24,11 +24,15 @@ import {fileTools,runFileTool,searchFileTools} from '../lib/file-tools.ts';
 import {everydayTools} from '../lib/everyday-tools.ts';
 const make=(value,name='sample.txt')=>new File([value],name);
 const run=runFileTool;
-assert.equal(fileTools.length,165);
+assert.equal(fileTools.length,174);
 assert.equal(new Set([...fileTools,...everydayTools].map(t=>t.slug)).size,fileTools.length+everydayTools.length,'all utility routes unique');
 assert.equal(new Set([...fileTools,...everydayTools].map(t=>t.description)).size,fileTools.length+everydayTools.length,'all descriptions unique');
 const browserSamples={
+ 'png-three-color-palette':['.png'],'png-duplicate-scanline-report':['.png'],'png-pixel-line-sampler':['.png'],
  'png-alpha-morphology':['.png'],'png-luma-to-alpha':['.png'],
+ 'pptx-master-artwork-audit':['.pptx'],
+ 'xlsx-gridline-view-audit':['.xlsx'],
+ 'docx-line-numbering-audit':['.docx'],
  'pptx-slide-placeholder-audit':['.pptx'],'xlsx-row-height-audit':['.xlsx'],'docx-direct-hidden-run-audit':['.docx'],
  'png-alpha-edge-fade':['.png'],'png-channel-clipping-audit':['.png'],
  'pptx-layout-usage-audit':['.pptx'],'xlsx-sheet-tab-color-audit':['.xlsx'],'docx-paragraph-border-audit':['.docx'],
@@ -233,3 +237,7 @@ await import('./verify-media-review-b19.mjs');
 
 await import('./verify-office-batch20.mjs');
 await import('./verify-media-local-b20.mjs');
+
+await import('./verify-office-batch21.mjs');
+
+await import('./verify-media-edit-b21.mjs');
