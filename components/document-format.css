@@ -28,3 +28,7 @@
 .menu-tool-icon:has(.document-format), .tool-glyph:has(.document-format) { width: auto; height: auto; background: transparent; border: 0; }
 .utility-mark { display:inline-flex; flex-direction:column; align-items:center; justify-content:center; gap:2px; width:46px; height:46px; border-radius:12px 12px 12px 3px; }
 .utility-mark small { font:750 9px/1.1 system-ui,sans-serif; letter-spacing:.05em; }
+.document-format strong {display:grid;place-items:center;background:var(--format-ink);color:white;font:800 15px/1 system-ui;letter-spacing:0;border-radius:4px;height:22px;width:22px;box-shadow:4px -3px 0 color-mix(in srgb,var(--format-ink) 42%,transparent)}
+.format-picks .document-format {padding:2px;min-width:26px;min-height:26px;border:0;border-radius:5px}
+.format-picks .document-format>span {display:none}
+.format-picks .document-format strong {height:20px;width:20px;box-shadow:2px -2px 0 color-mix(in srgb,var(--format-ink) 36%,transparent)}

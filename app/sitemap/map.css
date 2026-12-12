@@ -1,0 +1,16 @@
+.studio-map{margin:0 auto;padding:var(--ps-8) var(--ps-5) 4rem;max-width:1100px;color:var(--foreground)}
+.studio-map h1{font:700 clamp(2.1rem,5vw,3.4rem)/1.1 var(--font-display);letter-spacing:-.04em;margin:1.5rem 0 .6rem}
+.studio-map p,.studio-map nav{color:var(--muted)}
+.map-search{display:flex;align-items:center;gap:10px;padding-inline:16px;background:var(--card);border:1px solid var(--border);border-radius:var(--radius);margin:1.5rem 0 .8rem}
+.map-search input{width:100%;min-width:0;background:none;color:inherit;border:0;min-height:54px;font-size:1rem}
+.map-search button{display:grid;place-items:center;width:44px;height:44px}
+.studio-map details{margin-block:10px;border:1px solid var(--border);border-radius:var(--radius);background:var(--card)}
+.studio-map summary{cursor:pointer;padding:18px;font:600 1.12rem var(--font-display)}
+.studio-map summary span{float:right;color:var(--muted);font-size:1rem}
+.map-links,.map-support{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,270px),1fr));padding:0 20px 20px;column-gap:24px}
+.map-support{margin-top:32px;row-gap:24px;padding-inline:0}
+.map-support h2{font:600 1.25rem var(--font-display);margin:0 0 12px}
+.studio-map a{display:flex;align-items:center;min-height:44px;text-decoration:none;overflow-wrap:anywhere;padding-block:6px;color:inherit}
+.studio-map a:hover{text-decoration:underline;text-underline-offset:4px}
+.studio-map nav a{display:inline-flex;color:var(--primary)}
+.studio-map .map-hub{color:var(--primary);padding-inline:20px;font-weight:600}

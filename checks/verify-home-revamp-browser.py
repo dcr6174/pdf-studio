@@ -50,7 +50,7 @@ def verify(browser):
     expect(page.get_by_role("button", name="Choose a file", exact=True)).to_have_count(1)
     expect(page.get_by_role("region", name="Browse by collection")).to_have_count(0)
     save(page, "PDF-Studio-Homepage-Desktop.png")
-    expect(page.get_by_role("region", name="Convert a PDF").get_by_role("link")).to_have_count(4)
+    expect(page.get_by_role("region", name="Convert a PDF").get_by_role("link")).to_have_count(8)
     search = page.get_by_role("searchbox", name="Search tools")
     page.get_by_role("button", name="Find a tool").click()
     expect(search).to_be_focused()
@@ -158,7 +158,7 @@ def verify(browser):
             box = card.bounding_box()
             assert box and box["width"]>0 and box["x"]>=0 and box["x"]+box["width"]<=width+1,box
         assert 44<=state["choose"]["height"] and state["choose"]["width"]<=190,state
-        assert state["sponsor"]["top"] >= state["popular"]["bottom"]-1, state
+        assert state["sponsor"]["bottom"] <= state["popular"]["top"]+1, state
         assert state["drop"]["bottom"] < state["popular"]["top"], state
         assert state["study"]["left"] >= state["intro"]["right"]-1, state
         if pixels==390:

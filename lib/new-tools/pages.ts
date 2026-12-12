@@ -2,7 +2,7 @@ import {brandDownloadName} from '../export-filename';
 import {PDFDocument,PDFName,PDFArray,PDFDict,PDFRef,PDFRawStream,PDFString,PDFHexString,decodePDFRawStream,rgb,degrees} from 'pdf-lib';
 import JSZip from 'jszip';
 import type {NewTool} from './types';
-import {openPdf,pdfResult,num,inRange,pageList,hexColor,stem,MM,PAGE_SIZES} from './shared';
+import {preparePageForEmbedding,openPdf,pdfResult,num,inRange,pageList,hexColor,stem,MM,PAGE_SIZES} from './shared';
 
 const addBlankPages:NewTool={
  id:'add-blank-pages',action:'Add blank pages',
@@ -134,6 +134,7 @@ const addMargins:NewTool={
    const src=doc.getPage(i),b=src.getCropBox(),rot=((src.getRotation().angle%360)+360)%360;
    const u=sideMap(m,rot),aw=b.width-u.l-u.r,ah=b.height-u.t-u.b;
    if(aw<=20||ah<=20)throw new Error('The margins leave no room for the content. Use smaller margins.');
+   preparePageForEmbedding(src);
    const k=Math.min(aw/b.width,ah/b.height),embedded=await out.embedPage(src,{left:b.x,bottom:b.y,right:b.x+b.width,top:b.y+b.height}),page=out.addPage([b.width,b.height]);
    const dw=b.width*k,dh=b.height*k;
    page.drawPage(embedded,{x:u.l+(aw-dw)/2,y:u.b+(ah-dh)/2,width:dw,height:dh});

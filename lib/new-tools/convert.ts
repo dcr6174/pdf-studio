@@ -2,7 +2,7 @@ import {brandDownloadName} from '../export-filename';
 import {PDFDocument,PDFName} from 'pdf-lib';
 import JSZip from 'jszip';
 import type {NewTool} from './types';
-import {openPdf,pdfResult,textResult,num,inRange,PAGE_SIZES} from './shared';
+import {preparePageForEmbedding,openPdf,pdfResult,textResult,num,inRange,PAGE_SIZES} from './shared';
 import {renderer} from '../pdf-client';
 
 type Line={text:string;size:number;y:number};
@@ -234,6 +234,7 @@ const booklet:NewTool={
  ],
  async run({bytes,v}){
   const src=await openPdf(bytes),n=src.getPageCount(),total=Math.ceil(n/4)*4;
+  src.getPages().forEach(preparePageForEmbedding);
   const out=await PDFDocument.create(),emb=await out.embedPdf(src,Array.from({length:n},(_,i)=>i)),gap=num(v,'gap')*72/25.4;
   const first=src.getPage(0).getSize(),sheet=String(v.sheet);
   let W=first.width*2+gap,H=first.height;

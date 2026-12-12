@@ -1,4 +1,5 @@
 'use client';
+import {downloadLocal} from '@/lib/download-local';
 import {UtilityMark} from './utility-mark';
 import {useEffect,useRef,useState} from 'react';
 import {ArrowLeft,ArrowRight,ArrowLeftRight,Clipboard,Download,FileUp,FlaskConical,LockKeyhole,RotateCcw} from 'lucide-react';
@@ -50,6 +51,7 @@ export function FileUtilityWorkspace({slug}:{slug:string}){
  const pdfReview=resourceAudit||slug==='pdf-annotation-inventory'||slug==='pdf-form-structure-compare';
  const orderedPair=srtRevision||wavPcm||compareHeaders||compareSrt||slug==='pdf-form-structure-compare';
  const [options,setOptions]=useState<Record<string,string>>(()=>tool?defaultFileValues(tool):{});
+ const [dragging,setDragging]=useState(false);
  const [files,setFiles]=useState<File[]>([]),[result,setResult]=useState<FileResult|null>(null),[error,setError]=useState(''),[busy,setBusy]=useState(false),[notice,setNotice]=useState('');
  const resultPreview=useRef<HTMLImageElement>(null);
  useEffect(()=>{
@@ -69,7 +71,10 @@ export function FileUtilityWorkspace({slug}:{slug:string}){
  }
  async function process(next:File[],values=options){
   const current=++request.current;setBusy(true);setError('');setNotice('');setResult(null);
-  try{const value=await runFileTool(slug,next,values);if(current===request.current)setResult(value);}
+  try{const value=await runFileTool(slug,next,values);if(current===request.current){
+    setResult(value);
+    requestAnimationFrame(()=>{if(current===request.current&&matchMedia('(max-width: 710px)').matches)output.current?.closest('.everyday-pane')?.scrollIntoView({block:'nearest'});});
+   }}
   catch(e){if(current===request.current)setError(e instanceof Error?e.message:'Could not process the files.');}
   finally{if(current===request.current)setBusy(false);}
  }
@@ -81,7 +86,10 @@ export function FileUtilityWorkspace({slug}:{slug:string}){
  function download(){
   if(!result)return;
   const blob=result.download??new Blob([result.summary],{type:'text/plain;charset=utf-8'});
-  const url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download=result.filename??'pdf-studio-'+slug+'.txt';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);setNotice('Download started.');
+  const current=request.current;
+  void downloadLocal(blob,result.filename??'pdf-studio-'+slug+'.txt').then(status=>{if(current===request.current)setNotice(status);}).catch(()=>{
+    if(current===request.current)setNotice('Could not start a download. Check your storage and try again.');
+  });
  }
  const imagePreview=rasterEffect&&result?.download?.type==='image/png'&&
   // eslint-disable-next-line @next/next/no-img-element -- This private Blob is displayed locally, never passed to a server optimizer.
@@ -89,7 +97,7 @@ export function FileUtilityWorkspace({slug}:{slug:string}){
  return <section className="everyday-workspace" aria-labelledby="utility-title">
   <Link className="everyday-back" href="/utilities"><ArrowLeft size={19} aria-hidden="true"/> All utilities</Link>
   <header className="everyday-workspace-head"><div><p className="everyday-eyebrow">Files / Utility</p><UtilityMark slug={slug} title={tool.title} category="Files"/><h1 id="utility-title">{tool.title}</h1><p>{tool.description}</p></div><span className="everyday-local"><LockKeyhole size={16} aria-hidden="true"/> Runs on this device</span></header>
-  <form className="everyday-editor" onSubmit={e=>{e.preventDefault();if(validFileCount(tool,files.length)&&!busy)void process(files);}}>
+  <form className="everyday-editor" aria-busy={busy} onSubmit={e=>{e.preventDefault();if(validFileCount(tool,files.length)&&!busy)void process(files);}}>
    <div className="everyday-pane"><div className="everyday-pane-header"><span className="everyday-step" aria-hidden="true">01</span><h2>{pngMask?'Choose source and mask PNGs':wavPair?'Choose left and right mono WAVs':wavOverlay?'Choose base and overlay WAVs':wavPunch?'Choose base and replacement WAVs':atlas?'Choose the texture atlas files':captionReplace?'Choose subtitles and script':'Choose '+fileCountLabel(tool)}</h2><button type="button" className="everyday-button everyday-sample" onClick={()=>{const next=tool.sample(),defaults=defaultFileValues(tool);setOptions(defaults);if(pngMask||captionReplace||atlas||wavOverlay||wavPair||wavPunch)setPair([next[0],next[1]]);reset(next);void process(next,defaults);}}><FlaskConical size={16} aria-hidden="true"/> Try sample</button></div>
     <div className="everyday-pane-content">
      {pngMask?<><input ref={input} aria-label="Source PNG" type="file" accept=".png,image/png" hidden onChange={e=>{const file=e.target.files?.[0];if(file)choosePair(0,file);e.target.value='';}}/>
@@ -109,8 +117,14 @@ export function FileUtilityWorkspace({slug}:{slug:string}){
      <button type="button" className="everyday-file-picker caption-source-picker" onClick={()=>replaceInput.current?.click()}><strong>Choose edited script</strong><span>{pair[1]?.name??'UTF-8 TXT · up to 2 MiB'}</span></button>
      <p>Start each script block with <code>Cue 1</code> (use its original cue number), then add the new text on the next line. Separate blocks with a blank line.</p></>:<>
      <input ref={input} type="file" accept={rasterPng?'.png,image/png':imageDeclaration??officeExtension??(wavEdit?'.wav,audio/wav':pdfEdit||pdfReview||slug==='pdf-print-bleed-audit'?'.pdf,application/pdf':(slug==='docx-page-setup-audit'||slug==='docx-structured-to-pdf'||slug==='docx-to-markdown')?'.docx':(slug==='png-metadata-audit'||pngProduction)?'.png,image/png':slug==='jpeg-exif-audit'?'.jpeg,.jpg,image/jpeg':mp4Inspect?'.mp4,video/mp4':(captionDrift||captionGaps||slug==='subtitle-offset'||slug==='srt-reading-load'||compareSrt||srtRevision||srtWrap||cueIndex||srtIds||srtTimingReport||srtShiftSuffix||srtStyleAudit||srtSoundOnly||srtStripEmphasis||srtToLrc||srtGrid||srtDuplicates||srtRenumber||srtSort||speakerLabels||captionExcerpt||slug==='srt-merge-repeated')?'.srt,application/x-subrip':undefined)} multiple={(tool.maxCount??tool.count)>1} hidden onChange={e=>{const selected=Array.from(e.target.files??[]);if(selected.length)choose(selected);e.target.value='';}}/>
-     <button type="button" className="everyday-file-picker" onClick={()=>input.current?.click()}><FileUp size={28} aria-hidden="true"/><strong>{files.length?((tool.maxCount??tool.count)>1?'Choose different files':'Choose a different file'):(tool.maxCount??tool.count)>1?'Select files':'Select file'}</strong><span>Up to {mp4Inspect?'2 GiB':tool.maxBytes/1048576+' MiB'} per file{tool.maxBatchBytes?' · '+tool.maxBatchBytes/1048576+' MiB total':''}</span></button>
-     {files.length>0&&<ul className="everyday-file-list">{files.map((f,i)=><li key={i}><strong>{orderedPair&&i<2?(compareSrt?(i===0?'First track: ':'Second track: '):(i===0?'Reference: ':'Candidate: ')):''}{f.name}</strong><span>{f.size.toLocaleString()} bytes</span></li>)}</ul>}
+     <button type="button" className="everyday-file-picker" data-drag={dragging}
+       onDragOver={e=>{e.preventDefault();if(!busy)setDragging(true);}}
+       onDragLeave={()=>setDragging(false)} onDrop={e=>{e.preventDefault();setDragging(false);if(busy)return;
+        const next=Array.from(e.dataTransfer.files);
+        if(!validFileCount(tool,next.length)){setError('Choose '+fileCountLabel(tool)+' to continue. Your current selection is unchanged.');return;}
+        choose(next);
+       }} onClick={()=>input.current?.click()}><FileUp size={28} aria-hidden="true"/><strong>{files.length?((tool.maxCount??tool.count)>1?'Choose different files':'Choose a different file'):(tool.maxCount??tool.count)>1?'Select files':'Select file'}</strong><span>Up to {mp4Inspect?'2 GiB':tool.maxBytes/1048576+' MiB'} per file · Drop here or browse{tool.maxBatchBytes?' · '+tool.maxBatchBytes/1048576+' MiB total':''}</span></button>
+     {files.length>0&&<ul className="everyday-file-list">{files.map((f,i)=><li key={i}><strong>{orderedPair&&i<2?(compareSrt?(i===0?'First track: ':'Second track: '):(i===0?'Reference: ':'Candidate: ')):''}{f.name}</strong><span>{f.size.toLocaleString()} bytes</span>{!pngMask&&!captionReplace&&!atlas&&!wavPair&&!wavOverlay&&!wavPunch&&<button type="button" className="ps-remove" aria-label={'Remove '+f.name} disabled={busy} onClick={()=>reset(files.filter((_,n)=>n!==i))}>Remove</button>}</li>)}</ul>}
      {orderedPair&&files.length===2&&<button type="button" className="everyday-button" onClick={()=>reset([files[1],files[0]])}><ArrowLeftRight size={16} aria-hidden="true"/> {compareSrt?'Swap first and second tracks':'Swap reference and candidate'}</button>}
      {files.length>0&&!validFileCount(tool,files.length)&&<p>Select {fileCountLabel(tool)} together.</p>}</>}
      {!!tool.fields?.length&&<fieldset className="file-utility-settings"><legend>Requirements</legend>{tool.fields.map(f=>{
@@ -120,7 +134,7 @@ export function FileUtilityWorkspace({slug}:{slug:string}){
      {error&&<p role="alert" className="everyday-error">{error}</p>}
     </div><div className="everyday-pane-actions"><button type="button" className="everyday-button" disabled={!files.length&&!pair.some(Boolean)&&!error} onClick={()=>{setPair([null,null]);reset();}}><RotateCcw size={16} aria-hidden="true"/> Clear</button><button type="submit" className="everyday-button everyday-run" disabled={busy||!validFileCount(tool,files.length)}>{busy?'Processing…':runLabels[slug]??'Run tool'} <ArrowRight size={18} aria-hidden="true"/></button></div>
    </div>
-   <div className="everyday-pane everyday-output" aria-busy={busy}><div className="everyday-pane-header"><span className="everyday-step" aria-hidden="true">02</span><h2><label htmlFor="file-utility-output">Result</label></h2></div><div className="everyday-pane-content"><textarea id="file-utility-output" ref={output} readOnly value={result?.summary??''} placeholder="Your result will appear here."/>{imagePreview}</div><div className="everyday-pane-actions"><button type="button" className="everyday-button" disabled={!result} onClick={()=>void copy()}><Clipboard size={16} aria-hidden="true"/> Copy report</button><button type="button" className="everyday-button" disabled={!result} onClick={download}><Download size={16} aria-hidden="true"/> {result?.download?(pdfEdit?'Download PDF':rasterPng?(pngLineReports||pngGridReport||slug==='png-alpha-center'||slug==='png-alpha-histogram'||slug==='png-alpha-islands'||slug==='png-brightness-histogram'?'Download JSON report':'Download PNG'):wavEdit?((wavPolarityAudit||wavJump||wavHistogram||wavFlatline||wavPcm||wavLoop||wavBias||onsetAudit||zeroCut)?'Download JSON report':slug==='wav-split-at-time'?'Download ZIP':'Download WAV'):atlas?'Download frame ZIP':slug==='png-print-resolution'?'Download PNG':(slug==='png-transparent-margin-audit'||imageDeclaration)?'Download JSON report':slug==='pptx-slide-outline'?'Download outline':slug==='pptx-speaker-notes-export'?'Download notes':(slug==='xlsx-stored-values-to-csv'||cueIndex)?'Download CSV':(officeExtension||mp4Inspect||srtRevision||srtIds||srtTimingReport||srtStyleAudit||speakerLabels||captionGaps||pdfReview||slug==='srt-reading-load'||slug==='pdf-print-bleed-audit'||compareSrt)?'Download JSON report':(captionReplace||captionExcerpt||captionDrift||srtWrap||srtShiftSuffix||srtSoundOnly||srtStripEmphasis||srtGrid||srtDuplicates||srtRenumber||srtSort||slug==='srt-merge-repeated')?'Download SRT':srtToLrc?'Download LRC':slug==='docx-structured-to-pdf'?'Download PDF':slug==='docx-to-markdown'?'Download Markdown':'Download file'):'Download report'}</button></div></div>
+   <div className="everyday-pane everyday-output" data-ready={!!(result)} aria-busy={busy}><div className="everyday-pane-header"><span className="everyday-step" aria-hidden="true">02</span><h2><label htmlFor="file-utility-output">Result</label></h2>{result&&<span className="ps-result-kind">{result.download?(result.filename?.split('.').at(-1)?.toUpperCase()??'File')+' · '+result.download.size.toLocaleString()+' bytes':'Report ready'}</span>}</div><div className="everyday-pane-content"><textarea id="file-utility-output" ref={output} readOnly value={result?.summary??''} placeholder="Your result will appear here."/>{imagePreview}</div><div className="everyday-pane-actions"><button type="button" className="everyday-button" disabled={!result} onClick={()=>void copy()}><Clipboard size={16} aria-hidden="true"/> Copy report</button><button type="button" className="everyday-button" disabled={!result} onClick={download}><Download size={16} aria-hidden="true"/> {result?.download?(pdfEdit?'Download PDF':rasterPng?(pngLineReports||pngGridReport||slug==='png-alpha-center'||slug==='png-alpha-histogram'||slug==='png-alpha-islands'||slug==='png-brightness-histogram'?'Download JSON report':'Download PNG'):wavEdit?((wavPolarityAudit||wavJump||wavHistogram||wavFlatline||wavPcm||wavLoop||wavBias||onsetAudit||zeroCut)?'Download JSON report':slug==='wav-split-at-time'?'Download ZIP':'Download WAV'):atlas?'Download frame ZIP':slug==='png-print-resolution'?'Download PNG':(slug==='png-transparent-margin-audit'||imageDeclaration)?'Download JSON report':slug==='pptx-slide-outline'?'Download outline':slug==='pptx-speaker-notes-export'?'Download notes':(slug==='xlsx-stored-values-to-csv'||cueIndex)?'Download CSV':(officeExtension||mp4Inspect||srtRevision||srtIds||srtTimingReport||srtStyleAudit||speakerLabels||captionGaps||pdfReview||slug==='srt-reading-load'||slug==='pdf-print-bleed-audit'||compareSrt)?'Download JSON report':(captionReplace||captionExcerpt||captionDrift||srtWrap||srtShiftSuffix||srtSoundOnly||srtStripEmphasis||srtGrid||srtDuplicates||srtRenumber||srtSort||slug==='srt-merge-repeated')?'Download SRT':srtToLrc?'Download LRC':slug==='docx-structured-to-pdf'?'Download PDF':slug==='docx-to-markdown'?'Download Markdown':'Download file'):'Download report'}</button></div></div>
   </form>
   <p role="status" className="everyday-notice">{notice||(result?'Result ready.':'')}</p>
   {pngGridReport&&<p className="everyday-privacy">Use a still PNG up to 4,096 pixels on either side and 4,194,304 pixels total. {slug==='png-alpha-mirror-audit'?'A pair is reported only when the alpha difference exceeds the tolerance. Bounds use zero-based inclusive coordinates.':slug==='png-channel-clipping-audit'?'Low and high thresholds include equality. The same pixel may count in multiple RGB channels. Translucent RGB may round during decoding.':'Minimum alpha includes equality.'} The JSON has measurements, not image bytes.</p>}

@@ -1,5 +1,8 @@
 import type {CSSProperties} from 'react';
 import {
+  FileSpreadsheet, FileType2, FileCode2, Presentation, FileSearch, FileMusic, Captions, Timer, Gauge, ClipboardList,
+  Binary, Weight, Droplet, Route, Coins, Landmark, HandCoins, ListChecks, Diff, Languages, Regex, SquareCode,
+  Mail, Phone, FilePenLine, Sun, Sigma, BookOpen, FileImage, FolderSearch, Stamp, Paperclip, LayoutGrid, BookMarked,
   Archive, AudioLines, BadgePercent, Barcode, Braces, CalendarDays, Calculator, ChartColumn, Clock, Code2,
   Crop, FileText, Film, Fingerprint, GraduationCap, Image, Link, LockKeyhole, Maximize2, Minimize2, Music,
   CaseUpper,CaseLower,CaseSensitive,Heading,LetterText, ListOrdered,AlignLeft,ArrowDownAZ,ArrowUpDown,TextCursorInput,WrapText,RemoveFormatting,CopyMinus,
@@ -10,6 +13,27 @@ import {toolIcons} from '@/lib/tool-icons';
 import './studio-glyph.css';
 
 const symbols: [RegExp, typeof Type][] = [
+  [/^docx/, FileType2], [/^(xlsx|xls-)/, FileSpreadsheet], [/^pptx/, Presentation],
+  [/^(srt|vtt)|subtitle|caption/, Captions], [/^wav-.*(mixer|stereo|mono|gain|channel)/, FileMusic],
+  [/easing|^css-/, SquareCode], [/png-.*(grid|mask|tile|stripe|sheet)/, LayoutGrid], [/jpeg|webp|svg-|^png-/, FileImage],
+  [/markdown|^md-|^html-/, FileCode2], [/^(pdf-.*(audit|inventory|inspector)|pdf-(info|page|document))/,FileSearch],
+  [/^csv-.*(diff|compare|reconcile)/,Diff], [/^csv-.*(verify|check|missing|duplicate|valid|audit)/,ListChecks],
+  [/^json-.*(pointer|path|schema)/, Network], [/^json-.*(diff|compare)/,Diff], [/^json-.*(sort|keys)/,ArrowDownAZ],
+  [/^pdf-.*(edit|set|add)/,FilePenLine], [/^pdf-.*(count|reading)/,BookOpen],
+  [/miles|nautical|length|kilomet|millimet|inches|feet|metres|yard|acres|hectare|square-|cubic-/, Ruler],
+  [/(bytes?|bits?|kib|mib|gib|mb|gb|kb|hex|decimal|binary|octal|base64|base32|unicode)-/,Binary],
+  [/litre|gallon|fluid|pint|quart|cup-|spoon|purity/,Droplet], [/gram|pounds|mass|ounces|carat|tonne/,Weight],
+  [/speed|mph|kph|rpm|knots|pace|pressure|pascal|joule|watt/,Gauge], [/day|month|years|week|age-|calendar/,CalendarDays],
+  [/timestamp|seconds|time-|millis|duration/,Timer], [/price|rupee|currency|income|balance|inflation|salary|amount|expense|budget|gst/, Coins],
+  [/tax|loan|mortgage|emi-|principal|compound|interest|deposit/,Landmark], [/cost|profit|revenue|investment|saving|discount|payment|sip-|share/,HandCoins],
+  [/extract-email|inbox|mail|recipient/,Mail],[/phone|contact/,Phone],[/ip(v|-)4|subnet/,Network],
+  [/compare|diff|change-|contrast-check/,Diff],[/regexp?|match-|pattern/,Regex],[/language|translate|diacritic/,Languages],
+  [/remove-|strip-|delete-/,RemoveFormatting],[/sort-|order-/,ArrowDownAZ],[/alpha|color|rgb|hsl|gradient/,Palette],
+  [/filter|sheet-|planning|plan-|task|checklist|packing|tracker|schedule|audit|inventory/,ClipboardList],
+  [/count|line-|paragraph|wrap|spaces|tabs|indent|whitespace|quote|join-|split-|word-|comma|prefix|suffix|list-/,ListOrdered],
+  [/folder|filename|directory/,FolderSearch],[/route|mileage|travel|distance/,Route],[/stamp|watermark/,Stamp],
+  [/sign|signature/,Signature],[/attach/,Paperclip],[/bookmark/,BookMarked],[/brightness|daylight|exposure/,Sun],
+  [/standard-deviation|mean|mode|fraction|number|sum-|math|equation|ratio|probability/,Sigma],
   [/qr-/, QrCode], [/barcode/, Barcode], [/temperature|celsius|fahrenheit|kelvin/, Thermometer],
   [/json|yaml/, Braces], [/csv|excel|xlsx|spreadsheet/, Table2], [/hash|sha-|fingerprint/, Fingerprint],
   [/url|link/, Link], [/tempo|music/, Music], [/wave|peak|stereo/, Waves], [/audio|wav/, AudioLines],
@@ -29,9 +53,13 @@ const presets:Record<string,[number,typeof Type, string?]>={
   'line-counter':[319,ListOrdered],'word-counter':[198,LetterText],'character-counter':[262,TextCursorInput],
   'sort-lines':[219,ArrowDownAZ],'remove-duplicate-lines':[338,CopyMinus],'remove-empty-lines':[353,RemoveFormatting],
   'reverse-lines':[187,ArrowUpDown],'trim-lines':[142,AlignLeft],'join-lines':[271,WrapText],
+  'native-text':[259,FilePenLine], 'pdf-to-handwriting':[315,PenLine], 'sign-pdf':[332,Signature],
+  'merge-pdf':[259,FileText],'split-pdf':[24,Scissors],'compress-pdf':[160,Minimize2],
+  'pdf-to-word':[218,FileText,'W'],'word-to-pdf':[218,FileText,'W'],'pdf-to-spreadsheet':[151,Table2,'X'],
+  'pdf-to-powerpoint':[12,Presentation,'P'],'images-to-pdf':[358,Image],
   merge:[259, FileText], split:[24,Scissors], compress:[160,Minimize2], word:[218,FileText,'W'],
   docx:[218,FileText,'W'], xlsx:[151,Table2,'X'], sheet:[151,Table2,'X'], pptx:[12,FileText,'P'],
-  edit:[277,PenLine], 'native-text':[258,Type], sign:[331,Signature], images:[358,Image],
+  edit:[277,PenLine],  sign:[331,Signature], images:[358,Image],
   jpg:[35,Image], png:[188,Image], 'image-resizer':[192,Maximize2], 'video-to-gif':[347, Play],
   'json-formatter':[232,Braces], 'weighted-grade':[276,GraduationCap], 'image-compressor':[158,Minimize2],
 };
@@ -41,12 +69,13 @@ const hues=[215,260,173,327,24,282,148,193,355,228];
 export function StudioGlyph({id, category='', size=48}:{id:string; category?:string; size?:number}) {
   const hash=Array.from(id).reduce((n,c)=>(n*31+c.charCodeAt(0))%997,0);
   const [hue,Icon,letter]=presets[id] ?? [hues[hash%hues.length],toolIcons[id] ??
-    symbols.find(([re])=>re.test(id+' '+category.toLowerCase()))?.[1] ?? FileText];
+    symbols.find(([re])=>re.test(id))?.[1] ??
+    (/^pdf|pdf$/.test(id)?FileSearch:/^(audio|media)/.test(category)?AudioLines:category==='creative'?WandSparkles:category==='image'?Image:category==='business'?ReceiptText:category==='planning'?Calculator:LetterText)];
   return <span className="studio-glyph" aria-hidden="true" data-art={id}
     style={{'--hue':hue,'--glyph-size':size+'px'} as CSSProperties}>
     <span className="art-sheet"/>
     <span className="art-face">
-      {id==='merge'?<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.3" strokeLinecap="round" strokeLinejoin="round">
+      {(id==='merge'||id==='merge-pdf')?<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.3" strokeLinecap="round" strokeLinejoin="round">
         <path d="m7 8 5-5 5 5M12 3v7c0 5-7 5-7 11m7-11c0 5 7 5 7 11"/></svg> :
         letter ? <strong>{letter}</strong> : <Icon size={25} strokeWidth={2.15}/>}
     </span>

@@ -180,3 +180,34 @@
  .everyday-page .everyday-mobile-live{display:flex;justify-content:space-between;align-items:baseline;gap:8px 16px;flex-wrap:wrap;line-height:1.4;margin:12px 0 0;padding:10px 12px;border:1px solid var(--ek-border);border-radius:13px;background:var(--ek-output);color:var(--ek-text);overflow-wrap:anywhere}
  .everyday-mobile-live strong{font-size:1.2rem;font-variant-numeric:tabular-nums}
 }
+
+/* Shared result state across text, calculators and local file tools. */
+.everyday-page .everyday-workspace-head {background:var(--ps-panel);border:1px solid var(--ps-keyline);border-radius:var(--ps-sheet);padding:clamp(16px,2.3vw,28px);margin-block:16px 22px}
+.everyday-page .everyday-workspace-head>div:first-child {display:grid;align-items:center;column-gap:16px;grid-template-columns:auto minmax(0,1fr);text-align:left}
+.everyday-page .everyday-workspace-head .studio-glyph{grid-column:1;grid-row:1/4;margin:0}
+.everyday-page .everyday-workspace-head>div:first-child>:not(.studio-glyph){grid-column:2;margin:0;max-width:74ch}
+.everyday-page .everyday-workspace-head>div:first-child>h1{margin-block:4px 6px;font-size:clamp(1.45rem,2.8vw,2.25rem);letter-spacing:-.027em}
+.everyday-page .everyday-workspace-head p:last-child{font-size:.97rem}
+.everyday-page .everyday-pane{border-radius:var(--radius);position:relative}
+.everyday-page .everyday-pane:focus-within{border-color:var(--ps-focus)}
+.everyday-page .everyday-output[data-ready=true]{border-color:var(--ps-success)}
+.everyday-page .everyday-pane-header{flex-wrap:wrap;gap:8px}
+.everyday-page .everyday-pane-header .ps-result-kind{color:var(--ps-success);font-weight:650;margin-left:auto;font-size:var(--ps-caption);overflow-wrap:anywhere}
+.everyday-page .everyday-output[data-ready=true] .everyday-step{color:var(--ps-success);background:color-mix(in srgb,var(--success) 9%,var(--ps-panel))}
+.everyday-page .everyday-file-picker[data-drag=true]{outline:3px solid var(--ps-focus);background:var(--ps-tint)}
+.everyday-page .everyday-file-list li{flex-wrap:wrap;gap:6px;overflow-wrap:anywhere}
+.everyday-page .everyday-file-list strong{min-width:0}
+.everyday-page .ps-remove{min-height:44px;padding-inline:8px;background:transparent;color:var(--ps-error);font-size:var(--ps-small)}
+.everyday-page .everyday-button {min-height:44px;border-radius:var(--radius-sm)}
+.everyday-page .everyday-pane-actions{gap:8px;flex-wrap:wrap}
+.everyday-page .everyday-error{border-inline-start:3px solid var(--ps-error);padding-inline:12px}
+.everyday-page .everyday-notice:empty{min-height:0}
+.everyday-page .everyday-workspace-head .studio-glyph .art-sheet{grid-column:auto}
+@media(max-width:600px){
+ .everyday-page .everyday-workspace-head>div:first-child{column-gap:12px}
+ .everyday-page .everyday-workspace-head .studio-glyph{grid-row:1/3}
+ .everyday-page .everyday-workspace-head>div:first-child>p:last-child{grid-column:1/-1;margin-top:6px}
+ .everyday-page .everyday-pane-header{padding:14px}
+ .everyday-page .everyday-pane-actions{padding-inline:12px}
+ .everyday-page .everyday-local{font-size:var(--ps-caption)}
+}

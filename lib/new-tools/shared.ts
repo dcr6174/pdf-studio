@@ -60,3 +60,11 @@ export function boxOrigin(p:PDFPage,cx:number,cy:number,w:number,h:number,visAng
  const rot=norm(p.getRotation().angle),angle=visAng+rot,t=angle*Math.PI/180,[ux,uy]=visualToPage(p,cx,cy);
  return {x:ux-(w/2*Math.cos(t)-h/2*Math.sin(t)),y:uy-(w/2*Math.sin(t)+h/2*Math.cos(t)),angle};
 }
+
+/** Empty pages may legally omit /Contents. pdf-lib needs a stream to embed one as a Form XObject. */
+export function preparePageForEmbedding(page: PDFPage) {
+ if (page.node.Contents() === undefined) {
+  const context=page.doc.context;
+  page.node.addContentStream(context.register(context.stream('q Q\n')));
+ }
+}

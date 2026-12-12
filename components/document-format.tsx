@@ -12,7 +12,7 @@ export type DocumentFormatName = keyof typeof formats;
 const pairs: Record<string, readonly [DocumentFormatName, DocumentFormatName]> = {
   'pptx-visual-to-pdf': ['PPTX', 'PDF'], 'docx-structured-to-pdf': ['DOCX', 'PDF'],
   'docx-to-markdown': ['DOCX', 'MD'], 'xlsx-stored-values-to-csv': ['XLSX', 'CSV'],
-  word: ['PDF', 'DOCX'], xlsx: ['PDF', 'XLSX'], pptx: ['PDF', 'PPTX'],
+  scan:['Images','PDF'], word: ['PDF', 'DOCX'], xlsx: ['PDF', 'XLSX'], pptx: ['PDF', 'PPTX'],
   jpg: ['PDF', 'JPG'], png: ['PDF', 'PNG'], images: ['Images', 'PDF'],
   docx: ['DOCX', 'PDF'], sheet: ['XLSX', 'PDF'], 'pptx-text-to-pdf': ['PPTX', 'PDF'],
   html: ['PDF', 'HTML'], epub: ['PDF', 'EPUB'], ebook: ['EPUB', 'PDF'],
@@ -27,8 +27,9 @@ export function getDocumentFormats(id: string) {
 
 export function DocumentFormat({format}: {format: DocumentFormatName}) {
   const Icon = formats[format];
+  const letter = ({DOCX:'W',XLSX:'X',PPTX:'P'} as Partial<Record<DocumentFormatName,string>>)[format];
   return <span className="document-format" data-format={format} aria-hidden="true">
-    <Icon size={21} strokeWidth={1.8}/><span>{format}</span>
+    {letter?<strong>{letter}</strong>:<Icon size={21} strokeWidth={1.8}/>}<span>{format}</span>
   </span>;
 }
 

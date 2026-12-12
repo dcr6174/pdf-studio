@@ -108,9 +108,9 @@ const byHref = new Map<string, HomeTool>();
 for (const tool of entries) if (!byHref.has(tool.href)) byHref.set(tool.href, tool);
 export const homeTools = [...byHref.values()];
 export const featuredTools = [
-  '/tools/merge-pdf', '/tools/split-pdf', '/tools/compress-pdf', '/tools/pdf-to-word',
+  '/tools/edit-pdf-text', '/tools/merge-pdf', '/tools/compress-pdf', '/tools/pdf-to-word',
   pdfEntries.find(t=>t.pdfId==='edit')!.href, '/tools/sign-pdf','/tools/images-to-pdf','/lab/image-resizer',
-  '/tools/pdf-to-jpg','/utilities/json-formatter', '/media/video-to-gif', '/planning/weighted-grade',
+  '/tools/split-pdf','/utilities/json-formatter', '/media/video-to-gif', '/planning/weighted-grade',
 ].map(href => byHref.get(href)!);
 
 export function findHomeTools(query: string) {

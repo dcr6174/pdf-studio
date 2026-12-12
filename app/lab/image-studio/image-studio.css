@@ -47,3 +47,5 @@
 @media(max-width:560px){.image-hub-main{padding:12px 14px 45px}.image-hub-hero{border-radius:19px;padding:30px 20px}.image-hub-hero h1{font-size:39px}.image-hub-visual{height:185px}.image-hub-card{height:154px;width:200px;border-width:7px}.image-hub-slider{bottom:0;font-size:10px}.image-hub-popular{margin:24px 0 40px}.image-hub-grid{grid-template-columns:1fr}.image-hub-section-head{gap:10px}.image-hub-section-head h3{font-size:20px}.image-hub-tool{min-height:90px}.image-hub-footer{padding:18px}}
 @keyframes lab-image-wobble{50%{transform:translate(-17px,-5px) rotate(-4deg)}}
 @media(prefers-reduced-motion:reduce){.lab-image-hub *, .lab-image-hub *::before,.lab-image-hub *::after{animation:none!important;transition:none!important}.image-hub-tool:hover{transform:none}}
+
+.image-hub-main p a {text-decoration:underline;text-underline-offset:3px}

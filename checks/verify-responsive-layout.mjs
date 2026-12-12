@@ -57,7 +57,7 @@ for(const tool of ['create','markdown','create-form']){
 console.log('PASS: 10 viewport breakpoint checks, narrow-phone width budget, optional sorting and single action controls, and main-page writing inputs for all 3 creation tools. CSS/SSR checks; physical browser geometry and touch are not simulated.');
 
 
-// Sponsor inventory is a single normal-flow panel after the main catalogue.
+// Sponsor inventory is a single normal-flow panel inside the hero.
 const sponsorCSS=postcss.parse(await readFile('components/sponsor-slots.css','utf8'));
 function columnsAt(width){
  let columns;
@@ -70,5 +70,5 @@ assert.match(columnsAt(1024),/repeat\(8,/);
 assert.match(columnsAt(390),/repeat\(4,/);
 const home=await readFile('components/home-explorer.tsx','utf8');
 assert.equal((home.match(/<SponsorSlots\s*\/>/g)||[]).length,1);
-assert.match(home, /<HomePdfIntake[^]*?<section\b[^>]*\bid="desk-results"[^]*?<SponsorSlots\s*\/>/, 'file intake and catalogue precede the sponsor panel');
-console.log('PASS: a single sponsor panel follows the tools, with all eight slots in a compact mobile grid.');
+assert.match(home, /<HomePdfIntake[^]*?<SponsorSlots\s*\/>[^]*?<section\b[^>]*\bid="desk-results"/, 'sponsors follow the file intake and precede the catalogue');
+console.log('PASS: a single sponsor panel shares the hero, with all eight slots in a compact mobile grid.');

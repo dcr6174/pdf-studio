@@ -1,4 +1,5 @@
 'use client';
+import {downloadLocal} from '@/lib/download-local';
 import {UtilityMark} from './utility-mark';
 import {useEffect,useRef,useState} from 'react';
 import {ArrowLeft,ArrowRight,Clipboard,Download,FileUp,FlaskConical,LockKeyhole,RotateCcw} from 'lucide-react';
@@ -213,9 +214,10 @@ export function EverydayWorkspace({slug:routeSlug}:{slug:string}){
  function download(){
   const format=extension;
   const mime=format==='jsonl'?'application/x-ndjson':format==='csv'?'text/csv':format==='tsv'?'text/tab-separated-values':format==='md'?'text/markdown':format==='json'?'application/json':format==='vtt'?'text/vtt':format==='css'?'text/css':'text/plain';
-  const url=URL.createObjectURL(new Blob([visibleOutput],{type:mime+';charset=utf-8'}));
-  const a=document.createElement('a');a.href=url;a.download='pdf-studio-'+slug+'.'+format;a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);
-  setNotice('Download started.');
+  const current=request.current;
+  void downloadLocal(new Blob([visibleOutput],{type:mime+';charset=utf-8'}),'pdf-studio-'+slug+'.'+format).then(status=>{if(current===request.current)setNotice(status);}).catch(()=>{
+    if(current===request.current)setNotice('Could not start a download. Check your storage and try again.');
+  });
  }
  const outputActions=print||instantRupeeResult?!!visibleOutput:done&&output!=='';
  function changePart(i:number,v:string){const next=parts.slice();next[i]=v;resetResult();setParts(next);}
@@ -230,7 +232,8 @@ export function EverydayWorkspace({slug:routeSlug}:{slug:string}){
    <button type="button" aria-pressed={slug==='gst-exclusive'} onClick={()=>{resetResult();setGstMode('gst-exclusive');}}>Remove GST</button>
   </div>}
   {instantRupeeResult&&<p className="everyday-mobile-live" aria-hidden="true"><span>{liveConfig.label}</span><strong>{printValue?Number(printValue).toLocaleString('en-IN',{style:'currency',currency:'INR'}):'—'}</strong></p>}
-  <form className="everyday-editor" data-structured={!!fields} onSubmit={e=>{e.preventDefault();if(!print&&hasInput&&!busy)processCurrent();}}>
+  <form className="everyday-editor" aria-busy={busy}
+    onKeyDown={e=>{if(!e.nativeEvent.isComposing&&e.key==='Enter'&&(e.ctrlKey||e.metaKey)&&!print&&hasInput&&!busy){e.preventDefault();processCurrent();}}} data-structured={!!fields} onSubmit={e=>{e.preventDefault();if(!print&&hasInput&&!busy)processCurrent();}}>
    <div className="everyday-pane">
     <div className="everyday-pane-header"><span className="everyday-step" aria-hidden="true">01</span><h2>{fields?'Enter your values':'Your input'}</h2><button className="everyday-button everyday-sample" type="button" onClick={sample}><FlaskConical size={16} aria-hidden="true"/> Try sample</button></div>
     <div className="everyday-pane-content">
@@ -241,11 +244,11 @@ export function EverydayWorkspace({slug:routeSlug}:{slug:string}){
     <div className="everyday-pane-actions">
      {canImport&&<><input ref={fileRef} type="file" hidden accept={(slug==='json-array-to-json-lines'||slug==='json-key-rename'||slug==='json-key-whitespace-audit'||slug==='json-prune-null-fields'||slug==='json-zip-arrays'||slug==='json-selected-path-masker')?'.json,.txt,application/json,text/plain':(slug==='ndjson-field-projection'||slug==='ndjson-scalar-filter'||slug==='ndjson-record-byte-budget')?'.jsonl,.ndjson,.txt,application/x-ndjson,text/plain':delimiterTool?'.csv,.tsv,.txt,.psv,text/csv,text/tab-separated-values,text/plain':table?'.csv,.txt,text/csv,text/plain':'.txt,.csv,.json,.jsonl,.ndjson,.tsv,.md,.log,.xml,.html,.yaml,.yml,.css,text/plain'} onChange={e=>{void importFile(e.target.files?.[0]);e.target.value='';}}/><button className="everyday-button" type="button" onClick={()=>fileRef.current?.click()}><FileUp size={16} aria-hidden="true"/> {twoCsv?'Open source CSV':(slug==='json-array-to-json-lines'||slug==='json-key-rename'||slug==='json-key-whitespace-audit'||slug==='json-prune-null-fields'||slug==='json-zip-arrays'||slug==='json-selected-path-masker')?'Open JSON file':(slug==='ndjson-field-projection'||slug==='ndjson-scalar-filter'||slug==='ndjson-record-byte-budget')?'Open JSON Lines file':table&&!delimiterTool?'Open CSV file':'Open text file'}</button></>}
      <button className="everyday-button everyday-clear" type="button" disabled={!canClear} onClick={()=>{change('');setParts([]);setReference('');}}><RotateCcw size={16} aria-hidden="true"/> Clear</button>
-     {print?<span className="everyday-privacy">Updates as you type.</span>:<button className="everyday-button everyday-run" type="submit" disabled={busy||!hasInput}>{busy?'Processing…':dataAction??action} <ArrowRight size={18} aria-hidden="true"/></button>}
+     {print?<span className="everyday-privacy">Updates as you type.</span>:<button className="everyday-button everyday-run" aria-keyshortcuts="Control+Enter Meta+Enter" title="Run (Ctrl or ⌘ Enter)" type="submit" disabled={busy||!hasInput}>{busy?'Processing…':dataAction??action} <ArrowRight size={18} aria-hidden="true"/></button>}
     </div>
    </div>
-   <div ref={resultPane} className="everyday-pane everyday-output" aria-busy={busy}>
-    <div className="everyday-pane-header"><span className="everyday-step" aria-hidden="true">02</span><h2><label htmlFor="everyday-output">Result</label></h2></div>
+   <div ref={resultPane} className="everyday-pane everyday-output" data-ready={!!(done||print&&!!visibleOutput||instantRupeeResult&&!!visibleOutput)} aria-busy={busy}>
+    <div className="everyday-pane-header"><span className="everyday-step" aria-hidden="true">02</span><h2><label htmlFor="everyday-output">Result</label></h2>{done&&<span className="ps-result-kind">{visibleOutput.length.toLocaleString()} characters</span>}</div>
     <div className="everyday-pane-content everyday-result-stack">{liveConfig&&<LiveCalculatorResult slug={slug} tool={tool} parts={instantRupeeResult&&visibleError?[]:canonicalParts}/>}{(!(liveConfig||print)||visibleOutput!==''||done)&&<textarea ref={outputRef} id="everyday-output" value={visibleOutput} readOnly placeholder={done?'No output for this input.':'Your result will appear here.'}/>}</div>
     {slug==='css-bezier-easing'&&visibleOutput&&<BezierPreview declaration={visibleOutput}/>}
     {(slug==='css-dot-tile'||slug==='css-measuring-grid'||slug==='css-checkerboard-pattern')&&visibleOutput&&<figure style={{margin:16,textAlign:'center'}}><figcaption>{slug==='css-dot-tile'?'Dot tile preview':slug==='css-measuring-grid'?'Measuring grid preview':'Checkerboard preview'}</figcaption><div aria-hidden="true" style={{margin:'0.5rem auto',height:96,borderRadius:12,backgroundImage:visibleOutput.split(';')[0].slice('background-image: '.length),backgroundSize:visibleOutput.split(';')[1].trim().slice('background-size: '.length)}}/></figure>}
