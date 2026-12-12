@@ -1,0 +1,62 @@
+[
+  {
+    "tool": "docx-table-to-csv",
+    "slug": "share-only-the-second-word-table",
+    "asset": "second-table-owners.docx",
+    "settings": {
+      "Table number (in document order)": "2"
+    },
+    "expected": "Owner,Status\r\nCatarina,\"Café, ready\"\r\nAna,\"Review \"\"two\"\"\"\r\n"
+  },
+  {
+    "tool": "docx-table-to-csv",
+    "slug": "preserve-a-multiline-word-cell-in-a-csv-import",
+    "asset": "keep-paragraphs-in-cell.docx",
+    "settings": {
+      "Table number (in document order)": "1"
+    },
+    "expected": "Region,Handoff\r\nతెలుగు,\"Inventory checked\nConfirm by Friday\"\r\nZürich,\r\n"
+  },
+  {
+    "tool": "xlsx-cell-hyperlink-audit",
+    "slug": "review-two-kinds-of-spreadsheet-links",
+    "asset": "external-and-internal-links.xlsx",
+    "settings": {
+      "Worksheet number (in workbook order)": "2"
+    },
+    "expected": "{\n  \"worksheet\": 2,\n  \"links\": [\n    {\n      \"cells\": \"A2\",\n      \"kind\": \"external\",\n      \"target\": \"https://example.invalid/manual?q=ready&v=1\",\n      \"location\": null\n    },\n    {\n      \"cells\": \"B4:B5\",\n      \"kind\": \"internal\",\n      \"target\": null,\n      \"location\": \"'Draft'!A1\"\n    }\n  ]\n}"
+  },
+  {
+    "tool": "xlsx-cell-hyperlink-audit",
+    "slug": "separate-missing-sheet-destinations-from-local-references",
+    "asset": "incomplete-link-review.xlsx",
+    "settings": {
+      "Worksheet number (in workbook order)": "1"
+    },
+    "expected": "{\n  \"worksheet\": 1,\n  \"links\": [\n    {\n      \"cells\": \"C3\",\n      \"kind\": \"unresolved\",\n      \"target\": null,\n      \"location\": null\n    },\n    {\n      \"cells\": \"D5\",\n      \"kind\": \"internal\",\n      \"target\": null,\n      \"location\": \"Summary!B10\"\n    }\n  ]\n}"
+  },
+  {
+    "tool": "pptx-slide-picture-export",
+    "slug": "collect-an-image-used-twice-on-one-slide",
+    "asset": "reused-slides-artwork.pptx",
+    "settings": {
+      "Slide number (in presentation order)": "1"
+    },
+    "expected": "{\n  \"slide\": 1,\n  \"files\": [\n    \"picture-01.png\"\n  ],\n  \"reusedPlacements\": 1,\n  \"skippedPlacements\": 0\n}",
+    "files": {
+      "picture-01.png": "ed47100d891b37e74f5e72940849ba4417243dede5c9515b5d3a1bb87d44fa03"
+    }
+  },
+  {
+    "tool": "pptx-slide-picture-export",
+    "slug": "exclude-linked-pictures-from-a-selected-slide-handoff",
+    "asset": "selected-slide-only-pictures.pptx",
+    "settings": {
+      "Slide number (in presentation order)": "2"
+    },
+    "expected": "{\n  \"slide\": 2,\n  \"files\": [\n    \"picture-01.jpg\"\n  ],\n  \"reusedPlacements\": 0,\n  \"skippedPlacements\": 1\n}",
+    "files": {
+      "picture-01.jpg": "52156272f0cb8cdf2fd789785b213bf4d4dc94b443dc05dfb28bf0dc6eb16c3a"
+    }
+  }
+]

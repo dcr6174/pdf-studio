@@ -32,7 +32,7 @@ https://tooladda.online/chemistry-tools/molecular-structure-viewer.html		needs-r
 https://tooladda.online/chemistry-tools/periodic-table.html		needs-review
 https://tooladda.online/coin-flip.html		needs-review
 https://tooladda.online/compare-pdfs.html	/tools/compare-pdfs	slug-match-needs-review
-https://tooladda.online/cron-expression-generator.html		needs-review
+https://tooladda.online/cron-expression-generator.html	/utilities/cron-expression-preview	partially-matched-staged
 https://tooladda.online/css-to-tailwind.html		needs-review
 https://tooladda.online/css-tools/bento-grid-generator.html	/utilities/css-bento-grid	partially-matched-staged
 https://tooladda.online/css-tools/css-flexbox-grid-playground.html		needs-review
@@ -198,7 +198,7 @@ https://toolsadda.com/confidence-interval-calculator		needs-review
 https://toolsadda.com/cpm-calculator		needs-review
 https://toolsadda.com/credit-card-generator		needs-review
 https://toolsadda.com/credit-card-validator		needs-review
-https://toolsadda.com/cron-expression-generator		needs-review
+https://toolsadda.com/cron-expression-generator	/utilities/cron-expression-preview	partially-matched-staged
 https://toolsadda.com/css-beautifier		needs-review
 https://toolsadda.com/css-minifier		needs-review
 https://toolsadda.com/csv-to-json	/utilities/csv-to-json	slug-match-needs-review
