@@ -15,6 +15,7 @@ import {exportFilename} from '@/lib/export-filename';
 import {newTools} from '@/lib/new-tools';
 import {validateToolFields} from '@/lib/new-tools/validation';
 import type {Extra,Values} from '@/lib/new-tools/types';
+import {readLocalBytes} from '@/lib/local-file-read';
 import {renderer} from '@/lib/pdf-client';
 import '@/app/pdf-tool-page.css';
 
@@ -46,12 +47,12 @@ export function PdfToolPage({id}:{id:string}){
   return()=>{dead=true;};
  },[file]);
  async function open(list:FileList|File[]|null){
-  const f=Array.from(list??[])[0];if(!f)return;
+  const f=Array.from(list??[])[0];if(!f||opening||busy)return;
   setError('');
   if(!/\.pdf$/i.test(f.name)&&f.type!=='application/pdf'){setError('Choose a PDF file.');return;}
   setOpening(true);
   try{
-   const bytes=new Uint8Array(await f.arrayBuffer()),{PDFDocument}=await import('pdf-lib');
+   const bytes=await readLocalBytes(f),{PDFDocument}=await import('pdf-lib');
    let pages=0;
    try{pages=(await PDFDocument.load(bytes,{ignoreEncryption:false,updateMetadata:false})).getPageCount();}
    catch(e){
@@ -63,14 +64,36 @@ export function PdfToolPage({id}:{id:string}){
   finally{setOpening(false);if(input.current)input.current.value='';}
  }
  async function addExtra(list:FileList|null){
-  const files=Array.from(list??[]);if(!files.length)return;setError('');
-  const next:Extra[]=[];
-  for(const f of files)next.push({name:f.name,type:f.type,bytes:new Uint8Array(await f.arrayBuffer())});
-  setExtraError('');setExtra(def.extra?.multiple?[...extra,...next]:next.slice(0,1));
-  if(extraInput.current)extraInput.current.value='';
+  const files=Array.from(list??[]);
+  if(!files.length||opening||busy||!def.extra)return;
+  setOpening(true);setExtraError('');setError('');
+  try{
+   if(id==='add-pdf-attachment'){
+    if(extra.length+files.length>10)throw new Error('Attach up to 10 files at a time.');
+    if(extra.reduce((n,f)=>n+f.bytes.length,0)+files.reduce((n,f)=>n+f.size,0)>20*1048576)
+     throw new Error('Choose files totalling no more than 20 MB.');
+   }
+   const next:Extra[]=[];
+   for(const f of files){
+    const bytes=await readLocalBytes(f);
+    if(def.extra.accept.includes('.pdf')){
+     const {pdfBytesToDoc}=await import('@/lib/new-tools/shared');
+     const pdf=await pdfBytesToDoc(bytes,def.extra.label);
+     if(!pdf.getPageCount())throw new Error('Choose a PDF with at least one page.');
+    }
+    next.push({name:f.name,type:f.type,bytes});
+   }
+   const multiple=def.extra.multiple;
+   setExtra(prev=>multiple?[...prev,...next]:next.slice(0,1));
+  }catch(error){
+   setExtraError(error instanceof Error?error.message:'Could not read the additional file. Choose it again.');
+  }finally{
+   if(extraInput.current)extraInput.current.value='';
+   setOpening(false);
+  }
  }
  async function run(){
-  if(!file||busy)return;
+  if(!file||busy||opening)return;
   const invalid=Object.keys(fieldErrors);if(invalid.length){setTouched(Object.fromEntries(invalid.map(key=>[key,true])));setError('Check the highlighted settings, then try again.');requestAnimationFrame(()=>document.getElementById('np-'+invalid[0])?.focus());return;}
   if(def.extra?.required&&!extra.length){setExtraError('Add the required file before continuing.');extraInput.current?.parentElement?.querySelector('button')?.focus();return;}
   setBusy(true);setError('');setProgress(0);
@@ -89,7 +112,7 @@ export function PdfToolPage({id}:{id:string}){
   <main className="content np-main">
    <div data-export-workspace tabIndex={-1} hidden={visible}>
     <div className="tool-heading np-heading"><h1>{page.heading.length<=48?page.heading:tool.name}</h1><p>{tool.description}</p></div>
-    <input ref={input} type="file" accept=".pdf,application/pdf" hidden onChange={e=>void open(e.target.files)}/>
+    <input ref={input} aria-label="Choose the main PDF" type="file" accept=".pdf,application/pdf" hidden onChange={e=>void open(e.target.files)}/>
     {!file?<button type="button" className={`dropzone tool-drop np-drop${drag?' is-drag':''}`} disabled={opening} onClick={()=>input.current?.click()}
       onDragOver={e=>{e.preventDefault();setDrag(true);}} onDragLeave={()=>setDrag(false)} onDrop={e=>{e.preventDefault();setDrag(false);void open(e.dataTransfer.files);}}>
       <StudioGlyph id={id} size={76}/><h2>{opening?'Opening your file…':'Choose your PDF'}</h2><p>Drag and drop here, or choose from your device.</p><span className="primary"><Upload size={19} aria-hidden="true"/>Choose files</span><small>PDF · Stays on your device</small>
@@ -98,15 +121,15 @@ export function PdfToolPage({id}:{id:string}){
       <div className="np-file">
        {thumb?<img src={thumb} alt="First page preview" className="np-thumb"/>:<div className="np-thumb np-thumb-empty" aria-hidden="true"/>}
        <div className="np-file-info"><b title={file.name}>{file.name}</b><span>{file.pages} {file.pages===1?'page':'pages'} · {formatBytes(file.bytes.length)}</span>
-        <button type="button" className="secondary np-clear" disabled={busy} onClick={()=>{setFile(undefined);setThumb('');setExtra([]);setError('');setTouched({});setExtraError('');}}><X size={15}/>Choose another file</button></div>
+        <button type="button" className="secondary np-clear" disabled={busy||opening} onClick={()=>{setFile(undefined);setThumb('');setExtra([]);setError('');setTouched({});setExtraError('');}}><X size={15}/>Choose another file</button></div>
       </div>
-      {def.extra&&<fieldset className="np-extra np-fieldset" disabled={busy}><legend>Additional file{def.extra.multiple?'s':''}</legend><input ref={extraInput} type="file" accept={def.extra.accept} multiple={def.extra.multiple} hidden onChange={e=>void addExtra(e.target.files)}/>
+      {def.extra&&<fieldset className="np-extra np-fieldset" disabled={busy||opening}><legend>Additional file{def.extra.multiple?'s':''}</legend><input ref={extraInput} aria-label={def.extra.label} type="file" accept={def.extra.accept} multiple={def.extra.multiple} hidden onChange={e=>void addExtra(e.target.files)}/>
        <label className="np-label">{def.extra.label}{def.extra.required?'':' (optional)'}</label>
        {extra.map((x,i)=><div className="np-extra-row" key={i}><span title={x.name}>{x.name}</span><span>{formatBytes(x.bytes.length)}</span><button type="button" className="icon-button" aria-label={`Remove ${x.name}`} onClick={()=>setExtra(extra.filter((_,n)=>n!==i))}><X size={16}/></button></div>)}
-       {(def.extra.multiple||!extra.length)&&<button type="button" className="secondary" aria-describedby={extraError?'np-extra-error':def.extra.required&&!extra.length?'np-extra-hint':undefined} disabled={busy} onClick={()=>extraInput.current?.click()}><Plus size={16}/>{extra.length?'Add another':'Choose file'}</button>}
-       {def.extra.hint&&<small>{def.extra.hint}</small>}{def.extra.required&&!extra.length&&!extraError&&<small id="np-extra-hint" className="np-required-hint" role="status">Add the required file before continuing.</small>}{extraError&&<p id="np-extra-error" className="np-field-error" role="alert">{extraError}</p>}
+       {(def.extra.multiple||!extra.length)&&<button type="button" className="secondary" aria-describedby={extraError?'np-extra-error':def.extra.required&&!extra.length?'np-extra-hint':undefined} disabled={busy||opening} onClick={()=>extraInput.current?.click()}><Plus size={16}/>{extra.length?'Add another':'Choose file'}</button>}
+       {opening&&<small role="status">Reading the additional file…</small>}{def.extra.hint&&<small>{def.extra.hint}</small>}{def.extra.required&&!extra.length&&!extraError&&!opening&&<small id="np-extra-hint" className="np-required-hint" role="status">Add the required file before continuing.</small>}{extraError&&<p id="np-extra-error" className="np-field-error" role="alert">{extraError}</p>}
       </fieldset>}
-      {showSettings&&def.fields.length>0&&<fieldset className="np-settings np-fieldset" disabled={busy}><legend>Tool settings</legend>{def.fields.filter(f=>!f.when||f.when(values)).map(f=>{
+      {showSettings&&def.fields.length>0&&<fieldset className="np-settings np-fieldset" disabled={busy||opening}><legend>Tool settings</legend>{def.fields.filter(f=>!f.when||f.when(values)).map(f=>{
        const fid=`np-${f.key}`,message=touched[f.key]?fieldErrors[f.key]:undefined,describedBy=[f.help?fid+'-help':'',message?fid+'-error':''].filter(Boolean).join(' ')||undefined;const validation={'aria-invalid':!!message,'aria-describedby':describedBy,onBlur:()=>setTouched(t=>({...t,[f.key]:true}))};
        return <div className={`np-field${f.type==='checkbox'?' np-check':''}`} key={f.key}>
         {f.type==='checkbox'?<label htmlFor={fid}><input {...validation} id={fid} type="checkbox" checked={!!values[f.key]} onChange={e=>set(f.key,e.target.checked)}/><span>{f.label}</span></label>
@@ -119,7 +142,7 @@ export function PdfToolPage({id}:{id:string}){
         {f.help&&<small id={fid+'-help'}>{f.help}</small>}{message&&<p id={fid+'-error'} className="np-field-error" role="alert">{message}</p>}
        </div>;})}</fieldset>}
       {error&&<p className="native-error np-error" role="alert">{error}</p>}
-      <div className="np-actions"><button type="button" className="primary np-run" disabled={busy} onClick={()=>void run()}>{busy?<><Loader2 size={18} className="np-spin"/>Working… {progress>0&&progress<100?progress+'%':''}</>:def.action}</button></div>
+      <div className="np-actions"><button type="button" className="primary np-run" disabled={busy||opening} onClick={()=>void run()}>{busy?<><Loader2 size={18} className="np-spin"/>Working… {progress>0&&progress<100?progress+'%':''}</>:def.action}</button></div>
      </section>}
     {!file&&error&&<p className="native-error np-error" role="alert">{error}</p>}
     <section className="np-about" aria-labelledby="np-about-title">

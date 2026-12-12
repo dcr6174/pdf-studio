@@ -19,10 +19,15 @@ with sync_playwright() as pw:
             const items=[...h.querySelectorAll('.studio-wordmark,.studio-directory-control,.header-end,#studio-main-navigation')].map(e=>e.getBoundingClientRect()).filter(r=>r.width>0).sort((a,b)=>a.x-b.x);
             return items.every(r=>{let start=end;end=r.right;return r.left>=start-1&&end<=innerWidth+1});
         }"""),width
+        coffee=header.get_by_role('link',name='Buy me a coffee')
+        expect(coffee).to_have_attribute('href','https://buymeacoffee.com/dcr6174')
+        expect(coffee.locator('svg')).to_be_in_viewport()
+        assert coffee.bounding_box()['height']>=44
         trigger=page.get_by_role('button',name='Open studio navigation')
         trigger.click()
         menu=page.get_by_role('dialog',name='Your studio')
         expect(menu).to_be_visible()
+        expect(menu.get_by_role('link',name='My files',exact=True)).to_have_attribute('href','/#shelf')
         search=menu.get_by_role('searchbox',name='Find a tool')
         if width!=844 and menu.locator('.mobile-drawer-install button').count():
             menu.get_by_role('button',name='Install PDF Studio').click()

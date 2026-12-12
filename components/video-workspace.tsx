@@ -1,4 +1,5 @@
 'use client';
+import {unavailableFile,chooseAgain} from '@/lib/local-file-read';
 import {StudioGlyph} from '@/components/studio-glyph';
 import {MediaField} from './media-field';
 import {useEffect,useRef,useState} from 'react';
@@ -36,14 +37,14 @@ export function VideoWorkspace({slug}:{slug:string}){
    if(slug==='video-trim'){defaults.start=isSample&&opened.info.duration>=2.1?'1.1':'0';defaults.duration=String(Math.min(.8,opened.info.duration));}
    if(spatial)defaults.duration=String(Math.min(1,opened.info.duration));
    setValues(defaults);
-  }catch(e){if(!controller.signal.aborted)setError(e instanceof Error?e.message:'Video could not be opened.');}
+  }catch(e){if(!controller.signal.aborted)setError(unavailableFile(e)?chooseAgain:e instanceof Error?e.message:'Video could not be opened.');}
   finally{if(active.current.controller===controller){active.current.controller=null;setBusy(false);}}
  }
  async function sample(){
   if(busy||sampleLoading)return;
   const request=new AbortController();active.current.sampleController=request;setSampleLoading(true);setError('');
   try{const r=await fetch(spatial?'/samples/video-spatial/landscape.webm':'/samples/pdf-studio-trim-demo-v1.webm',{signal:request.signal});if(!r.ok)throw Error('The sample could not be opened. Try your own video.');const clip=await r.blob();if(request.signal.aborted)return;await load(new File([clip],'Color motion sample.webm',{type:'video/webm'}),true);}
-  catch(e){if(!request.signal.aborted)setError(e instanceof Error?e.message:'Sample could not be opened.');}
+  catch(e){if(!request.signal.aborted)setError(unavailableFile(e)?chooseAgain:e instanceof Error?e.message:'Sample could not be opened.');}
   finally{if(active.current.sampleController===request){active.current.sampleController=null;if(!request.signal.aborted)setSampleLoading(false);}}
  }
  async function run(){
@@ -54,7 +55,7 @@ export function VideoWorkspace({slug}:{slug:string}){
    if(controller.signal.aborted)return;
    const url=URL.createObjectURL(result.blob??new Blob([result.summary],{type:'text/plain;charset=utf-8'}));active.current.url=url;
    setOutput({...result,url});setNotice('Result ready.');
-  }catch(e){if(!controller.signal.aborted)setError(e instanceof Error?e.message:'Video processing failed.');}
+  }catch(e){if(!controller.signal.aborted)setError(unavailableFile(e)?chooseAgain:e instanceof Error?e.message:'Video processing failed.');}
   finally{if(active.current.controller===controller){active.current.controller=null;setBusy(false);setProgress(null);}}
  }
  function update(key:string,value:string){clearOutput();setError('');setValues(v=>({...v,[key]:value}));}

@@ -28,14 +28,14 @@ def verify(browser):
     desktop = browser.new_context(viewport={"width": 1440, "height": 1000})
     page = desktop.new_page()
     home(page)
-    proof = page.get_by_role("list", name="Community, catalog and privacy")
+    proof = page.get_by_role("list", name="Community and tools")
     expect(proof).to_contain_text("300K+")
     expect(proof).to_contain_text("1,000+ tools")
     catalog_size = int(page.locator('#desk-results').get_attribute('data-catalog-size'))
     assert catalog_size >= 1000, catalog_size
     expect(proof).not_to_contain_text("presets")
     expect(proof).not_to_contain_text("goal")
-    expect(proof.get_by_role("link", name="Privacy focused")).to_have_attribute("href", "/privacy")
+    expect(page.get_by_role("link", name="Private file processing on your device")).to_have_attribute("href", "/privacy")
     filters = page.get_by_role("combobox", name="Browse by category")
     expect(page.locator("#desk-sitemap")).to_have_count(0)
     support = page.get_by_role("navigation", name="Support and contact")
@@ -142,7 +142,11 @@ def verify(browser):
         expect(sponsor).to_contain_text("SpeakFlew")
         expect(sponsor.locator('img')).to_be_visible()
         page.wait_for_function("document.querySelector('.sponsor-partner img')?.naturalWidth > 0")
-        for link in page.get_by_role("navigation", name="Support and contact").get_by_role("link").all():
+        support = page.get_by_role("navigation", name="Support and contact")
+        expect(page.locator('.desk-assurances')).to_contain_text('No sign-up')
+        expect(page.locator('.desk-assurances')).to_contain_text('No watermark')
+        assert support.evaluate("nav=>new Set([...nav.children].map(a=>a.offsetTop)).size === 1")
+        for link in support.get_by_role("link").all():
             expect(link).to_be_visible()
             box = link.bounding_box()
             assert box and box["height"]>=44 and box["x"]>=0 and box["x"]+box["width"]<=width+1,box

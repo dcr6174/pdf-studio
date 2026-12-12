@@ -26,7 +26,6 @@ export async function generateMetadata({
     };
   return {
     ...meta,
-    title: { absolute: title },
     openGraph: {
       ...meta.openGraph,
       type: "article",

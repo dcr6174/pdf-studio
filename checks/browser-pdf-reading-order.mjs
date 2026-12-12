@@ -28,7 +28,7 @@ try {
   await page.getByText('No difference detected among the linked text.').waitFor()
   await page.setViewportSize({width:360,height:800})
   await input.setInputFiles(buffer({tagged:false}))
-  await page.getByText('PDF.js did not return a tag tree', {exact:false}).waitFor()
+  await page.getByText('No tags found on this page', {exact:false}).waitFor()
   assert.equal(await page.locator('.reading-panels').evaluate(el => getComputedStyle(el).gridTemplateColumns.split(' ').length), 1)
   assert.equal(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), true)
   await input.setInputFiles(buffer({tagged:false,text:false}))

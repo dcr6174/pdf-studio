@@ -1,7 +1,7 @@
 'use client';
 import {StudioGlyph} from '@/components/studio-glyph';
 import {useMemo,useState,useSyncExternalStore} from 'react';
-import {nativeSaveToDownloads} from '@/lib/app-bridge';
+import {downloadLocal} from '@/lib/download-local';
 import {purchaseOrderGuides} from '@/lib/purchase-order-guides';
 import Link from '@/components/browser-link';
 import {blankLine,businessDocuments,currencies,freshBusinessDraft,getBusinessDocument,prepareBusinessDocument,sampleBusinessDraft,type BusinessDraft,type BusinessSlug} from '@/lib/business-documents';
@@ -37,11 +37,7 @@ export function BusinessDocumentWorkspace({slug}:{slug:BusinessSlug}){
    if(!font.ok)throw Error('The local font could not load. Try again when online.');
    const bytes=await textToPDF(validated.text,new Uint8Array(await font.arrayBuffer()),{size:11});
    const blob=new Blob([new Uint8Array(bytes)],{type:'application/pdf'});
-   if(purchase&&await nativeSaveToDownloads(blob,validated.filename)){setFeedback('PDF saved.');return;}
-   const url=URL.createObjectURL(blob);
-   const anchor=document.createElement('a');anchor.href=url;anchor.download=validated.filename;anchor.click();
-   setTimeout(()=>URL.revokeObjectURL(url),10000);
-   setFeedback('PDF downloaded.');
+   setFeedback(await downloadLocal(blob,validated.filename));
   }catch(e){setError(e instanceof Error?e.message:'The PDF could not be exported.');}
   finally{setPending(false);}
  }

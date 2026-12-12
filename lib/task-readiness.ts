@@ -6,6 +6,8 @@ export function taskInputIssue(id:string,fileCount:number,o:Pick<Options,'text'|
  if(id==='create-form'&&!o.text.trim())return 'Add at least one field label, one per line.';
  if(id==='bookmarks'&&!o.text.trim())return 'Add at least one bookmark with its page number.';
  if(id==='merge'&&fileCount<2)return fileCount?'Add a second PDF to merge.':'Add at least two PDFs to merge.';
+ if(id==='decrypt'&&fileCount&&!o.password)return 'Enter the current password to unlock this PDF.';
+ if(id==='compare'&&fileCount!==2)return 'Choose an original PDF and a revised PDF.';
  if(id==='encrypt'){
   if((o.password??'').length<8)return 'Use a password of at least 8 characters.';
   if(o.passwordConfirm!==undefined&&o.passwordConfirm!==o.password)return 'Confirm the same password in both fields.';

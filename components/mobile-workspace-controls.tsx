@@ -24,7 +24,7 @@ export function MobileWorkspaceControls({files,pageCount,addLabel,onAdd,onSort,o
   {controls&&(header?createPortal(<div className="mobile-toolbar-dock">{controls}</div>,header):controls)}
   <Dialog open={settingsOpen} onOpenChange={setSettingsOpen}><DialogContent className="mobile-workspace-panel" onOpenAutoFocus={event=>{const field=initialFocusId?document.getElementById(initialFocusId):null;if(field){event.preventDefault();field.focus();}}}>
    <DialogTitle>Tool settings</DialogTitle><DialogDescription>Adjust your tool or organize pages below.</DialogDescription>
-   <p>{files.length} {files.length===1?'file':'files'} · {pageCount} pages</p>
+   <p>{files.length} {files.length===1?'file':'files'}{pageCount>0&&<> · {pageCount} {pageCount===1?'page':'pages'}</>}</p>
    <WorkspaceFloatingControls pages={organize} disabled={disabled}/>{settingsAvailable&&settings}
    {!pinAction&&<button type="button" className="secondary" disabled={disabled} onClick={()=>{setSettingsOpen(false);onClear();}}>Clear workspace</button>}
    {pinAction&&action?<div className="mobile-sheet-action" onClick={()=>setSettingsOpen(false)}>{action}</div>:<button type="button" className="primary" onClick={()=>setSettingsOpen(false)}>Done</button>}

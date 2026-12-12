@@ -8,7 +8,7 @@ export function MergeHeroAnimation(){
  useEffect(()=>{const update=()=>setPaused(document.hidden);update();document.addEventListener('visibilitychange',update);return()=>document.removeEventListener('visibilitychange',update);},[]);
  return <figure className="merge-operation-hero" data-paused={paused} aria-label="Buddy combines PDF A and PDF B into one PDF in the order A1, A2, A3, B1, B2">
   <div className="merge-operation-buddy" aria-hidden="true"><ArticleBuddy pose={1}/></div>
-  <svg viewBox="0 0 640 360" role="img" aria-labelledby="merge-hero-title merge-hero-description"><title id="merge-hero-title">Two PDFs become one</title><desc id="merge-hero-description">PDF A has three pages. PDF B has two. All A pages come first, followed by all B pages.</desc>
+  <svg viewBox="0 0 640 360" role="img" aria-label="Two PDFs become one" aria-describedby="merge-hero-description"><desc id="merge-hero-description">PDF A has three pages. PDF B has two. All A pages come first, followed by all B pages.</desc>
    <text className="merge-hero-label" x="134" y="40" textAnchor="middle">PDF A · 3 pages</text><text className="merge-hero-label" x="506" y="40" textAnchor="middle">PDF B · 2 pages</text>
    <path className="merge-hero-path" d="M148 176 Q148 210 244 218 M492 176 Q492 210 396 218" fill="none" strokeDasharray="5 7"/>
    <rect className="merge-hero-output" x="25" y="225" width="590" height="113" rx="18"/>

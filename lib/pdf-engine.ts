@@ -1,3 +1,4 @@
+import {readLocalBytes} from './local-file-read';
 import {normalizePDFObjectNumbers} from './pdf-object-numbers';
 import {repairPageTreeCounts} from './pdf-page-tree';
 import {preserveOutlines,remapPageLinks,preservePageLabels} from './pdf-navigation';
@@ -118,6 +119,7 @@ export type Options = {
     blankAt?:string;imagePaper?:string;imageMargin?:string;imageOrientation?:string;
 };
 export type Output = {
+    keptOriginal?:boolean;
     blob: Blob;
     name: string;
     report?: string;
@@ -190,7 +192,7 @@ export async function textPages(bytes: Uint8Array, password?: string) { const d 
 finally {
     await d.destroy();
 } }
-export async function loadFile(file: File,allowEncryptedReader=false): Promise<Loaded> { file=normalizeCameraFile(file); const bytes = new Uint8Array(await file.arrayBuffer()); const base = { id: crypto.randomUUID(), name: file.name, bytes, size: file.size, pages: 0 }; if (/\.pdf$/i.test(file.name)) {
+export async function loadFile(file: File,allowEncryptedReader=false): Promise<Loaded> { file=normalizeCameraFile(file); const bytes = await readLocalBytes(file); const base = { id: crypto.randomUUID(), name: file.name, bytes, size: file.size, pages: 0 }; if (/\.pdf$/i.test(file.name)) {
     if(!new TextDecoder().decode(bytes.slice(0,1024)).includes('%PDF-'))throw new Error('This file is not a PDF. Choose a valid PDF document.');
     let doc:PDFDocument;try{doc=await PDFDocument.load(bytes,{updateMetadata:false});}catch(e){if(String(e).toLowerCase().includes('encrypt')&&allowEncryptedReader)return {...base,readerOnly:true};if(String(e).toLowerCase().includes('encrypt'))throw new Error('This PDF is password protected. Use Remove password with a password you know, then continue editing.');throw new Error('This PDF could not be read. It may be damaged. Try a readable copy or another PDF reader.');}
     if(!doc.getPageCount())throw new Error('This PDF has no readable pages. Choose another PDF.');
@@ -289,6 +291,47 @@ async function processPDFUnchecked(id: string, files: Loaded[], items: PageItem[
     }
     if(id==='merge'&&files.length<2)throw new Error('Add at least two PDF files to merge.');
     const unchanged = files.length===1 && !first.image && !marks.length && items.length===first.pages && items.every((p,i)=>p.fileId===first.id&&p.index===i&&p.rotation===0);
+    if(id==='compare'){
+        const report=await PDFDocument.create();
+        report.setTitle('Side-by-side PDF comparison');
+        const font=await report.embedFont(StandardFonts.HelveticaBold);
+        const count=Math.max(first.pages,files[1].pages);
+        const sheets=Array.from({length:count},()=>report.addPage([1190,842]));
+        const total=first.pages+files[1].pages;
+        let done=0;
+        for(const [side,file] of files.entries()){
+            const label=side===0?'Original':'Revised',left=side===0?22:617;
+            const reader=await renderer(file.bytes);
+            try {
+                for(const [i,sheet] of sheets.entries()){
+                    signal?.throwIfAborted();
+                    sheet.drawText(label+'   /   Page '+(i+1),{font,x:left,y:811,size:15,color:rgb(.18,.15,.37)});
+                    if(i>=file.pages){
+                        sheet.drawText('No corresponding page',{font,x:left+164,y:394,size:16,color:rgb(.4,.4,.48)});
+                        continue;
+                    }
+                    try{
+                        const dims=(await reader.getPage(i+1)).getViewport({scale:1});
+                        const canvas=await renderPage(file.bytes,i,Math.min(1200/dims.width,1550/dims.height),undefined,0,signal,reader);
+                        try{
+                            const image=await report.embedJpg(canvas.toDataURL('image/jpeg',.93));
+                            const {width,height}=image.scaleToFit(550,770);
+                            sheet.drawImage(image,{x:left+(550-width)/2,y:22+(770-height)/2,width,height});
+                        }finally{canvas.width=canvas.height=0;}
+                    }catch{
+                        signal?.throwIfAborted();
+                        throw new Error(label+' PDF page '+(i+1)+' could not be rendered. Check this page and retry.');
+                    }
+                    progress(Math.round(++done/total*93),'Rendering '+label.toLowerCase()+' page '+(i+1));
+                }
+            }finally{await reader.destroy();}
+        }
+        return result(await report.save(),'comparison.pdf',undefined,'Side-by-side page images for visual review. Differences are not marked automatically.');
+    }
+    if(id==='compress'&&unchanged&&Number.isFinite(Number(o.compressTarget))&&first.bytes.length<Number(o.compressTarget)*1000){
+        return {...result(first.bytes,first.name,undefined,'Your PDF was already below the target. The original file is unchanged.',first.bytes.length),
+            target:{requestedKB:Number(o.compressTarget),met:true},keptOriginal:true};
+    }
     // Flattening a document with no form or widgets should preserve its original bytes.
     const needsFlatten = unchanged && o.flattenForm && ['edit','sign','form','organize'].includes(id)
       && (!first.doc || first.doc.catalog.has(PDFName.of('AcroForm')) || hasFormWidgets(first.doc));
@@ -421,6 +464,7 @@ async function processPDFUnchecked(id: string, files: Loaded[], items: PageItem[
     if(order.length>5000)throw new Error('This operation would exceed the 5000-page workspace limit. Choose fewer pages.');
     if(id==='compress'&&unchanged&&!o.compressTarget?.trim()&&['images','image-small','compact'].includes(o.quality)){
       const optimized=await compressDocument(first.bytes,o.quality,o.compressJPEG,o.compressMaxDimension,signal,progress);
+      if(optimized.bytes.length>=first.bytes.length)return {...result(first.bytes,first.name,undefined,'No smaller result. The original file is unchanged.',first.bytes.length),keptOriginal:true};
       return result(optimized.bytes,`${filename}-compressed.pdf`,undefined,`Optimized ${optimized.images} supported embedded images and ${optimized.streams} lossless streams; removed ${optimized.duplicates} duplicate streams. Selectable text, links, bookmarks and editable forms retained.`,first.size);
     }
     const out = id==='form'?await PDFDocument.load(first.bytes,{updateMetadata:false}):await assemble(files, order,signal,['merge','organize','edit','sign','watermark'].includes(id)&&o.flattenForm);
@@ -485,7 +529,7 @@ async function processPDFUnchecked(id: string, files: Loaded[], items: PageItem[
     if(id==='compress'&&['images','image-small','compact'].includes(o.quality)){
         const source=unchanged?first.bytes:await out.save();
         const {bytes,images:changed,streams,duplicates}=await compressDocument(source,o.quality,o.compressJPEG,o.compressMaxDimension,signal,progress);progress(95);const smaller=bytes.length<source.length;
-        return result(bytes,`${filename}-compressed.pdf`,undefined,smaller?`Optimized ${changed} supported embedded images and ${streams} lossless streams; removed ${duplicates} duplicate streams. Selectable text, links, bookmarks and editable forms retained.${changed?' Image quality is reduced; check scanned fine print.':''}`:'No smaller result: original source retained. Already optimized documents may not shrink. Masked, indexed, CMYK and other unsupported images stay unchanged.',source.length);
+        return result(smaller?bytes:source,`${filename}-compressed.pdf`,undefined,smaller?`Optimized ${changed} supported embedded images and ${streams} lossless streams; removed ${duplicates} duplicate streams. Selectable text, links, bookmarks and editable forms retained.${changed?' Image quality is reduced; check scanned fine print.':''}`:'No smaller result: original source retained. Already optimized documents may not shrink. Masked, indexed, CMYK and other unsupported images stay unchanged.',source.length);
     }
     if(id==='flatten'&&o.flattenMode!=='image'){const count=out.getForm().getFields().length;flattenFormSafely(out);progress(100);return result(await out.save(),`${filename}-flatten.pdf`,undefined,`${count} form fields made read-only. Selectable text and page sizes retained. Other annotations remain; choose image mode to flatten the entire appearance.`,first.size);}
     if (['jpg', 'png', 'webp', 'compress', 'flatten', 'redact', 'grayscale', 'invert', 'ocr', 'pptx'].includes(id)) {

@@ -1,15 +1,16 @@
 'use client';
 import {useEffect,useState} from 'react';
-import {Search,FolderOpen} from 'lucide-react';
+import {Search,Coffee} from 'lucide-react';
 import Link from '@/components/browser-link';
 import Image from '@/components/browser-image';
 import {ToolsMenu} from '@/components/tools-menu';
 import {AccentPicker} from '@/components/accent-picker';
 import {ThemeToggle} from '@/components/theme-toggle';
 
+import {COFFEE_URL} from '@/lib/coffee-nudge';
 import './studio-header.css';
 import {ToolsDrawer,type NavigationHistory} from '@/components/tools-drawer';
-export function StudioHeader({onNavigate,disabled=false,shelf=false,owner=false,onFindTool,history}:{onNavigate?:(id:string)=>void;disabled?:boolean;shelf?:boolean;owner?:boolean;onFindTool?:()=>void;history?:NavigationHistory}){
+export function StudioHeader({onNavigate,disabled=false,owner=false,onFindTool,history}:{onNavigate?:(id:string)=>void;disabled?:boolean;shelf?:boolean;owner?:boolean;onFindTool?:()=>void;history?:NavigationHistory}){
  const [path,setPath]=useState('');
  useEffect(()=>{const sync=()=>setPath(location.pathname);sync();window.addEventListener('popstate',sync);return()=>window.removeEventListener('popstate',sync);},[]);
  const [authenticatedOwner,setAuthenticatedOwner]=useState(owner);
@@ -24,10 +25,10 @@ export function StudioHeader({onNavigate,disabled=false,shelf=false,owner=false,
        {authenticatedOwner&&<Link className="owner-header-link" href="/analytics">Owner</Link>}
        {onFindTool&&<button type="button" className="home-find-tool" aria-label="Find a tool" title="Find a tool (Ctrl / ⌘ K)" onClick={onFindTool}><Search size={20} aria-hidden="true"/></button>}
        <AccentPicker/><ThemeToggle/>
-       <Link className="studio-files" href="/#shelf" aria-current={shelf?'page':undefined} aria-label="My files"
-        onClick={e=>{if(!onNavigate||e.button!==0||e.metaKey||e.ctrlKey||e.shiftKey||e.altKey)return;e.preventDefault();if(!disabled)onNavigate('shelf');}}>
-         <FolderOpen size={19} aria-hidden="true"/><span>My files</span>
-       </Link>
+       <a className="studio-coffee" href={COFFEE_URL} target="_blank" rel="noopener noreferrer"
+          aria-label="Buy me a coffee" title="Buy me a coffee">
+         <Coffee size={20} aria-hidden="true"/>
+       </a>
      </div>
    </div>
    <nav id="studio-main-navigation" aria-label="Main navigation">

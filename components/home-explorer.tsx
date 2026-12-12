@@ -1,7 +1,7 @@
 'use client';
 import {useCallback, useEffect, useMemo, useRef, useState, type MouseEvent} from 'react';
 import {
-  ChevronDown, Coffee, FileStack, ImageIcon, LayoutGrid, List, Mail, MessageSquare, Search,
+  ChevronDown, Check, UsersRound, Layers3, Coffee, FileStack, ImageIcon, LayoutGrid, List, Mail, MessageSquare, Search,
   ShieldCheck, Star, X, AudioLines, Repeat2, Wrench, Flame, Grid2X2, SlidersHorizontal,
 } from 'lucide-react';
 import Link from '@/components/browser-link';
@@ -99,9 +99,13 @@ export function HomeExplorer({onNavigate}: {onNavigate: (id: string) => void}) {
       <section ref={hero} className="desk-hero" aria-labelledby="desk-title">
         <div className="desk-hero-inner">
           <div className="desk-hero-left">
+            <ul className="desk-proof" aria-label="Community and tools">
+              <li><UsersRound size={16} aria-hidden="true"/><span><b>300K+</b> users</span></li>
+              <li><Layers3 size={16} aria-hidden="true"/><span><b>{homeTools.length >= 1000 ? '1,000+' : homeTools.length.toLocaleString('en-US')}</b> tools</span></li>
+            </ul>
             <div className="desk-hero-copy">
               <h1 id="desk-title">Make more of <em>your files.</em></h1>
-              <p>Edit PDF text, convert documents, resize images and work with audio and video. Free, right in your browser.</p>
+              <p>Edit PDFs, convert documents and work with images, audio and video for free.</p>
             </div>
             <HomePdfIntake dropTarget={hero} onNavigate={onNavigate} onBrowseAll={() => selectView('all')} onFileSelected={() => selectView('all', false)} registerFileAction={registerFileAction}/>
           </div>
@@ -110,10 +114,10 @@ export function HomeExplorer({onNavigate}: {onNavigate: (id: string) => void}) {
           </div>
         </div>
         <div className="desk-details">
-          <ul className="desk-proof" aria-label="Community, catalog and privacy">
-            <li><span><b>300K+</b> users</span></li>
-            <li><span><b>{homeTools.length >= 1000 ? '1,000+' : homeTools.length.toLocaleString('en-US')}</b> tools</span></li>
-            <li><Link href="/privacy"><ShieldCheck size={18} aria-hidden="true"/>Privacy focused</Link></li>
+          <ul className="desk-assurances" aria-label="Privacy and access">
+            <li><Link href="/privacy" title="Files are processed on your device"><ShieldCheck size={16} aria-hidden="true"/>Private<span className="sr-only"> file processing on your device</span></Link></li>
+            <li><Check size={15} strokeWidth={2.5} aria-hidden="true"/>No sign-up</li>
+            <li><Check size={15} strokeWidth={2.5} aria-hidden="true"/>No watermark</li>
           </ul>
           <nav className="desk-support" aria-label="Support and contact">
             <a className="coffee-link" href={COFFEE_URL} target="_blank" rel="noopener noreferrer"><Coffee size={17} aria-hidden="true"/>Buy me a coffee</a>
