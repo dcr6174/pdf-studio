@@ -939,3 +939,19 @@ export async function makeSeamEqualizedPng(file:File,axis:string,band:number){
  return {summary:w+' × '+h+' · '+axis+' · blended '+band+' px inward from each chosen edge',
   download:await png(new ImageData(data,w,h)),filename:'pdf-studio-png-seam-equalizer.png'};
 }
+
+export async function makeAdaptiveB27(file:File,radius:number,contrast:number){
+ const src=await decode(file),{adaptiveThreshold}=await import('./raster-b27.ts');
+ const r=adaptiveThreshold(src.data,src.width,src.height,radius,contrast);
+ return {summary:src.width+' × '+src.height+' pixels · '+r.dark+' dark pixels',download:await png(new ImageData(r.output,src.width,src.height)),filename:'pdf-studio-png-adaptive-threshold.png'};
+}
+export async function makeCropMarksB27(file:File,length:number,gap:number,color:string){
+ const src=await decode(file),{cropMarks}=await import('./raster-b27.ts');
+ const r=cropMarks(src.data,src.width,src.height,length,gap,color);
+ return {summary:r.width+' × '+r.height+' pixels · '+r.pad+' px margin per side',download:await png(new ImageData(r.output,r.width,r.height)),filename:'pdf-studio-png-crop-marks.png'};
+}
+export async function makeShadowLayerB27(file:File,blur:number,x:number,y:number,opacity:number,color:string){
+ const src=await decode(file),{shadowLayer}=await import('./raster-b27.ts');
+ const r=shadowLayer(src.data,src.width,src.height,blur,x,y,opacity,color);
+ return {summary:r.width+' × '+r.height+' pixels · source placement: x '+r.sourceX+', y '+r.sourceY+' (zero-based)',download:await png(new ImageData(r.output,r.width,r.height)),filename:'pdf-studio-png-shadow-layer.png'};
+}

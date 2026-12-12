@@ -70,7 +70,27 @@ async function packageReader(input:Uint8Array){
    throw Error('The package contains malformed or unsupported Office XML.');
   return element;
  }
- return read;
+ let binaryTotal=0;
+ async function readBinary(path:string){
+  const entry=zip.file(path);
+  if(!entry)throw Error('An embedded picture is missing from the Office package.');
+  return await new Promise<Uint8Array<ArrayBuffer>>((resolve,reject)=>{
+   const stream=(entry as typeof entry&{internalStream(type:'uint8array'):Stream}).internalStream('uint8array');
+   const parts:Uint8Array[]=[];
+   let size=0;
+   stream.on('data',part=>{
+    size+=part.length;binaryTotal+=part.length;
+    if(size>4*MiB||binaryTotal>8*MiB){stream.pause();reject(Error('Embedded picture data exceeds the 4 MiB per-file or 8 MiB total expansion limit.'));return;}
+    parts.push(part);
+   }).on('error',reject).on('end',()=>{
+    const output=new Uint8Array(size);
+    let offset=0;
+    for(const part of parts){output.set(part,offset);offset+=part.length;}
+    resolve(output);
+   }).resume();
+  });
+ }
+ return Object.assign(read,{readBinary});
 }
 type Read=Awaited<ReturnType<typeof packageReader>>;
 async function mainPart(read:Read,path:string,type:string){
@@ -1818,4 +1838,115 @@ export async function spreadsheetFormulaText(input:Uint8Array,sheetNumber:number
   }
  }
  return JSON.stringify({worksheet:sheetNumber,formulas,skipped},null,2)+'\n';
+}
+
+// Batch 27: intentional, bounded Office handoffs.
+export async function wordTableCsv(input:Uint8Array,tableNumber:number){
+ const read=await packageReader(input);
+ await mainPart(read,'word/document.xml','wordprocessingml.document.main');
+ const body=exactlyOne(await read('word/document.xml',w,'document'),w,'body');
+ const tables=children(body,w,'tbl');
+ if(!tables.length)throw Error('No top-level Word tables were found.');
+ const table=tables[b26Choose(tables.length,tableNumber,'table')];
+ const columns=children(exactlyOne(table,w,'tblGrid'),w,'gridCol').length,rows=children(table,w,'tr');
+ if(columns<1||columns>40||rows.length<1||rows.length>160)throw Error('Use a table with 1–40 columns and 1–160 rows.');
+ let budget=0;
+ return rows.map(row=>{
+  const props=children(row,w,'trPr');
+  if(props.some(e=>['gridBefore','gridAfter'].some(k=>children(e,w,k).length)))throw Error('Rows with omitted grid cells are not supported.');
+  if(Array.from(row.children).some(e=>e.namespaceURI!==w||!['tc','trPr','tblPrEx'].includes(e.localName)))throw Error('Use a table without wrapped or revised cells.');
+  const cells=children(row,w,'tc');
+  if(cells.length!==columns)throw Error('The selected table is not rectangular.');
+  return cells.map(cell=>{
+   const props=children(cell,w,'tcPr');
+   if(props.some(e=>['gridSpan','vMerge','hMerge'].some(k=>children(e,w,k).length)))throw Error('Merged Word cells are not supported.');
+   if(Array.from(cell.children).some(e=>e.namespaceURI!==w||!['p','tcPr'].includes(e.localName)))throw Error('Nested tables and non-paragraph cells are not supported.');
+   const value=children(cell,w,'p').map(par=>{
+    const pieces:string[]=[];
+    b26Walk(par,node=>{
+     if(node.namespaceURI!==w||b26WordOmit.has(node.localName))return false;
+     if(node.localName==='t'){pieces.push(node.textContent??'');return false;}
+     if(node.localName==='tab')pieces.push('\t');
+     if(node.localName==='br'||node.localName==='cr')pieces.push('\n');
+    });
+    return pieces.join('');
+   }).join('\n');
+   if((budget+=value.length)>64000||/[\x00-\x08\x0b\x0c\x0e-\x1f\x7f]/.test(value))throw Error('The table exceeds 64,000 characters or contains unsupported controls.');
+   return csvCell(value,true);
+  }).join(',');
+ }).join('\r\n')+'\r\n';
+}
+
+export async function spreadsheetHyperlinkAudit(input:Uint8Array,sheetNumber:number){
+ const read=await packageReader(input);
+ await mainPart(read,'xl/workbook.xml','spreadsheetml.sheet.main');
+ const parts=await ordered(read,'xl/workbook.xml',x,'workbook','sheets','sheet','worksheet',/^xl\/worksheets\/sheet\d+\.xml$/);
+ const selection=parts[b26Choose(parts.length,sheetNumber,'worksheet')];
+ if(!['','visible'].includes(selection.node.getAttribute('state')??''))throw Error('This worksheet is hidden. Unhide it before exporting.');
+ const sheet=await read(selection.full,x,'worksheet');
+ const groups=children(sheet,x,'hyperlinks');
+ if(groups.length>1)throw Error('The worksheet has multiple hyperlink lists.');
+ const links=groups.length?children(groups[0],x,'hyperlink'):[];
+ if(links.length>300)throw Error('Use a sheet with at most 300 stored hyperlinks.');
+ const filename=selection.full.split('/').at(-1);
+ const rels=await read('xl/worksheets/_rels/'+filename+'.rels',pkg,'Relationships',true);
+ const lookup=new Map((rels?relationships(rels):[]).map(e=>[e.id,e]));
+ const report=links.map(node=>{
+  const cells=node.getAttribute('ref')??'',location=node.getAttribute('location')??'',id=node.getAttributeNS(rel,'id')??'';
+  const addresses=cells.split(':');
+  if(addresses.length>2||location.length>2048)throw Error('A stored link has an invalid range or overlong location.');
+  const [first,last]=addresses.map(worksheetAddress);
+  if(last&&(last.row<first.row||last.col<first.col))throw Error('A stored hyperlink range is reversed.');
+  if(id){
+   const relation=lookup.get(id);
+   if(!relation||relation.type!==rel+'/hyperlink'||relation.mode!=='External'||!relation.target)
+    return {cells,kind:'unresolved',target:null,location:location||null};
+   return {cells,kind:'external',target:relation.target,location:location||null};
+  }
+  return {cells,kind:location?'internal':'unresolved',target:null,location:location||null};
+ });
+ return {worksheet:sheetNumber,links:report};
+}
+
+export async function powerpointSlidePictures(input:Uint8Array,slideNumber:number){
+ const read=await packageReader(input);
+ await mainPart(read,'ppt/presentation.xml','presentationml.presentation.main');
+ const parts=await ordered(read,'ppt/presentation.xml',p,'presentation','sldIdLst','sldId','slide',/^ppt\/slides\/slide\d+\.xml$/);
+ const selection=parts[b26Choose(parts.length,slideNumber,'slide')];
+ const slide=await read(selection.full,p,'sld');
+ if(optionalOfficeBoolean(slide.getAttribute('show'))===false)throw Error('This slide is hidden. Show it before exporting.');
+ const tree=exactlyOne(exactlyOne(slide,p,'cSld'),p,'spTree');
+ const filename=selection.full.split('/').at(-1),rels=await read('ppt/slides/_rels/'+filename+'.rels',pkg,'Relationships',true);
+ const byId=new Map((rels?relationships(rels):[]).map(e=>[e.id,e]));
+ const sources=new Map<string,'png'|'jpg'>();
+ let skipped=0,reused=0,total=0;
+ b26Walk(tree,node=>{
+  if(node.namespaceURI!==p)return false;
+  if(node.localName==='grpSp')return;
+  if(node.localName!=='pic')return false;
+  if(++total>160)throw Error('Use a slide with at most 160 picture placements.');
+  const blip=exactlyOne(exactlyOne(node,p,'blipFill'),a,'blip');
+  const link=byId.get(blip.getAttributeNS(rel,'embed')??'');
+  if(!link||link.type!==rel+'/image'||link.mode!=='Internal'){skipped++;return false;}
+  const path=/^(?:\.\.\/|\/ppt\/)media\/([a-zA-Z0-9_.-]+)\.(png|jpe?g)$/i.exec(link.target);
+  if(!path){skipped++;return false;}
+  const resolved='ppt/media/'+path[1]+'.'+path[2];
+  if(sources.has(resolved)){reused++;return false;}
+  if(sources.size>=32)throw Error('Use a slide with at most 32 distinct embedded pictures.');
+  sources.set(resolved,path[2].toLowerCase()==='png'?'png':'jpg');
+  return false;
+ });
+ if(!sources.size)throw Error('No supported embedded PNG or JPEG pictures were found on this slide.');
+ const zip=new JSZip();
+ const files:string[]=[];
+ for(const [source,format] of sources){
+  const bytes=await read.readBinary(source);
+  const png=[137,80,78,71,13,10,26,10].every((b,i)=>bytes[i]===b);
+  const jpeg=bytes[0]===255&&bytes[1]===216&&bytes[2]===255&&bytes.at(-2)===255&&bytes.at(-1)===217;
+  if(!(format==='png'?png:jpeg))throw Error('An embedded picture does not match its declared file extension.');
+  const name='picture-'+String(files.length+1).padStart(2,'0')+'.'+format;
+  zip.file(name,bytes,{date:new Date('2000-01-01T00:00:00Z')});files.push(name);
+ }
+ const report={slide:slideNumber,files,reusedPlacements:reused,skippedPlacements:skipped};
+ return {report,zip:await zip.generateAsync({type:'arraybuffer',compression:'STORE'})};
 }

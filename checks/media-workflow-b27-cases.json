@@ -1,0 +1,8 @@
+[
+ {"tool":"wav-match-reference-rms","slug":"match-a-quiet-room-take-to-a-level-reference","assets":["room-reference.wav","quiet-room-take.wav"],"peak":30000,"summary":"output RMS 4000.00","pcm":[[4000],[-4000]]},
+ {"tool":"wav-match-reference-rms","slug":"keep-a-peaky-stereo-take-under-a-shared-ceiling","assets":["stereo-level-reference.wav","stereo-peaky-take.wav"],"peak":10000,"summary":"Match limited by peak ceiling","pcm":[[2000,10000],[-2000,-10000]]},
+ {"tool":"wav-difference-monitor","slug":"check-a-second-copy-cancels-to-silence","assets":["same-copy-a.wav","same-copy-b.wav"],"summary":"0 changed frame(s)","pcm":[[0],[0]]},
+ {"tool":"wav-difference-monitor","slug":"hear-a-change-on-only-one-stereo-channel","assets":["stereo-cut-reference.wav","stereo-cut-candidate.wav"],"summary":"largest exact difference 301","pcm":[[0,150],[0,-150]]},
+ {"tool":"srt-split-at-cut","slug":"split-a-gallery-tour-through-a-crossing-caption","assets":["crossing-tour.srt"],"cut":2000,"summary":"1 crossing cue(s)","parts":["1\n00:00:00,500 --> 00:00:01,250\nWelcome\n\n2\n00:00:01,500 --> 00:00:02,000\nFollow the lanterns.\nThey mark the exit.\n","1\n00:00:00,000 --> 00:00:01,250\nFollow the lanterns.\nThey mark the exit.\n\n2\n00:00:02,000 --> 00:00:03,000\nExit on the left.\n"]},
+ {"tool":"srt-split-at-cut","slug":"separate-two-lesson-captions-at-an-exact-boundary","assets":["lesson-cut.srt"],"cut":2000,"summary":"0 crossing cue(s)","parts":["1\n00:00:01,000 --> 00:00:02,000\nపాఠం ఒకటి\n","1\n00:00:00,000 --> 00:00:01,500\nపాఠం రెండు\n\n2\n00:00:02,000 --> 00:00:03,000\nPractice now.\n"]}
+]
