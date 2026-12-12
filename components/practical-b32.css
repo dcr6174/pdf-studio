@@ -1,0 +1,8 @@
+.practical-b32 textarea{display:block;width:100%;max-width:100%;margin:6px 0 12px;padding:10px 12px;font:inherit;resize:vertical;color:inherit;background:var(--card);border:1px solid var(--border);border-radius:10px}
+.practical-b32 .p32-stage{display:grid;place-items:center;min-height:110px;overflow:hidden;isolation:isolate;border:1px solid var(--border);border-radius:12px;background:var(--card)}
+.practical-b32 .p32-stage span{padding:9px 12px;border-radius:8px;background:#2852a6;color:white;font-weight:700}
+.practical-b32 .p32-diagram{display:block;width:100%;max-width:400px;min-height:94px}
+.practical-b32 .p32-diagram polygon{fill:#546acc;fill-opacity:.28;stroke:#647fe7;stroke-width:2}
+.practical-b32 .p32-diagram circle{fill:#f18d30;stroke:#713f12;stroke-width:1}
+.practical-b32 .p32-swatches{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr));gap:10px;list-style:none;padding:0}
+.practical-b32 .p32-swatches span{display:block;border:1px solid var(--border);border-radius:8px;padding:12px}

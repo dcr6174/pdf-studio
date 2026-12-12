@@ -2291,3 +2291,131 @@ export async function clearPowerPointSpeakerNoteText(input:Uint8Array){
  if(!cleared)throw Error('No supported speaker notes text was found to clear.');
  return {bytes:await zip.generateAsync({type:'arraybuffer',compression:'DEFLATE'}),summary:`Cleared standard speaker-notes text placeholders on ${cleared} slide(s). Slide content and unrelated package parts remain; this is not a privacy scrub.`};
 }
+
+/** An editable copy of a bounded ordinary OOXML package. Models stay local. */
+async function editOfficePackage(input:Uint8Array, format:string){
+ const read=await packageReader(input);
+ const view=new DataView(input.buffer,input.byteOffset,input.byteLength);
+ for(let end=input.length-22;end>=Math.max(0,input.length-65557);end--){
+  if(view.getUint32(end,true)!==0x06054b50||end+22+view.getUint16(end+20,true)!==input.length)continue;
+  let pos=view.getUint32(end+16,true),total=0;
+  while(pos<end){
+   const size=view.getUint32(pos+24,true);total+=size;
+   if(size>16*MiB||total>32*MiB)throw Error('Expanded Office content exceeds the editing limit.');
+   pos+=46+view.getUint16(pos+28,true)+view.getUint16(pos+30,true)+view.getUint16(pos+32,true);
+  }
+  break;
+ }
+ const types=await read('[Content_Types].xml',ct,'Types'),root=await read('_rels/.rels',pkg,'Relationships');
+ if(Array.from(types.children).some(n=>/digital-signature|macroEnabled/i.test(n.getAttribute('ContentType')??''))||
+    Array.from(root.children).some(n=>/digital-signature/i.test(n.getAttribute('Type')??'')))throw Error('Save an unsigned non-macro '+format+' copy before editing.');
+ const zip=await JSZip.loadAsync(input,{createFolders:false});
+ if(Object.keys(zip.files).some(n=>/(?:^|\/)_xmlsignatures\/|vbaProject\.bin$/i.test(n)))throw Error('Save an unsigned non-macro '+format+' copy before editing.');
+ const write=async(path:string,el:Element,summary:string)=>{
+  const xml=new XMLSerializer().serializeToString(el);
+  if(new TextEncoder().encode(xml).length>MiB)throw Error('The edited XML part exceeds 1 MiB.');
+  zip.file(path,xml,{createFolders:false});
+  const bytes=await zip.generateAsync({type:'arraybuffer',compression:'DEFLATE'});
+  if(bytes.byteLength>9*MiB)throw Error('The edited Office document exceeds 9 MiB.');
+  return {bytes,summary};
+ };
+ return {read,write};
+}
+
+export async function replaceWordBodyText(input:Uint8Array, find:string, replacement:string){
+ if(!find||find.length>100||replacement.length>100||find===replacement||[...find+replacement].some(c=>{
+  const cp=c.codePointAt(0)!;return cp<32||cp===0x7f||cp===0xfffe||cp===0xffff||cp>=0xd800&&cp<=0xdfff;
+ }))throw Error('Enter different literal, single-line text values up to 100 characters. Find text cannot be empty.');
+ const {read,write}=await editOfficePackage(input,'Word');
+ const path='word/document.xml';
+ await mainPart(read,path,'wordprocessingml.document.main');
+ const document=await read(path,w,'document'),body=exactlyOne(document,w,'body');
+ let replacements=0,paragraphs=0;
+ for(const para of children(body,w,'p')){
+  const slots=Array.from(para.getElementsByTagNameNS(w,'t'));
+  let offset=0;
+  const ranges=slots.map(el=>{const value=el.textContent??'',start=offset;offset+=value.length;return {el,value,start,end:offset};});
+  const joined=ranges.map(v=>v.value).join('');
+  if(!joined.includes(find))continue;
+  if(['fldChar','instrText','fldSimple'].some(tag=>para.getElementsByTagNameNS(w,tag).length))throw Error('A match is in a paragraph that uses a Word field; no copy was written.');
+  const counts=new Map<Element,number>();
+  let i=0,slot=0;
+  while((i=joined.indexOf(find,i))!==-1){
+   while(slot<ranges.length&&ranges[slot].end<=i)slot++;
+   const r=ranges[slot],run=r?.el.parentElement??r?.el.parentNode as Element|null;
+   if(!r||i+find.length>r.end||!run||run.namespaceURI!==w||run.localName!=='r'||run.parentNode!==para)
+    throw Error('A match spans Word text nodes or uses an unsupported body element; no copy was written.');
+   // Joining w:t nodes for detection cannot create text across a break.
+   // Only a match proven wholly inside one ordinary w:t is ever changed.
+   counts.set(r.el,(counts.get(r.el)??0)+1);
+   i+=find.length;
+   if(++replacements>2000)throw Error('The document has more than 2,000 matching occurrences.');
+  }
+  for(const [el,count] of counts){
+   const original=el.textContent??'',parts=original.split(find);
+   if(parts.length-1!==count)throw Error('Text boundaries are ambiguous; no copy was written.');
+   const next=parts.join(replacement);
+   el.textContent=next;
+   if(/^\s|\s$/.test(next))el.setAttributeNS('http://www.w3.org/XML/1998/namespace','xml:space','preserve');
+  }
+  paragraphs++;
+ }
+ if(!replacements)throw Error('No matching literal text was found in top-level body paragraphs.');
+ return write(path,document,`Updated ${replacements} literal match(es) in ${paragraphs} body paragraph(s). Other document parts are not searched; this is not redaction.`);
+}
+
+function boundedOfficeInteger(value:number,min:number,max:number,label:string){
+ if(!Number.isInteger(value)||value<min||value>max)throw Error(label+' must be a whole number from '+min+' to '+max+'.');
+ return value;
+}
+
+export async function freezeWorksheetPanes(input:Uint8Array, index:number, rows:number, columns:number){
+ boundedOfficeInteger(index,1,80,'Worksheet number');
+ boundedOfficeInteger(rows,0,100,'Frozen rows');
+ boundedOfficeInteger(columns,0,26,'Frozen columns');
+ const {read,write}=await editOfficePackage(input,'Excel');
+ await mainPart(read,'xl/workbook.xml','spreadsheetml.sheet.main');
+ const parts=await ordered(read,'xl/workbook.xml',x,'workbook','sheets','sheet','worksheet',/^xl\/worksheets\/sheet\d+\.xml$/);
+ const part=parts[index-1];
+ if(!part)throw Error('That workbook-order worksheet number is not present.');
+ if(![null,'visible'].includes(part.node.getAttribute('state')))throw Error('Choose a visible worksheet. Hidden sheets retain their position in the numbering.');
+ const worksheet=await read(part.full,x,'worksheet'),views=exactlyOne(worksheet,x,'sheetViews'),view=exactlyOne(views,x,'sheetView');
+ if(view.getAttribute('workbookViewId')!=='0'||['1','true'].includes(view.getAttribute('rightToLeft')??''))throw Error('This tool supports a single standard left-to-right worksheet view.');
+ const panes=children(view,x,'pane');
+ if(panes.length>1||panes.some(pane=>!['frozen','frozenSplit'].includes(pane.getAttribute('state')??'')))throw Error('A split or ambiguous view is not supported; the workbook was not edited.');
+ for(const node of [...panes,...children(view,x,'selection')])view.removeChild(node);
+ view.removeAttribute('topLeftCell');
+ let column='',c=columns+1;
+ while(c){c--;column=String.fromCharCode(65+c%26)+column;c=Math.floor(c/26);}
+ const anchor=column+(rows+1);
+ const active=rows&&columns?'bottomRight':rows?'bottomLeft':'topRight';
+ const before=Array.from(view.children)[0]??null;
+ if(rows||columns){
+  const pane=worksheet.ownerDocument.createElementNS(x,'pane');
+  if(columns)pane.setAttribute('xSplit',String(columns));
+  if(rows)pane.setAttribute('ySplit',String(rows));
+  pane.setAttribute('topLeftCell',anchor);pane.setAttribute('activePane',active);pane.setAttribute('state','frozen');
+  view.insertBefore(pane,before);
+ }
+ for(const [pane,cell] of rows&&columns?[['topRight',column+'1'],['bottomLeft','A'+(rows+1)],[active,anchor]]:[[rows||columns?active:'',anchor]]){
+  const selection=worksheet.ownerDocument.createElementNS(x,'selection');
+  if(pane)selection.setAttribute('pane',pane);
+  selection.setAttribute('activeCell',cell);selection.setAttribute('sqref',cell);
+  view.insertBefore(selection,before);
+ }
+ return write(part.full,worksheet,`Updated worksheet ${index}: froze ${rows} top row(s) and ${columns} left column(s). Active selection is ${anchor}; other sheets, cells and formulas remain in the package.`);
+}
+
+export async function setPowerPointSlideVisibility(input:Uint8Array,index:number,mode:string){
+ boundedOfficeInteger(index,1,80,'Slide number');
+ if(!['show','hide'].includes(mode))throw Error('Choose show or hide.');
+ const {read,write}=await editOfficePackage(input,'PowerPoint');
+ await mainPart(read,'ppt/presentation.xml','presentationml.presentation.main');
+ const parts=await ordered(read,'ppt/presentation.xml',p,'presentation','sldIdLst','sldId','slide',/^ppt\/slides\/slide\d+\.xml$/);
+ const part=parts[index-1];
+ if(!part)throw Error('That presentation-order slide number is not present.');
+ const slide=await read(part.full,p,'sld'),existing=slide.getAttribute('show');
+ if(![null,'0','1','false','true'].includes(existing))throw Error('This slide has a nonstandard show flag.');
+ slide.setAttribute('show',mode==='show'?'1':'0');
+ return write(part.full,slide,`Updated slide ${index} to ${mode==='show'?'shown':'hidden'} in slide-show playback. Its content and notes remain; this is not deletion or redaction.`);
+}

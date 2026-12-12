@@ -1,0 +1,8 @@
+[
+ {"tool":"wav-sampler-loop-metadata","slug":"add-an-interior-forward-loop-to-a-mono-sample","asset":"mono-pedal.wav","values":{"Start frame (zero-based)":"2","Last included frame":"5"},"options":{"start":"2","end":"5"},"frames":[2,5],"rate":8000,"channels":1},
+ {"tool":"wav-sampler-loop-metadata","slug":"loop-a-stereo-instrument-without-losing-its-extra-chunk","asset":"stereo-instrument.wav","values":{"Start frame (zero-based)":"1","Last included frame":"7"},"options":{"start":"1","end":"7"},"frames":[1,7],"rate":16000,"channels":2},
+ {"tool":"lrc-to-srt","slug":"expand-a-repeated-lyric-at-two-timestamps","asset":"repeated-practice.lrc","values":{"Last cue duration (ms)":"1500"},"options":{"lastMs":"1500"},"expected":"1\n00:00:01,200 --> 00:00:03,500\nOne, two, breathe\n\n2\n00:00:03,500 --> 00:00:05,000\nHold the beat\n\n3\n00:00:05,000 --> 00:00:06,500\nOne, two, breathe\n"},
+ {"tool":"lrc-to-srt","slug":"honor-a-negative-offset-on-telugu-lyric-cues","asset":"telugu-offset.lrc","values":{"Last cue duration (ms)":"750"},"options":{"lastMs":"750"},"expected":"1\n00:00:00,500 --> 00:00:02,000\nమొదటి పంక్తి\n\n2\n00:00:02,000 --> 00:00:02,750\nరెండో పంక్తి\n"},
+ {"tool":"midi-notes-to-csv","slug":"measure-one-midi-note-across-a-tempo-change","asset":"tempo-lesson.mid","values":{},"options":{},"expected":"channel,note,velocity,start_tick,end_tick,start_us,end_us,duration_us\n1,60,80,0,960,0,1500000,1500000\n"},
+ {"tool":"midi-notes-to-csv","slug":"compare-the-same-midi-pitch-on-two-channels","asset":"two-keyboards.mid","values":{},"options":{},"expected":"channel,note,velocity,start_tick,end_tick,start_us,end_us,duration_us\n1,64,90,0,480,0,500000,500000\n2,64,70,240,480,250000,500000,250000\n"}
+]

@@ -1,7 +1,7 @@
 const maxBytes=2*1024*1024, maxRows=10000, maxColumns=50, maxField=4096, maxKey=256;
 export const csvReconcileLimits={maxBytes,maxRows,maxColumns,maxKey};
 
-export function parseReconcileCsv(input:string){
+export function parseReconcileCsv(input:string,allowRepairableHeaders=false){
  if(input.length>maxBytes||new TextEncoder().encode(input).byteLength>maxBytes)throw Error('Choose a UTF-8 CSV up to 2 MiB.');
  const rows:string[][]=[];
  let values:string[]=[],value='',state:'open'|'quote'|'closed'='open',used=false;
@@ -34,7 +34,7 @@ export function parseReconcileCsv(input:string){
  if(state==='quote')throw Error('A CSV quote was not closed.');
  record();
  const headers=rows.shift();
- if(!headers||headers.some(h=>!h.trim()||h.length>maxKey)||new Set(headers).size!==headers.length)throw Error('Use a header row with nonblank, unique names up to 256 characters.');
+ if(!headers||headers.some(h=>h.length>maxKey)||!allowRepairableHeaders&&(headers.some(h=>!h.trim())||new Set(headers).size!==headers.length))throw Error('Use a header row with nonblank, unique names up to 256 characters.');
  const uneven=rows.findIndex(row=>row.length!==headers.length);
  if(uneven>=0)throw Error('Data record '+(uneven+1)+' does not have the same columns as the header.');
  return {headers,rows};
