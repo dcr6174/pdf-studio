@@ -4133,6 +4133,11 @@ add('critical-path-planner','Critical Path Planner','Planning','Find task depend
 add('boolean-truth-table','Boolean Truth Table','Math','Build a truth table for an expression with up to six variables, using NOT, AND, XOR and OR.','A XOR B',async s=>JSON.stringify((await import('./practical-b33.ts')).truthTableB33(s),null,2));
 add('time-zone-availability-overlap','Time-Zone Availability Overlap','Dates & time','Find shared time between separately dated availability windows in supported time zones.','LA|America/Los_Angeles|2026-01-15T15:00|2026-01-15T18:00\nTokyo|Asia/Tokyo|2026-01-16T08:00|2026-01-16T11:00',async s=>JSON.stringify((await import('./practical-b33.ts')).zoneAvailabilityB33(s),null,2));
 
+add('printable-knockout-bracket','Printable Knockout Bracket','Planning','Build a writable single-elimination PDF bracket from 4, 8 or 16 ordered entrants.','Owls\nRobins\nOtters\nFoxes',async input=>{const r=await (await import('./practical-b42.ts')).knockoutBracket(input,'A4');return JSON.stringify({entrants:r.entrants,matches:r.matches});});
+add('staggered-tile-dry-layout','Staggered Tile Dry-Layout','Planning','List edge cuts, complete pieces and joint offsets for a half- or third-module row pattern.','650',async input=>JSON.stringify((await import('./practical-b42.ts')).staggeredLayout(input,'300','10','2','Half module')));
+add('fifo-service-desk-timeline','FIFO Service Desk Timeline','Planning','Sketch a first-in, first-out queue at identical desks using stated arrivals and service times.','Returns | 0 | 5\nBorrower | 2 | 4',async input=>JSON.stringify((await import('./practical-b42.ts')).serviceTimeline(input,'1')));
+
+
 export const everydayCategories=[...new Set(list.map(t=>t.category))];
 const utilityBySlug=new Map(list.map(tool=>[tool.slug,tool]));
 const conversionCategories=new Set([...families.map(family=>family.category),'Temperature']);

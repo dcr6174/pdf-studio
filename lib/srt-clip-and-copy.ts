@@ -192,3 +192,24 @@ export function maskSrtPhrase(source:string,phrase:string){
  });
  return {text:output(result),count};
 }
+
+/** Report Unicode bidi controls only; never retain or echo dialogue. */
+export function srtDirectionalControlAudit(source:string){
+ if(source.length>512*1024||new TextEncoder().encode(source).length>512*1024)
+  throw Error('Choose a UTF-8 SRT up to 512 KiB.');
+ const entries:{block:number;cue:string;line:number;column:number;codePoint:string}[]=[];
+ const parsed=cues(source),pattern=/[\u061C\u200E\u200F\u202A-\u202E\u2066-\u2069]/u;
+ for(let i=0;i<parsed.length;i++){
+  const cue=parsed[i],lines=cue.text.split('\n');
+  for(let row=0;row<lines.length;row++){
+   let col=0;
+   for(const ch of lines[row]){
+    col++;
+    if(!pattern.test(ch))continue;
+    if(entries.length>=2000)throw Error('Use an SRT with no more than 2,000 direction marks.');
+    entries.push({block:i+1,cue:cue.id,line:row+1,column:col,codePoint:'U+'+ch.codePointAt(0)!.toString(16).toUpperCase().padStart(4,'0')});
+   }
+  }
+ }
+ return {cueCount:parsed.length,markCount:entries.length,entries};
+}

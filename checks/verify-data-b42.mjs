@@ -1,0 +1,17 @@
+import assert from 'node:assert/strict';
+import {readFileSync} from 'node:fs';
+import {dwellReport,paretoFrontier,shapeBundle} from '../lib/data-b42.ts';
+const fixture=n=>readFileSync(new URL('../public/samples/data-b42/'+n,import.meta.url),'utf8');
+assert.deepEqual(dwellReport(fixture('machines.csv'),'id','state','time','30'),[{stream:'A',states:[{state:'Idle',duration:15},{state:'Run',duration:15}]},{stream:'B',states:[{state:'Run',duration:15},{state:'Idle',duration:10}]}]);
+assert.deepEqual(dwellReport(fixture('queues.csv'),'queue','stage','tick','16'),[{stream:'East',states:[{state:'Open',duration:8},{state:'Closed',duration:4}]},{stream:'West',states:[{state:'Open',duration:14}]}]);
+assert.throws(()=>dwellReport(fixture('machines.csv'),'id','state','time','20'),/increase strictly/);
+assert.deepEqual(paretoFrontier(fixture('plans.csv'),'id','cost','benefit').map(x=>x.id),['Small','Balanced','Premium','Clone']);
+assert.deepEqual(paretoFrontier(fixture('layouts.csv'),'option','effort','capacity'),[{record:1,id:'L1',cost:'9007199254740992.10',benefit:'100'},{record:3,id:'L3',cost:'9007199254740992.12',benefit:'101'}]);
+assert.throws(()=>paretoFrontier('a,b,c\nExample,2e3,5\n','a','b','c'),/plain decimal/);
+assert.deepEqual(JSON.parse(shapeBundle(fixture('feeds.json')).text),{changes:[{path:['items',null,'qty'],before:['number'],after:['number','string']},{path:['items',null,'name'],before:['string'],after:[]},{path:['items',null,'unit'],before:[],after:['string']}]});
+assert.deepEqual(JSON.parse(shapeBundle(fixture('glossary.json')).text),{changes:[{path:['తెలుగు',null,'notes'],before:['null'],after:['array']},{path:['తెలుగు',null,'notes',null],before:[],after:['string']}]});
+assert.equal(shapeBundle('{"before":{"n":123},"after":{"n":456}}').count,0);
+assert.throws(()=>shapeBundle('{"before":{},"before":{},"after":{}}'),/Duplicate/);
+assert.throws(()=>shapeBundle('{"before":{},"other":{}}'),/exactly before and after/);
+assert.throws(()=>shapeBundle(' '.repeat(256*1024+1)),/256/);
+console.log('B42 Data: six worked results, precision/ties, timestamps and bounded duplicate-key guards passed.');
