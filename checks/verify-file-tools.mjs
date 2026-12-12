@@ -24,10 +24,12 @@ import {fileTools,runFileTool,searchFileTools} from '../lib/file-tools.ts';
 import {everydayTools} from '../lib/everyday-tools.ts';
 const make=(value,name='sample.txt')=>new File([value],name);
 const run=runFileTool;
-assert.equal(fileTools.length,174);
+assert.equal(fileTools.length,183);
 assert.equal(new Set([...fileTools,...everydayTools].map(t=>t.slug)).size,fileTools.length+everydayTools.length,'all utility routes unique');
 assert.equal(new Set([...fileTools,...everydayTools].map(t=>t.description)).size,fileTools.length+everydayTools.length,'all descriptions unique');
 const browserSamples={
+ 'png-emboss':['.png'],'png-solarize':['.png'],'png-chroma-key':['.png'],
+ 'pptx-table-merge-audit':['.pptx'],'xlsx-error-cell-audit':['.xlsx'],'docx-comment-anchor-audit':['.docx'],
  'png-three-color-palette':['.png'],'png-duplicate-scanline-report':['.png'],'png-pixel-line-sampler':['.png'],
  'png-alpha-morphology':['.png'],'png-luma-to-alpha':['.png'],
  'pptx-master-artwork-audit':['.pptx'],
@@ -238,6 +240,11 @@ await import('./verify-media-review-b19.mjs');
 await import('./verify-office-batch20.mjs');
 await import('./verify-media-local-b20.mjs');
 
+await import('./verify-office-batch22.mjs');
 await import('./verify-office-batch21.mjs');
 
 await import('./verify-media-edit-b21.mjs');
+
+await import('./verify-raster-b22.mjs');
+
+await import('./verify-pdf-b22.mjs');

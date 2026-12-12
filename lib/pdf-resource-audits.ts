@@ -412,3 +412,141 @@ export function preflightPdfDeclarationEdit(bytes:Uint8Array){
  for(const entry of book.entries)checkSigned(entry.object);
  return pageCount;
 }
+
+type ReviewPage={dict:PDFDict;media:PDFObject|undefined;crop:PDFObject|undefined};
+function reviewPages(book:Book){
+ const pages:ReviewPage[]=[],seen=new Set<PDFDict>();
+ function walk(node:PDFObject|undefined,depth:number,media?:PDFObject,crop?:PDFObject):number{
+  if(!(node instanceof PDFDict)||seen.has(node)||depth>28||seen.size>=2000)throw invalid();
+  seen.add(node);
+  media=lookup(book,node,'MediaBox')??media;
+  crop=lookup(book,node,'CropBox')??crop;
+  const type=lookup(book,node,'Type');
+  if(type===key('Page')){
+   if(pages.length>=300)throw Error('Choose a PDF with at most 300 pages.');
+   pages.push({dict:node,media,crop});
+   return 1;
+  }
+  if(type!==key('Pages'))throw invalid();
+  const kids=declarationArray(lookup(book,node,'Kids'),'page tree',2000);
+  if(!kids.length)throw invalid();
+  const count=kids.reduce((sum,child)=>sum+walk(resolved(book,child),depth+1,media,crop),0);
+  if(declarativeInt(lookup(book,node,'Count'),1,300,'page tree')!==count)throw invalid();
+  return count;
+ }
+ walk(lookup(book,book.root,'Pages'),0);
+ return pages;
+}
+function reviewPageAnnotations(book:Book,pages:ReviewPage[]){
+ let seen=0;
+ return pages.map(({dict})=>declarationArray(lookup(book,dict,'Annots'),'annotations',1200).map(ref=>{
+  if(++seen>3000)throw Error('Use a PDF with at most 3,000 page annotation entries.');
+  const annotation=resolved(book,ref);
+  if(!(annotation instanceof PDFDict))throw rootError('annotation');
+  return annotation;
+ }));
+}
+
+export function inspectPdfAttachmentLocations(bytes:Uint8Array){
+ const book=readIndexed(bytes),pages=reviewPages(book),annotations=reviewPageAnnotations(book,pages);
+ type Source={source:'Attachment panel'|'Document associated files'|'Page associated files'|'Page attachment annotation';page?:number;entry:number};
+ type Link=Source&{status:'Embedded'|'No embedded file declared'|'Unresolved embedded reference'|'Missing file specification';streams:number};
+ const links:Link[]=[],embedded=new Set<PDFRef>(),specs=new Set<PDFDict>();
+ function add(raw:PDFObject|undefined,source:Source){
+  if(links.length>=1500)throw Error('Use a PDF with at most 1,500 attachment references.');
+  const spec=raw instanceof PDFRef?book.byRef.get(raw)?.object:raw;
+  if(!(spec instanceof PDFDict)){links.push({...source,status:'Missing file specification',streams:0});return;}
+  specs.add(spec);
+  // Do not inspect names, descriptions, paths, stream contents, or remote files.
+  const rawEf=spec.get(key('EF'));
+  const ef=rawEf instanceof PDFRef?book.byRef.get(rawEf)?.object:rawEf;
+  const refs=new Set<PDFRef>();
+  let unresolved=false;
+  if(ef instanceof PDFDict)for(const format of ['F','UF','DOS','Mac','Unix']){
+   const ref=ef.get(key(format));
+   if(ref===undefined)continue;
+   if(ref instanceof PDFRef&&book.byRef.get(ref)?.stream!==undefined){refs.add(ref);embedded.add(ref);}
+   else unresolved=true;
+  }
+  else if(rawEf!==undefined)unresolved=true;
+  links.push({...source,status:unresolved?'Unresolved embedded reference':refs.size?'Embedded':'No embedded file declared',streams:refs.size});
+ }
+ const seen=new Set<PDFDict>();
+ let entry=0;
+ function visit(node:PDFObject|undefined,depth:number){
+  if(!(node instanceof PDFDict)||seen.has(node)||seen.size>=512||depth>18)throw rootError('embedded-files tree');
+  seen.add(node);
+  const values=declarationArray(lookup(book,node,'Names'),'embedded-files names',3000);
+  if(values.length%2)throw rootError('embedded-files names');
+  for(let i=1;i<values.length;i+=2)add(values[i],{source:'Attachment panel',entry:++entry});
+  for(const child of declarationArray(lookup(book,node,'Kids'),'embedded-files tree',512))visit(resolved(book,child),depth+1);
+ }
+ const names=lookup(book,book.root,'Names');
+ if(names!==undefined&&!(names instanceof PDFDict))throw rootError('catalog names');
+ if(names instanceof PDFDict&&names.has(key('EmbeddedFiles')))visit(lookup(book,names,'EmbeddedFiles'),0);
+ declarationArray(lookup(book,book.root,'AF'),'document associated files',1500).forEach((raw,i)=>add(raw,{source:'Document associated files',entry:i+1}));
+ pages.forEach(({dict},i)=>{
+  declarationArray(lookup(book,dict,'AF'),'page associated files',1500).forEach((raw,j)=>add(raw,{source:'Page associated files',page:i+1,entry:j+1}));
+  annotations[i].forEach((annot,j)=>{
+   if(lookup(book,annot,'Subtype')===key('FileAttachment'))add(annot.get(key('FS')),{source:'Page attachment annotation',page:i+1,entry:j+1});
+  });
+ });
+ return {pageCount:pages.length,referenceCount:links.length,distinctSpecifications:specs.size,distinctEmbeddedStreams:embedded.size,links,
+  scope:'Attachment panel, document/page associated files and page attachment annotations only. Names are omitted. No attachment payloads are decoded and no external targets are opened.'};
+}
+
+export function inspectPdfArtworkBounds(bytes:Uint8Array){
+ const book=readIndexed(bytes);
+ function rect(value:PDFObject|undefined){
+  if(!(value instanceof PDFArray)||value.size()!==4)return null;
+  const nums=Array.from({length:4},(_,i)=>{
+   const item=resolved(book,value.get(i));
+   return item instanceof PDFNumber?item.asNumber():NaN;
+  });
+  if(nums.some(n=>!Number.isFinite(n)||Math.abs(n)>1e7)||nums[0]>=nums[2]||nums[1]>=nums[3])return null;
+  return nums as [number,number,number,number];
+ }
+ const pages=reviewPages(book).map(({dict,media,crop},i)=>{
+  const raw=lookup(book,dict,'ArtBox'),artBox=rect(raw);
+  const rawUnit=lookup(book,dict,'UserUnit');
+  const defaultUnit=rawUnit===undefined||rawUnit instanceof PDFNumber&&rawUnit.asNumber()===1;
+  const cropBox=rect(crop??media);
+  const status=raw===undefined?'No explicit ArtBox':!artBox?'Invalid ArtBox':!cropBox?'Invalid visible bounds':
+   artBox[0]<cropBox[0]||artBox[1]<cropBox[1]||artBox[2]>cropBox[2]||artBox[3]>cropBox[3]?'Extends beyond CropBox':'Within CropBox';
+  return {page:i+1,status,artBox,cropBox,cropSource:crop===undefined?'MediaBox fallback':'CropBox',standardPoints:defaultUnit};
+ });
+ return {pageCount:pages.length,declaredPages:pages.filter(p=>p.status!=='No explicit ArtBox').length,pages,
+  scope:'Unrotated stored PDF coordinates, not rendered artwork. The declared CropBox or MediaBox fallback is used; no print compliance or ink coverage checks.'};
+}
+
+export function inspectPdfWidgetAppearances(bytes:Uint8Array){
+ const book=readIndexed(bytes),pages=reviewPages(book),annotations=reviewPageAnnotations(book,pages);
+ const stream=(raw:PDFObject|undefined)=>raw instanceof PDFRef&&book.byRef.get(raw)?.stream!==undefined;
+ const soft=(raw:PDFObject|undefined)=>raw instanceof PDFRef?book.byRef.get(raw)?.object:raw;
+ let widgetCount=0,needsReview=0;
+ const results=annotations.map((list,i)=>{
+  const widgets=list.flatMap((annot,j)=>{
+   if(lookup(book,annot,'Subtype')!==key('Widget'))return [];
+   widgetCount++;
+   const rawAp=annot.get(key('AP')),ap=soft(rawAp);
+   const n=ap instanceof PDFDict?ap.get(key('N')):undefined,normal=soft(n);
+   const state=soft(annot.get(key('AS')));
+   let status:string,states=0;
+   if(rawAp!==undefined&&(!(ap instanceof PDFDict)||stream(rawAp)))status='Invalid appearance dictionary';
+   else if(n===undefined)status='No normal appearance';
+   else if(stream(n))status='Normal stream present';
+   else if(normal instanceof PDFDict){
+    states=normal.entries().filter(([,item])=>stream(item)).length;
+    if(!states||states!==normal.entries().length)status='Invalid normal state map';
+    else if(!(state instanceof PDFName))status='No usable selected state';
+    else if(!stream(normal.get(state)))status='Selected state has no stream';
+    else status='Selected state stream present';
+   }else status='Invalid normal appearance';
+   if(status!=='Normal stream present'&&status!=='Selected state stream present')needsReview++;
+   return [{entry:j+1,status,storedStateStreams:states}];
+  });
+  return {page:i+1,widgetCount:widgets.length,widgets};
+ });
+ return {pageCount:pages.length,widgetCount,needsReview,pages:results,
+  scope:'Normal appearance declarations on page Widget annotations only. Streams, field names, answers and selected state names are not exported. Actual rendering is not checked.'};
+}

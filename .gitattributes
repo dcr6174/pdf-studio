@@ -8,3 +8,6 @@ public/samples/media-review/bilingual-reference.srt -text whitespace=cr-at-eol
 
 # Preserve the original CR, CRLF and whitespace bytes in text layout fixtures.
 public/samples/text-layout-b18/*.txt binary
+
+# Classic PDF sample xref records have significant fixed-width whitespace.
+/public/samples/pdf-b22/*.pdf binary

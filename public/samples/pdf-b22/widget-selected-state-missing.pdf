@@ -1,0 +1,44 @@
+%PDF-1.7
+%‚„œ”
+1 0 obj
+<< /Type /Catalog /Pages 2 0 R /AcroForm << /Fields [4 0 R 5 0 R] >> >>
+endobj
+2 0 obj
+<< /Type /Pages /Count 1 /Kids [3 0 R] /MediaBox [0 0 320 240] >>
+endobj
+3 0 obj
+<< /Type /Page /Parent 2 0 R /Resources << >> /Annots [4 0 R 5 0 R] >>
+endobj
+4 0 obj
+<< /Type /Annot /Subtype /Widget /FT /Btn /Rect [20 20 40 40] /T (PRIVATE_B22_FIELD) /V /PRIVATE_B22_VALUE /AP << /N << /Off 6 0 R /PRIVATE_B22_ON 7 0 R >> >> /AS /PRIVATE_B22_ON >>
+endobj
+5 0 obj
+<< /Type /Annot /Subtype /Widget /FT /Btn /Rect [20 50 40 70] /T (PRIVATE_B22_FIELD) /V /PRIVATE_B22_VALUE /AP << /N << /Off 6 0 R /PRIVATE_B22_ON 7 0 R >> >> /AS /PRIVATE_B22_MISSING >>
+endobj
+6 0 obj
+<< /Length 18 /Type /XObject /Subtype /Form /BBox [0 0 20 20] /Resources << >> >>
+stream
+q 0 0 20 20 re S Q
+endstream
+endobj
+7 0 obj
+<< /Length 18 /Type /XObject /Subtype /Form /BBox [0 0 20 20] /Resources << >> >>
+stream
+q 0 0 20 20 re S Q
+endstream
+endobj
+xref
+0 8
+0000000000 65535 f 
+0000000015 00000 n 
+0000000102 00000 n 
+0000000183 00000 n 
+0000000269 00000 n 
+0000000466 00000 n 
+0000000668 00000 n 
+0000000801 00000 n 
+trailer
+<< /Root 1 0 R /Size 8 >>
+startxref
+934
+%%EOF

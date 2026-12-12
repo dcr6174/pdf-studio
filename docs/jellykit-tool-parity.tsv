@@ -121,7 +121,7 @@ https://jellykit.site/tools/duration-calculator/	utilities		needs-review
 https://jellykit.site/tools/ean-barcode/	utilities	/utilities/barcode-generator	partially-matched-live
 https://jellykit.site/tools/edge-detection/	images	/utilities/png-edge-map	partially-matched-live
 https://jellykit.site/tools/electricity-cost-calculator/	utilities		needs-review
-https://jellykit.site/tools/emboss-image/	images		needs-review
+https://jellykit.site/tools/emboss-image/	images	/utilities/png-emboss	partially-matched-staged
 https://jellykit.site/tools/emi-calculator/	utilities	/utilities/emi-calculator	slug-match-needs-review
 https://jellykit.site/tools/encrypt-file/	files,security		needs-review
 https://jellykit.site/tools/encrypt-text/	text,security		needs-review
@@ -169,7 +169,7 @@ https://jellykit.site/tools/glassmorphism-generator/	design		needs-review
 https://jellykit.site/tools/golden-ratio/	developer,design,utilities		needs-review
 https://jellykit.site/tools/gradient-generator/	design		needs-review
 https://jellykit.site/tools/grayscale-image/	images		needs-review
-https://jellykit.site/tools/green-screen-remover/	images		needs-review
+https://jellykit.site/tools/green-screen-remover/	images	/utilities/png-chroma-key	partially-matched-staged
 https://jellykit.site/tools/grid-calculator/	developer,design,utilities		needs-review
 https://jellykit.site/tools/halftone-generator/	images	/utilities/png-halftone	partially-matched-live
 https://jellykit.site/tools/hash-generator/	developer,security		needs-review
@@ -447,7 +447,7 @@ https://jellykit.site/tools/snake-case/	developer,text	/utilities/snake-case	slu
 https://jellykit.site/tools/social-character-counter/	social		needs-review
 https://jellykit.site/tools/social-image-maker/	social	/lab/social-image-maker	partial
 https://jellykit.site/tools/social-image-resizer/	social		needs-review
-https://jellykit.site/tools/solarize-image/	images		needs-review
+https://jellykit.site/tools/solarize-image/	images	/utilities/png-solarize	partially-matched-staged
 https://jellykit.site/tools/sort-lines/	text	/utilities/sort-lines	slug-match-needs-review
 https://jellykit.site/tools/spacing-calculator/	design		needs-review
 https://jellykit.site/tools/speed-converter/	utilities		needs-review

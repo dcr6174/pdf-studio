@@ -1,5 +1,5 @@
 import resourceWorkerUrl from './pdf-resource-audit.worker.ts?worker&url';
-import type {inspectPdfEncodedSizes,inspectPdfFontResources,inspectPdfViewerLabels,inspectPdfLayerDefaults,inspectPdfOutputIntents} from './pdf-resource-audits';
+import type {inspectPdfEncodedSizes,inspectPdfFontResources,inspectPdfViewerLabels,inspectPdfLayerDefaults,inspectPdfOutputIntents,inspectPdfAttachmentLocations,inspectPdfArtworkBounds,inspectPdfWidgetAppearances} from './pdf-resource-audits';
 
 type Reports={
  fonts:ReturnType<typeof inspectPdfFontResources>;
@@ -7,6 +7,9 @@ type Reports={
  labels:ReturnType<typeof inspectPdfViewerLabels>;
  layers:ReturnType<typeof inspectPdfLayerDefaults>;
  intents:ReturnType<typeof inspectPdfOutputIntents>;
+ attachments:ReturnType<typeof inspectPdfAttachmentLocations>;
+ artwork:ReturnType<typeof inspectPdfArtworkBounds>;
+ widgets:ReturnType<typeof inspectPdfWidgetAppearances>;
 };
 let cancelPrior:(()=>void)|undefined;
 export function readPdfResourceAudit<Key extends keyof Reports>(input:{kind:Key;file:File}){

@@ -1544,3 +1544,118 @@ export async function docxLineNumberingAudit(input:Uint8Array){
  });
  return {scope:'Explicit Word main-body section line-numbering settings only. Null means undeclared. No rendered line count, paragraph text or inherited settings.',sections:rows};
 }
+
+// Batch 22: structural review without exporting document content.
+export async function pptxTableMergeAudit(input:Uint8Array){
+ const read=await packageReader(input);
+ await mainPart(read,'ppt/presentation.xml','presentationml.presentation.main');
+ const slides=await ordered(read,'ppt/presentation.xml',p,'presentation','sldIdLst','sldId','slide',/^ppt\/slides\/slide\d+\.xml$/);
+ let examined=0,cellCount=0;
+ const result=[];
+ for(const [s,{full}] of slides.entries()){
+  const slide=await read(full,p,'sld'),tree=exactlyOne(exactlyOne(slide,p,'cSld'),p,'spTree');
+  const pending=Array.from(tree.children).reverse(),tables=[];
+  while(pending.length){
+   if(++examined>12000)throw Error('At most 12,000 slide shape records are supported.');
+   const node=pending.pop()!;
+   if(node.namespaceURI!==p)continue;
+   if(node.localName==='grpSp'){
+    for(let j=node.children.length-1;j>=0;j--)pending.push(node.children[j]);
+    continue;
+   }
+   if(node.localName!=='graphicFrame')continue;
+   const graphic=children(node,a,'graphic');
+   if(graphic.length!==1)throw Error('A slide graphic frame has invalid markup.');
+   const data=exactlyOne(graphic[0],a,'graphicData');
+   if(data.getAttribute('uri')!=='http://schemas.openxmlformats.org/drawingml/2006/table')continue;
+   const table=exactlyOne(data,a,'tbl'),grid=exactlyOne(table,a,'tblGrid');
+   const columns=children(grid,a,'gridCol').length,rows=children(table,a,'tr');
+   if(!columns||columns>128||!rows.length||rows.length>256)throw Error('Use nonempty tables with at most 128 columns and 256 rows.');
+   const spanRecords=[];
+   let horizontalContinuations=0,verticalContinuations=0;
+   for(const [r,row] of rows.entries()){
+    const cells=children(row,a,'tc');
+    if(cells.length!==columns)throw Error('A table row does not match its declared grid.');
+    if((cellCount+=cells.length)>20000)throw Error('At most 20,000 table cells are supported.');
+    for(const [c,cell] of cells.entries()){
+     const span=(attr:string,remaining:number)=>{
+      const raw=cell.getAttribute(attr)??'1';
+      if(!/^[1-9]\d{0,2}$/.test(raw)||Number(raw)>remaining)throw Error('A table span does not fit its declared grid.');
+      return Number(raw);
+     };
+     const rowSpan=span('rowSpan',rows.length-r),columnSpan=span('gridSpan',columns-c);
+     const horizontal=optionalOfficeBoolean(cell.getAttribute('hMerge')),vertical=optionalOfficeBoolean(cell.getAttribute('vMerge'));
+     if(horizontal)horizontalContinuations++;
+     if(vertical)verticalContinuations++;
+     if(rowSpan>1||columnSpan>1)spanRecords.push({row:r+1,column:c+1,rowSpan,columnSpan,continuation:Boolean(horizontal||vertical)});
+    }
+   }
+   tables.push({table:tables.length+1,rows:rows.length,columns,spanRecords,horizontalContinuations,verticalContinuations});
+  }
+  result.push({slide:s+1,tables});
+ }
+ return {scope:'Stored PowerPoint table grid dimensions, span declarations and merge continuation flags in slide order. No cell text or rendered layout.',slides:result};
+}
+
+export async function xlsxErrorCellAudit(input:Uint8Array){
+ const read=await packageReader(input);
+ await mainPart(read,'xl/workbook.xml','spreadsheetml.sheet.main');
+ const sheets=await ordered(read,'xl/workbook.xml',x,'workbook','sheets','sheet','worksheet',/^xl\/worksheets\/sheet\d+\.xml$/);
+ let scanned=0,errors=0;
+ const result=[];
+ for(const [s,{full,node}] of sheets.entries()){
+  const state=node.getAttribute('state')??'visible';
+  if(!['visible','hidden','veryHidden'].includes(state))throw Error('A worksheet has an unsupported visibility state.');
+  const data=exactlyOne(await read(full,x,'worksheet'),x,'sheetData');
+  const locations=[],addresses=new Set<string>();
+  let formulaRecords=0,errorCells=0;
+  for(const row of children(data,x,'row')){
+   const cells=children(row,x,'c');
+   if((scanned+=cells.length)>100000)throw Error('At most 100,000 stored cells are supported.');
+   for(const cell of cells){
+    if(cell.getAttribute('t')!=='e')continue;
+    const addr=cell.getAttribute('r')??'',m=/^([A-Z]{1,3})([1-9]\d{0,6})$/.exec(addr);
+    const column=m?[...m[1]].reduce((sum,c)=>sum*26+c.charCodeAt(0)-64,0):0;
+    if(!m||column>16384||Number(m[2])>1048576||addresses.has(addr))throw Error('An error cell has an unsupported or repeated Excel address.');
+    addresses.add(addr);
+    const formulas=children(cell,x,'f');
+    if(formulas.length>1)throw Error('An error cell repeats its formula record.');
+    const hasFormula=formulas.length===1;
+    if(hasFormula)formulaRecords++;
+    errors++;errorCells++;
+    if(locations.length<80)locations.push({address:addr,hasFormula});
+   }
+  }
+  result.push({sheet:s+1,state,errorCells,withFormulaRecords:formulaRecords,firstLocations:locations,omittedLocations:errorCells-locations.length});
+ }
+ return {scope:'Cells explicitly typed as errors in stored worksheet XML. No error values, sheet names, formula text or recalculation.',storedErrorCells:errors,sheets:result};
+}
+
+export async function docxCommentAnchorAudit(input:Uint8Array){
+ const read=await packageReader(input);
+ await mainPart(read,'word/document.xml','wordprocessingml.document.main');
+ const body=exactlyOne(await read('word/document.xml',w,'document'),w,'body');
+ const paragraphs=children(body,w,'p'),lookup=new Map<string,{starts:number[];ends:number[];references:number[]}>();
+ if(paragraphs.length>6000)throw Error('At most 6,000 top-level paragraphs are supported.');
+ let inspected=0,markers=0;
+ function record(el:Element,key:'starts'|'ends'|'references',paragraph:number){
+  const id=el.getAttributeNS(w,'id')??'';
+  if(!/^-?\d{1,10}$/.test(id)||Math.abs(Number(id))>2147483647)throw Error('A Word comment marker uses an invalid ID.');
+  if(++markers>6000)throw Error('At most 6,000 Word comment markers are supported.');
+  const canonical=String(Number(id));
+  let group=lookup.get(canonical);
+  if(!group){group={starts:[],ends:[],references:[]};lookup.set(canonical,group);}
+  group[key].push(paragraph);
+ }
+ for(const [i,paragraph] of paragraphs.entries()){
+  for(const child of Array.from(paragraph.children)){
+   if(++inspected>30000)throw Error('At most 30,000 paragraph child records are supported.');
+   if(child.namespaceURI!==w)continue;
+   if(child.localName==='commentRangeStart')record(child,'starts',i+1);
+   if(child.localName==='commentRangeEnd')record(child,'ends',i+1);
+   if(child.localName==='r')for(const mark of children(child,w,'commentReference'))record(mark,'references',i+1);
+  }
+ }
+ const groups=Array.from(lookup.values(),(marks,i)=>({anchor:i+1,startParagraphs:marks.starts,endParagraphs:marks.ends,referenceParagraphs:marks.references}));
+ return {scope:'Stored range starts, ends and run references in top-level Word body paragraphs only. Marker IDs, authors, comments and text are omitted; comment records are not checked.',checkedParagraphs:paragraphs.length,anchors:groups};
+}
