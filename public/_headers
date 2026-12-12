@@ -8,3 +8,8 @@
 
 /sw.js
   Cache-Control: no-cache
+
+/pdf-link-v1.js
+  Content-Security-Policy: default-src 'none'; connect-src https:
+  Referrer-Policy: no-referrer
+  Cache-Control: no-cache

@@ -1,4 +1,5 @@
 'use client';
+import {PdfImportOptions} from '@/components/pdf-import-options';
 import {StudioGlyph} from './studio-glyph';
 import {useRef,useState} from 'react';
 import type {ReactNode} from 'react';
@@ -8,7 +9,7 @@ import './sketch-pdf-workspace.css';
 type Props={
  mainTool:boolean;file?:File;count:number;page:number;busy:boolean;drawing:boolean;ready:boolean;error:string;status:string;cancellable:boolean;
  pen:'pen'|'highlight'|'navigate';ink:string;thickness:number;canUndo:boolean;canRedo:boolean;hasStrokes:boolean;forms:boolean;flatten:boolean;
- upload:(files:FileList|null)=>void;cancel:()=>void;setPen:(pen:Props['pen'])=>void;setInk:(color:string)=>void;setThickness:(width:number)=>void;
+ upload:(files:FileList|File[]|null)=>void;cancel:()=>void;setPen:(pen:Props['pen'])=>void;setInk:(color:string)=>void;setThickness:(width:number)=>void;
  undo:(redo?:boolean)=>void;clear:()=>void;setFlatten:(value:boolean)=>void;setPage:(page:number)=>void;save:(pdf:boolean)=>void;
  resultVisible:boolean;resultScreen:ReactNode;children:ReactNode;
 };
@@ -27,7 +28,7 @@ export function SketchPDFWorkspace(p:Props){
      {p.error&&<div className="sketch-error" role="alert">{p.error}</div>}
      {(p.busy||p.status&&p.status!=='PDF ready.'&&p.status!=='Download ready.')&&<div className="sketch-status" role="status"><span>{p.status}</span>{p.busy&&p.cancellable&&<button onClick={p.cancel}>Cancel</button>}</div>}
      {!p.file?<section className={'sketch-upload-card '+(dragging?'is-dragging':'')} aria-label="Upload a PDF" onDragEnter={e=>{e.preventDefault();setDragging(true);}} onDragOver={e=>e.preventDefault()} onDragLeave={e=>{if(!e.currentTarget.contains(e.relatedTarget as Node))setDragging(false);}} onDrop={e=>{e.preventDefault();open(e.dataTransfer.files);}}>
-       <div className="sketch-upload-symbol"><FileText size={32}/></div><h2>{dragging?'Drop your PDF to open it':'Your PDF is the canvas.'}</h2><p>Drop a file here to start drawing.</p><button className="sketch-save sketch-select-file" disabled={locked} onClick={()=>input.current?.click()}><Upload size={18}/>{p.busy?'Opening PDF…':'Choose PDF'}</button><span className="sketch-file-limit">One PDF · up to 50 MB · 100 pages</span><div className="sketch-upload-privacy"><Lock size={14}/><span>Processed on this device. Your PDF is not uploaded.</span></div>
+       <div className="sketch-upload-symbol"><FileText size={32}/></div><h2>{dragging?'Drop your PDF to open it':'Your PDF is the canvas.'}</h2><p>Drop a file here to start drawing.</p><button className="sketch-save sketch-select-file" disabled={locked} onClick={()=>input.current?.click()}><Upload size={18}/>{p.busy?'Opening PDF…':'Choose PDF'}</button><span className="sketch-file-limit">One PDF · up to 50 MB · 100 pages</span><PdfImportOptions browse={()=>input.current?.click()} onPDF={file=>void p.upload([file])} disabled={locked}/><div className="sketch-upload-privacy"><Lock size={14}/><span>Processed on this device. Your PDF is not uploaded.</span></div>
      </section>:<>
        <div className="sketch-file-bar"><FileText size={20}/><div className="sketch-file-info"><strong title={p.file.name}>{p.file.name}</strong><span>{p.count} {p.count===1?'page':'pages'} · {p.file.size<1000000?Math.max(1,Math.round(p.file.size/1000))+' KB':(p.file.size/1000000).toFixed(2)+' MB'}</span></div><button disabled={locked} onClick={()=>input.current?.click()}>Replace PDF</button></div>
        <section className="sketch-editor" aria-label="PDF drawing workspace">
