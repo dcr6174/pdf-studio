@@ -1,0 +1,26 @@
+.practical-b36{display:grid;gap:1rem;min-inline-size:0;overflow-wrap:anywhere}
+.practical-b36 h1,.practical-b36 h2,.practical-b36 h3,.practical-b36 p{margin-block:0 .45rem}
+.p36-fields,.p36-result{display:grid;gap:.85rem;min-inline-size:0;border:1px solid var(--border,#79818d);border-radius:1rem;padding:clamp(.7rem,3vw,1.25rem);margin:0}
+.p36-fields legend{font-weight:700;padding-inline:.3rem}
+.p36-fields label{display:grid;gap:.35rem;font-weight:650;min-inline-size:0}
+.p36-fields small{font-weight:400}
+.p36-fields input,.p36-fields textarea,.p36-fields select{min-block-size:44px;box-sizing:border-box;inline-size:100%;padding:.65rem;border:1px solid var(--border,#79818d);border-radius:.6rem;background:var(--surface,Canvas);color:inherit;font:inherit;font-size:1rem}
+.p36-fields textarea{resize:vertical}
+.p36-pair,.p36-actions{display:flex;gap:.55rem;flex-wrap:wrap;align-items:stretch;min-inline-size:0}
+.p36-pair>*{flex:1 1 12rem}
+.p36-actions button{min-block-size:44px;padding:.45rem .8rem;border-radius:.65rem;border:1px solid var(--border,#79818d);background:var(--surface,Canvas);color:inherit;font:inherit;line-height:1.22;font-weight:650;cursor:pointer}
+.p36-actions .p36-primary{background:var(--primary,#1363ae);color:var(--primary-foreground,#fff);border-color:transparent}
+.practical-b36:where(:focus-within) :focus-visible{outline:2px solid var(--primary,#0673d5);outline-offset:2px}
+.p36-error{border-inline-start:.22rem solid currentColor;padding-inline-start:.6rem;font-weight:650}
+.p36-scroll{overflow-x:auto;min-inline-size:0;max-inline-size:100%;padding:2px}
+.p36-scroll table{border-collapse:collapse;min-inline-size:100%;font-size:.94rem}
+.p36-scroll th,.p36-scroll td{padding:.45rem;border:1px solid var(--border,#79818d);text-align:start;min-inline-size:4rem}
+.p36-scroll caption{text-align:start;font-weight:700;padding-block:.45rem}
+.p36-rota{list-style:none;margin:0;padding:0;display:grid;gap:.55rem;grid-template-columns:repeat(auto-fit,minmax(7rem,1fr))}
+.p36-rota li,.p36-contact{border:1px solid var(--border,#79818d);border-radius:.65rem;padding:.55rem}
+.p36-rota li{display:grid;gap:.25rem}
+.p36-contact{inline-size:min(100%,25rem);padding:.8rem;box-sizing:border-box}
+.p36-contact dl{display:grid;gap:.45rem;margin:0}
+.p36-contact dl div{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.6fr);gap:.45rem}
+.p36-contact dt{font-weight:700}
+.p36-contact dd{margin:0}

@@ -1,0 +1,16 @@
+BEGIN:VCARD
+VERSION:4.0
+FN:మీనా
+item1.EMAIL;TYPE=WORK:team@example.test
+TEL;VALUE=uri:tel:+1-555-0101
+ORG:Hidden Employer
+PHOTO:https://example.test/no-fetch
+END:VCARD
+BEGIN:VCARD
+VERSION:4.0
+FN:Jordan Example
+EMAIL:alternate@example.test
+TEL;VALUE=text:555 0102
+BDAY:19900101
+X-PRIVATE:Do not forward
+END:VCARD

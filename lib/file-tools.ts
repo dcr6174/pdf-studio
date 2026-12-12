@@ -1,3 +1,5 @@
+import {dataB36Sample} from './data-b36-samples.ts';
+import {rasterB36Sample} from './raster-b36-samples.ts';
 import {rasterB35Sample} from './raster-b35-samples.ts';
 import {dataB35Sample} from './data-b35-samples.ts';
 import {rippleB34Sample,mp4SyncB34Sample} from './media-b34-samples.ts';
@@ -1027,6 +1029,47 @@ export const fileTools:readonly FileUtility[]=[
  ,tool('apng-frames-to-png-zip','APNG Animation Frames to PNG ZIP','Export composited APNG animation frames as numbered full-size PNGs with a timing index, on your device.',async([f])=>(await import('./raster-b35.ts')).makeFrameZip(f),{browserOnly:true,maxBytes:8*MiB,sample:()=>[rasterB35Sample('indicator.apng')]}),
  tool('jpeg-extract-exif-thumbnail','JPEG EXIF Embedded Thumbnail Extractor','Download the original JPEG preview stored inside your photo without resizing or recompressing the full image.',async([f])=>(await import('./raster-b35.ts')).makeExifThumbnail(f),{browserOnly:true,maxBytes:8*MiB,sample:()=>[rasterB35Sample('camera-preview.jpg')]}),
  tool('png-layer-stack-to-openraster','PNG Layer Stack to OpenRaster','Package ordered PNGs as editable OpenRaster layers with optional pixel offsets and a flattened preview.',async(files,v)=>(await import('./raster-b35.ts')).makeOpenRaster(files,v.offsets??'',v.name??''),{count:2,maxCount:6,browserOnly:true,maxBytes:4*MiB,maxBatchBytes:16*MiB,fields:[{id:'offsets',label:'Overlay offsets',initial:'',text:true,textMax:64,optional:true},{id:'name',label:'Top layer name',initial:'',text:true,textMax:80,optional:true}],sample:()=>[rasterB35Sample('red-base.png'),rasterB35Sample('blue-mark.png')]})
+ ,tool('ods-typed-to-xlsx','ODS to Editable Excel Workbook','Convert stored text, numeric and Boolean cells from a simple LibreOffice Calc workbook to editable Excel tabs, on your device.',async([file])=>{
+  const result=await (await import('./office-b36.ts')).odsToTypedXlsx(await bytes(file));
+  return out(result.summary,result.bytes,'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet','pdf-studio-calc-workbook.xlsx');
+ },{browserOnly:true,maxBytes:4*MiB,sampleAsync:async()=>(await import('./office-b36-samples.ts')).officeB36Sample('ods')})
+ ,tool('odp-text-to-pptx','ODP Slide Text to Editable PowerPoint','Convert visible Impress slide titles and body text to editable PowerPoint slides without original designs, artwork or speaker notes.',async([file])=>{
+  const result=await (await import('./office-b36.ts')).odpTextToPptx(await bytes(file));
+  return out(result.summary,result.bytes,'application/vnd.openxmlformats-officedocument.presentationml.presentation','pdf-studio-impress-slide-text.pptx');
+ },{browserOnly:true,maxBytes:4*MiB,sampleAsync:async()=>(await import('./office-b36-samples.ts')).officeB36Sample('odp')})
+ ,tool('odt-to-editable-docx','ODT to Editable Word Document','Convert simple LibreOffice Writer paragraphs, headings and nested lists into an editable Word copy with fresh document styling.',async([file])=>{
+  const result=await (await import('./office-b36.ts')).odtToEditableWord(await bytes(file));
+  return out(result.summary,result.bytes,'application/vnd.openxmlformats-officedocument.wordprocessingml.document','pdf-studio-writer-document.docx');
+ },{browserOnly:true,maxBytes:4*MiB,sampleAsync:async()=>(await import('./office-b36-samples.ts')).officeB36Sample('odt')})
+ ,tool('csv-schedule-to-icalendar','CSV Schedule to iCalendar','Build an importable calendar from CSV rows with UTC or all-day dates. No invites, synchronization or account connection.',async([file])=>{
+  const mod=await import('./data-b36.ts'),r=await mod.calendarFromCsv(await mod.readDataB36(file,512*1024));
+  return out(r.count+' event(s) in a new calendar file. No invites were sent.',r.output,'text/calendar;charset=utf-8','pdf-studio-schedule.ics');
+ },{maxBytes:512*1024,sample:()=>dataB36Sample('csv-schedule-to-icalendar')}),
+ tool('gpx-segment-distance-elevation','GPX Segment Distance and Elevation','Measure recorded segments separately and export approximate horizontal distance and elevation change without coordinates.',async([file])=>{
+  const mod=await import('./data-b36.ts'),r=mod.gpxSegmentSummary(await mod.readDataB36(file,2*MiB));
+  return out(r.totals.horizontal_m+' m horizontal across '+r.count+' segment(s). '+r.totals.missing_elevation_edges+' adjacent pair(s) lack elevation.',r.output,'application/json','pdf-studio-gpx-distance-elevation.json');
+ },{browserOnly:true,maxBytes:2*MiB,sample:()=>dataB36Sample('gpx-segment-distance-elevation')}),
+ tool('vcard-sharing-copy','vCard Sharing Copy','Make a fresh contact file containing only formatted names and optional email or phone fields. Other contact metadata is left out.',async([file],v)=>{
+  const mod=await import('./data-b36.ts'),r=mod.shareVcards(await mod.readDataB36(file,2*MiB),v.fields);
+  return out(r.count+' new vCard(s), using '+v.fields.toLowerCase()+'. Check the kept personal details before sharing.',r.output,'text/vcard;charset=utf-8','pdf-studio-contact-sharing-copy.vcf');
+ },{maxBytes:2*MiB,sample:()=>dataB36Sample('vcard-sharing-copy'),fields:[{id:'fields',label:'Fields to keep',initial:'Names only',choices:['Names only','Names and email','Names and phone','Names, email and phone']}]})
+ ,tool('wav-gain-envelope','WAV Multi-Point Gain Envelope','Set several points along a local PCM16 WAV to duck, restore or boost its level without shifting the timeline.',async([file],values)=>{
+  const {gainCurve}=await import('./media-b36.ts'),{decodeWav,encodeWav}=await import('./wav-audio.ts');
+  const r=gainCurve(decodeWav(await file.arrayBuffer()),values.points??'');
+  return out(r.points+' gain points · '+r.frames+' frames · '+r.clipped+' clipped sample(s). WAV metadata is omitted.',encodeWav(r.audio),'audio/wav','pdf-studio-gain-curve.wav');
+ },{browserOnly:true,maxBytes:6*MiB,sampleAsync:async()=>(await import('./media-b36-samples.ts')).mediaB36Sample('gain'),fields:[{id:'points',label:'Gain points (ms:percent)',initial:'0:100;250:50;500:50;750:100',text:true,textMax:512}]})
+ ,tool('wav-replace-intervals-with-beep','WAV Interval Beep Replacement','Replace chosen sections of a local PCM16 WAV with a generated beep, without moving the surrounding audio.',async([file],values)=>{
+  const {replaceWithBeep}=await import('./media-b36.ts'),{decodeWav,encodeWav}=await import('./wav-audio.ts');
+  const r=replaceWithBeep(decodeWav(await file.arrayBuffer()),values.intervals??'',Number(values.frequency));
+  return out(r.intervals+' intervals · '+r.replaced+' of '+r.frames+' frames replaced in all channels. Review the audio and boundaries before sharing.',encodeWav(r.audio),'audio/wav','pdf-studio-beep-replacement.wav');
+ },{browserOnly:true,maxBytes:6*MiB,sampleAsync:async()=>(await import('./media-b36-samples.ts')).mediaB36Sample('beep'),fields:[{id:'intervals',label:'Beep intervals (start ms:end ms)',initial:'100:300;650:900',text:true,textMax:512},{id:'frequency',label:'Beep frequency (Hz)',initial:'880',choices:['440','880','1000']}]})
+ ,tool('srt-pseudonymize-speaker-prefixes','SRT Speaker Label Pseudonymizer','Replace explicit uppercase SRT speaker prefixes with per-file numbered aliases, keeping cue timing and dialogue.',async([file])=>{
+  const {pseudonymizeSrt}=await import('./media-b36.ts'),r=pseudonymizeSrt(await decodeEditInput(file,'SRT captions'));
+  return out(r.replaced+' label occurrence(s) · '+r.labels+' speaker aliases · '+r.cues+' cues. Dialogue is not anonymized.',r.text,'application/x-subrip;charset=utf-8','pdf-studio-speaker-aliases.srt');
+ },{browserOnly:true,maxBytes:512*1024,sampleAsync:async()=>(await import('./media-b36-samples.ts')).mediaB36Sample('captions')})
+ ,tool('png-dust-region-repair','PNG Dust and Mark Repair','Select a small rectangular mark on an opaque PNG and fill it approximately from the surrounding clean edges.',async([f],v)=>(await import('./raster-b36.ts')).makeDustRepair(f,Number(v.repairX),Number(v.repairY),Number(v.repairW),Number(v.repairH)),{browserOnly:true,maxBytes:4*MiB,sample:()=>[rasterB36Sample('wall-dust.png')],fields:[wholeField('repairX','Left pixel (zero-based)',2,1,1022),wholeField('repairY','Top pixel (zero-based)',2,1,1022),wholeField('repairW','Region width (px)',3,1,64),wholeField('repairH','Region height (px)',2,1,64)]})
+ ,tool('png-paired-exposure-fusion','PNG Paired Exposure Fusion','Blend two aligned opaque PNG exposures, weighting midtones more than extreme brightness locally at each pixel.',async([a,b])=>(await import('./raster-b36.ts')).makeExposureFusion(a,b),{count:2,maxCount:2,browserOnly:true,maxBytes:4*MiB,maxBatchBytes:8*MiB,sample:()=>[rasterB36Sample('window-short.png'),rasterB36Sample('window-long.png')]})
+ ,tool('png-retouch-frequency-separation','PNG Retouch Frequency Separation ZIP','Split an opaque PNG into a soft RGB base and two registered detail PNGs whose signed difference exactly rebuilds the source pixels.',async([f],v)=>(await import('./raster-b36.ts')).makeFrequencyZip(f,Number(v.radius)),{browserOnly:true,maxBytes:4*MiB,sample:()=>[rasterB36Sample('linen-seam.png')],fields:[wholeField('radius','Blur radius (px)',1,1,12)]})
  ,tool('odt-text-to-pdf','ODT Text to Selectable PDF','Convert simple Writer ODT headings, paragraphs and lists into a new selectable-text PDF, with page size, orientation and margins.',async([file],v)=>{
   const r=await (await import('./office-b35.ts')).odtTextToPdf(await bytes(file),v.paper??'',v.orientation??'',Number(v.margin),v.lists??'');
   return out(r.summary,r.bytes,'application/pdf','pdf-studio-odt-text.pdf');

@@ -213,6 +213,7 @@ https://jellykit.site/tools/image-to-base64/	images,developer		needs-review
 https://jellykit.site/tools/image-to-ico/	images		needs-review
 https://jellykit.site/tools/image-transform/	images		needs-review
 https://jellykit.site/tools/image-viewer/	images		needs-review
+https://jellykit.site/tools/image-watermark-remover/	images	/utilities/png-dust-region-repair	partially-matched-staged
 https://jellykit.site/tools/image-watermark/	images	/lab/image-watermark	slug-match-needs-review
 https://jellykit.site/tools/images-to-pdf/	images,pdf	/tools/images-to-pdf	slug-match-needs-review
 https://jellykit.site/tools/inflation-calculator/	utilities	/utilities/inflation-calculator	slug-match-needs-review
@@ -356,6 +357,7 @@ https://jellykit.site/tools/pdf-to-webp/	pdf	/tools/pdf-to-webp	slug-match-needs
 https://jellykit.site/tools/pdf-unlock/	pdf,security	/tools/unlock-pdf	source-match
 https://jellykit.site/tools/pdf-version/	pdf	/tools/pdf-document-info	source-match
 https://jellykit.site/tools/pdf-viewer/	pdf	/tools/pdf-reader	source-match
+https://jellykit.site/tools/pdf-watermark-remover/	pdf	/lab/remove-watermark	live-needs-parity-review
 https://jellykit.site/tools/pdf-watermark/	pdf		needs-review
 https://jellykit.site/tools/pdf-word-counter/	pdf	/tools/pdf-word-counter	slug-match-needs-review
 https://jellykit.site/tools/percentage-calculator/	utilities	/utilities/percentage-calculator	slug-match-needs-review

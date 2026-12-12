@@ -2641,3 +2641,17 @@ export async function readOfficeB35Handout(input:Uint8Array,includeNotes:boolean
  if(!slides.some(s=>s.titles.length||s.body.length||s.notes.length))throw Error('No supported text was found on visible slides.');
  return slides;
 }
+
+export async function readOfficeB36OpenDocument(input:Uint8Array,kind:'spreadsheet'|'presentation'|'text'){
+ if(input.length>4*MiB)throw Error('Choose an OpenDocument file up to 4 MiB.');
+ const read=await packageReader(input),mime=await read.readBinary('mimetype');
+ if(mime.length>100||new TextDecoder('utf-8',{fatal:true}).decode(mime)!=='application/vnd.oasis.opendocument.'+kind)
+  throw Error('Choose a matching unencrypted OpenDocument file.');
+ const namespace='urn:oasis:names:tc:opendocument:xmlns:office:1.0';
+ if(kind==='spreadsheet'){
+  const styles=await read('styles.xml',namespace,'document-styles',true);
+  if(styles&&Array.from(styles.getElementsByTagNameNS('urn:oasis:names:tc:opendocument:xmlns:style:1.0','table-properties')).some(e=>['false','0'].includes(e.getAttributeNS('urn:oasis:names:tc:opendocument:xmlns:table:1.0','display')??'')))
+   throw Error('Hidden ODS sheets are not supported. Unhide or remove them in Calc before sharing.');
+ }
+ return read('content.xml',namespace,'document-content');
+}

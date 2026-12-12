@@ -1,0 +1,9 @@
+BEGIN:VCARD
+VERSION:3.0
+FN:River Park\, volunteer
+EMAIL:river@example.test
+TEL:+1 555 0100
+ADR:;;Private-home;Hidden City;;;
+NOTE:Do not forward this
+URL:https://example.test/no-fetch
+END:VCARD
