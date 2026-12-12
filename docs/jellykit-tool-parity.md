@@ -203,3 +203,17 @@ and [Coordinate Graph Paper](/utilities/printable-coordinate-graph-paper)
 produce measured vector layouts; only those shared paper workflows are
 verified, not all reference formatting, clefs, hex or Cornell modes. These
 are not new tools.
+
+Batch 41 verified an existing partial match for ToolAdda’s passport photo
+maker. [Passport Photo Layout](/lab/passport-photo) produces a manual crop
+and a 6 × 4 inch layout. At 35 × 45 mm and a 300 DPI input, the checked
+outputs are 413 × 531 and 1,800 × 1,200 pixels. This workflow does not set
+PNG DPI metadata or certify government acceptance. This existing route was
+not counted as a new tool.
+
+Two further existing ToolAdda matches were checked. [Local Teleprompter](/utilities/local-teleprompter)
+sets reading pace and a mirror mode without leaving the device; remote
+control, heading navigation and richer import are not verified equivalents.
+[Random Name Picker](/utilities/random-name-picker) supports simple,
+nonrepeating classroom picks; weighted raffles and multiple winners are not
+part of the verified scope. Neither existing workflow was counted again.

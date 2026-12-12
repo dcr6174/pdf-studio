@@ -180,3 +180,15 @@ export function subtractSrtWindows(source:string,windows:string){
  const text=output(kept.map(({start,end,cue},i)=>(i+1)+'\n'+stamp(start)+' --> '+stamp(end)+cue.settings+'\n'+cue.text));
  return {text,adjusted,dropped,split,count:kept.length};
 }
+
+export function maskSrtPhrase(source:string,phrase:string){
+ if(!phrase.trim()||[...phrase].length>120||/[\p{Cc}\p{Cs}\p{Zl}\p{Zp}█<>]/u.test(phrase))throw Error('Enter one plain nonblank phrase of at most 120 characters.');
+ let count=0;
+ const result=cues(source).map(cue=>{
+  if(/<\/?[a-z]|\{\\/iu.test(cue.text))throw Error('Choose plain captions without inline subtitle styling.');
+  const parts=cue.text.split(phrase);
+  count+=parts.length-1;
+  return cue.id+'\n'+cue.line+'\n'+parts.join('█');
+ });
+ return {text:output(result),count};
+}
