@@ -26,10 +26,12 @@ import {fileTools,runFileTool,searchFileTools} from '../lib/file-tools.ts';
 import {everydayTools} from '../lib/everyday-tools.ts';
 const make=(value,name='sample.txt')=>new File([value],name);
 const run=runFileTool;
-assert.equal(fileTools.length,244);
+assert.equal(fileTools.length,253);
 assert.equal(new Set([...fileTools,...everydayTools].map(t=>t.slug)).size,fileTools.length+everydayTools.length,'all utility routes unique');
 assert.equal(new Set([...fileTools,...everydayTools].map(t=>t.description)).size,fileTools.length+everydayTools.length,'all descriptions unique');
 const browserSamples={
+ 'csv-to-word-table':['.csv'],'xlsx-visible-sheets-zip':['.xlsx'],'pptx-clear-speaker-note-text':['.pptx'],
+ 'png-indexed-color-export':['.png'],'png-polygon-cutout':['.png'],'png-positioned-composite':['.png','.png'],
  'markdown-to-powerpoint':['.md'],'xlsx-values-only-copy':['.xlsx'],'docx-embedded-images-zip':['.docx'],'png-clone-patch-repair':['.png'],'png-split-visible-parts':['.png'],'png-transparent-color-bleed':['.png'],
  'markdown-to-docx':['.md'],'csv-to-xlsx-text':['.csv'],'photos-to-powerpoint':['.png'],
  'png-matte-fringe-correction':['.png'],'png-opacity-align':['.png','.png'],'png-color-separation-zip':['.png'],

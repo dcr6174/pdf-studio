@@ -322,7 +322,11 @@ export async function spreadsheetStoredValues(input:Uint8Array,sheetNumber:numbe
  if(!Number.isInteger(sheetNumber)||sheetNumber<1||sheetNumber>parts.length)throw Error('Choose a worksheet number from 1 to '+parts.length+' in workbook order.');
  const selection=parts[sheetNumber-1];
  if(!['','visible'].includes(selection.node.getAttribute('state')??''))throw Error('This worksheet is hidden. Unhide it in Excel before exporting it.');
- const sheet=await read(selection.full,x,'worksheet');
+ return storedSheetCsv(read,selection.full,true);
+}
+
+async function storedSheetCsv(read:Read,path:string,requireData:boolean){
+ const sheet=await read(path,x,'worksheet');
  const rows=children(exactlyOne(sheet,x,'sheetData'),x,'row');
  const grid=new Map<number,Map<number,string>>();let height=0,width=0,budget=0;
  let strings:string[]|undefined;
@@ -371,7 +375,7 @@ export async function spreadsheetStoredValues(input:Uint8Array,sheetNumber:numbe
    height=Math.max(height,r);width=Math.max(width,c);
   }
  }
- if(!width||!height)throw Error('No stored data cells were found.');
+ if(!width||!height){if(requireData)throw Error('No stored data cells were found.');return '';}
  let csv='';
  for(let row=1;row<=height;row++){
   const cells=grid.get(row);
@@ -2206,4 +2210,84 @@ export async function wordEmbeddedImagesZip(input:Uint8Array){
  if(!selected.size)throw Error('No supported embedded PNG or JPEG was found in the main body. Linked pictures were not retrieved.');
  return {bytes:await zip.generateAsync({type:'arraybuffer',compression:'STORE'}),
   summary:`Extracted ${selected.size} unique PNG/JPEG file(s) in first body-reference order. Skipped ${skippedLinked} linked reference(s), ${skippedOther} unsupported reference(s) and ${duplicates} repeats. Original image metadata remains in the copied bytes.`};
+}
+
+
+export async function workbookVisibleSheetsZip(input:Uint8Array){
+ const read=await packageReader(input);
+ await mainPart(read,'xl/workbook.xml','spreadsheetml.sheet.main');
+ const parts=await ordered(read,'xl/workbook.xml',x,'workbook','sheets','sheet','worksheet',/^xl\/worksheets\/sheet\d+\.xml$/);
+ const zip=new JSZip(),index:{entry:string;sheet:string;empty:boolean}[]=[];
+ let omitted=0,total=0;
+ for(const [i,{node,full}] of parts.entries()){
+  const state=node.getAttribute('state')??'';
+  if(['hidden','veryHidden'].includes(state)){omitted++;continue;}
+  if(!['','visible'].includes(state))throw Error('Unsupported worksheet visibility setting.');
+  if(index.length===16)throw Error('Use up to 16 visible sheets.');
+  const name=node.getAttribute('name')??'';
+  if(!name||name.length>31||/[\x00-\x1f\x7f]/.test(name))throw Error('A worksheet has an unsupported name.');
+  const csv=await storedSheetCsv(read,full,false);
+  const content=new TextEncoder().encode(csv);
+  total+=content.length;
+  if(total>2*MiB)throw Error('The combined CSV output would exceed 2 MiB.');
+  const entry='sheet-'+String(i+1).padStart(2,'0')+'.csv';
+  zip.file(entry,content);
+  index.push({entry,sheet:name,empty:!content.length});
+ }
+ if(!index.length)throw Error('The workbook has no visible worksheets.');
+ zip.file('sheets.json',JSON.stringify({sheets:index,hiddenSheetsOmitted:omitted},null,2)+'\n');
+ return {bytes:await zip.generateAsync({type:'arraybuffer',compression:'DEFLATE'}),summary:`Exported ${index.length} visible sheet(s), with ${omitted} hidden sheet(s) omitted. Empty visible sheets have empty CSVs. Values are the saved contents, not recalculated or formatted; formula-like text is rejected.`};
+}
+
+export async function clearPowerPointSpeakerNoteText(input:Uint8Array){
+ const read=await packageReader(input);
+ await mainPart(read,'ppt/presentation.xml','presentationml.presentation.main');
+ const parts=await ordered(read,'ppt/presentation.xml',p,'presentation','sldIdLst','sldId','slide',/^ppt\/slides\/slide\d+\.xml$/);
+ const zip=await JSZip.loadAsync(input,{createFolders:false});
+ const names=Object.keys(zip.files);
+ if(names.some(n=>/^_xmlsignatures\//i.test(n)))throw Error('Save an unsigned copy before editing notes.');
+ // Keep unrelated package bytes intact and avoid expanding unrelated input: JSZip can
+ // reuse original DEFLATE streams. Bound the stated expanded sizes before repacking.
+ const view=new DataView(input.buffer,input.byteOffset,input.byteLength);
+ for(let end=input.length-22;end>=Math.max(0,input.length-65557);end--){
+  if(view.getUint32(end,true)!==0x06054b50||end+22+view.getUint16(end+20,true)!==input.length)continue;
+  let pos=view.getUint32(end+16,true),expanded=0;
+  while(pos<end){
+   const size=view.getUint32(pos+24,true);expanded+=size;
+   if(size>16*MiB||expanded>32*MiB)throw Error('The expanded presentation exceeds the per-entry or total package limit.');
+   pos+=46+view.getUint16(pos+28,true)+view.getUint16(pos+30,true)+view.getUint16(pos+32,true);
+  }
+  break;
+ }
+ const seen=new Set<string>();
+ let cleared=0;
+ for(const {full} of parts){
+  const linked=await read('ppt/slides/_rels/'+full.split('/').pop()+'.rels',pkg,'Relationships',true);
+  const notes=linked?relationships(linked).filter(item=>item.type===rel+'/notesSlide'):[];
+  if(notes.length>1)throw Error('More than one notes part is linked to a slide.');
+  if(!notes.length)continue;
+  const {mode,target}=notes[0];
+  if(mode!=='Internal'||! /^(?:\.\.\/notesSlides\/|\/ppt\/notesSlides\/)notesSlide\d+\.xml$/.test(target))throw Error('Nonstandard PowerPoint notes relationships are not supported.');
+  const path='ppt/notesSlides/'+target.split('/').pop();
+  if(seen.has(path))throw Error('The same notes part is linked from multiple slides.');
+  seen.add(path);
+  const root=await read(path,p,'notes'),tree=exactlyOne(exactlyOne(root,p,'cSld'),p,'spTree');
+  let changed=false;
+  for(const shape of children(tree,p,'sp')){
+   const placeholders=children(shape,p,'nvSpPr').flatMap(n=>children(n,p,'nvPr')).flatMap(n=>children(n,p,'ph'));
+   if(!placeholders.some(n=>n.getAttribute('type')==='body'))continue;
+   if(placeholders.length!==1)throw Error('A speaker notes placeholder is ambiguous.');
+   const box=exactlyOne(shape,p,'txBody');
+   const paras=children(box,a,'p');
+   if(!paras.length||paras.length>500||Array.from(box.children).some(n=>n.namespaceURI!==a||!['p','bodyPr','lstStyle'].includes(n.localName)))
+    throw Error('A speaker notes text box uses unsupported formatting structure.');
+   if(paras.length===1&&!paras[0].children.length&&!(paras[0].textContent??'').trim())continue;
+   for(const para of paras)box.removeChild(para);
+   box.appendChild(root.ownerDocument.createElementNS(a,'a:p'));
+   changed=true;
+  }
+  if(changed){zip.file(path,new XMLSerializer().serializeToString(root),{createFolders:false});cleared++;}
+ }
+ if(!cleared)throw Error('No supported speaker notes text was found to clear.');
+ return {bytes:await zip.generateAsync({type:'arraybuffer',compression:'DEFLATE'}),summary:`Cleared standard speaker-notes text placeholders on ${cleared} slide(s). Slide content and unrelated package parts remain; this is not a privacy scrub.`};
 }
