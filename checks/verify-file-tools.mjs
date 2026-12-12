@@ -24,10 +24,12 @@ import {fileTools,runFileTool,searchFileTools} from '../lib/file-tools.ts';
 import {everydayTools} from '../lib/everyday-tools.ts';
 const make=(value,name='sample.txt')=>new File([value],name);
 const run=runFileTool;
-assert.equal(fileTools.length,198);
+assert.equal(fileTools.length,206);
 assert.equal(new Set([...fileTools,...everydayTools].map(t=>t.slug)).size,fileTools.length+everydayTools.length,'all utility routes unique');
 assert.equal(new Set([...fileTools,...everydayTools].map(t=>t.description)).size,fileTools.length+everydayTools.length,'all descriptions unique');
 const browserSamples={
+ 'docx-referenced-footnotes-to-text':['.docx'],'pptx-table-to-markdown':['.pptx'],'xlsx-formulas-to-json':['.xlsx'],
+ 'png-frames-to-gif':['.png','.png'],'png-white-knockout':['.png'],'png-ordered-dither':['.png'],
  'png-pencil-sketch':['.png'],'png-circle-avatar':['.png'],'stitch-two-pngs':['.png','.png'],
  'png-red-cyan-comparison':['.png','.png'],'png-alpha-difference-map':['.png','.png'],'png-seam-equalizer':['.png'],
  'png-emboss':['.png'],'png-solarize':['.png'],'png-chroma-key':['.png'],
@@ -246,6 +248,7 @@ await import('./verify-office-batch22.mjs');
 await import('./verify-office-batch21.mjs');
 
 await import('./verify-media-edit-b21.mjs');
+await import('./verify-media-workflow-b26.mjs');
 
 await import('./verify-raster-b22.mjs');
 
@@ -257,3 +260,7 @@ await import('./verify-pdf-b25.mjs');
 await import('./verify-raster-b24.mjs');
 
 await import('./verify-raster-b25.mjs');
+
+await import('./verify-office-b26.mjs');
+
+await import('./verify-raster-b26.mjs');

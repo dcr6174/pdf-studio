@@ -1,0 +1,156 @@
+[
+  {
+    "tool": "wav-shorten-pauses",
+    "slug": "shorten-a-long-pause-in-a-lesson-recording",
+    "assets": [
+      "lesson-breath.wav"
+    ],
+    "settings": [
+      8,
+      150,
+      50
+    ],
+    "removed": 1200,
+    "outputRuns": [
+      [
+        80,
+        [
+          0
+        ]
+      ],
+      [
+        80,
+        [
+          200
+        ]
+      ],
+      [
+        400,
+        [
+          8
+        ]
+      ],
+      [
+        160,
+        [
+          -400
+        ]
+      ],
+      [
+        80,
+        [
+          0
+        ]
+      ]
+    ]
+  },
+  {
+    "tool": "wav-shorten-pauses",
+    "slug": "preserve-active-stereo-audio-when-shortening-room-tone",
+    "assets": [
+      "stereo-room.wav"
+    ],
+    "settings": [
+      8,
+      100,
+      25
+    ],
+    "removed": 760,
+    "outputRuns": [
+      [
+        60,
+        [
+          0,
+          0
+        ]
+      ],
+      [
+        80,
+        [
+          300,
+          8
+        ]
+      ],
+      [
+        800,
+        [
+          3,
+          -400
+        ]
+      ],
+      [
+        120,
+        [
+          300,
+          200
+        ]
+      ],
+      [
+        200,
+        [
+          4,
+          -8
+        ]
+      ],
+      [
+        180,
+        [
+          200,
+          -300
+        ]
+      ],
+      [
+        60,
+        [
+          0,
+          0
+        ]
+      ]
+    ]
+  },
+  {
+    "tool": "srt-stack-bilingual",
+    "slug": "make-a-two-language-gallery-tour-subtitle",
+    "assets": [
+      "tour-english.srt",
+      "tour-spanish.srt"
+    ],
+    "output": "1\n00:00:01,000 --> 00:00:03,500\nTour starts here\nEl recorrido empieza aquí\n\n2\n00:00:05,000 --> 00:00:07,000\nFollow the blue line\nSiga la línea azul\n"
+  },
+  {
+    "tool": "srt-stack-bilingual",
+    "slug": "keep-multiline-telugu-and-english-classroom-captions",
+    "assets": [
+      "lesson-telugu.srt",
+      "lesson-english.srt"
+    ],
+    "output": "1\n00:00:12,200 --> 00:00:15,250\nముందుగా చదవండి\nతర్వాత రాయండి\nRead first\nThen write\n\n2\n00:00:15,250 --> 00:00:18,000\nసిద్ధమా?\nReady?\n"
+  },
+  {
+    "tool": "pomodoro-timer",
+    "slug": "pause-a-muted-study-session-and-continue",
+    "settings": [
+      25,
+      5,
+      15,
+      4
+    ],
+    "pause": 7,
+    "start": "25:00",
+    "remaining": "18:00",
+    "next": "05:00"
+  },
+  {
+    "tool": "pomodoro-timer",
+    "slug": "take-a-longer-break-after-four-focused-work-blocks",
+    "settings": [
+      40,
+      8,
+      18,
+      4
+    ],
+    "start": "40:00",
+    "short": "08:00",
+    "next": "18:00"
+  }
+]

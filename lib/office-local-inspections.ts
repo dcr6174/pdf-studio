@@ -1659,3 +1659,163 @@ export async function docxCommentAnchorAudit(input:Uint8Array){
  const groups=Array.from(lookup.values(),(marks,i)=>({anchor:i+1,startParagraphs:marks.starts,endParagraphs:marks.ends,referenceParagraphs:marks.references}));
  return {scope:'Stored range starts, ends and run references in top-level Word body paragraphs only. Marker IDs, authors, comments and text are omitted; comment records are not checked.',checkedParagraphs:paragraphs.length,anchors:groups};
 }
+
+// Batch 26: export narrowly scoped, intentionally selected Office source text.
+function b26Choose(total:number,selected:number,label:string){
+ if(!Number.isInteger(selected)||selected<1||selected>total)throw Error('Choose a '+label+' number from 1 to '+total+'.');
+ return selected-1;
+}
+function b26Walk(parent:Element,action:(node:Element)=>boolean|void){
+ const pending=Array.from(parent.children).reverse();
+ let visited=0;
+ while(pending.length){
+  const node=pending.pop()!;
+  if(++visited>25000)throw Error('This Office part has too many markup records.');
+  if(node.namespaceURI===mc&&node.localName==='AlternateContent')throw Error('Alternate Office markup is not supported.');
+  if(action(node)===false)continue;
+  for(let j=node.children.length-1;j>=0;j--)pending.push(node.children[j]);
+ }
+}
+const b26WordOmit=new Set(['txbxContent','altChunk','del','moveFrom']);
+const b26TextLine=(value:string)=>value.replace(/[\r\n\t ]+/g,' ').trim();
+export async function wordReferencedFootnotes(input:Uint8Array){
+ const read=await packageReader(input);
+ await mainPart(read,'word/document.xml','wordprocessingml.document.main');
+ const body=exactlyOne(await read('word/document.xml',w,'document'),w,'body');
+ const ids=new Set<string>();
+ const noteId=(raw:string|null)=>{
+  if(!raw||!/^\d{1,9}$/.test(raw))throw Error('A footnote ID does not use a supported nonnegative integer.');
+  return String(Number(raw));
+ };
+ b26Walk(body,node=>{
+  if(node.namespaceURI!==w)return;
+  if(b26WordOmit.has(node.localName))return false;
+  if(node.localName==='footnoteReference'){
+   ids.add(noteId(node.getAttributeNS(w,'id')));
+   if(ids.size>300)throw Error('Choose a document with at most 300 distinct body footnotes.');
+  }
+ });
+ if(!ids.size)throw Error('No footnotes were referenced in the supported Word main body.');
+ const relPart=await read('word/_rels/document.xml.rels',pkg,'Relationships');
+ const noteLinks=relationships(relPart).filter(r=>r.type===rel+'/footnotes');
+ if(noteLinks.length!==1||noteLinks[0].mode!=='Internal'||!['footnotes.xml','/word/footnotes.xml'].includes(noteLinks[0].target))
+  throw Error('A single conventional internal footnotes part is required.');
+ const notes=await read('word/footnotes.xml',w,'footnotes'),selected=new Map<string,Element>();
+ for(const note of children(notes,w,'footnote')){
+  const kind=note.getAttributeNS(w,'type')??'normal';
+  if(kind!=='normal')continue;
+  const id=noteId(note.getAttributeNS(w,'id'));
+  if(!ids.has(id))continue;
+  if(selected.has(id))throw Error('A referenced footnote ID is declared more than once.');
+  selected.set(id,note);
+ }
+ let output='';
+ for(const [index,id] of Array.from(ids).entries()){
+  const note=selected.get(id);
+  if(!note)throw Error('A referenced footnote has no normal definition.');
+  const paragraphs:string[]=[];
+  b26Walk(note,node=>{
+   if(node.namespaceURI!==w)return;
+   if(b26WordOmit.has(node.localName))return false;
+   if(node.localName!=='p')return;
+   let paragraph='';
+   b26Walk(node,part=>{
+    if(part.namespaceURI!==w)return;
+    if(b26WordOmit.has(part.localName))return false;
+    if(part.localName==='t')paragraph+=part.textContent??'';
+    else if(['tab','br','cr'].includes(part.localName))paragraph+=' ';
+   });
+   paragraphs.push(b26TextLine(paragraph));
+   return false;
+  });
+  const content=paragraphs.join('\n').trim();
+  output+=(index?'\n\n':'')+'Note '+(index+1)+' (stored ID '+id+')\n'+(content||'[No supported note text]');
+  if(output.length>128000)throw Error('The exported notes exceed 128,000 characters.');
+ }
+ return output+'\n';
+}
+
+function b26MarkdownCell(value:string){
+ return value.replace(/[\u0000-\u0008\u000b\u000c\u000e-\u001f\u007f]/g,'')
+  .replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;')
+  .replace(/[\\`*_~\[\]|!]/g,'\\$&');
+}
+export async function powerpointTableMarkdown(input:Uint8Array,slideNumber:number,tableNumber:number){
+ const read=await packageReader(input);
+ await mainPart(read,'ppt/presentation.xml','presentationml.presentation.main');
+ const slides=await ordered(read,'ppt/presentation.xml',p,'presentation','sldIdLst','sldId','slide',/^ppt\/slides\/slide\d+\.xml$/);
+ const slide=await read(slides[b26Choose(slides.length,slideNumber,'slide')].full,p,'sld');
+ if(optionalOfficeBoolean(slide.getAttribute('show'))===false)throw Error('This slide is hidden. Show it in PowerPoint before exporting.');
+ const tree=exactlyOne(exactlyOne(slide,p,'cSld'),p,'spTree'),tables:Element[]=[];
+ b26Walk(tree,node=>{
+  if(node.namespaceURI!==p)return false;
+  if(node.localName==='grpSp')return;
+  if(node.localName!=='graphicFrame')return false;
+  const data=exactlyOne(exactlyOne(node,a,'graphic'),a,'graphicData');
+  if(data.getAttribute('uri')==='http://schemas.openxmlformats.org/drawingml/2006/table')tables.push(exactlyOne(data,a,'tbl'));
+  return false;
+ });
+ if(!tables.length)throw Error('There are no native PowerPoint tables on this slide.');
+ const table=tables[b26Choose(tables.length,tableNumber,'table')];
+ const columns=children(exactlyOne(table,a,'tblGrid'),a,'gridCol').length,rows=children(table,a,'tr');
+ if(!columns||!rows.length||columns>40||rows.length>120)throw Error('Use a table with 1–40 columns and 1–120 rows.');
+ const output:string[]=[];
+ let budget=0;
+ for(const [index,row] of rows.entries()){
+  const cells=children(row,a,'tc');
+  if(cells.length!==columns)throw Error('A table row does not match the declared grid.');
+  const values=cells.map(cell=>{
+   if(['rowSpan','gridSpan'].some(name=>(cell.getAttribute(name)??'1')!=='1')||
+    ['hMerge','vMerge'].some(name=>optionalOfficeBoolean(cell.getAttribute(name))))
+    throw Error('Merged PowerPoint cells cannot be represented in a Markdown pipe table.');
+   const body=exactlyOne(cell,a,'txBody');
+   const original=children(body,a,'p').map(par=>Array.from(par.children).map(node=>{
+    if(node.namespaceURI!==a)return '';
+    if(node.localName==='br')return ' ';
+    if(!['r','fld'].includes(node.localName))return '';
+    return children(node,a,'t').map(text=>text.textContent??'').join('');
+   }).join('')).join(' ');
+   if((budget+=original.length)>64000)throw Error('The selected table exceeds 64,000 text characters.');
+   return b26MarkdownCell(b26TextLine(original));
+  });
+  output.push('| '+values.join(' | ')+' |');
+  if(index===0)output.push('| '+Array.from({length:columns},()=>'---').join(' | ')+' |');
+ }
+ return output.join('\n')+'\n';
+}
+
+export async function spreadsheetFormulaText(input:Uint8Array,sheetNumber:number){
+ const read=await packageReader(input);
+ await mainPart(read,'xl/workbook.xml','spreadsheetml.sheet.main');
+ const parts=await ordered(read,'xl/workbook.xml',x,'workbook','sheets','sheet','worksheet',/^xl\/worksheets\/sheet\d+\.xml$/);
+ const selected=parts[b26Choose(parts.length,sheetNumber,'worksheet')];
+ if((selected.node.getAttribute('state')??'visible')!=='visible')throw Error('This worksheet is hidden. Unhide it in Excel before exporting.');
+ const root=await read(selected.full,x,'worksheet');
+ const used=new Set<string>(),formulas: {cell:string;formula:string}[]=[],skipped:{cell:string;type:string}[]=[];
+ let budget=0,processed=0;
+ for(const row of children(exactlyOne(root,x,'sheetData'),x,'row')){
+  for(const c of children(row,x,'c')){
+   if(++processed>25000)throw Error('Choose a worksheet with at most 25,000 stored cells.');
+   const records=children(c,x,'f');
+   if(!records.length)continue;
+   const cell=c.getAttribute('r')??'',m=/^([A-Z]{1,3})([1-9]\d{0,6})$/.exec(cell);
+   const col=m?[...m[1]].reduce((sum,letter)=>26*sum+letter.charCodeAt(0)-64,0):0;
+   if(records.length!==1||!m||col>16384||Number(m[2])>1048576||Number(m[2])!==Number(row.getAttribute('r'))||used.has(cell))
+    throw Error('A formula cell has an unsupported or repeated worksheet address or formula record.');
+   used.add(cell);
+   if(used.size>3000)throw Error('Choose a worksheet with at most 3,000 formula records.');
+   const record=records[0],type=record.getAttribute('t')??'normal';
+   if(type!=='normal'){
+    if(!['array','shared','dataTable'].includes(type))throw Error('A formula uses an unsupported storage type.');
+    skipped.push({cell,type});
+    continue;
+   }
+   const expression=record.textContent??'';
+   if(!expression.trim()||expression.length>8192||record.children.length||expression.startsWith('='))
+    throw Error('An ordinary formula has a malformed or overlong expression.');
+   if((budget+=expression.length)>128000)throw Error('Stored formula text exceeds 128,000 characters.');
+   formulas.push({cell,formula:'='+expression});
+  }
+ }
+ return JSON.stringify({worksheet:sheetNumber,formulas,skipped},null,2)+'\n';
+}

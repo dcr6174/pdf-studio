@@ -45,6 +45,8 @@ browser('/','home-revamp')
 browser('/sitemap','studio-directory')
 browser('/tools/create-fillable-pdf','studio-forms')
 mappings={
+ 'practical-b26':'audio-noise-generator css-frosted-glass duration-calculator',
+ 'media-workflow-b26':'pomodoro-timer',
  'interactive-b25':'keyboard-inspector metronome frequency-sweep',
  'education-b24':'typing-speed-test random-name-picker credit-weighted-gpa',
  'design-b23':'code-to-image css-bento-grid css-type-scale',

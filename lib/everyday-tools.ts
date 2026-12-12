@@ -3991,9 +3991,69 @@ for(const entry of [
 ] as const) list.push({slug:entry.slug,title:entry.title,description:entry.description,category:'Text',label:entry.label,sample:entry.sample,
  run:async input=>(await import('./text-practical-b25.ts'))[entry.key](input),table:{settings:[...entry.settings],format:entry.format}});
 
+add('pomodoro-timer','Pomodoro Timer','Productivity','Run a local focus timer with short and long breaks. Set session lengths, pause without losing time, and start each new phase when ready.','{"focus":"25","short":"5","long":"15","rounds":"4"}',async input=>(await import('./pomodoro-b26.ts')).pomodoroSummary(input));
 add('metronome','Online Metronome','Media','Hear evenly spaced clicks and see the current beat. Set a tempo from 30 to 260 BPM and accent the start of each bar.','{"bpm":"120","beats":"4"}',async input=>(await import('./interactive-b25.ts')).meterReport(input));
 add('frequency-sweep','Frequency Sweep Generator','Media','Play or download a quiet linear or logarithmic sound sweep as a mono WAV. No recording or uploads.','{"start":"200","end":"1200","duration":"4","curve":"Linear"}',async input=>(await import('./interactive-b25.ts')).sweepReport(input));
 add('keyboard-inspector','Keyboard Inspector','Developer','See the last key value, physical code, location and modifiers reported in a focused on-page test pad.','{"key":"A","code":"KeyA","location":0,"shiftKey":true}',async input=>(await import('./interactive-b25.ts')).keyReport(input));
+
+function csvCrossTabValues(source:string){
+ const {headers,rows,settings}=reviewCsv(source,3),[ri,ci,vi]=settings.map(h=>column(headers,h));
+ if(new Set([ri,ci,vi]).size!==3)throw Error('Choose three different column headers.');
+ const grid=new Map<string,Map<string,string>>(),columns=new Set<string>();
+ for(const [i,record] of rows.entries()){
+  const [r,c,v]=[record[ri],record[ci],record[vi]];
+  if(!r.trim()||!c.trim())throw Error('Data record '+(i+1)+' needs both row and column labels.');
+  if(c===headers[ri])throw Error('A column label equals the row header. Rename it before building the table.');
+  const fields=grid.get(r)??new Map<string,string>();
+  if(fields.has(c))throw Error('Data record '+(i+1)+' repeats a row and column pair. Resolve duplicates before building the table.');
+  fields.set(c,v);grid.set(r,fields);columns.add(c);
+  if(grid.size>250||columns.size>60||grid.size*columns.size>6000)throw Error('Use up to 250 row labels, 60 column labels and 6,000 output cells.');
+ }
+ const order=[...columns];
+ return writeTable([headers[ri],...order],[...grid].map(([r,fields])=>[r,...order.map(c=>fields.get(c)??'')]));
+}
+tableTool('csv-values-to-cross-tab','CSV Values to Cross-Tab','Spread literal values from a row key, column key and value field into a matrix in first-seen order. Leaves missing intersections blank and rejects duplicate coordinates rather than summing or overwriting. Import text identifiers as text.',['Row label header','Column label header','Value header'],'rack\nslot\nitem\nrack,slot,item\nA,1,Pen\nA,2,Pad\nB,2,Clip',csvCrossTabValues);
+
+function csvMergeResourceIntervals(source:string){
+ const {headers,rows,settings}=reviewCsv(source,3),[key,a,b]=settings.map(h=>column(headers,h));
+ if(new Set([key,a,b]).size!==3)throw Error('Choose different resource, start and end headers.');
+ const groups=new Map<string,{from:number;to:number}[]>();
+ for(const [i,r] of rows.entries()){
+  const start=r[a],end=r[b];
+  if(!r[key].trim()||![/^-?\d{1,12}$/u.test(start),/^-?\d{1,12}$/u.test(end)].every(Boolean)||Number(start)>=Number(end))throw Error('Data record '+(i+1)+' needs a resource label and increasing whole-number endpoints of up to 12 digits.');
+  const items=groups.get(r[key])??[];items.push({from:Number(start),to:Number(end)});groups.set(r[key],items);
+ }
+ const output:string[][]=[];
+ for(const [label,items] of groups){
+  items.sort((l,r)=>l.from-r.from||l.to-r.to);
+  let {from,to}=items[0];
+  for(const item of items.slice(1)){
+   if(item.from<=to)to=Math.max(to,item.to);
+   else{output.push([label,String(from),String(to)]);({from,to}=item);}
+  }
+  output.push([label,String(from),String(to)]);
+ }
+ return writeTable([headers[key],headers[a],headers[b]],output);
+}
+tableTool('csv-merge-resource-intervals','CSV Merge Resource Intervals','Collapse overlapping or touching whole-number intervals into continuous coverage for each exact resource. Sorts each resource’s spans by start. Outputs only the three selected columns; notes and other fields are not merged.',['Resource header','Start header','End header'],'room\nstart\nend\nroom,start,end\nA,10,20\nA,17,25\nB,10,20',csvMergeResourceIntervals);
+
+function csvNormalizeGroupedDecimals(source:string){
+ const {headers,rows,settings:[name,style]}=reviewCsv(source,2),index=column(headers,name);
+ const decimalComma=style==='Decimal comma',decimalPoint=style==='Decimal point';
+ if(!decimalComma&&!decimalPoint)throw Error('Set the source style to Decimal comma or Decimal point.');
+ const valid=decimalComma?/^([+-]?)(\d{1,18}|\d{1,3}(?:\.\d{3}){1,5})(?:,(\d{1,12}))?$/u:/^([+-]?)(\d{1,18}|\d{1,3}(?:,\d{3}){1,5})(?:\.(\d{1,12}))?$/u;
+ return writeTable(headers,rows.map((r,i)=>{
+  if(!r[index])return r;
+  const value=valid.exec(r[index]);
+  if(!value||/[\r\n]/u.test(r[index]))throw Error('Data record '+(i+1)+' does not match the selected decimal style. Check grouping, digit limits and spacing.');
+  return r.map((cell,j)=>j!==index?cell:value[1]+value[2].replace(/[,.]/gu,'')+(value[3]===undefined?'':'.'+value[3]));
+ }));
+}
+tableTool('csv-normalize-grouped-decimals','CSV Normalize Grouped Decimals','Remove thousands separators and use a dot for the decimal mark in one selected CSV column. Specify the input style; no automatic guessing, rounding or currency conversion. Keeps signs, leading and trailing digits and blank cells.',['Decimal header','Source decimal style'],'amount\nDecimal comma\nid,amount\n001,"1.024,50"\n002,"-12,00"',csvNormalizeGroupedDecimals);
+
+add('duration-calculator','Duration Calculator','Dates & time','Add mixed time amounts and export the total as hours, minutes and seconds and ISO 8601. No calendar or time-zone assumptions.','1h 30m\n2:20:00',async input=>JSON.stringify((await import('./practical-b26.ts')).durationTotal(input),null,2));
+add('css-frosted-glass','Frosted Glass CSS Generator','Design','Preview a translucent panel with adjustable backdrop blur and get CSS with an opaque fallback. No images or URLs required.','{"tint":"#ffffff","opacity":"25","blur":"12","radius":"20","fallback":"#f8fafc"}',async input=>(await import('./practical-b26.ts')).glassCss(JSON.parse(input)));
+add('audio-noise-generator','Audio Noise Generator','Media','Preview or download a short seeded white or brown noise clip as a quiet mono PCM16 WAV. Everything stays here.','{"color":"White","seconds":"2","seed":"24"}',async input=>(await import('./practical-b26.ts')).noiseReport(JSON.parse(input)));
 
 export const everydayTools:readonly Utility[]=list;
 export const everydayCategories=[...new Set(list.map(t=>t.category))];
