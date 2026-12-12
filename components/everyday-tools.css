@@ -147,7 +147,8 @@
 .file-utility-settings{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,180px),1fr));gap:.7rem;margin:1rem 0 0;padding:.75rem;border:1px solid var(--border,currentColor);border-radius:.75rem;min-width:0}
 .file-utility-settings legend{padding:0 .25rem;font-weight:650}
 .file-utility-settings label{display:grid;gap:.35rem;min-width:0;font-size:.875rem}
-.file-utility-settings input,.file-utility-settings select{min-width:0;width:100%;min-height:44px;padding:.48rem .55rem;border:1px solid var(--border,currentColor);border-radius:.55rem;background:var(--background,Canvas);color:var(--foreground,CanvasText);font:inherit;box-sizing:border-box}
+.file-utility-settings input,.file-utility-settings select,.file-utility-settings textarea{min-width:0;width:100%;min-height:44px;padding:.48rem .55rem;border:1px solid var(--border,currentColor);border-radius:.55rem;background:var(--background,Canvas);color:var(--foreground,CanvasText);font:inherit;box-sizing:border-box}
+.file-utility-settings textarea{resize:vertical;min-height:6rem;line-height:1.45}
 
 .utility-below{display:grid;gap:14px;margin-top:clamp(24px,4vw,42px)}
 .utility-related-panel,.utility-example{min-width:0;border:1px solid var(--ek-border);border-radius:20px;background:var(--ek-panel);padding:clamp(14px,2.3vw,25px)}

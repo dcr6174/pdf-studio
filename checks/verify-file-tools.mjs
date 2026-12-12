@@ -1,3 +1,5 @@
+import './verify-media-b38.mjs';
+import './verify-raster-b38.mjs';
 import './verify-raster-b37.mjs';
 import './verify-raster-b36.mjs';
 import './verify-media-b36.mjs';
@@ -29,10 +31,16 @@ import {fileTools,runFileTool,searchFileTools} from '../lib/file-tools.ts';
 import {everydayTools} from '../lib/everyday-tools.ts';
 const make=(value,name='sample.txt')=>new File([value],name);
 const run=runFileTool;
-assert.equal(fileTools.length,318);
+assert.equal(fileTools.length,330);
 assert.equal(new Set([...fileTools,...everydayTools].map(t=>t.slug)).size,fileTools.length+everydayTools.length,'all utility routes unique');
 assert.equal(new Set([...fileTools,...everydayTools].map(t=>t.description)).size,fileTools.length+everydayTools.length,'all descriptions unique');
+const officeB38Ids=new Set(['docx-combine-editable-bodies','xlsx-expand-merged-labels-csv','pptx-replace-presenter-notes']);
+const officeAssetFetch=globalThis.fetch;
 const browserSamples={
+ 'png-alpha-signed-distance-field':['.png'],'png-manual-palette-match':['.png'],'png-content-aware-width-reduction':['.png'],
+ 'docx-combine-editable-bodies':['.docx','.docx'],'xlsx-expand-merged-labels-csv':['.xlsx'],'pptx-replace-presenter-notes':['.pptx'],
+ 'csv-expand-integer-ranges':['.csv'],'html-table-grid-to-csv':['.html'],'json-patch-generator-local':['.json','.json'],
+ 'wav-align-named-cue':['.wav','.wav'],'word-times-csv-to-webvtt':['.csv'],'wav-estimate-sustained-note':['.wav'],
  'pptx-replace-slide-literal-text':['.pptx'],'docx-remove-legacy-comments':['.docx'],'xlsx-export-rectangle-values':['.xlsx'],
  'browser-bookmarks-to-csv':['.html'],'csv-coordinate-points-to-geojson':['.csv'],'xml-record-attributes-to-csv':['.xml'],
  'wav-loop-room-tone-fill':['.wav','.wav'],'srt-blackout-windows':['.srt'],'wav-cue-sheet-pdf':['.wav'],
@@ -94,6 +102,16 @@ const browserSamples={
  'xlsx-formula-inventory':['.xlsx'],'png-transparent-margin-audit':['.png'],'sprite-atlas-frame-extractor':['.png','.json'],
 };
 for(const t of fileTools){
+ if(officeB38Ids.has(t.slug)){
+  const {readFile}=await import('node:fs/promises');
+  globalThis.fetch=async url=>{
+   if(typeof url==='string'&&/^\/samples\/office-b38\/[a-z]+\.(zip|xlsx|pptx)$/.test(url))return new Response(await readFile(new URL('../public'+url,import.meta.url)));
+   throw Error('Unexpected office sample URL: '+url);
+  };
+  try{assert.deepEqual((await t.sampleAsync()).map(file=>file.name.slice(file.name.lastIndexOf('.'))),browserSamples[t.slug],t.slug);}
+  finally{globalThis.fetch=officeAssetFetch;}
+  continue;
+ }
  if(t.browserOnly){assert.deepEqual((t.sampleAsync?await t.sampleAsync():t.sample()).map(file=>file.name.slice(file.name.lastIndexOf('.'))),browserSamples[t.slug],t.slug);continue;}
  const r=await run(t.slug,t.sample());assert.ok(r.summary,t.slug);
  if(r.download){assert.ok(r.filename?.startsWith('pdf-studio-'),t.slug);assert.ok(r.download instanceof Blob);}

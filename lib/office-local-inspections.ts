@@ -2095,7 +2095,7 @@ function storedDecimalKey(raw:string){
  return (neg?'-':'')+trimmed+'e'+(Number(exp??0)-fraction.length+coefficient.length-trimmed.length);
 }
 /** Build a fresh standard workbook with no copied relationships, formulas, styles or private metadata. */
-async function buildExcelValuesCopy(input:Uint8Array,selection?:{index:number;firstRow:number;lastRow:number;firstCol:number;lastCol:number}){
+async function buildExcelValuesCopy(input:Uint8Array,selection?:{index:number;firstRow:number;lastRow:number;firstCol:number;lastCol:number;expandMerged?:boolean}){
  const read=await packageReader(input);
  await mainPart(read,'xl/workbook.xml','spreadsheetml.sheet.main');
  const parts=await ordered(read,'xl/workbook.xml',x,'workbook','sheets','sheet','worksheet',/^xl\/worksheets\/sheet\d+\.xml$/);
@@ -2143,6 +2143,7 @@ async function buildExcelValuesCopy(input:Uint8Array,selection?:{index:number;fi
     if(f.length>1||v.length>1||inline.length>1||(inline.length>0&&v.length>0))throw Error('A worksheet cell has conflicting stored data.');
     const raw=v[0]?.textContent??'';
     if(f.length){
+     if(selection?.expandMerged)throw Error('Choose a range containing only stored literal values, not formulas.');
      if(!v.length||(!raw&&kind!=='str'))throw Error('A formula has no cached value. Save a copy with the results present and try again.');
      formulas++;
     }
@@ -2177,6 +2178,52 @@ async function buildExcelValuesCopy(input:Uint8Array,selection?:{index:number;fi
     sheet[destination]=result;maxRow=Math.max(maxRow,index);maxCol=Math.max(maxCol,col);
    }
   }
+  if(selection?.expandMerged){
+   if(worksheet.getElementsByTagNameNS(mc,'AlternateContent').length)throw Error('Alternate worksheet content is not supported.');
+   const blocks=children(worksheet,x,'mergeCells');
+   if(blocks.length>1)throw Error('Conflicting merged-cell declarations.');
+   const merges=blocks[0]?children(blocks[0],x,'mergeCell'):[];
+   if(merges.length>500||blocks[0]&&merges.length!==blocks[0].children.length)throw Error('Use standard worksheets with up to 500 merged ranges.');
+   const covers=new Set<string>();
+   let expanded=0,filled=0,guarded=0,outputSize=0;
+   const width=selection.lastCol-selection.firstCol+1,height=selection.lastRow-selection.firstRow+1;
+   for(const merge of merges){
+    const ref=merge.getAttribute('ref')??'';
+    if(!/^[A-Z]{1,3}[1-9][0-9]{0,6}:[A-Z]{1,3}[1-9][0-9]{0,6}$/.test(ref)||merge.children.length)throw Error('A merged range is malformed.');
+    const {s,e}=api.utils.decode_range(ref);
+    if(s.r>e.r||s.c>e.c||e.r>=1048576||e.c>=16384||(s.r===e.r&&s.c===e.c))throw Error('A merged range is invalid.');
+    const y=s.r+1-selection.firstRow,z=e.r+1-selection.firstRow,u=s.c+1-selection.firstCol,v=e.c+1-selection.firstCol;
+    if(z<0||v<0||y>=height||u>=width)continue;
+    if(y<0||u<0||z>=height||v>=width)throw Error('The selection cuts a merged range. Include the entire merged range, or select different cells.');
+    const anchor=sheet[api.utils.encode_cell({r:y,c:u})];
+    if(!anchor||anchor.v==='')throw Error('A selected merged range has no stored top-left label.');
+    for(let row=y;row<=z;row++)for(let col=u;col<=v;col++){
+     const dest=api.utils.encode_cell({r:row,c:col}),first=row===y&&col===u;
+     if(covers.has(dest)||!first&&sheet[dest])throw Error('Overlapping merges or stored cells beneath a merged label are not supported.');
+     covers.add(dest);
+     if(!first){sheet[dest]=anchor;filled++;}
+    }
+    expanded++;
+   }
+   if(!expanded)throw Error('Choose a rectangle containing at least one complete merged label.');
+   const enc=new TextEncoder(),rows:string[]=[];
+   for(let row=0;row<height;row++){
+    const fields:string[]=[];
+    for(let col=0;col<width;col++){
+     const cell=sheet[api.utils.encode_cell({r:row,c:col})];
+     let value=cell?.t==='b'?(cell.v?'TRUE':'FALSE'):String(cell?.v??'');
+     if(cell?.t==='s'&&(dangerText.test(value)||/^[\t\r\n]/.test(value))){guarded++;value="'"+value;}
+     const field=csvCell(value,false);
+     outputSize+=enc.encode(field).length+1;
+     if(outputSize>2*MiB)throw Error('The expanded CSV would exceed 2 MiB.');
+     fields.push(field);
+    }
+    rows.push(fields.join(','));
+   }
+   const csv=rows.join('\r\n')+'\r\n';
+   if(enc.encode(csv).length>2*MiB)throw Error('The expanded CSV would exceed 2 MiB.');
+   return {csv,summary:`${width} columns × ${height} rows. Expanded ${expanded} merged range(s) into ${filled} additional cell(s). ${guarded} formula-like text cell(s) apostrophe-prefixed. No formatting or formulas copied.`};
+  }
   if(selection){
    if(!maxRow)throw Error('The selected rectangle contains no stored values.');
    sheet['!ref']=api.utils.encode_range({s:{r:0,c:0},e:{r:selection.lastRow-selection.firstRow,c:selection.lastCol-selection.firstCol}});
@@ -2188,15 +2235,26 @@ async function buildExcelValuesCopy(input:Uint8Array,selection?:{index:number;fi
   summary:selection?`One standalone worksheet, ${selection.lastRow-selection.firstRow+1} × ${selection.lastCol-selection.firstCol+1} cells, starts at A1. ${formulas} cached formula result(s) saved as values. Other cells, formatting and metadata are not copied.`:`Preview: ${book.SheetNames.length} visible sheet(s) retained, ${hidden} hidden sheet(s) omitted, ${formulas} cached formula result(s) saved as values. Formatting, comments, links, charts, formulas and source file metadata are not copied. Numbers are stored without date or currency display formatting.`};
 }
 
-export const excelValuesOnlyCopy=(input:Uint8Array)=>buildExcelValuesCopy(input);
-export async function excelRangeValuesCopy(input:Uint8Array,index:number,range:string){
+export async function excelValuesOnlyCopy(input:Uint8Array){
+ const r=await buildExcelValuesCopy(input);if(!r.bytes)throw Error('Workbook export did not produce bytes.');return {bytes:r.bytes,summary:r.summary};
+}
+function excelRectangle(inputIndex:number,range:string){
+ const index=inputIndex;
  boundedOfficeInteger(index,1,80,'Worksheet number');
  const m=/^([A-Z]{1,3})([1-9]\d{0,3})(?::([A-Z]{1,3})([1-9]\d{0,3}))?$/.exec(range.trim().toUpperCase());
  if(!m)throw Error('Enter one A1-style rectangle such as B2:D6.');
  const col=(letters:string)=>Array.from(letters).reduce((n,c)=>n*26+c.charCodeAt(0)-64,0);
  const firstCol=col(m[1]),firstRow=Number(m[2]),lastCol=col(m[3]??m[1]),lastRow=Number(m[4]??m[2]);
  if(lastCol<firstCol||lastRow<firstRow||lastCol>128||lastRow>2000||(lastCol-firstCol+1)*(lastRow-firstRow+1)>10000)throw Error('Select up to 10,000 cells within the first 128 columns and 2,000 rows, from top left to bottom right.');
- return buildExcelValuesCopy(input,{index,firstRow,lastRow,firstCol,lastCol});
+ return {index,firstRow,lastRow,firstCol,lastCol};
+}
+export async function excelRangeValuesCopy(input:Uint8Array,index:number,range:string){
+ const r=await buildExcelValuesCopy(input,excelRectangle(index,range));if(!r.bytes)throw Error('Workbook export did not produce bytes.');return {bytes:r.bytes,summary:r.summary};
+}
+export async function excelExpandMergedLabelsCsv(input:Uint8Array,index:number,range:string){
+ const r=await buildExcelValuesCopy(input,{...excelRectangle(index,range),expandMerged:true});
+ if(!r.csv)throw Error('Merged-label export did not produce CSV.');
+ return {csv:r.csv,summary:r.summary};
 }
 
 export async function wordEmbeddedImagesZip(input:Uint8Array){
@@ -2772,4 +2830,57 @@ export async function removeWordLegacyComments(input:Uint8Array){
  const bytes=await zip.generateAsync({type:'arraybuffer',compression:'DEFLATE'});
  if(bytes.byteLength>9*MiB)throw Error('The edited document exceeds 9 MiB.');
  return {bytes,summary:ids.length+' legacy comment(s) removed. Tracked changes, properties and other package content were not cleaned. Review the copy before sharing.'};
+}
+
+export async function replacePowerPointPresenterNotes(input:Uint8Array,index:number,entered:string){
+ boundedOfficeInteger(index,1,80,'Slide number');
+ const notes=entered.replace(/\r\n/g,'\n'),lines=notes.split('\n');
+ if(!notes.trim()||notes.length>1200||lines.length>12||lines.some(v=>Array.from(v).length>180||/[\p{Cc}\p{Cs}\u2028\u2029\ufffe\uffff]/u.test(v)))
+  throw Error('Enter plain presenter text in up to 12 lines (180 characters each, 1,200 total).');
+ const {read,write,zip}=await editOfficePackage(input,'PowerPoint');
+ await mainPart(read,'ppt/presentation.xml','presentationml.presentation.main');
+ const parts=await ordered(read,'ppt/presentation.xml',p,'presentation','sldIdLst','sldId','slide',/^ppt\/slides\/slide\d+\.xml$/),part=parts[index-1];
+ if(!part)throw Error('That slide number is not present.');
+ const slide=await read(part.full,p,'sld');
+ if(![null,'true','1'].includes(slide.getAttribute('show')))throw Error('Choose a visible slide. Hidden slides count in the numbering.');
+ const slideFiles=Object.keys(zip.files).filter(n=>/^ppt\/slides\/_rels\/slide\d+\.xml\.rels$/.test(n));
+ if(slideFiles.length>80)throw Error('Use a presentation with at most 80 standard slide relationship parts.');
+ const key='ppt/slides/_rels/'+part.full.split('/').pop()+'.rels';
+ const seen=new Set<string>();
+ let chosen='';
+ for(const path of slideFiles){
+  const links=relationships(await read(path,pkg,'Relationships')).filter(r=>r.type===rel+'/notesSlide');
+  if(links.length>1)throw Error('A slide has ambiguous speaker notes.');
+  if(!links.length)continue;
+  const r=links[0];
+  if(r.mode!=='Internal'||! /^(?:\.\.\/notesSlides\/|\/ppt\/notesSlides\/)notesSlide\d+\.xml$/.test(r.target))throw Error('A slide has a nonstandard speaker-notes relationship.');
+  const target=r.target.split('/').pop()!;
+  if(seen.has(target))throw Error('Multiple slides share the same notes part.');
+  seen.add(target);
+  if(path===key)chosen=target;
+ }
+ if(!chosen)throw Error('This slide has no existing standard speaker-notes part. Add a short note in PowerPoint first.');
+ const reverse=relationships(await read('ppt/notesSlides/_rels/'+chosen+'.rels',pkg,'Relationships')).filter(r=>r.type===rel+'/slide');
+ const file=part.full.split('/').pop()!;
+ if(reverse.length!==1||reverse[0].mode!=='Internal'||!['../slides/'+file,'/ppt/slides/'+file].includes(reverse[0].target))throw Error('The notes part does not link back to the selected slide.');
+ const path='ppt/notesSlides/'+chosen,root=await read(path,p,'notes'),tree=exactlyOne(exactlyOne(root,p,'cSld'),p,'spTree');
+ if(root.getElementsByTagNameNS(mc,'AlternateContent').length)throw Error('Alternate notes content is not supported.');
+ const boxes=children(tree,p,'sp').filter(shape=>children(shape,p,'nvSpPr').flatMap(e=>children(e,p,'nvPr')).flatMap(e=>children(e,p,'ph')).some(e=>e.getAttribute('type')==='body'));
+ if(boxes.length!==1)throw Error('Use exactly one standard body placeholder on the selected notes page.');
+ const placeholder=exactlyOne(exactlyOne(exactlyOne(boxes[0],p,'nvSpPr'),p,'nvPr'),p,'ph');
+ if(placeholder.getAttribute('type')!=='body')throw Error('The selected notes body has an ambiguous placeholder.');
+ const box=exactlyOne(boxes[0],p,'txBody'),paras=children(box,a,'p');
+ if(!paras.length||paras.length>500||Array.from(box.children).some(n=>n.namespaceURI!==a||!['p','bodyPr','lstStyle'].includes(n.localName)))throw Error('Unsupported notes text structure.');
+ for(const el of paras)box.removeChild(el);
+ const d=root.ownerDocument;
+ for(const line of lines){
+  const para=d.createElementNS(a,'a:p');
+  if(line){
+   const run=d.createElementNS(a,'a:r'),text=d.createElementNS(a,'a:t');
+   text.textContent=line;if(/^\s|\s$/.test(line))text.setAttributeNS('http://www.w3.org/XML/1998/namespace','xml:space','preserve');
+   run.appendChild(text);para.appendChild(run);
+  }
+  box.appendChild(para);
+ }
+ return write(path,root,'Replaced the standard speaker-note body on visible slide '+index+'. Other slides, art and notes are unchanged. Old formatting in the replaced notes body is not carried over.');
 }
