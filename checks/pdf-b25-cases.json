@@ -1,0 +1,143 @@
+[
+ {
+  "slug": "compare-tab-order-across-a-two-page-form",
+  "api": "inspectPdfTabOrder",
+  "label": "Check tab-order declarations",
+  "heading": "Stored tab order",
+  "expected": {
+   "pageCount": 2,
+   "pages": [
+    {
+     "page": 1,
+     "order": "Row order",
+     "links": 1,
+     "widgets": 1
+    },
+    {
+     "page": 2,
+     "order": "Column order",
+     "links": 0,
+     "widgets": 1
+    }
+   ]
+  }
+ },
+ {
+  "slug": "spot-an-undeclared-keyboard-order-on-a-handout",
+  "api": "inspectPdfTabOrder",
+  "label": "Check tab-order declarations",
+  "heading": "Stored tab order",
+  "expected": {
+   "pageCount": 2,
+   "pages": [
+    {
+     "page": 1,
+     "order": "Structure order",
+     "links": 0,
+     "widgets": 0
+    },
+    {
+     "page": 2,
+     "order": "Not declared",
+     "links": 1,
+     "widgets": 0
+    }
+   ]
+  }
+ },
+ {
+  "slug": "check-a-selective-double-sided-print-preset",
+  "api": "inspectPdfPrintPresets",
+  "label": "Review print presets",
+  "heading": "Stored print presets",
+  "expected": {
+   "pageCount": 3,
+   "preferences": "Dictionary present",
+   "rangeStatus": "Declared",
+   "ranges": [
+    {
+     "first": 1,
+     "last": 1
+    },
+    {
+     "first": 3,
+     "last": 3
+    }
+   ],
+   "copies": 2,
+   "copiesStatus": "Declared",
+   "duplex": "Double-sided, flip long edge",
+   "pickTrayBySize": "Yes"
+  }
+ },
+ {
+  "slug": "catch-an-outdated-page-range-after-shortening-a-proof",
+  "api": "inspectPdfPrintPresets",
+  "label": "Review print presets",
+  "heading": "Stored print presets",
+  "expected": {
+   "pageCount": 2,
+   "preferences": "Dictionary present",
+   "rangeStatus": "Invalid page ranges",
+   "ranges": [],
+   "copies": null,
+   "copiesStatus": "Invalid copy count",
+   "duplex": "Single-sided",
+   "pickTrayBySize": "No"
+  }
+ },
+ {
+  "slug": "check-a-timed-opening-with-an-untimed-ending",
+  "api": "inspectPdfPresentationTiming",
+  "label": "Review page timing",
+  "heading": "Stored page timing",
+  "expected": {
+   "pageCount": 2,
+   "pages": [
+    {
+     "page": 1,
+     "advanceStatus": "Declared",
+     "advanceSeconds": 4.5,
+     "effect": "Fade",
+     "transitionDurationStatus": "Declared",
+     "transitionSeconds": 0.5
+    },
+    {
+     "page": 2,
+     "advanceStatus": "Not declared",
+     "advanceSeconds": null,
+     "effect": "Not declared",
+     "transitionDurationStatus": "Not declared",
+     "transitionSeconds": null
+    }
+   ]
+  }
+ },
+ {
+  "slug": "distinguish-a-wipe-from-an-automatic-page-advance",
+  "api": "inspectPdfPresentationTiming",
+  "label": "Review page timing",
+  "heading": "Stored page timing",
+  "expected": {
+   "pageCount": 2,
+   "pages": [
+    {
+     "page": 1,
+     "advanceStatus": "Not declared",
+     "advanceSeconds": null,
+     "effect": "Wipe",
+     "transitionDurationStatus": "Declared",
+     "transitionSeconds": 1.25
+    },
+    {
+     "page": 2,
+     "advanceStatus": "Invalid duration",
+     "advanceSeconds": null,
+     "effect": "Unrecognized declaration",
+     "transitionDurationStatus": "Invalid duration",
+     "transitionSeconds": null
+    }
+   ]
+  }
+ }
+]

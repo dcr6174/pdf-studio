@@ -153,7 +153,7 @@ https://jellykit.site/tools/font-inspector/	design	/utilities/font-metadata-insp
 https://jellykit.site/tools/font-pairing/	design	/utilities/font-pairing-playground	partially-matched-live
 https://jellykit.site/tools/fraction-calculator/	utilities		needs-review
 https://jellykit.site/tools/freelance-rate-calculator/	utilities,business		needs-review
-https://jellykit.site/tools/frequency-sweep/	media		needs-review
+https://jellykit.site/tools/frequency-sweep/	media	/utilities/frequency-sweep	partially-matched-staged
 https://jellykit.site/tools/fuel-cost-calculator/	utilities		needs-review
 https://jellykit.site/tools/gamma-correction/	images		needs-review
 https://jellykit.site/tools/gcd-lcm/	utilities		needs-review
@@ -250,7 +250,7 @@ https://jellykit.site/tools/jwt-generator/	developer,security		needs-review
 https://jellykit.site/tools/jwt-inspect/	security		needs-review
 https://jellykit.site/tools/kebab-case/	developer,text	/utilities/kebab-case	slug-match-needs-review
 https://jellykit.site/tools/key-pair-generator/	developer,security		needs-review
-https://jellykit.site/tools/keyboard-tester/	developer		needs-review
+https://jellykit.site/tools/keyboard-tester/	developer	/utilities/keyboard-inspector	partially-matched-staged
 https://jellykit.site/tools/laptop-mockup/	images		needs-review
 https://jellykit.site/tools/latex-editor/	pdf,text		needs-review
 https://jellykit.site/tools/length-converter/	utilities		needs-review
@@ -275,7 +275,7 @@ https://jellykit.site/tools/markdown-toc/	text	/utilities/markdown-toc	partial
 https://jellykit.site/tools/markup-calculator/	business	/utilities/markup-calculator	slug-match-needs-review
 https://jellykit.site/tools/meme-generator/	images,social		needs-review
 https://jellykit.site/tools/mesh-gradient-generator/	images,design	/utilities/mesh-gradient-image	partially-matched-staged
-https://jellykit.site/tools/metronome/	utilities,media		needs-review
+https://jellykit.site/tools/metronome/	utilities,media	/utilities/metronome	partially-matched-staged
 https://jellykit.site/tools/mime-lookup/	developer,files		needs-review
 https://jellykit.site/tools/mock-csv/	data,developer		needs-review
 https://jellykit.site/tools/mock-data-generator/	data,developer		needs-review
@@ -477,7 +477,7 @@ https://jellykit.site/tools/text-favicon/	images,design	/utilities/text-favicon	
 https://jellykit.site/tools/text-redactor/	text,security		needs-review
 https://jellykit.site/tools/text-shadow-generator/	design	/utilities/css-text-shadow-stack	partially-matched-live
 https://jellykit.site/tools/text-to-pdf/	pdf,text		needs-review
-https://jellykit.site/tools/thread-splitter/	social		needs-review
+https://jellykit.site/tools/thread-splitter/	social	/utilities/thread-splitter	partially-matched-staged
 https://jellykit.site/tools/threshold-image/	images		needs-review
 https://jellykit.site/tools/time-calculator/	utilities		needs-review
 https://jellykit.site/tools/timer/	utilities		needs-review

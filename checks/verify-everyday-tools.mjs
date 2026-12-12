@@ -26,7 +26,7 @@ import {localDataGuides} from '../lib/local-data-guides.ts';
 import {csvPseudonymizerGuides} from '../lib/csv-pseudonymizer-guides.ts';
 import {indiaSalaryTax2026,everydayTools, everydayCategories, runEverydayTool, searchEverydayTools} from '../lib/everyday-tools.ts';
 import {PDF_TOOL_COUNT} from '../lib/tools.ts';
-assert.equal(everydayTools.length,918,'registered utility inventory');
+assert.equal(everydayTools.length,927,'registered utility inventory');
 assert.equal(new Set(everydayTools.map(t=>t.slug)).size,everydayTools.length,'unique utility routes');
 assert.equal(new Set(everydayTools.map(t=>t.description)).size,everydayTools.length,'distinct utility descriptions');
 assert.ok(PDF_TOOL_COUNT+everydayTools.length>=600,'combined PDF and utility catalogue reaches 600');
@@ -413,7 +413,7 @@ await assert.rejects(()=>run('csv-trim-cells','a,a\n1,2'));
 assert.equal(await run('csv-deduplicate-rows','a,b\n"two\nlines",1\n"two\nlines",1'),'a,b\n"two\nlines",1');
 console.log('PASS: 14 data tools, CSV quoting, Unicode, exact cell values and spreadsheet column bounds.');
 
-assert.equal(searchEverydayTools('', 'Data & spreadsheets').length,85);
+assert.equal(searchEverydayTools('', 'Data & spreadsheets').length,88);
 assert.equal(await run('csv-dedupe-keys','a,b\na,b,value\n"x,y",z,first\nx,"y,z",second\n"x,y",z,third'),'a,b,value\r\n"x,y",z,first\r\nx,"y,z",second');
 assert.equal(await run('csv-fill-blanks','city\nUnknown\nname,city\nAsha,\nDevi,Delhi'),'name,city\r\nAsha,Unknown\r\nDevi,Delhi');
 assert.equal(await run('csv-mask-columns','email\nname,email\nA,private@example.com\nB,'),'name,email\r\nA,[masked]\r\nB,');
@@ -687,3 +687,8 @@ await import('./verify-editorial-access-b24.mjs');
 await import('./verify-batch24-data.mjs');
 
 await import('./verify-education-b24.mjs');
+
+await import('./verify-batch25-data.mjs');
+await import('./verify-text-practical-b25.mjs');
+
+await import('./verify-interactive-b25.mjs');
