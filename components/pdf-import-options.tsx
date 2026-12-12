@@ -93,10 +93,11 @@ export function PdfImportOptions({browse,onPDF,disabled=false,compact=false}:Pro
             {error&&<p role="alert" id={id+'-error'}>{error}</p>}
             <button className="pdf-import-primary" disabled={loading||disabled} type="submit">
               {loading?<LoaderCircle aria-hidden="true" size={18}/>:<Link2 aria-hidden="true" size={18}/>}
-              <span role="status">{loading?'Downloading PDF…':'Open PDF'}</span>
+              {loading?'Downloading PDF…':'Open PDF'}
             </button>
             {loading&&<button className="pdf-import-cancel" type="button" onClick={close}>Cancel download</button>}
           </form>
+          <span className="sr-only" role="status">{loading?'Downloading PDF…':''}</span>
         </>}
       </DialogContent>}
     </Dialog>
