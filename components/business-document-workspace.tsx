@@ -1,4 +1,5 @@
 'use client';
+import {ArrowLeft} from 'lucide-react';
 import {StudioGlyph} from '@/components/studio-glyph';
 import {useMemo,useState,useSyncExternalStore} from 'react';
 import {downloadLocal} from '@/lib/download-local';
@@ -42,8 +43,8 @@ export function BusinessDocumentWorkspace({slug}:{slug:BusinessSlug}){
   finally{setPending(false);}
  }
  return <main className="biz-shell">
-  <Link className="biz-back" href="/business">← All business documents</Link>
-  <header className="biz-head"><p>PDF STUDIO / BUSINESS DOCUMENTS</p><StudioGlyph id={slug} category="business" size={46}/><h1>{doc.title}</h1><p>{doc.description} Your details stay on this device.</p></header>
+  <Link className="biz-back" href="/business"><ArrowLeft size={16} aria-hidden="true"/>Business documents</Link>
+  <header className="biz-head"><StudioGlyph id={slug} category="business" size={46}/><h1>{doc.title}</h1><p>{doc.description} Your details stay on this device.</p></header>
   <div className="biz-layout">
    <form className="biz-form" noValidate onSubmit={e=>{e.preventDefault();if(!pending)void download();}}>
     <fieldset disabled={pending}>

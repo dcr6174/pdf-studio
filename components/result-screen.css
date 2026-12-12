@@ -73,7 +73,6 @@
 @media(max-width:600px){.result-dialog{padding:18px!important}.result-dialog #result-heading{font-size:22px}}
 
 .merge-result-page{max-width:940px;margin:0 auto;padding:64px 24px 80px;text-align:center;min-height:65vh}
-.merge-result-check{width:56px;height:56px;display:grid;place-items:center;margin:0 auto 20px;border-radius:50%;background:#e1f6eb;color:#187644;font-size:30px}
 .merge-result-page h1{font-size:clamp(1.6rem,4vw,2.3rem);margin:0 0 12px}
 .merge-result-file{color:var(--muted);overflow-wrap:anywhere;margin-bottom:28px}
 .merge-result-download{display:inline-flex;align-items:center;justify-content:center;gap:12px;min-height:70px;padding:20px 32px;font-size:1.2rem;background:#7045dc;color:white;border-radius:14px}
@@ -98,13 +97,6 @@
 .merge-next-icon-watermark{background:#fff0e6;color:#a65324}
 .merge-result-secondary>.secondary,.merge-result-next .secondary,.merge-result-download{transition:transform .2s ease,box-shadow .2s ease}
 .merge-result-secondary>.secondary:hover,.merge-result-next .secondary:hover,.merge-result-download:hover{transform:translateY(-2px);box-shadow:0 6px 20px #7045dc20}
-.merge-result-check{position:relative;isolation:isolate}
-.merge-result-check:before{content:"";position:absolute;inset:0;z-index:-1;border:2px solid #65c995;border-radius:50%;animation:merge-success-pulse 3s ease-out infinite}
-.merge-result-check svg{width:36px;height:36px}
-.merge-result-check path{stroke:#187644;stroke-width:3;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:1;animation:merge-success-draw 3s ease-in-out infinite}
-@keyframes merge-success-pulse{0%{transform:scale(.9);opacity:.6}75%,100%{transform:scale(1.5);opacity:0}}
-@keyframes merge-success-draw{0%{stroke-dashoffset:1;opacity:0}25%,85%{stroke-dashoffset:0;opacity:1}100%{stroke-dashoffset:0;opacity:0}}
-@media(prefers-reduced-motion:reduce){.merge-result-check:before,.merge-result-check path{animation:none}.merge-result-check path{stroke-dashoffset:0}.merge-result-secondary>.secondary,.merge-result-next .secondary,.merge-result-download{transition:none}}
 
 
 .export-result-page{width:100%;box-sizing:border-box;margin-inline:auto}
@@ -130,16 +122,6 @@ body:has(.export-result-page) .tool-instructions{display:none}
 @media(max-width:600px){.compression-result-summary{gap:18px;margin:28px auto}.compression-savings-ring{width:108px;height:108px;flex-basis:108px}.compression-savings-ring strong{font-size:25px}.compression-savings-copy p{font-size:17px}.compression-savings-copy>strong{font-size:16px}.export-result-page .merge-result-download{width:100%;justify-content:center}}
 @media(max-width:359px){.compression-result-summary{gap:12px}.compression-savings-ring{width:92px;height:92px;flex-basis:92px}.compression-savings-copy p{font-size:15px}}
 
-/* A drop-like success button: a quiet loop and three spacious rings on interaction. */
-button.merge-result-check{padding:0;border:1px solid #bce5ce;cursor:pointer;overflow:visible;background:radial-gradient(circle at 32% 22%,#f8fffb 0%,#dff6e9 55%,#c8ebd9 100%);box-shadow:inset 0 2px 4px #ffffffd9,inset 0 -4px 9px #18764410,0 8px 24px #18764412,0 0 0 8px #eaf9f0;transition:box-shadow .2s ease,transform .2s ease}
-button.merge-result-check:hover{transform:translateY(-2px);box-shadow:inset 0 2px 4px #ffffffd9,0 10px 28px #18764420,0 0 0 8px #eaf9f0}
-button.merge-result-check:focus-visible{outline:3px solid var(--primary);outline-offset:12px}
-.success-click-ripples{position:absolute;inset:0;pointer-events:none;border-radius:50%}
-.success-click-ripples i{position:absolute;inset:0;border:2px solid #47b982;border-radius:50%;box-shadow:0 0 12px #47b98220;opacity:0;animation:success-water-ripple 1.8s cubic-bezier(.16,1,.3,1) both}
-.success-click-ripples i:nth-child(2){animation-delay:.15s;border-color:#79caa2}
-.success-click-ripples i:nth-child(3){animation-delay:.3s;border-color:#a7dec2}
-@keyframes success-water-ripple{0%{transform:scale(.8);opacity:0}12%{opacity:.75}100%{transform:scale(2.4);opacity:0}}
-@media(prefers-reduced-motion:reduce){button.merge-result-check{transition:none}button.merge-result-check:hover{transform:none}.success-click-ripples{display:none}.success-click-ripples i{animation:none}}
 
 .privacy-readable-report>section{width:min(720px,100%);box-sizing:border-box;text-align:left;border:1px solid var(--border);border-radius:12px;padding:16px}.privacy-readable-report dl>div{display:grid;grid-template-columns:120px minmax(0,1fr);gap:10px;margin:8px 0}.privacy-readable-report dt{text-transform:capitalize;font-weight:600}.privacy-readable-report dd{margin:0;overflow-wrap:anywhere}.privacy-readable-report li{overflow-wrap:anywhere}.privacy-readable-report>details{width:min(720px,100%);text-align:left}
 .conversion-action-notice{font-size:12px;line-height:1.45;padding:10px;margin:0 0 8px;border:1px solid var(--border);border-radius:8px;background:var(--soft);color:var(--foreground)}.tool-action-bottom:has(.conversion-action-notice){display:flex;flex-direction:column;gap:6px}.compression-baseline{font-size:12px;color:var(--muted)}
@@ -148,3 +130,9 @@ button.merge-result-check:focus-visible{outline:3px solid var(--primary);outline
 .main[data-route-pending=true] .studio-workspace-content{visibility:hidden;pointer-events:none}.route-pending-message{padding:16px;border:1px solid var(--border);border-radius:10px;background:var(--soft)}
 
 .main[data-route-pending=true] .export-result-page{display:none}
+.merge-result-page.export-result-page{padding-block:clamp(18px,4vh,44px) 56px}
+.merge-result-page.export-result-page h1{font:700 clamp(1.65rem,3.3vw,2.45rem)/1.14 var(--font-display);letter-spacing:-.03em;text-wrap:balance}
+.merge-result-page.export-result-page .ps-output{display:flex;width:fit-content;margin:18px auto;max-width:100%;box-sizing:border-box}
+body .merge-result-page.export-result-page .merge-result-download{display:flex;margin:0 auto;min-height:58px;width:min(100%,400px);border-radius:15px;background:var(--primary);color:var(--primary-foreground);padding:15px 18px;font-size:1.08rem}
+.merge-result-page .merge-result-secondary{margin:14px 0 26px;gap:8px}
+@media(prefers-reduced-motion:reduce){.merge-result-page :is(.secondary,.merge-result-download){transition:none;transform:none}}

@@ -1,3 +1,6 @@
+import {GuideSample} from '@/components/guide-sample';
+import {StudioGlyph} from '@/components/studio-glyph';
+import {ArrowRight,BookOpen,ArrowLeft} from 'lucide-react';
 import {imageProofTools} from '@/lib/image-proof-info';
 import Link from '@/components/browser-link';
 import {SiteFrame} from '@/components/site-frame';
@@ -20,20 +23,24 @@ export default async function EverydayGuide({params}:{params:Promise<{slug:strin
  const g=getGuide((await params).slug),tool=g&&(getEverydayTool(g.tool)??getFileTool(g.tool)??[...colorWorkshopTools,...imageProofTools].find(t=>t.slug===g.tool));
  if(!g||!tool)notFound();
  const related=utilityWorkedGuides.find(next=>next.tool===g.tool&&next.slug!==g.slug);
- return <SiteFrame><main className="design-guide-page"><article className="utility-guide">
+ return <SiteFrame><main className="design-guide-page worked-guide">
+  <Link className="guide-trail" href="/utilities"><ArrowLeft size={16} aria-hidden="true"/> All utilities</Link>
+  <article className="utility-guide">
+  <header className="lesson-head"><StudioGlyph id={tool.slug} category="utilities" size={46}/>
   <p className="design-guide-kicker">Worked example</p><h1>{g.title}</h1>
   <p>{tool.description}</p>
-  <p><Link className="design-guide-link" href={'/utilities/'+tool.slug}>Open {tool.title}</Link></p>
-  <h2>{'input2' in g?'Save the first CSV file':('minimum' in g||'offset' in g)?'Save this sample as an SRT file':'sampleAsset' in g?'Get the sample file':'Enter these values'}</h2><pre>{g.input}</pre>
+  <Link className="lesson-start" href={'/utilities/'+tool.slug}>Open {tool.title} <ArrowRight aria-hidden="true" size={17}/></Link></header>
+  <section className="lesson-body">
+  <h2>{'input2' in g?'Save the first CSV file':('minimum' in g||'offset' in g)?'Save this sample as an SRT file':'sampleAsset' in g?'Get the sample file':'Enter these values'}</h2><GuideSample label="Sample input" text={g.input}/>
   {'sampleAsset' in g&&typeof g.sampleAsset==='string'&&<p><a className="design-guide-link" href={g.sampleAsset} download>{'sampleLabel' in g&&typeof g.sampleLabel==='string'?g.sampleLabel:'Download sample'}</a></p>}
   {'sampleAsset2' in g&&typeof g.sampleAsset2==='string'&&<p><a className="design-guide-link" href={g.sampleAsset2} download>{'sampleLabel2' in g&&typeof g.sampleLabel2==='string'?g.sampleLabel2:'Download second sample'}</a></p>}
   {'sampleAsset3' in g&&typeof g.sampleAsset3==='string'&&<p><a className="design-guide-link" href={g.sampleAsset3} download>{'sampleLabel3' in g&&typeof g.sampleLabel3==='string'?g.sampleLabel3:'Download third sample'}</a></p>}
   {'secondSampleAsset' in g&&typeof g.secondSampleAsset==='string'&&<p><a className="design-guide-link" href={g.secondSampleAsset} download>{'secondSampleLabel' in g&&typeof g.secondSampleLabel==='string'?g.secondSampleLabel:'Download second sample'}</a></p>}
-  {'input2' in g&&typeof g.input2==='string'&&<><h2>Save the second CSV file</h2><pre>{g.input2}</pre></>}
+  {'input2' in g&&typeof g.input2==='string'&&<><h2>Save the second CSV file</h2><GuideSample label="Second input" text={g.input2}/></>}
   {'minimum' in g&&typeof g.minimum==='string'&&<p>Minimum duration after trimming: {g.minimum} ms.</p>}
   {'offset' in g&&typeof g.offset==='string'&&<p>Offset: {g.offset} ms.</p>}
   {'steps' in g&&Array.isArray(g.steps)&&<><h2>Use the sample</h2><ol>{g.steps.map(step=><li key={step}>{step}</li>)}</ol></>}
-  <h2>Check the result</h2><pre>{g.expected}</pre><p>{g.interpretation}</p>
-  {related&&<p><Link className="design-guide-link" href={base+related.slug}>{related.title}</Link></p>}
+  </section><section className="lesson-body lesson-outcome"><h2>Check the result</h2><GuideSample label="Expected output" text={g.expected}/><p>{g.interpretation}</p></section>
+  {related&&<Link className="lesson-next" href={base+related.slug}><BookOpen size={19} aria-hidden="true"/><span><small>Another example</small>{related.title}</span><ArrowRight size={17} aria-hidden="true"/></Link>}
  </article></main></SiteFrame>;
 }

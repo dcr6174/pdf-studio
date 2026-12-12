@@ -1,0 +1,14 @@
+button.export-stamp{display:block;cursor:pointer;color:var(--primary);margin:0 auto 12px;padding:0;width:118px;height:92px;border:0;border-radius:16px;background:none}
+.export-stamp svg{display:block;width:100%;height:100%;overflow:visible}
+.export-stamp:focus-visible{outline:3px solid var(--primary);outline-offset:4px}
+.stamp-burst{opacity:0}
+@media(prefers-reduced-motion:no-preference){
+ .stamp-sheets{transform-origin:64px 66px;animation:stamp-place .42s cubic-bezier(.2,.75,.32,1) both}
+ .stamp-seal{transform-origin:84px 70px;animation:stamp-land .36s .2s cubic-bezier(.17,.88,.3,1.38) both}
+ .stamp-tick{stroke-dasharray:1;animation:stamp-sign .27s .42s ease-out both}
+ .stamp-burst{transform-origin:64px 50px;animation:stamp-rays .52s .36s ease-out both}
+ @keyframes stamp-place{from{transform:rotate(-10deg) translateY(9px) scale(.78);opacity:0}to{transform:none;opacity:1}}
+ @keyframes stamp-land{from{transform:scale(.05)}to{transform:scale(1)}}
+ @keyframes stamp-sign{from{stroke-dashoffset:1}to{stroke-dashoffset:0}}
+ @keyframes stamp-rays{0%{opacity:0;transform:scale(.66)}32%{opacity:1}100%{opacity:0;transform:scale(1.16)}}
+}

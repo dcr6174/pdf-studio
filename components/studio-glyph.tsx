@@ -52,6 +52,7 @@ const symbols: [RegExp, typeof Type][] = [
 const presets:Record<string,[number,typeof Type, string?]>={
   'css-bento-grid':[245,Grid2X2], 'css-type-scale':[298,Type], 'code-to-image':[208,FileCode2],
   'metronome':[259,Timer], 'frequency-sweep':[162,AudioWaveform], 'keyboard-inspector':[209,Keyboard],
+  'final-exam-target':[212,BadgePercent], 'reading-plan':[158,BookOpen], 'study-session-plan':[26,Timer],
   'typing-speed-test':[185,Keyboard], 'random-name-picker':[27,Shuffle], 'credit-weighted-gpa':[281,GraduationCap],
   'placeholder-image-maker':[154,Image], 'seeded-noise-texture':[258,Layers], 'mesh-gradient-image':[344,Palette],
   'daily-mood-canvas':[38,Smile], 'whiteboard':[250,PenLine], 'flipbook':[211,BookOpenText],

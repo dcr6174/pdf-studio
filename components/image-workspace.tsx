@@ -1,12 +1,14 @@
 "use client";
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import {
+  ArrowLeft,
   SlidersHorizontal,
   X,
   Undo2,
   RotateCcw,
   Maximize2,
 } from "lucide-react";
+import {StudioHeader} from "./studio-header";
 import Link from "./browser-link";
 import { ImageToolPicker } from "./image-tool-picker";
 import "@/app/lab/image-tools.css";
@@ -92,21 +94,13 @@ export function ImageWorkspace({
     </>
   );
   return (
+    <div className="image-desk">
+    <StudioHeader/>
     <div className="iw-root" ref={root}>
       <header className="iw-header">
-        <Link href="/lab/image-studio" className="iw-brand">
-          <span className="iw-brand-mark" aria-hidden="true">
-            <i />
-            <i />
-            <i />
-            <i />
-          </span>
-          <span>
-            Image <b>Studio</b>
-            <small>IMAGE WORKSPACE</small>
-          </span>
+        <Link href="/lab/image-studio" aria-label="Back to image tools" className="iw-back">
+          <ArrowLeft size={18} aria-hidden="true"/><span>Image tools</span>
         </Link>
-        <span className="iw-divider" />
         <ImageToolPicker title={title} />
         <div className="iw-header-actions">
           <span className="iw-local">
@@ -164,7 +158,7 @@ export function ImageWorkspace({
         )}
         {mobile && (
           <>
-            <footer className="iw-mobile-action">
+            <div className="iw-mobile-action" role="group" aria-label="Image actions">
               <button
                 ref={gear}
                 className="iw-settings-launch"
@@ -176,7 +170,7 @@ export function ImageWorkspace({
                 <span>Settings</span>
               </button>
               <div>{actions}</div>
-            </footer>
+            </div>
             <dialog
               ref={dialog}
               className="iw-dialog"
@@ -204,6 +198,7 @@ export function ImageWorkspace({
           </>
         )}
       </main>
+    </div>
     </div>
   );
 }
