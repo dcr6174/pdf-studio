@@ -1,0 +1,12 @@
+BEGIN:VCARD
+VERSION:4.0
+FN:దీపా Rao
+TEL;VALUE=uri:tel:+91-555-0140
+TEL:tel:+91-555-0141
+END:VCARD
+BEGIN:VCARD
+VERSION:4.0
+FN:Camille Noël
+EMAIL:c@example.invalid
+NOTE:PrivateB34Note
+END:VCARD

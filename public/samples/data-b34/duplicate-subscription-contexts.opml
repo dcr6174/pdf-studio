@@ -1,0 +1,4 @@
+<opml version="2.0"><body>
+<outline text="News"><outline type="rss" text="Morning, Edition" xmlUrl="https://example.invalid/news"/></outline>
+<outline text="Research"><outline type="rss" text="Daily" xmlUrl="https://example.invalid/news"/></outline>
+</body></opml>
