@@ -1,0 +1,120 @@
+[
+  {
+    "tool": "wav-cue-markers-to-clips",
+    "slug": "cut-a-voice-recording-into-marked-chapters",
+    "assets": [
+      "voice-chapters.wav"
+    ],
+    "clips": [
+      [
+        "001-opening.wav",
+        0,
+        320
+      ],
+      [
+        "002-answer.wav",
+        320,
+        800
+      ]
+    ]
+  },
+  {
+    "tool": "wav-cue-markers-to-clips",
+    "slug": "save-the-lead-in-of-a-stereo-session",
+    "assets": [
+      "stereo-sections.wav"
+    ],
+    "clips": [
+      [
+        "001-lead-in.wav",
+        0,
+        600
+      ],
+      [
+        "002-verse.wav",
+        600,
+        1000
+      ],
+      [
+        "003-bridge.wav",
+        1000,
+        1600
+      ]
+    ]
+  },
+  {
+    "tool": "mp3-remove-cover-art",
+    "slug": "share-a-rough-audio-cut-without-the-cover",
+    "assets": [
+      "audio-review.mp3"
+    ],
+    "kept": [
+      "TIT2"
+    ],
+    "removed": 1
+  },
+  {
+    "tool": "mp3-remove-cover-art",
+    "slug": "detach-both-pictures-from-a-reading-recording",
+    "assets": [
+      "read-along.mp3"
+    ],
+    "kept": [
+      "TIT2",
+      "TPE1"
+    ],
+    "removed": 2
+  },
+  {
+    "tool": "srt-merge-complementary-tracks",
+    "slug": "put-a-missing-caption-back-into-a-lecture",
+    "assets": [
+      "lecture-start.srt",
+      "lecture-bridge.srt"
+    ],
+    "cues": [
+      [
+        "00:00:00,200",
+        "00:00:00,700",
+        "Welcome."
+      ],
+      [
+        "00:00:00,700",
+        "00:00:01,900",
+        "<i>Look here.</i>"
+      ],
+      [
+        "00:00:02,000",
+        "00:00:02,900",
+        "Continue."
+      ]
+    ],
+    "touches": 1
+  },
+  {
+    "tool": "srt-merge-complementary-tracks",
+    "slug": "interleave-tour-dialogue-and-separate-sound-cues",
+    "assets": [
+      "tour-spoken.srt",
+      "tour-noises.srt"
+    ],
+    "cues": [
+      [
+        "00:01:59,100",
+        "00:02:01,700 X1:10 X2:80 Y1:20 Y2:32",
+        "[door opens]"
+      ],
+      [
+        "00:02:01,800",
+        "00:02:02,400",
+        "భవనంలోకి స్వాగతం."
+      ],
+      [
+        "00:02:03,100",
+        "00:02:04,400",
+        "[steps]"
+      ]
+    ],
+    "touches": 0
+  }
+]

@@ -1,0 +1,25 @@
+import assert from 'node:assert/strict';
+import {amount,commission,runPracticalB29,savings,targetSpacing} from '../lib/practical-b29.ts';
+const one=commission('2450.50','300',[{upTo:'',rate:'7.50'}]);
+assert.deepEqual([amount(one.earned),amount(one.total)],['183.79','483.79']);
+const tiers=commission('18000','900',[{upTo:'10000',rate:'5'},{upTo:'15000',rate:'8'},{upTo:'',rate:'12'}]);
+assert.deepEqual(tiers.parts.map(x=>x.eligible),[1e6,5e5,3e5]);
+assert.deepEqual([amount(tiers.earned),amount(tiers.total)],['1260.00','2160.00']);
+assert.throws(()=>commission('300','0',[{upTo:'150',rate:'5'},{upTo:'100',rate:'2'},{upTo:'',rate:'12'}]),/increase/);
+assert.throws(()=>commission('3.123','0',[{upTo:'',rate:'5'}]),/decimal/);
+assert.equal(commission('0.02','0',[{upTo:'0.01',rate:'25'},{upTo:'',rate:'25'}]).earned,1);
+assert.deepEqual(savings('25000','7250','2900','months'),{reached:false,months:7,contribution:290000,ending:2755000,extra:255000,last:35000});
+assert.deepEqual(savings('12000','2000','6','deposit'),{reached:false,months:6,contribution:166667,ending:1200002,extra:2,last:166667});
+assert.equal(savings('2000','2500','0','months').months,0);
+assert.throws(()=>savings('60','0','0','months'),/positive/);
+assert.throws(()=>savings('60','0','0','deposit'),/600/);
+const box=(x,y,width,height)=>({x:String(x),y:String(y),width:String(width),height:String(height)});
+for(const [x,expected,gap] of [[19,'Overlap',-1],[20,'Touch',0],[22,'Clear',2]]){const r=targetSpacing([box(0,0,16,16),box(x,0,32,32)]);assert.deepEqual(r.pairs.map(p=>[p.state,p.gap]),[[expected,gap]]);}
+const diagonal=targetSpacing([box(0,0,18,18),box(20,20,18,18)]);
+assert.equal(diagonal.pairs.length,3); assert.ok(diagonal.pairs.every(p=>p.state==='Clear'));
+assert.equal(diagonal.pairs.find(p=>p.kind==='Circle to circle').gap.toFixed(2),'4.28');
+assert.throws(()=>targetSpacing([box(0,0,0,16),box(20,20,18,18)]),/width/);
+console.log('Batch29 practical six guides, invalid bounds, exact decimal rounding and target tangency passed');
+assert.match(runPracticalB29('tiered-sales-commission','2450.50 300\n7.50'),/183\.79/);
+assert.match(runPracticalB29('savings-goal-timeline','months 25000 7250 2900'),/7 months/);
+assert.equal(runPracticalB29('touch-target-spacing-check','0 0 16 16\n19 0 32 32'),'1 overlaps · 0 touches');

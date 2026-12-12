@@ -1,0 +1,7 @@
+.p29 fieldset.p29-box{border:1px solid var(--line,#aaa7);border-radius:12px;padding:10px 12px}
+.p29 legend{padding-inline:6px;font-weight:650}
+.p29 .p29-hidden{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+.p29 :is(p,li){overflow-wrap:anywhere}
+.p29 .p26-actions button:first-child{background:var(--accent,#5340ad);color:var(--accent-contrast,#fff);font-weight:650}
+.p29 [aria-label$="result"],.p29 [aria-label$="results"],.p29 [aria-label="Commission breakdown"]{border:1px solid var(--line,#aaa7);border-radius:12px;padding-inline:12px}
+.p29 [role="status"]{font-weight:650}

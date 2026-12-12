@@ -1,0 +1,35 @@
+import assert from 'node:assert/strict';
+import {readFileSync} from 'node:fs';
+import {applyUnifiedTextPatch,iniToJson,readDataB29,stackCsvByHeader} from '../lib/data-b29.ts';
+import {dataB29Guides} from '../lib/data-b29-guides.ts';
+const cases=JSON.parse(readFileSync(new URL('./data-b29-cases.json',import.meta.url)));
+assert.deepEqual(cases.map(entry=>[entry.tool,entry.guide]),dataB29Guides.map(entry=>[entry.tool,entry.slug]));
+for(const c of cases){
+ const run=value=>c.mode?stackCsvByHeader(value,c.second,c.mode):c.second?applyUnifiedTextPatch(value,c.second):iniToJson(value);
+ assert.equal(run(c.first),c.expected,c.guide);
+ assert.throws(()=>run(c.invalid),new RegExp(c.alert));
+}
+assert.equal(stackCsvByHeader('id,note\r\n001,"café, \"\"ok\"\""','note,id\n" 日本\n語 ",002','strict'),'id,note\n001,"café, \"\"ok\"\""\n002," 日本\n語 "\n');
+assert.equal(stackCsvByHeader('id,value\n001,+x','id\n002','union'),'id,value\n001,+x\n002,\n');
+assert.throws(()=>stackCsvByHeader('a\n1','b\n2','strict'),/headers differ/);
+assert.throws(()=>stackCsvByHeader('b,b\nx,y','b\nnew','strict'),/unique/);
+assert.throws(()=>stackCsvByHeader('a\n0\u0000','a\nb','strict'),/null character/);
+assert.throws(()=>stackCsvByHeader('a\n'+'x'.repeat(4097),'a\ny','strict'),/4,096/);
+assert.throws(()=>stackCsvByHeader('a\nx\n'.repeat(6000),'a\nx\n'.repeat(6000),'strict'),/10,000/);
+assert.equal(applyUnifiedTextPatch('','@@ -0,0 +1 @@\n+one\n'),'one\n');
+assert.equal(applyUnifiedTextPatch('one\n','@@ -1 +0,0 @@\n-one\n'),'');
+assert.equal(applyUnifiedTextPatch('a\r\nb\r\nc\r\nd\r\n','@@ -1 +1 @@\n-a\n+A\n@@ -4 +4,2 @@\n-d\n+D\n+E\n'),'A\nb\nc\nD\nE\n');
+assert.throws(()=>applyUnifiedTextPatch('a\n','@@ -1 +2 @@\n-a\n+x'),/new-line position/);
+assert.throws(()=>applyUnifiedTextPatch('a\n','GIT binary patch\nhello'),/plain unified diff/);
+assert.throws(()=>applyUnifiedTextPatch('a\n','@@ -1 +1 @@\n-a\n+x\n--- file\n+++ file\n@@ -1 +1 @@\n-x\n+y'),/multiple-file/);
+assert.throws(()=>applyUnifiedTextPatch('a\nb\n','@@ -1 +1 @@\n-a\n+x\n\\ No newline at end of file'),/only describe the final line/);
+assert.throws(()=>applyUnifiedTextPatch('a'.repeat(270000),'x'),/256 KiB/);
+assert.deepEqual(JSON.parse(iniToJson('\uFEFFkey=a=b\r\nempty=\r\n[日本]\nopt= # kept')), {globals:{key:'a=b',empty:''},sections:{日本:{opt:'# kept'}}});
+assert.throws(()=>iniToJson('[Constructor]\na=x'),/reserved/);
+assert.throws(()=>iniToJson('[a]\nb=${env}'),/interpolation/);
+assert.throws(()=>iniToJson('[a]\nb=%(env)s'),/interpolation/);
+assert.throws(()=>iniToJson('[a]\nb=continued\\\nline'),/continuations/);
+assert.throws(()=>iniToJson('[a]\nx=y\n[a]\np=q'),/Repeated section/);
+assert.throws(()=>iniToJson('a=\n'.repeat(5001)),/5,000/);
+await assert.rejects(readDataB29(new File([Uint8Array.from([0xff,0xfe])],'not-utf8.ini'),'ini-to-json'),/valid UTF-8/);
+console.log('Data B29: exact six fixtures, local UTF-8 checks, bounds, no interpolation and fail-closed patch cases passed.');
