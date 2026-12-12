@@ -1,0 +1,21 @@
+const sample=(name:string)=>'/samples/png-raster-b32/'+name;
+export const rasterB32Guides=[
+ {tool:'tga-to-png',slug:'convert-a-bottom-up-tga-for-web-preview',title:'Make a web preview of bottom-up TGA artwork',sampleAsset:sample('bottom-up-sign.tga'),sampleLabel:'Download the raw TGA sample',
+ input:'Choose the 2 × 2 raw 24-bit TGA and select Convert to PNG.',expected:'The PNG top row is red then green. The bottom row is blue then yellow. No vertical flip is needed.',
+ interpretation:'The file stores the bottom row first. The converter restores top-left display order before writing the PNG.'},
+ {tool:'tga-to-png',slug:'keep-opacity-in-a-run-length-tga-badge',title:'Keep opacity in a run-length TGA badge',sampleAsset:sample('right-origin-badge.tga'),sampleLabel:'Download the compressed badge',
+ input:'Choose the 3 × 1 32-bit RLE TGA and select Convert to PNG.',expected:'Left-to-right the pixels are opaque blue, half-opaque red and half-opaque red. PNG alpha values are 255, 128 and 128.',
+ interpretation:'The file starts at the right edge and compresses repeated red. This example checks horizontal origin and alpha independently of row order.'},
+ {tool:'ppm-to-png',slug:'preview-a-text-ppm-palette',title:'Preview colors from a hand-written text PPM',sampleAsset:sample('plain-swatch.ppm'),sampleLabel:'Download the text PPM swatch',
+ input:'Choose the P3 file with a comment and a declared maximum of 15; select Convert to PNG.',expected:'The first opaque pixel is RGB (255,0,136); the second is (0,255,119). The comment produces no pixel.',
+ interpretation:'The input declares 16 possible channel values. The export scales its values to the full 8-bit PNG range.'},
+ {tool:'ppm-to-png',slug:'preview-a-high-depth-binary-ppm-ramp',title:'Preview a 10-bit binary PPM ramp in PNG',sampleAsset:sample('high-depth-ramp.ppm'),sampleLabel:'Download the binary PPM ramp',
+ input:'Choose the two-pixel P6 file with maximum 1023; select Convert to PNG.',expected:'Its opaque pixels are RGB (0,128,255) and (255,64,0), with original dimensions.',
+ interpretation:'P6 puts each high-depth sample in two bytes, high byte first. This PNG is an 8-bit preview, not an archival replacement.'},
+ {tool:'png-point-defect-repair',slug:'remove-one-bright-scan-speck',title:'Remove one bright speck without filtering the whole scan',sampleAsset:sample('bright-speck.png'),sampleLabel:'Download the bright-speck PNG',
+ input:'Choose the 3 × 3 file and enter 1,1 in Repair coordinates. Select Repair pixels.',expected:'The center becomes RGB (20,40,60), the same as its four opaque neighbors. All other pixels are unchanged.',
+ interpretation:'Zero-based coordinates start at the top-left. Only selected pixels are replaced, so other details are not smoothed.'},
+ {tool:'png-point-defect-repair',slug:'rebuild-two-corner-pixels-in-one-pass',title:'Rebuild two dark corner defects in one pass',sampleAsset:sample('dark-corner.png'),sampleLabel:'Download the two-corner PNG',
+ input:'Choose the 3 × 2 file; replace the default coordinates with 0,0; 2,1. Select Repair pixels.',expected:'The upper-left pixel becomes RGB (16,32,48) and the lower-right becomes (65,85,105). The four unselected pixels are unchanged.',
+ interpretation:'Each corner has two direct neighbors, so each replaced channel averages those two values. Repairs use the unchanged original neighbors.'},
+];

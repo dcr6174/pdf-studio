@@ -26,10 +26,12 @@ import {fileTools,runFileTool,searchFileTools} from '../lib/file-tools.ts';
 import {everydayTools} from '../lib/everyday-tools.ts';
 const make=(value,name='sample.txt')=>new File([value],name);
 const run=runFileTool;
-assert.equal(fileTools.length,253);
+assert.equal(fileTools.length,262);
 assert.equal(new Set([...fileTools,...everydayTools].map(t=>t.slug)).size,fileTools.length+everydayTools.length,'all utility routes unique');
 assert.equal(new Set([...fileTools,...everydayTools].map(t=>t.description)).size,fileTools.length+everydayTools.length,'all descriptions unique');
 const browserSamples={
+ 'tga-to-png':['.tga'],'ppm-to-png':['.ppm'],'png-point-defect-repair':['.png'],
+ 'docx-replace-literal-body-text':['.docx'],'xlsx-freeze-worksheet-panes':['.xlsx'],'pptx-set-slide-visibility':['.pptx'],
  'csv-to-word-table':['.csv'],'xlsx-visible-sheets-zip':['.xlsx'],'pptx-clear-speaker-note-text':['.pptx'],
  'png-indexed-color-export':['.png'],'png-polygon-cutout':['.png'],'png-positioned-composite':['.png','.png'],
  'markdown-to-powerpoint':['.md'],'xlsx-values-only-copy':['.xlsx'],'docx-embedded-images-zip':['.docx'],'png-clone-patch-repair':['.png'],'png-split-visible-parts':['.png'],'png-transparent-color-bleed':['.png'],
