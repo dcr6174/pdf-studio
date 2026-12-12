@@ -1,4 +1,5 @@
 'use client';
+import {downloadLocal} from '@/lib/download-local';
 import {StudioGlyph} from '@/components/studio-glyph';
 import {useState} from 'react';
 import Link from '@/components/browser-link';
@@ -16,7 +17,8 @@ export function PlanningWorkspace({slug}:{slug:string}){
  try{result=calculatePlanning(slug,values);}catch(e){error=e instanceof Error?e.message:'Check your inputs.';}
  const text=result?[tool.title,result.label+': '+result.value,...result.details.map(d=>d.label+': '+d.value),result.note??''].filter(Boolean).join('\n'):'';
  const reset=()=>{setValues(planningDefaults(tool));setNotice('');};
- const download=()=>{const url=URL.createObjectURL(new Blob([text],{type:'text/plain;charset=utf-8'}));const a=document.createElement('a');a.href=url;a.download='pdf-studio-'+slug+'.txt';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);setNotice('Download started.');};
+ const download=()=>{void downloadLocal(new Blob([text],{type:'text/plain;charset=utf-8'}),'pdf-studio-'+slug+'.txt')
+  .then(setNotice).catch(()=>setNotice('Could not save the result. Check your storage and try again.'));};
  return <main className="planning-page"><Link className="planning-back" href="/planning"><ArrowLeft size={18} aria-hidden="true"/> Planning Studio</Link>
   <header className="planning-head"><div><p className="planning-eyebrow">{tool.category} / Planning Studio</p><StudioGlyph id={tool.slug} category="planning" size={46}/><h1>{tool.title}</h1><p>{tool.description}</p></div><span className="planning-private"><LockKeyhole size={16} aria-hidden="true"/> On your device</span></header>
   <div className="planning-grid"><section className="planning-panel"><div className="planning-panel-head"><h2>Your values</h2><button type="button" onClick={reset}><RotateCcw size={16} aria-hidden="true"/> Reset sample</button></div>

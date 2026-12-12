@@ -13,7 +13,6 @@ const title = "Image Studio guides: editing, compression and conversion",
 const meta = pageMeta("/lab/guides", title, description);
 export const metadata: Metadata = {
   ...meta,
-  title: { absolute: title + " | PDF Studio Lab" },
   openGraph: {
     ...meta.openGraph,
     images: [

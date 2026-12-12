@@ -1,6 +1,6 @@
 'use client';
 import {useCallback, useEffect, useMemo, useRef, useState, type MouseEvent, type RefObject} from 'react';
-import {LayoutGrid, FileText, ShieldCheck, Search, Upload, X} from 'lucide-react';
+import {LayoutGrid, FileText, Search, Upload, X} from 'lucide-react';
 import {type HomeTool, pdfEntries} from '@/lib/home-catalog';
 import {actionsForFile, fileKind} from '@/lib/home-file-actions';
 import {searchToolsDetailed} from '@/lib/tool-search';
@@ -136,7 +136,6 @@ export function HomePdfIntake({dropTarget,onNavigate,onBrowseAll,onFileSelected,
         <button ref={chooseButton} type="button" className="hx-choose-pdf" onClick={() => fileInput.current?.click()}><span><Upload size={21} aria-hidden="true"/>Choose a file</span></button>
         <span className="drop-hint">or drag and drop here</span>
       </div>
-      <div className="drop-details"><span><ShieldCheck size={17} aria-hidden="true"/>Files stay on your device<span className="drop-separator" aria-hidden="true">·</span>No sign-up</span></div>
     </>}
   </div>;
 }

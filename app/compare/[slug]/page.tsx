@@ -1,3 +1,4 @@
+import {pageMeta} from '@/lib/page-meta';
 import type {Metadata} from 'next';
 import {notFound} from 'next/navigation';
 import {Spotlight} from '@/components/spotlight';
@@ -8,7 +9,7 @@ import {comparisons,COMPARISONS_CHECKED} from '@/lib/comparisons';
 export function generateStaticParams(){return comparisons.map(c=>({slug:c.slug}));}
 export async function generateMetadata({params}:{params:Promise<{slug:string}>}):Promise<Metadata>{
  const {slug}=await params,c=comparisons.find(x=>x.slug===slug);if(!c)return {};
- return {title:c.title+' (what each publishes)',description:c.description,alternates:{canonical:'/compare/'+c.slug},openGraph:{title:c.title,description:c.description,url:'https://pdf-studio.in/compare/'+c.slug,images:[{url:'/social/home.png',width:1200,height:630,alt:'PDF Studio'}]},twitter:{card:'summary_large_image',title:c.title,description:c.description,images:['/social/home.png']}};
+ return pageMeta('/compare/'+c.slug,c.title,`Compare PDF Studio with ${c.name}. Check where files are processed, which tools are free and what limits apply. Includes sources and review date.`);
 }
 export default async function ComparePage({params}:{params:Promise<{slug:string}>}){
  const {slug}=await params,c=comparisons.find(x=>x.slug===slug);if(!c)notFound();

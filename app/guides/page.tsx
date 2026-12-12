@@ -11,7 +11,7 @@ import {conversionGuides} from '@/lib/conversion-guides';
 import {comparisons} from '@/lib/comparisons';
 
 
-export const metadata:Metadata=pageMeta('/guides','PDF guides: how to edit, merge, compress, sign and scan PDFs free','Step-by-step guides for every PDF Studio tool, popular tasks like compressing a PDF to 100 KB or editing a CV, and honest comparisons with iLovePDF, Smallpdf, Sejda and Adobe.');
+export const metadata:Metadata=pageMeta('/guides','PDF guides: how to edit, merge, compress, sign and scan PDFs free','Find step-by-step PDF Studio guides for editing text, signing forms, converting documents, working with images and checking the files you export.');
 
 const popular=['edit-cv-pdf','compress-pdf-to-100kb','scan-to-pdf','jpg-to-pdf','delete-pdf-pages','pdf-to-excel'];
 

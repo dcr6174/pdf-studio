@@ -5,3 +5,7 @@
 @media(prefers-reduced-motion:reduce){.creative-grid>a{transition:none}.creative-grid>a:hover{transform:none}}
 
 .handwriting-main textarea.handwriting-on-page{display:block;width:100%;min-height:100%;padding:36px;border:0;border-radius:2px;resize:none;box-shadow:0 8px 30px #17142e20;text-align:left}.handwriting-preview-bar{flex-wrap:wrap}.handwriting-main textarea.handwriting-on-page:focus-visible{outline:2px solid var(--primary);outline-offset:-2px}
+
+.creative-shell .lab-quick-guide{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(280px,100%),1fr));gap:24px 44px;max-width:1024px;margin:32px auto 0;padding:28px clamp(18px,4vw,44px) 52px;border-top:1px solid var(--border)}
+.creative-shell .lab-quick-guide h2{font-size:1.15rem;margin:0 0 10px}
+.creative-shell .lab-quick-guide p{line-height:1.65;color:var(--muted);margin:0}

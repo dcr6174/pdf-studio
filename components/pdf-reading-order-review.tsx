@@ -1,5 +1,6 @@
 'use client'
 import {useEffect, useState} from 'react'
+import {readLocalBytes,chooseAgain} from '@/lib/local-file-read'
 import {compareReadingOrder, type ReadingOrderReport} from '@/lib/pdf-reading-order.mjs'
 import './pdf-reading-order-review.css'
 
@@ -18,7 +19,7 @@ export function PdfReadingOrderReview() {
       if (!file) return
       setFileError('')
       if (file.size > MAX_BYTES) { setSelection(undefined); setFileError('This PDF exceeds the 50 MiB limit.'); return }
-      if (!file.size) { setSelection(undefined); setFileError('This file is empty. Choose another PDF.'); return }
+      event.currentTarget.value=''
       setSelection(previous => ({file, id: (previous?.id ?? 0) + 1}))
     }}/>
     {fileError && <p role="alert">{fileError}</p>}
@@ -37,14 +38,15 @@ function ReadingDocument({file}: {file: File}) {
     let opened: Pdf | undefined
     void (async () => {
       try {
-        const bytes = await file.arrayBuffer()
+        const bytes = await readLocalBytes(file)
+        if (bytes.length > MAX_BYTES) throw new RangeError()
         if (stopped) return
         // Load PDF.js directly to keep the review independent of the editor engine.
         const pdfjs = await import('pdfjs-dist')
         if (stopped) return
         pdfjs.GlobalWorkerOptions.workerSrc = '/pdf.worker.min.mjs'
         const task = pdfjs.getDocument({
-          data: new Uint8Array(bytes), cMapUrl: '/cmaps/', cMapPacked: true,
+          data: bytes, cMapUrl: '/cmaps/', cMapPacked: true,
           standardFontDataUrl: '/standard_fonts/', isEvalSupported: false,
         })
         try { opened = await task.promise }
@@ -52,7 +54,9 @@ function ReadingDocument({file}: {file: File}) {
         if (stopped) { await opened.destroy().catch(() => {}); return }
         setDoc(opened)
       } catch (error) {
-        if (!stopped) setOpenError(error instanceof Error && error.name === 'PasswordException'
+        if (!stopped) setOpenError(error instanceof Error && (error.message===chooseAgain||error.message.startsWith('This file is empty')) ? error.message
+          : error instanceof RangeError ? 'This PDF exceeds the 50 MiB limit.'
+          : error instanceof Error && error.name === 'PasswordException'
           ? 'Unlock this PDF using its password in your usual PDF app, then open an unlocked copy.'
           : 'Could not open this file as a PDF. Try a different copy.')
       }
@@ -101,7 +105,7 @@ function ReviewPanels({report, tagError}: Review) {
   const limit = 500
   return <>
     <p role="status">{tagError ? 'Could not read the tag tree for this page.'
-      : !treeAvailable ? 'PDF.js did not return a tag tree for this page. Only extraction order is shown.'
+      : !treeAvailable ? 'No tags found on this page. You can still review the extracted text below.'
       : linked < 2 ? 'Too little linked text to compare the two orders.'
       : inversion ? 'Some linked text appears in a different order.'
       : 'No difference detected among the linked text.'}

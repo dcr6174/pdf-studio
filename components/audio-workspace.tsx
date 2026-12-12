@@ -1,4 +1,5 @@
 'use client';
+import {unavailableFile,chooseAgain} from '@/lib/local-file-read';
 import {StudioGlyph} from '@/components/studio-glyph';
 import {MediaField} from './media-field';
 import {useEffect,useRef,useState} from 'react';
@@ -12,7 +13,7 @@ import workerURL from '@/lib/wav-edit-worker.ts?worker&url';
 
 type Loaded={audio:WavAudio;name:string;url:string;info:ReturnType<typeof wavInfo>};
 type Output=Omit<Loaded,'audio'>&{clipped:number;note?:string};
-const errorText=(e:unknown)=>e instanceof Error?e.message:'The audio could not be processed.';
+const errorText=(e:unknown)=>unavailableFile(e)?chooseAgain:e instanceof Error?e.message:'The audio could not be processed.';
 const makeUrl=(audio:WavAudio)=>URL.createObjectURL(new Blob([encodeWav(audio)],{type:'audio/wav'}));
 const db=(value:number|null)=>value===null?'Silent':value.toFixed(2)+' dBFS';
 function Waveform({peaks}:{peaks:number[]}){return <svg className="audio-waveform" viewBox="0 0 256 72" role="img" aria-label="Audio waveform preview" preserveAspectRatio="none"><path d="M0 36H256" stroke="currentColor" opacity=".3"/>{peaks.map((p,i)=><rect key={i} x={i*4+.5} y={36-Math.max(1,p*34)} width={3} height={Math.max(2,p*68)} rx={1} fill="currentColor"/>)}</svg>;}

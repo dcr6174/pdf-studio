@@ -47,7 +47,7 @@ export const tools:Tool[] = [
 ['word','PDF to Word','Convert to editable text or retain page appearance.','Convert','text','Editable text keeps page breaks and basic styles, with automatic scan recognition. Pictures and complex table/column structure are not rebuilt. Page appearance keeps pages as images; their text is not editable.'],
 ['html','PDF to HTML','Export text as a readable webpage.','Convert','code'],
 ['epub','PDF to EPUB','Reflow text for your e-reader.','Convert','book'],
-['pptx','PDF to PowerPoint','Put each PDF page on a slide.','Convert','slides','Slides are page images, not editable original text or graphics.'],
+['pptx','PDF to PowerPoint','Put each PDF page on a slide.','Convert','slides','Each page becomes one image slide. Text and graphics stay together as an image.'],
 ['xlsx','PDF to spreadsheet','Extract text rows into XLSX.','Convert','grid','Heuristic extraction. Review column alignment; scans need OCR first.'],
 ['csv','PDF to CSV','Extract text rows into a CSV.','Convert','grid'],
 ['create','Text to PDF','Turn typed text or a text file into a PDF.','Convert','plus'],

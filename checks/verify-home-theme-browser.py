@@ -12,6 +12,11 @@ THEMES = {
     "Emerald Forest": "#087b4e",
     "Sunset Glow": "#bb4616",
     "Rose Petal": "#be355f",
+    "Teal Lagoon": "#087e81",
+    "Indigo Night": "#4b49bb",
+    "Golden Hour": "#936500",
+    "Slate Mist": "#586373",
+    "Berry Blast": "#a12c9d",
 }
 STATE = """() => {
   const cs = (q,p) => getComputedStyle(document.querySelector(q))[p];
@@ -59,7 +64,7 @@ STATE = """() => {
      footerLegal: ratio(cs('.footer-bottom',fg), colors.footer),
      action: ratio(cs(button, fg), colors.action),
      heading: ratio(colors.heading, colors.hero),
-     privacy: ratio(cs('.drop-details span:first-child', fg), colors.drop),
+     privacy: ratio(cs('.desk-assurances a', fg), colors.drop),
      categoryFilter: ratio(cs('.desk-catalog-filter select', fg), cs('.desk-catalog-filter select', bg)),
     }, overflow: document.documentElement.scrollWidth > innerWidth+1
   };
@@ -87,6 +92,11 @@ def test(browser, width):
             expect(page.locator("html")).to_have_attribute("data-theme", "dark")
 
         palette.click()
+        swatches = page.locator('.accent-swatches > *')
+        expect(swatches.first).to_be_visible()
+        assert swatches.count() == len(THEMES)+1
+        for swatch in swatches.all():
+            expect(swatch).to_be_in_viewport(ratio=0.99)
         for name, value in labels.items():
             page.get_by_role("button", name=name, exact=True).click()
             expect(page.locator("html")).to_have_attribute("data-accent", value)

@@ -9,7 +9,7 @@ import {PrivacyResult} from './privacy-result';
 import {BlankReviewResult} from './blank-review-result';
 import {SupportLink} from '@/components/support-link';
 
-type Output={blob:Blob;name:string;report?:string;inputSize?:number;warnings?:string[];blankCandidates?:number[];target?:{requestedKB:number;met:boolean}};
+type Output={keptOriginal?:boolean;blob:Blob;name:string;report?:string;inputSize?:number;warnings?:string[];blankCandidates?:number[];target?:{requestedKB:number;met:boolean}};
 type Props={
  output:Output;open:boolean;fullPage?:boolean;toolId?:string;resultTitle?:string;onOpenChange?:(value:boolean)=>void;
  before?:{files:number;pages:number;size:number;unit:'page'|'image'};compress?:boolean;
@@ -29,18 +29,18 @@ export function ResultCard({output,open,toolId,resultTitle,before,compress,onDow
  const larger=!!compress&&inputSize>0&&output.blob.size>inputSize;
  const reduction=compress&&inputSize>0?Math.max(0,Math.min(100,(1-output.blob.size/inputSize)*100)):0;
  const saved=output.blob.size>0?Math.min(99.9,Math.round(reduction*10)/10):100,savingsLabel=reduction>0&&saved===0?'<0.1%':`${saved}%`;
- const originalPreferred=larger&&!!onOriginal;
+ const originalPreferred=(larger||output.keptOriginal)&&!!onOriginal;
  const next=[['compress','Compress PDF'],['sign','Sign PDF'],['watermark','Add watermark'],['edit','Edit PDF']].filter(([id])=>id!==toolId).slice(0,3);
  return <section className="merge-result-page export-result-page" aria-labelledby="export-result-heading">
   <button type="button" className="merge-result-check success-pulse-button" aria-label="Celebrate your completed PDF" title="Tap for a ripple" onClick={()=>setRipple(n=>n+1)}><svg viewBox="0 0 40 40" fill="none" aria-hidden="true"><path d="M10 21 17 28 30 13" pathLength="1"/></svg>{ripple>0&&<span key={ripple} className="success-click-ripples" aria-hidden="true"><i/><i/><i/></span>}</button>
-  <h1 id="export-result-heading">{resultTitle??(compress?(reduction>0?'Your PDF has been compressed!':'Compression complete'):`Your ${label} is ready`)}</h1>
+  <h1 id="export-result-heading">{output.keptOriginal?(output.target?'Already below target':'Original PDF retained'):resultTitle??(compress?(reduction>0?'Your PDF has been compressed!':'Compression complete'):`Your ${label} is ready`)}</h1>
   <div className="ps-output" role="status">{toolId&&<StudioGlyph id={toolId} size={42}/>}<p className="merge-result-file"><strong>{output.name}</strong><span>{label} · {formatBytes(output.blob.size)}</span></p></div>
   
   {output.target&&<p className="export-size-summary" role="status">{output.target.met?'Target met':'Target not met'} · Result {(output.blob.size/1000).toFixed(1)} KB / target {output.target.requestedKB} KB</p>}
   <button ref={downloadButton} className="primary merge-result-download" onClick={originalPreferred?onOriginal:onDownload}><Download size={26}/>{originalPreferred?'Download original PDF':toolId==='merge'?'Download merged PDF':compress?'Download compressed PDF':`Download ${label}`}</button>
   <div className="merge-result-secondary"><button className="secondary" onClick={onSettings}><ArrowLeft size={17}/>Back to {toolId==='merge'?'files':toolId==='workflow'?'workflow':'workspace'}</button>{onSave&&<button className="secondary tonal" onClick={onSave}><FolderOpen size={17}/>Save to My files</button>}{onOriginal&&<button className="secondary" onClick={originalPreferred?onDownload:onOriginal}><Download size={17}/>{originalPreferred?'Download processed PDF':'Download original PDF'}</button>}{onProtect&&<button className="secondary" onClick={onProtect}>Add password</button>}</div>
   {compress&&inputSize>0&&<div className="compression-result-summary" role="status">
-   <div className="compression-savings-ring" aria-hidden="true"><svg viewBox="0 0 120 120"><circle className="compression-ring-track" cx="60" cy="60" r="50"/><circle className="compression-ring-value" cx="60" cy="60" r="50" pathLength="100" strokeDasharray={`${reduction} 100`}/></svg><div><strong>{savingsLabel}</strong><span>SAVED</span></div></div>
+   {reduction>0&&<div className="compression-savings-ring" aria-hidden="true"><svg viewBox="0 0 120 120"><circle className="compression-ring-track" cx="60" cy="60" r="50"/><circle className="compression-ring-value" cx="60" cy="60" r="50" pathLength="100" strokeDasharray={`${reduction} 100`}/></svg><div><strong>{savingsLabel}</strong><span>SAVED</span></div></div>}
    <div className="compression-savings-copy"><p>{reduction>0?`Your PDF is ${savingsLabel} smaller!`:larger?'The original PDF is smaller.':'Your PDF is already compact.'}</p><strong>{formatBytes(inputSize)} <span aria-hidden="true">→</span> {formatBytes(output.blob.size)}</strong><small>{before&&before.size!==inputSize?`Savings compare with the PDF sent to compression after page changes. Uploaded files: ${formatBytes(before.size)}.`:'Savings compare with the uploaded PDF.'}</small>{reduction===0&&<small>{larger?'Download the original for the smallest file.':'No size reduction with these settings.'}</small>}</div>
   </div>}
   {output.warnings?.map(warning=><p className="export-warning" key={warning} role="status">{warning}</p>)}
