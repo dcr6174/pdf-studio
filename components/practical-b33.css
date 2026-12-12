@@ -1,0 +1,9 @@
+.practical-b33 form p,.practical-b33 .p33-cards {overflow-wrap:anywhere}
+.practical-b33 details {padding:0 .2rem}
+.practical-b33 summary {cursor:pointer;padding:.5rem 0}
+.practical-b33 .p33-cards {display:grid;gap:.5rem;list-style:none;padding:0}
+.practical-b33 .p33-cards li {display:grid;gap:.15rem;padding:.65rem;border:1px solid var(--line,currentColor);border-radius:.65rem;min-width:0}
+.practical-b33 .p33-table {overflow:auto;max-width:100%;max-height:22rem;margin-block:.6rem}
+.practical-b33 table {border-collapse:collapse;min-width:12rem}
+.practical-b33 th,.practical-b33 td {border:1px solid var(--line,currentColor);text-align:center;padding:.35rem .6rem}
+.practical-b33 button {min-height:44px}

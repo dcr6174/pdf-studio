@@ -26,10 +26,11 @@ import {fileTools,runFileTool,searchFileTools} from '../lib/file-tools.ts';
 import {everydayTools} from '../lib/everyday-tools.ts';
 const make=(value,name='sample.txt')=>new File([value],name);
 const run=runFileTool;
-assert.equal(fileTools.length,262);
+assert.equal(fileTools.length,271);
 assert.equal(new Set([...fileTools,...everydayTools].map(t=>t.slug)).size,fileTools.length+everydayTools.length,'all utility routes unique');
 assert.equal(new Set([...fileTools,...everydayTools].map(t=>t.description)).size,fileTools.length+everydayTools.length,'all descriptions unique');
 const browserSamples={
+ 'docx-set-paragraph-page-break':['.docx'],'xlsx-set-worksheet-tab-color':['.xlsx'],'pptx-reorder-slides':['.pptx'],'ico-extract-png-frames':['.ico'],'uncompressed-tiff-to-png':['.tif'],'png-recover-matte-alpha':['.png','.png'],
  'tga-to-png':['.tga'],'ppm-to-png':['.ppm'],'png-point-defect-repair':['.png'],
  'docx-replace-literal-body-text':['.docx'],'xlsx-freeze-worksheet-panes':['.xlsx'],'pptx-set-slide-visibility':['.pptx'],
  'csv-to-word-table':['.csv'],'xlsx-visible-sheets-zip':['.xlsx'],'pptx-clear-speaker-note-text':['.pptx'],
@@ -288,3 +289,8 @@ await import('./verify-media-workflow-b27.mjs');
 await import('./verify-media-b28.mjs');
 await import('./verify-raster-b28.mjs');
 await import('./verify-office-b28.mjs');
+
+await import('./verify-office-b33.mjs');
+await import('./verify-raster-b33.mjs');
+
+await import('./verify-media-b33.mjs');
