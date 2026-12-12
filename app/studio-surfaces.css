@@ -216,10 +216,6 @@ html body .everyday-page .everyday-card-category {margin:5px 0 0}
   html body .everyday-page .everyday-card p {font-size:.875rem}
   html body .everyday-page .everyday-card {padding:13px}
   html body .everyday-page .everyday-hero-note {display:none}
-  html body .pdf-site-footer.pdf-site-footer .footer-columns {grid-template-columns:repeat(2,minmax(0,1fr));gap:22px 12px}
-  html body .pdf-site-footer.pdf-site-footer .footer-group {align-items:flex-start}
-  html body .pdf-site-footer.pdf-site-footer .footer-group h2 {text-align:left;padding-left:10px}
-  html body .pdf-site-footer.pdf-site-footer .footer-group>:is(a,button) {text-align:left;justify-content:flex-start;padding:8px 10px}
 }
 
 /* Keep native file pickers inside narrow workspaces. */

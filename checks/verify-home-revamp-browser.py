@@ -4,6 +4,7 @@ Requires Playwright and Chromium. Optional CHROMIUM_PATH and SCREENSHOT_DIR.
 import base64
 import os
 from pathlib import Path
+from urllib.parse import parse_qs, urlsplit
 import sys
 import time
 from playwright.sync_api import expect, sync_playwright
@@ -46,8 +47,10 @@ def verify(browser):
     expect(email).to_have_text("pdf.studio.in@gmail.com")
     expect(email.locator("svg")).to_have_count(0)
     expect(page.locator(".desk-hero + .desk-support + .home-promotion")).to_have_count(1)
-    expect(page.locator(".footer-group:last-child a")).to_have_count(6)
-    expect(page.locator(".footer-legal .footer-map")).to_have_attribute("href", "/sitemap")
+    expect(page.locator(".footer-group")).to_have_count(4)
+    expect(page.locator(".footer-items a, .footer-items button")).to_have_count(16)
+    expect(page.locator(".footer-bottom > :last-child")).to_have_text("Donate")
+    expect(page.locator(".footer-intro .footer-map")).to_have_attribute("href", "/sitemap")
     expect(page.locator(".desk-favourites + .desk-converters")).to_have_count(1)
     expect(page.locator(".desk-favourites")).to_contain_text("Star a tool")
     expect(page.locator(".studio-sponsors + .studio-header")).to_have_count(1)
@@ -155,7 +158,15 @@ def verify(browser):
         expect(sponsor).not_to_contain_text('Sponsored')
         lower = page.locator('.home-promotion')
         expect(lower.locator('[data-sponsor-slot="2"]')).to_have_attribute('href', 'https://speakflew.com/')
-        expect(lower.locator('.sponsor-invite')).to_have_attribute('href', '/contact#sponsorship')
+        mailto = lower.locator('.sponsor-invite').get_attribute('href')
+        expect(page.locator('.footer-items a[href^="mailto:"]')).to_have_attribute('href', mailto)
+        draft = urlsplit(mailto)
+        assert draft.scheme == 'mailto' and draft.path == 'pdf.studio.in@gmail.com'
+        assert parse_qs(draft.query)['subject'] == ['PDF Studio: sponsorship enquiry']
+        assert page.locator('.desk-proof').evaluate("""ul=>new Set([...ul.children].map(item=>{
+          const s=getComputedStyle(item), b=getComputedStyle(item.querySelector('b'));
+          return [s.border,s.backgroundColor,s.color,s.fontSize,b.color,item.offsetHeight].join('|');
+        })).size===1""")
         expect(lower).to_contain_text('Sponsored')
         expect(lower.get_by_role('button')).to_have_count(0)
         assert page.locator('.desk-proof').evaluate('el=>new Set([...el.children].map(x=>x.offsetTop)).size===1')
@@ -171,6 +182,17 @@ def verify(browser):
             box = link.bounding_box()
             assert box and box["height"]>=44 and box["x"]>=0 and box["x"]+box["width"]<=width+1,box
         if not rails:
+            groups = page.locator('details.footer-group')
+            expect(groups).to_have_count(4)
+            for group in groups.all():
+                summary = group.locator('summary')
+                links = group.locator('.footer-items')
+                expect(links).to_be_hidden()
+                summary.press('Enter')
+                expect(links).to_be_visible()
+                assert links.evaluate('e=>[...e.children].every(item=>item.getBoundingClientRect().height>=44)')
+                summary.press('Space')
+                expect(links).to_be_hidden()
             page.locator(".hx-drop input[type=file]").set_input_files({"name":"phone.png","mimeType":"image/png","buffer":b"local fixture"})
             expect(page.get_by_role("heading", name="All tools", exact=True, level=2)).to_be_visible()
             expect(page.locator(".hx-drop").get_by_role("button", name="Browse all tools")).to_be_visible()

@@ -10,13 +10,15 @@ function verify(html,name){
  assert.equal((html.match(/class="site-footer pdf-site-footer"/g)||[]).length,1,name+' one shared footer');
  assert(html.includes('class="site-frame"'),name+' full-width frame');
  assert(/class="studio-brand-row(?: |")/.test(html),name+' brand and theme share a row');
- const company=html.split('<h2>Company</h2>')[1].split('</div>')[0];
- assert(company.indexOf('Contact')<company.indexOf('Donate'),name+' donate last under Company');
- assert(company.includes('lucide-heart'),name+' heart icon');
+ const footer=html.split('class="site-footer pdf-site-footer"')[1].split('</footer>')[0];
+ assert.equal((footer.match(/class="footer-group"/g)||[]).length,4,name+' four navigation groups');
+ assert(footer.includes('href="/contact"') && footer.includes('mailto:pdf.studio.in@gmail.com?subject=PDF%20Studio%3A%20sponsorship'),name+' distinct contact and sponsorship links');
+ const last=footer.slice(footer.lastIndexOf('<a '));
+ assert(last.includes('class="footer-donate"') && last.includes('lucide-heart') && last.includes('Donate') && !last.includes('<button'),name+' Donate is the final footer action');
  assert(html.includes('Privacy settings')&&html.includes('Report issue'),name+' shared footer actions');
 }
 for(const name of ['about','privacy','contact','check-it-yourself','tools']){const {default:Page}=await import('../.chrome-check/'+name+'.mjs');verify(renderToStaticMarkup(createElement(Page)),name);}
 const {SiteFrame}=await import('../.chrome-check/frame.mjs');verify(renderToStaticMarkup(createElement(SiteFrame,null,createElement('main',null,'Owner content'))),'owner frame');
 const {ConversionGuide}=await import('../.chrome-check/conversion.mjs'),{conversionGuides}=await import('../.chrome-check/conversions.mjs');for(const guide of conversionGuides)verify(renderToStaticMarkup(createElement(ConversionGuide,{guide})),guide.slug);
-console.log('PASS: info pages, tools directory, owner frame and every conversion guide have one full-width shared header/footer, shared footer actions and Donate with a heart last under Company.');
+console.log('PASS: info pages, tools directory, owner frame and every conversion guide have one full-width shared header/footer, shared footer actions and Donate with a heart last in the footer.');
 
