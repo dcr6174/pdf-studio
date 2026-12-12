@@ -1,3 +1,4 @@
+import {UtilityMark} from '@/components/utility-mark';
 import Link from '@/components/browser-link';
 import {QrLabelSheetWorkspace} from '@/components/qr-label-sheet-workspace';
 import {SiteFrame} from '@/components/site-frame';
@@ -11,7 +12,7 @@ export default function QrLabelSheetPage() {
   return <SiteFrame><main className="qr-sheet">
     <header className="qr-sheet-header">
       <Link href="/utilities">All utilities</Link>
-      <h1>{qrLabelSheet.title}</h1>
+      <UtilityMark slug="qr-label-sheet"/><h1>{qrLabelSheet.title}</h1>
       <p>Print different QR codes together, or make copies of one code. Nothing you enter is uploaded.</p>
     </header>
     <QrLabelSheetWorkspace/>

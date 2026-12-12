@@ -220,3 +220,11 @@ html body .everyday-page .everyday-card-category {margin:5px 0 0}
   html body .pdf-site-footer.pdf-site-footer .footer-group h2 {text-align:left;padding-left:10px}
   html body .pdf-site-footer.pdf-site-footer .footer-group>:is(a,button) {text-align:left;justify-content:flex-start;padding:8px 10px}
 }
+
+/* Keep native file pickers inside narrow workspaces. */
+.ic-file input[type="file"], .cw-page input[type="file"] {
+  box-sizing: border-box;
+  width: 100%;
+  max-width: 100%;
+  min-width: 0;
+}

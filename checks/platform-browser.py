@@ -18,7 +18,7 @@ with sync_playwright() as p, (out/'interactive.ndjson').open('w') as stream:
             errors.clear()
             result={'path':path,'width':width,'errors':errors}
             try:
-                result['status']=page.goto(origin+path,wait_until='load').status
+                result['status']=page.goto(origin+path,wait_until='load',timeout=45000).status
                 page.evaluate('async()=>{await document.fonts.ready;await new Promise(requestAnimationFrame)}')
                 result.update(page.evaluate("""()=>({excess:document.documentElement.scrollWidth-innerWidth,h1:document.querySelectorAll('h1').length,js:performance.getEntriesByType('resource').filter(r=>r.name.endsWith('.js')).reduce((n,r)=>n+r.decodedBodySize,0),css:performance.getEntriesByType('resource').filter(r=>r.name.endsWith('.css')).reduce((n,r)=>n+r.decodedBodySize,0)})"""))
                 page.screenshot(path=out/((path.strip('/').replace('/','-')or'home')+f'-{width}.png'),animations='disabled')

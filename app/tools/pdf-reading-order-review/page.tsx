@@ -1,3 +1,4 @@
+import {StudioGlyph} from '@/components/studio-glyph';
 import Link from '@/components/browser-link'
 import {pageMeta} from '@/lib/page-meta'
 import {SiteHeader, SiteFooter} from '@/components/site-header'
@@ -8,7 +9,7 @@ const description = 'Compare a PDF page’s extracted text order with its tag-tr
 export const metadata = pageMeta('/tools/pdf-reading-order-review', title, description)
 export default function ReadingOrderPage() {
   return <><SiteHeader/><main style={{maxWidth: '74rem', margin: 'auto', padding: '1rem'}}>
-    <h1>{title}</h1>
+    <h1><StudioGlyph id="pdf-reading-order-review" size={36}/>{title}</h1>
     <p>{description}</p>
     <PdfReadingOrderReview/>
     <section aria-labelledby="reading-review-guides">

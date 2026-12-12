@@ -42,8 +42,14 @@ def fixture(path,name):
 def browser(path,name):
     if suite.get(name)==0:evidence(path,'Browser suite',name)
 browser('/','home-revamp')
+browser('/sitemap','studio-directory')
+browser('/tools/create-fillable-pdf','studio-forms')
 mappings={
- 'scientific-ui':'premium-scientific-calculator','linear-barcode':'barcode-generator',
+ 'interactive-b25':'keyboard-inspector metronome frequency-sweep',
+ 'education-b24':'typing-speed-test random-name-picker credit-weighted-gpa',
+ 'design-b23':'code-to-image css-bento-grid css-type-scale',
+ 'raster-generator-b23':'placeholder-image-maker seeded-noise-texture mesh-gradient-image',
+ 'filename-audit':'filename-collision-audit','scientific-ui':'premium-scientific-calculator','linear-barcode':'barcode-generator',
  'retail-label':'retail-barcode-label-sheet','exam-seating':'exam-seating-planner',
  'xlsx-inventory':'xlsx-sheet-inventory','omr-sheet':'omr-sheet-maker',
  'classroom-sheets':'arithmetic-worksheet-maker scoring-rubric-maker spelling-dictation-sheet',
@@ -74,6 +80,14 @@ for t in catalog:
     if code in processing['engineTools']:fixture(p,'studio')
     elif code in engine:fixture(p,engine[code])
     else:browser(p,routing.get(slug,slug))
+for entry in ('intake','specialist-entry'):
+    intake=last(entry,lambda item:(item['path'],item['width']))
+    groups[entry]=intake
+    assert intake and all(it.get('passed') for it in intake)
+    for path in {it['path'] for it in intake}:
+        assert {it['width'] for it in intake if it['path']==path}=={390,1280}
+        if tested.get(path,('',''))[0]=='Processing test':
+            evidence(path,'Browser intake + processing',tested[path][1]+' + platform-'+entry)
 ui={r['path'] for r in routes if r['http']==200}
 paths={r['path'] for r in routes}
 bad_links=sorted({h for r in routes for h in r.get('links',[]) if h and h not in paths and not (Path('dist/client')/h[1:]).is_file()})

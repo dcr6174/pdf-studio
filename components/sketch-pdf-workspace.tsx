@@ -1,4 +1,5 @@
 'use client';
+import {StudioGlyph} from './studio-glyph';
 import {useRef,useState} from 'react';
 import type {ReactNode} from 'react';
 import {ArrowLeft,ChevronLeft,ChevronRight,Download,FileText,Hand,Highlighter,Lock,PenLine,Redo2,Trash2,Undo2,Upload,ZoomIn} from 'lucide-react';
@@ -22,7 +23,7 @@ export function SketchPDFWorkspace(p:Props){
  return <main className={'sketch-workspace '+(p.file?'has-document':'is-empty')}>
    <div data-export-workspace tabIndex={-1} hidden={p.resultVisible}>
      <input ref={input} className="sketch-hidden-input" type="file" accept=".pdf,application/pdf" aria-label="Open PDF for sketching" disabled={locked} onChange={e=>{open(e.target.files);e.target.value='';}}/>
-     <header className="sketch-heading"><div><a href={p.mainTool?'/':'/lab'} className="sketch-back"><ArrowLeft size={15}/>{p.mainTool?'PDF tools':'Studio Lab'}</a><h1>Sketch over a PDF</h1>{!p.file&&<p>Draw, highlight and make your point—right on the page.</p>}</div>{p.file&&<span className="sketch-local"><Lock size={14}/>On your device</span>}</header>
+     <header className="sketch-heading"><div><a href={p.mainTool?'/':'/lab'} className="sketch-back"><ArrowLeft size={15}/>{p.mainTool?'PDF tools':'Studio Lab'}</a><h1>{!p.file&&<StudioGlyph id="sketch-pdf" size={36}/>}Sketch over a PDF</h1>{!p.file&&<p>Draw, highlight and make your point—right on the page.</p>}</div>{p.file&&<span className="sketch-local"><Lock size={14}/>On your device</span>}</header>
      {p.error&&<div className="sketch-error" role="alert">{p.error}</div>}
      {(p.busy||p.status&&p.status!=='PDF ready.'&&p.status!=='Download ready.')&&<div className="sketch-status" role="status"><span>{p.status}</span>{p.busy&&p.cancellable&&<button onClick={p.cancel}>Cancel</button>}</div>}
      {!p.file?<section className={'sketch-upload-card '+(dragging?'is-dragging':'')} aria-label="Upload a PDF" onDragEnter={e=>{e.preventDefault();setDragging(true);}} onDragOver={e=>e.preventDefault()} onDragLeave={e=>{if(!e.currentTarget.contains(e.relatedTarget as Node))setDragging(false);}} onDrop={e=>{e.preventDefault();open(e.dataTransfer.files);}}>

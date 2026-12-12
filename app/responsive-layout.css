@@ -16,7 +16,7 @@ html body .studio-header.studio-shared .brand-row-pinned{position:static;display
  html body .studio-header.studio-shared>nav{display:none!important}
  html body .studio-header.studio-shared .header-end .source-top{display:inline-flex;min-height:44px;padding:0 8px;font-size:12px}
  html body .studio-header.studio-shared .tools-panel{top:calc(var(--studio-header-height) + 8px)!important;max-height:calc(100dvh - var(--studio-header-height) - 24px)!important}
- html body .navigation-drawer[data-slot=dialog-content]{padding-top:calc(var(--studio-header-height) + 16px)!important;padding-bottom:max(12px,env(safe-area-inset-bottom))!important}
+ html body .navigation-drawer[data-slot=dialog-content]{padding-top:max(12px,env(safe-area-inset-top))!important;padding-bottom:max(12px,env(safe-area-inset-bottom))!important}
  .studio-shell.document-shell>.content{width:100%;max-width:none;margin:0;min-height:calc(100dvh - var(--studio-header-height));padding:16px 12px 24px!important}
  .studio-shell.document-shell.mobile-controls-ready>.content{padding-right:var(--studio-rail-space)!important}
  .studio-shell.document-shell.mobile-controls-ready.mobile-action-ready>.content{padding-bottom:var(--studio-action-space)!important}

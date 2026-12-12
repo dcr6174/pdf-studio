@@ -1,3 +1,5 @@
+import {shareComposerLinks,auditCanonicalMap,checkLocaleReturns} from './link-review-b23.ts';
+import {bentoSample,codeReport,codeSample,exportBento,exportScale,scaleSample} from "./design-b23.ts";
 export type Utility = {slug:string;title:string;category:string;description:string;sample:string;label:string;run:(input:string)=>string|Promise<string>;table?:{settings:string[];format:TableFormat};printFields?:string[]};
 const list:Utility[]=[];
 function add(slug:string,title:string,category:string,description:string,sample:string,run:Utility['run'],label='Input'){list.push({slug,title,category,description,sample,label,run});}
@@ -867,7 +869,7 @@ dataTool('spreadsheet-column-label','Spreadsheet column label','Convert a one-ba
 dataTool('spreadsheet-column-index','Spreadsheet column index','Convert an Excel-style column label A–XFD into a one-based index.','AA',s=>{const k=s.trim().toUpperCase();if(!/^[A-Z]{1,3}$/.test(k))throw Error('Enter a column label A–XFD.');const n=Array.from(k).reduce((a,c)=>a*26+c.charCodeAt(0)-64,0);if(n>16384)throw Error('Enter a column label A–XFD.');return String(n);});
 
 // Each table tool handles a distinct job and shares the existing quoted CSV parser.
-type TableFormat='csv'|'md'|'json'|'sql'|'jsonl';
+type TableFormat='csv'|'md'|'json'|'sql'|'jsonl'|'txt';
 function tableTool(slug:string,title:string,description:string,settings:string[],sample:string,run:Utility['run'],format:TableFormat='csv'){
  list.push({slug,title,description,category:'Data & spreadsheets',sample,label:'CSV with headers',run,table:{settings,format}});
 }
@@ -3779,6 +3781,219 @@ list.push({slug:'json-selected-path-masker',title:'JSON Selected Path Masker',ca
  description:'Replace only the selected JSON values or entire subtrees with the string [MASKED]. Uses exact JSON Pointers, preserves keys and array positions, and rejects missing, repeated or overlapping paths. It does not discover other sensitive fields; review the full copy before sharing.',
  label:'JSON object or array',sample:'["/profile/email"]\n{"profile":{"email":"example@example.test","region":"North"},"case":1}',
  run:maskJsonSelectedPaths,table:{settings:['Pointers as a JSON array'],format:'json'}});
+
+list.push(
+ {slug:'share-composer-link-maker',title:'Share Composer Link Maker',category:'SEO & websites',
+ description:'Build copyable draft links for X and email with a public page and optional caption. Never opens a platform or posts for you. Do not use private or signed links.',
+ label:'Public page URL, then an optional caption on a new line',sample:'https://events.example/workshop?day=2&room=C\nOpen lab & Q&A',run:shareComposerLinks},
+ {slug:'canonical-map-review',title:'Canonical Map Review',category:'SEO & websites',
+ description:'Check pasted source-to-canonical pairs for direct routes, extra hops, cycles and unlisted targets. Reports record numbers rather than repeating the URLs. Does not fetch the web.',
+ label:'Source URL and declared canonical URL, separated by a tab',sample:'https://shop.example/old\thttps://shop.example/item\nhttps://shop.example/item\thttps://shop.example/item',run:auditCanonicalMap,table:{settings:[],format:'json'}},
+ {slug:'hreflang-return-link-check',title:'Hreflang Return Link Check',category:'SEO & websites',
+ description:'Check return links from pasted source URL, locale and target rows. Separates absent return links from targets that are not listed in your input. Does not crawl or predict indexing.',
+ label:'Source URL, locale label and target URL, separated by tabs',sample:'https://docs.example/en\ten\thttps://docs.example/en\nhttps://docs.example/en\tte\thttps://docs.example/te\nhttps://docs.example/te\tte\thttps://docs.example/te\nhttps://docs.example/te\ten\thttps://docs.example/en',run:checkLocaleReturns,table:{settings:[],format:'json'}}
+);
+for(const entry of [
+ {slug:'markdown-link-label-audit',title:'Markdown Link Label Audit',description:'Find empty labels and a short list of generic English labels in simple inline Markdown links. Reports line numbers without label text or links. Ignores recognized code fences, simple code spans and image syntax. Not a full Markdown parser or accessibility test.',label:'Markdown source',sample:'[Click here](/help) or read the [return policy](/returns).',settings:[],key:'auditMarkdownLinkLabels'},
+ {slug:'sentence-length-audit',title:'Sentence Length Audit',description:'Find which sentences go past your word limit and the source line each starts on. Reports positions and counts, never the private text. Uses English sentence boundaries and counts Unicode words, not a readability grade.',label:'Prose to check',sample:'5\nPack the spare cable.\nPlease label each box before the driver arrives.',settings:['Word limit'],key:'auditSentenceLength'},
+ {slug:'markdown-table-row-audit',title:'Markdown Table Row Audit',description:'Check multiple simple outer-pipe Markdown tables for blank headings and mismatched row widths. Supports escaped pipes and reports positions without cell text. Does not render, rewrite or interpret inline-code cells.',label:'Markdown source',sample:'| Stock | Note |\n| --- | --- |\n| 002 | Spare | Extra |',settings:[],key:'auditMarkdownTableRows'},
+] as const)list.push({slug:entry.slug,title:entry.title,category:'Text',description:entry.description,label:entry.label,sample:entry.sample,
+ run:async input=>(await import('./editorial-access-b24.ts'))[entry.key](input),table:{settings:[...entry.settings],format:'json'}});
+
+// Batch 24: local export preparation, retaining exact source cell or JSON lexemes.
+function redactCsvRowsByValue(source:string){
+ const {settings:[matchHeader,matchValue,targetHeader],csv}=tableParts(source,3);
+ const {headers,rows}=boundedComparisonTable(csv);
+ const [match,target]=[headers.indexOf(matchHeader),headers.indexOf(targetHeader)];
+ if(match<0||target<0)throw Error('Both column names must match the CSV header exactly.');
+ if(!matchValue.trim()||matchValue.length>512)throw Error('Enter 1–512 characters for a nonblank match value.');
+ let matched=0;
+ const result=rows.map(row=>{
+  if(row[match]!==matchValue)return row;
+  const output=row.slice();
+  output[target]='[MASKED]';matched++;return output;
+ });
+ if(!matched)throw Error('No rows match that exact value. A redacted copy was not created.');
+ return writeTable(headers,result);
+}
+tableTool('csv-redact-rows-by-value','CSV Redact Rows by Value','Replace one column’s cells with [MASKED] only in rows that match a nonblank value exactly. Other cells and rows are retained, so review the entire CSV before sharing. This does not find other sensitive data.',['Column to check','Exact value to match','Column to redact'],'visibility\nexternal\nnote\nvisibility,note\nexternal,Private note\ninternal,Keep this',redactCsvRowsByValue);
+
+function recoverValidJsonLines(source:string){
+ const records=source.replace(/^\uFEFF/u,'').split(/\r\n|\n|\r/u);
+ if(records.at(-1)==='')records.pop();
+ if(records.length>5000)throw Error('Use at most 5,000 physical lines.');
+ const kept:string[]=[];
+ for(const [i,line] of records.entries()){
+  // Keep original tokens, including large integers and literal escape sequences.
+  if(line.length>16000)throw Error('Line '+(i+1)+' exceeds 16,000 characters. Split the source before running recovery.');
+  if(!/[^ \t]/u.test(line))continue;
+  try{JSON.parse(line);}catch{continue;}
+  kept.push(line);
+ }
+ if(!kept.length)throw Error('No complete JSON values were found on individual lines.');
+ return kept.join('\n')+'\n';
+}
+list.push({slug:'json-lines-recover-valid-records',title:'Recover Valid JSON Lines',category:'Data & spreadsheets',
+ description:'Write a clean JSON Lines copy from complete values, skipping malformed and blank lines. Keeps the original valid line text and order, including exact number tokens; line endings become LF. Does not fix broken records, validate a schema, or recover multi-line JSON.',
+ label:'JSON Lines source',sample:'{"id":1}\nnot JSON\n{"id":2}',run:recoverValidJsonLines,table:{settings:[],format:'jsonl'}});
+
+function csvGroupValuesToJson(source:string){
+ const {settings:[groupHeader,valueHeader],csv}=tableParts(source,2);
+ const {headers,rows}=boundedComparisonTable(csv);
+ const group=headers.indexOf(groupHeader),value=headers.indexOf(valueHeader);
+ if(group<0||value<0||group===value)throw Error('Choose two different column names exactly as written in the CSV header.');
+ if(!rows.length)throw Error('Add at least one data record.');
+ const groups=new Map<string,string[]>();
+ for(const row of rows){
+  let values=groups.get(row[group]);
+  if(!values){groups.set(row[group],values=[]);}
+  values.push(row[value]);
+ }
+ // A list preserves first-seen group order even for integer-like or special names.
+ const result=pretty([...groups].map(([group,values])=>({group,values})));
+ if(result.length>400000)throw Error('The JSON output exceeds 400,000 characters. Use a smaller table.');
+ return result;
+}
+tableTool('csv-group-values-to-json','CSV Group Values to JSON','Group one CSV column’s literal strings by an exact key in another column. Returns an ordered array of groups and their values, retaining source order, leading zeros, blanks and duplicates. Does not evaluate formulas or sum values.',['Grouping column','Value column'],'team\nitem\nteam,item\nOps,001\nDesign,032\nOps,009',csvGroupValuesToJson,'json');
+
+// Review data shape and sensitive inputs without copying source values to reports.
+function fixedWidthRecordAudit(source:string){
+ const {settings:[spec],csv}=tableParts(source,1);
+ const widths=spec.trim().split(/ +/u);
+ if(widths.length>24||widths.some(width=>!/^(?:[1-9]\d?|[12]\d{2}|300)$/u.test(width)))
+  throw Error('Enter 1–24 whole widths from 1 through 300, separated by spaces.');
+ if(/[\x00-\x08\x0b\x0c\x0e-\x1f\x7f]/u.test(csv))throw Error('Remove non-printing control characters.');
+ const records=csv.replace(/^\uFEFF/u,'').split(/\r\n|\r|\n/u);
+ if(records.at(-1)==='')records.pop();
+ if(!records.length||records.length>5000)throw Error('Enter 1–5,000 fixed-width records.');
+ const expectedColumns=widths.reduce((sum,w)=>sum+Number(w),0);
+ let totalIssues=0;
+ const issues:{record:number;issue:string;columns?:number}[]=[];
+ for(const [i,text] of records.entries()){
+  const hasTabs=text.includes('\t'), columns=[...text].length;
+  if(!hasTabs&&columns===expectedColumns)continue;
+  totalIssues++;
+  if(issues.length<100)issues.push(hasTabs?{record:i+1,issue:'Tab present'}:{record:i+1,issue:columns<expectedColumns?'Short':'Long',columns});
+ }
+ return pretty({expectedColumns,recordsScanned:records.length,totalIssues,issues,omitted:totalIssues-issues.length});
+}
+list.push({slug:'fixed-width-record-audit',title:'Fixed-Width Record Alignment Audit',category:'Data & spreadsheets',
+ description:'Check record lengths against specified field widths before importing fixed-width text. Counts Unicode code points, not bytes or display columns. Reports tabs as separate issues without guessing how to expand them. Reports positions only; no source text.',
+ label:'Fixed-width source text',sample:'3 2\n001OK\n002X\n003YES',
+ run:fixedWidthRecordAudit,table:{settings:['Field widths separated by spaces'],format:'json'}});
+
+function jsonPointerTypeAudit(source:string){
+ const {settings:[contract],csv}=tableParts(source,1);
+ if(contract.length>512)throw Error('Use at most 512 characters for the path/type rules.');
+ let raw:unknown;
+ try{raw=JSON.parse(contract);}catch{throw Error('Enter a JSON array of path/type pairs, such as [["/active","boolean"]].');}
+ const types=new Set(['null','boolean','number','string','array','object']);
+ const paths=new Set<string>();
+ if(!Array.isArray(raw)||!raw.length||raw.length>20)throw Error('Enter 1–20 path/type rules.');
+ const rules=raw.map((rule:unknown)=>{
+  if(!Array.isArray(rule)||rule.length!==2||typeof rule[0]!=='string'||typeof rule[1]!=='string'||!types.has(rule[1]))
+   throw Error('Each rule needs a pointer and one type: null, boolean, number, string, array or object.');
+  const [path,expected]=rule as [string,string];
+  if(paths.has(path))throw Error('Use each pointer only once.');
+  paths.add(path);
+  return {path,expected,parts:pointerParts(path)};
+ });
+ const root=inspectJsonTree(csv);
+ const checks=rules.map(({path,expected,parts})=>{
+  let node:InspectedNode|undefined=root;
+  for(const part of parts)node=node?.next.get(part);
+  const found=node?.kind??'missing';
+  return {path,expected,found,status:found==='missing'?'Missing':found===expected?'Pass':'Wrong type'};
+ });
+ return pretty({checks,allPassed:checks.every(check=>check.status==='Pass')});
+}
+list.push({slug:'json-pointer-type-audit',title:'JSON Path Type Audit',category:'Data & spreadsheets',
+ description:'Check whether declared JSON Pointer paths exist and have the expected JSON types, including nested objects and zero-based array indexes. Reports only the provided paths, found types and statuses, not source values. This is not a full JSON Schema validator.',
+ label:'Source JSON',sample:'[["/items/0/sku","string"],["/active","boolean"]]\n{"items":[{"sku":"0001"}],"active":null}',
+ run:jsonPointerTypeAudit,table:{settings:['Path and type pairs as JSON'],format:'json'}});
+
+function csvCellEdgeWhitespaceAudit(source:string){
+ const [, ...rows]=strictDelimited(source,',');
+ if(!rows.length)throw Error('Add at least one data record after the header.');
+ const issues:{record:number;column:number;leading:boolean;trailing:boolean}[]=[];
+ let totalIssues=0;
+ for(const [i,row] of rows.entries())for(const [j,cell] of row.entries()){
+  const leading=/[ \t\u00a0]/u.test(cell.charAt(0)),trailing=/[ \t\u00a0]/u.test(cell.charAt(cell.length-1));
+  if(!leading&&!trailing)continue;
+  totalIssues++;
+  if(issues.length<100)issues.push({record:i+2,column:j+1,leading,trailing});
+ }
+ return pretty({rowsScanned:rows.length,totalIssues,issues,omitted:totalIssues-issues.length});
+}
+tableTool('csv-cell-edge-whitespace-audit','CSV Cell Edge Whitespace Audit','Find data cells with spaces, tabs or nonbreaking spaces at the start or end, without rewriting the CSV. Empty cells and unpadded cells do not count. Reports one-based record and column positions (header is record 1), never field values or header names. Quoted line breaks do not add records.',[],'id,label\n001," blue"\n002,"green "',
+ csvCellEdgeWhitespaceAudit,'json');
+add('css-bento-grid','Responsive Bento Grid Builder','Design','Arrange cards across desktop, tablet and phone grids. Preview each layout and download standalone HTML or CSS.',JSON.stringify(bentoSample),exportBento,'Sample layout settings');
+add('css-type-scale','CSS Type Scale Generator','Design','Build a modular typography scale from a base size and ratio, preview the steps, and download pixel or rem CSS variables.',JSON.stringify(scaleSample),exportScale,'Sample scale settings');
+add('code-to-image','Code to Image','Design','Render JavaScript, JSON or plain text into a PNG with basic highlighting. The code stays on your device and is never run.',JSON.stringify(codeSample),codeReport,'Sample code settings');
+// Browser canvas exports for no-input image workflows.
+add('typing-speed-test','Typing Speed Test','Text','Practice typing against a short timer. See words per minute and accuracy for a sample or your own passage.','{"passage":"Pack six red boxes.","response":"Pack six bed boxes.","ms":15000}',async input=>{const x=JSON.parse(input);return JSON.stringify((await import('./education-b24.ts')).typingScore(x.passage,x.response,x.ms),null,2);});
+add('random-name-picker','Random Name Picker','Planning','Pick classroom volunteers or assign turns from a list without giving duplicates extra entries.','Asha\nDana\nMina\nAsha\nNoor',async input=>{const m=await import('./education-b24.ts'),names=m.volunteerNames(input);return names[m.uniformIndex(names.length)];});
+add('credit-weighted-gpa','Credit-Weighted GPA Calculator','Calculators','Combine course grades or semester averages using their actual credit weights and your own scale.','{"limit":"10","rows":[{"credits":"4","points":"9"},{"credits":"3","points":"8"},{"credits":"2","points":"10"}]}',async input=>{const x=JSON.parse(input);return JSON.stringify((await import('./education-b24.ts')).creditWeightedGpa(x.rows,x.limit),null,2);});
+add('placeholder-image-maker','Placeholder Image Maker','Design','Create an exact-size PNG with a solid background and an optional centered label. No source image is needed.','{"width":"640","height":"360","background":"#26334a","foreground":"#ffffff","label":"Product preview"}',async input=>JSON.stringify((await import('./raster-generator-b23.ts')).readRasterRecipe('placeholder-image-maker',input)));
+add('seeded-noise-texture','Seeded Noise Texture','Design','Generate a repeatable grayscale or transparent PNG noise tile. Save the seed to recreate the same pixels.','{"width":"128","height":"128","seed":"42","strength":"48","mode":"Opaque gray"}',async input=>JSON.stringify((await import('./raster-generator-b23.ts')).readRasterRecipe('seeded-noise-texture',input)));
+add('mesh-gradient-image','Mesh Gradient Image','Design','Blend independently placed color points into a soft PNG background. Control colors, positions and blending.','{"width":"640","height":"360","smoothness":"8","points":"0 12 #ef7589\\n95 20 #ffcd76\\n15 88 #674ad1\\n82 86 #4372d4"}',async input=>JSON.stringify((await import('./raster-generator-b23.ts')).readRasterRecipe('mesh-gradient-image',input)));
+
+function csvGroupOccurrenceNumber(source:string){
+ const {settings:[name,label],csv}=tableParts(source,2),{headers,rows}=boundedComparisonTable(csv);
+ const idx=headers.indexOf(name);
+ if(idx<0)throw Error('Match the group header exactly.');
+ if(!label.trim()||label.length>80||headers.includes(label)||/[\p{Cc}]/u.test(label))throw Error('Enter a new output header of 1–80 characters without control characters.');
+ if(!rows.length)throw Error('Add at least one data record.');
+ const count=new Map<string,number>();
+ return writeTable([...headers,label],rows.map(row=>{
+  const seq=(count.get(row[idx])??0)+1;
+  count.set(row[idx],seq);
+  return [...row,String(seq)];
+ }));
+}
+tableTool('csv-group-occurrence-number','CSV Group Occurrence Number','Append an independent occurrence number to each group without sorting records. Exact keys keep case, spaces and leading zeros; blank keys form their own group. Numbers follow input order, not rank or totals.',['Exact group header','New counter header'],'batch\noccurrence\nbatch,item\nA,pen\nB,pad\nA,clip',csvGroupOccurrenceNumber);
+
+function csvSpreadsheetTextPrefix(source:string){
+ const {settings:[names],csv}=tableParts(source,1),{headers,rows}=boundedComparisonTable(csv);
+ const chosen=new Set(comparisonColumns(headers,names));
+ if(!rows.length)throw Error('Add at least one data record.');
+ function prefix(cell:string){
+  const lead=cell.match(/^[\s\u200B-\u200D\u2060]*/u)?.[0]??'';
+  const rest=cell.slice(lead.length).trimEnd();
+  const symbol=rest[0]?.normalize('NFKC')??'';
+  return /[\t\r\n]/u.test(lead)||(/^[=+@-]$/u.test(symbol)&&!/^[-+]\d+(?:\.\d+)?$/u.test(rest))?"'"+cell:cell;
+ }
+ return writeTable(headers,rows.map(row=>row.map((value,i)=>chosen.has(i)?prefix(value):value)));
+}
+tableTool('csv-prefix-formula-like-cells','Prefix Formula-Like CSV Cells','Add a literal apostrophe before formula-like entries or leading tabs and line breaks in selected data columns. Leave plain signed decimals and other columns untouched. Headers are not modified. Import as Text and check the spreadsheet; the prefix is not a universal protection or a safety guarantee.',['Exact headers (comma-separated)'],'comment\nid,comment\n001,=1+1\n002,plain',csvSpreadsheetTextPrefix);
+
+function reverseJsonStringMap(source:string){
+ const root=inspectJsonTree(source);
+ if(root.kind!=='object'||!root.next.size)throw Error('Enter a nonempty flat JSON object.');
+ if(root.next.size>1000)throw Error('Use at most 1,000 entries.');
+ const entries=new Map<string,string>();
+ for(const [key,entry] of root.next){
+  if(entry.kind!=='string')throw Error('Every value must be a string. Nested objects, arrays and numbers are not supported.');
+  const value=String(entry.value);
+  if(entries.has(value))throw Error('Two entries have the same value. Remove repeated values before reversing the map.');
+  entries.set(value,key);
+ }
+ return '{\n'+[...entries].map(([key,value])=>'  '+JSON.stringify(key)+': '+JSON.stringify(value)).join(',\n')+'\n}';
+}
+list.push({slug:'reverse-json-string-map',title:'Reverse JSON String Map',category:'Data & spreadsheets',
+ description:'Swap the keys and string values in a flat JSON map. Reject repeated values and duplicate keys rather than overwriting a mapping. Keeps exact string spelling and source entry order; blank strings are allowed.',
+ label:'Flat JSON string map',sample:'{"small":"S","large":"L"}',run:reverseJsonStringMap,table:{settings:[],format:'json'}});
+
+for(const entry of [
+ {slug:'thread-splitter',title:'Thread Splitter',description:'Split a plain-text draft into numbered parts without cutting words. Enter a custom grapheme budget; platform-specific counting is not applied and nothing is posted.',label:'Draft',sample:'18\nAlpha beta gamma delta',key:'splitThread',settings:['Character budget per part'],format:'txt'},
+ {slug:'english-words-to-number',title:'English Words to Number',description:'Turn standard spelled-out cardinal numbers through trillions into exact digits, one per line. Supports signs, regular hyphens and fractional digits, but not currencies or arbitrary sentences.',label:'Number words',sample:'one hundred and five\nminus zero point zero five',key:'wordsToNumber',settings:[],format:'txt'},
+ {slug:'markdown-pipe-table-to-csv',title:'Markdown Pipe Table to CSV',description:'Convert one simple outer-pipe Markdown table into a spreadsheet-ready CSV. Keeps literal escaped pipes, treats inline formatting as text, and rejects formula-like nonnumeric cells.',label:'Markdown table',sample:'| SKU | Label |\n| --- | --- |\n| 001 | North \\| East |',key:'markdownTableCsv',settings:[],format:'csv'}
+] as const) list.push({slug:entry.slug,title:entry.title,description:entry.description,category:'Text',label:entry.label,sample:entry.sample,
+ run:async input=>(await import('./text-practical-b25.ts'))[entry.key](input),table:{settings:[...entry.settings],format:entry.format}});
+
+add('metronome','Online Metronome','Media','Hear evenly spaced clicks and see the current beat. Set a tempo from 30 to 260 BPM and accent the start of each bar.','{"bpm":"120","beats":"4"}',async input=>(await import('./interactive-b25.ts')).meterReport(input));
+add('frequency-sweep','Frequency Sweep Generator','Media','Play or download a quiet linear or logarithmic sound sweep as a mono WAV. No recording or uploads.','{"start":"200","end":"1200","duration":"4","curve":"Linear"}',async input=>(await import('./interactive-b25.ts')).sweepReport(input));
+add('keyboard-inspector','Keyboard Inspector','Developer','See the last key value, physical code, location and modifiers reported in a focused on-page test pad.','{"key":"A","code":"KeyA","location":0,"shiftKey":true}',async input=>(await import('./interactive-b25.ts')).keyReport(input));
 
 export const everydayTools:readonly Utility[]=list;
 export const everydayCategories=[...new Set(list.map(t=>t.category))];

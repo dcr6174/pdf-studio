@@ -1,4 +1,5 @@
 'use client';
+import {StudioGlyph} from '@/components/studio-glyph';
 import {useEffect,useRef,useState} from 'react';
 import {ArrowLeft,Download,Film,FlaskConical,LockKeyhole} from 'lucide-react';
 import Link from '@/components/browser-link';
@@ -64,7 +65,7 @@ export function GIFFrameStudio(){
  }
  return <SiteFrame><main className="design-studio">
   <Link className="design-back" href="/lab/image-studio"><ArrowLeft size={17} aria-hidden="true"/> All image tools</Link>
-  <header className="design-hero"><div><p>PDF Studio / Image tools</p><h1>GIF Frame Extractor</h1><p>Pause on a GIF frame, export it as PNG, or download a range of frames with a timing list.</p></div><span><LockKeyhole size={16} aria-hidden="true"/> On this device</span></header>
+  <header className="design-hero"><div><p>PDF Studio / Image tools</p><h1><StudioGlyph id="gif-frame-extractor" size={36}/>GIF Frame Extractor</h1><p>Pause on a GIF frame, export it as PNG, or download a range of frames with a timing list.</p></div><span><LockKeyhole size={16} aria-hidden="true"/> On this device</span></header>
   <div className="design-stage">
    <section className="design-preview" aria-label="GIF frame preview"><header><h2>Frame preview</h2><span>{source?`${source.width} × ${source.height} px · ${index+1} of ${source.count}${duration==null?'':` · ${duration} ms`}`:''}</span></header><div className="design-canvas-wrap">{source?<canvas role="img" aria-label="Selected GIF frame" ref={canvas}/>:<p>Choose a GIF or try the sample.</p>}</div></section>
    <section className="design-controls" aria-label="GIF export controls"><div className="design-control-heading"><h2>Choose your frames</h2><button className="design-secondary" type="button" disabled={loading||busy} onClick={sample}><FlaskConical size={16} aria-hidden="true"/> Try sample</button></div>

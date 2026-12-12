@@ -4,6 +4,7 @@ import {tools, type Tool} from './tools';
 import {seoTools} from './seo-tools';
 import {canonicalPublicPath} from './canonical-routes';
 import {searchToolsDetailed} from './tool-search';
+import {filenameAudit} from './filename-collision-audit';
 import {folderInspector} from './folder-inspector';
 import {xlsxInventory} from './xlsx-inventory-info';
 import {everydayTools, searchEverydayTools} from './everyday-tools';
@@ -71,6 +72,7 @@ const categoryTools = [
   entry(linearBarcodeTool, 'utilities', '/utilities/'),
   entry(retailSheetTool, 'utilities', '/utilities/'),
   entry(seatingTool, 'utilities', '/utilities/'),
+  entry(filenameAudit, 'utilities', '/utilities/'),
   entry(folderInspector, 'utilities', '/utilities/'),
   entry(xlsxInventory, 'utilities', '/utilities/'),
   entry(omrSheet, 'utilities', '/utilities/'),

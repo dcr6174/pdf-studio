@@ -1,4 +1,5 @@
 'use client';
+import {StudioGlyph} from '@/components/studio-glyph';
 import {brandDownloadName} from '@/lib/export-filename';
 
 import {useEffect,useRef,useState} from 'react';
@@ -40,7 +41,7 @@ export function WatermarkStudio(){
   <input ref={input} className="wm-hidden" type="file" accept="application/pdf,.pdf" aria-label="Choose PDF" disabled={!!busy} onChange={e=>{const file=e.target.files?.[0];if(file)void load(file);}}/>
   <div className="wm-breadcrumb"><Link href="/lab#useful-tools"><ArrowLeft size={15}/>Lab</Link><span>/ Useful Tools</span></div>
   {!name?<>
-   <header className="wm-hero"><span className="wm-eyebrow"><Sparkles size={15}/>USEFUL TOOLS</span><h1>A cleaner PDF.<br/><span>One watermark at a time.</span></h1><p>Select a separate text or image watermark, preview the change, and save a clean copy.</p></header>
+   <header className="wm-hero"><span className="wm-eyebrow"><Sparkles size={15}/>USEFUL TOOLS</span><h1><StudioGlyph id="remove-watermark" size={36}/>A cleaner PDF.<br/><span>One watermark at a time.</span></h1><p>Select a separate text or image watermark, preview the change, and save a clean copy.</p></header>
    <div className={'wm-upload '+(drag?'wm-drag':'')} onDragOver={e=>{e.preventDefault();if(!busy)setDrag(true);}} onDragLeave={()=>setDrag(false)} onDrop={e=>{e.preventDefault();setDrag(false);if(!busy&&e.dataTransfer.files[0])void load(e.dataTransfer.files[0]);}}>
     <span className="wm-upload-icon"><Upload size={30}/></span><h2>Drop your PDF here</h2><p>Or choose a file from your device</p><button className="wm-primary" disabled={!!busy} onClick={()=>input.current?.click()}>{busy?<LoaderCircle className="wm-spin" size={18}/>:<FileText size={18}/>} {busy||'Choose PDF'}</button><span className="wm-private"><ShieldCheck size={15}/>Processed on your device</span>
    </div>

@@ -1,7 +1,10 @@
 import resourceWorkerUrl from './pdf-resource-audit.worker.ts?worker&url';
-import type {inspectPdfEncodedSizes,inspectPdfFontResources,inspectPdfViewerLabels,inspectPdfLayerDefaults,inspectPdfOutputIntents,inspectPdfAttachmentLocations,inspectPdfArtworkBounds,inspectPdfWidgetAppearances} from './pdf-resource-audits';
+import type {inspectPdfEncodedSizes,inspectPdfFontResources,inspectPdfViewerLabels,inspectPdfLayerDefaults,inspectPdfOutputIntents,inspectPdfAttachmentLocations,inspectPdfArtworkBounds,inspectPdfWidgetAppearances,inspectPdfPageThumbnails,inspectPdfPageImageDimensions,inspectPdfTextMarkupGeometry,inspectPdfInitialView,inspectPdfPageTransparencyGroups,inspectPdfLinkActionTypes,inspectPdfTabOrder,inspectPdfPrintPresets,inspectPdfPresentationTiming} from './pdf-resource-audits';
 
 type Reports={
+ tabOrder:ReturnType<typeof inspectPdfTabOrder>;
+ printPresets:ReturnType<typeof inspectPdfPrintPresets>;
+ presentationTiming:ReturnType<typeof inspectPdfPresentationTiming>;
  fonts:ReturnType<typeof inspectPdfFontResources>;
  sizes:ReturnType<typeof inspectPdfEncodedSizes>;
  labels:ReturnType<typeof inspectPdfViewerLabels>;
@@ -10,6 +13,12 @@ type Reports={
  attachments:ReturnType<typeof inspectPdfAttachmentLocations>;
  artwork:ReturnType<typeof inspectPdfArtworkBounds>;
  widgets:ReturnType<typeof inspectPdfWidgetAppearances>;
+ thumbnails:ReturnType<typeof inspectPdfPageThumbnails>;
+ imageDimensions:ReturnType<typeof inspectPdfPageImageDimensions>;
+ markupGeometry:ReturnType<typeof inspectPdfTextMarkupGeometry>;
+ initialView:ReturnType<typeof inspectPdfInitialView>;
+ transparencyGroups:ReturnType<typeof inspectPdfPageTransparencyGroups>;
+ linkActionTypes:ReturnType<typeof inspectPdfLinkActionTypes>;
 };
 let cancelPrior:(()=>void)|undefined;
 export function readPdfResourceAudit<Key extends keyof Reports>(input:{kind:Key;file:File}){

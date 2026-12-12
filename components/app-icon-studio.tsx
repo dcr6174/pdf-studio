@@ -1,5 +1,6 @@
 'use client';
 
+import {StudioGlyph} from '@/components/studio-glyph';
 import {useEffect,useRef,useState} from 'react';
 import {ArrowLeft,Download,FlaskConical,ImagePlus,LockKeyhole} from 'lucide-react';
 import Link from '@/components/browser-link';
@@ -71,7 +72,7 @@ export function AppIconStudio(){
  }
  return <SiteFrame><main className="design-studio icon-studio">
   <Link className="design-back" href="/lab/image-studio"><ArrowLeft size={17} aria-hidden="true"/> All image tools</Link>
-  <header className="design-hero"><div><p>PDF Studio / Image tools</p><h1>App Icon Generator</h1><p>Turn one image into a ZIP of iOS and Android app icons. Preview common icon shapes before you export.</p></div><span><LockKeyhole size={16} aria-hidden="true"/> On this device</span></header>
+  <header className="design-hero"><div><p>PDF Studio / Image tools</p><h1><StudioGlyph id="app-icon-generator" size={36}/>App Icon Generator</h1><p>Turn one image into a ZIP of iOS and Android app icons. Preview common icon shapes before you export.</p></div><span><LockKeyhole size={16} aria-hidden="true"/> On this device</span></header>
   <div className="design-stage">
    <section className="design-preview" aria-label="Icon preview">
     <header><h2>Icon preview</h2><span>{ios&&android?'iOS and Android':ios?'iOS':'Android'}</span></header>

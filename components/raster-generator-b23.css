@@ -1,0 +1,20 @@
+.b23-raster-workspace{color:var(--ek-text,CanvasText);width:100%;min-width:0}
+.b23-raster-workspace h1{font-size:clamp(2rem,5vw,3.5rem);line-height:1.08;margin:.35rem 0 .55rem}
+.b23-raster-workspace h2{font-size:1.25rem;margin:0 0 .9rem}
+.b23-raster-kicker{font-weight:750;color:var(--ek-accent,#6042aa);margin:.8rem 0 .2rem}
+.b23-raster-back,.b23-raster-private{display:inline-flex;align-items:center;gap:.45rem}
+.b23-raster-layout{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);gap:1rem;margin-block:1rem}
+.b23-raster-card{min-width:0;border:1px solid var(--ek-border,#a892aa);border-radius:1.25rem;background:var(--ek-panel,Canvas);padding:clamp(.85rem,2.5vw,1.5rem)}
+.b23-raster-fields{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:.7rem}
+.b23-raster-card label{display:flex;flex-direction:column;gap:.3rem;font-weight:650;margin-bottom:.75rem;min-width:0}
+.b23-raster-card :is(input,select,textarea){font:inherit;color:inherit;background:var(--ek-output,Canvas);border:1px solid var(--ek-border,#a892aa);border-radius:.65rem;min-height:44px;padding:.5rem .6rem;width:100%}
+.b23-raster-card textarea{font-family:ui-monospace,monospace;resize:vertical}
+.b23-raster-actions{display:flex;align-items:center;gap:.6rem;flex-wrap:wrap}
+.b23-raster-actions button,.b23-raster-download{display:inline-flex;align-items:center;gap:.4rem;padding:.55rem .8rem;min-height:44px;border-radius:.7rem;font:inherit;font-weight:700;cursor:pointer;border:1px solid var(--ek-border,#a892aa);background:var(--ek-panel,Canvas);color:inherit}
+.b23-raster-actions button[type=submit],.b23-raster-download{background:var(--ek-accent-2,#6042aa);color:#fff;border-color:transparent}
+.b23-raster-image{display:grid;place-items:center;min-height:3rem;border:1px solid var(--ek-border,#a892aa);border-radius:.65rem;padding:.35rem;background:repeating-conic-gradient(#dadada 0 25%,#f9f9f9 0 50%) 0/16px 16px}
+.b23-raster-image img{display:block;max-width:100%;max-height:390px;height:auto;width:auto;object-fit:contain;}
+.b23-raster-card [role=alert]{font-weight:700;color:var(--foreground,CanvasText)}
+.b23-raster-note,.b23-raster-card small{font-size:.9rem}
+@media(max-width:720px){.b23-raster-layout{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:340px){.b23-raster-fields{grid-template-columns:minmax(0,1fr)}}

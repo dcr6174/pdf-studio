@@ -1,6 +1,6 @@
 # PDF Studio release review
 
-Review date 12 December 2026. The screenshots compare the original experience at 7543240 with the redesign. The final build includes batch 22 from f542f30. All document checks use local synthetic files.
+Review date 12 December 2026. The screenshots compare the original experience at 7543240 with the redesign. The integration combines the utility discoveries in #399 with #415 and includes batches 23 to 25 through 81bd02e. All document checks use local synthetic files.
 
 [Route coverage](coverage.csv) · [Page templates and dependencies](templates.csv) · [Counts and exceptions](summary.json) · [Screenshots](screens)
 
@@ -9,9 +9,10 @@ Review date 12 December 2026. The screenshots compare the original experience at
 | Area | Observed problem | Implemented treatment |
 | --- | --- | --- |
 | Discovery | PDF conversion dominated the entry points and directions were hard to distinguish. | Search, favourite tools, grid and list views, two-way conversion groups, format artwork and an editing-first shortcut. Keep the existing illustration and brand lockup. |
-| Navigation | Finding all families required moving between directories. The header crowded the logo. | Separate branding, navigation and actions. Give the searchable HTML site map a dedicated footer link beside the brand. Retain XML discovery and historic links. |
-| Home and support | Sponsors, contact and product actions competed for attention. | Label eight placements in a right-hand rectangle at wide widths. Move the group below the copy on narrow screens. Keep the support links and counts in one row that wraps. The 300K+ figure is supplied by the owner. |
+| Navigation | Finding all families required moving between directories. The header crowded the logo. | Separate branding, navigation and actions. Keep the header pinned, show a compact phone menu and link the site map from the top of the menu and the footer. Include name, format and first-letter filtering. Retain XML discovery and historic links. |
+| Home and support | Sponsors, contact and product actions competed for attention. | Integrate the counts, privacy link, coffee, contact and email icon into the hero. Keep eight labelled sponsor positions below it. The first links to [SpeakFlew](https://speakflew.com/) with its locally served [microphone](https://speakflew.com/icon.svg). The 300K+ figure is supplied by the owner. |
 | Text editing | A 900px minimum page width clipped phones while typing. Page switches and zoom made the draft hard to follow. | Keep the page fitted and the active region marked, put a typing field above the phone preview, and keep the draft through zoom. Add an explicit finish action, undo, redo, search, reviewed replacements, page thumbnails and fullscreen. |
+| Fillable forms | Phone users could reach an empty screen with label input hidden in the settings sheet. | Put the label input and field buttons in the main workspace. Verify exports by filling a text field and checkbox and reopening the saved result. |
 | PDF actions | New text and modifications to original text were easy to confuse. Empty pages could break backgrounds and booklet creation. | Separate text modes at intake. Show the limits of whiteout, preserve unmodified files when flattening has no work to do and handle missing content streams when embedding empty pages. |
 | Utility workspaces | Small file controls, unclear result status, narrow settings, filenames and error messages that could overflow. | Improve file drop and removal, keyboard submission, result feedback, wrapping and phone layouts. Use measured progress when reported and elapsed time for work in progress. Report download dispatch separately from an Android save acknowledgement. |
 | Reading and support pages | Keyboard focus, muted labels and inline links were inconsistent. | Shared focus rings, accent controls, responsive type, revised image and PDF directory contrast, underlined inline navigation and motion preferences. |
@@ -30,17 +31,23 @@ The global entry point is [app/layout.tsx](../../app/layout.tsx). [Tokens](../..
 
 The team can compare the discovery and shortcut patterns with [JellyKit](https://jellykit.site/), the local-processing message with [iHatePDF](https://www.ihatepdf.cv/), and tool families with [iLovePDF](https://www.ilovepdf.com/) and [Smallpdf](https://smallpdf.com/edit-pdf). The editor separates original text, annotation and export actions. Relevant interaction references include [Acrobat](https://www.adobe.com/acrobat/online/pdf-editor.html), [PDFgear](https://www.pdfgear.com/edit-pdf/), [Word](https://support.microsoft.com/en-gb/word/use-the-mini-toolbar-to-format-text), [Docs](https://support.google.com/docs/answer/179738?hl=en), [Canva](https://www.canva.com/en_in/help/add-and-edit-text/), [Figma](https://help.figma.com/hc/en-us/articles/360039831974-Explore-the-navigation-bar-and-left-sidebar), [Linear](https://linear.app/docs/display-options) and [Notion](https://www.notion.com/help/keyboard-shortcuts).
 
+## How the evidence was combined
+
+The route counts, links and dependency list come from the integrated application. The ledger retains the prior checks on unchanged workflows at 9fcafa5. Their results are cumulative across the redesign. All 45 newly released utilities, the previously unlisted Filename Collision Audit, menu, site map, home, form creation and PDF text editing were exercised in this integration. The intake checks cover 62 existing PDF tools and 25 specialist interfaces at 390 and 1,280px, including three also tested by other methods. For 84 tools this establishes entry or control behavior plus separate processing evidence. It does not establish every setting or export path end to end.
+
+The whole-platform layout run includes the new utility list and sponsor strip. After the phone form fix and the last sketch icon, the changed surfaces were checked again at the nine widths. The additional accessibility run covered the form, sketch tool, home, site map and text editor at 390 and 1,440px. The [workflow index](workflows.md) connects the route families to their controls, state transitions and limits.
+
 ## What the checks establish
 
 | Measure | Evidence |
 | --- | --- |
-| Discovery | 2,958 addresses, 107 page templates, 41 dynamic generators, 374 TSX files, 127 stylesheets and 5 separate analytics endpoints |
-| UI rollout | 2,672 HTTP 200 pages with the shared interface, including 2,669 indexed URLs and three non-indexed pages. This is shared design-system reach. It does not count individual page rewrites. |
-| Routing | 246 permanent redirects, one temporary redirect, 38 deliberately retired addresses and one owner-only analytics route. No broken local page or asset paths among 3,300 distinct link targets. Seven synthetic unknown paths returned 404. |
-| Layout | 24,048 checks at 320, 360, 390, 430, 768, 1,024, 1,280, 1,440 and 1,920px. Zero document-level width or missing H1 exceptions. |
-| Catalogued workflows | 1,418 tool and preset URLs. 1,333 have browser checks and 85 have processing checks only. A preset can share an engine with another tool. |
-| Browser evidence | 1,178 sample or reset workflows, 95 action workflows and 60 further workflows covered through specialist suites. Eight additional PDF aliases have separate end-to-end checks. |
-| Validation | Production build with TypeScript, lint, technical and rendered SEO, 54 repository browser suites and 63 engine and source suites passed. Zero outstanding failures in the recorded checks. |
+| Discovery | 3,093 addresses, 107 page templates, 41 dynamic generators, 378 TSX files, 131 stylesheets and 5 separate analytics endpoints |
+| UI rollout | 2,807 HTTP 200 pages with the shared interface, including 2,804 indexed URLs and three non-indexed pages. This is shared design-system reach. It does not count individual page rewrites. |
+| Routing | 246 permanent redirects, one temporary redirect, 38 deliberately retired addresses and one owner-only analytics route. No broken local page or asset paths among 3,471 distinct link targets. Seven synthetic unknown paths returned 404. |
+| Layout | 25,263 checks at 320, 360, 390, 430, 768, 1,024, 1,280, 1,440 and 1,920px. Zero document-level width or missing H1 exceptions. |
+| Catalogued workflows | 1,464 registered tool addresses. Some share an engine. Each has a recorded browser interaction at both phone and desktop widths. The rows below distinguish the depth of testing. |
+| Browser evidence | 1,211 sample or reset workflows, 95 action workflows, 74 through named browser suites and 84 with a browser intake or control check plus a separate processing test. Eight additional PDF aliases have separate end-to-end checks. |
+| Validation | The #415 baseline passed 54 browser suites and 63 processing and source suites. The integration added or repeated 21 browser suites and 38 processing and source suites. Counts overlap. See the lists in [summary.json](summary.json). |
 | Editor | Ten viewport configurations, 22 interaction groups listed below and six-page PDF comparisons. One simulated Android Downloads integration. |
 
 The browser sample runs open each utility on the built Worker and check for a result, ready output or notice, then clear when available. The planning test checks the initial calculation and reset. The action tests check the real interface and output with independent reads for supported formats. The other browser suites include specialist and cross-page workflows. The processing tests exercise underlying behavior separately. A passing sample does not establish every permutation of settings or the correctness of every possible input.
@@ -57,14 +64,12 @@ The browser sample runs open each utility on the built Worker and check for a re
 
 | Route | JS before | JS after | CSS before | CSS after |
 | --- | ---: | ---: | ---: | ---: |
-| / | 2,689,897 | 2,717,459 | 677,704 | 688,511 |
-| /tools/edit-pdf-text | 2,707,196 | 2,734,758 | 709,860 | 720,667 |
-| /lab/image-studio | 770,939 | 774,892 | 435,257 | 443,198 |
-| /utilities/json-formatter | 1,079,824 | 1,096,624 | 418,702 | 429,102 |
+| / | 2,689,897 | 2,776,754 | 677,704 | 691,652 |
+| /tools/edit-pdf-text | 2,707,196 | 2,794,053 | 709,860 | 723,808 |
+| /lab/image-studio | 770,939 | 783,061 | 435,257 | 446,693 |
+| /utilities/json-formatter | 1,079,824 | 1,133,759 | 418,702 | 432,597 |
 
-The before column predates the addition of 15 tools and 30 guides in batch 22. On the last build before integrating those tools, home JavaScript measured 2,700,572 decoded bytes and CSS measured 688,511 bytes.
-
-These values are decoded browser resource bytes for the same routes, before compression on the network. They are a size comparison, not a latency benchmark. Shared style and editor code increased the initial payload. No external document service or new runtime package was added. The legacy layered CSS and the size of the shared JavaScript remain optimization targets.
+The earlier column predates the addition of 60 tools and 120 guides. These are decoded resource bytes in the 390px runs, measured before the final form and sketch adjustments. Network compression, caching and device speed affect the load time. The new code and catalogue increased the initial payload. No external document service or runtime dependency was added. The legacy CSS layers and the size of the shared JavaScript remain optimization targets.
 
 ## Limitations and rollout
 
@@ -72,7 +77,7 @@ The current PDF text engine works on supported selectable text. Complex font enc
 
 The tests use Chromium and generated documents. A 320px run emulates the Capacitor save bridge and reopens the bytes it receives. No physical Android keyboard, native file manager, actual camera, live speech service, Safari, Firefox or manual screen reader session was exercised. Owner analytics remained behind its access boundary. The tests cover representative operations and real document structure. They do not certify every supported state, document, ad delivery mode, gesture, language, browser, full WCAG conformance or Office rendering fidelity. No confidential document was used.
 
-Release through a reviewed branch after the required checks pass. Verify the deployed home screen, map and existing-text route. The web release also supplies the Capacitor client. A regression can be reverted by reverting the squash commit through a new branch and PR while retaining batch 22. No schema or data migration is involved.
+Release through a reviewed branch after the required checks pass. Verify the deployed home screen, map and existing-text route. The web release also supplies the Capacitor client. A regression can be reverted using the merge commit’s first parent as the rollback target through a new pull request, retaining the tool batches on main. No schema or data migration is involved.
 
 ## Reproducing the review
 

@@ -29,3 +29,14 @@ html body .studio-glyph .art-face svg {width:68%;height:64%;color:white;transfor
 }
 .studio-glyph[data-art=split] .art-face {background:linear-gradient(155deg,#ffbd67,#ff7b22 70%,#eb5812)}
 .studio-glyph[data-art=compress] .art-face {background:linear-gradient(155deg,#45e5ab,#0bb585 68%,#019267)}
+
+/* Specialised utilities use the same mark as their search results. */
+main header>a[href="/utilities"]:has(+ .studio-glyph) {display:flex;align-items:center;min-height:44px;width:fit-content}
+main header>a[href="/utilities"]+.studio-glyph {float:inline-start;margin:2px 12px 6px 0}
+main header>a[href="/utilities"]+.studio-glyph+h1 {margin-block-start:0}
+main header>a[href="/utilities"]+.studio-glyph+h1+p {clear:both}
+/* The same tool identity follows the title in specialist workspaces. */
+body :is(h1,h2)>span.studio-glyph {
+ display:inline-block;width:min(1.05em,42px);height:min(1.05em,42px);
+ margin-inline-end:.26em;vertical-align:-.16em;line-height:1;
+}

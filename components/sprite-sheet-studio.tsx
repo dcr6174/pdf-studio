@@ -1,4 +1,5 @@
 'use client';
+import {StudioGlyph} from '@/components/studio-glyph';
 import Link from 'next/link';
 import {useEffect,useRef,useState} from 'react';
 import {designHeader} from '@/lib/design-canvas';
@@ -95,7 +96,7 @@ export function SpriteSheetStudio(){
     finally{setBusy(false);}
   }
   return <div className="creative-shell"><SiteHeader/><main className="sprite-studio">
-    <header><p className="sprite-kicker">PDF Studio Lab · Image</p><h1>Sprite Sheet Generator</h1><p>Arrange PNG, JPG or WebP images on one transparent sheet. Download the PNG or a ZIP with matching coordinates and CSS. Your files stay on your device.</p></header>
+    <header><p className="sprite-kicker">PDF Studio Lab · Image</p><h1><StudioGlyph id="sprite-sheet-generator" size={36}/>Sprite Sheet Generator</h1><p>Arrange PNG, JPG or WebP images on one transparent sheet. Download the PNG or a ZIP with matching coordinates and CSS. Your files stay on your device.</p></header>
     <div className="sprite-work">
       <section className="sprite-card" aria-labelledby="sprites-label"><h2 id="sprites-label">1. Add and arrange images</h2>
         <label className="sprite-upload">Choose images<input type="file" accept="image/png,image/jpeg,image/webp,.png,.jpg,.jpeg,.webp" multiple disabled={busy} onChange={event=>{void intake(Array.from(event.currentTarget.files??[]));event.currentTarget.value='';}}/></label>

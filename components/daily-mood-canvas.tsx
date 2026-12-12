@@ -1,4 +1,5 @@
 'use client';
+import {StudioGlyph} from '@/components/studio-glyph';
 import Link from '@/components/browser-link';
 
 import {useCallback,useEffect,useRef,useState,useSyncExternalStore} from 'react';
@@ -58,7 +59,7 @@ export function DailyMoodCanvas(){
   return <main className="mood-lab">
     <div className="mood-surface" ref={surface}>
       <canvas ref={canvas} className="mood-canvas" aria-label="Daily drawing canvas. Use a mouse, touch or stylus to draw; select a mood then tap to stamp." onPointerDown={start} onPointerMove={move} onPointerUp={end} onPointerCancel={end} onLostPointerCapture={end} onPointerLeave={()=>setCursor(null)}/>
-      {count===0&&!cleared&&<div className="mood-invitation"><span>YOUR DAILY SCRATCHPAD</span><h1>A little space<br/>to make a <em>start.</em></h1><p>A thought, a doodle, a messy first line.<br/>It all belongs here.</p><span className="mood-invitation-hint">Pick a color. Make your first mark.</span></div>}
+      {count===0&&!cleared&&<div className="mood-invitation"><span>YOUR DAILY SCRATCHPAD</span><h1><StudioGlyph id="daily-mood-canvas" size={36}/>A little space<br/>to make a <em>start.</em></h1><p>A thought, a doodle, a messy first line.<br/>It all belongs here.</p><span className="mood-invitation-hint">Pick a color. Make your first mark.</span></div>}
       {cursor&&<div aria-hidden="true" className={'mood-cursor '+(tool==='stamp'?'is-stamp':'')} style={{left:cursor.x,top:cursor.y,width:tool==='stamp'?48:tool==='eraser'?size*5:size+10,height:tool==='stamp'?48:tool==='eraser'?size*5:size+10,borderColor:tool==='eraser'?'#595963':color}}>{tool==='stamp'?emoji:null}</div>}
     </div>
     <header className="mood-header"><div className="mood-brand"><Link href="/lab/creative-studio" aria-label="Back to Creative Studio"><ArrowLeft size={18}/></Link><div><span>PDF STUDIO <b> / CREATIVE</b></span><strong>Daily mood canvas</strong></div></div><div className="mood-header-right"><span className="mood-date">{day}</span><button className="mood-spark mood-challenge" onClick={dailyChallenge} aria-label="Today’s drawing challenge"><CalendarDays size={17}/><span>Daily challenge</span></button><button className="mood-spark" onClick={spark}><Sparkles size={17}/> Spark</button></div></header>

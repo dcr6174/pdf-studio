@@ -751,3 +751,161 @@ export async function pngChromaKey(file:File,key:string,tolerance:number,feather
  const result=chromaKeyPngPixels(src.data,src.width,src.height,key,tolerance,feather,spill);
  return {summary:src.width+' × '+src.height+' pixels · '+result.cleared+' cleared · '+result.softened+' softened',download:await png(src),filename:'pdf-studio-png-chroma-key.png'};
 }
+
+/** White paper with dark graphite where nearby pixels are brighter. */
+export function pngPencilPixels(src:Uint8ClampedArray,width:number,height:number,strength:number,baseTone:number){
+ channelGeometry(src,width,height);
+ if(!Number.isInteger(strength)||strength<1||strength>400||!Number.isInteger(baseTone)||baseTone<0||baseTone>100)
+  throw Error('Use graphite strength from 1% to 400% and paper shading from 0% to 100%.');
+ const total=width*height,luma=new Uint8Array(total),out=new Uint8ClampedArray(src.length);
+ for(let i=0;i<total;i++)luma[i]=Math.round((54*src[i*4]+183*src[i*4+1]+19*src[i*4+2])/256);
+ for(let y=0;y<height;y++)for(let x=0;x<width;x++){
+  const i=y*width+x,j=i*4,a=src[j+3]; if(!a)continue;
+  let sum=0,weight=0;
+  for(let yy=Math.max(0,y-1);yy<=Math.min(height-1,y+1);yy++)
+   for(let xx=Math.max(0,x-1);xx<=Math.min(width-1,x+1);xx++){
+    const k=yy*width+xx,alpha=src[k*4+3];weight+=alpha;sum+=luma[k]*alpha;
+   }
+  const shade=Math.round(Math.max(0,255-(255-luma[i])*baseTone/100-Math.max(0,sum/weight-luma[i])*strength/100));
+  out[j]=out[j+1]=out[j+2]=shade;out[j+3]=a;
+ }
+ return out;
+}
+export async function pngPencilSketch(file:File,strength:number,tone:number){
+ const src=await decode(file,1_048_576);
+ const out=new ImageData(pngPencilPixels(src.data,src.width,src.height,strength,tone),src.width,src.height);
+ return {summary:src.width+' × '+src.height+' pixels · grayscale pencil shades, original alpha retained',download:await png(out),filename:'pdf-studio-png-pencil-sketch.png'};
+}
+
+/** Circle coverage at 4×4 regular subpixel centers; retains source-size sampling. */
+export function pngCirclePixels(src:Uint8ClampedArray,width:number,height:number,side:number,horizontal:number,vertical:number){
+ channelGeometry(src,width,height);
+ if(!Number.isInteger(side)||side<2||side>Math.min(width,height,2048))
+  throw Error('Use a diameter between 2 and the shorter image side (maximum 2,048 pixels).');
+ if([horizontal,vertical].some(p=>!Number.isInteger(p)||p<0||p>100))
+  throw Error('Use framing positions from 0% to 100%.');
+ const left=Math.round((width-side)*horizontal/100),top=Math.round((height-side)*vertical/100);
+ const data=new Uint8ClampedArray(side*side*4),r=side/2;
+ for(let y=0;y<side;y++)for(let x=0;x<side;x++){
+  const dist=Math.hypot(x+.5-r,y+.5-r);
+  let count=dist<=r-Math.SQRT1_2?16:0;
+  if(!count&&dist<r+Math.SQRT1_2)
+   for(let sy=0;sy<4;sy++)for(let sx=0;sx<4;sx++)
+    if((x+(sx+.5)/4-r)**2+(y+(sy+.5)/4-r)**2<=r*r)count++;
+  if(!count)continue;
+  const from=((top+y)*width+left+x)*4,to=(y*side+x)*4;
+  const alpha=Math.round(src[from+3]*count/16); if(!alpha)continue;
+  data.set(src.subarray(from,from+3),to);data[to+3]=alpha;
+ }
+ return {data,left,top};
+}
+export async function pngCircleAvatar(file:File,side:number,horizontal:number,vertical:number){
+ const src=await decode(file);
+ side=side===0?Math.min(src.width,src.height,2048):side;
+ const {data,left,top}=pngCirclePixels(src.data,src.width,src.height,side,horizontal,vertical);
+ return {summary:side+' × '+side+' pixels · source starts at x '+left+', y '+top+' (zero-based) · transparent corners',download:await png(new ImageData(data,side,side)),filename:'pdf-studio-png-circle-avatar.png'};
+}
+
+export function pngStitchPixels(a:Uint8ClampedArray,aw:number,ah:number,b:Uint8ClampedArray,bw:number,bh:number,direction:string,align:string,gap:number){
+ channelGeometry(a,aw,ah);channelGeometry(b,bw,bh);
+ if(direction!=='Side by side'&&direction!=='Top to bottom')throw Error('Choose a stitching direction.');
+ if(!['Start','Center','End'].includes(align)||!Number.isInteger(gap)||gap<0||gap>512)
+  throw Error('Choose an alignment and a gap between 0 and 512 pixels.');
+ const horizontal=direction==='Side by side';
+ const width=horizontal?aw+gap+bw:Math.max(aw,bw),height=horizontal?Math.max(ah,bh):ah+gap+bh;
+ if(width>4096||height>4096||width*height>maxPixels)throw Error('The combined image must fit within 4,096 pixels per side and 4,194,304 pixels total.');
+ const offset=(extra:number)=>align==='End'?extra:align==='Center'?Math.floor(extra/2):0;
+ const data=new Uint8ClampedArray(width*height*4);
+ function paste(src:Uint8ClampedArray,w:number,h:number,left:number,top:number){
+  for(let y=0;y<h;y++)data.set(src.subarray(y*w*4,(y+1)*w*4),((top+y)*width+left)*4);
+ }
+ paste(a,aw,ah,horizontal?0:offset(width-aw),horizontal?offset(height-ah):0);
+ paste(b,bw,bh,horizontal?aw+gap:offset(width-bw),horizontal?offset(height-bh):ah+gap);
+ return {data,width,height};
+}
+export async function stitchPngPair(first:File,second:File,direction:string,align:string,gap:number){
+ const a=await decode(first),b=await decode(second);
+ const {data,width,height}=pngStitchPixels(a.data,a.width,a.height,b.data,b.width,b.height,direction,align,gap);
+ return {summary:width+' × '+height+' pixels · two PNGs at original scale · '+gap+' px transparent gap',download:await png(new ImageData(data,width,height)),filename:'pdf-studio-stitch-two-pngs.png'};
+}
+
+const b25MaxPixels=2_097_152;
+function b25PixelShape(data:Uint8ClampedArray,w:number,h:number){
+ if(!Number.isInteger(w)||!Number.isInteger(h)||w<1||h<1||w>4096||h>4096||w*h>b25MaxPixels||data.length!==w*h*4)
+  throw Error('Use a still PNG with at most 2,097,152 pixels and 4,096 pixels per side.');
+}
+function b25Match(a:Uint8ClampedArray,b:Uint8ClampedArray,w:number,h:number){
+ b25PixelShape(a,w,h);
+ if(a.length!==b.length)throw Error('Choose two PNGs with the same width and height.');
+}
+export function redCyanComparisonPixels(a:Uint8ClampedArray,b:Uint8ClampedArray,w:number,h:number){
+ b25Match(a,b,w,h);
+ const data=new Uint8ClampedArray(a.length);
+ let red=0,cyan=0;
+ for(let i=0;i<a.length;i+=4){
+  const r=a[i],c=b[i];
+  if(a[i+3]!==255||b[i+3]!==255||r!==a[i+1]||r!==a[i+2]||c!==b[i+1]||c!==b[i+2])
+   throw Error('Choose two opaque grayscale PNGs: every pixel needs equal red, green and blue values and no transparency.');
+  data[i]=r;data[i+1]=data[i+2]=c;data[i+3]=255;
+  if(r>c)red++;else if(c>r)cyan++;
+ }
+ return {data,red,cyan};
+}
+export function alphaDifferencePixels(a:Uint8ClampedArray,b:Uint8ClampedArray,w:number,h:number){
+ b25Match(a,b,w,h);
+ const data=new Uint8ClampedArray(a.length);
+ let increased=0,decreased=0,max=0;
+ for(let i=0;i<a.length;i+=4){
+  const delta=b[i+3]-a[i+3],v=Math.abs(delta);
+  data[i]=data[i+1]=data[i+2]=v;data[i+3]=255;
+  if(delta>0)increased++;else if(delta<0)decreased++;
+  max=Math.max(v,max);
+ }
+ return {data,increased,decreased,max};
+}
+const seamDirections=['Left and right','Top and bottom','Both axes'] as const;
+export function equalizePngSeams(input:Uint8ClampedArray,w:number,h:number,axis:string,band:number){
+ b25PixelShape(input,w,h);
+ if(!seamDirections.some(x=>x===axis))throw Error('Choose which pair of edges to blend.');
+ const horizontal=axis!=='Top and bottom',vertical=axis!=='Left and right';
+ const maxBand=Math.min(128,horizontal?Math.floor(w/2):128,vertical?Math.floor(h/2):128);
+ if(!Number.isInteger(band)||band<1||band>maxBand)throw Error('Blend width must be 1–128 px and no more than half of each selected dimension.');
+ const data=new Uint8ClampedArray(input),ap=[0,0,0,0],bp=[0,0,0,0];
+ function blend(a:number,b:number,d:number){
+  for(let k=0;k<4;k++){ap[k]=data[a+k];bp[k]=data[b+k];}
+  // Use alpha-weighted color so transparent margins cannot introduce dark halos.
+  const other=band-d,keep=2*band-other;
+  function write(i:number,first:number[],second:number[]){
+   const wa=first[3]*keep,wb=second[3]*other,alpha=wa+wb;
+   data[i+3]=Math.round(alpha/(2*band));
+   for(let c=0;c<3;c++)data[i+c]=data[i+3]?Math.round((first[c]*wa+second[c]*wb)/alpha):0;
+  }
+  write(a,ap,bp);write(b,bp,ap);
+ }
+ if(horizontal)for(let y=0;y<h;y++)for(let d=0;d<band;d++)blend(4*(w*y+d),4*(w*y+w-1-d),d);
+ if(vertical)for(let x=0;x<w;x++)for(let d=0;d<band;d++)blend(4*(w*d+x),4*(w*(h-1-d)+x),d);
+ return data;
+}
+async function b25Pair(first:File,second:File){
+ const a=await decode(first,b25MaxPixels),b=await decode(second,b25MaxPixels);
+ if(a.width!==b.width||a.height!==b.height)throw Error('Choose two PNGs with the same width and height.');
+ return [a,b] as const;
+}
+export async function makeRedCyanComparison(first:File,second:File){
+ const [a,b]=await b25Pair(first,second),{width:w,height:h}=a;
+ const r=redCyanComparisonPixels(a.data,b.data,w,h);
+ return {summary:w+' × '+h+' · first brighter at '+r.red+' pixels · second brighter at '+r.cyan+' pixels · equal at '+(w*h-r.red-r.cyan)+' pixels',
+  download:await png(new ImageData(r.data,w,h)),filename:'pdf-studio-png-red-cyan-comparison.png'};
+}
+export async function makeAlphaDifference(first:File,second:File){
+ const [a,b]=await b25Pair(first,second),{width:w,height:h}=a;
+ const r=alphaDifferencePixels(a.data,b.data,w,h);
+ return {summary:w+' × '+h+' · alpha increased at '+r.increased+' pixels · decreased at '+r.decreased+' pixels · maximum difference '+r.max+' / 255',
+  download:await png(new ImageData(r.data,w,h)),filename:'pdf-studio-png-alpha-difference-map.png'};
+}
+export async function makeSeamEqualizedPng(file:File,axis:string,band:number){
+ const a=await decode(file,b25MaxPixels),{width:w,height:h}=a;
+ const data=equalizePngSeams(a.data,w,h,axis,band);
+ return {summary:w+' × '+h+' · '+axis+' · blended '+band+' px inward from each chosen edge',
+  download:await png(new ImageData(data,w,h)),filename:'pdf-studio-png-seam-equalizer.png'};
+}
