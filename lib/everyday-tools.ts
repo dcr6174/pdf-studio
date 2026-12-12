@@ -3991,6 +3991,14 @@ for(const entry of [
 ] as const) list.push({slug:entry.slug,title:entry.title,description:entry.description,category:'Text',label:entry.label,sample:entry.sample,
  run:async input=>(await import('./text-practical-b25.ts'))[entry.key](input),table:{settings:[...entry.settings],format:entry.format}});
 
+add('csv-split-by-group','Split CSV into Files by Column','Files','Split a CSV into separate files by exact values in one column. Preserve row order and headers; download a ZIP with a group index.','team\nid,team\n001,East\n002,West\n003,East',async input=>{
+ const [header,body]=pairInput(input),{inspectSplitCsv,csvSplitByGroup}=await import('./data-b28.ts'),dataset=inspectSplitCsv(body);
+ const {column,records,groups}=csvSplitByGroup(dataset,dataset.headers.indexOf(header));
+ return JSON.stringify({column,records,groups},null,2);
+},'First line: grouping column. Remaining lines: CSV');
+add('event-countdown','Event Countdown','Dates & time','See time until or since a date with an explicit UTC offset. Use the device clock or compare with a fixed instant.','2026-12-12T12:00 Z 2026-12-12T11:58',async input=>(await import('./practical-b28.ts')).runPracticalB28('event-countdown',input));
+add('world-clock','World Clock','Dates & time','Compare local dates and times in up to three cities. Uses the device clock and browser time-zone rules.','2026-01-15T18:45 Asia/Kolkata Asia/Kathmandu',async input=>(await import('./practical-b28.ts')).runPracticalB28('world-clock',input));
+add('css-viewport-unit-calculator','CSS Viewport Unit Calculator','Design','Convert vw, vh, vmin or vmax to CSS pixels using a specified viewport size.','390 844 80 vw',async input=>(await import('./practical-b28.ts')).runPracticalB28('css-viewport-unit-calculator',input));
 add('cron-expression-preview','Cron Expression Preview','Developer','Preview upcoming runs for a five-field Unix cron schedule in UTC without executing jobs.','30 9 * * 1-5', async input=>(await import('./practical-b27.ts')).cronPreview(input,'2026-12-11T18:00','3').join('\n'));
 add('lap-stopwatch','Lap Stopwatch','Productivity','Measure active elapsed time plus individual lap splits and download the measurements.','3500 8000', async input=>(await import('./practical-b27.ts')).stopwatchLapSample(input));
 add('css-spacing-scale','CSS Spacing Scale','Design','Build a spacing-token ladder from a base increment and multipliers. Preview the spacing and export CSS variables in rem.','4 16 0 1 2 3 4', async input=>{const [step,root,...values]=input.trim().split(/\s+/);const b=await import('./practical-b27.ts');return b.spacingCss(b.spacingScale(step??'',root??'',values.join(' ')));});

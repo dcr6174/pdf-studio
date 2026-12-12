@@ -24,10 +24,13 @@ import {fileTools,runFileTool,searchFileTools} from '../lib/file-tools.ts';
 import {everydayTools} from '../lib/everyday-tools.ts';
 const make=(value,name='sample.txt')=>new File([value],name);
 const run=runFileTool;
-assert.equal(fileTools.length,215);
+assert.equal(fileTools.length,226);
 assert.equal(new Set([...fileTools,...everydayTools].map(t=>t.slug)).size,fileTools.length+everydayTools.length,'all utility routes unique');
 assert.equal(new Set([...fileTools,...everydayTools].map(t=>t.description)).size,fileTools.length+everydayTools.length,'all descriptions unique');
 const browserSamples={
+ 'docx-text-box-to-txt':['.docx'],'xlsx-number-format-profile':['.xlsx'],'pptx-animated-slide-finder':['.pptx'],
+ 'png-nine-slice-resize':['.png'],'png-alpha-silhouette':['.png'],'png-rgb-mask-pack':['.png','.png','.png'],
+ 'xml-syntax-check':['.xml'],'xml-namespace-inventory':['.xml'],
  'docx-table-to-csv':['.docx'],'xlsx-cell-hyperlink-audit':['.xlsx'],'pptx-slide-picture-export':['.pptx'],
  'docx-referenced-footnotes-to-text':['.docx'],'pptx-table-to-markdown':['.pptx'],'xlsx-formulas-to-json':['.xlsx'],
  'png-adaptive-threshold':['.png'],'png-crop-marks':['.png'],'png-shadow-layer':['.png'],
@@ -271,3 +274,7 @@ await import('./verify-raster-b27.mjs');
 await import('./verify-office-b27.mjs');
 
 await import('./verify-media-workflow-b27.mjs');
+
+await import('./verify-media-b28.mjs');
+await import('./verify-raster-b28.mjs');
+await import('./verify-office-b28.mjs');

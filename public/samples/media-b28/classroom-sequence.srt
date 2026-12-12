@@ -1,0 +1,7 @@
+3
+00:00:02,000 --> 00:00:06,000
+Read each step. Write the answer.
+
+5
+00:00:07,000 --> 00:00:07,500
+Now close all notebooks.

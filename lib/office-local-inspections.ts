@@ -1950,3 +1950,131 @@ export async function powerpointSlidePictures(input:Uint8Array,slideNumber:numbe
  const report={slide:slideNumber,files,reusedPlacements:reused,skippedPlacements:skipped};
  return {report,zip:await zip.generateAsync({type:'arraybuffer',compression:'STORE'})};
 }
+
+// Batch 28: bounded local review of Office format declarations and text boxes.
+const wp='http://schemas.openxmlformats.org/drawingml/2006/wordprocessingDrawing';
+const wps='http://schemas.microsoft.com/office/word/2010/wordprocessingShape';
+export async function wordTextBoxes(input:Uint8Array){
+ const read=await packageReader(input);
+ await mainPart(read,'word/document.xml','wordprocessingml.document.main');
+ const body=exactlyOne(await read('word/document.xml',w,'document'),w,'body');
+ const boxes:string[]=[];
+ let budget=0;
+ const boxContent=(shape:Element)=>{
+  const box=children(shape,wps,'txbx');
+  if(!box.length)return;
+  if(box.length!==1||boxes.length>=100)throw Error('Use a document with at most 100 supported text boxes.');
+  const paragraphs=Array.from(exactlyOne(box[0],w,'txbxContent').children);
+  if(paragraphs.some(e=>e.namespaceURI!==w||e.localName!=='p'))throw Error('Use text boxes containing only plain Word paragraphs.');
+  const value=paragraphs.map(par=>{
+   const pieces:string[]=[];
+   for(const run of Array.from(par.children)){
+    if(run.namespaceURI===w&&run.localName==='pPr')continue;
+    if(run.namespaceURI!==w||run.localName!=='r')throw Error('Links, fields and tracked changes in text boxes are not supported.');
+    if(children(run,w,'rPr').some(pr=>children(pr,w,'vanish').length||children(pr,w,'webHidden').length))throw Error('Explicit hidden text switches are not supported.');
+    for(const el of Array.from(run.children)){
+     if(el.namespaceURI!==w)throw Error('Unsupported text box run.');
+     if(el.localName==='rPr')continue;
+     if(el.localName==='t'&&!el.children.length)pieces.push(el.textContent??'');
+     else if(el.localName==='tab')pieces.push('\t');
+     else if(el.localName==='br'||el.localName==='cr')pieces.push('\n');
+     else throw Error('Use plain text boxes without fields or embedded content.');
+    }
+   }
+   return pieces.join('');
+  }).join('\n');
+  if((budget+=value.length)>64000)throw Error('Text boxes exceed 64,000 characters.');
+  boxes.push(value);
+ };
+ const drawing=(d:Element)=>{
+  for(const pos of Array.from(d.children).filter(e=>e.namespaceURI===wp&&['anchor','inline'].includes(e.localName))){
+   for(const graphic of children(pos,a,'graphic'))for(const data of children(graphic,a,'graphicData')){
+    if(data.getAttribute('uri')===wps)children(data,wps,'wsp').forEach(boxContent);
+   }
+  }
+ };
+ for(const par of children(body,w,'p'))for(const run of children(par,w,'r')){
+  children(run,w,'drawing').forEach(drawing);
+  for(const alt of children(run,mc,'AlternateContent')){
+   const choice=children(alt,mc,'Choice')[0];
+   if(choice)children(choice,w,'drawing').forEach(drawing);
+  }
+ }
+ if(!boxes.length)throw Error('No supported DrawingML text boxes were found in top-level Word body paragraphs.');
+ return boxes.map((s,i)=>'Text box '+(i+1)+'\n'+s).join('\n\n')+'\n';
+}
+
+export async function excelNumberFormatProfile(input:Uint8Array,sheetNumber:number){
+ const read=await packageReader(input);
+ await mainPart(read,'xl/workbook.xml','spreadsheetml.sheet.main');
+ const orderedSheets=await ordered(read,'xl/workbook.xml',x,'workbook','sheets','sheet','worksheet',/^xl\/worksheets\/sheet\d+\.xml$/);
+ const selection=orderedSheets[b26Choose(orderedSheets.length,sheetNumber,'worksheet')];
+ if((selection.node.getAttribute('state')??'visible')!=='visible')throw Error('This worksheet is hidden. Unhide it before profiling.');
+ const rels=await read('xl/_rels/workbook.xml.rels',pkg,'Relationships');
+ const links=children(rels,pkg,'Relationship').filter(e=>e.getAttribute('Type')===rel+'/styles');
+ if(links.length>1||links.some(e=>!['','Internal'].includes(e.getAttribute('TargetMode')??'')||!['styles.xml','/xl/styles.xml'].includes(e.getAttribute('Target')??'')))throw Error('The workbook uses an unsupported styles relationship.');
+ const styles=links.length?await read('xl/styles.xml',x,'styleSheet'):null;
+ const numeric=(value:string|null)=>{if(value===null||!/^\d{1,8}$/.test(value))throw Error('A cell references an unsupported style or number format ID.');return Number(value);};
+ const formats=styles?children(exactlyOne(styles,x,'cellXfs'),x,'xf').map(e=>numeric(e.getAttribute('numFmtId')??'0')):[];
+ const defined=new Set<number>();
+ const custom=styles?children(styles,x,'numFmts'):[];
+ if(custom.length>1)throw Error('The workbook defines more than one custom number format section.');
+ for(const record of custom.length?children(custom[0],x,'numFmt'):[]){
+  const id=numeric(record.getAttribute('numFmtId'));
+  if(id<164||defined.has(id)||record.getAttribute('formatCode')===null)throw Error('The workbook contains an invalid custom format definition.');
+  defined.add(id);
+ }
+ const sheet=await read(selection.full,x,'worksheet');
+ const counts=new Map<number,number>();
+ let storedCells=0,withoutExplicitStyle=0;
+ for(const row of children(exactlyOne(sheet,x,'sheetData'),x,'row'))for(const cell of children(row,x,'c')){
+  if(++storedCells>25000)throw Error('Choose a worksheet with at most 25,000 stored cells.');
+  const ref=cell.getAttribute('s');
+  if(ref===null){withoutExplicitStyle++;continue;}
+  const id=formats[numeric(ref)];
+  if(id===undefined)throw Error('A stored cell refers to an undefined workbook style.');
+  counts.set(id,(counts.get(id)??0)+1);
+ }
+ const identifiers=[...counts].sort(([a],[b])=>a-b).map(([id,count])=>{
+  if(id>=164&&!defined.has(id))throw Error('A stored style refers to an undefined custom number format.');
+  return {id,source:id<164?'built-in ID':'custom definition',count};
+ });
+ return {worksheet:sheetNumber,storedCells,withoutExplicitStyle,formats:identifiers};
+}
+
+const animationKinds=new Set(['anim','animClr','animEffect','animMotion','animRot','animScale','set']);
+const timingKinds=new Set(['par','seq','excl','cTn','childTnLst','subTnLst','tnLst']);
+export async function powerpointAnimationFinder(input:Uint8Array){
+ const read=await packageReader(input);
+ await mainPart(read,'ppt/presentation.xml','presentationml.presentation.main');
+ const parts=await ordered(read,'ppt/presentation.xml',p,'presentation','sldIdLst','sldId','slide',/^ppt\/slides\/slide\d+\.xml$/);
+ const slides=[];
+ for(const [i,part] of parts.entries()){
+  const slide=await read(part.full,p,'sld'),timing=children(slide,p,'timing');
+  if(timing.length>1)throw Error('A slide has more than one timing section.');
+  if(!timing.length)continue;
+  const queue=children(timing[0],p,'tnLst').map(node=>({node,trigger:''}));
+  const starts={clickEffect:0,withEffect:0,afterEffect:0,notClassified:0};
+  let visited=0,behaviorCount=0;
+  while(queue.length){
+   const {node,trigger}=queue.pop()!;
+   if(++visited>25000)throw Error('A slide has too many timing nodes.');
+   if(node.namespaceURI!==p)continue;
+   if(animationKinds.has(node.localName)){
+    if(children(node,p,'cBhvr').length!==1)throw Error('An animation record has no unique common behavior.');
+    behaviorCount++;
+    if(trigger==='clickEffect'||trigger==='withEffect'||trigger==='afterEffect')starts[trigger]++;
+    else starts.notClassified++;
+    continue;
+   }
+   if(!timingKinds.has(node.localName))continue;
+   const declared=node.localName==='cTn'?node.getAttribute('nodeType')??'':'';
+   const next=declared==='clickEffect'||declared==='withEffect'||declared==='afterEffect'?declared:trigger;
+   for(const child of Array.from(node.children))queue.push({node:child,trigger:next});
+  }
+  const show=slide.getAttribute('show');
+  if(show!==null&&!['0','1','true','false'].includes(show))throw Error('A timed slide has an invalid visibility flag.');
+  if(behaviorCount)slides.push({slide:i+1,hidden:show==='0'||show==='false',behaviorCount,starts});
+ }
+ return {slidesReviewed:parts.length,slides};
+}
