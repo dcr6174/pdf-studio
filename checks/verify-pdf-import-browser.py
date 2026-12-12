@@ -35,12 +35,17 @@ def dialog(page):
     return page.get_by_role("dialog")
 
 
-def start(page, url):
+def start(page, url, *, tap=False):
     page.get_by_role("button", name="Paste link", exact=True).click()
     entry = dialog(page).get_by_role("textbox")
     expect(entry).to_be_focused()
     entry.fill(url)
-    entry.press("Enter")
+    submit = dialog(page).get_by_role("button", name="Open PDF", exact=True)
+    expect(submit).to_be_enabled()
+    if tap:
+        submit.tap()
+    else:
+        entry.press("Enter")
 
 
 def go(page, path):
@@ -78,13 +83,14 @@ with sync_playwright() as pw:
         expect(page.get_by_role("button", name="Paste link")).to_be_focused()
     assert all("/other.pdf" not in req.url for req in requests)
     start(page,"https://files.example/slow.pdf")
-    expect(dialog(page)).to_contain_text("Downloading PDF")
+    expect(dialog(page).get_by_role("status")).to_contain_text("Downloading PDF")
+    expect(dialog(page).get_by_role("button", name="Downloading PDF")).to_be_disabled()
     dialog(page).get_by_role("button", name="Cancel download").click()
     expect(dialog(page)).to_have_count(0)
     for route in held:
         route.abort()
     expect(page.locator(".hx-file")).to_have_count(0)
-    start(page, "https://files.example/Annual%20Report.pdf?token=test")
+    start(page, "https://files.example/Annual%20Report.pdf?token=test", tap=True)
     expect(page.locator(".hx-file-name")).to_contain_text("Annual Report.pdf")
     page.locator(".hx-actions a").first.click()
     expect(page.locator(".hx-file")).to_have_count(0)
