@@ -1,0 +1,7 @@
+.raster-b36-selection{margin-block:12px;color:inherit}
+.raster-b36-selection p{margin:0 0 8px}
+.raster-b36-preview{position:relative;display:block;max-width:100%;min-width:44px;min-height:44px;padding:0;border:0;border-radius:8px;background:var(--card-bg,#737589);cursor:crosshair;color:inherit}
+.raster-b36-preview img{display:block;width:auto;max-width:100%;height:auto;max-height:260px;min-width:44px;min-height:44px;image-rendering:pixelated;border-radius:8px}
+.raster-b36-preview img:not([src]){visibility:hidden}
+.raster-b36-preview:focus-visible{outline:3px solid currentColor;outline-offset:4px}
+.raster-b36-box{position:absolute;border:2px dashed white;outline:1px solid #161822;background:#ffbb264a;pointer-events:none}

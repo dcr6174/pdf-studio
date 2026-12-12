@@ -1,3 +1,5 @@
+import './verify-raster-b36.mjs';
+import './verify-media-b36.mjs';
 import "./verify-media-b30.mjs";
 import "./verify-raster-b30.mjs";
 import './verify-media-timeline-b15.mjs';
@@ -26,10 +28,11 @@ import {fileTools,runFileTool,searchFileTools} from '../lib/file-tools.ts';
 import {everydayTools} from '../lib/everyday-tools.ts';
 const make=(value,name='sample.txt')=>new File([value],name);
 const run=runFileTool;
-assert.equal(fileTools.length,294);
+assert.equal(fileTools.length,306);
 assert.equal(new Set([...fileTools,...everydayTools].map(t=>t.slug)).size,fileTools.length+everydayTools.length,'all utility routes unique');
 assert.equal(new Set([...fileTools,...everydayTools].map(t=>t.description)).size,fileTools.length+everydayTools.length,'all descriptions unique');
 const browserSamples={
+ 'gpx-segment-distance-elevation':['.gpx'],'wav-gain-envelope':['.wav'],'wav-replace-intervals-with-beep':['.wav'],'srt-pseudonymize-speaker-prefixes':['.srt'],'ods-typed-to-xlsx':['.ods'],'odp-text-to-pptx':['.odp'],'odt-to-editable-docx':['.odt'],'png-dust-region-repair':['.png'],'png-paired-exposure-fusion':['.png','.png'],'png-retouch-frequency-separation':['.png'],
  'mp4-aac-to-wav':['.mp4'],'wav-mains-hum-notch':['.wav'],'caption-spreadsheet-to-webvtt':['.csv'],'odt-text-to-pdf':['.odt'],'docx-chapters-to-epub':['.docx'],'pptx-to-word-handout':['.pptx'],'gpx-track-points-to-csv':['.gpx'],
  'apng-frames-to-png-zip':['.apng'],'jpeg-extract-exif-thumbnail':['.jpg'],'png-layer-stack-to-openraster':['.png','.png'],
  'opml-subscriptions-to-csv':['.opml'],'png-height-map-to-normal-map':['.png'],'png-apply-cube-lut':['.png','.cube'],'png-exposure-warning-overlay':['.png'],

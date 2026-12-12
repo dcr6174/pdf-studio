@@ -1,0 +1,12 @@
+7
+00:00:00,200 --> 00:00:01,100
+MIRA: Welcome to the rehearsal.
+
+19
+00:00:01,300 --> 00:00:02,200
+DEV: Please bring the blue folder.
+MIRA: Yes, I will.
+
+22
+00:00:02,300 --> 00:00:03,100
+Thanks, Mira.
