@@ -1,0 +1,147 @@
+[
+  {
+    "slug": "review-a-handbook-opening-spread-and-bookmarks",
+    "api": "inspectPdfInitialView",
+    "label": "Review initial view",
+    "heading": "Stored opening settings",
+    "expected": {
+      "pageLayout": "Two-page spread, odd pages on left",
+      "openingPanel": "Bookmarks panel",
+      "fitWindow": "No",
+      "centerWindow": "Yes",
+      "displayTitle": "Yes",
+      "openRequest": "Destination array"
+    }
+  },
+  {
+    "slug": "find-full-screen-without-a-forced-page-layout",
+    "api": "inspectPdfInitialView",
+    "label": "Review initial view",
+    "heading": "Stored opening settings",
+    "expected": {
+      "pageLayout": "Not declared",
+      "openingPanel": "Full screen",
+      "fitWindow": "Yes",
+      "centerWindow": "Not declared",
+      "displayTitle": "No",
+      "openRequest": "Not declared"
+    }
+  },
+  {
+    "slug": "compare-a-cover-group-with-an-undeclared-body-page",
+    "api": "inspectPdfPageTransparencyGroups",
+    "label": "Find page transparency groups",
+    "heading": "1 of 2 pages with declared transparency groups",
+    "expected": {
+      "pageCount": 2,
+      "transparencyGroups": 1,
+      "pages": [
+        {
+          "page": 1,
+          "status": "Transparency group",
+          "blendingSpace": "Device RGB",
+          "isolated": "Yes",
+          "knockout": "No"
+        },
+        {
+          "page": 2,
+          "status": "Not declared",
+          "blendingSpace": "Not declared",
+          "isolated": "Not declared",
+          "knockout": "Not declared"
+        }
+      ]
+    }
+  },
+  {
+    "slug": "spot-a-blending-space-change-between-proof-pages",
+    "api": "inspectPdfPageTransparencyGroups",
+    "label": "Find page transparency groups",
+    "heading": "2 of 2 pages with declared transparency groups",
+    "expected": {
+      "pageCount": 2,
+      "transparencyGroups": 2,
+      "pages": [
+        {
+          "page": 1,
+          "status": "Transparency group",
+          "blendingSpace": "Device gray",
+          "isolated": "Not declared",
+          "knockout": "Not declared"
+        },
+        {
+          "page": 2,
+          "status": "Transparency group",
+          "blendingSpace": "Device CMYK",
+          "isolated": "No",
+          "knockout": "Yes"
+        }
+      ]
+    }
+  },
+  {
+    "slug": "separate-handbook-navigation-from-web-links",
+    "api": "inspectPdfLinkActionTypes",
+    "label": "Classify link declarations",
+    "heading": "2 link annotation entries",
+    "expected": {
+      "pageCount": 1,
+      "totalLinks": 2,
+      "counts": {
+        "internal": 1,
+        "uri": 1,
+        "externalDocument": 0,
+        "other": 0,
+        "missing": 0,
+        "ambiguous": 0
+      },
+      "links": [
+        {
+          "page": 1,
+          "entry": 1,
+          "kind": "internal"
+        },
+        {
+          "page": 1,
+          "entry": 2,
+          "kind": "uri"
+        }
+      ]
+    }
+  },
+  {
+    "slug": "find-an-external-manual-and-unset-links",
+    "api": "inspectPdfLinkActionTypes",
+    "label": "Classify link declarations",
+    "heading": "3 link annotation entries",
+    "expected": {
+      "pageCount": 1,
+      "totalLinks": 3,
+      "counts": {
+        "internal": 0,
+        "uri": 0,
+        "externalDocument": 1,
+        "other": 0,
+        "missing": 1,
+        "ambiguous": 1
+      },
+      "links": [
+        {
+          "page": 1,
+          "entry": 1,
+          "kind": "externalDocument"
+        },
+        {
+          "page": 1,
+          "entry": 2,
+          "kind": "missing"
+        },
+        {
+          "page": 1,
+          "entry": 3,
+          "kind": "ambiguous"
+        }
+      ]
+    }
+  }
+]

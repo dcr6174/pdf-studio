@@ -1,0 +1,14 @@
+import assert from 'node:assert/strict';
+import {editorialAccessB24Guides} from '../lib/editorial-access-b24-guides.ts';
+import {runEverydayTool as run} from '../lib/everyday-tools.ts';
+for(const g of editorialAccessB24Guides)assert.equal(await run(g.tool,g.input),g.expected,g.slug);
+await assert.rejects(()=>run('sentence-length-audit','201\nHello.'),/word limit/);
+await assert.rejects(()=>run('markdown-link-label-audit','Example without a proper destination'),/inline Markdown/);
+await assert.rejects(()=>run('markdown-table-row-audit','|a|b|\n|x|y|'),/outer-pipe/);
+await assert.rejects(()=>run('markdown-link-label-audit','x'.repeat(4001)),/4,000/);
+const many=JSON.parse(await run('sentence-length-audit','1\n'+Array(120).fill('Long thought.').join('\n')));
+assert.equal(many.totalIssues,120);
+assert.equal(many.omitted,20);
+assert.equal(many.issues.at(-1).line,100);
+assert.equal(JSON.parse(await run('markdown-link-label-audit','\\[here](/shown) and [Terms](/terms)')).totalIssues,0);
+console.log('PASS batch24 editorial accessibility: six checked outputs, syntax/scope, limits and suppression.');

@@ -3793,6 +3793,69 @@ list.push(
  description:'Check return links from pasted source URL, locale and target rows. Separates absent return links from targets that are not listed in your input. Does not crawl or predict indexing.',
  label:'Source URL, locale label and target URL, separated by tabs',sample:'https://docs.example/en\ten\thttps://docs.example/en\nhttps://docs.example/en\tte\thttps://docs.example/te\nhttps://docs.example/te\tte\thttps://docs.example/te\nhttps://docs.example/te\ten\thttps://docs.example/en',run:checkLocaleReturns,table:{settings:[],format:'json'}}
 );
+for(const entry of [
+ {slug:'markdown-link-label-audit',title:'Markdown Link Label Audit',description:'Find empty labels and a short list of generic English labels in simple inline Markdown links. Reports line numbers without label text or links. Ignores recognized code fences, simple code spans and image syntax. Not a full Markdown parser or accessibility test.',label:'Markdown source',sample:'[Click here](/help) or read the [return policy](/returns).',settings:[],key:'auditMarkdownLinkLabels'},
+ {slug:'sentence-length-audit',title:'Sentence Length Audit',description:'Find which sentences go past your word limit and the source line each starts on. Reports positions and counts, never the private text. Uses English sentence boundaries and counts Unicode words, not a readability grade.',label:'Prose to check',sample:'5\nPack the spare cable.\nPlease label each box before the driver arrives.',settings:['Word limit'],key:'auditSentenceLength'},
+ {slug:'markdown-table-row-audit',title:'Markdown Table Row Audit',description:'Check multiple simple outer-pipe Markdown tables for blank headings and mismatched row widths. Supports escaped pipes and reports positions without cell text. Does not render, rewrite or interpret inline-code cells.',label:'Markdown source',sample:'| Stock | Note |\n| --- | --- |\n| 002 | Spare | Extra |',settings:[],key:'auditMarkdownTableRows'},
+] as const)list.push({slug:entry.slug,title:entry.title,category:'Text',description:entry.description,label:entry.label,sample:entry.sample,
+ run:async input=>(await import('./editorial-access-b24.ts'))[entry.key](input),table:{settings:[...entry.settings],format:'json'}});
+
+// Batch 24: local export preparation, retaining exact source cell or JSON lexemes.
+function redactCsvRowsByValue(source:string){
+ const {settings:[matchHeader,matchValue,targetHeader],csv}=tableParts(source,3);
+ const {headers,rows}=boundedComparisonTable(csv);
+ const [match,target]=[headers.indexOf(matchHeader),headers.indexOf(targetHeader)];
+ if(match<0||target<0)throw Error('Both column names must match the CSV header exactly.');
+ if(!matchValue.trim()||matchValue.length>512)throw Error('Enter 1–512 characters for a nonblank match value.');
+ let matched=0;
+ const result=rows.map(row=>{
+  if(row[match]!==matchValue)return row;
+  const output=row.slice();
+  output[target]='[MASKED]';matched++;return output;
+ });
+ if(!matched)throw Error('No rows match that exact value. A redacted copy was not created.');
+ return writeTable(headers,result);
+}
+tableTool('csv-redact-rows-by-value','CSV Redact Rows by Value','Replace one column’s cells with [MASKED] only in rows that match a nonblank value exactly. Other cells and rows are retained, so review the entire CSV before sharing. This does not find other sensitive data.',['Column to check','Exact value to match','Column to redact'],'visibility\nexternal\nnote\nvisibility,note\nexternal,Private note\ninternal,Keep this',redactCsvRowsByValue);
+
+function recoverValidJsonLines(source:string){
+ const records=source.replace(/^\uFEFF/u,'').split(/\r\n|\n|\r/u);
+ if(records.at(-1)==='')records.pop();
+ if(records.length>5000)throw Error('Use at most 5,000 physical lines.');
+ const kept:string[]=[];
+ for(const [i,line] of records.entries()){
+  // Keep original tokens, including large integers and literal escape sequences.
+  if(line.length>16000)throw Error('Line '+(i+1)+' exceeds 16,000 characters. Split the source before running recovery.');
+  if(!/[^ \t]/u.test(line))continue;
+  try{JSON.parse(line);}catch{continue;}
+  kept.push(line);
+ }
+ if(!kept.length)throw Error('No complete JSON values were found on individual lines.');
+ return kept.join('\n')+'\n';
+}
+list.push({slug:'json-lines-recover-valid-records',title:'Recover Valid JSON Lines',category:'Data & spreadsheets',
+ description:'Write a clean JSON Lines copy from complete values, skipping malformed and blank lines. Keeps the original valid line text and order, including exact number tokens; line endings become LF. Does not fix broken records, validate a schema, or recover multi-line JSON.',
+ label:'JSON Lines source',sample:'{"id":1}\nnot JSON\n{"id":2}',run:recoverValidJsonLines,table:{settings:[],format:'jsonl'}});
+
+function csvGroupValuesToJson(source:string){
+ const {settings:[groupHeader,valueHeader],csv}=tableParts(source,2);
+ const {headers,rows}=boundedComparisonTable(csv);
+ const group=headers.indexOf(groupHeader),value=headers.indexOf(valueHeader);
+ if(group<0||value<0||group===value)throw Error('Choose two different column names exactly as written in the CSV header.');
+ if(!rows.length)throw Error('Add at least one data record.');
+ const groups=new Map<string,string[]>();
+ for(const row of rows){
+  let values=groups.get(row[group]);
+  if(!values){groups.set(row[group],values=[]);}
+  values.push(row[value]);
+ }
+ // A list preserves first-seen group order even for integer-like or special names.
+ const result=pretty([...groups].map(([group,values])=>({group,values})));
+ if(result.length>400000)throw Error('The JSON output exceeds 400,000 characters. Use a smaller table.');
+ return result;
+}
+tableTool('csv-group-values-to-json','CSV Group Values to JSON','Group one CSV column’s literal strings by an exact key in another column. Returns an ordered array of groups and their values, retaining source order, leading zeros, blanks and duplicates. Does not evaluate formulas or sum values.',['Grouping column','Value column'],'team\nitem\nteam,item\nOps,001\nDesign,032\nOps,009',csvGroupValuesToJson,'json');
+
 // Review data shape and sensitive inputs without copying source values to reports.
 function fixedWidthRecordAudit(source:string){
  const {settings:[spec],csv}=tableParts(source,1);
@@ -3868,6 +3931,9 @@ add('css-bento-grid','Responsive Bento Grid Builder','Design','Arrange cards acr
 add('css-type-scale','CSS Type Scale Generator','Design','Build a modular typography scale from a base size and ratio, preview the steps, and download pixel or rem CSS variables.',JSON.stringify(scaleSample),exportScale,'Sample scale settings');
 add('code-to-image','Code to Image','Design','Render JavaScript, JSON or plain text into a PNG with basic highlighting. The code stays on your device and is never run.',JSON.stringify(codeSample),codeReport,'Sample code settings');
 // Browser canvas exports for no-input image workflows.
+add('typing-speed-test','Typing Speed Test','Text','Practice typing against a short timer. See words per minute and accuracy for a sample or your own passage.','{"passage":"Pack six red boxes.","response":"Pack six bed boxes.","ms":15000}',async input=>{const x=JSON.parse(input);return JSON.stringify((await import('./education-b24.ts')).typingScore(x.passage,x.response,x.ms),null,2);});
+add('random-name-picker','Random Name Picker','Planning','Pick classroom volunteers or assign turns from a list without giving duplicates extra entries.','Asha\nDana\nMina\nAsha\nNoor',async input=>{const m=await import('./education-b24.ts'),names=m.volunteerNames(input);return names[m.uniformIndex(names.length)];});
+add('credit-weighted-gpa','Credit-Weighted GPA Calculator','Calculators','Combine course grades or semester averages using their actual credit weights and your own scale.','{"limit":"10","rows":[{"credits":"4","points":"9"},{"credits":"3","points":"8"},{"credits":"2","points":"10"}]}',async input=>{const x=JSON.parse(input);return JSON.stringify((await import('./education-b24.ts')).creditWeightedGpa(x.rows,x.limit),null,2);});
 add('placeholder-image-maker','Placeholder Image Maker','Design','Create an exact-size PNG with a solid background and an optional centered label. No source image is needed.','{"width":"640","height":"360","background":"#26334a","foreground":"#ffffff","label":"Product preview"}',async input=>JSON.stringify((await import('./raster-generator-b23.ts')).readRasterRecipe('placeholder-image-maker',input)));
 add('seeded-noise-texture','Seeded Noise Texture','Design','Generate a repeatable grayscale or transparent PNG noise tile. Save the seed to recreate the same pixels.','{"width":"128","height":"128","seed":"42","strength":"48","mode":"Opaque gray"}',async input=>JSON.stringify((await import('./raster-generator-b23.ts')).readRasterRecipe('seeded-noise-texture',input)));
 add('mesh-gradient-image','Mesh Gradient Image','Design','Blend independently placed color points into a soft PNG background. Control colors, positions and blending.','{"width":"640","height":"360","smoothness":"8","points":"0 12 #ef7589\\n95 20 #ffcd76\\n15 88 #674ad1\\n82 86 #4372d4"}',async input=>JSON.stringify((await import('./raster-generator-b23.ts')).readRasterRecipe('mesh-gradient-image',input)));

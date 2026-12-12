@@ -57,7 +57,7 @@ https://jellykit.site/tools/case-converter/	text		needs-review
 https://jellykit.site/tools/character-counter/	text	/utilities/character-counter	slug-match-needs-review
 https://jellykit.site/tools/chmod-calculator/	developer		needs-review
 https://jellykit.site/tools/cidr-splitter/	developer		needs-review
-https://jellykit.site/tools/circle-crop/	images		needs-review
+https://jellykit.site/tools/circle-crop/	images	/utilities/png-circle-avatar	partially-matched-staged
 https://jellykit.site/tools/clamp-generator/	developer,design		needs-review
 https://jellykit.site/tools/code-point-converter/	developer		needs-review
 https://jellykit.site/tools/code-to-image/	developer,design,social	/utilities/code-to-image	partially-matched-staged
@@ -363,7 +363,7 @@ https://jellykit.site/tools/percentage-change/	utilities	/utilities/percentage-c
 https://jellykit.site/tools/percentile-calculator/	data		needs-review
 https://jellykit.site/tools/phone-mockup/	images		needs-review
 https://jellykit.site/tools/photo-editor/	images		needs-review
-https://jellykit.site/tools/photo-to-sketch/	images		needs-review
+https://jellykit.site/tools/photo-to-sketch/	images	/utilities/png-pencil-sketch	partially-matched-staged
 https://jellykit.site/tools/pin-generator/	security		needs-review
 https://jellykit.site/tools/pixel-art-maker/	images		needs-review
 https://jellykit.site/tools/placeholder-image/	images,developer,design	/utilities/placeholder-image-maker	partially-matched-staged
@@ -426,8 +426,8 @@ https://jellykit.site/tools/savings-goal/	utilities		needs-review
 https://jellykit.site/tools/scientific-calculator-pro/	utilities		needs-review
 https://jellykit.site/tools/scientific-calculator/	utilities		needs-review
 https://jellykit.site/tools/screen-recorder/	media		needs-review
-https://jellykit.site/tools/screenshot-stitch-horizontal/	images		needs-review
-https://jellykit.site/tools/screenshot-stitch-vertical/	images		needs-review
+https://jellykit.site/tools/screenshot-stitch-horizontal/	images	/utilities/stitch-two-pngs	partially-matched-staged
+https://jellykit.site/tools/screenshot-stitch-vertical/	images	/utilities/stitch-two-pngs	partially-matched-staged
 https://jellykit.site/tools/screenshot-studio/	images	/lab/screenshot-studio	partial
 https://jellykit.site/tools/secret-generator/	developer,security		needs-review
 https://jellykit.site/tools/semver-calculator/	developer		needs-review
