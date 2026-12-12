@@ -1,0 +1,21 @@
+const asset=(n:string)=>'/samples/png-raster-b31/'+n+'.png';
+export const rasterB31Guides=[
+ {tool:'png-indexed-color-export',slug:'package-a-two-color-logo-as-indexed-png',title:'Package a two-color logo as indexed PNG',sampleAsset:asset('pixel-logo'),sampleLabel:'Download the two-color logo',
+ input:'Choose the 3 × 2 logo and select Export indexed PNG.',expected:'The output uses two palette entries, red and blue, with no transparency table. All six displayed pixels stay the same.',
+ interpretation:'Use an indexed PNG when a downstream tool expects a palette. Small images are not necessarily smaller after adding the PNG palette.'},
+ {tool:'png-indexed-color-export',slug:'keep-transparent-and-half-alpha-palette-entries',title:'Keep transparent and half-alpha palette entries',sampleAsset:asset('sprite-transparency'),sampleLabel:'Download the transparent sprite strip',
+ input:'Choose the four-pixel sprite strip and select Export indexed PNG.',expected:'The four pixels use three entries with alpha values 0, 128, and 255. The half-transparent and solid red are different entries.',
+ interpretation:'Different alpha levels consume separate palette entries. The conversion is exact for pixels decoded by this browser, not for unavailable RGB under an invisible source pixel or original color-profile metadata.'},
+ {tool:'png-polygon-cutout',slug:'cut-a-diagonal-triangle-without-moving-artwork',title:'Cut a diagonal triangle without moving artwork',sampleAsset:asset('triangle-sign'),sampleLabel:'Download the square sign',
+ input:'Enter 0,0;3,0;0,3 and select Cut out polygon.',expected:'Six of the nine pixel centers are retained on a 3 × 3 canvas. Centers lying on the diagonal are included.',
+ interpretation:'The canvas and pixel grid stay aligned with the input. This produces hard edges rather than interpolated, partially transparent new pixels.'},
+ {tool:'png-polygon-cutout',slug:'keep-a-concave-sticker-and-clear-its-notch',title:'Keep a concave sticker and clear its notch',sampleAsset:asset('notched-sticker'),sampleLabel:'Download the sticker sample',
+ input:'Enter 0,0;3,0;3,1;1,1;1,3;0,3 and select Cut out polygon.',expected:'The top row and left column stay red, five pixels in all. The remaining four form a fully transparent 2 × 2 notch.',
+ interpretation:'A simple concave shape has one continuous boundary. Holes, crossings, and touching nonadjacent edges are not supported.'},
+ {tool:'png-positioned-composite',slug:'blend-a-half-transparent-badge-at-an-offset',title:'Blend a half-transparent badge at an offset',sampleAsset:asset('badge-base'),sampleLabel:'Download the blue base',sampleAsset2:asset('badge-layer'),sampleLabel2:'Download the badge layer',
+ input:'Choose the blue base first and badge-layer.png from the same sample folder second. Set X to 1 and Y to 0; select Composite PNGs.',expected:'The middle pixel on the first row becomes RGBA (128, 0, 127, 255), and all other pixels stay opaque blue.',
+ interpretation:'A half-transparent badge blends into the base while a fully transparent overlay pixel leaves it unchanged.'},
+ {tool:'png-positioned-composite',slug:'place-an-icon-without-flattening-transparency',title:'Place an icon without flattening transparency',sampleAsset:asset('icon-canvas'),sampleLabel:'Download the transparent canvas',sampleAsset2:asset('icon-layer'),sampleLabel2:'Download the icon layer',
+ input:'Choose the blank canvas first and icon-layer.png from the same sample folder second. Set X to 1 and Y to 0; select Composite PNGs.',expected:'The right column becomes solid green then half-transparent red. The left column stays invisible.',
+ interpretation:'The output retains transparency. This is a fixed-position composite, not an expanded canvas or automatic alignment.'},
+];

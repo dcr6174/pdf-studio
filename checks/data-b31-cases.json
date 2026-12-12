@@ -1,0 +1,62 @@
+[
+  {
+    "tool": "csv-systematic-sample",
+    "guide": "pull-every-third-checkpoint-for-review",
+    "source": "checkpoint,reading\n001,12\n002,13\n003,15\n004,11\n005,14\n006,12\n007,19",
+    "options": [
+      "2",
+      "3",
+      ""
+    ],
+    "expected": "checkpoint,reading\n002,13\n005,14\n"
+  },
+  {
+    "tool": "csv-systematic-sample",
+    "guide": "cap-a-review-copy-with-multiline-notes",
+    "source": "id,note\nA,\"north, shelf\ncheck again\"\nB,Stored\nC,\"say \"\"done\"\"\"\nD,Spare\nE,Backlog",
+    "options": [
+      "1",
+      "2",
+      "2"
+    ],
+    "expected": "id,note\nA,\"north, shelf\ncheck again\"\nC,\"say \"\"done\"\"\"\n"
+  },
+  {
+    "tool": "jsonl-byte-batches",
+    "guide": "split-a-log-copy-at-an-exact-byte-limit",
+    "source": "{\"id\":1}\n{\"id\":2}\n{\"id\":3}",
+    "options": [
+      "18"
+    ],
+    "expected": [
+      "{\"id\":1}\n{\"id\":2}\n",
+      "{\"id\":3}\n"
+    ]
+  },
+  {
+    "tool": "jsonl-byte-batches",
+    "guide": "batch-multilingual-records-without-rewriting-tokens",
+    "source": "\"東京\"\n\"é\"\n12345678901234567890",
+    "options": [
+      "21"
+    ],
+    "expected": [
+      "\"東京\"\n\"é\"\n",
+      "12345678901234567890\n"
+    ]
+  },
+  {
+    "tool": "markdown-footnote-renumber",
+    "guide": "number-review-citations-in-reading-order",
+    "source": "Check fit[^measure], then stock[^parts].\nRepeat the measurement[^measure].\n\n[^parts]: Shelf count.\n[^measure]: Drawing A, section 2.",
+    "options": [],
+    "expected": "Check fit[^1], then stock[^2].\nRepeat the measurement[^1].\n\n[^2]: Shelf count.\n[^1]: Drawing A, section 2."
+  },
+  {
+    "tool": "markdown-footnote-renumber",
+    "guide": "keep-literal-footnotes-in-a-markdown-teaching-example",
+    "source": "Live[^memo], inline `[^demo]`, and escaped \\[^literal].\n~~~markdown\nText[^demo]\n[^demo]: Sample only.\n~~~\n\n[^memo]: Real source.",
+    "options": [],
+    "expected": "Live[^1], inline `[^demo]`, and escaped \\[^literal].\n~~~markdown\nText[^demo]\n[^demo]: Sample only.\n~~~\n\n[^1]: Real source."
+  }
+]
