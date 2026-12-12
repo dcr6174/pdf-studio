@@ -695,3 +695,61 @@ export function inspectPdfLinkActionTypes(bytes:Uint8Array){
  return {pageCount:pages.length,totalLinks:links.length,counts,links,
   scope:'Checks declaration categories on direct link annotations. It does not inspect target content, follow links, reveal addresses or test that destinations work.'};
 }
+
+const tabOrders={R:'Row order',C:'Column order',S:'Structure order',A:'Annotation array order',W:'Widget order'} as const;
+export function inspectPdfTabOrder(bytes:Uint8Array){
+ const book=readIndexed(bytes),pages=reviewPages(book),annotations=reviewPageAnnotations(book,pages);
+ const results=pages.map(({dict},i)=>{
+  let links=0,widgets=0;
+  for(const annotation of annotations[i]){
+   const kind=lookup(book,annotation,'Subtype');
+   if(kind===key('Link'))links++;
+   if(kind===key('Widget'))widgets++;
+  }
+  return {page:i+1,order:fixedDeclaration(lookup(book,dict,'Tabs'),tabOrders),links,widgets};
+ });
+ return {pageCount:pages.length,pages:results,scope:'Direct page Tabs declarations and page annotation counts only. Does not simulate focus, inspect names or targets, or certify accessibility.'};
+}
+
+const duplexModes={Simplex:'Single-sided',DuplexFlipShortEdge:'Double-sided, flip short edge',DuplexFlipLongEdge:'Double-sided, flip long edge'} as const;
+function b25Number(raw:PDFObject|undefined){
+ return raw instanceof PDFNumber&&Number.isFinite(raw.asNumber())?raw.asNumber():null;
+}
+export function inspectPdfPrintPresets(bytes:Uint8Array){
+ const book=readIndexed(bytes),pageCount=reviewPages(book).length;
+ const prefs=lookup(book,book.root,'ViewerPreferences'),dict=prefs instanceof PDFDict?prefs:undefined;
+ const get=(name:string)=>dict?lookup(book,dict,name):undefined;
+ const range=get('PrintPageRange'),number=get('NumCopies'),copies=b25Number(number);
+ // PDF 32000-1 uses one-based inclusive page positions, not viewer labels.
+ const values=range instanceof PDFArray&&range.size()<=600?range.asArray().map(v=>b25Number(resolved(book,v))):[];
+ const ranges:{first:number;last:number}[]=[];
+ let rangeValid=values.length>0&&values.length%2===0;
+ for(let i=0;i+1<values.length&&rangeValid;i+=2){
+  const first=values[i],last=values[i+1];
+  if(first===null||last===null||!Number.isSafeInteger(first)||!Number.isSafeInteger(last)||first<1||last<first||last>pageCount)rangeValid=false;
+  else ranges.push({first,last});
+ }
+ return {pageCount,preferences:prefs===undefined?'Not declared':dict?'Dictionary present':'Invalid preferences dictionary',
+  rangeStatus:range===undefined?'Not declared':rangeValid?'Declared':'Invalid page ranges',
+  ranges:rangeValid?ranges:[],copies:copies!==null&&Number.isSafeInteger(copies)&&copies>=1?copies:null,
+  copiesStatus:number===undefined?'Not declared':copies!==null&&Number.isSafeInteger(copies)&&copies>=1?'Declared':'Invalid copy count',
+  duplex:fixedDeclaration(get('Duplex'),duplexModes),pickTrayBySize:declaredBoolean(get('PickTrayByPDFSize')),
+  scope:'Print dialog declarations only. Ranges use one-based file positions, not page labels. Copy-count limits and preset support depend on the reader or printer. Nothing is printed.'};
+}
+
+const transitions={Split:'Split',Blinds:'Blinds',Box:'Box',Wipe:'Wipe',Dissolve:'Dissolve',Glitter:'Glitter',R:'Replace',Fly:'Fly',Push:'Push',Cover:'Cover',Uncover:'Uncover',Fade:'Fade'} as const;
+export function inspectPdfPresentationTiming(bytes:Uint8Array){
+ const book=readIndexed(bytes),pages=reviewPages(book);
+ const seconds=(raw:PDFObject|undefined)=>{
+  const value=b25Number(raw);
+  return value!==null&&value>=0?value:null;
+ };
+ const results=pages.map(({dict},i)=>{
+  const dur=lookup(book,dict,'Dur'),trans=lookup(book,dict,'Trans'),advanceSeconds=seconds(dur);
+  const effect=trans instanceof PDFDict?fixedDeclaration(lookup(book,trans,'S'),transitions):trans===undefined?'Not declared':'Invalid transition dictionary';
+  const time=trans instanceof PDFDict?lookup(book,trans,'D'):undefined,transitionSeconds=seconds(time);
+  return {page:i+1,advanceStatus:dur===undefined?'Not declared':advanceSeconds===null?'Invalid duration':'Declared',
+   advanceSeconds,effect,transitionDurationStatus:time===undefined?'Not declared':transitionSeconds===null?'Invalid duration':'Declared',transitionSeconds};
+ });
+ return {pageCount:pages.length,pages:results,scope:'Direct page presentation declarations only. Page advance time and transition duration are separate. No viewer defaults are inferred, no transitions are rendered, and nothing plays automatically.'};
+}

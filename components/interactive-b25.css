@@ -1,0 +1,15 @@
+.interactive25{max-width:54rem;margin:0 auto 2rem;padding:clamp(1rem,3vw,2rem);border:1px solid var(--line,#b8c1ca);border-radius:24px;background:var(--card,Canvas);color:inherit}
+.interactive25 h1{margin:.2rem 0}.interactive25-kicker{font-size:.78rem;font-weight:700;letter-spacing:.08em}.interactive25 header{margin-bottom:1rem}
+.interactive25 fieldset{min-width:0;border:0;margin:0;padding:0}.interactive25 p{margin:.45rem 0}.interactive25-content,.interactive25-controls{display:grid;gap:.85rem}
+.interactive25-controls{grid-template-columns:repeat(2,minmax(0,1fr))}
+.interactive25 label{display:grid;gap:.4rem;font-weight:650}.interactive25 input,.interactive25 select,.interactive25 button{box-sizing:border-box;min-width:0;min-height:44px;font:inherit;color:inherit;background:var(--card,Canvas);border:1px solid var(--line,#b8c1ca);border-radius:12px;padding:.55rem .7rem}
+.interactive25 input,.interactive25 select{width:100%}.interactive25 button{font-weight:650;cursor:pointer}.interactive25 button:disabled{opacity:.58;cursor:not-allowed}
+.interactive25 :focus-visible{outline:2px solid currentColor;outline-offset:2px}.interactive25-actions{display:flex;flex-wrap:wrap;gap:.55rem}
+.interactive25-actions button:first-child{background:#15484e;color:#fff;border-color:#15484e}
+.interactive25-panel,.interactive25-pad{border:1px solid var(--line,#b8c1ca);padding:.8rem 1rem;border-radius:14px;overflow-wrap:anywhere}
+.interactive25-pad{min-height:44px;display:flex;align-items:center;border-style:dashed;cursor:text}
+.interactive25-hint{font-size:.92rem}.interactive25-result{font-size:1.22rem;font-weight:750}
+.interactive25-beats{display:flex;flex-wrap:wrap;gap:.4rem;margin:.75rem 0 .2rem}.interactive25-beats span{display:grid;place-items:center;min-width:2rem;height:2rem;border-radius:100%;border:1px solid var(--line,#b8c1ca);font-variant-numeric:tabular-nums}
+.interactive25-beats span[data-beat-active=true]{background:#15484e;color:#fff;border-color:#15484e;font-weight:800;outline:1px solid currentColor;outline-offset:-4px}
+.interactive25-keys{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.7rem;margin:0}.interactive25-keys dd{margin:.2rem 0 0;font-size:1.05rem;font-weight:700}
+@media(max-width:390px){.interactive25-controls{grid-template-columns:1fr}}

@@ -869,7 +869,7 @@ dataTool('spreadsheet-column-label','Spreadsheet column label','Convert a one-ba
 dataTool('spreadsheet-column-index','Spreadsheet column index','Convert an Excel-style column label A–XFD into a one-based index.','AA',s=>{const k=s.trim().toUpperCase();if(!/^[A-Z]{1,3}$/.test(k))throw Error('Enter a column label A–XFD.');const n=Array.from(k).reduce((a,c)=>a*26+c.charCodeAt(0)-64,0);if(n>16384)throw Error('Enter a column label A–XFD.');return String(n);});
 
 // Each table tool handles a distinct job and shares the existing quoted CSV parser.
-type TableFormat='csv'|'md'|'json'|'sql'|'jsonl';
+type TableFormat='csv'|'md'|'json'|'sql'|'jsonl'|'txt';
 function tableTool(slug:string,title:string,description:string,settings:string[],sample:string,run:Utility['run'],format:TableFormat='csv'){
  list.push({slug,title,description,category:'Data & spreadsheets',sample,label:'CSV with headers',run,table:{settings,format}});
 }
@@ -3937,6 +3937,63 @@ add('credit-weighted-gpa','Credit-Weighted GPA Calculator','Calculators','Combin
 add('placeholder-image-maker','Placeholder Image Maker','Design','Create an exact-size PNG with a solid background and an optional centered label. No source image is needed.','{"width":"640","height":"360","background":"#26334a","foreground":"#ffffff","label":"Product preview"}',async input=>JSON.stringify((await import('./raster-generator-b23.ts')).readRasterRecipe('placeholder-image-maker',input)));
 add('seeded-noise-texture','Seeded Noise Texture','Design','Generate a repeatable grayscale or transparent PNG noise tile. Save the seed to recreate the same pixels.','{"width":"128","height":"128","seed":"42","strength":"48","mode":"Opaque gray"}',async input=>JSON.stringify((await import('./raster-generator-b23.ts')).readRasterRecipe('seeded-noise-texture',input)));
 add('mesh-gradient-image','Mesh Gradient Image','Design','Blend independently placed color points into a soft PNG background. Control colors, positions and blending.','{"width":"640","height":"360","smoothness":"8","points":"0 12 #ef7589\\n95 20 #ffcd76\\n15 88 #674ad1\\n82 86 #4372d4"}',async input=>JSON.stringify((await import('./raster-generator-b23.ts')).readRasterRecipe('mesh-gradient-image',input)));
+
+function csvGroupOccurrenceNumber(source:string){
+ const {settings:[name,label],csv}=tableParts(source,2),{headers,rows}=boundedComparisonTable(csv);
+ const idx=headers.indexOf(name);
+ if(idx<0)throw Error('Match the group header exactly.');
+ if(!label.trim()||label.length>80||headers.includes(label)||/[\p{Cc}]/u.test(label))throw Error('Enter a new output header of 1–80 characters without control characters.');
+ if(!rows.length)throw Error('Add at least one data record.');
+ const count=new Map<string,number>();
+ return writeTable([...headers,label],rows.map(row=>{
+  const seq=(count.get(row[idx])??0)+1;
+  count.set(row[idx],seq);
+  return [...row,String(seq)];
+ }));
+}
+tableTool('csv-group-occurrence-number','CSV Group Occurrence Number','Append an independent occurrence number to each group without sorting records. Exact keys keep case, spaces and leading zeros; blank keys form their own group. Numbers follow input order, not rank or totals.',['Exact group header','New counter header'],'batch\noccurrence\nbatch,item\nA,pen\nB,pad\nA,clip',csvGroupOccurrenceNumber);
+
+function csvSpreadsheetTextPrefix(source:string){
+ const {settings:[names],csv}=tableParts(source,1),{headers,rows}=boundedComparisonTable(csv);
+ const chosen=new Set(comparisonColumns(headers,names));
+ if(!rows.length)throw Error('Add at least one data record.');
+ function prefix(cell:string){
+  const lead=cell.match(/^[\s\u200B-\u200D\u2060]*/u)?.[0]??'';
+  const rest=cell.slice(lead.length).trimEnd();
+  const symbol=rest[0]?.normalize('NFKC')??'';
+  return /[\t\r\n]/u.test(lead)||(/^[=+@-]$/u.test(symbol)&&!/^[-+]\d+(?:\.\d+)?$/u.test(rest))?"'"+cell:cell;
+ }
+ return writeTable(headers,rows.map(row=>row.map((value,i)=>chosen.has(i)?prefix(value):value)));
+}
+tableTool('csv-prefix-formula-like-cells','Prefix Formula-Like CSV Cells','Add a literal apostrophe before formula-like entries or leading tabs and line breaks in selected data columns. Leave plain signed decimals and other columns untouched. Headers are not modified. Import as Text and check the spreadsheet; the prefix is not a universal protection or a safety guarantee.',['Exact headers (comma-separated)'],'comment\nid,comment\n001,=1+1\n002,plain',csvSpreadsheetTextPrefix);
+
+function reverseJsonStringMap(source:string){
+ const root=inspectJsonTree(source);
+ if(root.kind!=='object'||!root.next.size)throw Error('Enter a nonempty flat JSON object.');
+ if(root.next.size>1000)throw Error('Use at most 1,000 entries.');
+ const entries=new Map<string,string>();
+ for(const [key,entry] of root.next){
+  if(entry.kind!=='string')throw Error('Every value must be a string. Nested objects, arrays and numbers are not supported.');
+  const value=String(entry.value);
+  if(entries.has(value))throw Error('Two entries have the same value. Remove repeated values before reversing the map.');
+  entries.set(value,key);
+ }
+ return '{\n'+[...entries].map(([key,value])=>'  '+JSON.stringify(key)+': '+JSON.stringify(value)).join(',\n')+'\n}';
+}
+list.push({slug:'reverse-json-string-map',title:'Reverse JSON String Map',category:'Data & spreadsheets',
+ description:'Swap the keys and string values in a flat JSON map. Reject repeated values and duplicate keys rather than overwriting a mapping. Keeps exact string spelling and source entry order; blank strings are allowed.',
+ label:'Flat JSON string map',sample:'{"small":"S","large":"L"}',run:reverseJsonStringMap,table:{settings:[],format:'json'}});
+
+for(const entry of [
+ {slug:'thread-splitter',title:'Thread Splitter',description:'Split a plain-text draft into numbered parts without cutting words. Enter a custom grapheme budget; platform-specific counting is not applied and nothing is posted.',label:'Draft',sample:'18\nAlpha beta gamma delta',key:'splitThread',settings:['Character budget per part'],format:'txt'},
+ {slug:'english-words-to-number',title:'English Words to Number',description:'Turn standard spelled-out cardinal numbers through trillions into exact digits, one per line. Supports signs, regular hyphens and fractional digits, but not currencies or arbitrary sentences.',label:'Number words',sample:'one hundred and five\nminus zero point zero five',key:'wordsToNumber',settings:[],format:'txt'},
+ {slug:'markdown-pipe-table-to-csv',title:'Markdown Pipe Table to CSV',description:'Convert one simple outer-pipe Markdown table into a spreadsheet-ready CSV. Keeps literal escaped pipes, treats inline formatting as text, and rejects formula-like nonnumeric cells.',label:'Markdown table',sample:'| SKU | Label |\n| --- | --- |\n| 001 | North \\| East |',key:'markdownTableCsv',settings:[],format:'csv'}
+] as const) list.push({slug:entry.slug,title:entry.title,description:entry.description,category:'Text',label:entry.label,sample:entry.sample,
+ run:async input=>(await import('./text-practical-b25.ts'))[entry.key](input),table:{settings:[...entry.settings],format:entry.format}});
+
+add('metronome','Online Metronome','Media','Hear evenly spaced clicks and see the current beat. Set a tempo from 30 to 260 BPM and accent the start of each bar.','{"bpm":"120","beats":"4"}',async input=>(await import('./interactive-b25.ts')).meterReport(input));
+add('frequency-sweep','Frequency Sweep Generator','Media','Play or download a quiet linear or logarithmic sound sweep as a mono WAV. No recording or uploads.','{"start":"200","end":"1200","duration":"4","curve":"Linear"}',async input=>(await import('./interactive-b25.ts')).sweepReport(input));
+add('keyboard-inspector','Keyboard Inspector','Developer','See the last key value, physical code, location and modifiers reported in a focused on-page test pad.','{"key":"A","code":"KeyA","location":0,"shiftKey":true}',async input=>(await import('./interactive-b25.ts')).keyReport(input));
 
 export const everydayTools:readonly Utility[]=list;
 export const everydayCategories=[...new Set(list.map(t=>t.category))];
