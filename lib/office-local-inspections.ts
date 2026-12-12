@@ -2078,3 +2078,132 @@ export async function powerpointAnimationFinder(input:Uint8Array){
  }
  return {slidesReviewed:parts.length,slides};
 }
+
+// Compare normalized decimal spellings to avoid silently changing a stored number
+// when a malformed or overly precise package cannot round-trip through a JS double.
+function storedDecimalKey(raw:string){
+ const [mantissa,exp]=raw.toLowerCase().split('e');
+ const neg=mantissa.startsWith('-');
+ const [whole,fraction='']=mantissa.replace(/^-/,'').split('.');
+ const coefficient=(whole+fraction).replace(/^0+/,'');
+ if(!coefficient)return '0';
+ const trimmed=coefficient.replace(/0+$/,'');
+ return (neg?'-':'')+trimmed+'e'+(Number(exp??0)-fraction.length+coefficient.length-trimmed.length);
+}
+/** Build a fresh standard workbook with no copied relationships, formulas, styles or private metadata. */
+export async function excelValuesOnlyCopy(input:Uint8Array){
+ const read=await packageReader(input);
+ await mainPart(read,'xl/workbook.xml','spreadsheetml.sheet.main');
+ const parts=await ordered(read,'xl/workbook.xml',x,'workbook','sheets','sheet','worksheet',/^xl\/worksheets\/sheet\d+\.xml$/);
+ const api=await import('xlsx');
+ const book=api.utils.book_new();
+ let total=0,textBudget=0,hidden=0,formulas=0;
+ let strings:string[]|undefined;
+ for(const {node,full} of parts){
+  const state=node.getAttribute('state')??'';
+  if(['hidden','veryHidden'].includes(state)){hidden++;continue;}
+  if(!['','visible'].includes(state))throw Error('Unsupported worksheet visibility setting.');
+  const name=node.getAttribute('name')??'';
+  if(!name||name.length>31||/[\\/\[\]*?:\x00-\x1f]/.test(name)||name.startsWith("'")||name.endsWith("'")||book.SheetNames.some(n=>n.toLowerCase()===name.toLowerCase()))
+   throw Error('Use unique, standard worksheet names.');
+  const worksheet=await read(full,x,'worksheet');
+  const sheet:import('xlsx').WorkSheet={};
+  const seenRows=new Set<number>(),seenCells=new Set<string>();
+  let maxRow=0,maxCol=0;
+  for(const row of children(exactlyOne(worksheet,x,'sheetData'),x,'row')){
+   const index=Number(row.getAttribute('r'));
+   if(!Number.isInteger(index)||index<1||index>2000||seenRows.has(index))throw Error('Use unique, explicit worksheet rows from 1 to 2,000.');
+   seenRows.add(index);
+   for(const cell of children(row,x,'c')){
+    if(++total>30000)throw Error('Choose a workbook with at most 30,000 visible stored cells.');
+    const address=cell.getAttribute('r')??'',match=/^([A-Z]{1,3})([1-9]\d{0,3})$/.exec(address);
+    const col=match?[...match[1]].reduce((n,b)=>n*26+b.charCodeAt(0)-64,0):0;
+    if(!match||Number(match[2])!==index||col<1||col>128||seenCells.has(address))throw Error('Use unique cell addresses within 128 columns.');
+    seenCells.add(address);
+    const kind=cell.getAttribute('t')??'n',f=children(cell,x,'f'),v=children(cell,x,'v'),inline=children(cell,x,'is');
+    if(f.length>1||v.length>1||inline.length>1||(inline.length>0&&v.length>0))throw Error('A worksheet cell has conflicting stored data.');
+    const raw=v[0]?.textContent??'';
+    if(f.length){
+     if(!v.length||(!raw&&kind!=='str'))throw Error('A formula has no cached value. Save a copy with the results present and try again.');
+     formulas++;
+    }
+    if(!v.length&&!inline.length)continue;
+    let result:import('xlsx').CellObject;
+    if(kind==='s'&&!f.length){
+     if(!strings){
+      const rels=await read('xl/_rels/workbook.xml.rels',pkg,'Relationships');
+      const matches=relationships(rels).filter(link=>link.type===rel+'/sharedStrings');
+      if(matches.length!==1||matches[0].mode!=='Internal'||!['sharedStrings.xml','/xl/sharedStrings.xml'].includes(matches[0].target))throw Error('A standard shared-string part is required.');
+      const list=children(await read('xl/sharedStrings.xml',x,'sst'),x,'si');
+      if(list.length>30000)throw Error('The shared-string table exceeds 30,000 entries.');
+      strings=list.map(officeString);
+     }
+     if(!/^\d{1,5}$/.test(raw)||Number(raw)>=strings.length)throw Error('Invalid shared-string index.');
+     result={t:'s',v:strings[Number(raw)]};
+    }else if(kind==='inlineStr'&&!f.length&&inline.length)result={t:'s',v:officeString(inline[0])};
+    else if(kind==='str'&&v.length)result={t:'s',v:raw};
+    else if(kind==='b'&&['0','1'].includes(raw))result={t:'b',v:raw==='1'};
+    else if(kind==='n'&&raw.length<=64&&scalarNumber.test(raw)){
+     const numeric=Number(raw);
+     if(!Number.isFinite(numeric)||storedDecimalKey(raw)!==storedDecimalKey(String(numeric)))
+      throw Error('A stored number cannot be copied without changing its precision.');
+     result={t:'n',v:numeric};
+    }else throw Error('Stored errors, dates in ISO text form, and unsupported cached cell types cannot be exported.');
+    if(typeof result.v==='string'){
+     textBudget+=result.v.length;
+     if(result.v.length>8000||textBudget>500000||/[\x00-\x08\x0b\x0c\x0e-\x1f]/.test(result.v))
+      throw Error('Use up to 8,000 characters per cell and 500,000 total.');
+    }
+    sheet[address]=result;maxRow=Math.max(maxRow,index);maxCol=Math.max(maxCol,col);
+   }
+  }
+  if(maxRow)sheet['!ref']=api.utils.encode_range({s:{r:0,c:0},e:{r:maxRow-1,c:maxCol-1}});
+  api.utils.book_append_sheet(book,sheet,name);
+ }
+ if(!book.SheetNames.length)throw Error('No visible worksheets were found.');
+ return {bytes:api.write(book,{type:'array',bookType:'xlsx',bookSST:true,compression:true}) as ArrayBuffer,
+  summary:`Preview: ${book.SheetNames.length} visible sheet(s) retained, ${hidden} hidden sheet(s) omitted, ${formulas} cached formula result(s) saved as values. Formatting, comments, links, charts, formulas and source file metadata are not copied. Numbers are stored without date or currency display formatting.`};
+}
+
+export async function wordEmbeddedImagesZip(input:Uint8Array){
+ const read=await packageReader(input);
+ await mainPart(read,'word/document.xml','wordprocessingml.document.main');
+ const document=await read('word/document.xml',w,'document');
+ const body=exactlyOne(document,w,'body');
+ const relationPart=await read('word/_rels/document.xml.rels',pkg,'Relationships',true);
+ const links=new Map((relationPart?relationships(relationPart):[]).map(link=>[link.id,link]));
+ const pictures=Array.from(body.getElementsByTagNameNS(a,'blip'));
+ if(pictures.length>100)throw Error('Use a Word document with at most 100 picture references.');
+ const selected=new Set<string>(),zip=new JSZip();let skippedLinked=0,skippedOther=0,duplicates=0;
+ const {auditPngMetadata}=await import('./png-metadata-audit.ts');
+ const {jpegDimensions}=await import('./office-b29.ts');
+ for(const node of pictures){
+  const embedded=node.getAttributeNS(rel,'embed'),linked=node.getAttributeNS(rel,'link');
+  if(linked){skippedLinked++;if(!embedded)continue;}
+  if(!embedded)continue;
+  const relation=links.get(embedded);
+  if(!relation||relation.type!==rel+'/image')throw Error('A drawing has a missing or unsupported picture relationship.');
+  if(relation.mode!=='Internal'){skippedLinked++;continue;}
+  const path=relation.target.startsWith('/')?relation.target.slice(1):'word/'+relation.target;
+  if(!/^word\/media\/[A-Za-z0-9_.-]{1,100}\.(png|jpe?g)$/i.test(path)){skippedOther++;continue;}
+  if(selected.has(path)){duplicates++;continue;}
+  if(selected.size===24)throw Error('Use at most 24 distinct embedded pictures.');
+  const bytes=await read.readBinary(path);
+  const png=/\.png$/i.test(path);
+  let dimensions:{width:number;height:number};
+  if(png){
+   const info=await auditPngMetadata(new File([bytes],'image.png'));
+   if(info.animationChunks)throw Error('Animated PNG pictures are not supported.');
+   dimensions=info;
+  }else{
+   if(bytes[0]!==255||bytes[1]!==216||bytes.at(-2)!==255||bytes.at(-1)!==217)throw Error('An embedded JPEG signature does not match its type.');
+   dimensions=jpegDimensions(bytes);
+  }
+  if(!dimensions.width||!dimensions.height||dimensions.width>8192||dimensions.height>8192||dimensions.width*dimensions.height>16000000)throw Error('An embedded picture exceeds 8,192 pixels per side or 16 million pixels.');
+  selected.add(path);
+  zip.file('image-'+String(selected.size).padStart(2,'0')+(png?'.png':'.jpg'),bytes);
+ }
+ if(!selected.size)throw Error('No supported embedded PNG or JPEG was found in the main body. Linked pictures were not retrieved.');
+ return {bytes:await zip.generateAsync({type:'arraybuffer',compression:'STORE'}),
+  summary:`Extracted ${selected.size} unique PNG/JPEG file(s) in first body-reference order. Skipped ${skippedLinked} linked reference(s), ${skippedOther} unsupported reference(s) and ${duplicates} repeats. Original image metadata remains in the copied bytes.`};
+}

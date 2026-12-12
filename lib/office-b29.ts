@@ -75,7 +75,7 @@ function imageKind(bytes:Uint8Array){
  if(bytes.length>=3&&bytes[0]===255&&bytes[1]===216&&bytes[2]===255)return 'jpeg';
  throw Error('Choose a still PNG or JPEG image.');
 }
-function jpegDimensions(b:Uint8Array){
+export function jpegDimensions(b:Uint8Array){
  let p=2;
  while(p+4<b.length){
   if(b[p++]!==0xff)break;
