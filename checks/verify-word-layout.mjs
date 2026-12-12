@@ -27,13 +27,23 @@ const opList=await probePage.getOperatorList(),imageId=opList.argsArray[opList.f
 assert.equal(typeof imageId,'string','Mixed fixture exposes a source-image reference');
 await probe.destroy();
 const originalGet=proto.get,originalResolve=proto.resolve,pendingImages=new Map();let delayedImageReads=0;
-proto.resolve=function(id,value){if(id===imageId&&value?.width===400){pendingImages.set(this,value);return;}return originalResolve.call(this,id,value);};
+// Register the callback and the decoded pixels independently. PDF.js can deliver
+// either first. Release the real pixels asynchronously only once both are ready.
+function delayImage(store, event) {
+ const entry={...pendingImages.get(store),...event};
+ if(!entry.requested||!entry.image){pendingImages.set(store,entry);return;}
+ pendingImages.delete(store);
+ delayedImageReads++;
+ queueMicrotask(()=>originalResolve.call(store,imageId,entry.image));
+}
+proto.resolve=function(id,value){
+ if(id===imageId&&value?.width===400){delayImage(this,{image:value});return;}
+ return originalResolve.call(this,id,value);
+};
 proto.get=function(id,callback){
- if(id===imageId&&callback&&pendingImages.has(this)){
-  const image=pendingImages.get(this);pendingImages.delete(this);delayedImageReads++;
-  queueMicrotask(()=>originalResolve.call(this,id,image));
- }
- return originalGet.call(this,id,callback);
+ const result=originalGet.call(this,id,callback);
+ if(id===imageId&&callback)delayImage(this,{requested:true});
+ return result;
 };
 let out;
 try{out=await convertWord(bytes,'mixed',{wordOCR:'off'},()=>{},undefined,4);}

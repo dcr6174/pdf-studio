@@ -33,7 +33,5 @@ body .lab-workspace,body .experiment-main,body .sketch-main,body .document-shell
 body .lab-workspace :is(.lab-panel,.lab-preview),body .everyday-editor .everyday-pane{border-radius:10px;border-color:var(--studio-rule)}
 body .file-manager .fm-heading,body .everyday-workspace-head,body .audio-heading{align-items:flex-start}
 body .everyday-page .everyday-directory-hero,body .public-directory{background-color:var(--studio-wash)}
-body .pdf-site-footer .footer-group h2{font-size:.87rem;letter-spacing:.025em}
-body .pdf-site-footer .footer-group a{ text-underline-offset:4px }
 body .guide-directory .guide-section-heading,body .blog-directory h1{letter-spacing:-.035em}
 .studio-header.studio-shared nav>a:hover,.navigation-drawer .drawer-site-links a:hover{background:var(--studio-wash)}

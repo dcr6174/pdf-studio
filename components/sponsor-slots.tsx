@@ -2,6 +2,7 @@
 import {ArrowRight, ArrowUpRight, Megaphone, X} from 'lucide-react';
 import {useState} from 'react';
 import Image from './browser-image';
+import {mailtoLink} from '@/lib/contact';
 import './sponsor-slots.css';
 
 // The homepage has eight bookable placements. Only show booked campaigns.
@@ -42,7 +43,7 @@ export function HomePromotion() {
       <span className="speakflew-art" aria-hidden="true"/>
       <span className="speakflew-try">Try now <ArrowRight size={18} aria-hidden="true"/></span>
     </a>
-    <a className="sponsor-invite" href="/contact#sponsorship">
+    <a className="sponsor-invite" href={mailtoLink('sponsorship')}>
       <Megaphone size={20} aria-hidden="true"/>
       <strong>Sponsor your product here</strong>
       <span>Reach 300K+ PDF Studio users.</span>

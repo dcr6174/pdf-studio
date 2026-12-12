@@ -49,17 +49,18 @@ STATE = """() => {
   const group = '.footer-group';
   const footerRect = footer.getBoundingClientRect();
   const deskRect = document.querySelector('.desk-library').getBoundingClientRect();
-  const targetHeights = [...footer.querySelectorAll('a,button')]
+  const targetHeights = [...footer.querySelectorAll('a,button,summary')]
     .filter(el => el.getBoundingClientRect().width > 0)
     .map(el => el.getBoundingClientRect().height);
   return {colors, footer: {
      height: footerRect.height,
      aligned: Math.abs(footerRect.left - deskRect.left) <= 1 && Math.abs(footerRect.right - deskRect.right) <= 1,
-     controls: targetHeights.length,
+     controls: footer.querySelectorAll('a,button').length,
+     collapsed: footer.querySelectorAll('details:not([open])').length,
      targetMin: Math.min(...targetHeights),
      rounded: parseFloat(cs('.pdf-site-footer','borderTopLeftRadius')) >= 18
     }, contrast: {
-     footerCardHeading: ratio(cs(group + ' h2',fg), cs(group,bg)),
+     footerCardHeading: ratio(cs('.footer-group h2, .footer-group summary',fg), cs(group,bg)),
      footerCardLink: ratio(cs(group + ' a',fg), cs(group,bg)),
      footerLegal: ratio(cs('.footer-bottom',fg), colors.footer),
      action: ratio(cs(button, fg), colors.action),
@@ -105,8 +106,8 @@ def test(browser, width):
             assert not data["overflow"], (width, mode, name)
             footer = data["footer"]
             assert footer["aligned"] and footer["rounded"], (width, mode, name, footer)
-            assert footer["controls"] >= 20 and footer["targetMin"] >= 44, (width, mode, name, footer)
-            assert footer["height"] < (660 if is_phone else 360), (width, mode, name, footer)
+            assert footer["controls"] == 22 and footer["collapsed"] == (4 if is_phone else 0) and footer["targetMin"] >= 44, (width, mode, name, footer)
+            assert footer["height"] < (445 if is_phone else 360), (width, mode, name, footer)
             for role, ratio in data["contrast"].items():
                 assert ratio >= 4.5, (width, mode, name, role, ratio)
             if (mode, name) in colors:
