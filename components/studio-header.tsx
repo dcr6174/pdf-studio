@@ -1,6 +1,6 @@
 'use client';
 import {useEffect,useState} from 'react';
-import {Search} from 'lucide-react';
+import {Search,FolderOpen} from 'lucide-react';
 import Link from '@/components/browser-link';
 import Image from '@/components/browser-image';
 import {ToolsMenu} from '@/components/tools-menu';
@@ -14,5 +14,25 @@ export function StudioHeader({onNavigate,disabled=false,shelf=false,owner=false,
  useEffect(()=>{const controller=new AbortController();fetch('/api/analytics/access',{credentials:'same-origin',cache:'no-store',signal:controller.signal}).then(r=>r.ok?r.json():{owner:false}).then(data=>setAuthenticatedOwner(typeof data==='object'&&data!==null&&'owner' in data&&data.owner===true)).catch(()=>{});return()=>controller.abort();},[]);
  const home=(e:React.MouseEvent<HTMLAnchorElement>)=>{if(!onNavigate||e.button!==0||e.metaKey||e.ctrlKey||e.shiftKey||e.altKey)return;e.preventDefault();onNavigate('home');};
  const wordmark=<><Image unoptimized className="wordmark-lockup lockup-light" src="/brand/pdf-studio-lockup-light-v9.svg" alt="PDF Studio" width="160" height="40"/><Image unoptimized className="wordmark-lockup lockup-dark" src="/brand/pdf-studio-lockup-v9.svg" alt="" aria-hidden="true" width="160" height="40"/></>;
- return <header className="studio-header studio-shared"><div className="studio-brand-row"><div className="studio-wordmark"><Link aria-label="PDF Studio home" aria-current={onFindTool?'page':undefined} href="/" onClick={home}>{wordmark}</Link></div><span className="studio-directory-control"><ToolsDrawer onSelect={onNavigate} disabled={disabled} {...history}/></span><div className="header-end">{authenticatedOwner&&<Link className="owner-header-link" href="/analytics">Owner</Link>}<AccentPicker/><ThemeToggle/>{onFindTool&&<button type="button" className="home-find-tool" onClick={onFindTool}><Search size={15} aria-hidden="true"/><span>Find a tool</span></button>}</div></div><nav id="studio-main-navigation" aria-label="Main navigation"><ToolsMenu onSelect={onNavigate} disabled={disabled}/><Link href="/#shelf" aria-current={shelf?'page':undefined} onClick={e=>{if(!onNavigate||e.button!==0||e.metaKey||e.ctrlKey||e.shiftKey||e.altKey)return;e.preventDefault();onNavigate('shelf');}}>My files</Link></nav></header>;
+ return <header className="studio-header studio-shared">
+   <div className="studio-brand-row">
+     <div className="studio-wordmark"><Link aria-label="PDF Studio home" aria-current={onFindTool?'page':undefined} href="/" onClick={home}>{wordmark}</Link></div>
+     <span className="studio-directory-control"><ToolsDrawer onSelect={onNavigate} disabled={disabled} {...history}/></span>
+     <div className="header-end">
+       {authenticatedOwner&&<Link className="owner-header-link" href="/analytics">Owner</Link>}
+       {onFindTool&&<button type="button" className="home-find-tool" aria-label="Find a tool" title="Find a tool (Ctrl / ⌘ K)" onClick={onFindTool}><Search size={20} aria-hidden="true"/></button>}
+       <AccentPicker/><ThemeToggle/>
+       <Link className="studio-files" href="/#shelf" aria-current={shelf?'page':undefined} aria-label="My files"
+        onClick={e=>{if(!onNavigate||e.button!==0||e.metaKey||e.ctrlKey||e.shiftKey||e.altKey)return;e.preventDefault();if(!disabled)onNavigate('shelf');}}>
+         <FolderOpen size={19} aria-hidden="true"/><span>My files</span>
+       </Link>
+     </div>
+   </div>
+   <nav id="studio-main-navigation" aria-label="Main navigation">
+     <ToolsMenu onSelect={onNavigate} disabled={disabled}/>
+     <Link href="/lab/image-studio">Image tools</Link>
+     <Link href="/utilities">Utilities</Link>
+     <Link href="/guides">Guides</Link>
+   </nav>
+ </header>;
 }

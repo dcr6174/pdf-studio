@@ -1,5 +1,6 @@
 'use client';
 
+import {StudioGlyph} from '@/components/studio-glyph';
 import {useEffect, useRef, useState} from 'react';
 import {ArrowLeft, Download, LockKeyhole, UploadCloud} from 'lucide-react';
 import Link from '@/components/browser-link';
@@ -106,7 +107,7 @@ export function AudioJoinWorkspace() {
   }
   return <main className="audio-page">
     <Link className="audio-back" href="/media"><ArrowLeft size={18} aria-hidden="true"/> Media Studio</Link>
-    <header className="audio-heading"><div><p className="audio-eyebrow">MEDIA STUDIO / AUDIO</p><h1>Join audio clips</h1><p>Arrange several clips, choose how they meet, and download one WAV.</p></div><span className="audio-local"><LockKeyhole size={16} aria-hidden="true"/> On your device</span></header>
+    <header className="audio-heading"><div><p className="audio-eyebrow">MEDIA STUDIO / AUDIO</p><StudioGlyph id={'audio-joiner'} category="media" size={46}/><h1>Join audio clips</h1><p>Arrange several clips, choose how they meet, and download one WAV.</p></div><span className="audio-local"><LockKeyhole size={16} aria-hidden="true"/> On your device</span></header>
     <div className="audio-grid">
       <section className="audio-panel">
         <h2>1. Add and arrange clips</h2>

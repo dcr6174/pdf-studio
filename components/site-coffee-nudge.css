@@ -4,3 +4,5 @@
 .site-coffee-nudge strong{font-size:.91rem;line-height:1.2;display:block;margin:3px 0 2px}.site-coffee-nudge p{font-size:.8rem;line-height:1.25;margin:0 0 3px}
 .site-coffee-nudge :is(a,button){min-height:44px;display:inline-flex;align-items:center;color:inherit;font:inherit;line-height:1.2}.site-coffee-nudge a{font-size:.84rem;font-weight:730;text-decoration:underline;text-underline-offset:.2em}.site-coffee-nudge button{width:44px;justify-content:center;border:0;background:transparent;border-radius:13px;cursor:pointer}.site-coffee-nudge :is(a,button):focus-visible{outline:2px solid var(--theme-accent,#7045dc);outline-offset:2px}
 @media(max-width:760px){body:has(.mobile-workspace-action,.iw-mobile-action) .site-coffee-nudge{inset-block-end:calc(75px + env(safe-area-inset-bottom,0px));}}
+/* A timed support link must never cover a document, export, or settings control. */
+body:has(.document-shell,.np-shell,.iw-root,.everyday-workspace,.audio-page,.planning-page,.biz-shell,.archive-page,.lab-workspace,.visual-workspace,.wm-hero,.wm-filebar,[data-export-workspace],dialog[open],.home-shell .hx-drop.has-file) .site-coffee-nudge {display:none}

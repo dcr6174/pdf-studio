@@ -1,4 +1,5 @@
 'use client';
+import {StudioGlyph} from '@/components/studio-glyph';
 import {useMemo,useState,useSyncExternalStore} from 'react';
 import {nativeSaveToDownloads} from '@/lib/app-bridge';
 import {purchaseOrderGuides} from '@/lib/purchase-order-guides';
@@ -46,7 +47,7 @@ export function BusinessDocumentWorkspace({slug}:{slug:BusinessSlug}){
  }
  return <main className="biz-shell">
   <Link className="biz-back" href="/business">← All business documents</Link>
-  <header className="biz-head"><p>PDF STUDIO / BUSINESS DOCUMENTS</p><h1>{doc.title}</h1><p>{doc.description} Your details stay on this device.</p></header>
+  <header className="biz-head"><p>PDF STUDIO / BUSINESS DOCUMENTS</p><StudioGlyph id={slug} category="business" size={46}/><h1>{doc.title}</h1><p>{doc.description} Your details stay on this device.</p></header>
   <div className="biz-layout">
    <form className="biz-form" noValidate onSubmit={e=>{e.preventDefault();if(!pending)void download();}}>
     <fieldset disabled={pending}>

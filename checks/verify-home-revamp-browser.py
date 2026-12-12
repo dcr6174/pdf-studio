@@ -71,15 +71,21 @@ def verify(browser):
     expect(page.get_by_role("heading", name="JSON key sorter", exact=True)).to_be_visible()
 
     home(page)
-    popular = page.get_by_role("region", name="Quick tools")
+    popular = page.get_by_role("region", name="Explore tools")
     favorite = popular.get_by_role("button", name="Save Merge PDFs as a favourite")
+    page.get_by_role("button", name="List view").click()
+    expect(popular.locator(".desk-cards")).to_have_attribute("data-view","list")
+    page.reload()
+    expect(popular.locator(".desk-cards")).to_have_attribute("data-view","list")
+    page.get_by_role("button", name="Grid view").click()
+    expect(popular.locator(".desk-cards")).to_have_attribute("data-view","grid")
     favorite.click()
     expect(popular.get_by_role("button", name="Remove Merge PDFs from favourites")).to_have_attribute("aria-pressed", "true")
     filters.select_option("favorites")
-    expect(page.get_by_role("region", name="Favorites").get_by_text("Merge PDFs", exact=True)).to_be_visible()
+    expect(page.get_by_role("region", name="Favourites").get_by_text("Merge PDFs", exact=True)).to_be_visible()
     page.reload()
     filters.select_option("favorites")
-    expect(page.get_by_role("region", name="Favorites").get_by_text("Merge PDFs", exact=True)).to_be_visible()
+    expect(page.get_by_role("region", name="Favourites").get_by_text("Merge PDFs", exact=True)).to_be_visible()
     b64 = base64.b64encode(sample.read_bytes()).decode("ascii")
     for action, file_name in [("paste", "sample-pasted.pdf"), ("drop", "sample-dropped.pdf")]:
         page.evaluate("""({encoded, action, name}) => {
@@ -144,7 +150,7 @@ def verify(browser):
         state = page.evaluate("""() => {
           const rect=(q)=>document.querySelector(q).getBoundingClientRect().toJSON();
           return {pageWidth:document.documentElement.clientWidth,scrollWidth:document.documentElement.scrollWidth,hero:rect('.desk-hero'),
-            sponsor:rect('.studio-sponsors'),study:rect('.conversion-shortcuts'),intro:rect('.desk-hero-left'),popular:rect('.desk-library'),
+            sponsor:rect('.studio-sponsors'),study:rect('.desk-art'),intro:rect('.desk-hero-copy h1 em'),popular:rect('.desk-library'),
             drop:rect('.hx-drop'),search:rect('.desk-search'),choose:rect('.hx-choose-pdf')};
         }""")
         assert state["scrollWidth"] <= state["pageWidth"]+1, state
@@ -154,14 +160,11 @@ def verify(browser):
         assert 44<=state["choose"]["height"] and state["choose"]["width"]<=190,state
         assert state["sponsor"]["top"] >= state["popular"]["bottom"]-1, state
         assert state["drop"]["bottom"] < state["popular"]["top"], state
-        if rails:
-            assert state["study"]["left"] >= state["intro"]["right"]-1, state
-        else:
-            assert state["study"]["top"] >= state["intro"]["bottom"]-1, state
-            if pixels==390:
-                assert state["choose"]["bottom"]<745,state
-                home(page)
-                save(page, "PDF-Studio-Homepage-Mobile.png")
+        assert state["study"]["left"] >= state["intro"]["right"]-1, state
+        if pixels==390:
+            assert state["choose"]["bottom"]<745,state
+            home(page)
+            save(page, "PDF-Studio-Homepage-Mobile.png")
         page.close()
 
 

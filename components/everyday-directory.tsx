@@ -1,9 +1,9 @@
 'use client';
 import {UtilityMark} from './utility-mark';
 import {useEffect,useMemo,useRef,useState} from 'react';
-import {ArrowDown,ArrowRight,ArrowUpRight,Layers3,LockKeyhole,Search,X} from 'lucide-react';
+import {ArrowDown,ArrowRight,Layers3,LockKeyhole,Search,X} from 'lucide-react';
 import Link from '@/components/browser-link';
-import {everydayCategories,everydayTools,getEverydayTool,isConversionCategory,searchEverydayTools,type Utility} from '@/lib/everyday-tools';
+import {everydayCategories,getEverydayTool,isConversionCategory,searchEverydayTools,type Utility} from '@/lib/everyday-tools';
 import {csvFieldCompare,zipManifestCompare} from '@/lib/local-comparisons-info';
 import {csvKeyReconcile} from '@/lib/csv-key-reconcile-info';
 import {linearBarcodeTool} from '@/lib/linear-barcode-info';
@@ -14,7 +14,7 @@ import {imageCompareTool} from "@/lib/image-compare-info";
 import {xlsxInventory} from '@/lib/xlsx-inventory-info';
 import {retailSheetTool} from '@/lib/retail-label-info';
 import {folderInspector} from '@/lib/folder-inspector';
-import {fileTools,searchFileTools} from '@/lib/file-tools';
+import {searchFileTools} from '@/lib/file-tools';
 import {scientificTool,searchScientificTool} from '@/lib/scientific-calculator';
 import {localDesignTools} from '@/lib/local-design-info';
 import './everyday-tools.css';
@@ -36,7 +36,7 @@ const featured=['premium-scientific-calculator','json-formatter','word-counter',
 const groups=['All','Text','Developer','Calculators','Statistics','Design','Dates & time','SEO & websites','Data & spreadsheets','Files','Network','Privacy & security','Unit conversions'];
 function ToolCard({tool:t}:{tool:Pick<Utility,'slug'|'title'|'description'|'category'>}){
  return <Link href={'/utilities/'+t.slug} className="everyday-card" data-kind={t.category}>
-  <div className="everyday-card-top"><UtilityMark slug={t.slug} title={t.title} category={t.category}/><ArrowUpRight size={17} aria-hidden="true"/></div>
+  <div className="everyday-card-top"><UtilityMark slug={t.slug} title={t.title} category={t.category}/></div>
   <span className="everyday-card-category">{t.category}</span><h3>{t.title}</h3><p>{t.description}</p>
  </Link>;
 }
@@ -55,19 +55,19 @@ export function EverydayDirectory(){
   <header className="everyday-hero">
    <div className="everyday-hero-content">
     <p className="everyday-eyebrow"><span className="everyday-live"/> PDF Studio / Utilities</p>
-    <h1 id="utility-title">The little tools<br className="everyday-hero-break"/> you need <em>every day.</em></h1>
-    <p>Format text, run calculations or convert a value. Everything runs right here in your browser.</p>
+    <h1 id="utility-title">Everyday <em>utilities</em></h1>
+    <p>Format text, calculate values and convert units in your browser.</p>
     <div className="everyday-search">
      <Search size={22} aria-hidden="true"/>
      <input ref={search} aria-label="Search utilities" type="search" value={query} onChange={e=>{setQuery(e.target.value);setPage(0);}} placeholder="Try JSON, GST or kilograms"/>
      {query?<button aria-label="Clear search" type="button" onClick={()=>{setQuery('');setPage(0);search.current?.focus();}}><X size={18}/></button>:null}
     </div>
-    <p className="everyday-hero-note"><LockKeyhole size={15} aria-hidden="true"/> No uploads or sign-ups <span aria-hidden="true">·</span> {everydayTools.length+fileTools.length+metadataTools.length+localDesignTools.length+1} tools and presets</p>
+    <p className="everyday-hero-note"><LockKeyhole size={15} aria-hidden="true"/> No uploads or sign-ups <span aria-hidden="true">·</span> Runs on this device</p>
    </div>
    <div className="everyday-orbit" aria-hidden="true"><span/><span/><span/><b><Layers3/></b></div>
   </header>
   <section>
-   <div className="everyday-section-head"><div><p className="everyday-kicker">Tool directory</p><h2 id="utility-results" tabIndex={-1} ref={results}>{query.trim()?'Search results':'Find a tool'}</h2></div><p className="everyday-result-count" role="status">{shown.length} {shown.length===1?'result':'results'}{shown.length>pageSize?' · '+(current*pageSize+1)+'–'+Math.min((current+1)*pageSize,shown.length):''}</p></div>
+   <div className="everyday-section-head"><div><h2 id="utility-results" tabIndex={-1} ref={results}>{query.trim()?'Search results':'Find a tool'}</h2></div><p className="everyday-result-count" role="status">{shown.length} {shown.length===1?'result':'results'}{shown.length>pageSize?' · '+(current*pageSize+1)+'–'+Math.min((current+1)*pageSize,shown.length):''}</p></div>
    <div className="everyday-filters" role="group" aria-label="Utility categories">{groups.map(c=><button type="button" key={c} aria-pressed={c===group} onClick={()=>select(c)}>{c}</button>)}</div>
    {group==='Unit conversions'&&<label className="everyday-unit-filter">Measurement type <select value={unit} onChange={e=>{setUnit(e.target.value);setPage(0);}}><option value="All">All measurements</option>{everydayCategories.filter(isConversionCategory).map(c=><option key={c}>{c}</option>)}</select></label>}
    <div className="everyday-grid">{visible.map(t=><ToolCard key={t.slug} tool={t}/>)}</div>

@@ -1,3 +1,4 @@
+import {StudioGlyph} from '@/components/studio-glyph';
 import Link from '@/components/browser-link';
 import {SiteFrame} from '@/components/site-frame';
 import {RentReceiptWorkspace} from '@/components/rent-receipt-workspace';
@@ -9,7 +10,7 @@ export const metadata=pageMeta('/business/rent-receipt',rentReceiptTool.title+' 
 export default function RentReceiptPage(){
  return <SiteFrame><main className="biz-shell">
   <Link className="biz-back" href="/business">All business documents</Link>
-  <header className="biz-head"><p>PDF STUDIO / BUSINESS DOCUMENTS</p><h1>{rentReceiptTool.title}</h1><p>{rentReceiptTool.description}</p></header>
+  <header className="biz-head"><p>PDF STUDIO / BUSINESS DOCUMENTS</p><StudioGlyph id="rent-receipt" category="business" size={46}/><h1>{rentReceiptTool.title}</h1><p>{rentReceiptTool.description}</p></header>
   <RentReceiptWorkspace/>
   <nav className="biz-links" aria-label="Rent receipt guides">{rentReceiptGuides.map(guide=><Link key={guide.slug} href={'/business/rent-receipt/guides/'+guide.slug}>{guide.title}</Link>)}</nav>
  </main></SiteFrame>;

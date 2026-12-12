@@ -1,0 +1,222 @@
+:root {--page-edge:max(clamp(18px,5.5vw,100px),calc((100% - 1220px)/2))}
+@media(max-width:680px){:root{--page-edge:clamp(15px,4vw,24px)}}
+html body header.studio-header.studio-shared {
+  display:flex;align-items:center;background:var(--card);border-bottom:1px solid var(--border);
+  box-shadow:none;padding-inline:var(--page-edge);color:var(--foreground);gap:clamp(16px,2.8vw,50px);
+}
+html body header.studio-header.studio-shared .studio-wordmark {position:static;order:0;flex:none}
+html body header.studio-header.studio-shared .header-end {gap:4px}
+html body header.studio-header.studio-shared .header-end :is(button.theme-toggle,.home-find-tool) {
+  display:grid;place-items:center;min-width:44px;height:44px;background:transparent;border:none;
+  border-radius:50%;color:var(--foreground);padding:0;
+}
+html body header.studio-header.studio-shared .header-end :is(button.theme-toggle,.home-find-tool):hover {background:var(--soft)}
+header.studio-header .header-end .studio-files {
+  display:inline-flex;align-items:center;justify-content:center;gap:9px;margin-left:10px;
+  padding:0 18px;min-height:44px;background:var(--foreground);color:var(--card);border-radius:12px;
+  text-decoration:none;font-weight:650;font-size:.95rem;white-space:nowrap;
+}
+header.studio-header .header-end .studio-files:hover {background:var(--primary);color:var(--primary-foreground)}
+@media(min-width:1100px) {
+  html body header.studio-header.studio-shared .studio-brand-row {display:contents}
+  html body header.studio-header.studio-shared .studio-directory-control {margin-left:clamp(4px,1vw,24px)}
+  html body header.studio-header.studio-shared>nav {border:0;padding:0;gap:clamp(18px,2.4vw,38px);white-space:nowrap}
+  html body header.studio-header.studio-shared>nav>a,
+  html body header.studio-header.studio-shared .tools-trigger,
+  html body header.studio-header.studio-shared .navigation-drawer-trigger {
+    color:var(--foreground);border:0;background:none;font-size:.96rem;font-weight:600;
+    display:inline-flex;align-items:center;gap:7px;padding:0;min-height:44px;
+  }
+  html body header.studio-header.studio-shared>nav>a:hover,
+  html body header.studio-header.studio-shared :is(.tools-trigger,.navigation-drawer-trigger):hover {color:var(--primary)}
+  html body header.studio-header.studio-shared .drawer-trigger-label {display:inline-flex;align-items:center;gap:8px;font:inherit}
+  .studio-header.studio-shared .navigation-drawer-trigger>svg {display:none}
+  html body header.studio-header.studio-shared .tools-panel {
+    inset-inline:var(--page-edge)!important;border-radius:20px;box-shadow:0 20px 75px #0e0c2a26;
+  }
+}
+@media(max-width:1099px) {
+  html body header.studio-header.studio-shared {padding-inline:max(12px,env(safe-area-inset-left))}
+  html body header.studio-header.studio-shared .studio-brand-row {justify-content:initial;gap:0}
+  html body header.studio-header.studio-shared .studio-directory-control {order:3;margin:0}
+  html body header.studio-header.studio-shared .header-end {margin-inline-start:auto!important;gap:0}
+  html body header.studio-header.studio-shared .navigation-drawer-trigger {background:none;border:0;width:44px;padding:0;justify-content:center}
+  .studio-header .drawer-trigger-label {display:none}
+}
+@media(max-width:620px) {
+  header.studio-header .header-end .studio-files {min-width:44px;padding:0;margin:0;color:var(--foreground);background:none}
+  header.studio-header .studio-files span,html body header.studio-header.studio-shared .header-end .home-find-tool {display:none}
+  html body header.studio-header.studio-shared .studio-wordmark {flex:0 1 130px;min-width:0}
+  html body header.studio-header.studio-shared img.wordmark-lockup {max-width:100%;width:130px}
+}
+@media(max-width:420px) {
+  header.studio-header .header-end:has(.owner-header-link) .studio-files {display:none}
+  html body header.studio-header.studio-shared {padding-inline:10px 5px}
+}
+
+/* Primary tool entry. Leave loaded document geometry and native app docks alone. */
+:root {--primary-foreground:#fff;--surface-shadow:0 3px 8px #15133605,0 12px 26px -21px #30267924}
+html body .studio-shell:is(.empty-tool,.np-shell):has(.tool-drop) {
+  background:radial-gradient(ellipse at 50% 0%,color-mix(in srgb,var(--primary) 9%,transparent),transparent 56%),var(--background);
+}
+html body .studio-shell:is(.empty-tool,.np-shell):has(.tool-drop)>.content {
+  min-height:0;padding-block:clamp(26px,4vw,60px) clamp(40px,6vw,80px)!important;
+}
+html body .studio-shell:is(.empty-tool,.np-shell):has(.tool-drop) .tool-heading {
+  display:block;text-align:center;margin:0 auto 28px;padding:0;border:none;
+}
+html body .studio-shell:is(.empty-tool,.np-shell):has(.tool-drop) .tool-heading h1 {
+  font:700 clamp(2rem,3.5vw,3rem)/1.12 var(--font-display);letter-spacing:-.038em;
+  color:var(--foreground);margin:0 0 9px;
+}
+html body .studio-shell:is(.empty-tool,.np-shell):has(.tool-drop) .tool-heading p {color:var(--muted);font-size:1.05rem;margin:0 auto;max-width:52ch}
+html body .studio-shell button.dropzone.tool-drop {
+  position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;
+  padding:clamp(28px,4vw,52px) 20px;width:min(100%,780px);min-height:320px;
+  border-radius:26px;border:1.5px dashed color-mix(in srgb,var(--primary) 46%,var(--border));
+  color:var(--foreground);background:var(--card);box-shadow:0 0 0 7px color-mix(in srgb,var(--card) 60%,transparent),0 14px 50px #3218750c;
+}
+html body .studio-shell button.dropzone.tool-drop:is(:hover,.is-drag) {border-color:var(--primary);background:var(--studio-wash)}
+html body .studio-shell .tool-drop h2 {font:700 1.5rem/1.3 var(--font-display);letter-spacing:-.024em;color:var(--foreground);margin:6px 0 0}
+html body .studio-shell .tool-drop p {color:var(--muted);font-size:1rem;margin:0;line-height:1.5}
+html body .studio-shell button.dropzone.tool-drop>span.primary {
+  gap:10px;width:auto;min-width:min(220px,100%);min-height:52px;border-radius:14px;
+  font-size:1.02rem;box-shadow:0 6px 14px -6px color-mix(in srgb,var(--primary) 44%,transparent);margin:12px auto 4px;
+}
+html body .studio-shell .tool-drop small {font-size:.875rem;color:var(--muted);line-height:1.5}
+@media(max-width:680px){
+  html body .studio-shell:is(.empty-tool,.np-shell):has(.tool-drop) .tool-heading {margin-bottom:23px}
+  html body .studio-shell button.dropzone.tool-drop {width:calc(100% - 14px);margin-inline:auto;min-height:0}
+  html body .studio-shell .tool-drop .studio-glyph {width:62px;height:62px}
+  html body .studio-shell .tool-drop h2 {font-size:1.25rem}
+  html body .studio-shell .tool-drop p {font-size:.95rem}
+}
+
+/* Shared editorial rhythm for category indexes and standalone tools. */
+html body :is(.everyday-page,.audio-page,.planning-page,.biz-shell,.archive-page):has(:is(.everyday-directory,.audio-directory,.planning-directory,.biz-directory,.archive-directory)),
+html body main.tool-instructions.tools-directory-page {
+  width:auto;max-width:none;margin:0 var(--page-edge);padding:28px 0 48px;box-shadow:none;background:transparent;border:none;
+}
+html body :is(.tools-directory-page .pdf-directory-intro,.creative-hub-main>header,.everyday-page .everyday-hero,
+  .audio-heading,.archive-head,.planning-head,.biz-head,.everyday-workspace-head,.fm-heading,.guides-hero) {
+  padding:clamp(22px,2.6vw,40px);margin-block:0 24px;
+  color:var(--foreground);background:linear-gradient(108deg,var(--studio-wash),color-mix(in srgb,var(--primary) 13%,var(--card)));
+  border:1px solid var(--studio-rule);border-radius:22px;box-shadow:none;max-width:none;
+}
+html body :is(.tools-directory-page .pdf-directory-intro,.creative-hub-main>header,.everyday-page .everyday-hero,
+  .audio-heading,.archive-head,.planning-head,.biz-head,.everyday-workspace-head,.fm-heading,.guides-hero) h1 {
+  font:700 clamp(2rem,3.4vw,3rem)/1.13 var(--font-display);letter-spacing:-.035em;
+  margin:4px 0 8px;color:var(--foreground);text-wrap:balance;background:none;-webkit-text-fill-color:currentColor;
+}
+html body :is(.tools-directory-page .pdf-directory-intro,.creative-hub-main>header,.everyday-page .everyday-hero,
+  .audio-heading,.archive-head,.planning-head,.biz-head,.everyday-workspace-head,.fm-heading,.guides-hero) h1+p {
+  color:var(--muted);font-size:1rem;line-height:1.56;margin-block:0;max-width:65ch;
+}
+html body :is(.everyday-workspace-head,.planning-head,.audio-heading,.archive-head,.biz-head) .studio-glyph {
+  float:left;margin:4px 15px 4px 0;
+}
+html body :is(.everyday-workspace-head,.planning-head,.audio-heading,.archive-head,.biz-head) .studio-glyph+h1 {font-size:clamp(1.7rem,2.7vw,2.35rem)}
+html body :is(.everyday-workspace-head,.planning-head,.audio-heading,.archive-head,.biz-head) .studio-glyph+h1+p {clear:both;padding-top:6px}
+html body .everyday-page {
+  --ek-accent:var(--primary);--ek-border:var(--border);--ek-panel:var(--card);--ek-muted:var(--muted);
+  --ek-wash:var(--studio-wash);--ek-text:var(--foreground);--ek-output:var(--studio-wash);
+}
+html body .everyday-page .everyday-hero {min-height:0}
+html body .everyday-page .everyday-hero h1 em {color:var(--primary);font-style:normal}
+.everyday-page .everyday-orbit {transform:scale(.72)}
+html body .everyday-page .everyday-search {margin-top:20px;border-radius:14px;box-shadow:var(--surface-shadow)}
+html body .everyday-page .everyday-hero-note {font-size:.875rem}
+html body :is(.everyday-page .everyday-filters,.guide-filters,.studio-media-filters,.tools-directory-page .filters) button {
+  border:1px solid var(--border);border-radius:24px;background:var(--card);color:var(--foreground);
+  min-height:42px;padding-inline:15px;font-size:.9rem;font-weight:550;
+}
+html body :is(.everyday-page .everyday-filters,.guide-filters,.studio-media-filters,.tools-directory-page .filters) button:is([aria-pressed=true],.selected) {
+  color:var(--primary-foreground);background:var(--primary);border-color:var(--primary);
+}
+html body .everyday-page .everyday-section-head h2 {font:700 1.8rem/1.22 var(--font-display);letter-spacing:-.03em}
+html body :is(.everyday-card,.audio-card,.planning-card,.biz-card,.archive-directory>a,.guide-cards .guide-card,
+  .guides-popular-grid .guide-card,.native-blog-card,.creative-tool-grid>a,.image-hub-tool,.fm-item,.lab-home .lh-card,
+  .tools-directory-page .tools-directory .tool-grid .tool-card) {
+  border:1px solid var(--border);border-radius:18px;background:var(--card);box-shadow:var(--surface-shadow);
+  padding:20px;gap:12px;min-width:0;text-decoration:none;color:var(--foreground);
+}
+html body :is(.everyday-card,.audio-card,.planning-card,.biz-card,.archive-directory>a,.guide-cards .guide-card,
+  .guides-popular-grid .guide-card,.native-blog-card,.creative-tool-grid>a,.image-hub-tool,.fm-item,.lab-home .lh-card,
+  .tools-directory-page .tools-directory .tool-grid .tool-card):is(:hover,:focus-visible) {
+  border-color:color-mix(in srgb,var(--primary) 44%,var(--border));box-shadow:0 8px 24px #3011770d;
+}
+html body :is(.everyday-card,.audio-card,.planning-card,.biz-card,.archive-directory>a,.guide-cards .guide-card,
+  .creative-tool-grid>a,.image-hub-tool,.lab-home .lh-card) :is(h3,h2,strong) {
+  color:var(--foreground);font:700 1.16rem/1.25 var(--font-display);letter-spacing:-.02em;
+}
+html body :is(.everyday-card,.audio-card,.planning-card,.biz-card,.archive-directory>a,.guide-cards .guide-card,
+  .creative-tool-grid>a,.image-hub-tool,.lh-card) p {color:var(--muted);font-size:.94rem;line-height:1.54}
+html body :is(.audio-panel,.everyday-pane,.fm-controls,.visual-settings,.planning-panel,.archive-panel,
+  .np-card,.lab-panel,.lab-preview,.fm-empty,.biz-panel) {
+  border:1px solid var(--border);border-radius:18px;box-shadow:var(--surface-shadow);background:var(--card)
+}
+html body .fm-empty {margin-block:22px;padding:52px 20px;background:var(--studio-wash);border-style:dashed}
+html body .fm-empty svg {color:var(--primary)}
+html body .tools-directory-page .tools-directory {max-width:none}
+html body .tools-directory-page .tools-directory .dir-bar {display:flex;float:right;margin:0}
+html body .tools-directory-page .tools-directory [role=status] {display:flex;align-items:center;min-height:44px;margin:12px 0 0}
+html body .tools-directory-page .tools-directory .directory-category {clear:both}
+html body .tools-directory-page .tools-directory .directory-category h2 {font-size:1.35rem;color:var(--foreground);margin:10px 0}
+html body .tools-directory-page .tools-directory .tool-grid {gap:16px}
+html body .tools-directory-page .tools-directory .tool-grid .tool-card {display:grid;grid-template-columns:auto minmax(0,1fr);grid-template-areas:"i t" "d d";align-items:center}
+html body .tools-directory-page .tools-directory .tool-card .tool-icon {height:44px;width:44px;background:none}
+html body .tools-directory-page .tools-directory .tool-card b {font:700 1.12rem/1.27 var(--font-display);color:var(--foreground);align-self:center}
+html body .tools-directory-page .tools-directory .tool-card p {display:block;white-space:normal;font-size:.92rem;line-height:1.46;color:var(--muted)}
+.pdf-directory-more {display:flex;gap:10px 24px;flex-wrap:wrap;margin:30px 0}
+html body :is(.lab-image-hub,.lab-creative-hub) {background:var(--background);color:var(--foreground)}
+html body .lab-image-hub .image-hub-hero {min-height:0;isolation:isolate;background:linear-gradient(120deg,#2a2458,#543ba4 72%,#755dd2);padding:clamp(26px,3vw,44px);border-radius:24px;margin-top:0}
+html body .lab-image-hub .image-hub-hero h1 {font-size:clamp(2.25rem,4vw,3.4rem);margin:10px 0;letter-spacing:-.035em}
+html body .lab-image-hub .image-hub-hero h1 em {color:#ded3ff}
+html body .lab-image-hub .image-hub-visual {transform:scale(.82);min-height:0;height:240px}
+html body .lab-image-hub .image-hub-cta {background:#fff;color:#3c2887}
+html body .lab-image-hub .image-hub-popular {margin-block:24px}
+html body .lab-image-hub .image-hub-heading {margin-block:28px}
+html body .lab-image-hub .image-hub-tool {justify-content:flex-start}
+html body .lab-image-hub .image-hub-section-head :is(h3,p),html body .lab-image-hub .image-hub-heading :is(h2,p) {color:var(--foreground)}
+html body .iw-root .iw-header {background:#1d1935;border-color:#393351}
+html body .iw-root .iw-picker-trigger .studio-glyph {overflow:visible;max-width:none;flex:none}
+html body .iw-root .iw-stage:has(.iw-empty) {background:radial-gradient(ellipse at center,#faf9ff,#edebfa)}
+html body .iw-root .iw-empty p {color:#555d73}
+html body .iw-root .iw-empty .iw-eyebrow {font-size:.75rem;letter-spacing:.09em;color:#5946ae}
+html body .iw-root button.iw-primary {background:#6540d3;border-radius:13px}
+html body .iw-root .iw-empty-art {filter:saturate(1.8)}
+html body .iw-root .iw-panel {box-shadow:-2px 0 22px #27177309}
+html body .iw-root .iw-tool-list a {gap:12px}
+html body .iw-root .iw-tool-list a>span:nth-child(2) {flex:1}
+@media(max-width:680px) {
+  html body :is(.audio-heading,.planning-head,.biz-head,.archive-head,.everyday-workspace-head,.fm-heading,.everyday-page .everyday-hero,.guides-hero) {padding:20px 16px;border-radius:17px}
+  html body :is(.everyday-workspace-head,.planning-head,.audio-heading,.archive-head,.biz-head) .studio-glyph {margin:0 12px 0 0;width:36px;height:36px}
+  html body .lab-image-hub .image-hub-visual {display:none}
+  html body :is(.everyday-card,.audio-card,.planning-card,.biz-card,.archive-directory>a,.guide-cards .guide-card,.image-hub-tool,.creative-tool-grid>a) {padding:16px}
+  html body .iw-root .iw-picker-trigger .studio-glyph {display:none}
+  html body header.studio-header.studio-shared .header-end button.home-find-tool {display:none}
+  html body header.studio-header.studio-shared .studio-brand-row>.header-end {gap:0}
+}
+@media(max-width:360px) {
+  html body header.studio-header.studio-shared .header-end .studio-files {display:none}
+}
+html body .studio-header .tools-panel .menu-tool-icon {background:none;border:0}
+.library-tool a {gap:10px}
+html body .everyday-page .everyday-card {gap:7px}
+html body .everyday-page .everyday-card p {display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:3;overflow:hidden}
+html body .everyday-page .everyday-card h3 {margin:0;overflow-wrap:anywhere}
+html body .everyday-page .everyday-card-category {margin:5px 0 0}
+@media(max-width:680px) {
+  html body .everyday-directory .everyday-filters {flex-wrap:nowrap;overflow:auto;padding:3px;scrollbar-width:thin}
+  html body .everyday-directory .everyday-filters button {flex:none}
+  html body .everyday-page .everyday-section-head {flex-wrap:wrap;gap:6px}
+  html body .everyday-page .everyday-result-count {font-size:.86rem}
+  html body .everyday-page .everyday-card h3 {font-size:1rem}
+  html body .everyday-page .everyday-card p {font-size:.875rem}
+  html body .everyday-page .everyday-card {padding:13px}
+  html body .everyday-page .everyday-hero-note {display:none}
+  html body .pdf-site-footer.pdf-site-footer .footer-columns {grid-template-columns:repeat(2,minmax(0,1fr));gap:22px 12px}
+  html body .pdf-site-footer.pdf-site-footer .footer-group {align-items:flex-start}
+  html body .pdf-site-footer.pdf-site-footer .footer-group h2 {text-align:left;padding-left:10px}
+  html body .pdf-site-footer.pdf-site-footer .footer-group>:is(a,button) {text-align:left;justify-content:flex-start;padding:8px 10px}
+}

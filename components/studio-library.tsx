@@ -1,5 +1,6 @@
 'use client';
 import {useState} from 'react';
+import {StudioGlyph} from './studio-glyph';
 import {Star} from 'lucide-react';
 import {homeTools, findHomeTools, type HomeTool} from '@/lib/home-catalog';
 import {getFavourites,toggleFavourite} from '@/lib/favourite-tools';
@@ -15,7 +16,7 @@ export function StudioLibrary({query,onSelect,disabled,close}:{query:string;onSe
       if(disabled){e.preventDefault();return;}
       if(t.pdfId&&onSelect){e.preventDefault();onSelect(t.pdfId);}
       close();
-    }}>{t.title}</a>
+    }}><StudioGlyph id={t.pdfId??t.href.split('/').at(-1)!} category={t.collection} size={30}/>{t.title}</a>
     <button type="button" aria-label={'Favourite '+t.title} aria-pressed={saved.includes(key(t))} onClick={()=>setSaved(toggleFavourite(key(t)))}><Star size={17}/></button>
   </div>;
   return <section className="drawer-library"><h2>{query.trim()?'Matching tools':'Favourites'}</h2>

@@ -1,3 +1,4 @@
+import {StudioGlyph} from '@/components/studio-glyph';
 import Link from '@/components/browser-link';
 import {SiteFrame} from '@/components/site-frame';
 import {SalarySlipWorkspace} from '@/components/salary-slip-workspace';
@@ -9,7 +10,7 @@ export const metadata=pageMeta('/business/salary-slip',salarySlipTool.title+' â€
 export default function SalarySlipPage(){
  return <SiteFrame><main className="biz-shell">
   <Link className="biz-back" href="/business">All business documents</Link>
-  <header className="biz-head"><p>PDF STUDIO / BUSINESS DOCUMENTS</p><h1>{salarySlipTool.title}</h1><p>{salarySlipTool.description}</p></header>
+  <header className="biz-head"><p>PDF STUDIO / BUSINESS DOCUMENTS</p><StudioGlyph id="salary-slip" category="business" size={46}/><h1>{salarySlipTool.title}</h1><p>{salarySlipTool.description}</p></header>
   <SalarySlipWorkspace/>
   <nav className="biz-links" aria-label="Salary slip guides">{salarySlipGuides.map(guide=><Link key={guide.slug} href={'/business/salary-slip/guides/'+guide.slug}>{guide.title}</Link>)}</nav>
  </main></SiteFrame>;

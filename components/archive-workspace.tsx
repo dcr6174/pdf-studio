@@ -1,5 +1,6 @@
 'use client';
 
+import {StudioGlyph} from '@/components/studio-glyph';
 import {useEffect,useRef,useState} from 'react';
 import {Archive,Download,FilePlus2,Folder,LockKeyhole} from 'lucide-react';
 import Link from '@/components/browser-link';
@@ -70,7 +71,7 @@ export function ArchiveWorkspace({slug}:{slug:ArchiveSlug}){
 
  return <main className="archive-page">
   <Link href="/archives" className="archive-back">← ZIP and file tools</Link>
-  <header className="archive-head"><div><p className="archive-kicker">PDF Studio / Files</p><h1>{t.title}</h1><p>{t.description}</p></div><span><LockKeyhole size={16} aria-hidden="true"/> No uploads</span></header>
+  <header className="archive-head"><div><p className="archive-kicker">PDF Studio / Files</p><StudioGlyph id={t.slug} category="archives" size={46}/><h1>{t.title}</h1><p>{t.description}</p></div><span><LockKeyhole size={16} aria-hidden="true"/> No uploads</span></header>
   <section className="archive-intake" aria-label={browse?'Choose ZIP':'Choose files'} aria-busy={busy} onDragOver={e=>e.preventDefault()} onDrop={e=>{e.preventDefault();void choose(Array.from(e.dataTransfer.files));}}>
    <input ref={picker} type="file" hidden accept={browse?'.zip,application/zip':undefined} multiple={!browse} onChange={e=>{void choose(Array.from(e.target.files??[]));e.target.value='';}}/>
    <button className="archive-pick" type="button" onClick={()=>picker.current?.click()} disabled={busy}><FilePlus2 size={24} aria-hidden="true"/><strong>{browse?(zip?'Choose another ZIP':'Choose ZIP'):(files.length?'Choose different files':'Choose files')}</strong></button>

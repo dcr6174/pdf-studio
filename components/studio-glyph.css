@@ -1,0 +1,31 @@
+span.studio-glyph {
+  --tone:hsl(var(--hue) 83% 53%);
+  --deep:hsl(var(--hue) 78% 42%);
+  display:inline-block;position:relative;vertical-align:middle;flex:none;
+  width:var(--glyph-size);height:var(--glyph-size);isolation:isolate;
+  color:white;line-height:1;
+}
+.studio-glyph .art-sheet,.studio-glyph .art-face {
+  display:grid;place-items:center;position:absolute;border-radius:21%;
+  box-shadow:0 2px 3px hsl(var(--hue) 75% 33% / .13), inset 0 1px 1px #ffffff61;
+}
+.studio-glyph .art-sheet {
+  top:4%;left:7%;width:71%;height:84%;transform:rotate(-12deg);
+  background:linear-gradient(150deg,hsl(var(--hue) 100% 91%),hsl(var(--hue) 96% 74%));
+}
+.studio-glyph .art-face {
+  bottom:5%;right:4%;width:74%;height:84%;
+  background:linear-gradient(155deg,hsl(var(--hue) 96% 70%) 0%,var(--tone) 64%,var(--deep));
+  color:white;overflow:hidden;
+}
+.studio-glyph .art-face::before {
+  content:'';position:absolute;right:0;top:0;width:32%;height:28%;
+  background:linear-gradient(45deg,#fff6 50%,#fffb 51%);border-bottom-left-radius:35%;
+}
+html body .studio-glyph .art-face svg {width:68%;height:64%;color:white;transform:translateY(8%);stroke:currentColor}
+.studio-glyph .art-face strong {font:bold calc(var(--glyph-size)*.45)/1 Arial,sans-serif;color:#fff;transform:translateY(10%)}
+.studio-glyph:is([data-art=word],[data-art=xlsx],[data-art=sheet],[data-art=pptx],[data-art=docx]) .art-sheet {
+  background:linear-gradient(155deg,#ffad9e,#ff383f 75%);width:76%;
+}
+.studio-glyph[data-art=split] .art-face {background:linear-gradient(155deg,#ffbd67,#ff7b22 70%,#eb5812)}
+.studio-glyph[data-art=compress] .art-face {background:linear-gradient(155deg,#45e5ab,#0bb585 68%,#019267)}

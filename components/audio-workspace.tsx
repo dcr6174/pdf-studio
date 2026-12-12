@@ -1,4 +1,5 @@
 'use client';
+import {StudioGlyph} from '@/components/studio-glyph';
 import {MediaField} from './media-field';
 import {useEffect,useRef,useState} from 'react';
 import {ArrowLeft,Download,FileAudio,FlaskConical,LockKeyhole,UploadCloud} from 'lucide-react';
@@ -70,7 +71,7 @@ export function AudioWorkspace({slug}:{slug:string}){
  }
  return <main className="audio-page">
   <Link className="audio-back" href="/media"><ArrowLeft size={18} aria-hidden="true"/> Media Studio</Link>
-  <header className="audio-heading"><div><p className="audio-eyebrow">MEDIA STUDIO / WAV AUDIO</p><h1>{tool.title}</h1><p>{tool.description}</p></div><span className="audio-local"><LockKeyhole size={16} aria-hidden="true"/> On your device</span></header>
+  <header className="audio-heading"><div><p className="audio-eyebrow">MEDIA STUDIO / WAV AUDIO</p><StudioGlyph id={tool.slug} category="media" size={46}/><h1>{tool.title}</h1><p>{tool.description}</p></div><span className="audio-local"><LockKeyhole size={16} aria-hidden="true"/> On your device</span></header>
   <div className="audio-grid">
    <section className="audio-panel"><h2>01 · Original audio</h2>
     <input ref={input} type="file" hidden accept=".wav,audio/wav,audio/x-wav" onChange={e=>{void load(e.target.files?.[0]);e.target.value='';}}/>

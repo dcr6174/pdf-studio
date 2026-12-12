@@ -34,7 +34,7 @@ STATE = """() => {
     hero: cs('.desk-hero', bg),
     heading: cs(accent, fg),
     action: cs(button, bg),
-    drop: cs('.hx-drop', bg),
+    drop: cs('.desk-hero', bg),
     sponsors: cs('.studio-sponsors', bg),
     search: cs('.desk-search', bg),
     faq: cs('.home-faq', bg),

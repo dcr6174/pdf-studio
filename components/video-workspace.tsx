@@ -1,4 +1,5 @@
 'use client';
+import {StudioGlyph} from '@/components/studio-glyph';
 import {MediaField} from './media-field';
 import {useEffect,useRef,useState} from 'react';
 import {ArrowLeft,Download,Film,LockKeyhole,UploadCloud} from 'lucide-react';
@@ -59,7 +60,7 @@ export function VideoWorkspace({slug}:{slug:string}){
  function update(key:string,value:string){clearOutput();setError('');setValues(v=>({...v,[key]:value}));}
  return <main className="audio-page video-page">
   <Link className="audio-back" href="/media"><ArrowLeft size={18} aria-hidden="true"/> Media Studio</Link>
-  <header className="audio-heading"><div><p className="audio-eyebrow">MEDIA STUDIO / VIDEO</p><h1>{tool.title}</h1><p>{tool.description}</p></div><span className="audio-local"><LockKeyhole size={16} aria-hidden="true"/> On your device</span></header>
+  <header className="audio-heading"><div><p className="audio-eyebrow">MEDIA STUDIO / VIDEO</p><StudioGlyph id={tool.slug} category="media" size={46}/><h1>{tool.title}</h1><p>{tool.description}</p></div><span className="audio-local"><LockKeyhole size={16} aria-hidden="true"/> On your device</span></header>
   <div className="audio-grid">
    <section className="audio-panel"><h2>01 · Original video</h2>
     <input ref={input} type="file" hidden accept="video/*,.mp4,.webm,.mov" onChange={e=>{void load(e.target.files?.[0]);e.target.value='';}}/>
