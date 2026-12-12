@@ -1,5 +1,4 @@
-.design-guide-page{--guide-bg:#fff;--guide-soft:#f5f4ff;--guide-border:#dbdff0;--guide-text:#1d243c;--guide-muted:#505b75;--guide-accent:#4637c9;width:100%;padding:clamp(18px,4vw,48px) 14px 72px;box-sizing:border-box}
-[data-theme=dark] .design-guide-page{--guide-bg:#172033;--guide-soft:#1e233d;--guide-border:#3c4462;--guide-text:#edf0ff;--guide-muted:#b7c0da;--guide-accent:#c4baff}
+.design-guide-page{--guide-bg:var(--card);--guide-soft:var(--studio-wash);--guide-border:var(--border);--guide-text:var(--foreground);--guide-muted:var(--muted);--guide-accent:var(--primary);width:100%;padding:clamp(14px,2vw,26px) 14px 62px;box-sizing:border-box}
 .design-guide-page .utility-guide{display:grid;gap:14px;max-width:760px;margin-inline:auto;min-width:0;border:1px solid var(--guide-border);border-radius:20px;background:var(--guide-bg);padding:clamp(18px,4vw,38px);color:var(--guide-text);overflow-wrap:anywhere}
 .utility-guide h1,.utility-guide h2,.utility-guide p,.utility-guide pre{margin:0}
 .utility-guide h1{font-size:clamp(1.65rem,4vw,2.5rem);line-height:1.12}
@@ -9,3 +8,35 @@
 .utility-guide pre{min-width:0;white-space:pre-wrap;overflow-wrap:anywhere;padding:12px;border-radius:10px;background:var(--guide-soft)}
 .utility-guide .design-guide-link{color:var(--guide-accent);font-weight:680;text-decoration:underline;display:inline-flex;align-items:center;min-height:44px}
 .utility-guide .design-guide-link:focus-visible{outline:3px solid var(--guide-accent);outline-offset:3px}
+.worked-guide{max-width:970px;margin:auto}
+.guide-trail,.lesson-start,.lesson-next,.guide-sample button{display:inline-flex;gap:8px;align-items:center;min-height:44px;text-decoration:none;font-weight:620;font-size:.91rem}
+.guide-trail{color:var(--primary);margin-bottom:8px}
+.worked-guide .utility-guide{max-width:none;padding:0;gap:0;counter-reset:lesson;box-shadow:var(--surface-shadow)}
+.lesson-head,.lesson-body,.lesson-next{padding:clamp(17px,3vw,32px)}
+.lesson-head{background:linear-gradient(110deg,var(--card),var(--studio-wash));border-radius:20px 20px 0 0}
+.lesson-head .studio-glyph{float:right;margin-left:12px}
+.lesson-head h1{margin:8px 0 12px;letter-spacing:-.035em;text-wrap:balance;max-width:30ch}
+.lesson-head p{max-width:68ch}
+.lesson-start{margin-top:17px;padding:10px 16px;background:var(--primary);color:var(--primary-foreground);border-radius:12px}
+.lesson-start svg,.lesson-next svg{flex:none}
+.lesson-body,.lesson-next{border-top:1px solid var(--border);min-width:0}
+.lesson-body h2{display:flex;align-items:center;gap:10px;font-size:clamp(1.1rem,2vw,1.35rem);margin:22px 0 14px}
+.lesson-body h2:first-child{margin-top:0}
+.lesson-body h2:before{counter-increment:lesson;content:counter(lesson);font:700 .86rem var(--font-display);background:var(--studio-wash);color:var(--primary);border-radius:10px;display:grid;place-items:center;width:30px;height:30px;flex:none}
+.lesson-body dl{margin:0}
+.lesson-body dl div{display:flex;justify-content:space-between;gap:12px;border-bottom:1px solid var(--border);padding:10px 0;font-size:.96rem}
+.lesson-body dd{margin:0;font-weight:650;font-variant-numeric:tabular-nums}
+.lesson-body li{padding:5px 0;line-height:1.6}
+.lesson-body li::marker{color:var(--primary);font-weight:700}
+.lesson-outcome{background:color-mix(in srgb,#15ac85 5%,var(--card))}
+.lesson-outcome h2:before{color:var(--ps-success);background:color-mix(in srgb,#15ac85 13%,var(--card))}
+.lesson-outcome strong{font-size:1.75rem;display:block;margin-bottom:10px}
+.lesson-next{color:var(--primary);gap:14px;font-size:1rem}
+.lesson-next span{flex:1}
+.lesson-next small{display:block;color:var(--muted);margin-bottom:5px}
+.lesson-next:hover span{text-decoration:underline}
+.guide-sample{border:1px solid var(--border);border-radius:13px;background:var(--background);margin-bottom:12px;min-width:0}
+.guide-sample>div{display:flex;align-items:center;justify-content:space-between;padding-inline:14px;font-size:.83rem;color:var(--muted);font-weight:600;border-bottom:1px solid var(--border)}
+.guide-sample button{background:none;border:none;color:var(--primary);cursor:pointer;font-size:.86rem}
+.guide-sample pre{background:none;max-height:24rem;overflow:auto;line-height:1.6;font-size:.94rem}
+.worked-guide :is(a,button,pre):focus-visible{outline:3px solid var(--primary);outline-offset:2px}

@@ -1,5 +1,7 @@
 # PDF Studio release review
 
+[Updated utility, guide and invoice coverage through batch 35](utility-release.md)
+
 Review date 12 December 2026. The screenshots compare the original experience at 7543240 with the redesign. The integration combines the utility discoveries in #399 with #415 and includes batches 23 to 25 through 81bd02e plus batch 26 from #419 at 00c9409. All document checks use local synthetic files.
 
 [Route coverage](coverage.csv) · [Page templates and dependencies](templates.csv) · [Counts and exceptions](summary.json) · [Screenshots](screens)

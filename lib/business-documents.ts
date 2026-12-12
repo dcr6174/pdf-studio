@@ -8,7 +8,7 @@ export const businessDocuments=[
 export type BusinessSlug=typeof businessDocuments[number]['slug'];
 export const getBusinessDocument=(slug:string)=>businessDocuments.find(t=>t.slug===slug);
 export const currencies=['INR','USD','EUR','GBP','CAD','AUD'] as const;
-export type BusinessDraft={reference:string;date:string;validUntil:string;sender:string;recipient:string;notes:string;currency:string;tax:string;paid:string;method:string;deliveryBy?:string;shipTo?:string;shipping?:string;lines:{name:string;quantity:string;price:string}[]};
+export type BusinessDraft={due?:string;discount?:string;deposit?:string;reference:string;date:string;validUntil:string;sender:string;recipient:string;notes:string;currency:string;tax:string;paid:string;method:string;deliveryBy?:string;shipTo?:string;shipping?:string;lines:{name:string;quantity:string;price:string}[]};
 export const blankLine=()=>({name:'',quantity:'1',price:''});
 function safeText(value:string,label:string,limit:number,required=true,multiline=false){
  if(typeof value!=='string'||value.length>limit)throw Error(label+' must be at most '+limit+' characters.');
@@ -32,6 +32,10 @@ function minor(value:string,label:string,max:number){
 export function formatBusinessMoney(minor:number,currency:string){
  return currency+' '+(minor/100).toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2});
 }
+// Keep both factors below the safe integer limit even at the largest invoice.
+function percentage(amount:number,basisPoints:number){
+ return Math.floor(amount/10000)*basisPoints+Math.round((amount%10000)*basisPoints/10000);
+}
 export function prepareBusinessDocument(slug:BusinessSlug,v:BusinessDraft){
  const type=getBusinessDocument(slug);
  if(!type)throw Error('Unknown document type.');
@@ -45,6 +49,13 @@ export function prepareBusinessDocument(slug:BusinessSlug,v:BusinessDraft){
  if(slug!=='packing-slip'&&!(currencies as readonly string[]).includes(currency))throw Error('Choose a supported currency.');
  const lines=[type.heading.toUpperCase(),(isPurchase?'PO number: ':'Reference: ')+reference,(isPurchase?'Order date: ':'Date: ')+issued];
  let total:number|undefined;
+ let invoice:undefined|{subtotal:number;discount:number;tax:number;paid:number;balance:number;amounts:number[]};
+ const amounts:number[]=[];
+ if(slug==='invoice'&&v.due){
+  const due=dateValue(v.due,'due date');
+  if(due<issued)throw Error('The due date cannot be before the issue date.');
+  lines.push('Due: '+due);
+ }
  if(slug==='quote'){
   const validity=dateValue(v.validUntil,'validity date',true);
   if(validity&&validity<issued)throw Error('The validity date cannot be before the issue date.');
@@ -77,21 +88,31 @@ export function prepareBusinessDocument(slug:BusinessSlug,v:BusinessDraft){
    if(slug==='packing-slip')lines.push('     Quantity: '+quantity);
    else{
     const unit=minor(item.price,label.toLowerCase()+' unit price',100000000);
-    const extension=quantity*unit;subtotal+=extension;
+    const extension=quantity*unit;subtotal+=extension;amounts.push(extension);
     lines.push('     '+quantity+' × '+money(unit)+' = '+money(extension));
    }
   }
   if(slug!=='packing-slip'){
-   const basisPoints=minor(v.tax,'tax rate',10000),tax=Math.floor(subtotal/10000)*basisPoints+Math.round((subtotal%10000)*basisPoints/10000);
+   const basisPoints=minor(v.tax,'tax rate',10000);
+   const discount=slug==='invoice'?percentage(subtotal,minor(v.discount||'0','discount',10000)):0;
+   const tax=percentage(subtotal-discount,basisPoints);
    const shipping=isPurchase?minor(v.shipping?.trim()||'0','shipping charge',100000000):0;
-   total=subtotal+tax+shipping;
-   lines.push('','Subtotal: '+money(subtotal),'Tax ('+(basisPoints/100).toFixed(2)+'%): '+money(tax));
+   total=subtotal-discount+tax+shipping;
+   lines.push('','Subtotal: '+money(subtotal));
+   if(discount)lines.push('Discount: -'+money(discount));
+   lines.push('Tax ('+(basisPoints/100).toFixed(2)+'%): '+money(tax));
+   if(slug==='invoice'){
+    const paid=minor(v.deposit||'0','amount paid',999999999);
+    if(paid>total)throw Error('Amount paid cannot exceed the invoice total.');
+    invoice={subtotal,discount,tax,paid,balance:total-paid,amounts};
+   }
    if(isPurchase)lines.push('Shipping: '+money(shipping));
    lines.push((isPurchase?'Order total: ':'Total: ')+money(total));
+   if(invoice?.paid)lines.push('Paid: '+money(invoice.paid),'Balance due: '+money(invoice.balance));
   }
  }
  if(notes)lines.push('',isPurchase?'DELIVERY INSTRUCTIONS':'NOTES',notes);
- return {text:lines.join('\n'),total,formattedTotal:total===undefined?null:money(total),filename:'pdf-studio-'+slug+'.pdf'};
+ return {invoice,text:lines.join('\n'),total,formattedTotal:total===undefined?null:money(total),filename:'pdf-studio-'+slug+'.pdf'};
 }
 export function freshBusinessDraft():BusinessDraft{
  return {reference:'',date:'',validUntil:'',sender:'',recipient:'',notes:'',currency:'INR',tax:'0',paid:'',method:'',lines:[blankLine()]};

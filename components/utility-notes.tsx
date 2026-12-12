@@ -1,4 +1,5 @@
-import {ArrowUpRight,ChevronDown} from 'lucide-react';
+import {StudioGlyph} from './studio-glyph';
+import {ArrowUpRight,ChevronDown,BookOpen} from 'lucide-react';
 import Link from '@/components/browser-link';
 import {utilityWorkedGuides} from '@/lib/utility-worked-guides';
 import {seoPages} from '@/lib/seo-tools';
@@ -32,6 +33,7 @@ function pickRelated(tool:UtilityRow):UtilityRow[]{
 }
 function CardGroup({items}:{items:Card[]}){
  return <ul className="utility-link-grid">{items.map(t=><li key={t.href}><Link className="utility-link-card" href={t.href}>
+  {t.href.includes('/guides/')?<BookOpen size={22} aria-hidden="true"/>:<StudioGlyph id={t.href.split('/').pop()!} size={32}/>}
   <span className="utility-link-label">{t.title}<ArrowUpRight size={17} aria-hidden="true"/></span>
   <span className="utility-link-description">{clip(t.description,135)}</span>
  </Link></li>)}</ul>;

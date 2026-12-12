@@ -5,6 +5,7 @@ import {formatBytes} from '@/components/file-facts';
 import {StudioGlyph} from './studio-glyph';
 import {toolIcons} from '@/lib/tool-icons';
 import './result-screen.css';
+import {ExportStamp} from './export-stamp';
 import {PrivacyResult} from './privacy-result';
 import {BlankReviewResult} from './blank-review-result';
 import {SupportLink} from '@/components/support-link';
@@ -17,7 +18,7 @@ type Props={
 };
 export function ResultCard({output,open,toolId,resultTitle,before,compress,onDownload,onOriginal,onContinue,onNextTool,onSave,onSettings,onProtect,error,previewContent,onReviewCandidates,support}:Props){
  const [preview,setPreview]=useState(false),[copied,setCopied]=useState(false),[copyError,setCopyError]=useState('');
- const [ripple,setRipple]=useState(0);
+
  const downloadButton=useRef<HTMLButtonElement>(null);
  useEffect(()=>{if(!open)return;const frame=requestAnimationFrame(()=>{setPreview(false);setCopied(false);setCopyError('');downloadButton.current?.focus({preventScroll:true});window.scrollTo({top:0,behavior:'instant'});});return()=>cancelAnimationFrame(frame);},[open,output]);
  if(!open)return null;
@@ -32,7 +33,7 @@ export function ResultCard({output,open,toolId,resultTitle,before,compress,onDow
  const originalPreferred=(larger||output.keptOriginal)&&!!onOriginal;
  const next=[['compress','Compress PDF'],['sign','Sign PDF'],['watermark','Add watermark'],['edit','Edit PDF']].filter(([id])=>id!==toolId).slice(0,3);
  return <section className="merge-result-page export-result-page" aria-labelledby="export-result-heading">
-  <button type="button" className="merge-result-check success-pulse-button" aria-label="Celebrate your completed PDF" title="Tap for a ripple" onClick={()=>setRipple(n=>n+1)}><svg viewBox="0 0 40 40" fill="none" aria-hidden="true"><path d="M10 21 17 28 30 13" pathLength="1"/></svg>{ripple>0&&<span key={ripple} className="success-click-ripples" aria-hidden="true"><i/><i/><i/></span>}</button>
+  <ExportStamp/>
   <h1 id="export-result-heading">{output.keptOriginal?(output.target?'Already below target':'Original PDF retained'):resultTitle??(compress?(reduction>0?'Your PDF has been compressed!':'Compression complete'):`Your ${label} is ready`)}</h1>
   <div className="ps-output" role="status">{toolId&&<StudioGlyph id={toolId} size={42}/>}<p className="merge-result-file"><strong>{output.name}</strong><span>{label} · {formatBytes(output.blob.size)}</span></p></div>
   

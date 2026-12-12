@@ -23,3 +23,9 @@
 .biz-shell :is(a,button,input,select,textarea):focus-visible{outline:3px solid #16aa94;outline-offset:2px}
 @media(max-width:760px){.biz-layout{grid-template-columns:minmax(0,1fr)}}
 @media(max-width:440px){.biz-item{grid-template-columns:repeat(2,minmax(0,1fr))}.biz-item label:first-child{grid-column:1/-1}.biz-grid{grid-template-columns:minmax(0,1fr)}}
+.biz-shell:has(>.biz-back){padding-top:8px}
+.biz-shell .biz-back{font-size:.89rem;font-weight:600;text-decoration:none;gap:8px;color:var(--primary)}
+html body .biz-shell>.biz-back+.biz-head{background:none;padding:0;border:none;margin-block:10px 20px}
+.biz-shell .biz-links{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,230px),1fr));gap:8px;margin-top:20px}
+.biz-shell .biz-links a{border-radius:13px;padding:12px 14px;text-decoration:none;font-size:.92rem;min-height:50px;background:var(--card);border:1px solid var(--border)}
+.biz-shell .biz-links a:hover{color:var(--primary);border-color:var(--primary)}
