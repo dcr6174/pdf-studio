@@ -2936,3 +2936,78 @@ export async function replacePowerPointPresenterNotes(input:Uint8Array,index:num
  }
  return write(path,root,'Replaced the standard speaker-note body on visible slide '+index+'. Other slides, art and notes are unchanged. Old formatting in the replaced notes body is not carried over.');
 }
+
+/** Change only the selected section's stored line-numbering declaration. */
+export async function setWordSectionLineNumbering(input:Uint8Array,index:number,count:number,restart:string){
+ boundedOfficeInteger(index,1,300,'Section number');
+ boundedOfficeInteger(count,0,99,'Count every');
+ const mapped:Record<string,string>={'Each page':'newPage','Each section':'newSection','Continuous':'continuous'};
+ if(!Object.hasOwn(mapped,restart))throw Error('Choose a restart rule.');
+ const {read,write}=await editOfficePackage(input,'Word');
+ const path='word/document.xml';
+ await mainPart(read,path,'wordprocessingml.document.main');
+ const document=await read(path,w,'document'),body=exactlyOne(document,w,'body');
+ if(body.getElementsByTagNameNS(mc,'AlternateContent').length||body.getElementsByTagNameNS(w,'sectPrChange').length)throw Error('Alternate markup or tracked section changes are not supported.');
+ const terminal=exactlyOne(body,w,'sectPr');
+ if(Array.from(body.children).at(-1)!==terminal)throw Error('The final section must be the last body element.');
+ const sections=children(body,w,'p').flatMap(paragraph=>{
+  const props=children(paragraph,w,'pPr');
+  if(props.length>1)throw Error('A paragraph repeats its properties.');
+  const nodes=props[0]?children(props[0],w,'sectPr'):[];
+  if(nodes.length>1)throw Error('A paragraph repeats its section properties.');
+  return nodes;
+ });
+ sections.push(terminal);
+ if(sections.length>300||body.getElementsByTagNameNS(w,'sectPr').length!==sections.length)throw Error('Use at most 300 standard top-level Word sections.');
+ const section=sections[index-1];
+ if(!section)throw Error('That Word section is not present.');
+ const existing=children(section,w,'lnNumType');
+ if(existing.length>1)throw Error('Duplicate line numbering is not supported.');
+ if(!count){if(existing[0])section.removeChild(existing[0]);}
+ else {
+  const before=new Set(['headerReference','footerReference','footnotePr','endnotePr','type','pgSz','pgMar','paperSrc','pgBorders']);
+  const node=existing[0]??document.ownerDocument.createElementNS(w,'w:lnNumType');
+  if(!existing[0])section.insertBefore(node,Array.from(section.children).find(e=>e.namespaceURI!==w||!before.has(e.localName))??null);
+  node.setAttributeNS(w,'w:countBy',String(count));
+  node.setAttributeNS(w,'w:restart',mapped[restart]);
+ }
+ return write(path,document,count?`Section ${index}: count every ${count}, restart: ${restart}. Other section settings remain.`:`Section ${index}: direct line numbering removed. Other section settings remain.`);
+}
+
+/** Screen view only; preserve print settings and other worksheet data. */
+export async function setExcelWorksheetGridlines(input:Uint8Array,index:number,mode:string){
+ boundedOfficeInteger(index,1,80,'Worksheet number');
+ if(!['Show gridlines','Hide gridlines'].includes(mode))throw Error('Choose show or hide.');
+ const {read,write}=await editOfficePackage(input,'Excel');
+ await mainPart(read,'xl/workbook.xml','spreadsheetml.sheet.main');
+ const parts=await ordered(read,'xl/workbook.xml',x,'workbook','sheets','sheet','worksheet',/^xl\/worksheets\/sheet\d+\.xml$/);
+ const part=parts[index-1];
+ if(!part||![null,'visible'].includes(part.node.getAttribute('state')))throw Error('Choose an existing visible worksheet in workbook order.');
+ const worksheet=await read(part.full,x,'worksheet'),views=exactlyOne(worksheet,x,'sheetViews'),view=exactlyOne(views,x,'sheetView');
+ if(children(views,mc,'AlternateContent').length||view.getAttribute('workbookViewId')!=='0')throw Error('Choose a worksheet with one standard view.');
+ view.setAttribute('showGridLines',mode==='Show gridlines'?'1':'0');
+ return write(part.full,worksheet,`Worksheet ${index}: ${mode.toLowerCase()} on screen. Cell formatting and print options remain.`);
+}
+
+/** Change the deck's loop switch without changing its timing or operating mode. */
+export async function setPowerPointShowLoop(input:Uint8Array,mode:string){
+ if(!['Loop until Esc','Play once'].includes(mode))throw Error('Choose continuous loop or play once.');
+ const {read,write}=await editOfficePackage(input,'PowerPoint');
+ await mainPart(read,'ppt/presentation.xml','presentationml.presentation.main');
+ const relationships=await read('ppt/_rels/presentation.xml.rels',pkg,'Relationships');
+ const refs=relationships&&children(relationships,pkg,'Relationship').filter(e=>e.getAttribute('Type')===rel+'/presProps');
+ if(refs.length!==1||!['','Internal'].includes(refs[0].getAttribute('TargetMode')??'')||!['presProps.xml','/ppt/presProps.xml'].includes(refs[0].getAttribute('Target')??''))throw Error('A standard internal presentation-properties relationship is required.');
+ const types=await read('[Content_Types].xml',ct,'Types');
+ const overrides=children(types,ct,'Override').filter(e=>e.getAttribute('PartName')==='/ppt/presProps.xml');
+ if(overrides.length!==1||overrides[0].getAttribute('ContentType')!=='application/vnd.openxmlformats-officedocument.presentationml.presProps+xml')throw Error('Unsupported PowerPoint presentation-properties content type.');
+ const path='ppt/presProps.xml',props=await read(path,p,'presentationPr'),shows=children(props,p,'showPr');
+ if(shows.length>1||children(props,mc,'AlternateContent').length)throw Error('Duplicate or alternate slideshow settings are not supported.');
+ const show=shows[0]??props.ownerDocument.createElementNS(p,props.prefix?props.prefix+':showPr':'showPr');
+ if(children(show,p,'kiosk').length)throw Error('Kiosk mode may override looping. Choose a non-kiosk presentation first.');
+ if(!shows.length){
+  const before=new Set(['htmlPubPr','webPr','prnPr']);
+  props.insertBefore(show,Array.from(props.children).find(e=>e.namespaceURI!==p||!before.has(e.localName))??null);
+ }
+ show.setAttribute('loop',mode==='Loop until Esc'?'1':'0');
+ return write(path,props,mode==='Loop until Esc'?'Slide show set to loop. No slide timing was added.':'Slide show loop disabled. Existing slide timings remain.');
+}
