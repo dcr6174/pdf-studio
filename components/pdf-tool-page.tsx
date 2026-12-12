@@ -1,5 +1,6 @@
 'use client';
 /* eslint-disable @next/next/no-img-element -- Page previews are local blob data and never leave the browser. */
+import {StudioGlyph} from '@/components/studio-glyph';
 import {useEffect,useRef,useState} from 'react';
 import {Upload,Plus,X,Loader2} from 'lucide-react';
 import Link from '@/components/browser-link';
@@ -91,7 +92,7 @@ export function PdfToolPage({id}:{id:string}){
     <input ref={input} type="file" accept=".pdf,application/pdf" hidden onChange={e=>void open(e.target.files)}/>
     {!file?<button type="button" className={`dropzone tool-drop np-drop${drag?' is-drag':''}`} disabled={opening} onClick={()=>input.current?.click()}
       onDragOver={e=>{e.preventDefault();setDrag(true);}} onDragLeave={()=>setDrag(false)} onDrop={e=>{e.preventDefault();setDrag(false);void open(e.dataTransfer.files);}}>
-      <span className="upload-symbol"><Upload size={32}/></span><h2>{opening?'Opening your file…':'Choose your PDF'}</h2><p>Tap to choose a file, or drop it here from your device.</p><span className="primary">Choose files</span><small>PDF · Stays on your device</small>
+      <StudioGlyph id={id} size={76}/><h2>{opening?'Opening your file…':'Choose your PDF'}</h2><p>Drag and drop here, or choose from your device.</p><span className="primary"><Upload size={19} aria-hidden="true"/>Choose files</span><small>PDF · Stays on your device</small>
      </button>
      :<section className="np-card" aria-label="Your document and settings">
       <div className="np-file">

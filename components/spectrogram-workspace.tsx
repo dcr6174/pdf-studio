@@ -1,4 +1,5 @@
 'use client';
+import {StudioGlyph} from '@/components/studio-glyph';
 import {useEffect,useRef,useState} from 'react';
 import {ArrowLeft,AudioLines,Download,FlaskConical,LockKeyhole,UploadCloud} from 'lucide-react';
 import Link from '@/components/browser-link';
@@ -98,7 +99,7 @@ export function SpectrogramWorkspace(){
  const at=result?Math.max(0,result.seconds-result.fftSize/result.rate)*column/Math.max(1,result.columns-1):0;
  return <main className="audio-page spectrogram-page">
   <Link className="audio-back" href="/media"><ArrowLeft size={17} aria-hidden="true"/> Media Studio</Link>
-  <header className="audio-heading"><div><p className="audio-eyebrow">AUDIO ANALYSIS</p><h1>WAV spectrogram</h1><p>See how frequencies change over time. Brighter colors mark louder frequencies.</p></div><span className="audio-local"><LockKeyhole size={15} aria-hidden="true"/> On this device</span></header>
+  <header className="audio-heading"><div><p className="audio-eyebrow">AUDIO ANALYSIS</p><StudioGlyph id={'wav-spectrogram'} category="media" size={46}/><h1>WAV spectrogram</h1><p>See how frequencies change over time. Brighter colors mark louder frequencies.</p></div><span className="audio-local"><LockKeyhole size={15} aria-hidden="true"/> On this device</span></header>
   <section className="audio-panel spectrogram-setup" aria-label="Audio and analysis settings">
    <div><input ref={fileInput} type="file" accept=".wav,audio/wav" hidden onChange={e=>{const next=e.target.files?.[0];if(next)choose(next);e.target.value='';}}/>
     <button className="audio-drop" onClick={()=>fileInput.current?.click()}><UploadCloud size={24} aria-hidden="true"/><strong>{file?'Choose another WAV':'Choose a WAV file'}</strong><span>PCM 16-bit · mono or stereo · up to 32 MiB</span></button>

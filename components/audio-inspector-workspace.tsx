@@ -1,4 +1,5 @@
 'use client';
+import {StudioGlyph} from '@/components/studio-glyph';
 import {useEffect,useRef,useState,type DragEvent} from 'react';
 import {ArrowLeft,Download,LockKeyhole,UploadCloud} from 'lucide-react';
 import Link from '@/components/browser-link';
@@ -46,7 +47,7 @@ export function AudioInspectorWorkspace(){
     ['File size',report.bytes.toLocaleString('en-US')+' bytes'],[report.format==='MP3'?'MPEG frames':'Sample frames',report.frames.toLocaleString('en-US')],
   ]:[];
   return <main className="audio-page inspector-page"><Link className="audio-back" href="/media"><ArrowLeft size={18} aria-hidden="true"/> Media Studio</Link>
-    <header className="audio-heading"><div><p className="audio-eyebrow">PDF STUDIO / MEDIA STUDIO</p><h1>Audio Inspector</h1><p>Check a WAV or MP3 file’s format, duration, sample rate and tags without uploading or editing it.</p></div><span className="audio-local"><LockKeyhole size={16} aria-hidden="true"/> No uploads</span></header>
+    <header className="audio-heading"><div><p className="audio-eyebrow">PDF STUDIO / MEDIA STUDIO</p><StudioGlyph id={'audio-inspector'} category="media" size={46}/><h1>Audio Inspector</h1><p>Check a WAV or MP3 file’s format, duration, sample rate and tags without uploading or editing it.</p></div><span className="audio-local"><LockKeyhole size={16} aria-hidden="true"/> No uploads</span></header>
     <div className="audio-grid"><section className="audio-panel" aria-labelledby="inspector-open"><h2 id="inspector-open">1. Open audio</h2>
       <input hidden ref={input} type="file" accept=".wav,.mp3,audio/wav,audio/mpeg" aria-label="Choose WAV or MP3" onChange={event=>{const file=event.currentTarget.files?.[0];if(file)void open(file);event.currentTarget.value='';}}/>
       <button type="button" className="audio-drop" onClick={()=>input.current?.click()} onDragOver={event=>event.preventDefault()} onDrop={drop}><UploadCloud size={24} aria-hidden="true"/><strong>Choose WAV or MP3</strong><span>or drop one file here · up to 32 MiB</span></button>

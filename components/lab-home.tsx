@@ -1,60 +1,8 @@
 "use client";
 import { useMemo, useState } from "react";
 import Link from "@/components/browser-link";
-import {
-  Search, Camera, Crop, RotateCw, Droplets, Contrast, Eraser,
-  FileImage, Shield, KeyRound, Stamp, CreditCard, PenLine,
-  Palette, LayoutGrid, Sun, Brush, BookOpen, Printer, Notebook, PenTool,
-  GraduationCap, Heart, Layers, Film, Cloud, Sparkles,
-  Move, Puzzle, Wrench, FileDown, ChevronRight, Shapes,
-} from "lucide-react";
-
-const icons: Record<string, typeof Camera> = {
-  "image-size-reducer": FileDown,
-  "image-compressor": FileDown,
-  "image-resizer": Move,
-  "image-crop": Crop,
-  "image-rotate": RotateCw,
-  "image-blur": Droplets,
-  "image-pixelate": Puzzle,
-  "image-grayscale": Contrast,
-  "image-background-remover": Eraser,
-  "jpg-to-png": FileImage,
-  "png-to-jpg": FileImage,
-  "image-to-webp": FileImage,
-  "svg-to-image": Shapes,
-  "svg-cleaner": Wrench,
-  "image-watermark": Stamp,
-  "image-metadata-remover": Shield,
-  "image-secret-message": KeyRound,
-  "passport-photo": CreditCard,
-  "signature-cleaner": PenLine,
-  "image-id-card": CreditCard,
-  "image-color-picker": Palette,
-  "favicon-generator": LayoutGrid,
-  "image-contact-sheet": LayoutGrid,
-  "image-adjustments": Sun,
-  "mini-zine-maker": BookOpen,
-  "photo-strip": Camera,
-  "photo-booth-strips": Camera,
-  "custom-bingo": LayoutGrid,
-  "giant-poster": Printer,
-  "photo-coloring-page": Brush,
-  "printable-flashcards": GraduationCap,
-  "practice-sheets": Notebook,
-  "notebook-maker": Notebook,
-  "daily-mood-canvas": Heart,
-  "whiteboard": PenTool,
-  "text-to-handwriting": PenLine,
-  "handwriting-practice": PenTool,
-  "flashcards": GraduationCap,
-  "flipbook": BookOpen,
-  "word-cloud": Cloud,
-  "page-palette": Palette,
-  "poster-collage": Layers,
-  "pdf-to-gif": Film,
-  "remove-watermark": Eraser,
-};
+import {Search,ChevronRight} from 'lucide-react';
+import {StudioGlyph} from './studio-glyph';
 
 export type LabHomeTool = { slug: string; title: string; description: string };
 
@@ -103,12 +51,9 @@ export function LabHome({ tools }: { tools: LabHomeTool[] }) {
         {shown.length ? (
           <div className="lh-grid">
             {shown.map((t) => {
-              const Icon = icons[t.slug] ?? Sparkles;
               return (
                 <Link key={t.slug} className="lh-card" href={"/lab/" + t.slug}>
-                  <span className="lh-tile">
-                    <Icon size={26} aria-hidden="true" />
-                  </span>
+                  <StudioGlyph id={t.slug} category="image" size={44}/>
                   <b>{t.title}</b>
                   <span className="lh-desc">{t.description}</span>
                   <span className="lh-foot">

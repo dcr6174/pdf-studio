@@ -1,4 +1,5 @@
 "use client";
+import {StudioGlyph} from '@/components/studio-glyph';
 import { useRef, useState, useEffect } from "react";
 import {
   ChevronDown,
@@ -49,7 +50,7 @@ export function ImageToolPicker({ title }: { title: string }) {
           setOpen(true);
         }}
       >
-        <Icon size={17} />
+        {current?<StudioGlyph id={current.slug} category="image" size={25}/>:<Icon size={17}/> }
         <span>{title}</span>
         <ChevronDown size={14} />
       </button>
@@ -127,6 +128,7 @@ export function ImageToolPicker({ title }: { title: string }) {
                     href={"/lab/" + t.slug}
                     aria-current={t.title === title ? "page" : undefined}
                   >
+                    <StudioGlyph id={t.slug} category="image" size={32}/>
                     <span>
                       <b>{t.title}</b>
                       <small>{t.description}</small>

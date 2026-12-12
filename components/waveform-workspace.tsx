@@ -1,4 +1,5 @@
 'use client';
+import {StudioGlyph} from '@/components/studio-glyph';
 import {useEffect,useRef,useState} from 'react';
 import {ArrowLeft,Download,LockKeyhole,UploadCloud} from 'lucide-react';
 import Link from '@/components/browser-link';
@@ -75,7 +76,7 @@ export function WaveformWorkspace(){
  }
  return <main className="audio-page">
   <Link className="audio-back" href="/media"><ArrowLeft size={18} aria-hidden="true"/> Media Studio</Link>
-  <header className="audio-heading"><div><p className="audio-eyebrow">MEDIA STUDIO / AUDIO</p><h1>Audio Waveform Viewer</h1><p>See where sound rises or falls, then save the waveform as a PNG.</p></div><span className="audio-local"><LockKeyhole size={16} aria-hidden="true"/> On your device</span></header>
+  <header className="audio-heading"><div><p className="audio-eyebrow">MEDIA STUDIO / AUDIO</p><StudioGlyph id={'audio-waveform'} category="media" size={46}/><h1>Audio Waveform Viewer</h1><p>See where sound rises or falls, then save the waveform as a PNG.</p></div><span className="audio-local"><LockKeyhole size={16} aria-hidden="true"/> On your device</span></header>
   <div className="audio-grid wave-workspace">
    <section className="audio-panel"><h2>1. Choose audio</h2>
     <input hidden ref={picker} type="file" accept="audio/*,.wav,.mp3,.m4a,.ogg,.flac,.opus" onChange={e=>{void load(e.target.files?.[0]);e.target.value='';}}/>

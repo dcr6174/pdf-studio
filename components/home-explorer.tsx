@@ -1,45 +1,52 @@
 'use client';
 import {useCallback, useEffect, useMemo, useRef, useState, type MouseEvent} from 'react';
 import {
-  ArrowDown, ArrowUpRight, Archive, ReceiptText, AudioLines, Braces, Calculator, ChevronDown, Coffee, FileStack,
-  ImageIcon, LayoutGrid, Mail, MessageSquare, Palette, Search, ShieldCheck, Star, X,
+  ChevronDown, Coffee, FileStack, ImageIcon, LayoutGrid, List, Mail, MessageSquare, Search,
+  ShieldCheck, Star, X, AudioLines, Repeat2, Wrench, Flame, Grid2X2, SlidersHorizontal,
 } from 'lucide-react';
 import Link from '@/components/browser-link';
-import {ToolThumb} from './tool-thumb';
-import {collections, featuredTools, findHomeTools, homeTools, pdfEntries, type Collection, type HomeTool} from '@/lib/home-catalog';
+import {StudioGlyph} from './studio-glyph';
+import Image from './browser-image';
+import {collections, featuredTools, findHomeTools, homeTools, type Collection, type HomeTool} from '@/lib/home-catalog';
 import {CONTACT_EMAIL} from '@/lib/contact';
 import {COFFEE_URL} from '@/lib/coffee-nudge';
 import {getFavourites, toggleFavourite} from '@/lib/favourite-tools';
 import {getRecent} from '@/lib/recent-tools';
-import {toolIcons} from '@/lib/tool-icons';
 import {HomePdfIntake} from './home-pdf-intake';
 import {DocumentConverters} from './home-collections';
-import {ConversionShortcuts} from './home-collections';
-import {DocumentFormat, getDocumentFormats} from './document-format';
+import {getDocumentFormats} from './document-format';
 import {SponsorSlots} from './sponsor-slots';
 import './home-explorer.css';
 
-const icons = {pdf: FileStack, image: ImageIcon, utilities: Braces, media: AudioLines, planning: Calculator, creative: Palette, archives: Archive, business: ReceiptText};
 const collectionIds = Object.keys(collections) as Collection[];
 const quickFilters = [
-  ['featured','Essentials'], ['favorites','Favourites'], ['converters','Converters'], ['pdf','Documents'],
-  ['image','Images'], ['media','Audio & video'], ['utilities','Utilities'],
+  ['featured','Popular', Flame], ['all','All tools',LayoutGrid], ['pdf','PDF tools',FileStack],
+  ['converters','Convert',Repeat2], ['image','Images',ImageIcon], ['media','Audio & video',AudioLines],
+  ['utilities','Utilities',Wrench], ['favorites','Favourites',Star],
 ] as const;
-const converterTools = [
-  ...['word','docx','sheet','xlsx','pptx','jpg'].map(id => pdfEntries.find(tool => tool.pdfId === id)!),
-  ...homeTools.filter(tool => ['/media/video-to-gif','/utilities/pptx-text-to-pdf'].includes(tool.href)),
-];
+const converterTools = homeTools.filter(t => getDocumentFormats(t.pdfId ?? t.href.split('/').at(-1) ?? '') ||
+  /-to-|converter/.test(t.href));
+const cardNotes:Record<string,string> = {
+  merge:'Combine files into one PDF.',split:'Separate or extract pages.', compress:'Reduce the size of a PDF.',
+  word:'Turn a PDF into a Word document.', sign:'Draw, type or import a signature.',
+  edit:'Add text, images and notes.', images:'Combine photos into a PDF.',
+  'image-resizer':'Set new dimensions for an image.', 'json-formatter':'Check and format JSON.',
+  'weighted-grade':'Calculate your overall score.', 'video-to-gif':'Turn a video clip into a GIF.',
+};
 type View = Collection | 'featured' | 'converters' | 'all' | 'favorites' | 'recent';
 
 export function HomeExplorer({onNavigate}: {onNavigate: (id: string) => void}) {
+  const [shortcut,setShortcut] = useState('Ctrl K');
   const [query, setQuery] = useState('');
   const [view, setView] = useState<View>('featured');
+  const [layout,setLayout] = useState<'grid'|'list'>('grid');
   const [limit, setLimit] = useState(12);
   const [favourites, setFavourites] = useState<string[]>([]);
   const [recent, setRecent] = useState<string[]>([]);
   const firstResult = useRef<HTMLAnchorElement>(null);
   const input = useRef<HTMLInputElement>(null);
   const heading = useRef<HTMLHeadingElement>(null);
+  const hero = useRef<HTMLElement>(null);
   const selectedFileAction = useRef<((tool: HomeTool) => boolean) | null>(null);
   const registerFileAction = useCallback((handler: ((tool: HomeTool) => boolean) | null) => { selectedFileAction.current = handler; }, []);
   useEffect(() => {
@@ -51,6 +58,8 @@ export function HomeExplorer({onNavigate}: {onNavigate: (id: string) => void}) {
       if (!active) return;
       setFavourites(getFavourites());
       setRecent(getRecent());
+      if (/Mac|iPhone|iPad/.test(navigator.platform)) setShortcut('⌘ K');
+      try { if (localStorage.getItem('pdf-studio-layout') === 'list') setLayout('list'); } catch {}
     });
     return () => { active = false; window.removeEventListener('studio-favourites',sync); window.removeEventListener('storage',sync); };
   }, []);
@@ -67,13 +76,17 @@ export function HomeExplorer({onNavigate}: {onNavigate: (id: string) => void}) {
     }
     return homeTools.filter(tool => tool.collection === view);
   }, [view, searching, matches, favourites, recent]);
-  const sectionTitle = searching ? 'Search results' : view === 'featured' ? 'Quick tools'
-    : view === 'all' ? 'All tools' : view === 'converters' ? 'Converters' : view === 'favorites' ? 'Favorites' : view === 'recent' ? 'Recent tools' : collections[view].label;
+  const sectionTitle = searching ? 'Search results' : view === 'featured' ? 'Explore tools'
+    : view === 'all' ? 'All tools' : view === 'converters' ? 'Converters' : view === 'favorites' ? 'Favourites' : view === 'recent' ? 'Recent tools' : collections[view].label;
   const selectView = (next: View, focus = true) => {
     setQuery('');
     setView(next);
     setLimit(12);
-    if (focus) requestAnimationFrame(() => heading.current?.focus());
+    if (focus) requestAnimationFrame(() => {
+      heading.current?.focus({preventScroll:true});
+      const region=heading.current?.closest('section');
+      if (region && (region.getBoundingClientRect().top<70 || region.getBoundingClientRect().top>innerHeight*.6)) region.scrollIntoView({block:'start'});
+    });
   };
   const changeQuery = (value: string) => { setQuery(value); setLimit(12); };
   const follow = (event: MouseEvent<HTMLAnchorElement>, item: HomeTool) => {
@@ -83,75 +96,68 @@ export function HomeExplorer({onNavigate}: {onNavigate: (id: string) => void}) {
   };
   return <div className="tool-desk single-navigation">
     <div className="desk-main">
-      <section className="desk-hero" aria-labelledby="desk-title">
-        <div className="desk-hero-left">
-          <div className="desk-hero-copy">
-            <span className="folio-kicker"><i aria-hidden="true"/> On-device file workspace</span>
-            <h1 id="desk-title">Make more of <em>your files.</em></h1>
-            <p>Edit PDFs, convert documents, resize images and work with audio or video. Choose a file to see what you can do with it.</p>
+      <section ref={hero} className="desk-hero" aria-labelledby="desk-title">
+        <div className="desk-hero-inner">
+          <div className="desk-hero-left">
+            <div className="desk-hero-copy">
+              <h1 id="desk-title">Make more of <em>your files.</em></h1>
+              <p>Edit PDFs, convert documents, resize images and work with audio and video. All in your browser, for free.</p>
+            </div>
+            <HomePdfIntake dropTarget={hero} onNavigate={onNavigate} onBrowseAll={() => selectView('all')} onFileSelected={() => selectView('all', false)} registerFileAction={registerFileAction}/>
           </div>
-          <HomePdfIntake onNavigate={onNavigate} onBrowseAll={() => selectView('all')} onFileSelected={() => selectView('all', false)} registerFileAction={registerFileAction}/>
-        </div>
-        <ConversionShortcuts onOpen={follow}/>
-        <div className="hero-foot">
-          <ul className="desk-proof" aria-label="Community, catalog and privacy">
-            <li><i className="desk-pulse" aria-hidden="true"/><span><b>300K+</b> users</span></li>
-            <li><span><b>{homeTools.length >= 1000 ? '1,000+' : homeTools.length.toLocaleString('en-US')}</b> tools &amp; presets</span></li>
-            <li><ShieldCheck size={15} aria-hidden="true"/><Link href="/privacy">Privacy focused</Link></li>
-          </ul>
-          <a className="explore-link" href="#desk-results">Explore tools <ArrowDown size={15} aria-hidden="true"/></a>
+          <div className="desk-art" aria-hidden="true">
+            <Image src="/brand/file-folder-v1.webp" alt="" fetchPriority="high" width={1120} height={747} draggable={false}/>
+          </div>
         </div>
       </section>
-      <nav className="desk-support" aria-label="Support and contact">
-        <a className="coffee-link" href={COFFEE_URL} target="_blank" rel="noopener noreferrer"><Coffee size={16} aria-hidden="true"/>Buy me a coffee</a>
-        <Link href="/contact"><MessageSquare size={16} aria-hidden="true"/>Contact me</Link>
-        <a href={'mailto:' + CONTACT_EMAIL} aria-label={'Email me at ' + CONTACT_EMAIL}><Mail size={16} aria-hidden="true"/>{CONTACT_EMAIL}</a>
-      </nav>
       <section className="desk-library" aria-labelledby="hx-popular-title" id="desk-results" data-catalog-size={homeTools.length}>
         <div className="desk-section-head">
           <h2 id="hx-popular-title" tabIndex={-1} ref={heading}>{sectionTitle}</h2>
-          {view === 'featured' && !searching ? <button type="button" onClick={() => selectView('all')}>Browse all tools <LayoutGrid size={15}/></button>
-            : <span>{items.length.toLocaleString('en-US')} {items.length === 1 ? 'tool' : 'tools'}</span>}
-        </div>
-        <div className="desk-discovery">
+          {view !== 'featured' || searching ? <span className="desk-count">{items.length.toLocaleString('en-US')}</span> : null}
         <div className="desk-search">
           <Search size={22} aria-hidden="true"/><input type="search" id="mobile-home-search" ref={input} value={query}
-            aria-label="Search tools" aria-controls="desk-results" autoComplete="off" placeholder="Search tools by name or task"
+            aria-label="Search tools" aria-controls="desk-results" autoComplete="off" placeholder="Search all tools..."
             onChange={e => changeQuery(e.target.value)} onKeyDown={e => {
               if (e.nativeEvent.isComposing) return;
               if (e.key === 'Escape') changeQuery('');
               if (e.key === 'Enter' && searching && firstResult.current) { e.preventDefault(); firstResult.current.click(); }
             }}/>
           {query ? <button type="button" aria-label="Clear search" onClick={() => { changeQuery(''); input.current?.focus(); }}><X size={18}/></button>
-            : <kbd aria-hidden="true">Ctrl / ⌘ K</kbd>}
+            : <kbd aria-hidden="true">{shortcut}</kbd>}
         </div>
-        <label className="desk-catalog-filter">Browse by category
+        <div className="desk-views" role="group" aria-label="Tool layout">
+          {([['grid',Grid2X2],['list',List]] as const).map(([mode,Icon])=><button key={mode} type="button" aria-label={mode==='grid'?'Grid view':'List view'}
+            aria-pressed={layout===mode} onClick={()=>{setLayout(mode);try{localStorage.setItem('pdf-studio-layout',mode);}catch{}}}><Icon size={18}/></button>)}
+        </div>
+        </div>
+        <div className="desk-discovery">
+        <div className="desk-filters" role="group" aria-label="Filter tools">
+          {quickFilters.map(([id, label, Icon]) =>
+            <button key={id} type="button" data-filter={id} aria-pressed={!searching && view === id}
+              onClick={() => selectView(id,false)}><Icon size={16}/>{label}</button>)}
+        </div>
+        <label className="desk-catalog-filter" data-view={searching?undefined:view}>
+          <SlidersHorizontal size={16}/>More <ChevronDown size={15}/>
           <select value={searching ? '' : view} onChange={e=>selectView(e.target.value as View,false)} aria-label="Browse by category">
             {searching && <option value="" disabled>Search results</option>}
-            <optgroup label="Discover"><option value="featured">Quick tools</option><option value="all">All {homeTools.length.toLocaleString('en-US')} tools &amp; presets</option><option value="converters">Converters</option></optgroup>
+            <optgroup label="Discover"><option value="featured">Popular tools</option><option value="all">All {homeTools.length.toLocaleString('en-US')} tools &amp; presets</option><option value="converters">Converters</option></optgroup>
             <optgroup label="Tool categories">{collectionIds.map(id=><option key={id} value={id}>{collections[id].label}</option>)}</optgroup>
-            <optgroup label="Your workspace"><option value="favorites">Favorites</option><option value="recent">Recent tools</option></optgroup>
+            <optgroup label="Your workspace"><option value="favorites">Favourites</option><option value="recent">Recent tools</option></optgroup>
           </select>
         </label>
-        <div className="desk-filters" aria-label="Filter quick tools">
-          {quickFilters.map(([id, label]) =>
-            <button key={id} type="button" aria-pressed={!searching && view === id}
-              onClick={() => selectView(id)}>{label}</button>)}
-        </div>
         </div>
         <p className="sr-only" role="status">{searching ? matches.length + ' results. ' + (matches.length ? 'Press Enter to open ' + matches[0].title : '') : ''}</p>
-        <div className="desk-cards">
+        <div className="desk-cards" data-view={layout}>
           {items.slice(0, limit).map((item, index) => {
-            const format = getDocumentFormats(item.pdfId ?? item.href.split('/').at(-1) ?? '');
-            const Icon = (item.pdfId ? toolIcons[item.pdfId] : undefined) ?? icons[item.collection];
+            const id = item.pdfId ?? item.href.split('/').at(-1)!;
             return <article key={item.href} className="desk-card" data-collection={item.collection}>
               <a ref={index === 0 ? firstResult : undefined} href={item.href} onClick={e => follow(e, item)}>
-                {format ? <DocumentFormat format={format[1]}/> : <ToolThumb Icon={Icon}/>}<span className="desk-card-meta">{collections[item.collection].label}</span>
-                <h3>{item.title}</h3><p>{item.description}</p><ArrowUpRight className="tool-open" size={16} aria-hidden="true"/>
+                <StudioGlyph id={id} category={item.collection}/>
+                <h3>{item.title}</h3><p>{cardNotes[id] ?? item.description}</p>
               </a>
-              {<button className="desk-star" type="button" aria-pressed={favourites.includes(item.pdfId ?? item.href)}
+              <button className="desk-star" type="button" aria-pressed={favourites.includes(item.pdfId ?? item.href)}
                 aria-label={favourites.includes(item.pdfId ?? item.href) ? 'Remove ' + item.title + ' from favourites' : 'Save ' + item.title + ' as a favourite'}
-                onClick={() => setFavourites(toggleFavourite(item.pdfId ?? item.href))}><Star size={15}/></button>}
+                onClick={() => setFavourites(toggleFavourite(item.pdfId ?? item.href))}><Star size={18}/></button>
             </article>;
           })}
         </div>
@@ -159,7 +165,19 @@ export function HomeExplorer({onNavigate}: {onNavigate: (id: string) => void}) {
           view === 'favorites' ? 'Star a tool to keep it here.' : 'PDF tools you open will appear here.'}</p><button onClick={() => selectView('featured')}>Explore popular tools</button></div>}
         {items.length > limit && <button className="desk-more" type="button" onClick={() => setLimit(limit + 24)}>Show more tools <ChevronDown size={16}/></button>}
       </section>
-      {!searching && <DocumentConverters/>}
+      {!searching && <DocumentConverters onOpen={follow}/>}
+      <div className="desk-details">
+        <ul className="desk-proof" aria-label="Community, catalog and privacy">
+            <li><span><b>300K+</b> users</span></li>
+            <li><span><b>{homeTools.length >= 1000 ? '1,000+' : homeTools.length.toLocaleString('en-US')}</b> tools &amp; presets</span></li>
+            <li><ShieldCheck size={15} aria-hidden="true"/><Link href="/privacy">Privacy focused</Link></li>
+          </ul>
+        <nav className="desk-support" aria-label="Support and contact">
+        <a className="coffee-link" href={COFFEE_URL} target="_blank" rel="noopener noreferrer"><Coffee size={16} aria-hidden="true"/>Buy me a coffee</a>
+        <Link href="/contact"><MessageSquare size={16} aria-hidden="true"/>Contact me</Link>
+        <a href={'mailto:' + CONTACT_EMAIL} aria-label={'Email me at ' + CONTACT_EMAIL}><Mail size={16} aria-hidden="true"/>{CONTACT_EMAIL}</a>
+      </nav>
+      </div>
       <SponsorSlots/>
 
     </div>

@@ -1,7 +1,8 @@
 "use client";
+import {StudioGlyph} from '@/components/studio-glyph';
 import { useState } from "react";
 import Link from "@/components/browser-link";
-import { ArrowUpRight, Search } from "lucide-react";
+import { Search } from "lucide-react";
 import {
   creativeTools,
   creativeGroups,
@@ -40,11 +41,12 @@ export function CreativeDirectory() {
         <div className="creative-tool-grid">
           {tools.map((t) => (
             <Link key={t.slug} href={"/lab/" + t.slug}>
+              <StudioGlyph id={t.slug} category="creative" size={42}/>
               <div>
                 <h3>{t.title}</h3>
                 <p>{t.description}</p>
               </div>
-              <ArrowUpRight size={18} aria-hidden="true" />
+
             </Link>
           ))}
         </div>

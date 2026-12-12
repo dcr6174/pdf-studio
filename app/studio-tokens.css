@@ -2,14 +2,14 @@
    One accent, one radius family, 8px spacing, quiet borders over shadows.
    Loaded last so these variables win over the older layered stylesheets. */
 :root{
- --background:#F3F1FC;
- --foreground:#191927;
+ --background:#F8F9FD;
+ --foreground:#191931;
  --card:#FFFFFF;
  --sidebar:#FFFFFF;
  --soft:#F2F2F7;
- --border:#E8E7EF;
- --muted:#777789;
- --muted-2:#9A9AAA;
+ --border:#E3E4ED;
+ --muted:#56596F;
+ --muted-2:#9496AC;
  --primary:#5145CD;
  --primary-hover:#4438B7;
  --blue-soft:#F0EEFF;

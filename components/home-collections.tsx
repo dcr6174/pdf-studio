@@ -2,12 +2,10 @@
 import {DocumentFormatPair, type DocumentFormatName} from './document-format';
 import type {HomeTool} from '@/lib/home-catalog';
 import {useState, type MouseEvent} from 'react';
-import {ArrowRight, ArrowUpRight, AudioLines, Braces, Calculator, FileStack, FileText, ImageIcon, Palette} from 'lucide-react';
-import {collections, homeTools, pdfEntries} from '@/lib/home-catalog';
+import {FileText} from 'lucide-react';
+import {homeTools, pdfEntries} from '@/lib/home-catalog';
 import Link from '@/components/browser-link';
-import {ToolThumb} from './tool-thumb';
-import {toolIcons} from '@/lib/tool-icons';
-import {canonicalPublicPath} from '@/lib/canonical-routes';
+import {StudioGlyph} from './studio-glyph';
 
 const pdf = (id: string) => pdfEntries.find(item => item.pdfId === id)!.href;
 const conversions = {
@@ -20,7 +18,7 @@ const conversions = {
 };
 const sources = {PDF: 'PDF', Word: 'DOCX', Excel: 'XLSX', PowerPoint: 'PPTX'} as const;
 type Format = keyof typeof conversions;
-export function DocumentConverters() {
+export function DocumentConverters({onOpen}:{onOpen:(event:MouseEvent<HTMLAnchorElement>,tool:HomeTool)=>void}) {
   const [format, setFormat] = useState<Format>('PDF');
   return <section className="desk-converters" aria-labelledby="converters-heading">
     <div className="conversion-head">
@@ -32,66 +30,34 @@ export function DocumentConverters() {
           <button key={key} aria-pressed={format === key} onClick={() => setFormat(key)}>{key}</button>)}
       </div>
     </div>
-    <div className="conversion-links">{conversions[format].map(([label, type, href, note]) =>
-      <a key={href} href={href}>
+    <div className="conversion-links" role="region" aria-label={format==='PDF'?'Convert a PDF':'Convert from '+format}>{conversions[format].map(([label, type, href, note]) =>
+      <a key={href} href={href} onClick={event=>{
+        const tool=homeTools.find(t=>t.href===href);
+        if(tool) onOpen(event,tool);
+      }}>
         <DocumentFormatPair source={sources[format]} target={type as DocumentFormatName}/>
         <span className="conversion-copy"><b>{label}</b><small>{note}</small></span>
-        <ArrowRight size={18} aria-hidden="true"/>
+
       </a>)}</div>
   </section>;
 }
 
-const popularHrefs = ['/tools/sign-pdf', '/tools/split-pdf', '/tools/edit-pdf-text', '/tools/add-watermark',
-  '/tools/images-to-pdf', '/tools/redact-pdf', '/lab/image-compressor', '/lab/image-crop',
+const popularHrefs = [pdf('rotate'), pdf('organize'), '/tools/edit-pdf-text', '/tools/add-watermark',
+  pdf('ocr'), '/tools/redact-pdf', '/lab/image-compressor', '/lab/image-crop',
   '/media/video-frame-capture', '/utilities/word-counter', '/utilities/sip-calculator', '/lab/giant-poster'];
-const collectionIcons = {pdf: FileStack, image: ImageIcon, utilities: Braces, media: AudioLines, planning: Calculator, creative: Palette, archives: FileStack, business: FileText};
 /* A curated set shown under the FAQ, so the page ends on useful tools instead of empty space. */
 export function HomeMoreTools() {
   const picks = popularHrefs.flatMap(href => homeTools.find(tool => tool.href === href) ?? []);
   return <div className="tool-desk single-navigation more-tools-wrap"><section className="desk-more-tools" aria-labelledby="more-tools-heading">
     <div className="desk-section-head"><h2 id="more-tools-heading">More tools people use</h2>
-      <Link href="/tools">Browse all tools <ArrowUpRight size={15} aria-hidden="true"/></Link></div>
+      <Link href="/tools">Browse PDF tools</Link></div>
     <div className="desk-cards">{picks.map(item => {
-      const Icon = (item.pdfId ? toolIcons[item.pdfId] : undefined) ?? collectionIcons[item.collection];
+      const id=item.pdfId??item.href.split('/').at(-1)!;
       return <article key={item.href} className="desk-card" data-collection={item.collection}>
-        <a href={item.href}><ToolThumb Icon={Icon} size={20}/>
-          <span className="desk-card-meta">{collections[item.collection].label}</span>
+        <a href={item.href}><StudioGlyph id={id} category={item.collection} size={40}/>
+
           <h3>{item.title}</h3><p>{item.description}</p></a>
       </article>;
     })}</div>
   </section></div>;
-}
-
-const groups = [
-  ['pdf', FileStack, [['Merge PDFs', pdf('merge')], ['Compress PDF', pdf('compress')], ['Split PDF', pdf('split')]]],
-  ['image', ImageIcon, [['Resize an image', '/lab/image-resizer'], ['Crop an image', '/lab/image-crop'], ['Compress images', '/lab/image-compressor']]],
-  ['media', AudioLines, [['Trim WAV audio', '/media/wav-trim'], ['Turn video into a GIF', '/media/video-to-gif'], ['Extract a video frame', '/media/video-frame-capture']]],
-  ['utilities', Braces, [['Count words', '/utilities/word-counter'], ['Format JSON', '/utilities/json-formatter'], ['Check color contrast', '/utilities/color-contrast']]],
-  ['planning', Calculator, [['Scientific calculator', '/utilities/premium-scientific-calculator'], ['Estimate SIP growth', '/utilities/sip-calculator'], ['Calculate a weighted grade', '/planning/weighted-grade']]],
-  ['creative', Palette, [['Make a printable poster', '/lab/giant-poster'], ['Make flashcards', '/lab/printable-flashcards'], ['Make a coloring page', '/lab/photo-coloring-page']]],
-] as const;
-
-export function CollectionDirectory() {
-  return <section className="desk-collections" aria-labelledby="collections-heading">
-    <h2 id="collections-heading">Browse by collection</h2>
-    <div className="collection-grid">{groups.map(([id, Icon, links]) =>
-      <div className="collection-block" key={id} data-collection={id}>
-        <h3><a href={collections[id].href}><Icon size={19} aria-hidden="true"/>
-          {collections[id].label}<ArrowUpRight size={14} aria-hidden="true"/></a></h3>
-        {links.map(([name, href]) => <a key={name} href={canonicalPublicPath(href)}>{name}</a>)}
-      </div>)}</div>
-  </section>;
-}
-
-export function ConversionShortcuts({onOpen}: {onOpen: (event: MouseEvent<HTMLAnchorElement>, tool: HomeTool) => void}) {
-  return <section className="conversion-shortcuts" aria-label="Convert a PDF">
-    <h2>Convert a PDF</h2>
-    {conversions.PDF.map(([label, format, href]) => {
-      const tool = pdfEntries.find(entry => entry.href === href)!;
-      return <a href={href} key={href} onClick={event => onOpen(event, tool)}>
-        <DocumentFormatPair source="PDF" target={format as DocumentFormatName}/>
-        <strong>{label}</strong><ArrowUpRight size={18}/>
-      </a>;
-    })}
-  </section>;
 }

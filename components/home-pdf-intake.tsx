@@ -1,17 +1,17 @@
 'use client';
-import {useCallback, useEffect, useMemo, useRef, useState, type MouseEvent} from 'react';
-import {ArrowRight, LayoutGrid, FileText, LockKeyhole, Search, Upload, X} from 'lucide-react';
+import {useCallback, useEffect, useMemo, useRef, useState, type MouseEvent, type RefObject} from 'react';
+import {LayoutGrid, FileText, ShieldCheck, Search, Upload, X} from 'lucide-react';
 import {type HomeTool, pdfEntries} from '@/lib/home-catalog';
 import {actionsForFile, fileKind} from '@/lib/home-file-actions';
 import {searchToolsDetailed} from '@/lib/tool-search';
 import {accepted} from '@/lib/tools';
 import {activateHandoff, HANDOFF_READY, handoffForPath, notifyHandoffReady, putHandoff, takeHandoff} from '@/lib/file-handoff';
-import {pointerMotion, resetMotion} from './paper-study';
+
 import {filesFromClipboard, isEditableTarget} from '@/lib/paste';
 
-type Props = {onNavigate: (id: string) => void; onBrowseAll: () => void; onFileSelected: () => void;
+type Props = {dropTarget:RefObject<HTMLElement|null>; onNavigate: (id: string) => void; onBrowseAll: () => void; onFileSelected: () => void;
   registerFileAction: (handler: ((tool: HomeTool) => boolean) | null) => void};
-export function HomePdfIntake({onNavigate,onBrowseAll,onFileSelected,registerFileAction}: Props) {
+export function HomePdfIntake({dropTarget,onNavigate,onBrowseAll,onFileSelected,registerFileAction}: Props) {
   const fileInput = useRef<HTMLInputElement>(null);
   const chooseButton = useRef<HTMLButtonElement>(null);
   const removeButton = useRef<HTMLButtonElement>(null);
@@ -51,6 +51,33 @@ export function HomePdfIntake({onNavigate,onBrowseAll,onFileSelected,registerFil
       window.removeEventListener(HANDOFF_READY, receive);
     };
   }, [pick]);
+  // Use the same picker for the entire banner, including the illustration.
+  useEffect(() => {
+    const banner=dropTarget.current;
+    if (!banner) return;
+    const over=(e:DragEvent)=>{
+      if (!e.dataTransfer?.types.includes('Files')) return;
+      e.preventDefault();
+      setDrag(true);
+    };
+    const leave=(e:DragEvent)=>{ if(!banner.contains(e.relatedTarget as Node|null)) setDrag(false); };
+    const drop=(e:DragEvent)=>{
+      const selected=e.dataTransfer?.files[0];
+      setDrag(false);
+      if (!selected) return;
+      e.preventDefault();
+      e.stopPropagation();
+      pick(selected);
+    };
+    banner.addEventListener('dragover',over);
+    banner.addEventListener('dragleave',leave);
+    banner.addEventListener('drop',drop);
+    return ()=>{
+      banner.removeEventListener('dragover',over);
+      banner.removeEventListener('dragleave',leave);
+      banner.removeEventListener('drop',drop);
+    };
+  },[dropTarget,pick]);
   const options = useMemo(() => file ? actionsForFile(file) : null, [file]);
   const matches = useMemo(() => {
     if (!options?.isPdf || !query.trim()) return [];
@@ -88,12 +115,9 @@ export function HomePdfIntake({onNavigate,onBrowseAll,onFileSelected,registerFil
     event.preventDefault(); void open(tool);
   }
   const action = (tool: HomeTool) => <a key={tool.href} href={tool.href} onClick={e => transfer(e,tool)}>
-    {tool.title}<ArrowRight size={14} aria-hidden="true"/></a>;
+    {tool.title}</a>;
 
-  return <div className={'hx-drop' + (drag ? ' is-drag' : '') + (file ? ' has-file' : '')}
-    onDragOver={e => {e.preventDefault(); setDrag(true);}}
-    onDragLeave={e => {if (!e.currentTarget.contains(e.relatedTarget as Node | null)) setDrag(false);}}
-    onDrop={e => {e.preventDefault(); e.stopPropagation(); setDrag(false); if (e.dataTransfer.files[0]) pick(e.dataTransfer.files[0]);}}>
+  return <div className={'hx-drop' + (drag ? ' is-drag' : '') + (file ? ' has-file' : '')}>
     <input ref={fileInput} type="file" aria-label="Choose a local file" hidden onChange={e => {if (e.target.files?.[0]) { pick(e.target.files[0]); requestAnimationFrame(() => removeButton.current?.focus()); } e.target.value='';}}/>
     <span className="sr-only" role="status">{file && options ? file.name + '. ' + options.actions.length + ' recommended tools.' : ''}</span>
     {file && options ? <>
@@ -109,11 +133,10 @@ export function HomePdfIntake({onNavigate,onBrowseAll,onFileSelected,registerFil
       {error && <span role="alert">{error}</span>}
     </> : <>
       <div className="drop-main">
-        <button ref={chooseButton} type="button" className="hx-choose-pdf" onClick={() => fileInput.current?.click()}
-          onPointerMove={pointerMotion} onPointerLeave={resetMotion}><span><Upload size={18} aria-hidden="true"/>Choose a file</span></button>
-        <span className="drop-hint">or drop or paste it here</span>
+        <button ref={chooseButton} type="button" className="hx-choose-pdf" onClick={() => fileInput.current?.click()}><span><Upload size={21} aria-hidden="true"/>Choose a file</span></button>
+        <span className="drop-hint">or drag and drop here</span>
       </div>
-      <div className="drop-details"><span><LockKeyhole size={14} aria-hidden="true"/>Files stay on this device</span></div>
+      <div className="drop-details"><span><ShieldCheck size={17} aria-hidden="true"/>Files stay on your device<span className="drop-separator" aria-hidden="true">·</span>No sign-up</span></div>
     </>}
   </div>;
 }

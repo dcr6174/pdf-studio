@@ -1,4 +1,5 @@
-import {Archive,ArrowUpRight,LockKeyhole} from 'lucide-react';
+import {StudioGlyph} from '@/components/studio-glyph';
+import {LockKeyhole} from 'lucide-react';
 import {SiteFrame} from '@/components/site-frame';
 import Link from '@/components/browser-link';
 import {pageMeta} from '@/lib/page-meta';
@@ -11,6 +12,6 @@ export default function ArchivesPage(){
  return <SiteFrame><main className="archive-page">
   <Link href="/utilities" className="archive-back">← All utilities</Link>
   <header className="archive-head"><div><p className="archive-kicker">PDF Studio / Files</p><h1>ZIP and file tools</h1><p>Bundle, unpack, and rename files, right in your browser.</p></div><span><LockKeyhole size={16} aria-hidden="true"/> No uploads</span></header>
-  <div className="archive-directory">{archiveTools.map(t=><Link key={t.slug} href={'/archives/'+t.slug}><div><Archive size={21} aria-hidden="true"/><ArrowUpRight size={17} aria-hidden="true"/></div><h2>{t.title}</h2><p>{t.description}</p></Link>)}</div>
+  <div className="archive-directory">{archiveTools.map(t=><Link key={t.slug} href={'/archives/'+t.slug}><StudioGlyph id={t.slug} category="archives" size={44}/><h2>{t.title}</h2><p>{t.description}</p></Link>)}</div>
  </main></SiteFrame>;
 }
