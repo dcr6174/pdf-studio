@@ -349,7 +349,7 @@ html body .studio-shell.home-shell > .content {width:100%;max-width:none;margin:
  display:flex;align-items:center;list-style:none;gap:8px;padding:0;margin:0;flex-wrap:wrap
 }
 .desk-hero .desk-proof {margin-bottom:15px}
-.desk-proof li,.desk-support a,.desk-assurances li,.desk-assurances a {
+.desk-proof li,.desk-support a,.desk-assurances li,.desk-privacy {
  display:inline-flex;align-items:center;gap:6px;line-height:1.25;white-space:nowrap;text-decoration:none
 }
 .desk-proof li,.desk-support a {
@@ -369,14 +369,21 @@ html body .studio-shell.home-shell > .content {width:100%;max-width:none;margin:
  display:flex;align-items:center;flex-wrap:wrap
 }
 .desk-hero .desk-assurances {gap:6px 18px;font-size:.86rem;color:var(--desk-ink)}
-.desk-assurances a {color:inherit;min-height:44px}
-.desk-assurances a:hover {text-decoration:underline;text-underline-offset:3px}
+.desk-privacy {color:var(--desk-ink);min-height:36px;font-size:.81rem}
+.desk-privacy svg{color:var(--desk-brand)}
+.desk-assurances li svg{background:#13834d;color:white;border-radius:50%;padding:2px;flex:none}
+[data-theme=dark] .desk-assurances li svg{color:#092c20;background:#6ae3ae}
+.desk-hero .desk-privacy{text-decoration:none}
+.desk-hero .desk-promises{padding-top:10px}
+@media(max-width:740px){.desk-hero .desk-privacy{min-height:44px;font-size:.78rem}}
+@media(max-width:365px){.desk-assurances li svg{width:13px;height:13px}}
+.desk-privacy:hover {text-decoration:underline;text-underline-offset:3px}
 .desk-support a {min-height:44px;justify-content:center;font-weight:600}
 .desk-support .desk-email {width:44px;padding:0}
 .desk-support a:is(:hover,:focus-visible){background:var(--desk-surface);border-color:var(--desk-brand)}
 @media(max-width:860px){
  .desk-hero .desk-assurances {gap:8px;font-size:.8rem}
- .desk-assurances :is(li,a){gap:3px}
+ .desk-assurances li{gap:3px}
  .desk-support a {padding:0 10px;font-size:.81rem}
 }
 @media(max-width:740px){

@@ -35,7 +35,7 @@ def verify(browser):
     assert catalog_size >= 1000, catalog_size
     expect(proof).not_to_contain_text("presets")
     expect(proof).not_to_contain_text("goal")
-    expect(page.get_by_role("link", name="Private file processing on your device")).to_have_attribute("href", "/privacy")
+    expect(page.get_by_role("link", name="Files stay private on your device")).to_have_attribute("href", "/privacy")
     filters = page.get_by_role("combobox", name="Browse by category")
     expect(page.locator("#desk-sitemap")).to_have_count(0)
     support = page.get_by_role("navigation", name="Support and contact")
@@ -46,7 +46,7 @@ def verify(browser):
     expect(email).to_have_text("")
     expect(email.locator("svg")).to_be_visible()
     expect(page.locator(".desk-hero .desk-details")).to_have_count(1)
-    expect(page.locator(".desk-hero + .studio-sponsors")).to_have_count(1)
+    expect(page.locator(".studio-sponsors + .studio-header")).to_have_count(1)
     filters.select_option("media")
     expect(page.get_by_role("heading", name="Audio & video", exact=True, level=2)).to_be_visible()
     filters.select_option("featured")
@@ -136,11 +136,15 @@ def verify(browser):
         width = int(pixels / factor)
         page = browser.new_page(viewport={"width": width, "height": 812},device_scale_factor=factor,is_mobile=pixels<500,has_touch=pixels<500)
         home(page)
-        expect(page.locator(".studio-sponsor-card")).to_have_count(8)
+        expect(page.locator(".studio-sponsor-card")).to_have_count(1)
         sponsor = page.locator('[data-sponsor-slot="1"]')
         expect(sponsor).to_have_attribute("href", "https://speakflew.com/")
         expect(sponsor).to_contain_text("SpeakFlew")
         expect(sponsor.locator('img')).to_be_visible()
+        expect(sponsor).to_contain_text('Explore')
+        expect(page.locator('.desk-assurances')).to_contain_text('100% Free')
+        assert page.locator('.studio-sponsors').evaluate('el=>Math.abs(el.offsetWidth-document.documentElement.clientWidth)<=1')
+        assert page.locator('.desk-assurances').evaluate('el=>new Set([...el.children].map(x=>x.offsetTop)).size===1')
         page.wait_for_function("document.querySelector('.sponsor-partner img')?.naturalWidth > 0")
         support = page.get_by_role("navigation", name="Support and contact")
         expect(page.locator('.desk-assurances')).to_contain_text('No sign-up')
@@ -171,7 +175,7 @@ def verify(browser):
             box = card.bounding_box()
             assert box and box["width"]>0 and box["x"]>=0 and box["x"]+box["width"]<=width+1,box
         assert 44<=state["choose"]["height"] and state["choose"]["width"]<=190,state
-        assert state["sponsor"]["top"] >= state["hero"]["bottom"]-1, state
+        assert state["sponsor"]["bottom"] <= state["hero"]["top"]+1, state
         assert state["sponsor"]["bottom"] <= state["popular"]["top"]+1, state
         assert state["drop"]["bottom"] < state["popular"]["top"], state
         assert state["study"]["left"] >= state["intro"]["right"]-1, state
@@ -179,6 +183,11 @@ def verify(browser):
             assert state["choose"]["bottom"]<745,state
             home(page)
             save(page, "PDF-Studio-Homepage-Mobile.png")
+        page.evaluate('window.scrollTo(0,0)')
+        page.get_by_role('button',name='Dismiss sponsor').click()
+        expect(page.locator('.studio-sponsors')).to_have_count(0)
+        expect(page.locator('.studio-wordmark a')).to_be_focused()
+        assert page.locator('.studio-header').bounding_box()['y'] <= 1
         page.close()
 
 

@@ -15,7 +15,6 @@ import {getRecent} from '@/lib/recent-tools';
 import {HomePdfIntake} from './home-pdf-intake';
 import {DocumentConverters} from './home-collections';
 import {getDocumentFormats} from './document-format';
-import {SponsorSlots} from './sponsor-slots';
 import './home-explorer.css';
 
 const collectionIds = Object.keys(collections) as Collection[];
@@ -114,11 +113,12 @@ export function HomeExplorer({onNavigate}: {onNavigate: (id: string) => void}) {
           </div>
         </div>
         <div className="desk-details">
-          <ul className="desk-assurances" aria-label="Privacy and access">
-            <li><Link href="/privacy" title="Files are processed on your device"><ShieldCheck size={16} aria-hidden="true"/>Private<span className="sr-only"> file processing on your device</span></Link></li>
-            <li><Check size={15} strokeWidth={2.5} aria-hidden="true"/>No sign-up</li>
-            <li><Check size={15} strokeWidth={2.5} aria-hidden="true"/>No watermark</li>
-          </ul>
+          <div className="desk-promises">
+            <ul className="desk-assurances" aria-label="Cost and access">
+              {['100% Free','No watermark','No sign-up'].map(label=><li key={label}><Check size={15} strokeWidth={3} aria-hidden="true"/>{label}</li>)}
+            </ul>
+            <Link className="desk-privacy" href="/privacy"><ShieldCheck size={16} aria-hidden="true"/>Files stay private on your device</Link>
+          </div>
           <nav className="desk-support" aria-label="Support and contact">
             <a className="coffee-link" href={COFFEE_URL} target="_blank" rel="noopener noreferrer"><Coffee size={17} aria-hidden="true"/>Buy me a coffee</a>
             <Link href="/contact"><MessageSquare size={17} aria-hidden="true"/>Contact me</Link>
@@ -126,7 +126,6 @@ export function HomeExplorer({onNavigate}: {onNavigate: (id: string) => void}) {
           </nav>
         </div>
       </section>
-      <SponsorSlots/>
       <section className="desk-library" aria-labelledby="hx-popular-title" id="desk-results" data-catalog-size={homeTools.length}>
         <div className="desk-section-head">
           <h2 id="hx-popular-title" tabIndex={-1} ref={heading}>{sectionTitle}</h2>

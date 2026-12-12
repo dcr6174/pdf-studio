@@ -1,25 +1,29 @@
-import {ArrowUpRight} from 'lucide-react';
-import {mailtoLink} from '@/lib/contact';
+'use client';
+import {ArrowRight, X} from 'lucide-react';
+import {useState} from 'react';
 import Image from './browser-image';
 import './sponsor-slots.css';
 
+// The homepage has eight bookable placements. Only show booked campaigns.
 export function SponsorSlots() {
-  return <aside className="studio-sponsors" aria-label="Sponsored placements">
-    <div className="sponsor-heading"><span>Sponsored</span>
-      <a href="/contact#sponsorship">Advertise here <ArrowUpRight size={13} aria-hidden="true"/></a>
-    </div>
-    <div className="studio-sponsors-grid">
+  const [dismissed, setDismissed] = useState(false);
+  if (dismissed) return null;
+  return <aside className="studio-sponsors" aria-label="Sponsored placement">
+    <div className="sponsor-inner">
       <a className="studio-sponsor-card sponsor-partner" data-sponsor-slot="1"
         href="https://speakflew.com/" target="_blank" rel="sponsored noopener noreferrer">
-        <Image src="/brand/speakflew-mark-v1.svg" width={38} height={38} alt=""/>
-        <span><strong>SpeakFlew</strong><small>Practise spoken English</small></span>
-        <ArrowUpRight size={15} aria-hidden="true"/>
+        <Image src="/brand/speakflew-mark-v1.svg" width={40} height={40} alt=""/>
+        <span className="sponsor-brand"><small>Sponsored</small><strong>SpeakFlew</strong></span>
+        <span className="sponsor-message">Practise spoken English<span> with AI</span></span>
+        <svg aria-hidden="true" className="sponsor-wave" viewBox="0 0 108 36" fill="none" stroke="currentColor" strokeWidth="4" strokeLinecap="round">
+          <path d="M4 17v2m10-8v14m10-18v22m10-16v10m10-7v4m10-13v22m10-25v28m10-20v12m10-15v18m10-13v8m10-5v2"/>
+        </svg>
+        <span className="sponsor-explore">Explore <ArrowRight size={16} aria-hidden="true"/></span>
       </a>
-      {Array.from({length: 7}, (_, index) => index + 2).map(slot =>
-        <a className="studio-sponsor-card" key={slot} aria-label={'Enquire about sponsorship slot ' + slot} title={'Open sponsor slot ' + slot} data-sponsor-slot={slot}
-          href={mailtoLink('sponsorship', 'Interested in sponsorship slot ' + slot)}>
-          <span className="slot-caption">Open<span> slot</span></span><b>{String(slot).padStart(2, '0')}</b>
-        </a>)}
+      <button className="sponsor-dismiss" type="button" aria-label="Dismiss sponsor" onClick={()=>{
+        setDismissed(true);
+        document.querySelector<HTMLElement>('.studio-wordmark a')?.focus({preventScroll:true});
+      }}><X size={18} aria-hidden="true"/></button>
     </div>
   </aside>;
 }

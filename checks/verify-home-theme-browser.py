@@ -64,7 +64,7 @@ STATE = """() => {
      footerLegal: ratio(cs('.footer-bottom',fg), colors.footer),
      action: ratio(cs(button, fg), colors.action),
      heading: ratio(colors.heading, colors.hero),
-     privacy: ratio(cs('.desk-assurances a', fg), colors.drop),
+     privacy: ratio(cs('.desk-privacy', fg), colors.drop),
      categoryFilter: ratio(cs('.desk-catalog-filter select', fg), cs('.desk-catalog-filter select', bg)),
     }, overflow: document.documentElement.scrollWidth > innerWidth+1
   };

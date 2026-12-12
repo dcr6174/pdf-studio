@@ -57,19 +57,13 @@ for(const tool of ['create','markdown','create-form']){
 console.log('PASS: 10 viewport breakpoint checks, narrow-phone width budget, optional sorting and single action controls, and main-page writing inputs for all 3 creation tools. CSS/SSR checks; physical browser geometry and touch are not simulated.');
 
 
-// Sponsor inventory is a single normal-flow panel below the hero.
+// Only the active campaign renders above the sticky home navigation.
+const bar=await readFile('components/sponsor-slots.tsx','utf8');
 const sponsorCSS=postcss.parse(await readFile('components/sponsor-slots.css','utf8'));
-function columnsAt(width){
- let columns;
- sponsorCSS.walkRules('.studio-sponsors-grid',rule=>{
-  if(activeAt(rule,width))rule.walkDecls('grid-template-columns',decl=>{columns=decl.value;});
- });
- return columns;
-}
-assert.match(columnsAt(1024),/^minmax\(246px,2fr\) repeat\(7,/, 'partner plus seven available slots');
-assert.match(columnsAt(390),/^repeat\(7,/, 'seven mobile slots below the partner');
-assert.match(sponsorCSS.toString(),/\.studio-sponsor-card\.sponsor-partner\s*\{grid-column:1\/-1/, 'partner takes one full mobile row');
-const home=await readFile('components/home-explorer.tsx','utf8');
-assert.equal((home.match(/<SponsorSlots\s*\/>/g)||[]).length,1);
-assert.match(home, /<HomePdfIntake[^]*?desk-details[^]*?<\/section>\s*<SponsorSlots\s*\/>[^]*?<section\b[^>]*\bid="desk-results"/, 'sponsors follow the file intake and precede the catalogue');
-console.log('PASS: a single sponsor panel follows the hero, with all eight slots in a compact mobile grid.');
+const studioPage=await readFile('app/page.tsx','utf8');
+assert.match(studioPage, /view==='home'&&<SponsorSlots\/>(?:})<StudioHeader/);
+assert.match(bar,/href="https:\/\/speakflew.com\/"/);
+assert.match(bar,/aria-label="Dismiss sponsor"/);
+assert.match(sponsorCSS.toString(),/\.studio-sponsors\s*\{\s*width:100%/);
+assert.doesNotMatch(sponsorCSS.toString(),/position:\s*(fixed|sticky)/);
+console.log('PASS: full-width SpeakFlew promotion above the home header, with a separate dismiss control.');
