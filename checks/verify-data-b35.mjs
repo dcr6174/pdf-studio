@@ -1,0 +1,47 @@
+import assert from 'node:assert/strict';
+import {readFileSync} from 'node:fs';
+import {completeDailyRows,effectiveDateLookup,readB35File} from '../lib/data-b35.ts';
+import {parseReconcileCsv} from '../lib/csv-key-reconcile.ts';
+import {getFileTool,runFileTool} from '../lib/file-tools.ts';
+
+const cases=JSON.parse(readFileSync(new URL('./data-b35-cases.json',import.meta.url),'utf8'));
+const file=name=>new File([readFileSync(new URL('../public/samples/data-b35/'+name,import.meta.url))],name);
+const [gpx,,daily,,lookup]=cases;
+assert.equal(getFileTool(gpx.tool).browserOnly,true);
+for(const c of cases.filter(c=>c!==cases[0]&&c!==cases[1])){
+ const files=[file(c.asset),...(c.asset2?[file(c.asset2)]:[])];
+ const result=await runFileTool(c.tool,files,c.options);
+ const {headers,rows}=parseReconcileCsv(await result.download.text());
+ assert.deepEqual([headers,...rows],c.expected,c.slug);
+ console.log('PASS',c.slug);
+}
+const opts=daily.options;
+const header='group,date,value\r\n';
+const one='A,2024-02-28,001\r\n';
+assert.throws(()=>completeDailyRows(header+'A,2024-02-30,1\n',opts),/valid calendar date/);
+assert.throws(()=>completeDailyRows(header+'A,2024-02-27,1\n',opts),/inside/);
+assert.throws(()=>completeDailyRows(header+one+one,opts),/only one observed/);
+assert.throws(()=>completeDailyRows('group,date,row_added\n'+one,opts),/reserved/);
+assert.throws(()=>completeDailyRows('group,date,date\n'+one,opts),/unique/);
+assert.throws(()=>completeDailyRows(header+one,{...opts,end:'2025-03-01'}),/366/);
+assert.throws(()=>completeDailyRows(header+Array.from({length:30},(_,i)=>'G'+i+',2024-02-28,1\n').join(''),{...opts,end:'2025-02-27'}),/10,000/);
+assert.throws(()=>completeDailyRows(header+' ,2024-02-28,1\n',opts),/nonblank/);
+const odd=completeDailyRows(header+one+'"Area, índica",2024-03-01,"=1+1"\r\n',opts);
+const parsed=parseReconcileCsv(odd.csv);
+assert.equal(parsed.rows[0][2],'001');
+assert.equal(parsed.rows.at(-1)[0],'Area, índica');
+assert.equal(parsed.rows.at(-1)[2],'=1+1');
+const t='group,date\nA,2024-03-01\n';
+assert.throws(()=>effectiveDateLookup(t,header+one+one,lookup.options),/only one reference/);
+assert.throws(()=>effectiveDateLookup(t,header+one,{...lookup.options,maxAge:'-1'}),/whole number/);
+assert.throws(()=>effectiveDateLookup(t,header+one,{...lookup.options,maxAge:'3652059'}),/whole number/);
+assert.throws(()=>effectiveDateLookup(t.replace('date','date,matched_date').replace('03-01','03-01,'),header+one,lookup.options),/Rename/);
+assert.equal(effectiveDateLookup(t,header+one,{...lookup.options,maxAge:'0'}).matched,0);
+assert.equal(effectiveDateLookup(t,header+one,{...lookup.options,maxAge:'2'}).matched,1);
+assert.equal(effectiveDateLookup(t,header+one,{...lookup.options,maxAge:'1'}).matched,0);
+assert.equal(effectiveDateLookup(t,header+one.replace(/^A/,'a'),lookup.options).matched,0);
+assert.equal(effectiveDateLookup(t,header+one.replace('02-28','03-02'),lookup.options).matched,0);
+await assert.rejects(readB35File(new File([new Uint8Array([0xff])],'bad.csv')),/UTF-8/);
+await assert.rejects(readB35File(new File([],'empty.csv')),/nonempty/);
+await assert.rejects(readB35File(new File([new Uint8Array(2*1024*1024+1)],'large.csv')),/2 MiB/);
+console.log('PASS bounded CSV, literal strings, dates, case, age, duplicate handling, strict UTF-8');

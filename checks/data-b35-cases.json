@@ -1,0 +1,241 @@
+[
+  {
+    "tool": "gpx-track-points-to-csv",
+    "slug": "preserve-gpx-survey-position-digits",
+    "asset": "precision-survey.gpx",
+    "expected": [
+      [
+        "track",
+        "segment",
+        "point",
+        "latitude",
+        "longitude",
+        "elevation_m",
+        "time_utc"
+      ],
+      [
+        "1",
+        "1",
+        "1",
+        "12.000001",
+        "25.700000",
+        "18.5",
+        "2026-11-02T12:15:00Z"
+      ],
+      [
+        "1",
+        "1",
+        "2",
+        "12.000002",
+        "25.700004",
+        "19",
+        "2026-11-02T12:16:00Z"
+      ]
+    ],
+    "options": {}
+  },
+  {
+    "tool": "gpx-track-points-to-csv",
+    "slug": "separate-gpx-track-recording-gaps",
+    "asset": "two-recordings-with-a-gap.gpx",
+    "expected": [
+      [
+        "track",
+        "segment",
+        "point",
+        "latitude",
+        "longitude",
+        "elevation_m",
+        "time_utc"
+      ],
+      [
+        "1",
+        "1",
+        "1",
+        "-12",
+        "25",
+        "",
+        ""
+      ],
+      [
+        "1",
+        "2",
+        "1",
+        "-11.9",
+        "25.1",
+        "14",
+        ""
+      ],
+      [
+        "2",
+        "1",
+        "1",
+        "7",
+        "-0.02",
+        "",
+        "2026-11-03T11:00:00Z"
+      ]
+    ],
+    "options": {}
+  },
+  {
+    "tool": "csv-complete-daily-rows",
+    "slug": "mark-an-unmeasured-leap-day",
+    "asset": "lab-leap-week.csv",
+    "expected": [
+      [
+        "group",
+        "date",
+        "value",
+        "row_added"
+      ],
+      [
+        "Lab",
+        "2024-02-28",
+        "",
+        "0"
+      ],
+      [
+        "Lab",
+        "2024-02-29",
+        "",
+        "1"
+      ],
+      [
+        "Lab",
+        "2024-03-01",
+        "0",
+        "0"
+      ]
+    ],
+    "options": {
+      "group": "group",
+      "date": "date",
+      "start": "2024-02-28",
+      "end": "2024-03-01"
+    }
+  },
+  {
+    "tool": "csv-complete-daily-rows",
+    "slug": "complete-two-groups-across-new-year",
+    "asset": "groups-at-year-end.csv",
+    "expected": [
+      [
+        "group",
+        "date",
+        "value",
+        "row_added"
+      ],
+      [
+        "B",
+        "2026-12-31",
+        "002",
+        "0"
+      ],
+      [
+        "B",
+        "2027-01-01",
+        "",
+        "1"
+      ],
+      [
+        "A",
+        "2026-12-31",
+        "",
+        "1"
+      ],
+      [
+        "A",
+        "2027-01-01",
+        "1",
+        "0"
+      ]
+    ],
+    "options": {
+      "group": "group",
+      "date": "date",
+      "start": "2026-12-31",
+      "end": "2027-01-01"
+    }
+  },
+  {
+    "tool": "csv-effective-date-lookup",
+    "slug": "join-a-calibration-history-by-reading-date",
+    "asset": "calibration-readings.csv",
+    "expected": [
+      [
+        "group",
+        "date",
+        "matched_date",
+        "matched_value"
+      ],
+      [
+        "S",
+        "2026-04-20",
+        "2026-04-10",
+        "gain2"
+      ],
+      [
+        "S",
+        "2026-04-05",
+        "2026-04-05",
+        "gain1"
+      ],
+      [
+        "S",
+        "2026-04-01",
+        "",
+        ""
+      ]
+    ],
+    "options": {
+      "targetGroup": "group",
+      "targetDate": "date",
+      "refGroup": "group",
+      "refDate": "date",
+      "refValue": "value",
+      "maxAge": ""
+    },
+    "asset2": "calibration-history.csv"
+  },
+  {
+    "tool": "csv-effective-date-lookup",
+    "slug": "exclude-expired-assignments-in-a-date-join",
+    "asset": "training-sessions.csv",
+    "expected": [
+      [
+        "group",
+        "date",
+        "matched_date",
+        "matched_value"
+      ],
+      [
+        "A",
+        "2026-05-05",
+        "",
+        ""
+      ],
+      [
+        "B",
+        "2026-05-05",
+        "2026-05-04",
+        "guide"
+      ],
+      [
+        "A",
+        "2026-05-03",
+        "2026-05-01",
+        "mentor"
+      ]
+    ],
+    "options": {
+      "targetGroup": "group",
+      "targetDate": "date",
+      "refGroup": "group",
+      "refDate": "date",
+      "refValue": "value",
+      "maxAge": "2"
+    },
+    "asset2": "training-assignments.csv"
+  }
+]

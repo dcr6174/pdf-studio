@@ -1,3 +1,5 @@
+import {rasterB35Sample} from './raster-b35-samples.ts';
+import {dataB35Sample} from './data-b35-samples.ts';
 import {rippleB34Sample,mp4SyncB34Sample} from './media-b34-samples.ts';
 import {dataB34Sample} from './data-b34-samples.ts';
 import {mediaB33Sample} from './media-b33-samples.ts';
@@ -50,7 +52,7 @@ const auditSample=(ext:keyof typeof officeLayoutAuditSamples)=>{
  return [new File([Uint8Array.from(atob(bytes),char=>char.charCodeAt(0))],name)];
 };
 export type FileResult={summary:string;download?:Blob;filename?:string};
-export type FileField={id:string;label:string;initial:string;min?:number;max?:number;color?:boolean;text?:boolean;textMax?:number;choices?:string[]};
+export type FileField={id:string;label:string;initial:string;min?:number;max?:number;color?:boolean;text?:boolean;textMax?:number;optional?:boolean;choices?:string[]};
 export type FileUtility={slug:string;title:string;description:string;category:'Files';count:1|2|3;maxCount?:number;maxBytes:number;maxBatchBytes?:number;browserOnly?:boolean;fields?:FileField[];sample:()=>File[];sampleAsync?:()=>Promise<File[]>;run:(files:File[],values:Record<string,string>)=>Promise<FileResult>};
 const MiB=1024*1024;
 const make=(text:string,name='sample.txt')=>new File([text],name,{type:'text/plain'});
@@ -982,6 +984,61 @@ export const fileTools:readonly FileUtility[]=[
  tool('png-split-visible-parts','PNG Split Visible Parts','Export edge-connected visible parts as separate cropped PNGs and include their original positions in one ZIP.',async([f],v)=>(await import('./raster-b30.ts')).makePartZip(f,Number(v.minimum)),{browserOnly:true,maxBytes:4*MiB,sample:()=>[new File([Uint8Array.from(atob('iVBORw0KGgoAAAANSUhEUgAAAAUAAAADCAYAAABbNsX4AAAAKklEQVR4nG3JIQEAIAwAsJ0sJEDRX109AV2OwDK7SHoTYJ2GAUmDmi9/LjPUBsuLUkmSAAAAAElFTkSuQmCC'),c=>c.charCodeAt(0))],'sprite-icons.png',{type:'image/png'})],fields:[{id:'minimum',label:'Minimum alpha',initial:'1',min:1,max:255}]}),
  tool('png-transparent-color-bleed','PNG Transparent Color Bleed','Extend neighboring RGB colors under fully transparent pixels without changing the canvas or any alpha values. Export a still PNG.',async([f],v)=>(await import('./raster-b30.ts')).makeBleed(f,Number(v.radius)),{browserOnly:true,maxBytes:4*MiB,sample:()=>[new File([Uint8Array.from(atob('iVBORw0KGgoAAAANSUhEUgAAAAUAAAABCAYAAAAW/mTzAAAAEUlEQVR4nGNggIITDAz/YWwAEmwByJU5whIAAAAASUVORK5CYII='),c=>c.charCodeAt(0))],'texture-gutter.png',{type:'image/png'})],fields:[{id:'radius',label:'Bleed distance',initial:'1',min:1,max:32}]})
 
+ ,tool('gpx-track-points-to-csv','GPX Track Points to CSV','Export GPX 1.1 track coordinates, optional elevation and UTC times in recording order. No map requests.',async([file])=>{
+  const mod=await import('./data-b35.ts'), r=mod.gpxTrackPointsCsv(await mod.readB35File(file));
+  return out(r.count+' track point(s) exported. The CSV contains exact coordinates. Review it before sharing.',r.csv,'text/csv;charset=utf-8','pdf-studio-gpx-track-points.csv');
+ },{browserOnly:true,maxBytes:2*MiB,sample:()=>dataB35Sample('gpx-track-points-to-csv')}),
+ tool('csv-complete-daily-rows','Complete Daily Rows in CSV','Insert a marked blank record for each missing date in every observed group. Never guess values or replace measured zeroes.',async([file],v)=>{
+  const mod=await import('./data-b35.ts'),r=mod.completeDailyRows(await mod.readB35File(file),{group:v.group,date:v.date,start:v.start,end:v.end});
+  return out(r.count+' records · '+r.added+' added. Existing measurements are unchanged.',r.csv,'text/csv;charset=utf-8','pdf-studio-complete-daily-rows.csv');
+ },{maxBytes:2*MiB,sample:()=>dataB35Sample('csv-complete-daily-rows'),fields:[
+  {id:'group',label:'Group column header',initial:'group',text:true,textMax:256},
+  {id:'date',label:'Date column header',initial:'date',text:true,textMax:256},
+  {id:'start',label:'First date (YYYY-MM-DD)',initial:'2024-02-28',text:true,textMax:10},
+  {id:'end',label:'Final date (YYYY-MM-DD)',initial:'2024-03-01',text:true,textMax:10},
+ ]}),
+ tool('csv-effective-date-lookup','CSV Effective-Date Lookup','Join two CSVs by exact group and the most recent reference date on or before each target date. Optionally limit the match age.',async([first,second],v)=>{
+  const mod=await import('./data-b35.ts');
+  const [target,reference]=await Promise.all([mod.readB35File(first),mod.readB35File(second)]);
+  const r=mod.effectiveDateLookup(target,reference,{targetGroup:v.targetGroup,targetDate:v.targetDate,refGroup:v.refGroup,refDate:v.refDate,refValue:v.refValue,maxAge:v.maxAge});
+  return out(r.matched+' of '+r.count+' records matched. Unmatched rows were kept.',r.csv,'text/csv;charset=utf-8','pdf-studio-effective-date-lookup.csv');
+ },{count:2,maxBytes:2*MiB,sample:()=>dataB35Sample('csv-effective-date-lookup'),fields:[
+  {id:'targetGroup',label:'Target group header',initial:'group',text:true,textMax:256},
+  {id:'targetDate',label:'Target date header',initial:'date',text:true,textMax:256},
+  {id:'refGroup',label:'Reference group header',initial:'group',text:true,textMax:256},
+  {id:'refDate',label:'Reference effective-date header',initial:'date',text:true,textMax:256},
+  {id:'refValue',label:'Reference value header',initial:'value',text:true,textMax:256},
+  {id:'maxAge',label:'Maximum age in days (optional)',initial:'',min:0,max:3652058,optional:true},
+ ]})
+ ,tool('mp4-aac-to-wav','MP4 AAC Audio to WAV','Extract a single AAC-LC track as PCM16 WAV. Needs a browser with local AAC support.',async([file])=>{
+  const {mp4AacToWav}=await import('./mp4-aac-wav-b35.ts');
+  const {encodeWav}=await import('./wav-audio.ts'),audio=await mp4AacToWav(await file.arrayBuffer()),frames=audio.samples.length/audio.channels;
+  return out(frames+' PCM frames · '+audio.rate+' Hz · '+(audio.channels===1?'mono':'stereo')+'. Audio only.',encodeWav(audio),'audio/wav','pdf-studio-mp4-audio.wav');
+ },{browserOnly:true,maxBytes:24*MiB,sampleAsync:async()=>(await import('./media-b35-samples.ts')).mp4B35Sample()})
+ ,tool('wav-mains-hum-notch','WAV Mains Hum Notch','Reduce steady 50 or 60 Hz hum in one mono or stereo PCM16 WAV. Keep the original sample rate and frame count.',async([file],values)=>{
+  const {mainsNotch}=await import('./media-workflow-b35.ts'),{decodeWav,encodeWav}=await import('./wav-audio.ts');
+  const hz=Number(values.frequency),r=mainsNotch(decodeWav(await file.arrayBuffer()),hz);
+  return out(hz+' Hz notch · '+r.frames+' frames · '+r.audio.rate+' Hz · '+r.clipped+' clipped sample(s).',encodeWav(r.audio),'audio/wav','pdf-studio-hum-notch.wav');
+ },{browserOnly:true,maxBytes:6*MiB,sampleAsync:async()=>(await import('./media-b35-samples.ts')).humB35Sample(),fields:[{id:'frequency',label:'Hum frequency (Hz)',initial:'50',choices:['50','60']}]})
+ ,tool('caption-spreadsheet-to-webvtt','Caption Spreadsheet to WebVTT','Turn a timed UTF-8 CSV into WebVTT captions, with intentional overlaps and literal caption text preserved.',async([file])=>{
+  const {spreadsheetCaptions}=await import('./media-workflow-b35.ts'),r=spreadsheetCaptions(await decodeEditInput(file,'Caption CSV'));
+  return out(r.count+' cues written. Overlapping cues kept.',r.text,'text/vtt;charset=utf-8','pdf-studio-timed-captions.vtt');
+ },{browserOnly:true,maxBytes:512*1024,sampleAsync:async()=>[make((await import('./media-b35-samples.ts')).captionsB35Sample,'training.csv')]})
+ ,tool('apng-frames-to-png-zip','APNG Animation Frames to PNG ZIP','Export composited APNG animation frames as numbered full-size PNGs with a timing index, on your device.',async([f])=>(await import('./raster-b35.ts')).makeFrameZip(f),{browserOnly:true,maxBytes:8*MiB,sample:()=>[rasterB35Sample('indicator.apng')]}),
+ tool('jpeg-extract-exif-thumbnail','JPEG EXIF Embedded Thumbnail Extractor','Download the original JPEG preview stored inside your photo without resizing or recompressing the full image.',async([f])=>(await import('./raster-b35.ts')).makeExifThumbnail(f),{browserOnly:true,maxBytes:8*MiB,sample:()=>[rasterB35Sample('camera-preview.jpg')]}),
+ tool('png-layer-stack-to-openraster','PNG Layer Stack to OpenRaster','Package ordered PNGs as editable OpenRaster layers with optional pixel offsets and a flattened preview.',async(files,v)=>(await import('./raster-b35.ts')).makeOpenRaster(files,v.offsets??'',v.name??''),{count:2,maxCount:6,browserOnly:true,maxBytes:4*MiB,maxBatchBytes:16*MiB,fields:[{id:'offsets',label:'Overlay offsets',initial:'',text:true,textMax:64,optional:true},{id:'name',label:'Top layer name',initial:'',text:true,textMax:80,optional:true}],sample:()=>[rasterB35Sample('red-base.png'),rasterB35Sample('blue-mark.png')]})
+ ,tool('odt-text-to-pdf','ODT Text to Selectable PDF','Convert simple Writer ODT headings, paragraphs and lists into a new selectable-text PDF, with page size, orientation and margins.',async([file],v)=>{
+  const r=await (await import('./office-b35.ts')).odtTextToPdf(await bytes(file),v.paper??'',v.orientation??'',Number(v.margin),v.lists??'');
+  return out(r.summary,r.bytes,'application/pdf','pdf-studio-odt-text.pdf');
+ },{browserOnly:true,maxBytes:4*MiB,sampleAsync:async()=>(await import('./office-b35-samples.ts')).officeB35Sample('odt'),fields:[{id:'paper',label:'Paper size',initial:'A4',choices:['A4','Letter']},{id:'orientation',label:'Orientation',initial:'Portrait',choices:['Portrait','Landscape']},wholeField('margin','Margin (points)',48,24,96),{id:'lists',label:'Lists',initial:'Bullets',choices:['Bullets','Numbers']}]})
+ ,tool('docx-chapters-to-epub','Word Chapters to EPUB','Make a reflowable EPUB from a simple Word document. Heading 1 creates chapters and Heading 2 creates subsections. No Word page-layout fidelity.',async([file],v)=>{
+  const r=await (await import('./office-b35.ts')).docxChaptersToEpub(await bytes(file),v.title??'',v.language??'');
+  return out(r.summary,r.bytes,'application/epub+zip','pdf-studio-word-chapters.epub');
+ },{browserOnly:true,maxBytes:8*MiB,sampleAsync:async()=>(await import('./office-b35-samples.ts')).officeB35Sample('docx'),fields:[{id:'title',label:'Book title',initial:'Volunteer Notes',text:true,textMax:120},{id:'language',label:'Language',initial:'en',text:true,textMax:30}]})
+ ,tool('pptx-to-word-handout','PowerPoint to Editable Word Handout','Convert visible slide text to editable Word paragraphs, with an option to include linked speaker notes. Does not include slide artwork.',async([file],v)=>{
+  const r=await (await import('./office-b35.ts')).powerpointToWordHandout(await bytes(file),v.mode??'');
+  return out(r.summary,r.bytes,'application/vnd.openxmlformats-officedocument.wordprocessingml.document','pdf-studio-powerpoint-handout.docx');
+ },{browserOnly:true,maxBytes:8*MiB,sampleAsync:async()=>(await import('./office-b35-samples.ts')).officeB35Sample('pptx'),fields:[{id:'mode',label:'Handout mode',initial:'Audience handout',choices:['Audience handout','Include speaker notes']}]})
  ,tool('docx-set-table-repeat-header','Word Set Repeating Table Header Rows','Set how many leading rows in one top-level Word table are marked to repeat across pages, or clear all its direct repeat flags.',async([file],v)=>{
   const result=await (await import('./office-local-inspections.ts')).setWordTableRepeatHeader(await bytes(file),Number(v.table),Number(v.rows));
   return out(result.summary,result.bytes,'application/vnd.openxmlformats-officedocument.wordprocessingml.document','pdf-studio-word-table-header.docx');
@@ -1551,6 +1608,7 @@ export async function runFileTool(slug:string,files:File[],patch:Record<string,s
  const values={...defaultFileValues(t),...patch};
  for(const field of t.fields??[]){
   const value=values[field.id];
+  if(field.optional&&value==='')continue;
   if(field.choices){if(!field.choices.includes(value))throw Error('Choose a valid '+field.label.toLowerCase()+'.');}
   else if(field.color){if(!/^#[0-9A-Fa-f]{6}$/.test(value))throw Error(field.label+' must be a six-digit HEX color.');}
   else if(field.text){if(typeof value!=='string'||!value.trim()||value.length>(field.textMax??143))throw Error(field.label+' must be 1–'+(field.textMax??143)+' characters.');}
