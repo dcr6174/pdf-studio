@@ -1,3 +1,5 @@
+import {dataB37Sample} from './data-b37-samples.ts';
+import {rasterB37Sample} from './raster-b37-samples.ts';
 import {dataB36Sample} from './data-b36-samples.ts';
 import {rasterB36Sample} from './raster-b36-samples.ts';
 import {rasterB35Sample} from './raster-b35-samples.ts';
@@ -1029,6 +1031,18 @@ export const fileTools:readonly FileUtility[]=[
  ,tool('apng-frames-to-png-zip','APNG Animation Frames to PNG ZIP','Export composited APNG animation frames as numbered full-size PNGs with a timing index, on your device.',async([f])=>(await import('./raster-b35.ts')).makeFrameZip(f),{browserOnly:true,maxBytes:8*MiB,sample:()=>[rasterB35Sample('indicator.apng')]}),
  tool('jpeg-extract-exif-thumbnail','JPEG EXIF Embedded Thumbnail Extractor','Download the original JPEG preview stored inside your photo without resizing or recompressing the full image.',async([f])=>(await import('./raster-b35.ts')).makeExifThumbnail(f),{browserOnly:true,maxBytes:8*MiB,sample:()=>[rasterB35Sample('camera-preview.jpg')]}),
  tool('png-layer-stack-to-openraster','PNG Layer Stack to OpenRaster','Package ordered PNGs as editable OpenRaster layers with optional pixel offsets and a flattened preview.',async(files,v)=>(await import('./raster-b35.ts')).makeOpenRaster(files,v.offsets??'',v.name??''),{count:2,maxCount:6,browserOnly:true,maxBytes:4*MiB,maxBatchBytes:16*MiB,fields:[{id:'offsets',label:'Overlay offsets',initial:'',text:true,textMax:64,optional:true},{id:'name',label:'Top layer name',initial:'',text:true,textMax:80,optional:true}],sample:()=>[rasterB35Sample('red-base.png'),rasterB35Sample('blue-mark.png')]})
+ ,tool('pptx-replace-slide-literal-text','PowerPoint Replace Literal Slide Text','Replace case-sensitive text inside supported runs of direct text shapes on one visible slide, in an editable copy.',async([file],v)=>{
+  const r=await (await import('./office-local-inspections.ts')).replaceSlideLiteralText(await bytes(file),Number(v.slide),v.find??'',v.replacement??'');
+  return out(r.summary,r.bytes,'application/vnd.openxmlformats-officedocument.presentationml.presentation','pdf-studio-relabelled-slide.pptx');
+ },{browserOnly:true,maxBytes:8*MiB,sampleAsync:async()=>(await import('./office-b37-samples.ts')).officeB37Sample('pptx'),fields:[wholeField('slide','Slide number',1,1,80),{id:'find',label:'Find text',initial:'DRAFT',text:true,textMax:160},{id:'replacement',label:'Replacement text',initial:'FINAL',text:true,textMax:160,optional:true}]})
+ ,tool('docx-remove-legacy-comments','Word Remove Legacy Review Comments','Download an editable DOCX copy without standard legacy comments and their main-document markers. Does not clear modern comments, revisions or other metadata.',async([file])=>{
+  const r=await (await import('./office-local-inspections.ts')).removeWordLegacyComments(await bytes(file));
+  return out(r.summary,r.bytes,'application/vnd.openxmlformats-officedocument.wordprocessingml.document','pdf-studio-without-legacy-comments.docx');
+ },{browserOnly:true,maxBytes:8*MiB,sampleAsync:async()=>(await import('./office-b37-samples.ts')).officeB37Sample('docx')})
+ ,tool('xlsx-export-rectangle-values','Excel Export Selected Rectangle as Values','Put one explicit range from a visible XLSX worksheet into a fresh single-sheet values-only workbook without copying other sheets.',async([file],v)=>{
+  const r=await (await import('./office-local-inspections.ts')).excelRangeValuesCopy(await bytes(file),Number(v.sheet),v.range??'');
+  return out(r.summary,r.bytes,'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet','pdf-studio-selected-cells.xlsx');
+ },{browserOnly:true,maxBytes:8*MiB,sampleAsync:async()=>(await import('./office-b37-samples.ts')).officeB37Sample('xlsx'),fields:[wholeField('sheet','Worksheet number',1,1,80),{id:'range',label:'Cell rectangle',initial:'B2:C3',text:true,textMax:24}]})
  ,tool('ods-typed-to-xlsx','ODS to Editable Excel Workbook','Convert stored text, numeric and Boolean cells from a simple LibreOffice Calc workbook to editable Excel tabs, on your device.',async([file])=>{
   const result=await (await import('./office-b36.ts')).odsToTypedXlsx(await bytes(file));
   return out(result.summary,result.bytes,'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet','pdf-studio-calc-workbook.xlsx');
@@ -1041,6 +1055,18 @@ export const fileTools:readonly FileUtility[]=[
   const result=await (await import('./office-b36.ts')).odtToEditableWord(await bytes(file));
   return out(result.summary,result.bytes,'application/vnd.openxmlformats-officedocument.wordprocessingml.document','pdf-studio-writer-document.docx');
  },{browserOnly:true,maxBytes:4*MiB,sampleAsync:async()=>(await import('./office-b36-samples.ts')).officeB36Sample('odt')})
+ ,tool('browser-bookmarks-to-csv','Browser Bookmark Export to CSV','List saved HTTP and HTTPS bookmarks from a Netscape HTML export in a CSV with folder paths, titles and URLs. No links are opened.',async([file])=>{
+  const mod=await import('./data-b37.ts'),r=mod.bookmarksToCsv(await mod.readDataB37(file));
+  return out(r.count+' bookmark(s). '+r.skipped+' unsupported or credential-bearing link(s) skipped. '+r.guarded+' formula-like cell(s) apostrophe-prefixed.',r.text,'text/csv;charset=utf-8','pdf-studio-bookmarks.csv');
+ },{browserOnly:true,maxBytes:512*1024,sample:()=>dataB37Sample('browser-bookmarks-to-csv')})
+ ,tool('csv-coordinate-points-to-geojson','CSV Coordinate Points to GeoJSON','Turn decimal longitude and latitude columns into GeoJSON points and include only your chosen extra properties. No maps or geocoding.',async([file],v)=>{
+  const mod=await import('./data-b37.ts'),r=mod.csvToGeoPoints(await mod.readDataB37(file),v.lon??'',v.lat??'',v.properties??'');
+  return out(r.count+' point(s) in longitude, latitude order. Check the coordinates and properties before sharing.',r.text,'application/geo+json;charset=utf-8','pdf-studio-coordinate-points.geojson');
+ },{browserOnly:true,maxBytes:512*1024,sample:()=>dataB37Sample('csv-coordinate-points-to-geojson'),fields:[{id:'lon',label:'Longitude column',initial:'longitude',text:true,textMax:80},{id:'lat',label:'Latitude column',initial:'latitude',text:true,textMax:80},{id:'properties',label:'Property columns',initial:'',text:true,optional:true,textMax:650}]})
+ ,tool('xml-record-attributes-to-csv','XML Record Attributes to CSV','Choose repeated direct child elements and extract only selected unprefixed attributes into a browser-local CSV.',async([file],v)=>{
+  const mod=await import('./data-b37.ts'),r=mod.xmlAttributesToCsv(await mod.readDataB37(file),v.record??'',v.namespace??'',v.attributes??'');
+  return out(r.count+' record(s). '+r.guarded+' formula-like cell(s) apostrophe-prefixed. Missing attributes are blank.',r.text,'text/csv;charset=utf-8','pdf-studio-xml-attributes.csv');
+ },{browserOnly:true,maxBytes:512*1024,sample:()=>dataB37Sample('xml-record-attributes-to-csv'),fields:[{id:'record',label:'Record local name',initial:'item',text:true,textMax:80},{id:'namespace',label:'Namespace URI',initial:'',text:true,optional:true,textMax:250},{id:'attributes',label:'Attribute names',initial:'id,status',text:true,textMax:980}]})
  ,tool('csv-schedule-to-icalendar','CSV Schedule to iCalendar','Build an importable calendar from CSV rows with UTC or all-day dates. No invites, synchronization or account connection.',async([file])=>{
   const mod=await import('./data-b36.ts'),r=await mod.calendarFromCsv(await mod.readDataB36(file,512*1024));
   return out(r.count+' event(s) in a new calendar file. No invites were sent.',r.output,'text/calendar;charset=utf-8','pdf-studio-schedule.ics');
@@ -1053,6 +1079,19 @@ export const fileTools:readonly FileUtility[]=[
   const mod=await import('./data-b36.ts'),r=mod.shareVcards(await mod.readDataB36(file,2*MiB),v.fields);
   return out(r.count+' new vCard(s), using '+v.fields.toLowerCase()+'. Check the kept personal details before sharing.',r.output,'text/vcard;charset=utf-8','pdf-studio-contact-sharing-copy.vcf');
  },{maxBytes:2*MiB,sample:()=>dataB36Sample('vcard-sharing-copy'),fields:[{id:'fields',label:'Fields to keep',initial:'Names only',choices:['Names only','Names and email','Names and phone','Names, email and phone']}]})
+ ,tool('wav-loop-room-tone-fill','WAV Room-Tone Loop Fill','Fill a longer interval with a short, looping room-tone WAV while preserving the surrounding audio and its timing.',async([base,bed],v)=>{
+  const {repeatRoomTone}=await import('./media-b37.ts'),{decodeWav,encodeWav}=await import('./wav-audio.ts');
+  const r=repeatRoomTone(decodeWav(await base.arrayBuffer()),decodeWav(await bed.arrayBuffer()),v.start??'',v.end??'',v.overlap??'');
+  return out(r.replaced+' of '+r.frames+' frames replaced · '+r.repeats+' repeat seams · '+r.crossfadeFrames+' crossfade frames per seam. Listen to the hard outer splices before sharing.',encodeWav(r.audio),'audio/wav','pdf-studio-room-tone-fill.wav');
+ },{count:2,maxCount:2,browserOnly:true,maxBytes:6*MiB,maxBatchBytes:12*MiB,sampleAsync:async()=>(await import('./media-b37-samples.ts')).mediaB37Sample('room'),fields:[wholeField('start','Start (ms)',250,0,30000),wholeField('end','End (ms)',750,1,30000),wholeField('overlap','Loop crossfade (ms)',0,0,100)]})
+ ,tool('srt-blackout-windows','SRT Caption Blackout Windows','Remove caption coverage during selected windows, splitting crossing cues while keeping the original video clock.',async([file],v)=>{
+  const {subtractSrtWindows}=await import('./srt-clip-and-copy.ts'),r=subtractSrtWindows(await decodeEditInput(file,'SRT captions'),v.windows??'');
+  return out(r.count+' output cues · '+r.adjusted+' affected · '+r.split+' split · '+r.dropped+' dropped. No timeline offset was applied.',r.text,'application/x-subrip;charset=utf-8','pdf-studio-caption-blackout.srt');
+ },{browserOnly:true,maxBytes:2*MiB,sampleAsync:async()=>(await import('./media-b37-samples.ts')).mediaB37Sample('caption'),fields:[{id:'windows',label:'Blackout windows (start ms:end ms)',initial:'800:1200',text:true,textMax:1200}]})
+ ,tool('wav-cue-sheet-pdf','WAV Marker Cue Sheet PDF','Print a labeled, selectable checklist of embedded RIFF cue markers with exact sample offsets and readable timestamps, without exporting audio.',async([file],v)=>{
+  const {wavCueSheet}=await import('./media-b37.ts'),r=await wavCueSheet(await file.arrayBuffer(),v.paper??'A4');
+  return out(r.count+' markers across '+r.pages+' page(s). Includes cue labels and times, but does not embed audio or the source filename.',Uint8Array.from(r.bytes).buffer,'application/pdf','pdf-studio-wav-cue-sheet.pdf');
+ },{browserOnly:true,maxBytes:16*MiB,sampleAsync:async()=>(await import('./media-b37-samples.ts')).mediaB37Sample('sheet'),fields:[{id:'paper',label:'Paper size',initial:'A4',choices:['A4','Letter']}]})
  ,tool('wav-gain-envelope','WAV Multi-Point Gain Envelope','Set several points along a local PCM16 WAV to duck, restore or boost its level without shifting the timeline.',async([file],values)=>{
   const {gainCurve}=await import('./media-b36.ts'),{decodeWav,encodeWav}=await import('./wav-audio.ts');
   const r=gainCurve(decodeWav(await file.arrayBuffer()),values.points??'');
@@ -1067,6 +1106,9 @@ export const fileTools:readonly FileUtility[]=[
   const {pseudonymizeSrt}=await import('./media-b36.ts'),r=pseudonymizeSrt(await decodeEditInput(file,'SRT captions'));
   return out(r.replaced+' label occurrence(s) · '+r.labels+' speaker aliases · '+r.cues+' cues. Dialogue is not anonymized.',r.text,'application/x-subrip;charset=utf-8','pdf-studio-speaker-aliases.srt');
  },{browserOnly:true,maxBytes:512*1024,sampleAsync:async()=>(await import('./media-b36-samples.ts')).mediaB36Sample('captions')})
+ ,tool('png-perspective-stamp','PNG Perspective Stamp','Place a still PNG into four destination corners on a new transparent canvas with a projective transform.',async([f],v)=>(await import('./raster-b37.ts')).makeStamp(f,Number(v.canvasW),Number(v.canvasH),v.corners??''),{browserOnly:true,maxBytes:4*MiB,sample:()=>[rasterB37Sample('label-grid.png')],fields:[wholeField('canvasW','Canvas width (px)',8,1,768),wholeField('canvasH','Canvas height (px)',6,1,768),{id:'corners',label:'Clockwise corners (x,y pairs)',initial:'1,1; 7,1; 7,5; 1,5',text:true,textMax:80}]})
+ ,tool('png-reference-luminance-match','PNG Reference Luminance Match','Borrow the brightness distribution of a separate reference PNG while keeping the source pixel layout.',async([a,b])=>(await import('./raster-b37.ts')).makeLuminance(a,b),{count:2,maxCount:2,browserOnly:true,maxBytes:4*MiB,maxBatchBytes:8*MiB,sample:()=>[rasterB37Sample('slate-src.png'),rasterB37Sample('slate-ref.png')]})
+ ,tool('png-straight-motion-blur','PNG Straight Motion Blur','Create a transparent-safe linear trail with custom horizontal and vertical offsets on the original PNG canvas.',async([f],v)=>(await import('./raster-b37.ts')).makeMotion(f,Number(v.motionX),Number(v.motionY)),{browserOnly:true,maxBytes:4*MiB,sample:()=>[rasterB37Sample('signal.png')],fields:[wholeField('motionX','Horizontal motion (px)',2,-12,12),wholeField('motionY','Vertical motion (px)',0,-12,12)]})
  ,tool('png-dust-region-repair','PNG Dust and Mark Repair','Select a small rectangular mark on an opaque PNG and fill it approximately from the surrounding clean edges.',async([f],v)=>(await import('./raster-b36.ts')).makeDustRepair(f,Number(v.repairX),Number(v.repairY),Number(v.repairW),Number(v.repairH)),{browserOnly:true,maxBytes:4*MiB,sample:()=>[rasterB36Sample('wall-dust.png')],fields:[wholeField('repairX','Left pixel (zero-based)',2,1,1022),wholeField('repairY','Top pixel (zero-based)',2,1,1022),wholeField('repairW','Region width (px)',3,1,64),wholeField('repairH','Region height (px)',2,1,64)]})
  ,tool('png-paired-exposure-fusion','PNG Paired Exposure Fusion','Blend two aligned opaque PNG exposures, weighting midtones more than extreme brightness locally at each pixel.',async([a,b])=>(await import('./raster-b36.ts')).makeExposureFusion(a,b),{count:2,maxCount:2,browserOnly:true,maxBytes:4*MiB,maxBatchBytes:8*MiB,sample:()=>[rasterB36Sample('window-short.png'),rasterB36Sample('window-long.png')]})
  ,tool('png-retouch-frequency-separation','PNG Retouch Frequency Separation ZIP','Split an opaque PNG into a soft RGB base and two registered detail PNGs whose signed difference exactly rebuilds the source pixels.',async([f],v)=>(await import('./raster-b36.ts')).makeFrequencyZip(f,Number(v.radius)),{browserOnly:true,maxBytes:4*MiB,sample:()=>[rasterB36Sample('linen-seam.png')],fields:[wholeField('radius','Blur radius (px)',1,1,12)]})

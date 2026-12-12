@@ -5,7 +5,7 @@ function syncsafe(b:Uint8Array,p:number){
  for(let i=0;i<4;i++){const d=b[p+i];if(d===undefined||d>=128)throw Error('Malformed ID3 size.');n=n*128+d;}
  return n;
 }
-export function sliceWavAtCues(source:ArrayBuffer){
+export function readWavCueTable(source:ArrayBuffer){
  if(source.byteLength>16*M)throw Error('Choose a WAV of at most 16 MiB.');
  const audio=decodeWav(source),b=new Uint8Array(source),v=new DataView(source),total=audio.samples.length/audio.channels;
  if(v.getUint32(4,true)+8!==b.length)throw Error('The RIFF container has trailing bytes.');
@@ -44,6 +44,10 @@ export function sliceWavAtCues(source:ArrayBuffer){
  if(p!==b.length||!markers.length)throw Error('Choose a WAV with an embedded RIFF cue table.');
  markers.sort((a,b)=>a.frame-b.frame);
  if(markers.some((x,i)=>i>0&&markers[i-1].frame===x.frame))throw Error('Two cue markers share a frame. Keep only one marker at each cut.');
+ return {audio,markers,labels,total};
+}
+export function sliceWavAtCues(source:ArrayBuffer){
+ const {audio,markers,labels,total}=readWavCueTable(source);
  if(markers[0].frame>0)markers.unshift({id:-1,frame:0});
  const clips=markers.map((m,i)=>{
   const end=markers[i+1]?.frame??total,label=m.id===-1?'lead-in':labels.get(m.id)??'';
