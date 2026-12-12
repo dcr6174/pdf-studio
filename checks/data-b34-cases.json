@@ -1,0 +1,88 @@
+[
+  {
+    "tool": "ics-events-to-csv",
+    "slug": "make-an-overnight-rehearsal-timetable",
+    "asset": "overnight-rehearsal.ics",
+    "expected": "UTC,2026-12-20T23:30:00Z,2026-12-21T00:45:00Z,4500,\"Stage, sound\""
+  },
+  {
+    "tool": "ics-events-to-csv",
+    "slug": "make-an-all-day-school-closure-roster",
+    "asset": "school-closure.ics",
+    "expected": "All-day,2026-12-19,2026-12-22,259200,Winter closure"
+  },
+  {
+    "tool": "vcard-contacts-to-json",
+    "slug": "check-a-business-contact-handoff",
+    "asset": "studio-contact.vcf",
+    "expected": [
+      {
+        "name": "Wei, Lin",
+        "organizations": [
+          [
+            "Studio, East",
+            "Production"
+          ]
+        ],
+        "emails": [
+          "wei@example.invalid",
+          "backup@example.invalid"
+        ],
+        "phones": [
+          "+1-555-0100"
+        ]
+      }
+    ]
+  },
+  {
+    "tool": "vcard-contacts-to-json",
+    "slug": "reconcile-a-multilingual-contact-backup",
+    "asset": "multilingual-contacts.vcf",
+    "expected": [
+      {
+        "name": "దీపా Rao",
+        "organizations": [],
+        "emails": [],
+        "phones": [
+          "+91-555-0140",
+          "+91-555-0141"
+        ]
+      },
+      {
+        "name": "Camille Noël",
+        "organizations": [],
+        "emails": [
+          "c@example.invalid"
+        ],
+        "phones": []
+      }
+    ]
+  },
+  {
+    "tool": "opml-subscriptions-to-csv",
+    "slug": "inventory-a-nested-design-subscription",
+    "asset": "nested-design.opml",
+    "expected": [
+      "[\"Design & Type\",\"Print\"]",
+      "Type Notes",
+      "https://example.invalid/type?x=1&y=2"
+    ]
+  },
+  {
+    "tool": "opml-subscriptions-to-csv",
+    "slug": "keep-two-contexts-for-one-rss-feed",
+    "asset": "duplicate-subscription-contexts.opml",
+    "expected": [
+      [
+        "[\"News\"]",
+        "Morning, Edition",
+        "https://example.invalid/news"
+      ],
+      [
+        "[\"Research\"]",
+        "Daily",
+        "https://example.invalid/news"
+      ]
+    ]
+  }
+]

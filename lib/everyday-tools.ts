@@ -4011,6 +4011,10 @@ for(const entry of [
  run:async input=>(await import('./editorial-b27.ts'))[entry.key](input),table:{settings:[],format:entry.format}});
 
 add('metronome','Online Metronome','Media','Hear evenly spaced clicks and see the current beat. Set a tempo from 30 to 260 BPM and accent the start of each bar.','{"bpm":"120","beats":"4"}',async input=>(await import('./interactive-b25.ts')).meterReport(input));
+add('local-teleprompter','Local Teleprompter','Planning','Rehearse a script on this device with adjustable pace and an optional mirrored reading view.','Welcome to the show.',async input=>JSON.stringify((await import('./practical-b34.ts')).prompterPlan(input,'120')));
+add('music-manuscript-pdf','Music Manuscript PDF','Creative','Print five-line music staves or six-line guitar TAB at true size on A4 or US Letter.','A4',async input=>JSON.stringify((await import('./practical-b34.ts')).staffPlan(input.trim(),'staff','8','2','1')));
+add('youtube-embed-snippet','YouTube Embed Snippet Builder','Developer','Create inert HTML for a YouTube embed without loading the video here.','https://www.youtube.com/watch?v=AbCdEF_12-X',async input=>(await import('./practical-b34.ts')).embedSnippet(input,'Video','640','360','','',false));
+add('stereo-tone-pair','Stereo Tone Pair','Media','Generate independent left and right steady tones as one quiet stereo WAV.','{"left":"220","right":"224","seconds":"2"}',async input=>{const v=JSON.parse(input),m=await import('./media-b34.ts');return m.pairDifference(m.tonesSettings(v.left,v.right,v.seconds))+' Hz difference';});
 add('frequency-sweep','Frequency Sweep Generator','Media','Play or download a quiet linear or logarithmic sound sweep as a mono WAV. No recording or uploads.','{"start":"200","end":"1200","duration":"4","curve":"Linear"}',async input=>(await import('./interactive-b25.ts')).sweepReport(input));
 add('keyboard-inspector','Keyboard Inspector','Developer','See the last key value, physical code, location and modifiers reported in a focused on-page test pad.','{"key":"A","code":"KeyA","location":0,"shiftKey":true}',async input=>(await import('./interactive-b25.ts')).keyReport(input));
 

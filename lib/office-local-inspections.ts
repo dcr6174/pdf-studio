@@ -2499,3 +2499,94 @@ export async function reorderPowerPointSlides(input:Uint8Array,requested:string)
  for(const n of indices)list.appendChild(ids[n-1]);
  return write(path,presentation,`Reordered ${ids.length} slides: ${indices.join(', ')}. Slide parts, notes and hidden flags are unchanged.`);
 }
+
+export async function setWordTableRepeatHeader(input:Uint8Array,index:number,count:number){
+ boundedOfficeInteger(index,1,200,'Table number');
+ boundedOfficeInteger(count,0,10,'Header rows');
+ const {read,write}=await editOfficePackage(input,'Word');
+ const path='word/document.xml';
+ await mainPart(read,path,'wordprocessingml.document.main');
+ const document=await read(path,w,'document'),body=exactlyOne(document,w,'body'),tables=children(body,w,'tbl'),table=tables[index-1];
+ if(!table||tables.length>200)throw Error('Choose an existing top-level body table (up to 200 tables). Nested and wrapped tables do not count.');
+ const rows=children(table,w,'tr');
+ if(!rows.length||rows.length>500||count>rows.length||Array.from(table.children).some(el=>el.namespaceURI!==w||!['tblPr','tblGrid','tr'].includes(el.localName)))
+  throw Error('Use a plain top-level table of up to 500 direct rows. Header rows cannot exceed the number of rows.');
+ const prior=new Set(['cnfStyle','divId','gridBefore','gridAfter','wBefore','wAfter','cantSplit','trHeight']);
+ const later=new Set(['tblCellSpacing','jc','hidden']);
+ for(const [i,row] of rows.entries()){
+  const properties=children(row,w,'trPr');
+  if(properties.length>1||Array.from(row.children).some(el=>el.namespaceURI!==w||!['tblPrEx','trPr','tc'].includes(el.localName)))
+   throw Error('Wrapped, tracked or nonstandard table rows are not supported.');
+  let props=properties[0];
+  if(!props&&i<count){
+   props=document.ownerDocument.createElementNS(w,'w:trPr');
+   row.insertBefore(props,Array.from(row.children).find(el=>el.localName!=='tblPrEx')??null);
+  }
+  if(!props)continue;
+  const flags=children(props,w,'tblHeader');
+  if(flags.length>1||Array.from(props.children).some(el=>el.namespaceURI!==w||!(prior.has(el.localName)||later.has(el.localName)||el.localName==='tblHeader')))
+   throw Error('Tracked or nonstandard row properties are not supported.');
+  if(flags[0])props.removeChild(flags[0]);
+  if(i<count){
+   const flag=document.ownerDocument.createElementNS(w,'w:tblHeader');
+   flag.setAttributeNS(w,'w:val','1');
+   props.insertBefore(flag,Array.from(props.children).find(el=>later.has(el.localName))??null);
+  }
+ }
+ return write(path,document,'Table '+index+': '+count+' leading row(s) marked to repeat; all other direct repeat flags removed from this table. Word decides how pages break.');
+}
+
+const printMarginNames=['left','right','top','bottom','header','footer'] as const;
+export async function setWorksheetPrintMargins(input:Uint8Array,index:number,values:Readonly<Partial<Record<typeof printMarginNames[number],string>>>){
+ boundedOfficeInteger(index,1,80,'Worksheet number');
+ const updates=printMarginNames.flatMap(name=>{
+  const value=(values[name]??'keep').trim().toLowerCase();
+  if(value==='keep')return [];
+  if(!/^(?:\d(?:\.\d{1,4})?|10(?:\.0{1,4})?)$/.test(value))throw Error('Enter inches from 0 to 10 with up to four decimals, or keep.');
+  return [{name,value:String(Number(value))}];
+ });
+ if(!updates.length)throw Error('Set at least one print margin; all six are currently set to keep.');
+ const {read,write}=await editOfficePackage(input,'Excel');
+ await mainPart(read,'xl/workbook.xml','spreadsheetml.sheet.main');
+ const parts=await ordered(read,'xl/workbook.xml',x,'workbook','sheets','sheet','worksheet',/^xl\/worksheets\/sheet\d+\.xml$/);
+ const part=parts[index-1];
+ if(!part||![null,'visible'].includes(part.node.getAttribute('state')))throw Error('Choose an existing visible worksheet in workbook order.');
+ const sheet=await read(part.full,x,'worksheet'),margin=exactlyOne(sheet,x,'pageMargins');
+ if(sheet.getElementsByTagNameNS(mc,'AlternateContent').length||margin.children.length||printMarginNames.some(name=>{
+  const stored=margin.getAttribute(name)??'';
+  return !/^\+?(?:\d+(?:\.\d*)?|\.\d+)(?:[eE][+-]?\d+)?$/.test(stored)||!Number.isFinite(Number(stored));
+ }))throw Error('Use a worksheet with one standard complete print-margin declaration and no alternate content.');
+ for(const {name,value} of updates)margin.setAttribute(name,value);
+ return write(part.full,sheet,'Worksheet '+index+': updated '+updates.map(({name,value})=>name+' '+value+' in').join(', ')+'. Cell contents, formulas and print areas are unchanged.');
+}
+
+export async function setPowerPointPictureAltText(input:Uint8Array,slideIndex:number,pictureIndex:number,description:string){
+ boundedOfficeInteger(slideIndex,1,80,'Slide number');
+ boundedOfficeInteger(pictureIndex,1,100,'Picture number');
+ const alt=description.trim(),characters=Array.from(alt);
+ if(!characters.length||characters.length>240||/[\p{Cc}\p{Cs}\u2028\u2029\u202a-\u202e\u2066-\u2069\ufffe\uffff]/u.test(alt))
+  throw Error('Enter 1–240 single-line characters without control or direction-override characters.');
+ const {read,write}=await editOfficePackage(input,'PowerPoint');
+ await mainPart(read,'ppt/presentation.xml','presentationml.presentation.main');
+ const parts=await ordered(read,'ppt/presentation.xml',p,'presentation','sldIdLst','sldId','slide',/^ppt\/slides\/slide\d+\.xml$/);
+ const part=parts[slideIndex-1];
+ if(!part)throw Error('That slide number is not present.');
+ const slide=await read(part.full,p,'sld');
+ if(![null,'1','true'].includes(slide.getAttribute('show')))throw Error('Choose a visible slide. Hidden slides still count in the numbering.');
+ const drawings=exactlyOne(exactlyOne(slide,p,'cSld'),p,'spTree');
+ if(drawings.getElementsByTagNameNS(mc,'AlternateContent').length)throw Error('Slides containing alternate drawing markup are not supported.');
+ const figures=children(drawings,p,'pic'),picture=figures[pictureIndex-1];
+ if(!picture||figures.length>100)throw Error('Choose a direct picture on this slide (up to 100). Grouped and layout pictures do not count.');
+ const nonVisual=exactlyOne(picture,p,'nvPicPr'),properties=exactlyOne(nonVisual,p,'cNvPr'),shapeProperties=exactlyOne(nonVisual,p,'nvPr');
+ if(children(shapeProperties,p,'ph').length||properties.getElementsByTagNameNS('*','decorative').length)
+  throw Error('Picture placeholders and decorative declarations are not supported.');
+ const img=exactlyOne(exactlyOne(picture,p,'blipFill'),a,'blip'),embedding=img.getAttributeNS(rel,'embed');
+ if(!embedding||img.hasAttributeNS(rel,'link'))throw Error('Choose an embedded direct picture, not a linked picture.');
+ const links=relationships(await read('ppt/slides/_rels/'+part.full.split('/').pop()+'.rels',pkg,'Relationships'));
+ const pictureLink=links.find(link=>link.id===embedding);
+ const match=pictureLink?.target.match(/^(?:\.\.\/media\/|\/ppt\/media\/)([A-Za-z0-9][A-Za-z0-9._-]{0,127})$/);
+ if(!pictureLink||pictureLink.type!==rel+'/image'||pictureLink.mode!=='Internal'||!match)throw Error('This picture does not have a supported internal media relationship.');
+ await read.readBinary('ppt/media/'+match[1]);
+ properties.setAttribute('descr',alt);
+ return write(part.full,slide,'Updated alternative text for slide '+slideIndex+', direct picture '+pictureIndex+'. The picture, title and relationships stay unchanged.');
+}

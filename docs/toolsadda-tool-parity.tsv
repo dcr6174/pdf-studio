@@ -99,8 +99,8 @@ https://tooladda.online/markdown-to-html.html		needs-review
 https://tooladda.online/minesweeper.html		needs-review
 https://tooladda.online/omr-sheet-generator.html	/utilities/omr-sheet-maker	partially-matched-live
 https://tooladda.online/online-notepad.html		needs-review
-https://tooladda.online/online-teleprompter.html		needs-review
-https://tooladda.online/paper-generator.html		needs-review
+https://tooladda.online/online-teleprompter.html	/utilities/local-teleprompter	partially-matched-staged
+https://tooladda.online/paper-generator.html	/utilities/music-manuscript-pdf	partially-matched-staged
 https://tooladda.online/passport-photo-maker.html		needs-review
 https://tooladda.online/password-generator.html	/utilities/password-generator	slug-match-needs-review
 https://tooladda.online/password-strength-checker.html		needs-review
@@ -440,7 +440,7 @@ https://toolsadda.com/youtube-channel-search		needs-review
 https://toolsadda.com/youtube-channel-statistics		needs-review
 https://toolsadda.com/youtube-description-extractor		needs-review
 https://toolsadda.com/youtube-description-generator		needs-review
-https://toolsadda.com/youtube-embed-code-generator		needs-review
+https://toolsadda.com/youtube-embed-code-generator	/utilities/youtube-embed-snippet	partially-matched-staged
 https://toolsadda.com/youtube-hashtag-extractor		needs-review
 https://toolsadda.com/youtube-hashtag-generator		needs-review
 https://toolsadda.com/youtube-money-calculator		needs-review
