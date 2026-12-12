@@ -1,6 +1,6 @@
 import {PDFDocument,PDFName,PDFRef,PDFArray,PDFField,PDFTextField,PDFCheckBox,PDFDropdown,PDFRadioGroup,PDFOptionList,StandardFonts,rgb,degrees,BlendMode,PDFPage} from 'pdf-lib';
 import type {NewTool,Ctx} from './types';
-import {openPdf,pdfResult,textResult,num,inRange,pageList,hexColor,MM,embedImage,pdfBytesToDoc,visualSize,boxOrigin} from './shared';
+import {preparePageForEmbedding,openPdf,pdfResult,textResult,num,inRange,pageList,hexColor,MM,embedImage,pdfBytesToDoc,visualSize,boxOrigin} from './shared';
 import {renderer} from '../pdf-client';
 
 const insertPdf:NewTool={
@@ -23,6 +23,7 @@ const insertPdf:NewTool={
 async function overlay(ctx:Ctx,under:boolean){
  const {bytes,extra,v}=ctx,doc=await openPdf(bytes),top=await pdfBytesToDoc(extra[0].bytes,under?'The background PDF':'The overlay PDF');
  const idx=pageList(String(v.pages),doc.getPageCount()),opacity=under?1:inRange(num(v,'opacity'),5,100,'Opacity')/100,mode=String(v.use),topCount=top.getPageCount();
+ top.getPages().forEach(preparePageForEmbedding);
  const embedded=await doc.embedPdf(top,Array.from({length:topCount},(_,i)=>i));
  let k=0;
  for(const i of idx){
@@ -30,6 +31,7 @@ async function overlay(ctx:Ctx,under:boolean){
   const s=Math.min(vs.w/ee.width,vs.h/ee.height),w=ee.width*s,h=ee.height*s,o=boxOrigin(page,vs.w/2,vs.h/2,w,h,0);
   if(!under)page.drawPage(ee,{x:o.x,y:o.y,width:w,height:h,rotate:degrees(o.angle),opacity});
   else{
+   preparePageForEmbedding(page);
    page.node.normalize();
    const t=o.angle*Math.PI/180,sx=w/ee.width,sy=h/ee.height,name=page.node.newXObject('PdfStudioBg',ee.ref),c=doc.context;
    const bg=c.register(c.stream(`q ${[sx*Math.cos(t),sx*Math.sin(t),-sy*Math.sin(t),sy*Math.cos(t),o.x,o.y].map(n=>n.toFixed(5)).join(' ')} cm /${name.toString().slice(1)} Do Q\n`));

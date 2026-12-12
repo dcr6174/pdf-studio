@@ -7,7 +7,7 @@
 .tools-directory .filters button{display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:0 16px;border-radius:999px;border:1px solid var(--border);background:var(--card);color:var(--foreground);font-weight:600;cursor:pointer}
 .tools-directory .filters button span{font-size:.78rem;color:var(--muted);font-weight:600}
 .tools-directory .filters button.selected{background:var(--foreground);border-color:var(--foreground);color:var(--background,#fff)}
-.tools-directory .filters button.selected span{color:inherit;opacity:.75}
+.tools-directory .filters button.selected span{color:inherit;opacity:1}
 .tools-directory .dir-bar{display:flex;justify-content:flex-end;margin:6px 0 0}
 .tools-directory .dir-sort{white-space:nowrap;flex-shrink:0;width:auto;display:inline-flex;align-items:center;gap:8px;font-size:.85rem;color:var(--muted);font-weight:600}
 .tools-directory .dir-sort select{min-height:40px;border-radius:10px;border:1px solid var(--border);background:var(--card);color:var(--foreground);padding:0 10px;font:inherit}

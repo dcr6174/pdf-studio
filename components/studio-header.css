@@ -1,5 +1,5 @@
-/* Brand and controls stay together; navigation keeps its normal scroll position. */
-.studio-header.studio-shared{position:relative;top:auto;z-index:40;display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:24px;min-height:72px;padding:8px 16px;background:var(--card);border-bottom:1px solid var(--border);-webkit-backdrop-filter:none;backdrop-filter:none;transform:none}
+/* Keep the brand and menus in view without covering the page. */
+.studio-header.studio-shared{position:sticky;top:0;z-index:60;display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:24px;min-height:72px;padding:8px 16px;background:var(--card);border-bottom:1px solid var(--border);-webkit-backdrop-filter:none;backdrop-filter:none;transform:none}
 .studio-header.studio-shared .studio-brand-row{display:contents}
 .studio-header.studio-shared .studio-brand-row>.studio-wordmark{grid-column:1;grid-row:1;min-width:0}
 .studio-header.studio-shared .studio-brand-row>.header-end{grid-column:3;grid-row:1;display:flex;align-items:center;gap:10px;margin-left:auto;flex-wrap:nowrap}
@@ -53,3 +53,14 @@ html body header.studio-header.studio-shared>nav{order:1;position:static;inset:a
 html body header.studio-header.studio-shared .header-end{order:2;margin-inline-start:auto;}
 }
 @media(max-width:1099px){.studio-directory-control{margin-inline-start:auto}.studio-directory-control + .header-end{margin-inline-start:0!important}}
+/* Browsing pages share one pinned row, with space for the device status bar. */
+html body :is(.home-shell,.site-frame)>header.studio-header.studio-shared {
+ position:sticky;top:0;z-index:60;box-shadow:0 3px 12px #201b5806;
+}
+@media(max-width:1099px){
+ html body :is(.home-shell,.site-frame) {--studio-header-height:calc(56px + env(safe-area-inset-top))}
+ html body :is(.home-shell,.site-frame)>header.studio-header.studio-shared {
+  padding-block:calc(5px + env(safe-area-inset-top)) 5px!important;
+ }
+ html body header.studio-header.studio-shared .navigation-drawer-trigger:hover {background:var(--soft)}
+}

@@ -466,7 +466,7 @@ const readingOrderGuides=await readFile(new URL('app'+readingOrderRoute+'/guides
 for(const guide of ['tagged-two-column','no-tags-or-text']) pages.push({path:readingOrderRoute+'/guides/'+guide,content:readingOrderGuides});
 const entries=pages.map(page=>{const hash=createHash('sha256').update(page.content).digest('hex');state[page.path]={hash,lastmod:old[page.path]?.hash===hash?old[page.path].lastmod:today};return {path:page.path,lastmod:state[page.path].lastmod};});
 entries.push(...[...imageTools,...creativeTools].map(t=>({path:'/lab/'+t.slug})));
-entries.push(...['/about','/contact','/check-it-yourself','/help','/terms','/faq'].map(path=>({path})));
+entries.push(...['/about','/contact','/check-it-yourself','/help','/terms','/faq','/sitemap'].map(path=>({path})));
 const urls=canonicalSitemapEntries(entries,canonicalToolRoutes).map(({path,lastmod})=>`<url><loc>${base+path}</loc>${lastmod?`<lastmod>${lastmod}</lastmod>`:''}</url>`);
 await writeFile(stateURL,JSON.stringify(state,null,2)+'\n');
 await writeFile(new URL('public/sitemap.xml',root),'<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'+urls.join('\n')+'\n</urlset>\n');

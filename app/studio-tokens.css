@@ -45,3 +45,24 @@
 ::selection{background:var(--blue-soft);color:var(--foreground)}
 button,a{transition:background-color .12s ease,border-color .12s ease,color .12s ease,box-shadow .12s ease}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+
+/* Interaction scale. Document content and canvases retain their physical units. */
+:root {
+ --ps-1:4px;--ps-2:8px;--ps-3:12px;--ps-4:16px;--ps-5:20px;--ps-6:24px;--ps-8:32px;
+ --ps-reading:74ch;--ps-workspace:1320px;--ps-measure:clamp(16px,3vw,40px);
+ --ps-title:clamp(1.75rem,3vw,2.65rem);--ps-section:clamp(1.25rem,2vw,1.62rem);
+ --ps-small:.875rem;--ps-caption:.8125rem;--ps-icon:20px;--ps-sheet:20px;--ps-touch:44px;
+ --ps-speed:160ms;--ps-ease:cubic-bezier(.2,.75,.25,1);
+ --ps-pdf:#6943ca;--ps-data:#096d55;--ps-media:#0966b2;--ps-image:#a7400b;--ps-creative:#ab236e;
+}
+:root,[data-theme]{
+ --ps-action:var(--theme-accent,var(--primary));--ps-panel:var(--card);
+ --ps-keyline:color-mix(in srgb,var(--foreground) 13%,var(--card));
+ --ps-focus:color-mix(in srgb,var(--foreground) 45%,var(--ps-action));
+ --ps-tint:color-mix(in srgb,var(--ps-action) 7%,var(--card));
+ --ps-error:color-mix(in srgb,var(--error) 65%,var(--foreground));
+ --ps-success:color-mix(in srgb,var(--success) 62%,var(--foreground));
+ --ps-lift:0 5px 22px color-mix(in srgb,var(--foreground) 6%,transparent);
+ --ps-modal:0 18px 64px #10112626;
+}
+@media(prefers-reduced-motion:reduce){:root{--ps-speed:0s}html,body,*{scroll-behavior:auto!important}}

@@ -4,6 +4,7 @@ import {tools, type Tool} from './tools';
 import {seoTools} from './seo-tools';
 import {canonicalPublicPath} from './canonical-routes';
 import {searchToolsDetailed} from './tool-search';
+import {filenameAudit} from './filename-collision-audit';
 import {folderInspector} from './folder-inspector';
 import {xlsxInventory} from './xlsx-inventory-info';
 import {everydayTools, searchEverydayTools} from './everyday-tools';
@@ -71,6 +72,7 @@ const categoryTools = [
   entry(linearBarcodeTool, 'utilities', '/utilities/'),
   entry(retailSheetTool, 'utilities', '/utilities/'),
   entry(seatingTool, 'utilities', '/utilities/'),
+  entry(filenameAudit, 'utilities', '/utilities/'),
   entry(folderInspector, 'utilities', '/utilities/'),
   entry(xlsxInventory, 'utilities', '/utilities/'),
   entry(omrSheet, 'utilities', '/utilities/'),
@@ -108,9 +110,9 @@ const byHref = new Map<string, HomeTool>();
 for (const tool of entries) if (!byHref.has(tool.href)) byHref.set(tool.href, tool);
 export const homeTools = [...byHref.values()];
 export const featuredTools = [
-  '/tools/merge-pdf', '/tools/split-pdf', '/tools/compress-pdf', '/tools/pdf-to-word',
+  '/tools/edit-pdf-text', '/tools/merge-pdf', '/tools/compress-pdf', '/tools/pdf-to-word',
   pdfEntries.find(t=>t.pdfId==='edit')!.href, '/tools/sign-pdf','/tools/images-to-pdf','/lab/image-resizer',
-  '/tools/pdf-to-jpg','/utilities/json-formatter', '/media/video-to-gif', '/planning/weighted-grade',
+  '/tools/split-pdf','/utilities/json-formatter', '/media/video-to-gif', '/planning/weighted-grade',
 ].map(href => byHref.get(href)!);
 
 export function findHomeTools(query: string) {

@@ -27,7 +27,7 @@ const quickFilters = [
 const converterTools = homeTools.filter(t => getDocumentFormats(t.pdfId ?? t.href.split('/').at(-1) ?? '') ||
   /-to-|converter/.test(t.href));
 const cardNotes:Record<string,string> = {
-  merge:'Combine files into one PDF.',split:'Separate or extract pages.', compress:'Reduce the size of a PDF.',
+  'native-text':'Change words already in a PDF.',merge:'Combine files into one PDF.',split:'Separate or extract pages.', compress:'Reduce the size of a PDF.',
   word:'Turn a PDF into a Word document.', sign:'Draw, type or import a signature.',
   edit:'Add text, images and notes.', images:'Combine photos into a PDF.',
   'image-resizer':'Set new dimensions for an image.', 'json-formatter':'Check and format JSON.',
@@ -101,7 +101,7 @@ export function HomeExplorer({onNavigate}: {onNavigate: (id: string) => void}) {
           <div className="desk-hero-left">
             <div className="desk-hero-copy">
               <h1 id="desk-title">Make more of <em>your files.</em></h1>
-              <p>Edit PDFs, convert documents, resize images and work with audio and video. All in your browser, for free.</p>
+              <p>Edit PDF text, convert documents, resize images and work with audio and video. Free, right in your browser.</p>
             </div>
             <HomePdfIntake dropTarget={hero} onNavigate={onNavigate} onBrowseAll={() => selectView('all')} onFileSelected={() => selectView('all', false)} registerFileAction={registerFileAction}/>
           </div>
@@ -109,7 +109,20 @@ export function HomeExplorer({onNavigate}: {onNavigate: (id: string) => void}) {
             <Image src="/brand/file-folder-v1.webp" alt="" fetchPriority="high" width={1120} height={747} draggable={false}/>
           </div>
         </div>
+        <div className="desk-details">
+          <ul className="desk-proof" aria-label="Community, catalog and privacy">
+            <li><span><b>300K+</b> users</span></li>
+            <li><span><b>{homeTools.length >= 1000 ? '1,000+' : homeTools.length.toLocaleString('en-US')}</b> tools</span></li>
+            <li><Link href="/privacy"><ShieldCheck size={18} aria-hidden="true"/>Privacy focused</Link></li>
+          </ul>
+          <nav className="desk-support" aria-label="Support and contact">
+            <a className="coffee-link" href={COFFEE_URL} target="_blank" rel="noopener noreferrer"><Coffee size={17} aria-hidden="true"/>Buy me a coffee</a>
+            <Link href="/contact"><MessageSquare size={17} aria-hidden="true"/>Contact me</Link>
+            <a className="desk-email" href={'mailto:' + CONTACT_EMAIL} aria-label="Email PDF Studio" title="Email PDF Studio"><Mail size={19} aria-hidden="true"/></a>
+          </nav>
+        </div>
       </section>
+      <SponsorSlots/>
       <section className="desk-library" aria-labelledby="hx-popular-title" id="desk-results" data-catalog-size={homeTools.length}>
         <div className="desk-section-head">
           <h2 id="hx-popular-title" tabIndex={-1} ref={heading}>{sectionTitle}</h2>
@@ -140,7 +153,7 @@ export function HomeExplorer({onNavigate}: {onNavigate: (id: string) => void}) {
           <SlidersHorizontal size={16}/>More <ChevronDown size={15}/>
           <select value={searching ? '' : view} onChange={e=>selectView(e.target.value as View,false)} aria-label="Browse by category">
             {searching && <option value="" disabled>Search results</option>}
-            <optgroup label="Discover"><option value="featured">Popular tools</option><option value="all">All {homeTools.length.toLocaleString('en-US')} tools &amp; presets</option><option value="converters">Converters</option></optgroup>
+            <optgroup label="Discover"><option value="featured">Popular tools</option><option value="all">All {homeTools.length.toLocaleString('en-US')} tools</option><option value="converters">Converters</option></optgroup>
             <optgroup label="Tool categories">{collectionIds.map(id=><option key={id} value={id}>{collections[id].label}</option>)}</optgroup>
             <optgroup label="Your workspace"><option value="favorites">Favourites</option><option value="recent">Recent tools</option></optgroup>
           </select>
@@ -166,19 +179,7 @@ export function HomeExplorer({onNavigate}: {onNavigate: (id: string) => void}) {
         {items.length > limit && <button className="desk-more" type="button" onClick={() => setLimit(limit + 24)}>Show more tools <ChevronDown size={16}/></button>}
       </section>
       {!searching && <DocumentConverters onOpen={follow}/>}
-      <div className="desk-details">
-        <ul className="desk-proof" aria-label="Community, catalog and privacy">
-            <li><span><b>300K+</b> users</span></li>
-            <li><span><b>{homeTools.length >= 1000 ? '1,000+' : homeTools.length.toLocaleString('en-US')}</b> tools &amp; presets</span></li>
-            <li><ShieldCheck size={15} aria-hidden="true"/><Link href="/privacy">Privacy focused</Link></li>
-          </ul>
-        <nav className="desk-support" aria-label="Support and contact">
-        <a className="coffee-link" href={COFFEE_URL} target="_blank" rel="noopener noreferrer"><Coffee size={16} aria-hidden="true"/>Buy me a coffee</a>
-        <Link href="/contact"><MessageSquare size={16} aria-hidden="true"/>Contact me</Link>
-        <a href={'mailto:' + CONTACT_EMAIL} aria-label={'Email me at ' + CONTACT_EMAIL}><Mail size={16} aria-hidden="true"/>{CONTACT_EMAIL}</a>
-      </nav>
-      </div>
-      <SponsorSlots/>
+
 
     </div>
   </div>;

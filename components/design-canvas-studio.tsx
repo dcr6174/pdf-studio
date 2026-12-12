@@ -1,4 +1,5 @@
 'use client';
+import {StudioGlyph} from '@/components/studio-glyph';
 import {useEffect,useRef,useState} from 'react';
 import {ArrowLeft,Download,FlaskConical,ImagePlus,LockKeyhole,RotateCcw} from 'lucide-react';
 import Link from '@/components/browser-link';
@@ -63,7 +64,7 @@ export function DesignCanvasStudio({mode}:{mode:DesignMode}){
  const hasResult=screenshot?!!source:!!source||!!options.title.trim()||!!options.subtitle.trim();
  return <SiteFrame><main className="design-studio">
   <Link className="design-back" href="/lab/image-studio"><ArrowLeft size={17} aria-hidden="true"/> All image tools</Link>
-  <header className="design-hero"><div><p>PDF Studio / Image tools</p><h1>{screenshot?'Screenshot Studio':'Social Image Maker'}</h1>
+  <header className="design-hero"><div><p>PDF Studio / Image tools</p><h1><StudioGlyph id={screenshot?'screenshot-studio':'social-image-maker'} size={36}/>{screenshot?'Screenshot Studio':'Social Image Maker'}</h1>
    <p>{screenshot?'Put a screenshot in a clean frame, choose a backdrop, and export it without forcing the screenshot into a crop.':'Create a crisp image with a headline, accent colors and an optional photo. Choose the format before you share.'}</p></div>
    <span><LockKeyhole size={16} aria-hidden="true"/> On this device</span>
   </header>

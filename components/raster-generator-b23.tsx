@@ -1,5 +1,6 @@
 'use client';
 
+import {StudioGlyph} from '@/components/studio-glyph';
 import {useRef,useState,useSyncExternalStore} from 'react';
 import type {FormEvent} from 'react';
 import {ArrowLeft,Download,LockKeyhole} from 'lucide-react';
@@ -45,7 +46,7 @@ export function RasterGeneratorWorkspace({slug}:{slug:RasterGenerator}){
  return <section className="b23-raster-workspace">
   <Link className="b23-raster-back" href="/utilities"><ArrowLeft aria-hidden size={16}/> All utilities</Link>
   <p className="b23-raster-kicker">Image design</p>
-  <h1>{tool.title}</h1><p>{tool.description}</p>
+  <h1><StudioGlyph id={slug} size={36}/>{tool.title}</h1><p>{tool.description}</p>
   <p className="b23-raster-private"><LockKeyhole aria-hidden size={16}/> Runs on this device. No upload or sign-up.</p>
   <div className="b23-raster-layout">
    <form className="b23-raster-card" aria-busy={!ready} onSubmit={generate}>

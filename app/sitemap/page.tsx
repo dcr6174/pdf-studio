@@ -1,0 +1,25 @@
+import Link from '@/components/browser-link';
+import {SiteFrame} from '@/components/site-frame';
+import {pageMeta} from '@/lib/page-meta';
+import {collections,homeTools,type Collection} from '@/lib/home-catalog';
+import {MapDirectory} from './directory';
+import './map.css';
+
+export const metadata=pageMeta('/sitemap','Site map and complete tool directory','Explore the PDF Studio catalogue by category and find guides, help, privacy and contact information.');
+const links=[
+ ['Learn',['Guides','/guides'],['Image guides','/lab/guides'],['Blog','/blog'],['Privacy check','/check-it-yourself']],
+ ['Get help',['Help centre','/help'],['FAQ','/faq'],['Contact','/contact'],['Sponsorship','/contact#sponsorship']],
+ ['PDF Studio',['About','/about'],['My files','/#shelf'],['Privacy','/privacy'],['Terms','/terms']]
+] as const;
+
+export default function SiteMap(){
+ const groups=(Object.keys(collections) as Collection[]).map(key=>({key,...collections[key],
+   tools:homeTools.filter(t=>t.collection===key).map(({title,href})=>({title,href})).sort((a,b)=>a.title.localeCompare(b.title,'en'))}));
+ return <SiteFrame><main className="studio-map">
+  <nav aria-label="Breadcrumb"><Link href="/">PDF Studio</Link> / Site map</nav>
+  <h1>Site map</h1>
+  <p>Browse {homeTools.length.toLocaleString('en-US')} tools by category or search by name and file type.</p>
+  <MapDirectory groups={groups}/>
+  <div className="map-support">{links.map(([label,...list])=><section key={label}><h2>{label}</h2>{list.map(([name,href])=><a key={href} href={href}>{name}</a>)}</section>)}</div>
+ </main></SiteFrame>;
+}

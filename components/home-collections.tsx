@@ -1,5 +1,5 @@
 'use client';
-import {DocumentFormatPair, type DocumentFormatName} from './document-format';
+import {DocumentFormat, DocumentFormatPair, type DocumentFormatName} from './document-format';
 import type {HomeTool} from '@/lib/home-catalog';
 import {useState, type MouseEvent} from 'react';
 import {FileText} from 'lucide-react';
@@ -10,13 +10,17 @@ import {StudioGlyph} from './studio-glyph';
 const pdf = (id: string) => pdfEntries.find(item => item.pdfId === id)!.href;
 const conversions = {
   PDF: [['Word document', 'DOCX', pdf('word'), 'Turn a PDF into an editable document.'], ['Excel workbook', 'XLSX', pdf('xlsx'), 'Pull tables into a spreadsheet.'],
-    ['PowerPoint slides', 'PPTX', pdf('pptx'), 'Rebuild pages as slides.'], ['JPEG images', 'JPG', pdf('jpg'), 'Save each page as an image.']],
-  Word: [['Word text to PDF', 'PDF', pdf('docx'), 'Convert document text into a clean PDF.']],
-  Excel: [['Spreadsheet to PDF', 'PDF', pdf('sheet'), 'Turn a sheet into a printable PDF.']],
-  PowerPoint: [['Slide text to PDF', 'PDF', '/utilities/pptx-text-to-pdf', 'Convert slide text into a PDF.'],
+    ['PowerPoint slides', 'PPTX', pdf('pptx'), 'Rebuild pages as slides.'], ['JPEG images', 'JPG', pdf('jpg'), 'Save each page as an image.'],
+    ['Plain text','TXT',pdf('text'),'Extract selectable text.'],['PNG images','PNG',pdf('png'),'Render pages as lossless images.'],
+    ['EPUB book','EPUB',pdf('epub'),'Convert text for an e-reader.'],['Markdown','MD',pdf('pdf-to-markdown'),'Export structured text.']],
+  Word: [['Word text to PDF', 'PDF', pdf('docx'), 'Convert document text into a clean PDF.'],
+    ['Structured Word to PDF','PDF','/utilities/docx-structured-to-pdf','Keep supported headings and tables.'],['Word to Markdown','MD','/utilities/docx-to-markdown','Export paragraphs, headings and tables.']],
+  Excel: [['Spreadsheet to PDF', 'PDF', pdf('sheet'), 'Turn a sheet into a printable PDF.'],['Excel to CSV','CSV','/utilities/xlsx-stored-values-to-csv','Export stored worksheet values.']],
+  Images: [['Images to PDF','PDF',pdf('images'),'Combine your photos in page order.'],['Scan to PDF','PDF',pdf('scan'),'Make a document from page photos.']],
+  PowerPoint: [['Slide layout to PDF','PDF','/utilities/pptx-visual-to-pdf','Render supported slides locally.'],['Slide text to PDF', 'PDF', '/utilities/pptx-text-to-pdf', 'Convert slide text into a PDF.'],
     ['Export with slide layout', 'Guide', '/guides/powerpoint-to-pdf', 'Keep your slide layout when exporting.']],
 };
-const sources = {PDF: 'PDF', Word: 'DOCX', Excel: 'XLSX', PowerPoint: 'PPTX'} as const;
+const sources = {PDF: 'PDF', Word: 'DOCX', Excel: 'XLSX', PowerPoint: 'PPTX', Images:'Images'} as const;
 type Format = keyof typeof conversions;
 export function DocumentConverters({onOpen}:{onOpen:(event:MouseEvent<HTMLAnchorElement>,tool:HomeTool)=>void}) {
   const [format, setFormat] = useState<Format>('PDF');
@@ -27,7 +31,7 @@ export function DocumentConverters({onOpen}:{onOpen:(event:MouseEvent<HTMLAnchor
       </div>
       <div className="format-picks" role="group" aria-label="Starting format">
         {(Object.keys(conversions) as Format[]).map(key =>
-          <button key={key} aria-pressed={format === key} onClick={() => setFormat(key)}>{key}</button>)}
+          <button key={key} aria-pressed={format === key} onClick={() => setFormat(key)}><DocumentFormat format={sources[key]}/>{key}</button>)}
       </div>
     </div>
     <div className="conversion-links" role="region" aria-label={format==='PDF'?'Convert a PDF':'Convert from '+format}>{conversions[format].map(([label, type, href, note]) =>

@@ -1,4 +1,5 @@
 'use client';
+import {StudioGlyph} from './studio-glyph';
 import {useCallback,useEffect,useRef,useState,type CSSProperties} from 'react';
 import {durationTotal,glassDefault,glassCss,glassSettings,noiseDefault,noiseReport,noiseRate,noiseSamples,noiseSettings,noiseWav,type PracticalB26} from '@/lib/practical-b26';
 import './practical-b26.css';
@@ -69,6 +70,6 @@ function Noise(){
 }
 export function PracticalB26Workspace({slug,title,description}:{slug:PracticalB26;title:string;description:string}){
  const [ready,setReady]=useState(false);useEffect(()=>{const frame=requestAnimationFrame(()=>setReady(true));return()=>cancelAnimationFrame(frame);},[]);
- return <section className="p26"><header><p>ON YOUR DEVICE</p><h1>{title}</h1><p>{description}</p></header>
+ return <section className="p26"><header><p>ON YOUR DEVICE</p><h1><StudioGlyph id={slug} size={36}/>{title}</h1><p>{description}</p></header>
   <fieldset aria-label={title} disabled={!ready}>{slug==='duration-calculator'?<Duration/>:slug==='css-frosted-glass'?<Glass/>:<Noise/>}</fieldset></section>;
 }

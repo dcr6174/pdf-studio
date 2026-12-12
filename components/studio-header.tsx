@@ -10,6 +10,8 @@ import {ThemeToggle} from '@/components/theme-toggle';
 import './studio-header.css';
 import {ToolsDrawer,type NavigationHistory} from '@/components/tools-drawer';
 export function StudioHeader({onNavigate,disabled=false,shelf=false,owner=false,onFindTool,history}:{onNavigate?:(id:string)=>void;disabled?:boolean;shelf?:boolean;owner?:boolean;onFindTool?:()=>void;history?:NavigationHistory}){
+ const [path,setPath]=useState('');
+ useEffect(()=>{const sync=()=>setPath(location.pathname);sync();window.addEventListener('popstate',sync);return()=>window.removeEventListener('popstate',sync);},[]);
  const [authenticatedOwner,setAuthenticatedOwner]=useState(owner);
  useEffect(()=>{const controller=new AbortController();fetch('/api/analytics/access',{credentials:'same-origin',cache:'no-store',signal:controller.signal}).then(r=>r.ok?r.json():{owner:false}).then(data=>setAuthenticatedOwner(typeof data==='object'&&data!==null&&'owner' in data&&data.owner===true)).catch(()=>{});return()=>controller.abort();},[]);
  const home=(e:React.MouseEvent<HTMLAnchorElement>)=>{if(!onNavigate||e.button!==0||e.metaKey||e.ctrlKey||e.shiftKey||e.altKey)return;e.preventDefault();onNavigate('home');};
@@ -30,9 +32,9 @@ export function StudioHeader({onNavigate,disabled=false,shelf=false,owner=false,
    </div>
    <nav id="studio-main-navigation" aria-label="Main navigation">
      <ToolsMenu onSelect={onNavigate} disabled={disabled}/>
-     <Link href="/lab/image-studio">Image tools</Link>
-     <Link href="/utilities">Utilities</Link>
-     <Link href="/guides">Guides</Link>
+     <Link aria-current={path==='/lab/image-studio'?'page':path.startsWith('/lab/image-')?'location':undefined} href="/lab/image-studio">Image tools</Link>
+     <Link aria-current={path==='/utilities'?'page':path.startsWith('/utilities')?'location':undefined} href="/utilities">Utilities</Link>
+     <Link aria-current={path==='/guides'?'page':path.startsWith('/guides')?'location':undefined} href="/guides">Guides</Link>
    </nav>
  </header>;
 }

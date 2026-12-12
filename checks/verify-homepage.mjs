@@ -17,7 +17,7 @@ for(const href of ['/tools/merge-pdf','/tools/compress-pdf','/lab/image-resizer'
 }
 assert.ok(html.includes('href="/tools"'),'full directory is linked');
 assert.ok(html.includes('href="/guides"'),'guide hub remains linked');
-assert.ok(html.includes('1,000+') && html.includes('tools &amp; presets'),'live tools and presets count includes released collections');
+assert.ok(html.includes('1,000+') && !html.includes('tools &amp; presets'),'show the released tools count without a qualifier');
 for (const name of ['ZIP &amp; archive tools','Business documents']) assert.ok(html.includes(name),'category discoverable '+name);
 assert.ok(html.includes('href="/privacy"')&&html.includes('href="/about"'));
 assert.ok(html.includes('aria-label="Browse by category"') && !html.includes('desk-sitemap'),'one main catalog without a second menu');

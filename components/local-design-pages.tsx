@@ -1,3 +1,4 @@
+import {UtilityMark} from '@/components/utility-mark';
 import {notFound} from 'next/navigation';
 import Link from '@/components/browser-link';
 import {SiteFrame} from '@/components/site-frame';
@@ -16,7 +17,7 @@ export async function localDesignGuideMeta(tool:Tool,{params}:Props){
 }
 export function LocalDesignPage({tool}:{tool:Tool}){
  return <SiteFrame><main className="omr-sheet">
-  <header className="omr-header"><Link href="/utilities">All utilities</Link><h1>{tool.title}</h1><p>{tool.description}</p></header>
+  <header className="omr-header"><Link href="/utilities">All utilities</Link><UtilityMark slug={tool.slug}/><h1>{tool.title}</h1><p>{tool.description}</p></header>
   <LocalDesignWorkspace kind={tool.kind}/>
   <nav className="omr-card omr-guides" aria-label="Worked examples"><h2>Worked examples</h2>
    {tool.guides.map(guide=><Link key={guide.slug} href={path(tool)+'/guides/'+guide.slug}>{guide.title}</Link>)}

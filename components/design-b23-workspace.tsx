@@ -1,4 +1,5 @@
 'use client';
+import {StudioGlyph} from '@/components/studio-glyph';
 import {useRef,useState} from 'react';
 import {bentoSample,buildBento,buildCode,buildScale,codeSample,paintCode,scaleSample,type Bento,type DesignB23Slug,type Tile,type Scale} from '@/lib/design-b23';
 import './design-b23.css';
@@ -102,5 +103,5 @@ function CodePanel(){
 }
 
 export function DesignB23Workspace({slug,title,description}:{slug:DesignB23Slug;title:string;description:string}){
- return <section className="b23-shell"><header><p className="everyday-kicker">On-device design tools</p><h1>{title}</h1><p>{description}</p></header>{slug==='css-bento-grid'?<BentoPanel/>:slug==='css-type-scale'?<ScalePanel/>:<CodePanel/>}</section>;
+ return <section className="b23-shell"><header><p className="everyday-kicker">On-device design tools</p><h1><StudioGlyph id={slug} size={36}/>{title}</h1><p>{description}</p></header>{slug==='css-bento-grid'?<BentoPanel/>:slug==='css-type-scale'?<ScalePanel/>:<CodePanel/>}</section>;
 }

@@ -33,7 +33,7 @@ def verify(browser):
     expect(proof).to_contain_text("1,000+ tools")
     catalog_size = int(page.locator('#desk-results').get_attribute('data-catalog-size'))
     assert catalog_size >= 1000, catalog_size
-    expect(proof).to_contain_text("tools & presets")
+    expect(proof).not_to_contain_text("presets")
     expect(proof).not_to_contain_text("goal")
     expect(proof.get_by_role("link", name="Privacy focused")).to_have_attribute("href", "/privacy")
     filters = page.get_by_role("combobox", name="Browse by category")
@@ -41,8 +41,12 @@ def verify(browser):
     support = page.get_by_role("navigation", name="Support and contact")
     expect(support.get_by_role("link", name="Buy me a coffee")).to_have_attribute("href", "https://buymeacoffee.com/dcr6174")
     expect(support.get_by_role("link", name="Contact me")).to_have_attribute("href", "/contact")
-    email = support.get_by_role("link", name="Email me at pdf.studio.in@gmail.com")
+    email = support.get_by_role("link", name="Email PDF Studio")
     expect(email).to_have_attribute("href", "mailto:pdf.studio.in@gmail.com")
+    expect(email).to_have_text("")
+    expect(email.locator("svg")).to_be_visible()
+    expect(page.locator(".desk-hero .desk-details")).to_have_count(1)
+    expect(page.locator(".desk-hero + .studio-sponsors")).to_have_count(1)
     filters.select_option("media")
     expect(page.get_by_role("heading", name="Audio & video", exact=True, level=2)).to_be_visible()
     filters.select_option("featured")
@@ -50,7 +54,7 @@ def verify(browser):
     expect(page.get_by_role("button", name="Choose a file", exact=True)).to_have_count(1)
     expect(page.get_by_role("region", name="Browse by collection")).to_have_count(0)
     save(page, "PDF-Studio-Homepage-Desktop.png")
-    expect(page.get_by_role("region", name="Convert a PDF").get_by_role("link")).to_have_count(4)
+    expect(page.get_by_role("region", name="Convert a PDF").get_by_role("link")).to_have_count(8)
     search = page.get_by_role("searchbox", name="Search tools")
     page.get_by_role("button", name="Find a tool").click()
     expect(search).to_be_focused()
@@ -133,6 +137,11 @@ def verify(browser):
         page = browser.new_page(viewport={"width": width, "height": 812},device_scale_factor=factor,is_mobile=pixels<500,has_touch=pixels<500)
         home(page)
         expect(page.locator(".studio-sponsor-card")).to_have_count(8)
+        sponsor = page.locator('[data-sponsor-slot="1"]')
+        expect(sponsor).to_have_attribute("href", "https://speakflew.com/")
+        expect(sponsor).to_contain_text("SpeakFlew")
+        expect(sponsor.locator('img')).to_be_visible()
+        page.wait_for_function("document.querySelector('.sponsor-partner img')?.naturalWidth > 0")
         for link in page.get_by_role("navigation", name="Support and contact").get_by_role("link").all():
             expect(link).to_be_visible()
             box = link.bounding_box()
@@ -158,7 +167,8 @@ def verify(browser):
             box = card.bounding_box()
             assert box and box["width"]>0 and box["x"]>=0 and box["x"]+box["width"]<=width+1,box
         assert 44<=state["choose"]["height"] and state["choose"]["width"]<=190,state
-        assert state["sponsor"]["top"] >= state["popular"]["bottom"]-1, state
+        assert state["sponsor"]["top"] >= state["hero"]["bottom"]-1, state
+        assert state["sponsor"]["bottom"] <= state["popular"]["top"]+1, state
         assert state["drop"]["bottom"] < state["popular"]["top"], state
         assert state["study"]["left"] >= state["intro"]["right"]-1, state
         if pixels==390:

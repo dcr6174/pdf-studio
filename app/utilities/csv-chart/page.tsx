@@ -1,3 +1,4 @@
+import {UtilityMark} from '@/components/utility-mark';
 import Link from '@/components/browser-link';
 import {CsvChartWorkspace} from '@/components/csv-chart-workspace';
 import {SiteFrame} from '@/components/site-frame';
@@ -10,7 +11,7 @@ export default function CsvChartPage(){
   return <SiteFrame><main className="csv-chart">
     <header className="csv-chart-header">
       <Link href="/utilities">All utilities</Link>
-      <h1>{csvChart.title}</h1>
+      <UtilityMark slug="csv-chart"/><h1>{csvChart.title}</h1>
       <p>Turn spreadsheet data into a chart you can inspect, print or share. Your CSV is processed in this browser, not uploaded.</p>
     </header>
     <CsvChartWorkspace/>

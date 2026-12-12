@@ -1,4 +1,5 @@
 'use client';
+import {StudioGlyph} from '@/components/studio-glyph';
 import {useEffect,useRef,useState} from 'react';
 import {creditWeightedGpa,sampleGrades,samplePassage,sampleVolunteers,typingPassage,typingScore,uniformIndex,volunteerNames,type EducationB24Slug} from '@/lib/education-b24';
 import './education-b24.css';
@@ -95,7 +96,7 @@ export function EducationB24Workspace({slug,title,description}:{slug:EducationB2
  const [ready,setReady]=useState(false);
  useEffect(()=>{const frame=requestAnimationFrame(()=>setReady(true));return ()=>cancelAnimationFrame(frame);},[]);
  return <section className="edu24 everyday-workspace">
- <header><h1>{title}</h1><p>{description}</p><small>Everything stays in this browser.</small></header>
+ <header><h1><StudioGlyph id={slug} size={36}/>{title}</h1><p>{description}</p><small>Everything stays in this browser.</small></header>
  <fieldset disabled={!ready} aria-label={title}>{slug==='typing-speed-test'?<Typing/>:slug==='random-name-picker'?<Volunteers/>:<Gpa/>}</fieldset>
  </section>;
 }

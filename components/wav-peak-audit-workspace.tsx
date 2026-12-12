@@ -1,4 +1,5 @@
 'use client';
+import {StudioGlyph} from '@/components/studio-glyph';
 import {useEffect,useRef,useState} from 'react';
 import Link from '@/components/browser-link';
 import {encodeWav} from '@/lib/wav-audio';
@@ -38,7 +39,7 @@ export function WavPeakAuditWorkspace(){
     window.setTimeout(()=>URL.revokeObjectURL(url),30_000);
   }
   return <main className="peak-audit-page"><Link className="peak-audit-back" href="/media">← Media Studio</Link>
-    <header className="peak-audit-heading"><div><p className="peak-audit-eyebrow">PDF STUDIO / MEDIA STUDIO</p><h1>WAV Peak &amp; Clipping Audit</h1><p>Check each WAV channel for sample peaks and hits at the digital limits. The original never leaves your device.</p></div><span className="peak-audit-local">No uploads</span></header>
+    <header className="peak-audit-heading"><div><p className="peak-audit-eyebrow">PDF STUDIO / MEDIA STUDIO</p><h1><StudioGlyph id="wav-peak-audit" size={36}/>WAV Peak &amp; Clipping Audit</h1><p>Check each WAV channel for sample peaks and hits at the digital limits. The original never leaves your device.</p></div><span className="peak-audit-local">No uploads</span></header>
     <div className="peak-audit-grid"><section className="peak-audit-panel"><h2>1. Choose a WAV</h2>
       <input ref={input} type="file" accept=".wav,audio/wav" hidden aria-label="Choose a WAV file" onChange={event=>{const file=event.target.files?.[0];event.target.value='';if(file)void open(file);}}/>
       <button type="button" className="peak-audit-drop" onClick={()=>input.current?.click()}><strong>Choose a WAV file</strong><span>16-bit PCM · 16 MiB max · mono or stereo</span></button>

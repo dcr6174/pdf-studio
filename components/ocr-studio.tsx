@@ -1,4 +1,5 @@
 'use client';
+import {StudioGlyph} from '@/components/studio-glyph';
 import {brandDownloadName} from '@/lib/export-filename';
 import {useEffect,useRef,useState} from 'react';
 import {ArrowLeft,Check,ChevronLeft,ChevronRight,Download,FileText,LoaderCircle,ScanText,ShieldCheck,Upload} from 'lucide-react';
@@ -31,7 +32,7 @@ export function OCRStudio(){
  const noWords=!!output?.ocrReview?.length&&output.ocrReview.every(p=>p!==null&&p.words.length===0);
  const uncertain=output?.ocrReview?.reduce((n,p)=>n+(p?.words.filter(w=>w.confidence<80).length??0),0)??0;
  return <main className={'ocr-easy '+(file?'ocr-easy-open':'')}><Link className="ocr-back" href="/tools"><ArrowLeft size={17}/>All tools</Link>
-  <header className="ocr-easy-header"><span><ScanText size={17}/>SEARCHABLE PDF</span><h1>Make your scan easy to search.</h1><p>Turn a scanned document or photo into a PDF with text you can find and copy.</p></header>
+  <header className="ocr-easy-header"><span><ScanText size={17}/>SEARCHABLE PDF</span><h1><StudioGlyph id="ocr" size={36}/>Make your scan easy to search.</h1><p>Turn a scanned document or photo into a PDF with text you can find and copy.</p></header>
   <ol className="ocr-easy-steps" aria-label="Your progress">{['Choose your file','Read the text','Download your PDF'].map((label,i)=><li key={label} aria-current={(!file?0:output?2:1)===i?'step':undefined}><span>{(file&&i===0)||(output&&i===1)?<Check size={17}/>:i+1}</span>{label}</li>)}</ol>
   <input className="ocr-file-input" ref={input} aria-label="Choose PDF or photo" type="file" accept=".pdf,.png,.jpg,.jpeg,.webp" disabled={!!busy} onChange={e=>{const f=e.target.files?.[0];if(f)void open(f);}}/>
   {!file?<section className={'ocr-easy-upload '+(drag?'is-dragging':'')} onDragOver={e=>{e.preventDefault();setDrag(true);}} onDragLeave={()=>setDrag(false)} onDrop={e=>{e.preventDefault();setDrag(false);if(e.dataTransfer.files[0])void open(e.dataTransfer.files[0]);}}><div className="ocr-upload-symbol"><Upload size={34}/></div><h2>First, choose your document</h2><p>A PDF or a photo of the page will work.</p><button className="ocr-main-button" disabled={!!busy} onClick={()=>input.current?.click()}>{busy?<LoaderCircle className="ocr-loading" size={22}/>:<Upload size={22}/>} {busy||'Choose PDF or photo'}</button><small>You can also drop your file here.</small><div className="ocr-private"><ShieldCheck size={17}/>Your document stays on your device.</div></section>:review&&output?<OCRReview output={output} onBack={()=>setReview(false)} onComplete={o=>{setOutput(o);setReview(false);setNotice('Corrections saved. Your PDF is ready to download.');}}/>:<div className="ocr-easy-workspace">

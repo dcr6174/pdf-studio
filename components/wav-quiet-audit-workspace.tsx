@@ -1,4 +1,5 @@
 'use client';
+import {StudioGlyph} from '@/components/studio-glyph';
 import {useEffect,useRef,useState} from 'react';
 import Link from '@/components/browser-link';
 import {encodeWav} from '@/lib/wav-audio';
@@ -51,7 +52,7 @@ export function WavQuietAuditWorkspace(){
  }
  return <main className="quiet-audit-page">
   <Link className="quiet-audit-link" href="/media">← Media Studio</Link>
-  <header className="quiet-audit-heading"><span>MEDIA STUDIO · NO UPLOADS</span><h1>WAV Pause Finder</h1><p>Mark quiet passages inside a recording, without changing the audio.</p></header>
+  <header className="quiet-audit-heading"><span>MEDIA STUDIO · NO UPLOADS</span><h1><StudioGlyph id="wav-quiet-audit" size={36}/>WAV Pause Finder</h1><p>Mark quiet passages inside a recording, without changing the audio.</p></header>
   <div className="quiet-audit-grid">
    <form className="quiet-audit-panel" onSubmit={e=>{e.preventDefault();if(source&&threshold.trim()&&minimum.trim())void scan(source,{thresholdDbfs:Number(threshold),minimumMs:Number(minimum)});}}>
     <h2>1. Set up the scan</h2>

@@ -1,5 +1,6 @@
 "use client";
 /* eslint-disable @next/next/no-img-element -- Local document data URLs must stay in the browser. */
+import {StudioGlyph} from '@/components/studio-glyph';
 import { useEffect, useMemo, useRef, useState, type PointerEvent } from "react";
 import Link from "@/components/browser-link";
 import { SupportLink } from "@/components/support-link";
@@ -634,7 +635,7 @@ export function LabWorkspace({ mode }: { mode: Mode }) {
         <Link href="/lab/creative-studio">Back to Creative Studio</Link>
         <span className="lab-workspace-beta">BETA</span>
         <p className="lab-eyebrow">{examples[mode].eyebrow}</p>
-        <h1>{tool.title.replace("PDF ", "")}</h1>
+        <h1><StudioGlyph id={mode} size={36}/>{tool.title.replace("PDF ", "")}</h1>
         <p>{examples[mode].hint}</p>
       </header>
       <input

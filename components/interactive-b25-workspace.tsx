@@ -1,4 +1,5 @@
 'use client';
+import {StudioGlyph} from '@/components/studio-glyph';
 import {useCallback,useEffect,useRef,useState,type KeyboardEvent} from 'react';
 import {defaultMeter,defaultSweep,meterSettings,meterBeat,rateB25,sweepSettings,sweepSamples,sweepWav,frequencyAt,keyFacts} from '@/lib/interactive-b25';
 import './interactive-b25.css';
@@ -149,6 +150,6 @@ function Keys(){
 }
 export function InteractiveB25Workspace({slug,title,description}:{slug:string;title:string;description:string}){
  const [ready,setReady]=useState(false);useEffect(()=>{const frame=requestAnimationFrame(()=>setReady(true));return()=>cancelAnimationFrame(frame);},[]);
- return <section className="interactive25"><header><p className="interactive25-kicker">ON YOUR DEVICE</p><h1>{title}</h1><p>{description}</p></header>
+ return <section className="interactive25"><header><p className="interactive25-kicker">ON YOUR DEVICE</p><h1><StudioGlyph id={slug} size={36}/>{title}</h1><p>{description}</p></header>
   <fieldset disabled={!ready} aria-label={title}>{slug==='metronome'?<Meter/>:slug==='frequency-sweep'?<Sweep/>:ready?<Keys/>:null}</fieldset></section>;
 }

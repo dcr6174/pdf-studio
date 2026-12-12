@@ -1,4 +1,5 @@
 'use client';
+import {StudioGlyph} from '@/components/studio-glyph';
 import {useEffect,useRef,useState} from 'react';
 import Link from '@/components/browser-link';
 import {audioTempoGuides} from '@/lib/audio-tempo-guides';
@@ -30,7 +31,7 @@ export function AudioTempoWorkspace(){
  }
  const before=source?source.samples.length/source.channels/source.rate:0;
  return <main className="tempo-page"><Link className="tempo-back" href="/media">← Media Studio</Link>
-  <header className="tempo-heading"><div><p className="tempo-eyebrow">PDF STUDIO / MEDIA STUDIO</p><h1>Change Audio Tempo</h1><p>Make a WAV faster or slower without changing its musical key. Nothing is uploaded.</p></div><span className="tempo-local">No uploads</span></header>
+  <header className="tempo-heading"><div><p className="tempo-eyebrow">PDF STUDIO / MEDIA STUDIO</p><h1><StudioGlyph id="audio-tempo" size={36}/>Change Audio Tempo</h1><p>Make a WAV faster or slower without changing its musical key. Nothing is uploaded.</p></div><span className="tempo-local">No uploads</span></header>
   <div className="tempo-grid"><section className="tempo-panel"><h2>1. Open and set tempo</h2>
    <input ref={input} hidden type="file" accept=".wav,audio/wav" aria-label="Choose a WAV file" disabled={working} onChange={event=>{const file=event.target.files?.[0];event.target.value='';if(file)void open(file);}}/>
    <button type="button" className="tempo-drop" disabled={working} onClick={()=>input.current?.click()}><strong>Choose a WAV file</strong><span>16-bit PCM · 8 MiB max · 16–48 kHz · mono or stereo</span></button>

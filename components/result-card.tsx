@@ -2,6 +2,7 @@
 import {useEffect,useRef,useState,type ReactNode} from 'react';
 import {ArrowLeft,Download,FolderOpen,Pencil,Copy,FileText} from 'lucide-react';
 import {formatBytes} from '@/components/file-facts';
+import {StudioGlyph} from './studio-glyph';
 import {toolIcons} from '@/lib/tool-icons';
 import './result-screen.css';
 import {PrivacyResult} from './privacy-result';
@@ -33,7 +34,7 @@ export function ResultCard({output,open,toolId,resultTitle,before,compress,onDow
  return <section className="merge-result-page export-result-page" aria-labelledby="export-result-heading">
   <button type="button" className="merge-result-check success-pulse-button" aria-label="Celebrate your completed PDF" title="Tap for a ripple" onClick={()=>setRipple(n=>n+1)}><svg viewBox="0 0 40 40" fill="none" aria-hidden="true"><path d="M10 21 17 28 30 13" pathLength="1"/></svg>{ripple>0&&<span key={ripple} className="success-click-ripples" aria-hidden="true"><i/><i/><i/></span>}</button>
   <h1 id="export-result-heading">{resultTitle??(compress?(reduction>0?'Your PDF has been compressed!':'Compression complete'):`Your ${label} is ready`)}</h1>
-  <p className="merge-result-file">{output.name} · {formatBytes(output.blob.size)}</p>
+  <div className="ps-output" role="status">{toolId&&<StudioGlyph id={toolId} size={42}/>}<p className="merge-result-file"><strong>{output.name}</strong><span>{label} · {formatBytes(output.blob.size)}</span></p></div>
   
   {output.target&&<p className="export-size-summary" role="status">{output.target.met?'Target met':'Target not met'} · Result {(output.blob.size/1000).toFixed(1)} KB / target {output.target.requestedKB} KB</p>}
   <button ref={downloadButton} className="primary merge-result-download" onClick={originalPreferred?onOriginal:onDownload}><Download size={26}/>{originalPreferred?'Download original PDF':toolId==='merge'?'Download merged PDF':compress?'Download compressed PDF':`Download ${label}`}</button>

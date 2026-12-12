@@ -1,4 +1,5 @@
 'use client';
+import {StudioGlyph} from '@/components/studio-glyph';
 import {useEffect,useRef,useState} from 'react';
 import {ArrowLeft,Download,FlaskConical,ImagePlus,LockKeyhole} from 'lucide-react';
 import Link from '@/components/browser-link';
@@ -63,7 +64,7 @@ export function PhotoCaptionStudio(){
  }
  return <SiteFrame><main className="design-studio">
   <Link className="design-back" href="/lab/image-studio"><ArrowLeft size={17} aria-hidden="true"/> All image tools</Link>
-  <header className="design-hero"><div><p>PDF Studio / Image tools</p><h1>Add Text to a Photo</h1><p>Place text over a photo or put it in a caption bar above or below. Download a PNG without uploading the original.</p></div><span><LockKeyhole size={16} aria-hidden="true"/> On this device</span></header>
+  <header className="design-hero"><div><p>PDF Studio / Image tools</p><h1><StudioGlyph id="add-text-to-photo" size={36}/>Add Text to a Photo</h1><p>Place text over a photo or put it in a caption bar above or below. Download a PNG without uploading the original.</p></div><span><LockKeyhole size={16} aria-hidden="true"/> On this device</span></header>
   <div className="design-stage">
    <section className="design-preview" aria-label="Photo preview"><header><h2>Preview</h2><span>{size}</span></header><div className="design-canvas-wrap">{source?<canvas ref={canvas} role="img" aria-label="Photo with text preview"/>:<p>Choose a photo or try the sample.</p>}</div></section>
    <section className="design-controls" aria-label="Caption settings">

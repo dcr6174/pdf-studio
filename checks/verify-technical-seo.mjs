@@ -110,7 +110,9 @@ assert(worker.includes("headers.set('X-Robots-Tag','noindex, follow')"),'error r
 for(const [Component,heading,mainCount] of [[seo.HandwritingStudio,'h1',1],[seo.EmbeddedHandwritingStudio,'h2',0]]){
  const output=renderToStaticMarkup(createElement(Component,{mode:'handwriting-practice'}));
  assert.equal((output.match(/<main\b/g)||[]).length,mainCount,'embedded worksheets do not nest main landmarks');
- assert(output.includes('<'+heading+'>Handwriting practice</'+heading+'>'));
+ const worksheetTitle=output.match(new RegExp('<'+heading+'>(.*?)</'+heading+'>','s'))?.[1];
+ assert(worksheetTitle?.includes('data-art="handwriting-practice"'), 'worksheet title carries the matching tool icon');
+ assert.equal(worksheetTitle.replace(/<[^>]*>/g,''),'Handwriting practice');
  assert.equal((output.match(/<h1\b/g)||[]).length,heading==='h1'?1:0);
 }
 const home=await readFile('app/page.tsx','utf8');

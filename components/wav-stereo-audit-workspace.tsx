@@ -1,4 +1,5 @@
 'use client';
+import {StudioGlyph} from '@/components/studio-glyph';
 import {useEffect,useRef,useState} from 'react';
 import Link from '@/components/browser-link';
 import {stereoAuditGuides} from '@/lib/wav-stereo-audit-guides';
@@ -38,7 +39,7 @@ export function WavStereoAuditWorkspace(){
   window.setTimeout(()=>URL.revokeObjectURL(url),30000);
  }
  return <main className="stereo-audit-page"><Link className="stereo-audit-back" href="/media">← Media Studio</Link>
- <header className="stereo-audit-heading"><div><p className="stereo-audit-eyebrow">PDF STUDIO / MEDIA STUDIO</p><h1>WAV Stereo &amp; Mono Check</h1><p>Check how the left and right channels combine before sending a stereo file to mono playback. Your audio stays on your device.</p></div><span className="stereo-audit-local">No uploads</span></header>
+ <header className="stereo-audit-heading"><div><p className="stereo-audit-eyebrow">PDF STUDIO / MEDIA STUDIO</p><h1><StudioGlyph id="wav-stereo-audit" size={36}/>WAV Stereo &amp; Mono Check</h1><p>Check how the left and right channels combine before sending a stereo file to mono playback. Your audio stays on your device.</p></div><span className="stereo-audit-local">No uploads</span></header>
  <div className="stereo-audit-grid"><section className="stereo-audit-panel"><h2>1. Choose stereo WAV</h2>
  <input ref={input} type="file" accept=".wav,audio/wav" hidden aria-label="Choose a stereo WAV" onChange={event=>{const f=event.target.files?.[0];event.target.value='';if(f)void open(f);}}/>
  <button type="button" className="stereo-audit-drop" onClick={()=>input.current?.click()}><strong>Choose a stereo WAV</strong><span>16-bit PCM · 16 MiB max · no upload</span></button>
