@@ -117,7 +117,7 @@ https://jellykit.site/tools/dtmf-generator/	media		needs-review
 https://jellykit.site/tools/duotone-generator/	images	/utilities/png-duotone	partially-matched-live
 https://jellykit.site/tools/duplicate-files/	files	/utilities/find-duplicate-files	source-match
 https://jellykit.site/tools/duplicate-word-finder/	text	/utilities/adjacent-word-finder	partial
-https://jellykit.site/tools/duration-calculator/	utilities		needs-review
+https://jellykit.site/tools/duration-calculator/	utilities	/utilities/duration-calculator	partially-matched-staged
 https://jellykit.site/tools/ean-barcode/	utilities	/utilities/barcode-generator	partially-matched-live
 https://jellykit.site/tools/edge-detection/	images	/utilities/png-edge-map	partially-matched-live
 https://jellykit.site/tools/electricity-cost-calculator/	utilities		needs-review
@@ -159,13 +159,13 @@ https://jellykit.site/tools/gamma-correction/	images		needs-review
 https://jellykit.site/tools/gcd-lcm/	utilities		needs-review
 https://jellykit.site/tools/gif-frames/	images,media	/lab/gif-frame-extractor	partial
 https://jellykit.site/tools/gif-maker-media/	media		needs-review
-https://jellykit.site/tools/gif-maker/	images,media		needs-review
+https://jellykit.site/tools/gif-maker/	images,media	/utilities/png-frames-to-gif	partially-matched-staged
 https://jellykit.site/tools/gif-to-png/	images	/lab/gif-frame-extractor	partial
 https://jellykit.site/tools/git-branch-name/	developer		needs-review
 https://jellykit.site/tools/git-commands/	developer		needs-review
 https://jellykit.site/tools/github-url-parser/	developer		needs-review
 https://jellykit.site/tools/gitignore-generator/	developer		needs-review
-https://jellykit.site/tools/glassmorphism-generator/	design		needs-review
+https://jellykit.site/tools/glassmorphism-generator/	design	/utilities/css-frosted-glass	partially-matched-staged
 https://jellykit.site/tools/golden-ratio/	developer,design,utilities		needs-review
 https://jellykit.site/tools/gradient-generator/	design		needs-review
 https://jellykit.site/tools/grayscale-image/	images		needs-review
@@ -287,7 +287,7 @@ https://jellykit.site/tools/mute-video/	media		needs-review
 https://jellykit.site/tools/nanoid-generator/	developer		needs-review
 https://jellykit.site/tools/neo-brutalism-generator/	design		needs-review
 https://jellykit.site/tools/neumorphism-generator/	design		needs-review
-https://jellykit.site/tools/noise-generator/	utilities,media		needs-review
+https://jellykit.site/tools/noise-generator/	utilities,media	/utilities/audio-noise-generator	partially-matched-staged
 https://jellykit.site/tools/noise-texture-generator/	images,design	/utilities/seeded-noise-texture	partially-matched-staged
 https://jellykit.site/tools/normalize-audio/	media		needs-review
 https://jellykit.site/tools/number-base-converter/	developer,utilities		needs-review
@@ -369,7 +369,7 @@ https://jellykit.site/tools/pixel-art-maker/	images		needs-review
 https://jellykit.site/tools/placeholder-image/	images,developer,design	/utilities/placeholder-image-maker	partially-matched-staged
 https://jellykit.site/tools/png-to-jpg/	images	/lab/png-to-jpg	slug-match-needs-review
 https://jellykit.site/tools/png-to-webp/	images		needs-review
-https://jellykit.site/tools/pomodoro-timer/	utilities		needs-review
+https://jellykit.site/tools/pomodoro-timer/	utilities	/utilities/pomodoro-timer	partially-matched-staged
 https://jellykit.site/tools/posterize-image/	images		needs-review
 https://jellykit.site/tools/pptx-to-pdf/	pdf	/utilities/pptx-visual-to-pdf	partially-matched-live
 https://jellykit.site/tools/prime-checker/	utilities		needs-review
@@ -406,8 +406,8 @@ https://jellykit.site/tools/remove-duplicate-lines/	text	/utilities/remove-dupli
 https://jellykit.site/tools/remove-empty-lines/	text	/utilities/remove-empty-lines	slug-match-needs-review
 https://jellykit.site/tools/remove-extra-spaces/	text		needs-review
 https://jellykit.site/tools/remove-metadata/	images,security		needs-review
-https://jellykit.site/tools/remove-silence/	media		needs-review
-https://jellykit.site/tools/remove-white-background/	images		needs-review
+https://jellykit.site/tools/remove-silence/	media	/utilities/wav-shorten-pauses	partially-matched-staged
+https://jellykit.site/tools/remove-white-background/	images	/utilities/png-white-knockout	partially-matched-staged
 https://jellykit.site/tools/repeated-phrase-finder/	text	/utilities/repeated-phrase-finder	partially-matched-live
 https://jellykit.site/tools/resolution-calculator/	utilities		needs-review
 https://jellykit.site/tools/responsive-font-calculator/	design		needs-review
