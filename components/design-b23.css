@@ -1,0 +1,16 @@
+.b23-shell{padding:clamp(1rem,3vw,2.2rem);border:1px solid var(--stroke,#7b7f9b);border-radius:1.5rem;min-width:0;background:transparent}
+.b23-shell header{margin-bottom:1rem}.b23-shell h1{margin:.3rem 0}.b23-shell h2{font-size:1.15rem}
+.b23-body{display:grid;min-width:0;gap:1.1rem}.b23-fields{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,11rem),1fr));gap:.8rem}
+.b23-body label{display:grid;align-content:start;gap:.4rem;font-weight:600;min-width:0}
+.b23-body input:not([type=checkbox]),.b23-body select,.b23-body textarea{min-height:44px;width:100%;min-width:0;background:transparent;color:inherit;border:1px solid var(--stroke,#7b7f9b);border-radius:.75rem;padding:.6rem .75rem;font:inherit}
+.b23-body textarea{font-family:ui-monospace,monospace;line-height:1.5;resize:vertical}
+.b23-body button{border:1px solid var(--stroke,#7b7f9b);background:transparent;color:inherit;border-radius:.75rem;padding:.55rem .9rem;min-height:44px;cursor:pointer;font:inherit;font-weight:650;justify-self:start}
+.b23-body button:disabled{opacity:.55;cursor:not-allowed}.b23-body button[aria-pressed=true]{outline:2px solid currentColor;outline-offset:-3px;font-weight:800}
+.b23-body .b23-buttons{display:flex;flex-wrap:wrap;gap:.6rem;min-width:0}
+.b23-preview{min-width:0;border:1px solid var(--stroke,#7b7f9b);border-radius:1rem;padding:clamp(.65rem,2vw,1.25rem);display:grid;gap:.7rem}
+.b23-cards{display:grid;grid-auto-rows:minmax(4.2rem,auto)}
+.b23-cards button{justify-self:stretch;min-width:0;overflow-wrap:anywhere;padding:.5rem;background:#e0edff;color:#1a2444}
+.b23-cards button:nth-child(3n+2){background:#e5e0ff}.b23-cards button:nth-child(3n+3){background:#dcf5ed}
+.b23-steps{list-style:none;margin:0;padding:0;display:grid;gap:.65rem}.b23-steps li{min-width:0;display:grid;gap:.2rem;border-bottom:1px solid var(--stroke,#7b7f9b);padding:.3rem 0}.b23-steps span,.b23-steps code{overflow-wrap:anywhere}
+.b23-body .b23-toggle{display:flex;gap:.65rem;align-items:center;align-self:end;min-height:44px}
+.b23-body canvas{max-width:100%;height:auto;border-radius:.85rem}.b23-body pre{white-space:pre-wrap;overflow-wrap:anywhere}.b23-body [role=alert]{font-weight:700}
