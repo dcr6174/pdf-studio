@@ -2095,7 +2095,7 @@ function storedDecimalKey(raw:string){
  return (neg?'-':'')+trimmed+'e'+(Number(exp??0)-fraction.length+coefficient.length-trimmed.length);
 }
 /** Build a fresh standard workbook with no copied relationships, formulas, styles or private metadata. */
-export async function excelValuesOnlyCopy(input:Uint8Array){
+async function buildExcelValuesCopy(input:Uint8Array,selection?:{index:number;firstRow:number;lastRow:number;firstCol:number;lastCol:number}){
  const read=await packageReader(input);
  await mainPart(read,'xl/workbook.xml','spreadsheetml.sheet.main');
  const parts=await ordered(read,'xl/workbook.xml',x,'workbook','sheets','sheet','worksheet',/^xl\/worksheets\/sheet\d+\.xml$/);
@@ -2103,14 +2103,26 @@ export async function excelValuesOnlyCopy(input:Uint8Array){
  const book=api.utils.book_new();
  let total=0,textBudget=0,hidden=0,formulas=0;
  let strings:string[]|undefined;
- for(const {node,full} of parts){
+ for(const [index,{node,full}] of parts.entries()){
+  if(selection&&selection.index!==index+1)continue;
   const state=node.getAttribute('state')??'';
-  if(['hidden','veryHidden'].includes(state)){hidden++;continue;}
+  if(['hidden','veryHidden'].includes(state)){
+   if(selection)throw Error('Choose a visible sheet. Hidden worksheets count in the source numbering.');
+   hidden++;continue;
+  }
   if(!['','visible'].includes(state))throw Error('Unsupported worksheet visibility setting.');
   const name=node.getAttribute('name')??'';
   if(!name||name.length>31||/[\\/\[\]*?:\x00-\x1f]/.test(name)||name.startsWith("'")||name.endsWith("'")||book.SheetNames.some(n=>n.toLowerCase()===name.toLowerCase()))
    throw Error('Use unique, standard worksheet names.');
   const worksheet=await read(full,x,'worksheet');
+  if(selection){
+   if(children(worksheet,x,'sheetFormatPr').some(e=>optionalOfficeBoolean(e.getAttribute('zeroHeight'))))throw Error('Hidden default worksheet rows are not supported.');
+   for(const group of children(worksheet,x,'cols'))for(const col of children(group,x,'col')){
+    const min=Number(col.getAttribute('min')),max=Number(col.getAttribute('max'));
+    if(!Number.isInteger(min)||!Number.isInteger(max)||min<1||max<min||max>16384)throw Error('Invalid worksheet column declaration.');
+    if((optionalOfficeBoolean(col.getAttribute('hidden'))||col.hasAttribute('width')&&Number(col.getAttribute('width'))===0)&&min<=selection.lastCol&&max>=selection.firstCol)throw Error('The selected rectangle crosses hidden columns. Unhide them before selecting the range.');
+   }
+  }
   const sheet:import('xlsx').WorkSheet={};
   const seenRows=new Set<number>(),seenCells=new Set<string>();
   let maxRow=0,maxCol=0;
@@ -2118,12 +2130,15 @@ export async function excelValuesOnlyCopy(input:Uint8Array){
    const index=Number(row.getAttribute('r'));
    if(!Number.isInteger(index)||index<1||index>2000||seenRows.has(index))throw Error('Use unique, explicit worksheet rows from 1 to 2,000.');
    seenRows.add(index);
+   if(selection&&(index<selection.firstRow||index>selection.lastRow))continue;
+   if(selection&&(optionalOfficeBoolean(row.getAttribute('hidden'))||row.hasAttribute('ht')&&Number(row.getAttribute('ht'))===0))throw Error('The selected rectangle crosses a hidden row. Unhide it before selecting the range.');
    for(const cell of children(row,x,'c')){
     if(++total>30000)throw Error('Choose a workbook with at most 30,000 visible stored cells.');
     const address=cell.getAttribute('r')??'',match=/^([A-Z]{1,3})([1-9]\d{0,3})$/.exec(address);
     const col=match?[...match[1]].reduce((n,b)=>n*26+b.charCodeAt(0)-64,0):0;
     if(!match||Number(match[2])!==index||col<1||col>128||seenCells.has(address))throw Error('Use unique cell addresses within 128 columns.');
     seenCells.add(address);
+    if(selection&&(col<selection.firstCol||col>selection.lastCol))continue;
     const kind=cell.getAttribute('t')??'n',f=children(cell,x,'f'),v=children(cell,x,'v'),inline=children(cell,x,'is');
     if(f.length>1||v.length>1||inline.length>1||(inline.length>0&&v.length>0))throw Error('A worksheet cell has conflicting stored data.');
     const raw=v[0]?.textContent??'';
@@ -2158,15 +2173,30 @@ export async function excelValuesOnlyCopy(input:Uint8Array){
      if(result.v.length>8000||textBudget>500000||/[\x00-\x08\x0b\x0c\x0e-\x1f]/.test(result.v))
       throw Error('Use up to 8,000 characters per cell and 500,000 total.');
     }
-    sheet[address]=result;maxRow=Math.max(maxRow,index);maxCol=Math.max(maxCol,col);
+    const destination=selection?api.utils.encode_cell({r:index-selection.firstRow,c:col-selection.firstCol}):address;
+    sheet[destination]=result;maxRow=Math.max(maxRow,index);maxCol=Math.max(maxCol,col);
    }
   }
-  if(maxRow)sheet['!ref']=api.utils.encode_range({s:{r:0,c:0},e:{r:maxRow-1,c:maxCol-1}});
-  api.utils.book_append_sheet(book,sheet,name);
+  if(selection){
+   if(!maxRow)throw Error('The selected rectangle contains no stored values.');
+   sheet['!ref']=api.utils.encode_range({s:{r:0,c:0},e:{r:selection.lastRow-selection.firstRow,c:selection.lastCol-selection.firstCol}});
+  }else if(maxRow)sheet['!ref']=api.utils.encode_range({s:{r:0,c:0},e:{r:maxRow-1,c:maxCol-1}});
+  api.utils.book_append_sheet(book,sheet,selection?'Selection':name);
  }
- if(!book.SheetNames.length)throw Error('No visible worksheets were found.');
+ if(!book.SheetNames.length)throw Error(selection?'That worksheet number is not present.':'No visible worksheets were found.');
  return {bytes:api.write(book,{type:'array',bookType:'xlsx',bookSST:true,compression:true}) as ArrayBuffer,
-  summary:`Preview: ${book.SheetNames.length} visible sheet(s) retained, ${hidden} hidden sheet(s) omitted, ${formulas} cached formula result(s) saved as values. Formatting, comments, links, charts, formulas and source file metadata are not copied. Numbers are stored without date or currency display formatting.`};
+  summary:selection?`One standalone worksheet, ${selection.lastRow-selection.firstRow+1} × ${selection.lastCol-selection.firstCol+1} cells, starts at A1. ${formulas} cached formula result(s) saved as values. Other cells, formatting and metadata are not copied.`:`Preview: ${book.SheetNames.length} visible sheet(s) retained, ${hidden} hidden sheet(s) omitted, ${formulas} cached formula result(s) saved as values. Formatting, comments, links, charts, formulas and source file metadata are not copied. Numbers are stored without date or currency display formatting.`};
+}
+
+export const excelValuesOnlyCopy=(input:Uint8Array)=>buildExcelValuesCopy(input);
+export async function excelRangeValuesCopy(input:Uint8Array,index:number,range:string){
+ boundedOfficeInteger(index,1,80,'Worksheet number');
+ const m=/^([A-Z]{1,3})([1-9]\d{0,3})(?::([A-Z]{1,3})([1-9]\d{0,3}))?$/.exec(range.trim().toUpperCase());
+ if(!m)throw Error('Enter one A1-style rectangle such as B2:D6.');
+ const col=(letters:string)=>Array.from(letters).reduce((n,c)=>n*26+c.charCodeAt(0)-64,0);
+ const firstCol=col(m[1]),firstRow=Number(m[2]),lastCol=col(m[3]??m[1]),lastRow=Number(m[4]??m[2]);
+ if(lastCol<firstCol||lastRow<firstRow||lastCol>128||lastRow>2000||(lastCol-firstCol+1)*(lastRow-firstRow+1)>10000)throw Error('Select up to 10,000 cells within the first 128 columns and 2,000 rows, from top left to bottom right.');
+ return buildExcelValuesCopy(input,{index,firstRow,lastRow,firstCol,lastCol});
 }
 
 export async function wordEmbeddedImagesZip(input:Uint8Array){
@@ -2319,7 +2349,7 @@ async function editOfficePackage(input:Uint8Array, format:string){
   if(bytes.byteLength>9*MiB)throw Error('The edited Office document exceeds 9 MiB.');
   return {bytes,summary};
  };
- return {read,write};
+ return {read,write,zip};
 }
 
 export async function replaceWordBodyText(input:Uint8Array, find:string, replacement:string){
@@ -2654,4 +2684,92 @@ export async function readOfficeB36OpenDocument(input:Uint8Array,kind:'spreadshe
    throw Error('Hidden ODS sheets are not supported. Unhide or remove them in Calc before sharing.');
  }
  return read('content.xml',namespace,'document-content');
+}
+
+export async function replaceSlideLiteralText(input:Uint8Array,index:number,needle:string,replacement:string){
+ boundedOfficeInteger(index,1,80,'Slide number');
+ if(!needle.trim()||needle.length>160||replacement.length>160||needle===replacement||[needle,replacement].some(v=>/[\p{Cc}\p{Cs}\u2028\u2029\ufffe\uffff]/u.test(v)))throw Error('Enter different single-line find and replacement text, up to 160 characters each. The replacement may be blank.');
+ const {read,write}=await editOfficePackage(input,'PowerPoint');
+ await mainPart(read,'ppt/presentation.xml','presentationml.presentation.main');
+ const parts=await ordered(read,'ppt/presentation.xml',p,'presentation','sldIdLst','sldId','slide',/^ppt\/slides\/slide\d+\.xml$/);
+ const part=parts[index-1];
+ if(!part)throw Error('That slide number is not present.');
+ const slide=await read(part.full,p,'sld');
+ if(![null,'true','1'].includes(slide.getAttribute('show')))throw Error('Choose a visible slide. Hidden slides count in numbering.');
+ const drawings=exactlyOne(exactlyOne(slide,p,'cSld'),p,'spTree');
+ if(drawings.getElementsByTagNameNS(mc,'AlternateContent').length)throw Error('Slides with alternate drawing markup are not supported.');
+ let count=0;
+ for(const shape of children(drawings,p,'sp'))for(const body of children(shape,p,'txBody'))for(const paragraph of children(body,a,'p'))for(const run of children(paragraph,a,'r')){
+  const text=children(run,a,'t');
+  if(text.length!==1||text[0].children.length||run.getElementsByTagNameNS(a,'hlinkClick').length||run.getElementsByTagNameNS(a,'hlinkMouseOver').length)continue;
+  const raw=text[0].textContent??'';
+  const items=raw.split(needle);
+  if(items.length===1)continue;
+  count+=items.length-1;
+  if(count>500)throw Error('More than 500 matches. Use a longer search term.');
+  const next=items.join(replacement);
+  if(next.length>32767)throw Error('A replacement would make a run too long.');
+  text[0].textContent=next;
+  if(/^\s|\s$/.test(next))text[0].setAttributeNS('http://www.w3.org/XML/1998/namespace','xml:space','preserve');
+ }
+ if(!count)throw Error('No exact match within supported single runs on that slide. Text split across runs is not searched.');
+ return write(part.full,slide,count+' exact replacement(s) on slide '+index+'. Slide order and other parts are unchanged.');
+}
+
+export async function removeWordLegacyComments(input:Uint8Array){
+ const {read,zip}=await editOfficePackage(input,'Word');
+ await mainPart(read,'word/document.xml','wordprocessingml.document.main');
+ const path='word/comments.xml', doc=await read('word/document.xml',w,'document');
+ const types=await read('[Content_Types].xml',ct,'Types');
+ const files=Object.keys(zip.files).filter(name=>!zip.files[name].dir);
+ const legacyMime='application/vnd.openxmlformats-officedocument.wordprocessingml.comments+xml';
+ if(files.some(n=>/^word\/(?!comments\.xml$).*\/(?:comments?|people|person)|^word\/(?!comments\.xml$)(?:comments?|people|person)|^word\/_rels\/comments\.xml\.rels$/i.test(n)))throw Error('Threaded, externally referenced or nonstandard comments are not supported.');
+ for(const tag of Array.from(types.children)){
+  const mime=tag.getAttribute('ContentType')??'';
+  if(/comment|person|people/i.test(mime)&&(mime!==legacyMime||tag.getAttribute('PartName')!=='/'+path))throw Error('Threaded or nonstandard comment parts are not supported.');
+ }
+ const overrides=children(types,ct,'Override').filter(e=>e.getAttribute('PartName')==='/'+path);
+ if(overrides.length!==1||overrides[0].getAttribute('ContentType')!==legacyMime)throw Error('This document has no standard legacy comments part.');
+ const relPath='word/_rels/document.xml.rels';
+ let owner:Element|undefined, link:Element|undefined;
+ for(const name of files.filter(n=>n.endsWith('.rels'))){
+  const root=await read(name,pkg,'Relationships');
+  for(const r of children(root,pkg,'Relationship')){
+   const type=r.getAttribute('Type')??'', target=r.getAttribute('Target')??'';
+   const story=type.startsWith(rel+'/')?type.slice(rel.length+1):'';
+   const storyPattern:Record<string,RegExp>={header:/^(?:\/word\/)?header\d*\.xml$/,footer:/^(?:\/word\/)?footer\d*\.xml$/,footnotes:/^(?:\/word\/)?footnotes\.xml$/,endnotes:/^(?:\/word\/)?endnotes\.xml$/,glossaryDocument:/^(?:\/word\/)?glossary\/document\.xml$/};
+   if(Object.hasOwn(storyPattern,story)&&(name!==relPath||!storyPattern[story].test(target)||!['','Internal'].includes(r.getAttribute('TargetMode')??'')||!zip.file(target.startsWith('/')?target.slice(1):'word/'+target)))throw Error('Nonstandard Word story relationships are not supported.');
+   if(!/comment|person|people/i.test(type)&&!/(?:^|\/)comments\.xml(?:$|[?#])/i.test(target))continue;
+   if(name!==relPath||link||type!==rel+'/comments'||!['comments.xml','/word/comments.xml'].includes(target)||!['','Internal'].includes(r.getAttribute('TargetMode')??''))throw Error('Threaded or nonstandard comment relationships are not supported.');
+   owner=root;link=r;
+  }
+ }
+ if(!owner||!link)throw Error('This document has no standard legacy comment relationship.');
+ const comments=await read(path,w,'comments'), definitions=children(comments,w,'comment');
+ const ids=definitions.map(x=>x.getAttributeNS(w,'id')??'');
+ if(!ids.length||ids.length>2000||new Set(ids).size!==ids.length||ids.some(id=>!/^\d{1,10}$/.test(id)))throw Error('Choose up to 2,000 uniquely identified legacy comments.');
+ const known=new Set(ids);
+ const tags=['commentRangeStart','commentRangeEnd','commentReference'];
+ for(const name of files.filter(n=>/^word\/(?:header\d*|footer\d*|footnotes|endnotes|glossary\/document)\.xml$/i.test(n))){
+  const nsRoot=name.split('/').pop()!.replace(/\d*\.xml$/,'');
+  const part=await read(name,w,nsRoot==='header'?'hdr':nsRoot==='footer'?'ftr':nsRoot==='document'?'glossaryDocument':nsRoot);
+  if(tags.some(tag=>part.getElementsByTagNameNS(w,tag).length))throw Error('This document includes comment markers outside the main document.');
+ }
+ const markers=tags.flatMap(tag=>Array.from(doc.getElementsByTagNameNS(w,tag)));
+ if(markers.length>6000||markers.some(m=>!known.has(m.getAttributeNS(w,'id')??'')||m.children.length||m.textContent))throw Error('Comment markers are malformed or do not match the legacy comment part.');
+ for(const marker of markers){
+  const parent=marker.parentNode as Element|null;
+  if(!parent)throw Error('A comment marker has no parent.');
+  parent.removeChild(marker);
+  if(marker.localName==='commentReference'&&parent.namespaceURI===w&&parent.localName==='r'&&Array.from(parent.children).every(e=>e.namespaceURI===w&&e.localName==='rPr')&&!parent.textContent?.trim())parent.parentNode?.removeChild(parent);
+ }
+ owner.removeChild(link);types.removeChild(overrides[0]);zip.remove(path);
+ for(const [name,xml] of [[relPath,owner],['[Content_Types].xml',types],['word/document.xml',doc]] as const){
+  const text=new XMLSerializer().serializeToString(xml);
+  if(new TextEncoder().encode(text).length>MiB)throw Error('The edited XML exceeds 1 MiB.');
+  zip.file(name,text,{createFolders:false});
+ }
+ const bytes=await zip.generateAsync({type:'arraybuffer',compression:'DEFLATE'});
+ if(bytes.byteLength>9*MiB)throw Error('The edited document exceeds 9 MiB.');
+ return {bytes,summary:ids.length+' legacy comment(s) removed. Tracked changes, properties and other package content were not cleaned. Review the copy before sharing.'};
 }

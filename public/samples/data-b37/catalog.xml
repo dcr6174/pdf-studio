@@ -1,0 +1,2 @@
+<?xml version="1.0"?>
+<catalog xmlns:x="urn:example:stock" xmlns:y="urn:example:old"><x:item id="A" status="=Hold" x:status="ignored"/><y:item id="X" status="old"/><x:item id="B" status="తెలుగు"/></catalog>

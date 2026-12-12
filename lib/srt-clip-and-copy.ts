@@ -117,3 +117,46 @@ export function srtCaptionFreeIntervals(source:string,endMs:number,minimumMs:num
  record(endMs);
  return {endMs,minimumMs,cueCount:ordered.length,captionFreeMs,gaps};
 }
+
+/** Keep the original media clock; subtract ordered half-open caption blackout windows only. */
+export function subtractSrtWindows(source:string,windows:string){
+ if(windows.length>1200||!windows.trim())throw Error('Enter blackout windows in start ms:end ms format.');
+ const pieces=windows.split(';');
+ if(pieces.length>40)throw Error('Use at most 40 blackout windows.');
+ const ranges=pieces.map((item)=>{
+  const match=/^[ \t]*(\d{1,11})[ \t]*:[ \t]*(\d{1,11})[ \t]*$/.exec(item);
+  if(!match)throw Error('Use start ms:end ms separated by semicolons.');
+  const a=Number(match[1]),b=Number(match[2]);
+  if(b<=a||b>maxTime)throw Error('Use a later end within the supported SRT clock.');
+  return {a,b};
+ });
+ if(ranges.some((r,i)=>i>0&&r.a<ranges[i-1].b))throw Error('Use ordered, nonoverlapping blackout windows.');
+ const original=cues(source);
+ if(original.some((cue,i)=>i>0&&cue.start<original[i-1].start))throw Error('Sort the original SRT by cue start first.');
+ const kept:{start:number;end:number;cue:Cue}[]=[];
+ let adjusted=0,split=0,dropped=0,size=0;
+ function keep(cue:Cue,start:number,end:number){
+  if(start>=end)return;
+  size+=new TextEncoder().encode(cue.text+cue.settings).length+68;
+  if(kept.length>=maxCues||size>4*1024*1024)throw Error('The edited track would exceed the 4 MiB or 10,000-cue output limit.');
+  kept.push({start,end,cue});
+ }
+ for(const cue of original){
+  const first=kept.length;let pos=cue.start,changed=false;
+  for(const {a,b} of ranges){
+   if(b<=pos)continue;
+   if(a>=cue.end)break;
+   changed=true;keep(cue,pos,a);pos=Math.min(cue.end,b);
+   if(pos===cue.end)break;
+  }
+  keep(cue,pos,cue.end);
+  if(changed)adjusted++;
+  if(kept.length===first)dropped++;
+  else if(kept.length-first>1)split++;
+ }
+ if(!adjusted)throw Error('No captions overlap the specified blackout windows.');
+ if(!kept.length)throw Error('These windows would remove every cue; no subtitle file was created.');
+ kept.sort((a,b)=>a.start-b.start);
+ const text=output(kept.map(({start,end,cue},i)=>(i+1)+'\n'+stamp(start)+' --> '+stamp(end)+cue.settings+'\n'+cue.text));
+ return {text,adjusted,dropped,split,count:kept.length};
+}
