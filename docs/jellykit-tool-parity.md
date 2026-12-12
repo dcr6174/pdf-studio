@@ -191,3 +191,15 @@ GIF, BMP and SVG; broader captions, format and layout parity are not claimed.
 [Giant Poster](/lab/giant-poster) tiles an image to measured PDF sheets with
 overlap and page labels. Native output size, image coverage and overlap were
 checked; ToolAdda's complete trim, assembly and calibration options were not.
+
+
+Batch 40 independently checked two existing, partial ToolAdda matches. The
+[QR Label Sheet](/utilities/qr-label-sheet) produced 18 independently scanned
+labels across A4 and Letter PDFs, including Unicode, captions and ordering.
+The [Retail Barcode Label Sheet](/utilities/retail-barcode-label-sheet) covers
+EAN-13 and UPC-A; the reference’s full barcode, template and export choices
+are not matched. The [Music Manuscript PDF](/utilities/music-manuscript-pdf)
+and [Coordinate Graph Paper](/utilities/printable-coordinate-graph-paper)
+produce measured vector layouts; only those shared paper workflows are
+verified, not all reference formatting, clefs, hex or Cornell modes. These
+are not new tools.
