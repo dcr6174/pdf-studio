@@ -213,3 +213,20 @@ export function srtDirectionalControlAudit(source:string){
  }
  return {cueCount:parsed.length,markCount:entries.length,entries};
 }
+
+/** Rewrite strictly contiguous, plain, progressive-prefix cues to show just newly added words. */
+export function cleanSrtRollingPrefixes(source:string){
+ const original=cues(source);
+ if(original.some((cue,i)=>i>0&&cue.start<original[i-1].end))throw Error('Sort the captions and resolve overlaps before cleaning rolling prefixes.');
+ let changed=0;
+ const plain=(cue:Cue)=>cue.settings.trim()===''&&cue.text.trim()===cue.text&&!/[\n<>{}]/u.test(cue.text)&&!cue.text.includes('-->');
+ const text=output(original.map((cue,i)=>{
+  const prev=original[i-1];
+  if(!prev||prev.end!==cue.start||!plain(cue)||!plain(prev)||!cue.text.startsWith(prev.text))return cue.id+'\n'+cue.line+'\n'+cue.text;
+  const addition=/^[ \t]+(\S.*)$/u.exec(cue.text.slice(prev.text.length));
+  if(!addition)return cue.id+'\n'+cue.line+'\n'+cue.text;
+  changed++;
+  return cue.id+'\n'+cue.line+'\n'+addition[1];
+ }));
+ return {text,changed,count:original.length};
+}

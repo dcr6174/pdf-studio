@@ -1,0 +1,6 @@
+site,room,side,start,end
+East,A,left,0,10
+East,A,right,8,15
+East,A,right,10,20
+East,B,right,6,9
+East,A,left,15,18

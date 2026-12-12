@@ -1,0 +1,6 @@
+station,channel,list,from,to
+"Dock, North",温度,right,26,40
+"Dock, North",温度,left,20,35
+Dock," North,温度",left,25,39
+"Dock, North",光,left,20,32
+"Dock, North",温度,right,21,23

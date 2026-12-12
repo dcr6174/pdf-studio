@@ -1,0 +1,9 @@
+task,requires
+Print,Edit
+Print,Art
+Pack,Print
+Edit,
+Art,
+Labels,
+Pack,Labels
+Print,Edit
