@@ -7,7 +7,7 @@
 [data-theme=dark] .studio-sponsors{background-color:color-mix(in srgb,var(--theme-accent,#7045dc) 28%,#13142a)}
 .sponsor-inner{display:flex;align-items:center;max-width:1260px;margin:auto;padding:0 20px;gap:12px}
 .sponsor-partner{display:flex;align-items:center;flex:1;gap:14px;padding:10px 0;color:inherit;text-decoration:none;min-width:0}
-.sponsor-partner img{flex:none;width:40px;height:40px}
+.sponsor-partner img{border-radius:23%;flex:none;width:40px;height:40px}
 .sponsor-brand{display:grid;gap:2px;line-height:1.15}
 .sponsor-brand small{color:#dfd9fa;font-size:.68rem;letter-spacing:.035em}
 .sponsor-brand strong{font-size:1.08rem;font-weight:750}
@@ -38,4 +38,8 @@
  .sponsor-brand strong{font-size:.83rem}
  .sponsor-message{font-size:.72rem}
  .sponsor-explore{padding:7px 9px;font-size:.77rem}
+}
+@media(min-width:761px) and (max-width:860px){
+ .sponsor-wave{display:none}
+ .sponsor-explore{margin-left:auto}
 }

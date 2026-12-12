@@ -65,6 +65,7 @@ STATE = """() => {
      action: ratio(cs(button, fg), colors.action),
      heading: ratio(colors.heading, colors.hero),
      privacy: ratio(cs('.desk-privacy', fg), colors.drop),
+     verification: ratio(cs(".desk-assurances svg",fg), cs(".desk-assurances svg",bg)),
      categoryFilter: ratio(cs('.desk-catalog-filter select', fg), cs('.desk-catalog-filter select', bg)),
     }, overflow: document.documentElement.scrollWidth > innerWidth+1
   };

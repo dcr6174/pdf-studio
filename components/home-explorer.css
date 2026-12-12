@@ -360,9 +360,9 @@ html body .studio-shell.home-shell > .content {width:100%;max-width:none;margin:
 .desk-proof li {min-height:31px;padding:0 11px;color:var(--desk-muted);font-size:.81rem}
 .desk-proof b {color:var(--desk-ink);font-weight:700}
 .desk-proof svg,.desk-support svg {color:var(--desk-brand);flex:none}
-.desk-proof li:first-child svg,.desk-assurances svg {color:#087961}
+.desk-proof li:first-child svg {color:#087961}
 .desk-support .coffee-link svg {color:#985001}
-[data-theme=dark] :is(.desk-proof li:first-child,.desk-assurances) svg {color:#66dfbc}
+[data-theme=dark] .desk-proof li:first-child svg {color:#66dfbc}
 [data-theme=dark] .desk-support .coffee-link svg {color:#ffcd78}
 .desk-hero .desk-details {
  margin:0 var(--hero-padding);padding:8px 0 18px;gap:6px 18px;justify-content:space-between;
