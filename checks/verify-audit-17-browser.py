@@ -45,7 +45,7 @@ def choose_extra(p, data):
 
 
 def check(p, slug):
-    route = '/lab/' if slug == 'image-compressor' else '/tools/'
+    route = '/lab/' if slug in ('image-compressor', 'daily-mood-canvas') else '/tools/'
     p.goto(base + route + slug, wait_until='networkidle', timeout=40000)
     file = p.locator('input[type=file]').first
     if slug in secondary:
@@ -114,6 +114,17 @@ def check(p, slug):
         }""")
         expect(p.locator('.error-panel')).to_contain_text('Choose PDF files only')
         expect(p.locator('.error-panel')).to_be_in_viewport()
+    elif slug == 'daily-mood-canvas':
+        expect(p.get_by_role('button', name='How to use the canvas')).to_be_in_viewport(ratio=.99)
+        p.get_by_role('button', name='How to use the canvas').click()
+        expect(p.get_by_role('dialog').get_by_text('How it works')).to_be_visible()
+        p.get_by_role('button', name='Back to drawing').click()
+        expect(p.get_by_role('dialog')).not_to_be_visible()
+        for width, height in [(320, 680), (360, 740), (390, 844), (430, 880), (768, 900), (844, 390), (1280, 800)]:
+            p.set_viewport_size({'width': width, 'height': height})
+            for control in p.locator('.mood-lab button:visible, .mood-brand a').all():
+                expect(control).to_be_in_viewport(ratio=.99)
+            assert p.locator('.mood-brand strong').evaluate('e=>e.scrollWidth<=e.clientWidth'), width
     elif slug == 'image-compressor':
         file.set_input_files('public/test-fixtures/scan.jpg')
         p.get_by_role('button', name='Compress images', exact=True).click()
@@ -130,7 +141,7 @@ with sync_playwright() as pw:
     browser = pw.chromium.launch(executable_path=os.environ.get('CHROMIUM_PATH'), args=['--no-sandbox'])
     for width in [1280, 360]:
         for slug in sys.argv[2:] or secondary + ['pdf-reading-order-review', 'compare-pdfs', 'compress-pdf-to-50kb',
-                'compress-pdf-to-100kb', 'compress-pdf-to-200kb', 'pdf-to-powerpoint', 'unlock-pdf', 'merge-pdf', 'image-compressor']:
+                'compress-pdf-to-100kb', 'compress-pdf-to-200kb', 'pdf-to-powerpoint', 'unlock-pdf', 'merge-pdf', 'image-compressor', 'daily-mood-canvas']:
             page = browser.new_page(viewport={'width': width, 'height': 800}, is_mobile=width < 500, has_touch=width < 500)
             page.set_default_timeout(8000)
             events = []

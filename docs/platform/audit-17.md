@@ -2,6 +2,12 @@
 
 This review supplements the [original platform inventory](README.md). The homepage now separates product figures, file handling and support. The header cup links to Buy Me a Coffee. My files is available from the navigation drawer on desktop and mobile. The sponsor area stays below the hero.
 
+## Inventory after merging tool batches 27–31
+
+The [inventory generator](../../checks/platform-inventory.mjs) found 3,363 addresses from 107 page templates, including 41 dynamic generators. The build registers 1,554 tools. Its 3,077 successful pages include all 3,074 sitemap addresses and three non-indexed pages. The remaining routes returned 246 permanent redirects, one temporary redirect, 38 retired pages and one owner-only response. The search metadata check confirmed distinct titles and descriptions on all 3,077 pages and direct links to all 1,243 utility tools.
+
+## Audit cases
+
 | Finding | Change and verification |
 |---|---|
 | 1 | Separate startup failures from local read errors. Simulate a revoked file, then select a fresh copy in the same session. The error must stay with its picker. Planning and business exports share the local download helper. |
