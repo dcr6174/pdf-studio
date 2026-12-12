@@ -1,0 +1,47 @@
+import assert from 'node:assert/strict';
+import {chromaKeyPngPixels,embossPngPixels,solarizePngPixels} from '../lib/raster-workflows.ts';
+
+const pixels=(...values)=>new Uint8ClampedArray(values.flat());
+const gray=(x,a=255)=>[x,x,x,a];
+const clear=gray(0,0);
+const icon=pixels(...[0,0,128,128,32,32,96,96].map(x=>gray(x)));
+assert.deepEqual(embossPngPixels(icon,4,2,'Light from left',100),pixels(...[128,192,192,128,128,160,160,128].map(x=>gray(x))));
+assert.deepEqual(icon,pixels(...[0,0,128,128,32,32,96,96].map(x=>gray(x))));
+const stamp=pixels(clear,gray(40),gray(80),clear,gray(40),gray(80,128),clear,gray(160),clear,clear,gray(160),gray(120));
+for(const [direction,expected] of [['Light from top',188],['Light from bottom',68]]){
+ const relief=embossPngPixels(stamp,3,4,direction,100);
+ assert.deepEqual(relief.slice(16,20),pixels(gray(expected)));
+ assert.deepEqual(relief.slice(20,24),pixels(gray(128,128)));
+ for(const at of [0,12,24,36])assert.deepEqual(relief.slice(at,at+4),pixels(clear));
+}
+assert.throws(()=>embossPngPixels(icon,4,2,'__proto__',100),/light direction/);
+assert.throws(()=>embossPngPixels(icon,4,2,'Light from left',0),/strength/);
+assert.deepEqual(embossPngPixels(pixels(gray(12)),1,1,'Light from bottom',200),pixels(gray(128)));
+const extremes=pixels(gray(0),gray(255),gray(0));
+assert.deepEqual(embossPngPixels(extremes,3,1,'Light from left',200),pixels(gray(255),gray(128),gray(0)));
+const poster=pixels(gray(64),gray(191),gray(192),gray(224),clear);
+assert.equal(solarizePngPixels(poster,5,1,192),2);
+assert.deepEqual(poster,pixels(gray(64),gray(191),gray(63),gray(31),clear));
+const swatch=pixels([255,255,0,255],[0,0,255,255],[255,255,255,128],[255,0,0,255]);
+assert.equal(solarizePngPixels(swatch,4,1,128),2);
+assert.deepEqual(swatch,pixels([0,0,255,255],[0,0,255,255],gray(0,128),[255,0,0,255]));
+const inclusive=pixels(gray(254),gray(255),[24,25,26,0]);
+assert.equal(solarizePngPixels(inclusive,3,1,255),1);
+assert.deepEqual(inclusive,pixels(gray(254),gray(0),clear));
+assert.throws(()=>solarizePngPixels(pixels(),0,1,128),/pixel limit/);
+assert.throws(()=>solarizePngPixels(pixels(gray(10)),1,1,127.5),/whole/);
+const green=[0,255,0,255],red=[240,0,0,255],green2=[10,235,10,255],blue=[0,0,255,255];
+const product=pixels(green,green,green,green,green,green,red,green2,red,green,green,red,red,red,green);
+assert.deepEqual(chromaKeyPngPixels(product,5,3,'Green screen',32,0,0),{cleared:10,softened:0});
+assert.deepEqual(product,pixels(clear,clear,clear,clear,clear,clear,red,clear,red,clear,clear,red,red,red,clear));
+const edge=pixels(blue,[0,0,160,255],[0,0,80,255],[255,0,0,128],clear);
+assert.deepEqual(chromaKeyPngPixels(edge,5,1,'Blue screen',45,100,100),{cleared:1,softened:1});
+assert.deepEqual(edge,pixels(clear,[0,0,80,128],[0,0,80,255],[255,0,0,128],clear));
+const alpha=pixels([0,0,160,128],[130,130,130,255]);
+assert.deepEqual(chromaKeyPngPixels(alpha,2,1,'Blue screen',45,100,0),{cleared:0,softened:1});
+assert.deepEqual(alpha,pixels([0,0,160,64],[130,130,130,255]));
+assert.throws(()=>chromaKeyPngPixels(alpha,2,1,'Red screen',45,100,100),/Green screen/);
+assert.throws(()=>chromaKeyPngPixels(alpha,2,1,'Blue screen',241,100,100),/tolerances/);
+assert.throws(()=>chromaKeyPngPixels(alpha,2,1,'Blue screen',45,-1,100),/feather/);
+assert.throws(()=>chromaKeyPngPixels(alpha,2,1,'Blue screen',45,100,101),/spill/);
+console.log('PASS six PNG raster guide vectors, inclusive thresholds, opacity ceilings, malformed settings and signed relief saturation.');

@@ -3572,6 +3572,46 @@ list.push({slug:'json-prune-null-fields',title:'JSON Null Field Pruner',category
  run:jsonPruneNullFields,table:{settings:[],format:'json'}});
 
 
+function b22TextLines(raw:string){
+ if(!raw.trim()||raw.length>100000)throw Error('Enter nonblank text of at most 100,000 characters.');
+ const rows=raw.replace(/\r\n?/g,'\n').split('\n');
+ if(rows.length>5000||rows.some(row=>row.length>2500))throw Error('Use at most 5,000 lines and 2,500 characters per line.');
+ return rows;
+}
+function b22EmailQuoteText(raw:string){
+ const rows=b22TextLines(raw), selected:string[]=[];
+ for(const row of rows){
+  if(!row.startsWith('>'))continue;
+  // Peel one quote layer, not the whole nesting stack.
+  selected.push(row.replace(/^>[ \t]?/,''));
+ }
+ if(!selected.some(line=>line.trim()))throw Error('No nonblank quoted lines found. Quoted lines must start with >.');
+ return selected.join('\n');
+}
+function b22FrontMatterParts(raw:string){
+ const rows=b22TextLines(raw);
+ if(rows[0].replace(/^\uFEFF/,'')!=='---')throw Error('Start with a line containing only --- (an optional UTF-8 BOM is allowed).');
+ const end=rows.findIndex((line,i)=>i>0&&(line==='---'||line==='...'));
+ if(end<0)throw Error('Close the front matter with a line containing only --- or ...');
+ return pretty({frontMatter:rows.slice(1,end).join('\n'),body:rows.slice(end+1).join('\n'),closingLine:end+1});
+}
+function b22OrderedLineAudit(raw:string){
+ const rows=b22TextLines(raw), divider=rows.indexOf('===STEPS===');
+ if(divider<1||divider===rows.length-1||rows.lastIndexOf('===STEPS===')!==divider)throw Error('Put the record first, then one ===STEPS=== line and at least one expected line.');
+ const required=rows.slice(divider+1);if(required[required.length-1]==='')required.pop();
+ if(required.length>150||!required.length||required.some(line=>!line.trim()))throw Error('Enter 1–150 nonblank expected lines after the divider.');
+ let next=0;
+ const matched:{step:number,line:number}[]=[];
+ for(let i=0;i<divider&&next<required.length;i++){
+  if(rows[i]===required[next]){matched.push({step:next+1,line:i+1});next++;}
+ }
+ return pretty({complete:next===required.length,required:required.length,matched,firstUnmatchedStep:next===required.length?null:next+1});
+}
+add('extract-email-quoted-lines','Extract Quoted Email Lines','Text','Copy only plain-text email lines that start with >. Removes one layer of quoting so nested replies stay recognizable. Keeps blank quoted lines and outputs LF. Does not open messages or parse forwarded headers.','Reply text\n> Previous message\n>\n>> Older reply',b22EmailQuoteText,'Paste the plain-text email or conversation');
+add('markdown-front-matter-split','Markdown Front Matter Splitter','Text','Separate a Markdown file’s opening --- block from its body. Recognizes closing --- or ... and exports both parts as JSON without interpreting YAML, links, or HTML.','---\ntitle: Example\n---\n# Setup',b22FrontMatterParts,'Paste Markdown starting with a bare --- line');
+add('ordered-text-step-audit','Ordered Text Step Audit','Text','Check whether expected whole lines appear in the correct order within a plain-text record. Unrelated lines may appear between matches. Compares exact case and spacing, and reports only positions.','Prepared\nDiagnostic note\nReviewed\nFiled\n===STEPS===\nPrepared\nReviewed\nFiled',b22OrderedLineAudit,'Paste a record, a line containing only ===STEPS===, then the expected lines');
+
+
 function b21Lines(raw:string){
  if(!raw.trim()||raw.length>120000)throw Error('Enter 1–120,000 characters of nonblank text.');
  const lines=raw.replace(/\r\n?/g,'\n').replace(/\n$/,'').split('\n');
@@ -3674,6 +3714,71 @@ list.push({slug:'json-zip-arrays',title:'JSON Zip Arrays',category:'Data & sprea
  run:jsonZipArrays,table:{settings:[],format:'json'}});
 
 
+
+// These preflight tools have deliberately different outputs: isolate malformed
+// records, rewrite one explicit date column, or replace selected JSON subtrees.
+function quarantineCsvWidthMismatches(source:string){
+ const [headers,...rows]=strictDelimited(source,',',()=>{});
+ if(headers.some(h=>!h.trim())||new Set(headers).size!==headers.length)throw Error('Use distinct nonblank headers.');
+ if(!rows.length)throw Error('Add at least one data record.');
+ const mismatches=rows.flatMap((fields,i)=>fields.length===headers.length?[]:[{record:i+2,fields}]);
+ const result=pretty({expectedFields:headers.length,rowsScanned:rows.length,mismatches});
+ if(result.length>450000)throw Error('The quarantine is too large. Use fewer source records.');
+ return result;
+}
+tableTool('csv-width-mismatch-quarantine','CSV Width Mismatch Quarantine','Collect records with too few or too many fields into a JSON repair list, retaining their exact parsed cell text and one-based CSV record number (header is record 1). Quoted line breaks count as part of a field. Invalid quoting stops the run; no values are repaired or truncated. The report includes source cells, so review before sharing.',[],'id,label\n001,Ready\n002\n003,Held,extra',quarantineCsvWidthMismatches,'json');
+
+function convertCsvDateToIso(source:string){
+ const {settings:[name,order],csv}=tableParts(source,2),{headers,rows}=boundedComparisonTable(csv);
+ const [index]=comparisonColumns(headers,quoteCsv(name));
+ if(!rows.length)throw Error('Add at least one data record.');
+ const dayFirst=order==='Day first',monthFirst=order==='Month first';
+ if(!dayFirst&&!monthFirst)throw Error('Choose Day first or Month first for the whole column.');
+ const date=/^([0-9]{1,2})([/-])([0-9]{1,2})\2([0-9]{4})$/u;
+ return writeTable(headers,rows.map((fields,i)=>{
+  const value=fields[index];
+  if(value==='')return fields;
+  const match=date.exec(value);
+  const invalidDate=()=>Error('Data record '+(i+1)+' needs a valid '+(dayFirst?'day/month/year':'month/day/year')+' date or an empty cell.');
+  if(!match)throw invalidDate();
+  const normalized=match[4]+'-'+(dayFirst?match[3]:match[1]).padStart(2,'0')+'-'+(dayFirst?match[1]:match[3]).padStart(2,'0');
+  try{calendarDate(normalized);}catch{throw invalidDate();}
+  return fields.map((field,j)=>j===index?normalized:field);
+ }));
+}
+tableTool('csv-date-column-to-iso','CSV Date Column to ISO','Rewrite one date column to YYYY-MM-DD. Choose day-first or month-first for every row; one- and two-digit days/months are accepted, with consistent slashes or hyphens within each cell and four-digit years. Exact empty cells stay blank. Rejects dates invalid for the selected order, time values and existing ISO values rather than guessing. Import untrusted output as literal text.', ['Date column header','Source date order'],'arrival\nDay first\nid,arrival\nA,29/2/2028\nB,3-4-2028',convertCsvDateToIso);
+
+function maskJsonSelectedPaths(source:string){
+ const {settings:[selection],csv}=tableParts(source,1);
+ if(selection.length>512)throw Error('Use at most 512 characters in the JSON Pointer list.');
+ let raw:unknown;
+ try{raw=JSON.parse(selection);}catch{throw Error('Enter a JSON array of quoted pointers, such as ["/contact/email"].');}
+ if(!Array.isArray(raw)||!raw.length||raw.length>25||!raw.every((p:unknown):p is string=>typeof p==='string'&&p.length>0))throw Error('Select 1–25 non-root JSON pointers.');
+ const paths=new Set<string>(raw);
+ if(paths.size!==raw.length)throw Error('Use each pointer only once.');
+ for(const path of paths){
+  for(let cut=path.lastIndexOf('/');cut>0;cut=path.lastIndexOf('/',cut-1)){
+   if(paths.has(path.slice(0,cut)))throw Error('Do not choose overlapping parent and child pointers.');
+  }
+ }
+ const root=inspectJsonTree(csv);
+ if(root.kind!=='array'&&root.kind!=='object')throw Error('Enter one JSON object or array.');
+ const masks:{container:InspectedNode;key:string}[]=[];
+ for(const [position,path] of raw.entries()){
+  const parts=pointerParts(path);
+  const key=parts.pop()!;
+  let container:InspectedNode|undefined=root;
+  for(const part of parts)container=container?.next.get(part);
+  if(!container?.next.has(key))throw Error('Pointer '+(position+1)+' does not exist. Nothing was masked.');
+  masks.push({container,key});
+ }
+ for(const {container,key} of masks)container.next.set(key,{kind:'string',value:'[MASKED]',next:new Map()});
+ return displayJsonTree(root);
+}
+list.push({slug:'json-selected-path-masker',title:'JSON Selected Path Masker',category:'Data & spreadsheets',
+ description:'Replace only the selected JSON values or entire subtrees with the string [MASKED]. Uses exact JSON Pointers, preserves keys and array positions, and rejects missing, repeated or overlapping paths. It does not discover other sensitive fields; review the full copy before sharing.',
+ label:'JSON object or array',sample:'["/profile/email"]\n{"profile":{"email":"example@example.test","region":"North"},"case":1}',
+ run:maskJsonSelectedPaths,table:{settings:['Pointers as a JSON array'],format:'json'}});
 
 export const everydayTools:readonly Utility[]=list;
 export const everydayCategories=[...new Set(list.map(t=>t.category))];

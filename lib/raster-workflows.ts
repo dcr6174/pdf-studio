@@ -667,3 +667,87 @@ export async function pngPixelLineSampler(file:File,direction:string,line:number
  const json=JSON.stringify(report,null,2)+'\n';
  return {summary:report.pixels.length+' pixel(s) sampled · decoded RGBA values\n\n'+json,download:new Blob([json],{type:'application/json'}),filename:'pdf-studio-png-pixel-line.json'};
 }
+
+const b22ReliefDirections:Readonly<Record<string,readonly[number,number]>>={
+ 'Light from left':[1,0],'Light from right':[-1,0],'Light from top':[0,1],'Light from bottom':[0,-1],
+};
+
+const b22Luma=(data:Uint8ClampedArray,at:number)=>
+ (2126*data[at]+7152*data[at+1]+722*data[at+2])/10000;
+
+export function embossPngPixels(source:Uint8ClampedArray,width:number,height:number,direction:string,strength:number){
+ channelGeometry(source,width,height);
+ const d=b22ReliefDirections[direction];
+ if(!Object.hasOwn(b22ReliefDirections,direction)||!d||!Number.isInteger(strength)||strength<1||strength>200)
+  throw Error('Choose a light direction and whole relief strength from 1% to 200%.');
+ const [dx,dy]=d, result=new Uint8ClampedArray(source.length);
+ for(let y=0;y<height;y++)for(let x=0;x<width;x++){
+  const i=4*(y*width+x),alpha=source[i+3];
+  if(!alpha)continue;
+  const from=4*(Math.max(0,Math.min(height-1,y-dy))*width+Math.max(0,Math.min(width-1,x-dx)));
+  const to=4*(Math.max(0,Math.min(height-1,y+dy))*width+Math.max(0,Math.min(width-1,x+dx)));
+  const center=b22Luma(source,i),low=source[from+3]?b22Luma(source,from):center,high=source[to+3]?b22Luma(source,to):center;
+  const gray=Math.round(128+(high-low)*strength/200);
+  result[i]=result[i+1]=result[i+2]=gray;
+  result[i+3]=alpha;
+ }
+ return result;
+}
+
+export function solarizePngPixels(data:Uint8ClampedArray,width:number,height:number,threshold:number){
+ channelGeometry(data,width,height);
+ if(!Number.isInteger(threshold)||threshold<0||threshold>255)throw Error('Use a whole brightness threshold from 0 to 255.');
+ let count=0;
+ for(let i=0;i<data.length;i+=4){
+  if(!data[i+3]){data.fill(0,i,i+3);continue;}
+  if(b22Luma(data,i)<threshold)continue;
+  data[i]=255-data[i];data[i+1]=255-data[i+1];data[i+2]=255-data[i+2];
+  count++;
+ }
+ return count;
+}
+
+export function chromaKeyPngPixels(data:Uint8ClampedArray,width:number,height:number,key:string,tolerance:number,feather:number,spill:number){
+ channelGeometry(data,width,height);
+ if(key!=='Green screen'&&key!=='Blue screen')throw Error('Choose Green screen or Blue screen.');
+ if(!Number.isInteger(tolerance)||tolerance<0||tolerance>240||
+    !Number.isInteger(feather)||feather<0||feather>100||
+    !Number.isInteger(spill)||spill<0||spill>100)
+  throw Error('Use whole tolerances from 0 to 240, feather from 0 to 100, and spill reduction from 0% to 100%.');
+ const channel=key==='Green screen'?1:2,alt=channel===1?2:1,cutoff=255-tolerance;
+ let cleared=0,softened=0;
+ for(let i=0;i<data.length;i+=4){
+  const alpha=data[i+3];
+  if(!alpha){data.fill(0,i,i+3);continue;}
+  const neutral=Math.max(data[i],data[i+alt]);
+  const excess=data[i+channel]-neutral;
+  if(excess<=0)continue;
+  const removal=excess>=cutoff?1:feather?Math.max(0,1-(cutoff-excess)/feather):0;
+  if(!removal)continue;
+  const nextAlpha=Math.round(alpha*(1-removal));
+  if(nextAlpha===0){data.fill(0,i,i+4);cleared++;continue;}
+  if(nextAlpha<alpha)softened++;
+  data[i+channel]=Math.round(data[i+channel]-excess*removal*spill/100);
+  data[i+3]=nextAlpha;
+ }
+ return {cleared,softened};
+}
+
+export async function pngDirectionalEmboss(file:File,direction:string,strength:number){
+ const src=await decode(file);
+ const result=embossPngPixels(src.data,src.width,src.height,direction,strength);
+ const output=new ImageData(result,src.width,src.height);
+ return {summary:src.width+' × '+src.height+' pixels · grayscale relief at '+strength+'% · original alpha retained',download:await png(output),filename:'pdf-studio-png-emboss.png'};
+}
+
+export async function pngSolarize(file:File,threshold:number){
+ const src=await decode(file);
+ const count=solarizePngPixels(src.data,src.width,src.height,threshold);
+ return {summary:src.width+' × '+src.height+' pixels · '+count+' visible pixel(s) inverted · original alpha retained',download:await png(src),filename:'pdf-studio-png-solarize.png'};
+}
+
+export async function pngChromaKey(file:File,key:string,tolerance:number,feather:number,spill:number){
+ const src=await decode(file);
+ const result=chromaKeyPngPixels(src.data,src.width,src.height,key,tolerance,feather,spill);
+ return {summary:src.width+' × '+src.height+' pixels · '+result.cleared+' cleared · '+result.softened+' softened',download:await png(src),filename:'pdf-studio-png-chroma-key.png'};
+}

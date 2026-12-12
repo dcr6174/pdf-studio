@@ -1,6 +1,6 @@
-import {inspectPdfEncodedSizes,inspectPdfFontResources,inspectPdfViewerLabels,inspectPdfLayerDefaults,inspectPdfOutputIntents,pdfResourceMaxBytes} from './pdf-resource-audits';
+import {inspectPdfEncodedSizes,inspectPdfFontResources,inspectPdfViewerLabels,inspectPdfLayerDefaults,inspectPdfOutputIntents,inspectPdfAttachmentLocations,inspectPdfArtworkBounds,inspectPdfWidgetAppearances,pdfResourceMaxBytes} from './pdf-resource-audits';
 
-const audits={fonts:inspectPdfFontResources,sizes:inspectPdfEncodedSizes,labels:inspectPdfViewerLabels,layers:inspectPdfLayerDefaults,intents:inspectPdfOutputIntents};
+const audits={fonts:inspectPdfFontResources,sizes:inspectPdfEncodedSizes,labels:inspectPdfViewerLabels,layers:inspectPdfLayerDefaults,intents:inspectPdfOutputIntents,attachments:inspectPdfAttachmentLocations,artwork:inspectPdfArtworkBounds,widgets:inspectPdfWidgetAppearances};
 
 self.onmessage=async(event:MessageEvent<{kind:keyof typeof audits;file:File}>)=>{
  try{
