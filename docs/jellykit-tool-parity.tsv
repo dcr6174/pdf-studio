@@ -129,7 +129,7 @@ https://jellykit.site/tools/exif-remover/	security		needs-review
 https://jellykit.site/tools/exif-viewer/	security	/utilities/jpeg-exif-audit	partially-matched-live
 https://jellykit.site/tools/expense-report/	business	/business/expense-report	live-needs-parity-review
 https://jellykit.site/tools/exponent-calculator/	utilities		needs-review
-https://jellykit.site/tools/extract-audio/	media		needs-review
+https://jellykit.site/tools/extract-audio/	media	/utilities/mp4-aac-to-wav	partially-matched-staged
 https://jellykit.site/tools/extract-emails/	text	/utilities/extract-emails	slug-match-needs-review
 https://jellykit.site/tools/extract-hashtags/	text,social	/utilities/extract-hashtags	slug-match-needs-review
 https://jellykit.site/tools/extract-mentions/	text,social	/utilities/extract-mentions	slug-match-needs-review

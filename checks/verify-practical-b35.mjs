@@ -1,0 +1,42 @@
+import assert from 'node:assert/strict';
+import {writeFile} from 'node:fs/promises';
+import {PDFDocument} from 'pdf-lib';
+import {phraseBoard,shoppingList,focusTriage} from '../lib/practical-b35.ts';
+import {phraseBoardPdf} from '../lib/practical-b35-pdf.ts';
+import {practicalB35Samples as s} from '../lib/practical-b35-samples.ts';
+import {practicalB35Guides} from '../lib/practical-b35-guides.ts';
+
+assert.equal(new Set(practicalB35Guides.map(g=>g.slug)).size,6);
+assert.deepEqual(Object.values(Object.groupBy(practicalB35Guides,g=>g.tool)).map(g=>g.length),[2,2,2]);
+assert.deepEqual(phraseBoard(s.household),['Water','Meal','Rest','Call family','Yes','No']);
+assert.deepEqual(phraseBoard(s.station),['Platform','Ticket','Lift','Help']);
+assert.deepEqual(phraseBoard('నీరు\nఅవును'),['నీరు','అవును']);
+assert.throws(()=>phraseBoard('Solo'),/2–12/);
+assert.throws(()=>phraseBoard('A\n'+ 'B'.repeat(46)),/45 characters/);
+await assert.rejects(()=>phraseBoardPdf(['నీరు','అవును'],2,false),/supported in this PDF font/);
+for(const [sample,cols,letter,w,h] of [['household',3,false,595.28,841.89],['station',2,true,792,612]]) {
+  const bytes=await phraseBoardPdf(phraseBoard(s[sample]),cols,letter);
+  const pdf=await PDFDocument.load(bytes);
+  assert.equal(pdf.getPageCount(),1);
+  assert.deepEqual(pdf.getPage(0).getSize(),{width:w,height:h});
+  if(process.argv[2]) await writeFile(process.argv[2]+'/'+sample+'.pdf',bytes);
+}
+const compact=(arr)=>arr.map(({name,amount,unit})=>[name,amount,unit]);
+assert.deepEqual(compact(shoppingList(s.baking)),[['Flour','2 1/4','cup'],['Vanilla','5/8','tsp']]);
+assert.deepEqual(compact(shoppingList(s.market)),[['Tomato','1000','g'],['Coconut milk','375','mL'],['Lime','2 1/2','each'],['Lime','20','mL']]);
+assert.equal(shoppingList(s.market)[0].sources.length,2);
+assert.throws(()=>shoppingList('Only | Apple | 1 | each'),/2–12/);
+assert.throws(()=>shoppingList('A | Apple | 1/0 | each\nB | Apple | 1 | each'),/fraction/);
+assert.throws(()=>shoppingList('A|Tomato|1|g\n'.repeat(121)),/120/);
+const priority=focusTriage(s.priorities), visibility=focusTriage(s.visibility);
+assert.deepEqual(priority.ordered.map(x=>[x.id,x.line]),[['skip',5],['confirm',2],['more',4],['name',1],['cancel',3]]);
+assert.equal(priority.positive,3);
+assert.deepEqual(visibility.ordered.map(x=>x.id),['continue','finish']);
+assert.deepEqual(visibility.skipped.map(x=>x.skip),['Hidden','Inert','Disabled','Negative tabindex','Link without href']);
+for(const invalid of ['<img src="https://not-needed.invalid/test">','<script>alert(1)</script>','<div style="display:none">Hidden</div>','<button onclick="alert(1)">Unsafe</button>','<div><button></div>','<input type="radio">','<textarea>Unclosed','<details><summary>More</summary></details>']) assert.throws(()=>focusTriage(invalid),/Unsupported or malformed/);
+assert.deepEqual(focusTriage('<textarea id="text"><button id="inside">literal</button></textarea><button id="after">After</button>').ordered.map(x=>x.id),['text','after']);
+assert.throws(()=>focusTriage('<select><option><button>Invalid</button></option></select>'),/Unsupported or malformed/);
+const remote=focusTriage('<a href="https://private.invalid/">Go</a>');
+assert.equal(remote.ordered.length,1);
+assert.ok(!JSON.stringify(remote).includes('private.invalid'));
+console.log('Six B35 practical worked cases and parser bounds passed.');

@@ -26,10 +26,12 @@ import {fileTools,runFileTool,searchFileTools} from '../lib/file-tools.ts';
 import {everydayTools} from '../lib/everyday-tools.ts';
 const make=(value,name='sample.txt')=>new File([value],name);
 const run=runFileTool;
-assert.equal(fileTools.length,282);
+assert.equal(fileTools.length,294);
 assert.equal(new Set([...fileTools,...everydayTools].map(t=>t.slug)).size,fileTools.length+everydayTools.length,'all utility routes unique');
 assert.equal(new Set([...fileTools,...everydayTools].map(t=>t.description)).size,fileTools.length+everydayTools.length,'all descriptions unique');
 const browserSamples={
+ 'mp4-aac-to-wav':['.mp4'],'wav-mains-hum-notch':['.wav'],'caption-spreadsheet-to-webvtt':['.csv'],'odt-text-to-pdf':['.odt'],'docx-chapters-to-epub':['.docx'],'pptx-to-word-handout':['.pptx'],'gpx-track-points-to-csv':['.gpx'],
+ 'apng-frames-to-png-zip':['.apng'],'jpeg-extract-exif-thumbnail':['.jpg'],'png-layer-stack-to-openraster':['.png','.png'],
  'opml-subscriptions-to-csv':['.opml'],'png-height-map-to-normal-map':['.png'],'png-apply-cube-lut':['.png','.cube'],'png-exposure-warning-overlay':['.png'],
  'docx-set-table-repeat-header':['.docx'],'xlsx-set-print-margins':['.xlsx'],'pptx-set-picture-alt-text':['.pptx'],'docx-set-paragraph-page-break':['.docx'],'xlsx-set-worksheet-tab-color':['.xlsx'],'pptx-reorder-slides':['.pptx'],'ico-extract-png-frames':['.ico'],'uncompressed-tiff-to-png':['.tif'],'png-recover-matte-alpha':['.png','.png'],
  'tga-to-png':['.tga'],'ppm-to-png':['.ppm'],'png-point-defect-repair':['.png'],

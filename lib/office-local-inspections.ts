@@ -2590,3 +2590,54 @@ export async function setPowerPointPictureAltText(input:Uint8Array,slideIndex:nu
  properties.setAttribute('descr',alt);
  return write(part.full,slide,'Updated alternative text for slide '+slideIndex+', direct picture '+pictureIndex+'. The picture, title and relationships stay unchanged.');
 }
+
+export async function readOfficeB35OpenDocument(input:Uint8Array){
+ if(input.length>4*MiB)throw Error('Choose an ODT file up to 4 MiB.');
+ const read=await packageReader(input);
+ const mime=await read.readBinary('mimetype');
+ if(new TextDecoder().decode(mime)!=='application/vnd.oasis.opendocument.text')throw Error('Choose an OpenDocument Writer .odt file.');
+ return read('content.xml','urn:oasis:names:tc:opendocument:xmlns:office:1.0','document-content');
+}
+
+export async function readOfficeB35Handout(input:Uint8Array,includeNotes:boolean){
+ const read=await packageReader(input);
+ await mainPart(read,'ppt/presentation.xml','presentationml.presentation.main');
+ const parts=await ordered(read,'ppt/presentation.xml',p,'presentation','sldIdLst','sldId','slide',/^ppt\/slides\/slide\d+\.xml$/);
+ const slides:{number:number;titles:string[];body:string[];notes:string[]}[]=[],used=new Set<string>();
+ const placeholders=(shape:Element)=>children(shape,p,'nvSpPr').flatMap(e=>children(e,p,'nvPr')).flatMap(e=>children(e,p,'ph'));
+ let total=0;
+ for(const [i,part] of parts.entries()){
+  const slide=await read(part.full,p,'sld'),show=slide.getAttribute('show')??'1';
+  if(['0','false'].includes(show))continue;
+  if(!['1','true'].includes(show))throw Error('A PowerPoint slide has an invalid visibility setting.');
+  const tree=exactlyOne(exactlyOne(slide,p,'cSld'),p,'spTree');
+  if(Array.from(tree.children).some(e=>e.namespaceURI!==p||!['nvGrpSpPr','grpSpPr','sp','pic','cxnSp','extLst'].includes(e.localName)))
+   throw Error('Grouped shapes, tables or charts are not supported in an editable text handout.');
+  const titles:string[]=[],body:string[]=[];
+  let notes:string[]=[];
+  for(const shape of children(tree,p,'sp')){
+   const type=placeholders(shape)[0]?.getAttribute('type')??'';
+   if(['dt','sldNum','hdr','ftr'].includes(type))continue;
+   (['title','ctrTitle'].includes(type)?titles:body).push(...shapeText(shape));
+  }
+  if(includeNotes){
+   const rels=await read('ppt/slides/_rels/'+part.full.split('/').pop()+'.rels',pkg,'Relationships',true);
+   const entries=rels?relationships(rels).filter(r=>r.type===rel+'/notesSlide'):[];
+   if(entries.length>1)throw Error('More than one notes part is linked to a slide.');
+   if(entries.length){
+    const {mode,target}=entries[0];
+    if(mode!=='Internal'||!/^(?:\.\.\/notesSlides\/|\/ppt\/notesSlides\/)notesSlide\d+\.xml$/.test(target))throw Error('Unsupported PowerPoint notes relationship.');
+    const path='ppt/notesSlides/'+target.split('/').pop();
+    if(used.has(path))throw Error('The same notes part is linked from more than one slide.');
+    used.add(path);
+    const doc=await read(path,p,'notes'),notesTree=exactlyOne(exactlyOne(doc,p,'cSld'),p,'spTree');
+    notes=children(notesTree,p,'sp').filter(s=>placeholders(s).some(ph=>ph.getAttribute('type')==='body')).flatMap(shapeText);
+   }
+  }
+  total+=[...titles,...body,...notes].reduce((n,t)=>n+t.length,0);
+  if(total>85000)throw Error('Use a deck with up to 85,000 included text characters.');
+  slides.push({number:i+1,titles,body,notes});
+ }
+ if(!slides.some(s=>s.titles.length||s.body.length||s.notes.length))throw Error('No supported text was found on visible slides.');
+ return slides;
+}
