@@ -1,0 +1,95 @@
+/* The editor owns its controls only after a document has been opened. */
+.native-focused.nt-writer {
+  --wp-tint:color-mix(in srgb,var(--nt-accent) 6%,var(--nt-surface));
+  --wp-line:color-mix(in srgb,var(--nt-accent) 8%,var(--nt-line));
+  --wp-desk:color-mix(in srgb,var(--nt-text) 5%,var(--nt-bg));
+  background:var(--nt-surface);
+}
+.nt-writer .nt-title>div:first-child{min-width:0}
+.nt-writer .nt-title h1{white-space:nowrap}
+.nt-writer .nt-title p{max-width:min(45vw,610px);white-space:nowrap;text-overflow:ellipsis;overflow:hidden;font-size:12px}
+.nt-writer .nt-header-actions .wp-switch{padding:8px 12px;font-size:13px;border-radius:10px;border:1px solid var(--nt-line)}
+.nt-writer .nt-header-actions .nt-download{box-shadow:0 3px 7px #49269b1a;border-radius:11px}
+.nt-writer.native-focused .native-commandbar{display:flex;align-items:center;justify-content:space-between;border-block:1px solid var(--nt-line);background:var(--nt-surface);gap:12px;min-width:0;flex:none;padding:6px 18px}
+.nt-writer .wp-modes{display:flex;align-items:center;gap:2px;padding:3px;background:var(--nt-bg);border-radius:12px;border:1px solid var(--nt-line)}
+.nt-writer.native-focused .wp-modes button{display:flex;align-items:center;justify-content:center;gap:7px;font-size:13px;font-weight:600;border:1px solid transparent;width:auto;height:34px;white-space:nowrap;border-radius:9px;padding:4px 12px;background:none;color:var(--nt-muted)}
+.nt-writer.native-focused .wp-modes button[aria-pressed=true]{background:var(--nt-surface);color:var(--nt-accent);border-color:var(--wp-line);box-shadow:0 1px 3px #12094412}
+.nt-writer .native-paging,.nt-writer .native-history{flex:none}
+.nt-writer.native-focused .nt-format,.nt-writer .wp-guide{box-sizing:border-box;display:flex;align-items:center;padding:6px 18px;gap:9px;min-height:56px;flex:none;background:var(--nt-surface);border-bottom:1px solid var(--nt-line)}
+.nt-writer .wp-guide{font-size:13px;color:var(--nt-muted)}
+.nt-writer .wp-guide svg{color:var(--nt-accent);flex:none}
+.nt-writer .wp-guide span:last-child{margin-left:auto;display:flex;align-items:center;gap:6px;font-size:12px}
+.nt-writer .wp-guide span:last-child::before{content:'';height:7px;width:7px;border-radius:50%;background:#1cab87}
+.nt-writer .nt-format .nt-tools{scrollbar-width:thin;scroll-padding:6px}
+.nt-writer .nt-draft-actions button:last-child{width:36px;padding:6px}
+.nt-writer .wp-back,.nt-writer .nt-mobile-tabs,.nt-writer.native-focused .native-page[hidden],
+.nt-writer[data-writing=true] .native-canvas-hint,.nt-writer[data-comparing=true] :is(.native-layout,.native-commandbar,.nt-format,.wp-guide){display:none!important}
+.native-focused.nt-writer .nt-compare{display:block;position:static;flex:1;min-height:0;overflow:auto;max-height:none;width:min(100%,960px);box-shadow:none;border:none;border-radius:0;margin:0 auto;padding:clamp(12px,3vw,32px);outline:0}
+.nt-writer .nt-excerpts{max-height:none}
+.nt-writer .nt-compare footer{position:sticky;bottom:0;background:var(--nt-surface);padding:10px 0}
+.nt-writer[data-writing=true] .board-scroll{display:block!important;background:var(--wp-desk);padding:clamp(14px,3vw,46px)!important;overflow:auto;scroll-padding:36px}
+.nt-writer .wp-sheet{box-sizing:border-box;display:block;margin:0 auto;width:min(100%,880px);min-height:100%;padding:clamp(20px,5vw,72px) clamp(22px,6.5vw,88px);background:var(--nt-surface);color:var(--nt-text);box-shadow:0 2px 5px #18133508,0 18px 50px #1813350a;border:1px solid var(--wp-line);border-radius:12px;cursor:text;text-align:left;font-family:var(--font-sans,system-ui),sans-serif;line-height:1.58;letter-spacing:normal}
+.nt-writer .wp-sheet-meta{display:flex;justify-content:space-between;align-items:center;gap:8px;font-size:12px;letter-spacing:.02em;font-weight:550;color:var(--nt-muted);padding-bottom:15px;border-bottom:1px solid var(--nt-line);margin-bottom:30px;user-select:none}
+.nt-writer .wp-row{display:flex;align-items:baseline;flex-wrap:wrap;min-width:0;max-width:100%;row-gap:.18em}
+.nt-writer.native-focused .wp-row .wp-run,.nt-writer.native-focused .wp-draft :is(textarea,span){
+  display:block;box-sizing:border-box;min-width:0!important;max-width:100%;min-height:0!important;
+  font:inherit;white-space:pre-wrap!important;overflow-wrap:anywhere;word-break:normal;letter-spacing:inherit;text-align:start;
+  color:inherit;background:transparent!important;border:0!important;border-radius:0;
+  margin:0;padding:0!important;box-shadow:none!important;text-transform:none;cursor:text;transition:none;resize:none;
+}
+.nt-writer.native-focused .wp-row .wp-run{width:auto;height:auto;flex:0 1 auto;line-height:inherit;user-select:text}
+.nt-writer.native-focused .wp-row .wp-run:hover{box-shadow:0 1px 0 var(--nt-accent)!important}
+.nt-writer .wp-run:focus-visible{outline:2px solid var(--nt-accent);outline-offset:3px}
+.nt-writer .wp-draft{display:grid;position:relative;width:100%;min-width:0;line-height:inherit;scroll-margin-block:26px}
+.nt-writer .wp-draft:before{content:'';position:absolute;inset:0 auto 0 -15px;width:3px;border-radius:5px;background:var(--nt-accent)}
+.nt-writer.native-focused .wp-draft :is(span,textarea){grid-area:1/1;width:100%!important;line-height:inherit!important;text-align:inherit;text-decoration:inherit}
+.nt-writer.native-focused .wp-draft span{visibility:hidden;pointer-events:none}
+.nt-writer.native-focused .wp-draft textarea{position:absolute;inset:0;outline:none!important;caret-color:var(--nt-accent)!important;overflow:hidden;height:100%!important;max-height:none!important}
+.nt-writer .wp-draft textarea::selection{background:color-mix(in srgb,var(--nt-accent) 23%,transparent)}
+.nt-writer .wp-discard{display:grid;gap:8px}
+.nt-writer .wp-discard p{font-size:14px}
+.nt-writer .nt-format .nt-quick{flex:none}
+.nt-writer .nt-format .nt-quick :is(input,button){border-radius:9px}
+@media(min-width:761px){
+ .nt-writer.native-focused .nt-compare .nt-excerpts{display:grid;grid-template-columns:1fr 1fr;gap:20px}
+}
+@media(max-width:760px){
+ .nt-writer.native-focused .nt-title{padding:6px 10px}
+ .nt-writer.native-focused .nt-title h1{font-size:clamp(14px,4.4vw,19px)}
+ .nt-writer .nt-header-actions{gap:4px}
+ .nt-writer .wp-switch,.nt-writer .native-history select,.nt-writer .wp-guide span:last-child,.nt-writer .nt-format .nt-draft-actions :is(button:last-child,span),.nt-writer .nt-format .nt-preview-button{display:none!important}
+ .nt-writer.native-focused .wp-back{display:block!important;width:100%;margin-bottom:15px;min-height:42px;border:1px solid var(--nt-line);border-radius:10px;color:var(--nt-accent);background:var(--nt-soft)}
+ .nt-writer.native-focused .native-commandbar{gap:3px;padding:4px 8px;min-height:50px}
+ .nt-writer .wp-modes{padding:2px}
+ .nt-writer .wp-modes span,.nt-writer .native-paging .nt-toggle-pages{display:none}
+ .nt-writer.native-focused .native-commandbar .wp-modes button{height:36px}
+ .nt-writer.native-focused .native-paging label{font-size:0;gap:1px}
+ .nt-writer.native-focused .native-paging label span{font-size:12px}
+ .nt-writer.native-focused .native-paging select{width:50px;font-size:14px}
+ .nt-writer.native-focused .wp-guide,.nt-writer.native-focused .nt-format{padding:4px 9px;min-height:52px;margin:0;flex-wrap:nowrap;gap:5px}
+ .nt-writer.native-focused .wp-guide{font-size:12px;line-height:1.4}
+ .nt-writer.native-focused .nt-format .nt-tools{display:flex;align-items:center;flex-flow:row nowrap;overflow-x:auto;scrollbar-width:none;gap:6px;padding:0;min-width:0}
+ .nt-writer.native-focused .nt-format .nt-tools .nt-quick{width:auto;display:flex;flex-wrap:nowrap;order:-1}
+ .nt-writer.native-focused .nt-tools .nt-field :is(select,input){font-size:16px;min-height:42px}
+ .nt-writer.native-focused .nt-format .nt-draft-actions{display:flex;position:static;height:auto;flex:none;width:auto}
+ .nt-writer.native-focused .nt-format .nt-primary{padding:6px;width:40px;min-height:40px}
+ .nt-writer[data-writing=true] .board-scroll{padding:0!important;background:var(--nt-surface)}
+ .nt-writer .wp-sheet{padding:22px 21px 72px;border:none;border-radius:0;box-shadow:none}
+ .nt-writer .wp-sheet-meta{margin-bottom:20px;padding-bottom:10px}
+ .nt-writer.nt-mobile-actions .nt-format,.nt-writer.nt-mobile-actions .wp-guide{display:none!important}
+}
+@media(max-width:375px){
+ .nt-writer.native-focused .native-paging label span{display:none}
+ .nt-writer.native-focused .native-commandbar button{width:33px!important}
+ .nt-writer.native-focused .nt-title .nt-icon{width:38px}
+}
+.nt-writer .wp-row .wp-draft:not(:only-child){width:fit-content;max-width:100%;min-width:1ch}
+.nt-writer .wp-row .wp-draft:not(:first-child)::before{display:none}
+.nt-writer .wp-row .wp-draft:not(:first-child){box-shadow:inset 0 -1px var(--nt-accent)}
+@media(max-width:760px){
+ .nt-writer.native-focused .nt-format{padding-block:3px}
+ .nt-writer.native-focused .nt-format .nt-tools{min-height:46px}
+ .nt-writer.native-focused .nt-format .nt-quick :is(button,input){min-height:40px;height:40px;min-width:40px}
+ .nt-writer.native-focused[data-writing=false] .native-history select{display:block!important}
+ .nt-writer.native-focused[data-writing=false] .native-paging label span{display:none}
+}

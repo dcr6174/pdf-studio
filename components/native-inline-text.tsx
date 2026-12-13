@@ -1,5 +1,4 @@
 'use client';
-import { createPortal } from 'react-dom';
 import { useEffect, useLayoutEffect, useRef, useState, type RefObject, type PointerEvent } from 'react';
 import type { TextObject } from '@/lib/text-worker-protocol';
 import { editingFonts } from '@/lib/editing-font-catalog';
@@ -7,7 +6,7 @@ import type { EditingFont } from '@/lib/text-fonts';
 
 import type { FrameOptions } from '@/lib/text-frame';
 
-export type TextClick = { fraction: number; object: TextObject; time: number; word: boolean };
+export type TextClick = { offset?: number; fraction: number; object: TextObject; time: number; word: boolean };
 type Props = {
   click?: TextClick;
   geometry: FrameOptions;
@@ -15,7 +14,6 @@ type Props = {
   pageHeight: number;
   onGeometry: (next: FrameOptions) => void;
   compact: boolean;
-  dock: RefObject<HTMLDivElement | null>;
   objects: TextObject[];
   scanBounds?: { left: number; top: number; width: number; height: number };
   pageWidth: number;
@@ -30,7 +28,6 @@ type Props = {
   onChange: (value: string, caret: number) => void;
   onDone: () => void;
   onCancel: () => void;
-  onSettings: () => void;
   background: string;
   fontChoice: string;
   uploadedFont?: EditingFont;
@@ -43,7 +40,6 @@ export function InlinePDFText({
   onGeometry,
   click,
   compact,
-  dock,
   objects,
   scanBounds,
   pageWidth,
@@ -58,7 +54,6 @@ export function InlinePDFText({
   onChange,
   onDone,
   onCancel,
-  onSettings,
   background,
   fontChoice,
   uploadedFont,
@@ -170,7 +165,7 @@ export function InlinePDFText({
   }, [pageWidth]);
   useLayoutEffect(() => {
     const el = inputRef.current;
-    if (!el || compact || !multiline) return;
+    if (!el || !multiline) return;
     el.style.setProperty('height', '1px', 'important');
     const needed = Math.ceil(el.scrollHeight / (scale * fontSize * lineHeight) - 0.03);
     el.style.removeProperty('height');
@@ -267,7 +262,7 @@ export function InlinePDFText({
       className="nt-inline-input"
       dir={direction}
       rows={multiline ? Math.max(2, value.split('\n').length) : 1}
-      wrap={multiline || compact ? 'soft' : 'off'}
+      wrap={multiline ? 'soft' : 'off'}
       value={value}
       onClick={(e) => {
         const hit = firstClick.current;
@@ -275,7 +270,7 @@ export function InlinePDFText({
         firstClick.current = undefined;
       }}
       spellCheck
-      style={compact ? undefined : preview}
+      style={preview}
       onChange={(e) => onChange(e.target.value, e.target.selectionStart)}
       onKeyDown={(e) => {
         if (e.nativeEvent.isComposing) return;
@@ -316,32 +311,7 @@ export function InlinePDFText({
           background,
         }}
       >
-        {compact && dock.current ? (
-          <>
-            <div className="nt-live-line" aria-hidden="true" dir={direction} style={preview}>
-              {value}
-            </div>
-            {createPortal(
-              <>
-                {field}
-                <div className="nt-inline-toolbar" role="group" aria-label="On-page text actions">
-                  <button type="button" onClick={onDone}>
-                    Done
-                  </button>
-                  <button type="button" onClick={onCancel}>
-                    Cancel
-                  </button>
-                  <button type="button" onClick={onSettings}>
-                    Style
-                  </button>
-                </div>
-              </>,
-              dock.current,
-            )}
-          </>
-        ) : (
-          field
-        )}
+        {field}
         {maxWidth !== undefined && (
           <>
             {handle(false)}

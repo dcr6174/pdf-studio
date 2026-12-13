@@ -18,6 +18,7 @@ def test(page,width,android):
     snap('intake')
     print(width,page.title(),page.locator('input[type=file]').count(),errors,flush=True)
     page.locator('input[type=file]').first.set_input_files(str(doc))
+    page.get_by_role("button",name="PDF layout",exact=True).click()
     hit=page.locator('button.native-hit').filter(has_not_text="missing")
     hit.first.wait_for(timeout=18000)
     snap('editor')
