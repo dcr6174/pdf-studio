@@ -1,9 +1,8 @@
 'use client';
 import {useState} from 'react';
 import {Check, X, Plus, Trash2, GripVertical, AlertTriangle, Loader2, ChevronRight} from './icons';
-import type {BranchNode, Rule, Step, Node} from './engine';
+import type {BranchNode, Rule, Step} from './engine';
 import {describeRule} from './engine';
-import {labelFor} from './ops';
 
 export type NodeRun = {status: 'idle' | 'running' | 'done' | 'failed' | 'skipped'; done?: number; total?: number; error?: string};
 
@@ -83,8 +82,8 @@ export function StepCard({step, index, run, editing, onToggle, onRemove, onEditR
   );
 }
 
-export function BranchCard({node, index, run, onRemove, onAddLane, onAddStep, onToggleLaneStep}: {
-  node: BranchNode; index: number; run?: NodeRun;
+export function BranchCard({node, index, onRemove, onAddLane, onAddStep, onToggleLaneStep}: {
+  node: BranchNode; index: number;
   onRemove: () => void; onAddLane: () => void; onAddStep: (laneId: string) => void;
   onToggleLaneStep: (laneId: string, stepId: string) => void;
 }) {

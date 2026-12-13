@@ -1,10 +1,11 @@
 'use client';
 import {useCallback, useMemo, useRef, useState} from 'react';
+import Link from '@/components/browser-link';
 import {Upload, Plus, Play, Loader2, Search, Download, Check, FileText, X, Settings2} from './icons';
 import './universal-automation.css';
 import {kindOf, runPipeline, ruleHolds, type Input, type Node, type Step} from './engine';
 import {OPERATIONS, DEFAULT_NODES, step as makeStep, lane as makeLane, uid} from './ops';
-import {StepCard, BranchCard, type NodeRun} from './parts';
+import {StepCard, BranchCard} from './parts';
 
 const mb = (n: number) => (n < 1024 * 1024 ? `${Math.max(1, Math.round(n / 1024))} KB` : `${(n / (1024 * 1024)).toFixed(1)} MB`);
 
@@ -15,7 +16,6 @@ export function UniversalAutomation() {
   const [libOpen, setLibOpen] = useState(false);
   const [query, setQuery] = useState('');
   const [editing, setEditing] = useState('');
-  const [runs, setRuns] = useState<Record<string, NodeRun>>({});
   const [busy, setBusy] = useState(false);
   const [result, setResult] = useState<{name: string; url: string; count: number} | null>(null);
   const [stopBetween, setStopBetween] = useState(false);
@@ -61,17 +61,9 @@ export function UniversalAutomation() {
 
   const run = async () => {
     if (!files.length || busy) return;
-    setBusy(true); setResult(null); setRuns({});
-    const next: Record<string, NodeRun> = {};
+    setBusy(true); setResult(null);
     try {
-      const out = await runPipeline(files, nodes, e => {
-        const cur = next[e.nodeId] ?? {status: 'idle' as const, done: 0, total: files.length};
-        if (e.status === 'start') next[e.nodeId] = {...cur, status: 'running'};
-        if (e.status === 'done') next[e.nodeId] = {...cur, status: 'done', done: (cur.done ?? 0) + (e.fileId ? 1 : 0)};
-        if (e.status === 'skipped') next[e.nodeId] = {...cur, status: 'skipped'};
-        if (e.status === 'failed') next[e.nodeId] = {...cur, status: 'failed', error: e.note};
-        setRuns({...next});
-      });
+      const out = await runPipeline(files, nodes, () => {});
       if (out) {
         const blob = new Blob([out.bytes as unknown as BlobPart], {type: 'application/pdf'});
         setResult({name: out.name, url: URL.createObjectURL(blob), count: out.count});
@@ -86,7 +78,6 @@ export function UniversalAutomation() {
     }
   };
 
-  const matched = (laneMatch: string[]) => files.filter(f => laneMatch.includes(f.kind)).length;
   const skippedByRule = files.filter(f => steps.some(s => s.rule && !ruleHolds(s.rule, f))).length;
   const filtered = OPERATIONS.filter(o => o.label.toLowerCase().includes(query.toLowerCase()));
 
@@ -97,7 +88,7 @@ export function UniversalAutomation() {
         <span className="dot" />
         <span className="tag">Universal Automation</span>
         <span className="spacer" />
-        <a className="back" href="/tools/pdf-workflows">Straight sequences? PDF Workflow Automation →</a>
+        <Link className="back" href="/tools/pdf-workflows">Straight sequences? PDF Workflow Automation →</Link>
       </header>
 
       <div className="ua-wrap">
@@ -164,7 +155,6 @@ export function UniversalAutomation() {
                         key={n.id}
                         node={n}
                         index={i}
-                        run={runs[n.id]}
                         onRemove={() => setNodes(list => list.filter(x => x.id !== n.id))}
                         onAddLane={() => setNodes(list => list.map(x => x.id === n.id && x.type === 'branch'
                           ? {...x, lanes: [...x.lanes, makeLane(`Branch ${String.fromCharCode(65 + x.lanes.length)}`, [])]}
@@ -181,7 +171,6 @@ export function UniversalAutomation() {
                         key={n.id}
                         step={n}
                         index={i}
-                        run={runs[n.id]}
                         editing={editing === n.id}
                         onToggle={() => patchStep(n.id, {enabled: !n.enabled})}
                         onRemove={() => setNodes(list => list.filter(x => x.id !== n.id))}

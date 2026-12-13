@@ -91,7 +91,6 @@ export type RunEvent = {nodeId: string; fileId?: string; status: 'start' | 'done
 
 export async function runPipeline(files: Input[], nodes: Node[], emit: (e: RunEvent) => void): Promise<{name: string; bytes: Uint8Array; count: number} | null> {
   const perFile = new Map<string, Uint8Array>();
-  const pagesByFile = new Map<string, number[]>();
   for (const f of files) perFile.set(f.id, new Uint8Array(await f.file.arrayBuffer()));
 
   for (const node of nodes) {
