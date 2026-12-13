@@ -1,15 +1,20 @@
+import {amountInWords, amountText, docMonth, moneyText, splitIssuer, type BusinessDoc} from './business-doc.ts';
+
 export const payCurrencies=['INR','USD','EUR','GBP','CAD','AUD'] as const;
-export type PayDraft={employee:string;employeeId:string;employer:string;month:string;currency:string;earnings:string;deductions:string};
-export const emptySalarySlip=():PayDraft=>({employee:'',employeeId:'',employer:'',month:'',currency:'INR',earnings:'',deductions:''});
+export type PayDraft={employee:string;employeeId:string;designation:string;department:string;pan:string;bank:string;daysPaid:string;uan:string;employer:string;month:string;currency:string;earnings:string;deductions:string};
+export const emptySalarySlip=():PayDraft=>({employee:'',employeeId:'',designation:'',department:'',pan:'',bank:'',daysPaid:'',uan:'',employer:'',month:'',currency:'INR',earnings:'',deductions:''});
 export const salarySample:PayDraft={
- employee:'Nila Rao',employeeId:'TEAM-018',employer:'Cedar Workshop',month:'2026-05',currency:'INR',
- earnings:'Base pay | 35500.50\nShift allowance | 2249.75',deductions:'Employee contribution | 1500.25\nBenefits | 249.50',
+ employee:'Divya Sharma',employeeId:'ORB-1042',designation:'Sr. Software Engineer',department:'Platform',pan:'ABXPS7731K',bank:'HDFC ··4471',daysPaid:'30 / 30',uan:'1012 3456 7890',
+ employer:'Orbitline Software Pvt. Ltd.\nTidel Park, Taramani, Chennai 600113\nCIN U72200TN2018PTC124567',
+ month:'2026-11',currency:'INR',
+ earnings:'Basic | 60000\nHouse rent allowance | 24000\nSpecial allowance | 21000\nConveyance | 1600',
+ deductions:'Provident fund (12%) | 7200\nProfessional tax | 200\nIncome tax (TDS) | 9850',
 };
-const safe=(value:string,label:string,limit:number,required=true)=>{
+const safe=(value:string,label:string,limit:number,required=true,multiline=false)=>{
  const clean=value.trim();
  if(clean.length>limit)throw Error(label+' is too long.');
  if(required&&!clean)throw Error('Enter '+label.toLowerCase()+'.');
- if(/[\p{Cc}\u202a-\u202e\u2066-\u2069]/u.test(clean))throw Error(label+' contains unsupported control characters.');
+ if((multiline?/[^\P{Cc}\n]/u:/\p{Cc}/u).test(clean)||/[\u202a-\u202e\u2066-\u2069]/u.test(clean))throw Error(label+' contains unsupported control characters.');
  return clean;
 };
 function lines(source:string,group:string,required:boolean){
@@ -32,17 +37,37 @@ function lines(source:string,group:string,required:boolean){
   return {label,minor};
  });
 }
-export function prepareSalarySlip(draft:PayDraft){
- const employer=safe(draft.employer,'Employer name',100),employee=safe(draft.employee,'Employee name',100);
+export function prepareSalarySlip(draft:PayDraft,sample=false){
+ const employer=splitIssuer(safe(draft.employer,'Employer name',300,true,true)),employee=safe(draft.employee,'Employee name',100);
  const id=safe(draft.employeeId,'Employee reference',35,false);
  if(!/^(?:19\d\d|20\d\d|21\d\d|2200)-(0[1-9]|1[0-2])$/.test(draft.month))throw Error('Enter a valid pay month in YYYY-MM format (1900 to 2200).');
  if(!(payCurrencies as readonly string[]).includes(draft.currency))throw Error('Choose a supported currency.');
  const earnings=lines(draft.earnings,'earnings',true),deductions=lines(draft.deductions,'deductions',false);
  const gross=earnings.reduce((sum,row)=>sum+row.minor,0),deducted=deductions.reduce((sum,row)=>sum+row.minor,0),net=gross-deducted;
  if(net<0)throw Error('Deductions exceed earnings. Check the amounts before creating a salary slip.');
- const money=(value:number)=>draft.currency+' '+(value/100).toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2});
- const row=(item:{label:string;minor:number})=>item.label+': '+money(item.minor);
- const text=['SALARY SLIP','Pay month: '+draft.month,'Employer: '+employer,'Employee: '+employee,...(id?['Employee reference: '+id]:[]),'','EARNINGS',...earnings.map(row),
-  'Gross earnings: '+money(gross),'','DEDUCTIONS',...deductions.map(row),'Total deductions: '+money(deducted),'','Net pay: '+money(net)].join('\n');
- return {gross,deducted,net,amount:money(net),text,filename:'pdf-studio-salary-slip.pdf'};
+ const money=(value:number)=>moneyText(value,draft.currency);
+ const optional=(value:string,label:string,limit=40)=>safe(value??'',label,limit,false);
+
+ const facts=[['Employee',employee],['Emp ID',id],['Designation',optional(draft.designation,'designation')],['Department',optional(draft.department,'department')],
+  ['PAN',optional(draft.pan,'PAN',20).toUpperCase()],['Bank',optional(draft.bank,'bank account')],['Days paid',optional(draft.daysPaid,'days paid',20)],['UAN',optional(draft.uan,'UAN',20)]]
+  .filter(([,value])=>value);
+ const parties=[];
+ for(let i=0;i<facts.length;i+=4)parties.push(facts.slice(i,i+4).map(([label,value])=>({label:label as string,name:value as string,lines:[]})));
+
+ const doc:BusinessDoc={
+  title:'PAYSLIP',
+  issuer:{name:employer.name,lines:employer.lines},
+  meta:[{label:'Month',value:docMonth(draft.month)}],
+  blocks:[
+   ...parties.map(group=>({type:'parties' as const,parties:group})),
+   {type:'split',
+    left:{title:'Earnings',rows:earnings.map(row=>({label:row.label,value:amountText(row.minor,draft.currency)})),total:{label:'Gross earnings',value:amountText(gross,draft.currency)}},
+    right:{title:'Deductions',rows:deductions.map(row=>({label:row.label,value:amountText(row.minor,draft.currency)})),total:{label:'Total deductions',value:amountText(deducted,draft.currency)}}},
+   {type:'hero',amount:money(net),words:amountInWords(net,draft.currency),caption:'Net pay'},
+   {type:'note',text:'This is a computer-generated payslip and needs no signature.'},
+  ],
+  sample,
+  filename:'pdf-studio-salary-slip.pdf',
+ };
+ return {gross,deducted,net,amount:money(net),doc,filename:doc.filename};
 }
