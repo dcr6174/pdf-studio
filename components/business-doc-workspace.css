@@ -1,0 +1,39 @@
+/* Shared workspace for the eight business documents. */
+.biz-doc .biz-doc-layout{grid-template-columns:minmax(0,1fr) minmax(0,1.04fr);gap:clamp(1rem,2.4vw,1.9rem)}
+.biz-doc .biz-form fieldset{background:var(--card)}
+.biz-doc .biz-doc-parties{grid-template-columns:repeat(2,minmax(0,1fr))}
+.biz-doc .biz-item{display:grid;grid-template-columns:repeat(auto-fit,minmax(7.2rem,1fr));gap:.55rem;align-items:end;
+ background:color-mix(in srgb,var(--primary) 6%,transparent);padding:.7rem;border-radius:.8rem}
+.biz-doc .biz-item label:first-child{grid-column:span 2}
+.biz-doc .biz-remove{width:44px;padding:0;justify-self:end}
+.biz-doc .biz-items{gap:.7rem}
+.biz-doc .biz-items fieldset{border-color:var(--border);border-radius:.85rem;background:color-mix(in srgb,var(--primary) 4%,transparent)}
+
+.biz-doc .biz-preview{background:var(--studio-wash,color-mix(in srgb,var(--primary) 4%,var(--background)))}
+.doc-stage{margin-top:.9rem;border-radius:12px;overflow:auto;max-height:clamp(260px,calc(100dvh - 320px),860px)}
+.doc-stage:focus-visible{outline:3px solid var(--primary);outline-offset:2px}
+
+@media(max-width:1080px){
+ .biz-doc .biz-doc-layout{grid-template-columns:minmax(0,1fr)}
+ .biz-doc .biz-maker-side{position:static}
+ .doc-stage{max-height:none}
+}
+@media(max-width:640px){
+ .biz-doc .biz-doc-parties{grid-template-columns:minmax(0,1fr)}
+ .biz-doc .biz-item label:first-child{grid-column:1/-1}
+}
+@media print{
+ .biz-doc .biz-form,.biz-doc .biz-maker-head,.biz-doc .biz-maker-trail,.biz-doc .biz-links,.biz-doc .biz-maker-export{display:none}
+ .biz-doc .biz-doc-layout{display:block}
+ .doc-stage{max-height:none;overflow:visible}
+}
+
+/* Accent picker and logo controls (the design picker used to live in document-design.css). */
+.biz-doc .paper-design{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.biz-doc .paper-design [role=group]{margin-left:auto;display:flex;gap:0}
+.biz-doc .paper-design [role=group] button{width:40px;height:44px;padding:0;border:0;border-radius:10px;display:grid;place-items:center;
+ background:radial-gradient(circle,var(--swatch) 12px,transparent 13px);color:#fff;cursor:pointer;min-height:44px}
+.biz-doc .paper-design [role=group] button[aria-pressed=true]{background:radial-gradient(circle,var(--swatch) 12px,transparent 13px,transparent 15px,var(--swatch) 16px,transparent 17px)}
+.biz-doc .paper-design img{object-fit:contain}
+.biz-doc .biz-doc-layout{grid-template-columns:minmax(0,1fr) minmax(0,1.12fr)}
+@media(max-width:1080px){.biz-doc .biz-doc-layout{grid-template-columns:minmax(0,1fr)}}
