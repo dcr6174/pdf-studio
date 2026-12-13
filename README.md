@@ -4,6 +4,12 @@
 
 [PDF Studio](https://pdf-studio.in/) provides free browser-based PDF tools with no account required and no added watermark. The current catalogue contains **100+ free PDF tools** (generated from the registry via PDF_TOOL_COUNT, never hardcoded), with separate Image Studio and creative utilities in Studio Lab. Documents are processed on the visitor’s device.
 
+## PDF Studio Reader
+
+[Read anything. Your way.](https://pdf-studio.in/read) Open a local file, select **Read in Studio** after a compatible homepage drop, or start with one of three original sample stories. Use **Aa** to change typography and page layout. Open **Eye comfort** for warmth, dimming and a reading guide. Use the double chevron in the bottom bar for auto-scroll. On phones, tap the middle of the page for focus mode and open **More** for the complete menu.
+
+Files open in memory. **Save to bookshelf** keeps a copy in this browser. Progress and annotations are saved separately by content fingerprint unless switched off. Export important notes before clearing site data. See the [format limits, privacy model and test plan](docs/READER.md).
+
 ## Everyday utilities
 
 The separate `/utilities` directory includes browser-only text, developer, data, calculator, date, design and unit-conversion tools. The registry in `lib/everyday-tools.ts` is the source of truth for the count and the available routes. Each directional unit converter is a distinct preset using shared conversion logic, not a separately maintained engine. Search is available from the homepage and utility directory. Tools include a sample, result copy, and text download. No account or external processing API is required.

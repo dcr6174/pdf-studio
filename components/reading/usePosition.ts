@@ -1,0 +1,119 @@
+import { useCallback, useEffect, useLayoutEffect, useRef, useState, type RefObject } from 'react';
+import type { Layout, Location, RecordData } from '@/lib/reading/model';
+import { clamp } from '@/lib/reading/formats';
+import { progress } from '@/lib/reading/storage';
+
+export function usePosition(length: number, layout: Layout, start: RecordData, reformat: string) {
+  const view = useRef<HTMLDivElement>(null);
+  const [page, setPage] = useState(start.page),
+    [percent, setPercent] = useState(start.percent);
+  const anchor = useRef<Location>({ page: start.page, fraction: start.fraction });
+  const pending = useRef<Location | null>({ page: start.page, fraction: start.fraction });
+  const [jump, request] = useState(0);
+  const spread = layout === 'Spread' || layout === 'Manga';
+  const go = useCallback(
+    (target: number, fraction = 0) => {
+      const next = clamp(target, 0, length - 1);
+      pending.current = { page: next, fraction };
+      setPage(next);
+      request((v) => v + 1);
+    },
+    [length],
+  );
+  const measure = useCallback(() => {
+    const el = view.current;
+    if (!el || pending.current) return;
+    const children = el.firstElementChild?.children;
+    if (!children?.length) return;
+    let lo = 0,
+      hi = children.length - 1;
+    const top = el.scrollTop;
+    while (lo < hi) {
+      const mid = Math.ceil((lo + hi) / 2);
+      if ((children[mid] as HTMLElement).offsetTop <= top + 36) lo = mid;
+      else hi = mid - 1;
+    }
+    const node = children[spread ? anchor.current.page % 2 : lo] as HTMLElement;
+    if (!node) return;
+    const current = Number(node.dataset.page);
+    const fraction = clamp((top + 18 - node.offsetTop) / Math.max(1, node.offsetHeight), 0, 1);
+    const bottom = el.scrollHeight - el.clientHeight - top < 2;
+    const end = bottom && (layout === 'Scroll' || current + 1 >= length || (spread && current + 2 >= length));
+    const pct =
+      layout === 'Scroll' ? top / Math.max(1, el.scrollHeight - el.clientHeight) : (current + fraction) / length;
+    anchor.current = { page: current, fraction };
+    setPage(current);
+    setPercent(end ? 100 : Math.min(99, Math.round(100 * pct)));
+  }, [view, layout, length, spread]);
+  const restore = useCallback(() => {
+    const el = view.current;
+    if (!el) return;
+    const { page, fraction } = pending.current ?? anchor.current;
+    anchor.current = { page, fraction };
+    const node = el.querySelector<HTMLElement>('[data-page="' + page + '"]');
+    if (!node) return;
+    el.scrollTop = Math.max(0, node.offsetTop - 18 + node.offsetHeight * fraction);
+    if (pending.current) el.scrollLeft = 0;
+    pending.current = null;
+  }, [view]);
+  useLayoutEffect(() => {
+    restore();
+    const frame = requestAnimationFrame(measure);
+    return () => cancelAnimationFrame(frame);
+  }, [restore, jump, reformat, layout, measure]);
+  useEffect(() => {
+    const el = view.current!;
+    let width = el.clientWidth,
+      height = el.clientHeight;
+    const resize = new ResizeObserver(() => {
+      if (width !== el.clientWidth || height !== el.clientHeight) {
+        width = el.clientWidth;
+        height = el.clientHeight;
+        restore();
+        measure();
+      }
+    });
+    resize.observe(el);
+    return () => resize.disconnect();
+  }, [view, measure, restore]);
+  return { view, page, percent, anchor, go, measure, spread };
+}
+
+export function useSave(
+  id: string,
+  record: RecordData,
+  remember: boolean,
+  anchor: RefObject<Location>,
+  tell: (s: string) => void,
+) {
+  const recordRef = useRef(record);
+  const dirty = useRef(false);
+  const write = useCallback(() => {
+    if (!dirty.current || !remember) return;
+    dirty.current = false;
+    const current = { ...recordRef.current, ...anchor.current, updated: Date.now() };
+    void progress(id, current).catch(() => tell('Could not save progress. Export your notes before closing.'));
+  }, [remember, id, anchor, tell]);
+  useEffect(() => {
+    recordRef.current = record;
+    dirty.current = true;
+    const timer = setTimeout(write, 550);
+    return () => clearTimeout(timer);
+  }, [record, write]);
+  useEffect(() => {
+    const hide = () => {
+      if (document.hidden) write();
+    };
+    window.addEventListener('pagehide', write);
+    document.addEventListener('visibilitychange', hide);
+    return () => {
+      window.removeEventListener('pagehide', write);
+      document.removeEventListener('visibilitychange', hide);
+      write();
+    };
+  }, [write]);
+  return () => {
+    dirty.current = true;
+    write();
+  };
+}

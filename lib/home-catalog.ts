@@ -63,6 +63,7 @@ export const pdfEntries: HomeTool[] = tools.map(tool => ({
   title: tool.name, description: tool.description, collection: 'pdf', href: pdfHref(tool), pdfId: tool.id,
 }));
 const categoryTools = [
+  entry({slug:'read',title:'PDF Studio Reader',description:'Read PDF, EPUB, DOCX, TXT, comics and more with auto-scroll, themes, OCR and notes.'}, 'pdf', '/'),
   entry({
     slug: 'pdf-reading-order-review',
     title: 'PDF Reading Order Review',
@@ -110,7 +111,7 @@ const byHref = new Map<string, HomeTool>();
 for (const tool of entries) if (!byHref.has(tool.href)) byHref.set(tool.href, tool);
 export const homeTools = [...byHref.values()];
 export const featuredTools = [
-  '/tools/edit-pdf-text', '/tools/merge-pdf', '/tools/compress-pdf', '/tools/pdf-to-word',
+  '/tools/edit-pdf-text', '/tools/merge-pdf', '/tools/compress-pdf', '/tools/pdf-to-word', '/read',
   pdfEntries.find(t=>t.pdfId==='edit')!.href, '/tools/sign-pdf','/tools/images-to-pdf','/lab/image-resizer',
   '/tools/split-pdf','/utilities/json-formatter', '/media/video-to-gif', '/planning/weighted-grade',
 ].map(href => byHref.get(href)!);

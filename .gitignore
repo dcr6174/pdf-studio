@@ -28,6 +28,7 @@
 /public/cmaps/
 /public/standard_fonts/
 /public/pdf.worker.min.mjs
+/public/vendor/ocr/*.traineddata.gz
 
 /.text-check/
 /public/vendor/pdfium.wasm
