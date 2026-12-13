@@ -49,6 +49,66 @@ export async function generateMetadata({params}:{params:Promise<{slug:string}>})
 // Resolve the selected client reference on the server. Avoid a browser-only
 // loading shell and keep the workspace and its controls in the initial HTML.
 async function workspace(slug:string, fileTool:boolean, identity:{title:string; description:string}) {
+  if (slug==='roommate-utility-split') {
+    const {RoommateUtilitySplit}=await import('@/components/roommate-utility-split');
+    return <RoommateUtilitySplit key={slug} {...identity}/>;
+  }
+  if (slug==='pdf-table-region-review') {
+    const {PdfRegionTableWorkspace}=await import('@/components/pdf-region-table-workspace');
+    return <PdfRegionTableWorkspace key={slug} {...identity}/>;
+  }
+  if (slug==='return-warranty-desk') {
+    const {ReturnWarrantyWorkspace}=await import('@/components/return-warranty-workspace');
+    return <ReturnWarrantyWorkspace key={slug} {...identity}/>;
+  }
+  if (slug==='timed-caption-editor') {
+    const {TimedCaptionWorkspace}=await import('@/components/timed-caption-workspace');
+    return <TimedCaptionWorkspace key={slug} {...identity}/>;
+  }
+  if (slug==='application-upload-check') {
+    const {ApplicationUploadWorkspace}=await import('@/components/application-upload-workspace');
+    return <ApplicationUploadWorkspace key={slug} {...identity}/>;
+  }
+  if (slug==='rental-condition-photo-report') {
+    const {RentalConditionWorkspace}=await import('@/components/rental-condition-workspace');
+    return <RentalConditionWorkspace key={slug} {...identity}/>;
+  }
+  if (slug==='pantry-use-first-list') {
+    const {PantryUseFirstWorkspace}=await import('@/components/pantry-use-first-workspace');
+    return <PantryUseFirstWorkspace key={slug} {...identity}/>;
+  }
+  if (slug==='pdf-searchability-check') {
+    const {PdfSearchabilityWorkspace}=await import('@/components/pdf-searchability-workspace');
+    return <PdfSearchabilityWorkspace key={slug} {...identity}/>;
+  }
+  if (slug==='html-to-text') {
+    const {PlainHtmlWorkspace}=await import('@/components/plain-html-workspace');
+    return <PlainHtmlWorkspace key={slug} {...identity}/>;
+  }
+  if (slug==='dice-roller') {
+    const {TabletopDiceWorkspace}=await import('@/components/tabletop-dice-workspace');
+    return <TabletopDiceWorkspace key={slug} {...identity}/>;
+  }
+  if (slug==='html-to-pdf') {
+    const {HtmlDocumentPdfWorkspace}=await import('@/components/html-document-pdf-workspace');
+    return <HtmlDocumentPdfWorkspace key={slug} {...identity}/>;
+  }
+  if (slug==='countdown-timer') {
+    const {CountdownTimer}=await import('@/components/countdown-timer');
+    return <CountdownTimer key={slug} {...identity}/>;
+  }
+  if (slug==='dtmf-tone-generator') {
+    const {DtmfWorkspace}=await import('@/components/dtmf-workspace');
+    return <DtmfWorkspace key={slug} {...identity}/>;
+  }
+  if (slug==='webcam-test') {
+    const {WebcamPreview}=await import('@/components/webcam-preview');
+    return <WebcamPreview key={slug} {...identity}/>;
+  }
+  if (slug==='age-calculator') {
+    const {AgeCalculator}=await import('@/components/age-calculator');
+    return <AgeCalculator key={slug} {...identity}/>;
+  }
   if (isPracticalB44(slug)) {
     const {PracticalB44Workspace} = await import('@/components/practical-b44-workspace');
     return <PracticalB44Workspace key={slug} slug={slug} {...identity}/>;

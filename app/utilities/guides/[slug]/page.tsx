@@ -22,6 +22,7 @@ export async function generateMetadata({params}:{params:Promise<{slug:string}>})
 export default async function EverydayGuide({params}:{params:Promise<{slug:string}>}){
  const g=getGuide((await params).slug),tool=g&&(getEverydayTool(g.tool)??getFileTool(g.tool)??[...colorWorkshopTools,...imageProofTools].find(t=>t.slug===g.tool));
  if(!g||!tool)notFound();
+ const setupTitle='setupTitle' in g&&typeof g.setupTitle==='string'?g.setupTitle:null;
  const related=utilityWorkedGuides.find(next=>next.tool===g.tool&&next.slug!==g.slug);
  return <SiteFrame><main className="design-guide-page worked-guide">
   <Link className="guide-trail" href="/utilities"><ArrowLeft size={16} aria-hidden="true"/> All utilities</Link>
@@ -31,7 +32,7 @@ export default async function EverydayGuide({params}:{params:Promise<{slug:strin
   <p>{tool.description}</p>
   <Link className="lesson-start" href={'/utilities/'+tool.slug}>Open {tool.title} <ArrowRight aria-hidden="true" size={17}/></Link></header>
   <section className="lesson-body">
-  <h2>{'input2' in g?'Save the first CSV file':('minimum' in g||'offset' in g)?'Save this sample as an SRT file':'sampleAsset' in g?'Get the sample file':'Enter these values'}</h2><GuideSample label="Sample input" text={g.input}/>
+  <h2>{setupTitle??('input2' in g?'Save the first CSV file':('minimum' in g||'offset' in g)?'Save this sample as an SRT file':'sampleAsset' in g?'Get the sample file':'Enter these values')}</h2>{setupTitle?<p>{g.input}</p>:<GuideSample label="Sample input" text={g.input}/>}
   {'sampleAsset' in g&&typeof g.sampleAsset==='string'&&<p><a className="design-guide-link" href={g.sampleAsset} download>{'sampleLabel' in g&&typeof g.sampleLabel==='string'?g.sampleLabel:'Download sample'}</a></p>}
   {'sampleAsset2' in g&&typeof g.sampleAsset2==='string'&&<p><a className="design-guide-link" href={g.sampleAsset2} download>{'sampleLabel2' in g&&typeof g.sampleLabel2==='string'?g.sampleLabel2:'Download second sample'}</a></p>}
   {'sampleAsset3' in g&&typeof g.sampleAsset3==='string'&&<p><a className="design-guide-link" href={g.sampleAsset3} download>{'sampleLabel3' in g&&typeof g.sampleLabel3==='string'?g.sampleLabel3:'Download third sample'}</a></p>}

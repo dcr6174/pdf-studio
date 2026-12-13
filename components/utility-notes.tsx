@@ -27,6 +27,16 @@ for (const guide of utilityWorkedGuides) {
 function pickRelated(tool:UtilityRow):UtilityRow[]{
  const scoped=tool.slug.startsWith('print-')||('printFields' in tool&&!!tool.printFields);
  const groups=[
+  ['pdf-table-region-review','pdf-searchability-check','csv-to-xlsx-literal','attachment-size-budget'],
+  ['return-warranty-desk','days-between','event-countdown','pantry-use-first-list'],
+  ['timed-caption-editor','subtitle-timing-report','subtitle-transcript','srt-to-vtt'],
+  ['html-to-text','html-to-pdf','html-snippet-to-markdown','html-table-grid-to-csv'],
+  ['dice-roller','random-number','random-name-picker','permutations'],
+  ['html-to-pdf','docx-structured-to-pdf','pptx-text-to-pdf','docx-to-markdown'],
+  ['countdown-timer','pomodoro-timer','event-countdown','lap-stopwatch'],
+  ['age-calculator','days-between','add-days','day-of-week'],
+  ['webcam-test','qr-scanner','image-compare','keyboard-inspector'],
+  ['dtmf-tone-generator','stereo-tone-pair','frequency-sweep','metronome'],
   ['docx','docx-structured-to-pdf','docx-to-markdown','docx-page-setup-audit','pdf-print-bleed-audit'],
   ['webvtt', 'srt-to-vtt', 'subtitle-transcript', 'subtitle-timing-report'],
   ['json', 'json-structural-diff', 'json-duplicate-key-audit','json-formatter','json-validator','json-minifier','csv-to-json'],
@@ -59,8 +69,11 @@ export async function UtilityNotes({tool}:{tool:UtilityRow}){
  const related=pickRelated(tool);
  const workedGuides=guidesByTool.get(tool.slug)??[];
  let output='';
- if('label' in tool)try{output=String(await runEverydayTool(tool.slug,tool.sample)).trim();}catch{/* No example to show. */}
- const pdf=tool.slug==='pptx-text-to-pdf'?[
+ // These action panels have their own instructions or quick samples; the generic
+ // "Try sample" directions do not apply to them.
+ const hasOwnExampleUi=['pdf-table-region-review','return-warranty-desk','timed-caption-editor','application-upload-check','rental-condition-photo-report','roommate-utility-split','pantry-use-first-list','dice-roller','countdown-timer','age-calculator','webcam-test','dtmf-tone-generator'].includes(tool.slug);
+ if(!hasOwnExampleUi&&'label' in tool)try{output=String(await runEverydayTool(tool.slug,tool.sample)).trim();}catch{/* No example to show. */}
+ const pdf=tool.slug==='html-to-pdf'?[...pdfCard('markdown-to-pdf'),...pdfCard('extract-text')]:tool.slug==='pptx-text-to-pdf'?[
   {href:'/guides/powerpoint-to-pdf',title:'Keep the original slide appearance',description:'Export a full-layout PDF in PowerPoint, then review it in PDF Studio.'},
   ...pdfCard('pdf-to-powerpoint'),
  ]:tool.slug==='docx-structured-to-pdf'?[

@@ -1,0 +1,24 @@
+import assert from 'node:assert/strict';
+import {readFileSync} from 'node:fs';
+import {PDFDocument} from 'pdf-lib';
+import {assertRentalImageBounds,emptyRentalRow,fittedRentalImage,reportRows,validateRentalReport} from '../lib/rental-condition-report.ts';
+import {makeRentalPdf} from '../lib/rental-condition-export.ts';
+
+const blank=emptyRentalRow(1);
+assert.deepEqual(reportRows([blank]),[]);
+assert.throws(()=>validateRentalReport('',[blank]),/at least one/);
+assert.throws(()=>validateRentalReport('',[{...blank,note:'Water stain'}]),/name/);
+assert.throws(()=>validateRentalReport('',Array.from({length:9},(_,i)=>emptyRentalRow(i))),/eight locations/);
+assert.throws(()=>validateRentalReport('',[{...blank,location:'Hall',note:'line\n'.repeat(10)}]),/eight lines/);
+assert.throws(()=>assertRentalImageBounds(65,6001,4000),/megapixels/);
+assert.throws(()=>assertRentalImageBounds(65,99999,1),/megapixels/);
+assert.throws(()=>assertRentalImageBounds(8*1024*1024+1,2,2),/8 MB/);
+assert.doesNotThrow(()=>assertRentalImageBounds(8*1024*1024,6000,4000));
+assert.deepEqual(fittedRentalImage(400,200,240,260),{width:240,height:120});
+const font=readFileSync('public/fonts/NotoSans-Regular.ttf');
+const bytes=await makeRentalPdf('Check-in à Lyon',[{...blank,location:'Entrée',note:'Paint chip <not markup>'},{...emptyRentalRow(2),location:'Kitchen'}],font);
+const pdf=await PDFDocument.load(bytes);
+assert.equal(pdf.getPageCount(),2);
+assert.equal(pdf.getTitle(),'Rental condition report');
+await assert.rejects(makeRentalPdf('Report', [{...blank,location:'Hall',note:'😀'}],font),/PDF font/);
+console.log('PASS: rental limits, missing fields and multilingual PDF text support boundaries; 2 pages reopened.');

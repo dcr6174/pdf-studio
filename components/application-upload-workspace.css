@@ -1,0 +1,39 @@
+.appcheck{--appcheck-tint:color-mix(in srgb,var(--ps-action,var(--primary)) 10%,var(--card));width:min(calc(100% - 22px),1100px);margin:clamp(20px,4vw,48px) auto 36px;color:var(--foreground)}
+.appcheck *{box-sizing:border-box}
+.appcheck-hero{display:flex;gap:12px;align-items:flex-start;margin-bottom:18px}.appcheck-hero svg{flex:none;margin-top:3px}.appcheck-hero h1{margin:0 0 7px;font-size:clamp(1.52rem,3.8vw,2.6rem);line-height:1.12}
+.appcheck p{margin:0;font-size:.89rem;line-height:1.5}.appcheck p:empty{display:none}
+.appcheck-grid{display:grid;gap:14px;grid-template-columns:minmax(0,1.6fr) minmax(250px,1fr);align-items:start}
+.appcheck-editor,.appcheck-review{min-width:0;padding:clamp(11px,2vw,19px);border:1px solid var(--border);border-radius:18px;background:var(--card)}
+.appcheck-fields{margin:0;min-width:0;padding:0;border:0;display:grid;gap:11px}
+.appcheck-actions,.appcheck-selected{display:flex;flex-wrap:wrap;align-items:center;gap:7px}
+.appcheck-role{min-width:0;border:1px solid var(--border);border-radius:14px;padding:11px;background:var(--appcheck-tint);display:grid;gap:8px}
+.appcheck h2{font-size:1.04rem;margin:0}
+.appcheck-file{position:relative;display:inline-flex;justify-self:start;align-items:center;min-height:44px;max-width:100%;padding:6px 12px;border:1px solid var(--border);border-radius:11px;background:var(--card);color:var(--foreground);font-size:.86rem;font-weight:700;cursor:pointer}
+.appcheck-file:focus-within{outline:2px solid var(--foreground);outline-offset:2px}
+.appcheck-file input[type=file]{position:absolute;inset:0;opacity:0;width:100%;height:100%;cursor:pointer}
+.appcheck-fields:disabled .appcheck-file{cursor:default;opacity:.66}
+.appcheck-selected{font-size:.85rem;overflow-wrap:anywhere}
+.appcheck summary{display:list-item;min-height:44px;width:max-content;max-width:100%;cursor:pointer;line-height:44px;font-weight:700;font-size:.88rem}
+.appcheck-rule-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;padding:5px 0;min-width:0}
+.appcheck-rule-grid label{font-size:.85rem;font-weight:650;display:grid;gap:3px;min-width:0}
+.appcheck-rule-grid label.appcheck-required{grid-column:1/-1;display:flex;align-items:center;min-height:40px;gap:7px}
+.appcheck :is(button,input:not([type=file],[type=checkbox]),select){min-height:44px;max-width:100%;border:1px solid var(--border);border-radius:11px;background:var(--card);color:var(--foreground);font:inherit}
+.appcheck :is(input:not([type=file],[type=checkbox]),select){min-width:0;width:100%;padding:7px 8px;font-size:1rem}
+.appcheck button{display:inline-flex;align-items:center;justify-content:center;gap:6px;padding:6px 10px;font-size:.85rem;font-weight:730;cursor:pointer}
+.appcheck :is(button,input,select,summary):focus-visible,.appcheck-review:focus-visible{outline:2px solid var(--foreground);outline-offset:2px}
+.appcheck button:disabled{opacity:.58;cursor:default}.appcheck .appcheck-actions>button.appcheck-primary{color:#fff;background:#5638a7;border-color:#5638a7}
+.appcheck-review{position:sticky;top:95px;display:grid;gap:10px}.appcheck-review p svg{vertical-align:middle;margin-right:4px}
+.appcheck-result{display:grid;gap:7px;margin:0;padding:0;list-style:none}.appcheck-result>li{display:grid;gap:4px;background:var(--appcheck-tint);border-radius:12px;padding:9px;font-size:.85rem}
+.appcheck-result li ul{padding-left:1.12rem;margin:4px 0}.appcheck-result small{font-size:.79rem}
+.appcheck-confirm{display:flex;flex-wrap:wrap;gap:7px;margin-top:11px;border:1px solid var(--border);border-radius:10px;padding:8px}.appcheck-confirm p{flex-basis:100%}
+.appcheck p[role=alert]{font-weight:700}
+@media(max-width:740px){.appcheck-grid{grid-template-columns:1fr}.appcheck-review{position:static}}
+
+.appcheck-review{scroll-margin-top:105px}
+.appcheck .appcheck-intro{margin:0 0 2px;color:var(--muted-foreground)}
+.appcheck-badge{justify-self:start;padding:2px 7px;border-radius:8px;border:1px solid var(--border);font-size:.79rem;font-weight:700}
+.appcheck-badge[data-status="passes entered rules"]{color:#164e38;background:#def7e8}
+.appcheck-badge[data-status="needs attention"]{color:#722c10;background:#fff1e2}
+.appcheck .appcheck-error{margin:10px 0 0}
+.appcheck-rule-grid label small{font-weight:400}
+@media(max-width:390px){.appcheck-rule-grid{grid-template-columns:minmax(0,1fr)}}

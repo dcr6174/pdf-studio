@@ -1,0 +1,31 @@
+.rental-studio{--rental-accent:var(--ps-action,var(--primary));--rental-tint:color-mix(in srgb,var(--rental-accent) 10%,var(--card));max-width:1140px;width:calc(100% - 24px);margin:clamp(20px,4vw,56px) auto 38px;color:var(--foreground)}
+.rental-studio *{box-sizing:border-box}
+.rental-hero{display:flex;align-items:flex-start;gap:14px;padding:clamp(14px,2.5vw,24px);background:var(--rental-tint);border:1px solid var(--border);border-radius:22px;margin-bottom:17px}
+.rental-brand-mark{display:grid;place-items:center;width:43px;height:43px;flex:none;border-radius:14px;background:var(--card);border:1px solid var(--border)}
+.rental-hero h1{font-size:clamp(1.53rem,3.55vw,2.65rem);line-height:1.1;margin:0 0 7px;letter-spacing:-.035em}
+.rental-studio p{margin:0;line-height:1.52;color:var(--foreground);font-size:.89rem}.rental-studio p:empty{display:none}
+.rental-layout{display:grid;grid-template-columns:minmax(0,1.72fr) minmax(245px,1fr);gap:14px;align-items:start}
+.rental-editor,.rental-review{padding:clamp(12px,2.2vw,21px);border:1px solid var(--border);background:var(--card);border-radius:20px;min-width:0}
+.rental-fields{min-width:0;margin:0;padding:0;border:0;display:grid;gap:14px}
+.rental-examples{display:grid;gap:8px}.rental-examples>div,.rental-edit-actions,.rental-photo-actions{display:flex;flex-wrap:wrap;gap:7px;align-items:center}
+.rental-studio :is(button,input:not([type=file]),textarea,.rental-upload){font:inherit;max-width:100%;min-height:44px;color:var(--foreground);border:1px solid var(--border);border-radius:11px;background:var(--background)}
+.rental-studio :is(button,.rental-upload){font-size:.84rem;font-weight:720;display:inline-flex;align-items:center;justify-content:center;gap:5px;padding:7px 10px;cursor:pointer;text-align:center}
+.rental-studio :is(button,input,textarea):focus-visible,.rental-upload:focus-within{outline:2px solid var(--foreground);outline-offset:2px}
+.rental-studio :is(button:disabled,fieldset:disabled .rental-upload){opacity:.61;cursor:default}
+.rental-text{display:block;min-width:0;font-size:.88rem;font-weight:720}.rental-text span{font-size:.79rem;font-weight:500}
+.rental-text :is(input,textarea){display:block;width:100%;min-width:0;margin-top:5px;padding:8px 10px;font-size:1rem}.rental-text textarea{resize:vertical}
+.rental-location{display:grid;gap:11px;border:1px solid var(--border);border-radius:17px;padding:11px;background:var(--rental-tint);min-width:0}
+.rental-location-head{display:flex;align-items:center;justify-content:space-between;gap:7px}.rental-location h2,.rental-review h2{margin:0;font-size:1.08rem}
+.rental-photo-pair{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.rental-photo{min-width:0;padding:8px;border:1px solid var(--border);border-radius:13px;background:var(--card);display:grid;gap:7px;font-size:.81rem}
+.rental-photo img,.rental-photo-empty{width:100%;aspect-ratio:1.46;border-radius:9px;background:var(--rental-tint);object-fit:contain;display:block;min-width:0}
+.rental-photo-empty{display:flex;flex-flow:column;gap:4px;align-items:center;justify-content:center;text-align:center;padding:3px;border:1px dashed var(--border)}
+.rental-upload{position:relative;flex:1;min-width:0}.rental-upload input{position:absolute;width:1px;height:1px;padding:0;opacity:0}.rental-studio :is(.rental-photo-remove,.rental-remove-location){min-width:44px;padding:6px}
+.rental-review{display:grid;gap:11px;position:sticky;top:96px}.rental-review ul{display:grid;gap:6px;list-style:none;padding:0;margin:0}.rental-review li{display:grid;gap:3px;padding:8px 10px;border-radius:11px;background:var(--rental-tint);overflow-wrap:anywhere;font-size:.84rem}.rental-review li span{font-size:.81rem}
+.rental-studio .rental-review > button.rental-primary{background:#5638a7;color:white;border-color:#5638a7;width:100%}.rental-privacy{display:flex;gap:7px;align-items:center}.rental-studio p[role=alert]{padding:9px;font-weight:720;border:1px solid var(--border);border-radius:9px;background:var(--rental-tint)}
+.rental-confirm{margin-top:12px;display:flex;gap:7px;flex-wrap:wrap;padding:11px;border-radius:12px;border:1px solid var(--border)}.rental-confirm p{width:100%;font-weight:650}
+@media(max-width:780px){.rental-layout{grid-template-columns:1fr}.rental-review{position:static}}
+@media(max-width:390px){.rental-studio{width:calc(100% - 18px)}.rental-editor,.rental-review{padding:10px}.rental-photo{padding:6px}.rental-upload svg{display:none}}
+
+.rental-review-link{display:none}.rental-review h2{scroll-margin-top:88px}
+@media(max-width:780px){.rental-review-link{display:inline-flex;align-items:center;min-height:44px;font-size:.84rem;font-weight:720;text-decoration:underline;color:var(--foreground);padding:4px}}

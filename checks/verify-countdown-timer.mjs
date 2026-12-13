@@ -1,0 +1,11 @@
+import assert from 'node:assert/strict';
+import {countdownDuration as duration,formatCountdown as format,remainingCountdown as remaining} from '../lib/countdown-timer.ts';
+assert.equal(duration('0','10'),10_000);
+assert.equal(format(7_000),'00:07');
+assert.equal(format(33_000),'00:33');
+assert.equal(duration('99','59'),5_999_000);
+assert.equal(format(remaining(12_000,10_501)),'00:02');
+assert.equal(remaining(1_000,70_000),0);
+assert.equal(format(1),'00:01');
+for(const [m,s] of [['0','0'],['1','60'],['-1','0'],['100','0'],['1e1','0'],['','1']])assert.throws(()=>duration(m,s));
+console.log('Countdown Timer: both worked durations, rounding, missed ticks and invalid bounds verified.');
