@@ -10,6 +10,7 @@ export function usePosition(length: number, layout: Layout, start: RecordData, r
   const anchor = useRef<Location>({ page: start.page, fraction: start.fraction });
   const pending = useRef<Location | null>({ page: start.page, fraction: start.fraction });
   const viewport = useRef({ width: 0, height: 0 });
+  const pageTop = useRef(0);
   const [jump, request] = useState(0);
   const across = layout === 'Horizontal';
   const spread = layout === 'Spread' || layout === 'Manga';
@@ -30,6 +31,14 @@ export function usePosition(length: number, layout: Layout, start: RecordData, r
     if (viewport.current.width !== el.clientWidth || viewport.current.height !== el.clientHeight) return;
     const children = el.firstElementChild?.children;
     if (!children?.length) return;
+    // Figures and fonts can change the height of earlier pages after indexing.
+    // Preserve the reading line, including any scroll input since the last frame.
+    if (layout === 'Scroll' && el.firstElementChild?.getAttribute('data-type') === 'text') {
+      const previous = children[anchor.current.page] as HTMLElement | undefined;
+      if (previous && previous.offsetTop !== pageTop.current) {
+        el.scrollTop += previous.offsetTop - pageTop.current;
+      }
+    }
     let lo = 0,
       hi = children.length - 1;
     const top = across ? el.scrollLeft : el.scrollTop;
@@ -53,6 +62,7 @@ export function usePosition(length: number, layout: Layout, start: RecordData, r
         ? top / Math.max(1, el.scrollHeight - el.clientHeight)
         : (current + fraction) / length;
     anchor.current = { page: current, fraction };
+    pageTop.current = node.offsetTop;
     setPage(current);
     setPercent(end ? 100 : Math.min(99, Math.round(100 * pct)));
   }, [view, layout, length, spread, across]);
@@ -64,6 +74,7 @@ export function usePosition(length: number, layout: Layout, start: RecordData, r
     const node = el.querySelector<HTMLElement>('[data-page="' + page + '"]');
     if (!node) return;
     viewport.current = { width: el.clientWidth, height: el.clientHeight };
+    pageTop.current = node.offsetTop;
     el.scrollTop = Math.max(0, node.offsetTop - 18 + node.offsetHeight * fraction);
     if (across) el.scrollLeft = Math.max(0, node.offsetLeft - 10);
     else if (pending.current) el.scrollLeft = 0;
@@ -78,14 +89,13 @@ export function usePosition(length: number, layout: Layout, start: RecordData, r
     const el = view.current!;
     const resize = new ResizeObserver(() => {
       const { width, height } = viewport.current;
-      if (width !== el.clientWidth || height !== el.clientHeight) {
-        restore();
-        measure();
-      }
+      if (width !== el.clientWidth || height !== el.clientHeight) restore();
+      measure();
     });
     resize.observe(el);
+    if (layout === 'Scroll' && el.firstElementChild) resize.observe(el.firstElementChild);
     return () => resize.disconnect();
-  }, [view, measure, restore]);
+  }, [view, measure, restore, layout]);
   return { view, page, percent, anchor, go, measure, spread };
 }
 
