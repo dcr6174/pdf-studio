@@ -60,7 +60,10 @@
  .sign-workspace .page-board{width:100%;max-width:100%}
 }
 
-@media(max-width:1099px){.studio-shell.sign-workspace.tool-action-ready.document-shell .content{padding-right:76px!important}}
+/* The mobile signing rail is not present in the completed export view. */
+@media(max-width:1099px){
+ .studio-shell.sign-workspace.tool-action-ready.document-shell>.content:not(:has(>.export-result-page)){padding-right:76px!important}
+}
 .sign-workspace.document-loaded .tool-heading{display:none}
 .sign-workspace .tool-note{font-size:12px}
 .sign-workspace .shared-tool-action-bar .sign-field-tray h2{display:none}
