@@ -1,4 +1,3 @@
-import './everyday-tools.css';
 import {StudioGlyph} from './studio-glyph';
 import {ArrowUpRight,ChevronDown,BookOpen} from 'lucide-react';
 import Link from '@/components/browser-link';

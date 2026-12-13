@@ -230,3 +230,14 @@ html body .collection-layout .studio-shell:is(.empty-tool,.np-shell) button.drop
 .collection-layout .tool-page .merge-result-page .merge-result-next{border-top:1px solid var(--border);padding-top:18px}
 .collection-layout .tool-page .merge-result-page .merge-result-next button{min-height:44px}
 .collection-layout .tool-page:has(.home-shell,.shelf-shell)>.site-footer{display:none}
+/* The custom utility editors do not load the generic form stylesheet. */
+.collection-layout main.everyday-page:not(:has(.everyday-workspace,.unit-workspace)) .utility-below{display:grid;gap:18px;margin-top:32px}
+.collection-layout .utility-below .utility-related-panel>header{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px;margin-bottom:14px}
+.collection-layout .utility-below .utility-link-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(275px,100%),1fr));list-style:none;padding:0;margin:0;gap:14px}
+.collection-layout .utility-below .utility-link-card{display:grid;grid-template-columns:auto minmax(0,1fr);gap:6px 12px;padding:16px;align-content:start;height:100%;text-decoration:none}
+.collection-layout .utility-link-card .utility-link-label{font-weight:650;display:flex;justify-content:space-between;color:var(--foreground);overflow-wrap:anywhere;align-items:center}
+.collection-layout .utility-link-card .utility-link-label svg{flex:none}
+.collection-layout .utility-link-card .utility-link-description{grid-column:2;overflow-wrap:anywhere;font-size:.92rem;color:var(--muted)}
+.collection-layout .utility-below .utility-browse-strip{display:flex;flex-wrap:wrap;gap:8px 18px}
+.collection-layout .utility-below :is(.utility-browse-strip a,.utility-browse){display:inline-flex;gap:5px;align-items:center;min-height:44px;color:var(--primary)}
+.collection-layout .utility-example :is(code,pre){white-space:pre-wrap;overflow-wrap:anywhere}

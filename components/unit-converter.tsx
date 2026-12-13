@@ -1,4 +1,5 @@
 'use client';
+import './everyday-tools.css';
 
 import {useRef,useState} from 'react';
 import {ArrowLeft,ArrowLeftRight,Check,Clipboard,Download,FlaskConical,RotateCcw} from 'lucide-react';
