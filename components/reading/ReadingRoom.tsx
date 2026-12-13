@@ -35,7 +35,7 @@ import {
 import { prepareOffline, clearOffline } from '@/lib/reading/offline';
 import { getFile, listBooks, getProgress, saveBook, updateBook, forget } from '@/lib/reading/storage';
 import { MB, pickerFormats } from '@/lib/reading/formats';
-import { samples, sampleFile } from '@/lib/reading/samples';
+import { samples, sampleFile, comics, comicFile } from '@/lib/reading/samples';
 import Link from '@/components/browser-link';
 import { Appearance, Icon, Panel, Toggle } from './Controls';
 import { Cover, Panorama } from './Scenery';
@@ -56,6 +56,7 @@ export function ReadingRoom() {
   const openTabs = useRef<Tab[]>([]);
   const [selected, choose] = useState('');
   const [evening, setEvening] = useState(false);
+  const [opened, reportOpen] = useState(0);
   const [loading, setLoading] = useState(false),
     [message, tell] = useState('');
   const [password, setPassword] = useState<Password>(),
@@ -87,7 +88,9 @@ export function ReadingRoom() {
   const refresh = useCallback(async () => {
     try {
       const items = await listBooks();
-      setShelf(await Promise.all(items.map(async (item) => ({ ...item, progress: await getProgress(item.id) }))));
+      setShelf(
+        await Promise.all(items.map(async (item) => ({ ...item, progress: await getProgress(item.id) }))),
+      );
     } catch {
       tell(storageMessage);
     }
@@ -164,16 +167,22 @@ export function ReadingRoom() {
   async function open(file: File, sample?: number) {
     cancel();
     setMenu(undefined);
+    reportOpen(0);
     setLoading(true);
     tell('');
     const controller = new AbortController(),
       signal = controller.signal;
     opening.current = controller;
     try {
-      const { openBook } = await import('@/lib/reading/open');
-      const book = await openBook(file, signal, (retry, accept) => {
-        if (!signal.aborted) setPassword({ retry, accept });
-      });
+      const { openBook, readLeaf } = await import('@/lib/reading/open');
+      const book = await openBook(
+        file,
+        signal,
+        (retry, accept) => {
+          if (!signal.aborted) setPassword({ retry, accept });
+        },
+        reportOpen,
+      );
       book.sample = sample;
       const start = s.remember
         ? await getProgress(book.id).catch(() => {
@@ -181,6 +190,26 @@ export function ReadingRoom() {
             return undefined;
           })
         : undefined;
+      const alias = shelf.find((item) => item.id === book.id)?.title ?? start?.title;
+      if (alias) book.title = alias;
+      const phone = matchMedia('(max-width: 740px)').matches;
+      if (start) {
+        start.page = Math.max(0, Math.min(book.pages.length - 1, start.page));
+        const previous = { layout: start.layout, zoom: start.zoom };
+        if (start.phone) start.phoneView ??= previous;
+        else start.desktopView ??= previous;
+        const view = phone ? start.phoneView : start.desktopView;
+        start.layout = view?.layout ?? 'Scroll';
+        start.zoom = view?.zoom ?? 100;
+        if (book.pdf && start.reflow && !signal.aborted) {
+          // Render the saved page first, even if full-text indexing takes a while.
+          try {
+            book.pages[start.page] = await readLeaf(book, start.page);
+          } catch {
+            start.reflow = false;
+          }
+        }
+      }
       if (signal.aborted) {
         book.dispose();
         return;
@@ -233,6 +262,18 @@ export function ReadingRoom() {
       tell('Reader data removed.');
     } catch {
       tell(storageMessage);
+    }
+  }
+  function rename(id: string, title: string) {
+    const next = openTabs.current.map((t) => (t.book.id === id ? { ...t, book: { ...t.book, title } } : t));
+    openTabs.current = next;
+    setTabs(next);
+    const saved = shelf.find((item) => item.id === id);
+    if (saved) {
+      const { author, format, size, saved: when, favorite } = saved;
+      void updateBook({ id, title, author, format, size, saved: when, favorite })
+        .then(refresh)
+        .catch(() => tell(storageMessage));
     }
   }
   async function save(book: Book) {
@@ -349,6 +390,7 @@ export function ReadingRoom() {
           selected={selected}
           choose={choose}
           remove={removeTab}
+          rename={rename}
           pick={pick}
           save={save}
           saved={(id) => shelf.some((item) => item.id === id)}
@@ -406,7 +448,7 @@ export function ReadingRoom() {
           </section>
           <div className="rr-under">
             <button onClick={() => setMenu('Supported formats')}>
-              PDF · EPUB · DOCX · TXT · CBZ <b>+ more</b>
+              <span>PDF · EPUB · DOCX · ODT · PPTX · XLSX · CBZ · Images · TXT · MD · HTML · CSV · TSV</span>
               <Info />
             </button>
             <button onClick={() => setMenu('Privacy & offline')}>
@@ -450,6 +492,35 @@ export function ReadingRoom() {
               ))}
             </div>
           </section>
+          <section className="rr-section">
+            <div className="rr-between">
+              <h2>Comics</h2>
+              <span>One-page originals</span>
+            </div>
+            <div className="rr-comics">
+              {comics.map((item, i) => (
+                <button
+                  key={item.slug}
+                  className="rr-comic"
+                  aria-label={'Read ' + item.title}
+                  onClick={() => {
+                    void comicFile(item)
+                      .then((file) => open(file, i + samples.length))
+                      .catch(() => tell('Connect once to open this comic or prepare offline reading.'));
+                  }}
+                >
+                  <span
+                    className="rr-cover-art"
+                    role="img"
+                    aria-label={item.alt}
+                    style={{ backgroundImage: 'url(/reader/' + item.slug + '-cover.webp)' }}
+                  />
+                  <strong>{item.title}</strong>
+                  <small>{item.genre}</small>
+                </button>
+              ))}
+            </div>
+          </section>
           <div className="rr-features">
             <span>
               <ChevronsDown />
@@ -484,8 +555,8 @@ export function ReadingRoom() {
           {menu === 'My bookshelf' ? (
             <>
               <p className="rr-hint">
-                {shelf.length} saved · {(shelf.reduce((sum, it) => sum + it.size, 0) / MB).toFixed(2)} MB in this
-                browser
+                {shelf.length} saved · {(shelf.reduce((sum, it) => sum + it.size, 0) / MB).toFixed(2)} MB in
+                this browser
               </p>
               {shelf.length ? (
                 <>
@@ -536,12 +607,13 @@ export function ReadingRoom() {
               <p>
                 <b>Reading view</b>
                 <br />
-                Unencrypted EPUB, DOCX, ODT, TXT, Markdown, HTML, CSV and TSV. PPTX and XLSX show slide text and
-                cell values. Layouts, formulas, styles and images may differ.
+                Unencrypted EPUB, DOCX, ODT, TXT, Markdown, HTML, CSV and TSV. PPTX and XLSX show slide text
+                and cell values. Layouts, formulas, styles and images may differ.
               </p>
               <p className="rr-hint">
-                Up to 128 MB, 3,000 pages or 4 MB of plain text. Archives have separate expansion limits. Convert
-                older DOC files or DRM-free MOBI books to PDF or EPUB first.
+                Up to 500 MB per PDF and 3,000 pages. Plain text and markup up to 4 MB, images up to 30 MB or
+                30 megapixels. Archives have separate expansion limits. Convert older DOC files or DRM-free
+                MOBI books to PDF or EPUB first.
               </p>
               <button className="rr-primary" onClick={pick}>
                 Open a file
@@ -550,8 +622,8 @@ export function ReadingRoom() {
           ) : (
             <>
               <p>
-                Files open in memory. Only “Save to bookshelf” keeps a copy. The browser can remove local data, so
-                keep your originals and export important notes.
+                Files open in memory. Only “Save to bookshelf” keeps a copy. The browser can remove local
+                data, so keep your originals and export important notes.
               </p>
               <Toggle
                 label="Remember progress and notes"
@@ -617,7 +689,8 @@ export function ReadingRoom() {
           </Panel>
         ) : (
           <div className="rr-busy" role="status">
-            Opening locally…<button onClick={cancel}>Cancel</button>
+            {opened ? 'Opening locally · ' + opened + '%' : 'Opening locally…'}
+            <button onClick={cancel}>Cancel</button>
           </div>
         ))}
       {message && (

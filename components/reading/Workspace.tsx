@@ -35,6 +35,9 @@ import {
   NotebookPen,
   Pause,
   Pencil,
+  Strikethrough,
+  PenTool,
+  Download,
   Play,
   Plus,
   Redo2,
@@ -61,7 +64,7 @@ import {
 } from '@/lib/reading/model';
 import { clamp } from '@/lib/reading/formats';
 import { exportMarks } from '@/lib/reading/storage';
-import { searchPages } from '@/lib/reading/search';
+import { searchPages, snippet, sourceSpan, cleanLines } from '@/lib/reading/search';
 import { loadReaderOutline, type ReaderOutline } from '@/lib/reader-navigation';
 import { Appearance, Comfort, Icon, Options, Panel, Range, Toggle } from './Controls';
 import { Surface, selectionHit } from './Surface';
@@ -71,10 +74,12 @@ import { usePosition, useSave } from './usePosition';
 import type { Tab } from './Desk';
 import { usePinch } from './usePinch';
 import { useAmbience } from './useAmbience';
+import { Palette, initialBrush } from './Drawing';
 import { Previews } from './Previews';
 
 type Props = {
   tab: Tab;
+  rename: (name: string) => void;
   activePane: boolean;
   split: boolean;
   night: boolean;
@@ -136,6 +141,7 @@ export function Workspace({
   others,
   compare,
   night,
+  rename,
 }: Props) {
   const shell = useRef<HTMLDivElement>(null);
   const [indexedPages, setPages] = useState(() => book.pages.slice()),
@@ -147,7 +153,28 @@ export function Workspace({
   const [layout, setLayout] = useState<Layout>(start.layout),
     [zoom, setZoom] = useState(start.zoom),
     [reflow, setReflow] = useState(start.reflow);
+  const [brush, setBrush] = useState(initialBrush),
+    [drawing, draw] = useState(false),
+    [exporting, setExporting] = useState(false);
+  const [alias, setAlias] = useState(book.title);
+  const [noteFilter, filterNotes] = useState('');
+  const [showSections, setSections] = useState(false);
+  const [phone, isPhone] = useState(() => window.matchMedia('(max-width: 740px)').matches);
+  const [modes, storeModes] = useState({ phone: start.phoneView, desktop: start.desktopView });
   const [fit, setFit] = useState(tab.fit ?? 'Width');
+  useEffect(() => {
+    const media = matchMedia('(max-width: 740px)');
+    function switchMode() {
+      storeModes((prev) => ({ ...prev, [phone ? 'phone' : 'desktop']: { layout, zoom } }));
+      const next = modes[media.matches ? 'phone' : 'desktop'];
+      isPhone(media.matches);
+      setLayout(next?.layout ?? 'Scroll');
+      setZoom(next?.zoom ?? 100);
+      setFit('Width');
+    }
+    media.addEventListener('change', switchMode);
+    return () => media.removeEventListener('change', switchMode);
+  }, [layout, phone, zoom, modes]);
   const [thumbs, showThumbs] = useState(false);
   const [trail, back] = useState<Location[]>(tab.trail ?? []);
   const [forward, ahead] = useState<Location[]>(tab.forward ?? []);
@@ -167,7 +194,8 @@ export function Workspace({
     [scans, setScans] = useState<Record<number, number>>(tab.scans ?? {});
   const [recognized, setRecognized] = useState<Record<number, string>>(tab.recognized ?? {});
   const pages = useMemo(
-    () => indexedPages.map((leaf, i) => (recognized[i] !== undefined ? { ...leaf, text: recognized[i] } : leaf)),
+    () =>
+      indexedPages.map((leaf, i) => (recognized[i] !== undefined ? { ...leaf, text: recognized[i] } : leaf)),
     [indexedPages, recognized],
   );
   const scan = useRef<AbortController | null>(null);
@@ -195,8 +223,20 @@ export function Workspace({
   const { pause: pauseScroll } = scroll,
     { stop: stopSpeech } = speech;
   const record = useMemo(
-    () => ({ ...start, page, percent, marks, layout, zoom, reflow }),
-    [page, percent, marks, layout, zoom, reflow, start],
+    () => ({
+      ...start,
+      page,
+      percent,
+      marks,
+      layout,
+      zoom,
+      reflow,
+      title: book.title,
+      phone,
+      phoneView: phone ? { layout, zoom } : modes.phone,
+      desktopView: phone ? modes.desktop : { layout, zoom },
+    }),
+    [page, percent, marks, layout, zoom, reflow, start, phone, book.title, modes],
   );
   const persist = useSave(book.id, record, s.remember, anchor, tell);
   // In-memory checkpoints also work when persistence is disabled.
@@ -239,6 +279,13 @@ export function Workspace({
   }, [book.pdf, pages, indexed, length]);
   const timeLeft = words ? Math.max(0, Math.ceil((words * (100 - percent)) / 100 / s.wpm)) : 0;
   const bookmarked = marks.find((m) => m.page === page && m.kind === 'bookmark');
+  const chapters = useMemo(
+    () =>
+      book.format === 'EPUB'
+        ? pages.map((leaf, i) => ({ title: leaf.chapter, i, depth: leaf.depth ?? 0 })).filter((c) => c.title)
+        : [],
+    [pages, book.format],
+  );
   const text = useDeferredValue(query);
   const hits = useMemo(
     () => (text.trim() ? searchPages(pages, text, exact, whole) : emptyHits),
@@ -323,6 +370,7 @@ export function Workspace({
       panel();
       stopSpeech();
       setFocus(false);
+      draw(false);
     });
     return () => cancelAnimationFrame(frame);
   }, [activePane, panel, stopSpeech]);
@@ -483,6 +531,45 @@ export function Workspace({
     select(undefined);
     window.getSelection()?.removeAllRanges();
   }
+  function startDrawing() {
+    panel();
+    stopSpeech();
+    setReflow(false);
+    draw(true);
+  }
+  function editPin(mark: Mark) {
+    edit(mark);
+    panel('Edit note');
+  }
+  function onInk(mark: Mark, remove = false) {
+    if (remove) commit(marks.filter((m) => m.id !== mark.id));
+    else if (mark.drawing?.tool === 'Callout' || mark.drawing?.tool === 'Sticky note') editPin(mark);
+    else commit([...marks, mark]);
+  }
+  async function downloadAnnotated() {
+    if (exporting) return;
+    setExporting(true);
+    try {
+      const { annotatedPDF } = await import('@/lib/reading/annotated');
+      const result = await annotatedPDF(book, marks);
+      const link = document.createElement('a');
+      link.href = URL.createObjectURL(result.blob);
+      link.download = 'pdf-studio-annotated.pdf';
+      link.click();
+      setTimeout(() => URL.revokeObjectURL(link.href), 30000);
+      tell(
+        result.unplaced
+          ? 'PDF saved. Some text was unavailable. Check page notes for those passages.'
+          : 'Annotated PDF saved as a separate copy.',
+      );
+    } catch {
+      tell(
+        'Could not export this PDF. Check encryption and available memory. You can still export notes as JSON.',
+      );
+    } finally {
+      setExporting(false);
+    }
+  }
   function add(kind: Mark['kind'], shade = color) {
     const location = selection ?? { page, start: 0, end: 0, quote: '' };
     const item = {
@@ -563,7 +650,11 @@ export function Workspace({
       go(page);
       panel();
       tell(
-        'Page ' + (page + 1) + ' recognized · ' + result.confidence + '% confidence. Check against the original.',
+        'Page ' +
+          (page + 1) +
+          ' recognized · ' +
+          result.confidence +
+          '% confidence. Check against the original.',
       );
     } catch {
       if (!signal.aborted) tell('Recognition failed. Check the language download and try again online.');
@@ -614,7 +705,9 @@ export function Workspace({
       {layout === 'Horizontal' && (
         <p className="rr-hint">Swipe sideways or use Shift + wheel to move along the document.</p>
       )}
-      {layout === 'Manga' && <p className="rr-hint">Two pages, right to left. Swipe right to move forward.</p>}
+      {layout === 'Manga' && (
+        <p className="rr-hint">Two pages, right to left. Swipe right to move forward.</p>
+      )}
       {fixed && (
         <>
           <Options
@@ -687,7 +780,8 @@ export function Workspace({
           label="Speed presets"
           choices={['Slow', 'Relaxed', 'Normal', 'Fast']}
           value={
-            ({ 10: 'Slow', 24: 'Relaxed', 50: 'Normal', 100: 'Fast' } as Record<number, string>)[s.speed] ?? ''
+            ({ 10: 'Slow', 24: 'Relaxed', 50: 'Normal', 100: 'Fast' } as Record<number, string>)[s.speed] ??
+            ''
           }
           set={(v) =>
             change({ speed: ({ Slow: 10, Relaxed: 24, Normal: 50, Fast: 100 } as Record<string, number>)[v] })
@@ -728,8 +822,8 @@ export function Workspace({
           </label>
         ) : (
           <p role="status">
-            No local voices found. Install a device voice or try another browser. Online voices are excluded for
-            privacy.
+            No local voices found. Install a device voice or try another browser. Online voices are excluded
+            for privacy.
           </p>
         )}
         <Range
@@ -741,7 +835,14 @@ export function Workspace({
           step={0.1}
           unit="×"
         />
-        <Range label="Pitch" value={s.pitch} set={(pitch) => change({ pitch })} min={0.5} max={2} step={0.1} />
+        <Range
+          label="Pitch"
+          value={s.pitch}
+          set={(pitch) => change({ pitch })}
+          min={0.5}
+          max={2}
+          step={0.1}
+        />
         <label>
           Sleep timer
           <select value={speech.sleep} onChange={(e) => speech.setSleep(+e.target.value)}>
@@ -827,20 +928,43 @@ export function Workspace({
                 ))}
               </>
             )}
-            <h3>Pages & sections</h3>
-            {pages.map((item, i) => (
-              <button
-                key={i}
-                className="rr-result"
-                aria-pressed={page === i}
-                onClick={() => {
-                  jump(i);
-                  panel();
-                }}
-              >
-                {item.label}
-              </button>
-            ))}
+            {!!chapters.length && (
+              <>
+                <h3>Chapters</h3>
+                {chapters.map(({ title, i, depth }) => (
+                  <button
+                    className="rr-result"
+                    style={{ paddingInlineStart: 12 + 14 * depth }}
+                    key={i}
+                    aria-pressed={i === page}
+                    onClick={() => {
+                      jump(i);
+                      panel();
+                    }}
+                  >
+                    {title}
+                  </button>
+                ))}
+                <button className="rr-soft" onClick={() => setSections(!showSections)}>
+                  {showSections ? 'Hide sections' : 'Show all sections'}
+                </button>
+              </>
+            )}
+            {(!chapters.length || showSections) && <h3>Pages & sections</h3>}
+            {(!chapters.length || showSections) &&
+              pages.map((item, i) => (
+                <button
+                  key={i}
+                  className="rr-result"
+                  aria-pressed={page === i}
+                  onClick={() => {
+                    jump(i);
+                    panel();
+                  }}
+                >
+                  {item.label}
+                </button>
+              ))}
           </>
         )}
       </>
@@ -903,6 +1027,7 @@ export function Workspace({
         )}
         {hits.slice(Math.max(0, match - 12), match + 60).map((hit, i) => {
           const n = Math.max(0, match - 12) + i;
+          const context = snippet(pages[hit.page], hit);
           return (
             <button
               className="rr-result"
@@ -914,7 +1039,11 @@ export function Workspace({
               }}
             >
               <b>Page {hit.page + 1}</b>
-              {pages[hit.page].text.slice(Math.max(0, hit.start - 36), hit.end + 44)}
+              <span>
+                {context.before}
+                <mark>{context.match}</mark>
+                {context.after}
+              </span>
             </button>
           );
         })}
@@ -923,8 +1052,8 @@ export function Workspace({
     'Recognize text': (
       <>
         <p>
-          Read page {page + 1} with on-device OCR. The selected language downloads on first use. Recognized text
-          lasts for this session.
+          Read page {page + 1} with on-device OCR. The selected language downloads on first use. Recognized
+          text lasts for this session.
         </p>
         <label>
           Language
@@ -989,7 +1118,31 @@ export function Workspace({
           Select text on a page to highlight, underline or comment.{' '}
           {s.remember ? 'Saved in this browser.' : 'Session only. Export before closing.'}
         </p>
+        {fixed && (
+          <button className="rr-soft" onClick={startDrawing}>
+            <PenTool />
+            Draw & annotate
+          </button>
+        )}
+        {book.pdf && !!marks.length && (
+          <button className="rr-primary" disabled={exporting} onClick={() => void downloadAnnotated()}>
+            <Download />
+            {exporting ? 'Creating PDF…' : 'Export annotated PDF'}
+          </button>
+        )}
+        <input
+          type="search"
+          value={noteFilter}
+          aria-label="Search notes and highlights"
+          placeholder="Search notes and highlights"
+          onChange={(e) => filterNotes(e.target.value)}
+        />
         {[...marks]
+          .filter((m) =>
+            (m.kind + ' ' + m.note + ' ' + cleanLines(m.quote).clean)
+              .toLocaleLowerCase()
+              .includes(noteFilter.toLocaleLowerCase()),
+          )
           .sort((a, b) => a.page - b.page || a.start - b.start)
           .map((m) => {
             const orphan = m.quote && pages[m.page]?.text.slice(m.start, m.end) !== m.quote;
@@ -998,12 +1151,13 @@ export function Workspace({
                 <button
                   className="rr-result"
                   onClick={() => {
-                    jump(m.page, m.fraction, orphan ? undefined : m);
+                    if (m.drawing) setReflow(false);
+                    jump(m.page, m.fraction, orphan || m.drawing ? undefined : m);
                     panel();
                   }}
                 >
                   <b>
-                    {m.kind} · Page {m.page + 1}
+                    {m.drawing?.tool ?? m.kind} · Page {m.page + 1}
                   </b>
                   {m.quote && <q>{m.quote.slice(0, 180)}</q>}
                   {m.note}
@@ -1019,7 +1173,10 @@ export function Workspace({
                   >
                     <Pencil />
                   </Icon>
-                  <Icon label="Delete annotation" action={() => commit(marks.filter((item) => item.id !== m.id))}>
+                  <Icon
+                    label="Delete annotation"
+                    action={() => commit(marks.filter((item) => item.id !== m.id))}
+                  >
                     <Trash2 />
                   </Icon>
                 </div>
@@ -1108,8 +1265,8 @@ export function Workspace({
           set={(hand) => change({ hand })}
         />
         <p className="rr-hint">
-          In Page or Spread, tap the lower corner on your chosen side to advance and the upper corner to go back.
-          Tap the middle to hide controls.
+          In Page or Spread, tap the lower corner on your chosen side to advance and the upper corner to go
+          back. Tap the middle to hide controls.
         </p>
         <button className="rr-soft" onClick={() => panel('Eye comfort')}>
           <Glasses />
@@ -1119,6 +1276,33 @@ export function Workspace({
     ),
     More: (
       <>
+        {fixed && (
+          <button className="rr-soft" onClick={startDrawing}>
+            <PenTool />
+            Draw & annotate
+          </button>
+        )}
+        <form
+          className="rr-row rr-rename"
+          onSubmit={(e) => {
+            e.preventDefault();
+            if (alias.trim()) {
+              rename(alias.trim());
+              tell('Reader title updated. Your file is unchanged.');
+            }
+          }}
+        >
+          <input
+            aria-label="Document title"
+            value={alias}
+            maxLength={160}
+            onChange={(e) => setAlias(e.target.value)}
+          />
+          <button type="submit" className="rr-soft" disabled={!alias.trim() || alias.trim() === book.title}>
+            Rename
+          </button>
+        </form>
+
         <button className="rr-primary" onClick={save} disabled={saved}>
           <LibraryBig />
           {saved ? 'Saved on this device' : 'Save to bookshelf'}
@@ -1128,7 +1312,11 @@ export function Workspace({
             ? 'Manage saved files from My bookshelf.'
             : 'The original file stays in memory unless you save a local copy.'}
         </p>
-        <Toggle label="Remember progress and notes" value={s.remember} set={(remember) => change({ remember })} />
+        <Toggle
+          label="Remember progress and notes"
+          value={s.remember}
+          set={(remember) => change({ remember })}
+        />
         <div className="rr-more">
           <button onClick={() => panel('Reading space')}>
             <Volume2 />
@@ -1242,6 +1430,16 @@ export function Workspace({
             >
               {bookmarked ? <BookmarkCheck /> : <Bookmark />}
             </Icon>
+            {fixed && (
+              <Icon
+                label="Draw & annotate"
+                className="rr-wide"
+                on={drawing}
+                action={() => (drawing ? draw(false) : startDrawing())}
+              >
+                <PenTool />
+              </Icon>
+            )}
             {tool('Notes & bookmarks', <NotebookPen />, 'rr-wide')}
             <i className="rr-wide" />
             {tool('Appearance', <span className="rr-aa">Aa</span>)}
@@ -1282,14 +1480,31 @@ export function Workspace({
           onScroll={measure}
           onPointerUp={() =>
             setTimeout(() => {
-              if (view.current) select(selectionHit(view.current));
+              if (view.current) {
+                const hit = selectionHit(view.current);
+                if (hit && reflow && pages[hit.page].clean !== undefined) {
+                  const leaf = pages[hit.page],
+                    span = sourceSpan(leaf, hit.start, hit.end);
+                  select({ ...hit, ...span, quote: leaf.text.slice(span.start, span.end) });
+                } else select(hit);
+              }
             }, 30)
           }
           onKeyUp={() => {
-            if (view.current) select(selectionHit(view.current));
+            if (view.current) {
+              const hit = selectionHit(view.current);
+              if (hit && reflow && pages[hit.page].clean !== undefined) {
+                const leaf = pages[hit.page],
+                  span = sourceSpan(leaf, hit.start, hit.end);
+                select({ ...hit, ...span, quote: leaf.text.slice(span.start, span.end) });
+              } else select(hit);
+            }
           }}
           onTouchStart={(e) => {
-            touch.current = e.touches.length === 1 ? { x: e.touches[0].clientX, y: e.touches[0].clientY } : null;
+            touch.current =
+              !drawing && e.touches.length === 1
+                ? { x: e.touches[0].clientX, y: e.touches[0].clientY }
+                : null;
           }}
           onTouchEnd={(e) => {
             if (!touch.current || continuous || zoom > 100 || window.getSelection()?.toString()) return;
@@ -1313,7 +1528,11 @@ export function Workspace({
             const rect = e.currentTarget.getBoundingClientRect();
             const x = (e.clientX - rect.left) / rect.width,
               y = (e.clientY - rect.top) / rect.height;
-            if (!continuous && zoom <= 100 && (s.hand === 'Left' ? x < 0.25 : s.hand === 'Right' && x > 0.75)) {
+            if (
+              !continuous &&
+              zoom <= 100 &&
+              (s.hand === 'Left' ? x < 0.25 : s.hand === 'Right' && x > 0.75)
+            ) {
               step(y < 0.42 ? -1 : 1);
               return;
             }
@@ -1341,13 +1560,20 @@ export function Workspace({
                   hits={drawer === 'Search' ? hits : emptyHits}
                   active={active}
                   current={page === n}
+                  brush={drawing && !reflow ? brush : undefined}
+                  onInk={onInk}
+                  editPin={editPin}
                 />
               );
             })}
           </div>
         </div>
         {s.ruler !== 'Off' && (
-          <div className="rr-guide" data-mode={s.ruler} style={{ top: s.rulerY + '%', height: s.rulerHeight }} />
+          <div
+            className="rr-guide"
+            data-mode={s.ruler}
+            style={{ top: s.rulerY + '%', height: s.rulerHeight }}
+          />
         )}
       </div>
       {focus ? (
@@ -1399,6 +1625,36 @@ export function Workspace({
           </Icon>
         </div>
       )}
+      {drawing && !drawer && !reflow && (
+        <Palette
+          brush={brush}
+          set={setBrush}
+          done={() => draw(false)}
+          undo={
+            past.length
+              ? () => {
+                  redo([marks, ...future]);
+                  setMarks(past.at(-1)!);
+                  history(past.slice(0, -1));
+                }
+              : undefined
+          }
+          redo={
+            future.length
+              ? () => {
+                  history([...past, marks]);
+                  setMarks(future[0]);
+                  redo(future.slice(1));
+                }
+              : undefined
+          }
+        />
+      )}
+      {spread && zoom > 100 && !focus && (
+        <button className="rr-pan-hint" onClick={() => setZoom(100)}>
+          ↔ Pan sideways · Fit spread
+        </button>
+      )}
       {scroll.count > 0 && <div className="rr-count">{scroll.count}</div>}
       {speech.state !== 'idle' && drawer !== 'Read aloud' && <div className="rr-playing">{readControls}</div>}
       {selection && !drawer && (
@@ -1417,6 +1673,20 @@ export function Workspace({
               </span>
             </button>
           ))}
+          <label className="rr-custom-color" title="Custom highlight">
+            <input
+              aria-label="Custom highlight color"
+              type="color"
+              value={color}
+              onChange={(e) => selectColor(e.target.value)}
+            />
+          </label>
+          <Icon label="Highlight custom color" action={() => add('highlight', color)}>
+            <Highlighter style={{ color }} />
+          </Icon>
+          <Icon label="Strikethrough" action={() => add('strikethrough')}>
+            <Strikethrough />
+          </Icon>
           <Icon label="Underline" action={() => add('underline')}>
             <Underline />
           </Icon>

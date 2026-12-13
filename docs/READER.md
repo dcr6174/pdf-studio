@@ -10,7 +10,7 @@ Use **Aa** for themes, type, margins, layout and page filters. PDF typography re
 
 Open **Auto-scroll**, choose 5–200 pixels per second, and press Start. Gentle acceleration eases up to speed over 1.25 seconds. Auto-scroll switches to vertical continuous reading. Touch, manual scrolling, opening a menu, switching tabs and reaching the end pause motion. **Read aloud** uses voices the browser reports as local. If none are available, install a device voice. The sleep timer stops narration. Resume starts at the current sentence.
 
-Select text to highlight, underline or comment. Use **Notes & bookmarks** to rename a bookmark, undo a change or export JSON or Markdown. Annotations use the page, text offsets and a quote match. Ink and writing annotations back into the PDF are outside this release.
+Select text to highlight, underline or comment. Use **Notes & bookmarks** to rename a bookmark, undo a change or export JSON or Markdown. Annotations use the page, text offsets and a quote match. For original PDF pages and images, choose **Draw & annotate** under **More**. PDF files also support exporting an annotated copy.
 
 ## Phase 1 reading controls
 
@@ -24,6 +24,18 @@ Select text to highlight, underline or comment. Use **Notes & bookmarks** to ren
 
 The Android shell’s default PDF reader destination is `/read`. The dedicated editing and signing actions still open their respective tools. The browser PWA does not register as a universal Android share target.
 
+## Phase 2 reading and annotation tools
+
+- Open any of the three original comic shorts under **Comics**. Each has a lightweight preview and a complete one-page comic. Preparing the offline bundle caches all three.
+- Reading view joins likely line wraps and common line-end hyphenations. Search, selection and speech map back to the original PDF text offsets. The saved page is prepared before background indexing starts. Scanned pages without text keep their original view.
+- Reflow shows detected artwork near the first recognized figure caption or below the text on its page. Tap **Figures & original layout** to inspect the source page. Automatic cropping, reading order and paragraph boundaries are approximate, particularly on multi-column layouts. Original pages remain available in Appearance.
+- EPUB navigation uses the publication's navigation document or NCX when available, then chapter headings. The main chapter list links to reading sections. **Show all sections** exposes the remaining locations, including untitled content.
+- Reader uses a PDF’s title and author when available. Use **More → Document title → Rename** to change the local display title. This leaves the source file and its metadata intact. The title persists with saved reading data or a saved book. Duplicate tab titles use their filenames.
+- Phones up to 740 CSS pixels wide start with a single scrolling column at 100% width. Layout and zoom are remembered separately for phones and wider screens. The bottom controls include zoom buttons. A pan hint resets an enlarged spread.
+- Select text to highlight, underline, strike through or comment. **Notes & bookmarks** searches notes and highlighted text and offers undo, redo, JSON, Markdown and annotated PDF export.
+- Draw on original PDF or image pages with Pen, Pencil, Highlighter or Marker. Pen and Pencil use pressure if the device reports it. Other tools include line, arrow, rectangle, ellipse, callout and sticky note. Pick a color and thickness, drag on a page, then tap the checkmark to resume navigation. The eraser removes a drawing by touch. Notes can also be removed in the notes panel.
+- **Export annotated PDF** creates a separate copy. Highlights, underlines, strikeouts and sticky notes use PDF annotation objects. Strokes, shapes and callouts are embedded as transparent artwork. Bookmarks and passages without reliable coordinates are included as page notes. PDF export requires an unencrypted PDF that fits in device memory. It may invalidate digital signatures on the copy. Keep the original and export JSON for editable annotation data.
+
 ## Format limits
 
 | Input | Reading experience |
@@ -35,13 +47,13 @@ The Android shell’s default PDF reader destination is `/read`. The dedicated e
 | Markdown, HTML, TXT, CSV, TSV | Inert reading blocks, code or plain text. UTF-8 or UTF-16 with a byte order mark. Remote resources are discarded. |
 | CBZ, JPG, PNG, WebP | Image pages with natural filename order for comics. Choose Manga for right-to-left spreads. |
 
-Files are capped at 128 MB and 3,000 pages. Plain text and markup have a 4 MB limit. ZIP-derived formats use classic ZIP, up to 4,000 entries, 32 MB per entry, 160 MB total expansion and 24 MB of markup. Images are limited to 30 megapixels. Device memory can impose lower practical limits. Search lists up to 2,000 matches and progressively indexes up to 16 million PDF characters. OCR reads one selected scan at a time in English, Hindi or Telugu. Compare recognized text with the original, especially for low confidence. OCR text is held in memory and needs to be regenerated to restore its highlights.
+The Reader accepts files through 500 MB (500 × 1,024 × 1,024 bytes) and up to 3,000 pages. It reads PDFs larger than 32 MB through local byte ranges. PDF export requires more memory than viewing. Plain text and markup have a 4 MB limit. ZIP-derived formats use classic ZIP, up to 4,000 entries, 32 MB per entry, 160 MB total expansion and 24 MB of markup. Images are limited to 30 megapixels, 30 MB and 16,000 pixels per side. Device memory can impose lower practical limits. Search lists up to 2,000 matches and progressively indexes up to 16 million PDF characters. OCR reads one selected scan at a time in English, Hindi or Telugu. Compare recognized text with the original, especially for low confidence. OCR text is held in memory and needs to be regenerated to restore its highlights.
 
 ## Privacy and offline use
 
 The page excludes ad slots and third-party network destinations. PDF.js and OCR workers, language models, UI fonts and libraries are hosted on the same origin. The reader constructs text elements from parsed blocks. It never mounts imported HTML, styles or scripts. Following a PDF web link explicitly leaves the app.
 
-The source file stays in memory unless saved. The homepage handoff briefly uses IndexedDB with a random single-use ticket and a three-minute expiry. The Reader database separates file copies, shelf metadata and reading state keyed by SHA-256. Progress and annotations, including selected quotes, are saved by default. Turn off **Remember progress and notes** for session-only reading. Existing entries remain until explicitly removed. IndexedDB is local browser storage, not an encrypted vault. Do not rely on it as the only copy.
+The source file stays in memory unless saved. The homepage handoff briefly uses IndexedDB with a random single-use ticket and a three-minute expiry. The Reader database separates file copies, shelf metadata and reading state keyed by SHA-256. For newly supported files over 128 MB, the identifier covers the file length and ordered SHA-256 digests of all 8 MB chunks. Progress and annotations, including selected quotes, are saved by default. Turn off **Remember progress and notes** for session-only reading. Existing entries remain until explicitly removed. IndexedDB is local browser storage, not an encrypted vault. Do not rely on it as the only copy.
 
 On the production host, install PDF Studio using the browser menu when available. Once the service worker is active, use **Privacy & offline → Prepare for offline reading**. Open the intended document and any required OCR language once online. Reopen `/read` with the original local file or a retained book. Storage eviction and browser restrictions can remove offline assets. Clearing the extra bundle leaves shared caches and reading records alone.
 
@@ -50,4 +62,5 @@ On the production host, install PDF Studio using the browser menu when available
 1. Run `npm ci`, `npm run lint` and `npm run build`. The build includes `node --experimental-strip-types checks/verify-reading-room.mjs` and prepares the public Reader page.
 2. With Playwright Python and Chromium installed, run `python checks/verify-reading-room-browser.py http://localhost:5173` against the dev server. Set `CHROMIUM_PATH` for a system browser. The check uses synthetic documents, verifies local exports, scroll and resume, tests narrow controls and inspects outgoing requests.
 3. After deployment, check the live canonical URL, a homepage handoff in two tabs, and an offline reload with the production service worker. Test OS voices and fullscreen on physical Android and iOS devices before claiming device compatibility.
-4. Future work includes precise EPUB CFI positions, fixed-layout EPUB, drawing annotations, dictionary packs, broader OCR language coverage and device performance profiling. Keep each addition behind format and capability checks.
+4. For Phase 2, install Python Playwright and PyMuPDF, then run `python checks/verify-reader-phase-two.py http://localhost:5173`. Add `--large` for the optional 500 MB size boundary test. The fixture has one readable page and a large padding stream. This tests file size independently from rendering complexity.
+5. Future work includes precise EPUB CFI positions, fixed-layout EPUB, dictionary packs, broader OCR language coverage and device performance profiling. Keep each addition behind format and capability checks.

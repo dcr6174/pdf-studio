@@ -20,6 +20,7 @@ type Props = {
   selected: string;
   choose: (id: string) => void;
   remove: (id: string) => void;
+  rename: (id: string, title: string) => void;
   pick: () => void;
   save: (book: Book) => void;
   saved: (id: string) => boolean;
@@ -29,7 +30,24 @@ type Props = {
   night: boolean;
 };
 
-export function Desk({ tabs, selected, choose, remove, pick, save, saved, s, change, tell, night }: Props) {
+export function Desk({
+  tabs,
+  selected,
+  choose,
+  remove,
+  rename,
+  pick,
+  save,
+  saved,
+  s,
+  change,
+  tell,
+  night,
+}: Props) {
+  const tabName = (book: Book) =>
+    tabs.some((t) => t.book !== book && t.book.title === book.title)
+      ? book.file.name.replace(/\.[^.]+$/, '') || book.title
+      : book.title;
   const primary = tabs.find((t) => t.book.id === selected) ?? tabs[0];
   const [other, setOther] = useState('');
   const [linked, setLinked] = useState(false);
@@ -78,16 +96,20 @@ export function Desk({ tabs, selected, choose, remove, pick, save, saved, s, cha
         <div className="rr-switcher">
           <div className="rr-tabs" ref={strip} role="navigation" aria-label="Open documents">
             {tabs.map(({ book }) => (
-              <div className="rr-tab" key={book.id} data-open={book === primary.book || book === second?.book}>
+              <div
+                className="rr-tab"
+                key={book.id}
+                data-open={book === primary.book || book === second?.book}
+              >
                 <button
                   title={book.title}
                   aria-current={book === current.book ? 'page' : undefined}
                   onClick={() => select(book.id)}
                 >
                   <FileText />
-                  <span>{book.title}</span>
+                  <span>{tabName(book)}</span>
                 </button>
-                <Icon label={'Close ' + book.title} action={() => close(book.id)}>
+                <Icon label={'Close ' + tabName(book)} action={() => close(book.id)}>
                   <X />
                 </Icon>
               </div>
@@ -144,6 +166,7 @@ export function Desk({ tabs, selected, choose, remove, pick, save, saved, s, cha
             >
               <Workspace
                 book={book}
+                rename={(name) => rename(book.id, name)}
                 start={tab.start}
                 tab={tab}
                 activePane={current === tab}
