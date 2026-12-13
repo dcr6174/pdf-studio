@@ -25,6 +25,9 @@
 [data-tool=merge] .merge-card-actions button:last-child{margin-left:auto;font-size:.83rem;padding:6px 12px;color:var(--primary)}
 [data-tool=merge] .merge-inline-pages{display:grid;gap:12px;border-top:1px solid var(--border);padding-top:14px;margin-top:8px}
 [data-tool=merge] .merge-inline-page{display:flex;flex-wrap:wrap;align-items:center;gap:8px;font-size:.8rem}
+[data-tool=merge] .merge-page-label{display:grid;gap:3px;min-width:0;line-height:1.25}
+[data-tool=merge] .merge-page-label b{font-weight:720}
+[data-tool=merge] .merge-page-label small{color:var(--muted);font-size:.75rem}
 [data-tool=merge] .merge-page-thumb{width:40px;height:54px;overflow:hidden;display:flex;justify-content:center}
 [data-tool=merge] .merge-inline-page>div:last-child{display:flex;width:100%;justify-content:space-between;background:var(--soft);border-radius:10px}
 [data-tool=merge] .action-bar{position:sticky;bottom:12px;border:1px solid var(--border);border-radius:16px;background:var(--card);padding:14px 18px;margin-top:24px;box-shadow:0 8px 30px #0001;z-index:20}

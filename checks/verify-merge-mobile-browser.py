@@ -93,7 +93,24 @@ with TemporaryDirectory() as tmp, sync_playwright() as p:
             expect(names).to_have_text([b, a])
         alpha = cards.filter(has_text=a)
         alpha.get_by_role('button', name='Edit pages', exact=True).click()
-        alpha.get_by_role('button', name=f'Remove page 2 from {a}', exact=True).click()
+        source = alpha.locator('.merge-page-label b')
+        output_order = alpha.locator('.merge-page-label small')
+        expect(source).to_have_text(['Source page 1', 'Source page 2', 'Source page 3'])
+        expect(output_order).to_have_text(['Output page 3', 'Output page 4', 'Output page 5'])
+        alpha.get_by_role('button', name=f'Remove source page 2 from {a}', exact=True).click()
+        expect(source).to_have_text(['Source page 1', 'Source page 3'])
+        expect(output_order).to_have_text(['Output page 3', 'Output page 4'])
+        expect(alpha.get_by_role('button', name=f'Remove source page 2 from {a}', exact=True)).to_have_count(0)
+        expect(alpha.get_by_role('button', name=f'Remove source page 3 from {a}', exact=True)).to_be_visible()
+        alpha.get_by_role('button', name=f'Rotate source page 3 in {a}', exact=True).click()
+        alpha.get_by_role('button', name=f'Move source page 3 earlier in {a}', exact=True).click()
+        expect(source).to_have_text(['Source page 3', 'Source page 1'])
+        expect(output_order).to_have_text(['Output page 3', 'Output page 4'])
+        expect(alpha.get_by_role('button', name=f'Move source page 3 earlier in {a}', exact=True)).to_be_disabled()
+        assert not alpha.evaluate("el=>el.scrollWidth>el.clientWidth+1")
+        shot = os.environ.get('MERGE_SOURCE_PROOF')
+        if shot:
+            alpha.locator('.merge-inline-pages').screenshot(path=str(Path(shot) / f'merge-pages-{width}.png'),animations='disabled')
         if mobile:
             expect(summary).to_contain_text('2 files · 4 pages in output')
         alpha.get_by_role('button', name='Close pages', exact=True).click()
@@ -103,9 +120,9 @@ with TemporaryDirectory() as tmp, sync_playwright() as p:
         with page.expect_download() as saved:
             result.click()
         with fitz.open(saved.value.path()) as output:
-            assert [item.get_text().strip() for item in output] == [
-                'Bravo one', 'Bravo two', 'Alpha one', 'Alpha three']
+            assert [item.get_text().strip() for item in output] == ['Bravo one', 'Bravo two', 'Alpha three', 'Alpha one']
+            assert [item.rotation for item in output] == [0, 0, 90, 0]
         assert not writes, writes
-        print(f'PASS {width}px: reordered files, removed one page, reopened exact four-page PDF')
+        print(f'PASS {width}px: source labels survived removal/reorder and reopened PDF has exact order and rotation',flush=True)
         page.close()
     browser.close()
