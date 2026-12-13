@@ -2,6 +2,9 @@ import { Fragment, memo, useEffect, useRef, useState } from 'react';
 import type { Book, Hit, Leaf, Mark } from '@/lib/reading/model';
 import { safeLink } from '@/lib/page-geometry';
 import { acquireReaderRender } from '@/lib/reader-render-queue';
+import { Drawing, type DrawProps } from './Drawing';
+import { Figures } from './Figures';
+import { readingSpan } from '@/lib/reading/search';
 import { sharpen } from './detail';
 import BrowserImage from '@/components/browser-image';
 
@@ -23,7 +26,14 @@ export function selectionHit(root: HTMLElement) {
   return { page: Number(content.dataset.words), start, end, quote: range.toString() };
 }
 
-type Paint = { start: number; end: number; color: string; line?: boolean; active?: boolean };
+type Paint = {
+  start: number;
+  end: number;
+  color: string;
+  line?: boolean;
+  strike?: boolean;
+  active?: boolean;
+};
 function paint(host: HTMLElement, layer: HTMLElement, regions: Paint[], reveal: boolean) {
   const words = host.querySelector('[data-words]');
   layer.replaceChildren();
@@ -49,9 +59,9 @@ function paint(host: HTMLElement, layer: HTMLElement, regions: Paint[], reveal: 
       const piece = document.createElement('span');
       Object.assign(piece.style, {
         left: rect.left - box.left + 'px',
-        top: rect.top - box.top + 'px',
+        top: rect.top - box.top + (region.strike ? rect.height * 0.5 : 0) + 'px',
         width: rect.width + 'px',
-        height: rect.height + 'px',
+        height: (region.strike ? 0 : rect.height) + 'px',
         background: region.line ? 'transparent' : region.color,
         opacity: region.line ? '1' : '.4',
         borderBottom: region.line ? '2px solid ' + region.color : '',
@@ -64,7 +74,7 @@ function paint(host: HTMLElement, layer: HTMLElement, regions: Paint[], reveal: 
   if (target && reveal) target.scrollIntoView({ block: 'center', inline: 'nearest', behavior: 'instant' });
 }
 
-type Props = {
+type Props = DrawProps & {
   current: boolean;
   book: Book;
   leaf: Leaf;
@@ -77,6 +87,9 @@ type Props = {
 };
 export const Surface = memo(function Surface({
   current,
+  brush,
+  onInk,
+  editPin,
   book,
   leaf,
   page,
@@ -236,11 +249,23 @@ export const Surface = memo(function Surface({
     }
     const regions: Paint[] = marks
       .filter((m) => m.page === page && m.quote && leaf.text.slice(m.start, m.end) === m.quote)
-      .map((m) => ({ ...m, line: m.kind === 'underline' }));
-    for (const hit of hits) if (hit.page === page && hit !== active) regions.push({ ...hit, color: '#ffd254' });
+      .map((m) => ({
+        ...m,
+        line: m.kind === 'underline' || m.kind === 'strikethrough',
+        strike: m.kind === 'strikethrough',
+      }));
+    for (const hit of hits)
+      if (hit.page === page && hit !== active) regions.push({ ...hit, color: '#ffd254' });
     if (active && active.page === page) regions.push({ ...active, color: '#fcab32', active: true });
     const draw = () => {
-      paint(el, layer, regions, active !== previous.current);
+      paint(
+        el,
+        layer,
+        !original && leaf.clean !== undefined
+          ? regions.map((r) => ({ ...r, ...readingSpan(leaf, r.start, r.end) }))
+          : regions,
+        active !== previous.current,
+      );
       if (layer.childElementCount) previous.current = active;
     };
     const observer = new ResizeObserver(draw);
@@ -252,6 +277,11 @@ export const Surface = memo(function Surface({
       el.removeEventListener('paintmarks', draw);
     };
   }, [marks, hits, active, visible, page, leaf, original]);
+  const reading = leaf.clean ?? leaf.text;
+  const caption =
+    !original && pdf ? /\b(?:fig(?:ure)?|diagram|chart)\.?\s*\d[^\n]{0,150}(?:\n|$)/i.exec(reading) : null;
+  const cut = caption ? caption.index + caption[0].length : reading.length;
+  const figure = !original && pdf ? <Figures pdf={pdf} n={page} text={leaf.text} visible={visible} /> : null;
   return (
     <article
       ref={host}
@@ -284,9 +314,17 @@ export const Surface = memo(function Surface({
               );
             })
           ) : (
-            <p>{leaf.text}</p>
+            <>
+              <p>{reading.slice(0, cut)}</p>
+              {figure}
+              {cut < reading.length && <p>{reading.slice(cut)}</p>}
+            </>
           )}
         </div>
+      )}
+
+      {visible && original && (brush || marks.some((m) => m.page === page && m.drawing)) && (
+        <Drawing page={page} marks={marks} brush={brush} onInk={onInk} editPin={editPin} />
       )}
       {failed && <p role="alert">This page could not be drawn. Try reading view or the next page.</p>}
       <div className="rr-ink" ref={ink} aria-hidden="true" />

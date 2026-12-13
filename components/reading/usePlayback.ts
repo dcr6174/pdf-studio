@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useRef, useState, type RefObject } from 'react';
-import { sentences } from '@/lib/reading/search';
+import { sentences, sourceSpan } from '@/lib/reading/search';
 import type { Hit, Leaf, Settings } from '@/lib/reading/model';
 
 export function useScroll(view: RefObject<HTMLDivElement | null>, s: Settings) {
@@ -77,7 +77,12 @@ export function useScroll(view: RefObject<HTMLDivElement | null>, s: Settings) {
 }
 
 type Cursor = { page: number; sentence: number };
-export function useNarration(pages: Leaf[], s: Settings, go: (page: number) => void, tell: (m: string) => void) {
+export function useNarration(
+  pages: Leaf[],
+  s: Settings,
+  go: (page: number) => void,
+  tell: (m: string) => void,
+) {
   const [voices, setVoices] = useState<SpeechSynthesisVoice[]>([]),
     [state, setState] = useState<'idle' | 'reading' | 'paused'>('idle');
   const [speaking, setSpeaking] = useState<Hit>(),
@@ -134,11 +139,11 @@ export function useNarration(pages: Leaf[], s: Settings, go: (page: number) => v
         return;
       }
       let { page, sentence } = position;
-      let parts = sentences(pages[page]?.text ?? '');
+      let parts = sentences(pages[page]?.clean ?? pages[page]?.text ?? '');
       while (page < pages.length && sentence >= parts.length) {
         page++;
         sentence = 0;
-        parts = sentences(pages[page]?.text ?? '');
+        parts = sentences(pages[page]?.clean ?? pages[page]?.text ?? '');
       }
       if (page >= pages.length) {
         stop();
@@ -164,7 +169,7 @@ export function useNarration(pages: Leaf[], s: Settings, go: (page: number) => v
         }
       };
       if (sentence === 0 || page !== position.page) go(page);
-      setSpeaking({ page, start: part.start, end: part.end });
+      setSpeaking({ page, ...sourceSpan(pages[page], part.start, part.end) });
       setState('reading');
       owns.current = true;
       speech.speak(utterance);
@@ -182,7 +187,10 @@ export function useNarration(pages: Leaf[], s: Settings, go: (page: number) => v
   function skip(direction: number) {
     const { page, sentence } = cursor.current;
     if (direction < 0 && !sentence && page > 0)
-      play({ page: page - 1, sentence: Math.max(0, sentences(pages[page - 1].text).length - 1) });
+      play({
+        page: page - 1,
+        sentence: Math.max(0, sentences(pages[page - 1].clean ?? pages[page - 1].text).length - 1),
+      });
     else play({ page, sentence: Math.max(0, sentence + direction) });
   }
   return { voices, speaking, state, toggle, skip, stop, sleep, setSleep };

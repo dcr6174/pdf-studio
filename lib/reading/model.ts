@@ -1,7 +1,17 @@
 import type { PDFDocumentProxy } from 'pdfjs-dist';
 
 export type Block = { kind: 'p' | 'h2' | 'pre' | 'blockquote' | 'li' | 'image'; text: string; src?: string };
-export type Leaf = { label: string; blocks: Block[]; text: string; ratio?: number; image?: string };
+export type Leaf = {
+  label: string;
+  blocks: Block[];
+  text: string;
+  ratio?: number;
+  image?: string;
+  clean?: string;
+  joins?: number[];
+  chapter?: string;
+  depth?: number;
+};
 export type Book = {
   id: string;
   file: File;
@@ -16,9 +26,24 @@ export type Book = {
 };
 export type Location = { page: number; fraction: number };
 export type Hit = { page: number; start: number; end: number };
+export type Point = { x: number; y: number; pressure: number };
+export type DrawingTool =
+  | 'Pen'
+  | 'Pencil'
+  | 'Marker'
+  | 'Highlighter'
+  | 'Line'
+  | 'Arrow'
+  | 'Rectangle'
+  | 'Ellipse'
+  | 'Callout'
+  | 'Sticky note'
+  | 'Eraser';
+export type Brush = { tool: DrawingTool; color: string; width: number };
 export type Mark = Hit & {
+  drawing?: { tool: DrawingTool; points: Point[]; width: number };
   id: string;
-  kind: 'bookmark' | 'note' | 'highlight' | 'underline';
+  kind: 'bookmark' | 'note' | 'highlight' | 'underline' | 'strikethrough' | 'drawing';
   color: string;
   quote: string;
   note: string;
@@ -31,6 +56,10 @@ export type RecordData = Location & {
   zoom: number;
   layout: Layout;
   reflow: boolean;
+  title?: string;
+  phone?: boolean;
+  desktopView?: { layout: Layout; zoom: number };
+  phoneView?: { layout: Layout; zoom: number };
   version: 1;
   updated: number;
 };

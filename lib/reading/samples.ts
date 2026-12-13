@@ -83,3 +83,29 @@ export function sampleFile(index: number) {
   const story = samples[index];
   return new File(['# ' + story.title + '\n\n' + story.body], story.title + '.md', { type: 'text/markdown' });
 }
+
+export const comics = [
+  {
+    title: 'Tide Call',
+    slug: 'tide-call',
+    genre: 'Sea adventure',
+    alt: 'A sailor asks for a light and a school of glowing fish guides the fleet home.',
+  },
+  {
+    title: 'Moon Run',
+    slug: 'moon-run',
+    genre: 'Ninja courier',
+    alt: 'A rooftop courier races across the village to share warm dumplings with a family of cats.',
+  },
+  {
+    title: 'Sun Fist',
+    slug: 'sun-fist',
+    genre: 'Martial arts',
+    alt: 'A martial artist learns to direct her power around a delicate dandelion.',
+  },
+];
+export async function comicFile(item: (typeof comics)[number]) {
+  const response = await fetch('/reader/' + item.slug + '.webp');
+  if (!response.ok) throw Error('Comic unavailable');
+  return new File([await response.blob()], item.title + '.webp', { type: 'image/webp' });
+}

@@ -1,4 +1,6 @@
 import type { Book, Leaf } from './model';
+import { cleanLines } from './search';
+import { sha256 } from '@noble/hashes/sha2.js';
 import { readerExtensions, pictures, MB } from './formats';
 import { leaf, markup, paginate, paragraphs, picture } from './content';
 
@@ -6,14 +8,48 @@ export async function openBook(
   file: File,
   signal: AbortSignal,
   password: (retry: boolean, accept: (s: string) => void) => void,
+  report?: (percent: number) => void,
 ): Promise<Book> {
   const format = file.name.split('.').at(-1)?.toLowerCase() ?? '';
   if (!readerExtensions.includes(format))
     throw Error('Unsupported format. Try a PDF, unencrypted EPUB, DOCX, text file or CBZ.');
-  if (!file.size || file.size > 128 * MB) throw Error('Choose a non-empty file up to 128 MB.');
-  const bytes = new Uint8Array(await file.arrayBuffer());
-  const hash = await crypto.subtle.digest('SHA-256', bytes);
-  const id = Array.from(new Uint8Array(hash), (n) => n.toString(16).padStart(2, '0')).join('');
+  if (!file.size || file.size > 500 * MB) throw Error('Choose a non-empty file up to 500 MB.');
+  const largePDF = format === 'pdf' && file.size > 32 * MB;
+  const chunk = MB;
+  // Check the signature before hashing and never materialize a large PDF on the UI thread.
+  const bytes = new Uint8Array(
+    await file.slice(0, largePDF ? chunk : Math.min(file.size, 32 * MB)).arrayBuffer(),
+  );
+  if (format === 'pdf' && !new TextDecoder('latin1').decode(bytes.subarray(0, 1024)).includes('%PDF-'))
+    throw Error('This file does not have a PDF header.');
+  if (pictures.test(file.name) && file.size > 30 * MB)
+    throw Error('Use an image up to 30 megapixels and 30 MB.');
+  if (
+    !['pdf', 'epub', 'cbz', 'docx', 'pptx', 'xlsx', 'odt'].includes(format) &&
+    !pictures.test(file.name) &&
+    file.size > 4 * MB
+  )
+    throw Error('Choose a plain text or markup file up to 4 MB.');
+  // Preserve existing library keys. For newly supported sizes, hash every
+  // fixed-size chunk with native Web Crypto and bind its size and order.
+  const digest = sha256.create();
+  if (file.size > 128 * MB) {
+    digest.update(new TextEncoder().encode('reader-8m-v1/' + file.size + '/'));
+    for (let at = 0; at < file.size; at += 8 * MB) {
+      signal.throwIfAborted();
+      const chunk = await file.slice(at, at + 8 * MB).arrayBuffer();
+      digest.update(new Uint8Array(await crypto.subtle.digest('SHA-256', chunk)));
+      if (!signal.aborted) report?.(Math.min(99, Math.floor((100 * (at + chunk.byteLength)) / file.size)));
+    }
+  } else {
+    digest.update(bytes);
+    for (let at = bytes.length; at < file.size; at += 2 * MB) {
+      signal.throwIfAborted();
+      digest.update(new Uint8Array(await file.slice(at, at + 2 * MB).arrayBuffer()));
+      if (!signal.aborted) report?.(Math.floor((100 * at) / file.size));
+    }
+  }
+  const id = Array.from(digest.digest(), (n) => n.toString(16).padStart(2, '0')).join('');
   const urls: string[] = [];
   const book: Book = {
     id,
@@ -31,12 +67,36 @@ export async function openBook(
   try {
     const magic = new TextDecoder('latin1').decode(bytes.subarray(0, 1024));
     if (format === 'pdf') {
-      if (!magic.includes('%PDF-')) throw Error('This file does not have a PDF header.');
       const pdfjs = await import('pdfjs-dist');
       signal.throwIfAborted();
       pdfjs.GlobalWorkerOptions.workerSrc = '/pdf.worker.min.mjs';
+      class FileRanges extends pdfjs.PDFDataRangeTransport {
+        private closed = false;
+        requestDataRange(begin: number, end: number) {
+          void file
+            .slice(begin, end)
+            .arrayBuffer()
+            .then((data) => {
+              if (!this.closed) this.onDataRange(begin, new Uint8Array(data));
+            })
+            .catch(() => {
+              if (!this.closed) this.onDataRange(begin, null);
+            });
+        }
+        abort() {
+          this.closed = true;
+        }
+      }
       const task = pdfjs.getDocument({
-        data: bytes,
+        ...(largePDF
+          ? {
+              range: new FileRanges(file.size, bytes, true),
+              length: file.size,
+              rangeChunkSize: chunk,
+              disableAutoFetch: true,
+              disableStream: true,
+            }
+          : { data: bytes }),
         cMapUrl: '/cmaps/',
         cMapPacked: true,
         standardFontDataUrl: '/standard_fonts/',
@@ -60,9 +120,16 @@ export async function openBook(
         signal.removeEventListener('abort', abort);
       }
       if (book.pdf.numPages > 3000) throw Error('Choose a PDF of up to 3,000 pages.');
+      const metadata = await book.pdf.getMetadata().catch(() => null);
+      const info = metadata?.info as { Title?: string; Author?: string } | undefined;
+      const title = typeof info?.Title === 'string' ? info.Title.trim() : '';
+      if (title && !/^(untitled|untitled document|document\d*)$/i.test(title))
+        book.title = title.slice(0, 200);
+      if (typeof info?.Author === 'string') book.author = info.Author.trim().slice(0, 160);
       const first = (await book.pdf.getPage(1)).getViewport({ scale: 1 });
       const ratio = first.width / first.height;
-      if (!Number.isFinite(ratio) || ratio < 0.05 || ratio > 20) throw Error('Unsupported PDF page dimensions.');
+      if (!Number.isFinite(ratio) || ratio < 0.05 || ratio > 20)
+        throw Error('Unsupported PDF page dimensions.');
       book.pages = Array.from({ length: book.pdf.numPages }, (_, i) => ({
         ...leaf('Page ' + (i + 1), []),
         ratio,
@@ -112,6 +179,44 @@ export async function openBook(
   }
 }
 
+// Use the same source offsets for selection, notes and search in both views.
+export async function readLeaf(book: Book, i: number) {
+  const page = await book.pdf!.getPage(i + 1);
+  const view = page.getViewport({ scale: 1 });
+  const content = await page.getTextContent();
+  const lines: string[] = [];
+  const paragraphs = new Set<number>();
+  let length = 0,
+    lastY: number | undefined,
+    lastSize = 0;
+  for (const part of content.items) {
+    if (!('str' in part)) continue;
+    if (part.str.trim() && lastY !== undefined && lines.at(-1)?.endsWith('\n')) {
+      const gap = Math.abs(part.transform[5] - lastY);
+      if (
+        gap > Math.max(lastSize, part.height) * 1.65 ||
+        Math.abs(lastSize - part.height) > Math.max(2, lastSize * 0.2)
+      )
+        paragraphs.add(length - 1);
+    }
+    const str = part.str + (part.hasEOL ? '\n' : '');
+    lines.push(str);
+    length += str.length;
+    if (part.str.trim()) {
+      lastY = part.transform[5];
+      lastSize = part.height;
+    }
+  }
+  const text = lines.join(''),
+    ratio = view.width / view.height;
+  return {
+    ...book.pages[i],
+    text,
+    ...cleanLines(text, paragraphs),
+    ratio: ratio >= 0.05 && ratio <= 20 ? ratio : 1,
+  };
+}
+
 export async function indexPDF(
   book: Book,
   signal: AbortSignal,
@@ -123,14 +228,10 @@ export async function indexPDF(
   for (let i = book.indexed ?? 0; i < book.pages.length; i++) {
     signal.throwIfAborted();
     try {
-      const page = await book.pdf.getPage(i + 1),
-        view = page.getViewport({ scale: 1 });
-      const content = await page.getTextContent();
-      const text = content.items.map((t) => ('str' in t ? t.str + (t.hasEOL ? '\n' : '') : '')).join('');
-      size += text.length;
+      const result = book.pages[i].clean !== undefined ? book.pages[i] : await readLeaf(book, i);
+      size += result.text.length;
       if (size > 16000000) break;
-      const ratio = view.width / view.height;
-      batch.set(i, { ...book.pages[i], text, ratio: ratio >= 0.05 && ratio <= 20 ? ratio : 1 });
+      batch.set(i, result);
     } catch {
       /* Keep scanned pages available to OCR even when the text stream fails. */
     }

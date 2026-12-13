@@ -100,7 +100,49 @@ export async function archive(file: File, format: string, urls: string[], signal
     const doc = await xml(opf);
     title = all(doc, 'title')[0]?.textContent ?? '';
     author = all(doc, 'creator')[0]?.textContent ?? '';
-    const items = new Map(all(doc, 'item').map((el) => [el.id, resolveLocal(opf, el.getAttribute('href') ?? '')]));
+    const items = new Map(
+      all(doc, 'item').map((el) => [el.id, resolveLocal(opf, el.getAttribute('href') ?? '')]),
+    );
+    const navNames = new Map<string, { name: string; depth: number }>();
+    const navItem = all(doc, 'item').find((el) =>
+      el.getAttribute('properties')?.split(/\s+/).includes('nav'),
+    );
+    const tocPath =
+      items.get(navItem?.id ?? '') ||
+      items.get(all(doc, 'spine')[0]?.getAttribute('toc') ?? '') ||
+      items.get(
+        all(doc, 'item').find((el) => el.getAttribute('media-type') === 'application/x-dtbncx+xml')?.id ?? '',
+      );
+    if (tocPath && sizes.has(tocPath)) {
+      try {
+        const raw = (await text(tocPath)).replace(/<!DOCTYPE[^>]*>/i, '');
+        if (!/<!ENTITY/i.test(raw)) {
+          const tree = new DOMParser().parseFromString(raw, 'application/xml');
+          const toc =
+            all(tree, 'nav').find((n) => attr(n, 'type') === 'toc' || n.getAttribute('role') === 'doc-toc') ??
+            all(tree, 'navMap')[0] ??
+            all(tree, 'nav')[0];
+          if (toc)
+            for (const el of [...all(toc, 'a'), ...all(toc, 'navPoint')]) {
+              const link = el.getAttribute('href') || all(el, 'content')[0]?.getAttribute('src') || '';
+              const name = (el.localName === 'a' ? el : all(el, 'navLabel')[0])?.textContent
+                ?.replace(/\s+/g, ' ')
+                .trim();
+              const target = resolveLocal(tocPath, link);
+              let depth = 0;
+              for (let node = el.parentElement; node && node !== toc; node = node.parentElement)
+                if (['ol', 'navPoint'].includes(node.localName)) depth++;
+              if (name && target && !navNames.has(target))
+                navNames.set(target, {
+                  name: name.slice(0, 140),
+                  depth: Math.max(0, Math.min(3, depth - (el.localName === 'a' ? 1 : 0))),
+                });
+            }
+        }
+      } catch {
+        /* A missing navigation resource need not prevent reading the spine. */
+      }
+    }
     if (all(doc, 'itemref').length > 3000) throw Error('Choose an EPUB with fewer sections.');
     for (const part of all(doc, 'itemref')) {
       const path = items.get(part.getAttribute('idref') ?? '');
@@ -111,6 +153,11 @@ export async function archive(file: File, format: string, urls: string[], signal
       chapter.forEach((p, i) => {
         if (/^Section \d+$/.test(p.label)) p.label = 'Section ' + (pages.length + i + 1);
       });
+      if (chapter[0]) {
+        const info = navNames.get(path);
+        chapter[0].chapter = info?.name || blocks.find((b) => b.kind === 'h2')?.text.slice(0, 140);
+        chapter[0].depth = info?.depth ?? 0;
+      }
       pages.push(...chapter);
     }
   } else if (format === 'docx' || format === 'odt') {
