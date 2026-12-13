@@ -106,6 +106,16 @@ def run(browser):
     expect(page.locator(".rr-raster canvas").first).to_be_visible()
     expect(page.locator(".reader-text-layer span").first).to_be_visible()
     assert page.locator(".rr-dock").bounding_box()["width"] <= 320
+    # PDF.js can add another font measurement canvas for each language.
+    # The default 300 x 150 box must never make the outer page scroll.
+    assert page.evaluate("""() => {
+        const probe = document.createElement('canvas');
+        probe.className = 'hiddenCanvasElement';
+        document.body.append(probe);
+        const fits = probe.offsetHeight === 0 && document.documentElement.scrollHeight <= innerHeight;
+        probe.remove();
+        return fits;
+    }""")
     # Change presentation twice. A PDF.js cleanup used to delete React's text nodes.
     for _ in range(2):
         click("Appearance")
@@ -156,6 +166,8 @@ def run(browser):
     click("Contents")
     page.get_by_label("Page number").fill("9")
     click("Go")
+    expect(page.locator(".rr-location")).to_have_text(["9 of 120", "9 of 120"])
+    page.screenshot(full_page=True)
     expect(page.locator(".rr-location")).to_have_text(["9 of 120", "9 of 120"])
     click("Unlink scrolling")
     click("Next page")

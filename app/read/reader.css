@@ -793,6 +793,12 @@
   }
 }
 
+/* PDF.js attaches font measurement canvases directly to the document body.
+   Keep them out of the page layout, particularly when two PDFs use different languages. */
+body > canvas.hiddenCanvasElement {
+  display: none;
+}
+
 /* The scrolling element is also the containing block for page offsets. */
 .rr-work {
   position: fixed;
