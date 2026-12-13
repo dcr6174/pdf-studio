@@ -7,7 +7,7 @@ async function bounded(file:File){
 }
 const ascii=(b:Uint8Array,at:number)=>String.fromCharCode(...b.subarray(at,at+4));
 const jpegError=()=>Error('Choose a complete baseline, extended sequential, or progressive JPEG.');
-export async function jpegEncoding(file:File,{rejectApp1=false}:{rejectApp1?:boolean}={}){
+export async function jpegEncoding(file:File,{rejectApp1=false,visitApp2}:{rejectApp1?:boolean;visitApp2?:(payload:Uint8Array)=>void}={}){
  const b=await bounded(file),v=new DataView(b.buffer);
  if(b.length<4||b[0]!==255||b[1]!==216)throw jpegError();
  let at=2,scans=0,inScan=false,ended=false,markers=0;
@@ -35,6 +35,7 @@ export async function jpegEncoding(file:File,{rejectApp1=false}:{rejectApp1?:boo
   if(rejectApp1&&marker===225)throw Error('Choose a JPEG without APP1 metadata (such as EXIF or XMP) to measure the stored grid.');
   const len=v.getUint16(at),d=at+2;
   if(len<2||at+len>b.length)throw jpegError();
+  if(marker===226&&visitApp2)visitApp2(b.subarray(d,at+len));
   if(marker>=192&&marker<=207&&![196,200,204].includes(marker)){
    if(![192,193,194].includes(marker)||frame||len<11)throw jpegError();
    const height=v.getUint16(d+1),width=v.getUint16(d+3),count=b[d+5],precision=b[d];

@@ -339,7 +339,7 @@ https://toolsadda.com/png-to-jpg	/lab/png-to-jpg	slug-match-needs-review
 https://toolsadda.com/png-to-pdf	/tools/png-to-pdf	slug-match-needs-review
 https://toolsadda.com/png-to-webp		needs-review
 https://toolsadda.com/power-converter		needs-review
-https://toolsadda.com/powerpoint-to-pdf		needs-review
+https://toolsadda.com/powerpoint-to-pdf	/utilities/pptx-text-to-pdf	partially-matched-live
 https://toolsadda.com/pressure-converter		needs-review
 https://toolsadda.com/privacy-policy-generator		needs-review
 https://toolsadda.com/probability-calculator		needs-review
@@ -427,7 +427,7 @@ https://toolsadda.com/whois-domain-lookup		needs-review
 https://toolsadda.com/word-counter	/utilities/word-counter	slug-match-needs-review
 https://toolsadda.com/word-to-html		needs-review
 https://toolsadda.com/word-to-number-converter	/utilities/english-words-to-number	partially-matched-staged
-https://toolsadda.com/word-to-odt		needs-review
+https://toolsadda.com/word-to-odt	/utilities/docx-to-editable-odt	partially-matched-staged
 https://toolsadda.com/word-to-pdf	/tools/word-to-pdf	slug-match-needs-review
 https://toolsadda.com/wordpress-theme-detector		needs-review
 https://toolsadda.com/xml-sitemap-generator	/utilities/xml-sitemap-generator	slug-match-needs-review

@@ -240,3 +240,19 @@ word cards with optional free centre and A4 or Letter PDF export. Numeric
 and picture presets, batch PNG ZIP and the generator's integrated caller
 are not matched by that page. Neither existing page counts as a Batch 43
 addition.
+
+
+Batch 44 checked an existing partial ToolAdda overlap. [PowerPoint text to
+PDF](/utilities/pptx-text-to-pdf) extracts searchable slide text in order
+and reflows it into PDF pages, without slide graphics or original layout.
+It uses a smaller local file limit and does not promise one page per
+slide or publication settings. [Simple PowerPoint slides to
+PDF](/utilities/pptx-visual-to-pdf) is a separate, already available
+renderer for basic blank-layout slides; its verified shapes and pictures
+do not imply full JellyKit fidelity for charts or complex designs.
+Both routes were already live and are not new additions.
+
+Batch 44 stages a partial ToolsAdda Word-to-ODT counterpart. The browser
+creates a new editable Writer file with supported body paragraphs, headings
+and flat lists; it does not copy Word layout, hyperlink targets, artwork or
+tables. Independent Writer reopening checked the scope on worked samples.

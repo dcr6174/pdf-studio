@@ -230,3 +230,18 @@ export function cleanSrtRollingPrefixes(source:string){
  }));
  return {text,changed,count:original.length};
 }
+
+/** Keep the first track's clock; move the second's first cue to a declared position. */
+export function appendSrtSegment(head:string,tail:string,placement:number){
+ if(!Number.isSafeInteger(placement)||placement<0||placement>maxTime)throw Error('Enter a whole millisecond placement from 0 to 35,999,999,999.');
+ const a=cues(head),b=cues(tail);
+ if(a.length+b.length>maxCues)throw Error('Use at most 10,000 combined cues.');
+ const ordered=(rows:Cue[])=>!rows.some((v,i)=>i>0&&v.start<rows[i-1].end);
+ if(!ordered(a)||!ordered(b))throw Error('Sort each segment and resolve its overlaps first.');
+ if(placement<a[a.length-1].end)throw Error('Start the second segment at or after the first segment ends.');
+ const delta=placement-b[0].start;
+ if(b[b.length-1].end+delta>maxTime)throw Error('The appended segment would exceed 9999:59:59,999.');
+ const text=output([...a.map(({start,end,settings,text})=>({start,end,settings,text})),...b.map(({start,end,settings,text})=>({start:start+delta,end:end+delta,settings,text}))].map((cue,i)=>
+  (i+1)+'\n'+stamp(cue.start)+' --> '+stamp(cue.end)+cue.settings+'\n'+cue.text));
+ return {text,first:a.length,second:b.length};
+}

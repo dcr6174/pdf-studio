@@ -1,0 +1,5 @@
+const assets={"review.vtt":"V0VCVlRUIFJldmlldyBleHBvcnQKCk5PVEUgUmVtb3ZlIHRoZSBkcmFmdCByb29tIG51bWJlcgpCb2FyZHJvb20gMTAKCmludHJvCjAwOjAwLjAwMCAtLT4gMDA6MDEuMDAwIGFsaWduOnN0YXJ0ClN0YXJ0IHRoZSB3YWxrdGhyb3VnaC4KCk5PVEUgQ2hlY2sgY29weQoKMDA6MDIuMDAwIC0tPiAwMDowMy4wMDAKTmV4dCB0b3BpYy4K","intro-a.srt":"MQowMDowMDowMCw1MDAgLS0+IDAwOjAwOjAxLDgwMApXZWxjb21lLgo=","intro-b.srt":"MQowMDowMDowMCwyNTAgLS0+IDAwOjAwOjAwLDc1MApPcGVuIHRoZSBmb3JtLgoKMgowMDowMDowMSwwMDAgLS0+IDAwOjAwOjAxLDUwMApDaG9vc2UgYSBuYW1lLgo=","loop.wav":"UklGRlwAAABXQVZFZm10IBAAAAABAAEAQB8AAIA+AAACABAAZGF0YTgAAABkAJz/yAA4/ywB1P6QAXD+AAAAAAAAAAAAAAAAAAAAAGQAnP/IADj/LAHU/pABcP4HAAcABwAHAA=="} as const;
+export function mediaB44Sample(which:'notes'|'append'|'repeat'){
+ const names=which==='notes'?['review.vtt'] as const:which==='append'?['intro-a.srt','intro-b.srt'] as const:['loop.wav'] as const;
+ return names.map(name=>new File([Uint8Array.from(atob(assets[name]),ch=>ch.charCodeAt(0))],name,{type:name.endsWith('.srt')?'application/x-subrip':name.endsWith('.vtt')?'text/vtt':'audio/wav'}));
+}

@@ -35,7 +35,7 @@ import {localDataGuides} from '../lib/local-data-guides.ts';
 import {csvPseudonymizerGuides} from '../lib/csv-pseudonymizer-guides.ts';
 import {indiaSalaryTax2026,everydayTools, everydayCategories, runEverydayTool, searchEverydayTools} from '../lib/everyday-tools.ts';
 import {PDF_TOOL_COUNT} from '../lib/tools.ts';
-assert.equal(everydayTools.length,1005,'registered utility inventory');
+assert.equal(everydayTools.length,1008,'registered utility inventory');
 assert.equal(new Set(everydayTools.map(t=>t.slug)).size,everydayTools.length,'unique utility routes');
 assert.equal(new Set(everydayTools.map(t=>t.description)).size,everydayTools.length,'distinct utility descriptions');
 assert.ok(PDF_TOOL_COUNT+everydayTools.length>=600,'combined PDF and utility catalogue reaches 600');
@@ -721,3 +721,5 @@ const defaultLines=JSON.parse(await runEverydayTool(defaultBingo.slug,defaultBin
 assert.equal(defaultLines.length,8,'catalog fallback is a complete 3 by 3 bingo card');
 assert.deepEqual(defaultLines.find(item=>item.line==='Row 2').missing,['Fern','Pine'],'catalog sample handles its free center');
 await import('./verify-practical-b43.mjs');
+
+await import('./verify-practical-b44.mjs');
