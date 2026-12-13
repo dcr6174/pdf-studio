@@ -27,7 +27,12 @@ def fixture():
     draw(102,270,"Maya",13,True)
     draw(139,270,"for more details.",13)
     doc.new_page().insert_text((54,120),"This page should remain unchanged.")
-    doc.new_page()
+    with fitz.open() as scan:
+        sample=scan.new_page(width=595,height=842)
+        sample.insert_text((54,112),"This page is a scan.",fontsize=20)
+        image=sample.get_pixmap(matrix=fitz.Matrix(2,2))
+        page=doc.new_page(width=595,height=842)
+        page.insert_image(page.rect,pixmap=image)
     doc.save(source)
     doc.close()
 
@@ -121,6 +126,22 @@ def test(browser, width):
                 assert text.index("Please bring")<text.index("You can collect")<text.index("The first session")
         page.get_by_label("Choose page",exact=True).select_option(label="3")
         expect(btn("Recognize text")).to_be_visible()
+        if width>=760:
+            # All outside requests are blocked. English recognition must use the on-site pack.
+            btn("Recognize text").click()
+            row=page.locator(".nt-scan-hit").first
+            expect(row).to_be_visible(timeout=45000)
+            row.click()
+            assert "scan" in field.input_value().lower()
+            field.fill("A new scan.")
+            btn("Apply change").click()
+            expect(page.locator(".native-notice")).to_contain_text("reconstructed",timeout=25000)
+            with page.expect_download() as download:
+                page.locator(".nt-download").click()
+            download.value.save_as(out/"scan-edited.pdf")
+            with fitz.open(out/"scan-edited.pdf") as pdf:
+                assert "A new scan." in pdf[2].get_text()
+                assert "Maya Venkataraman" in pdf[0].get_text()
         assert not errors, errors
         print("PASS text selection, formatting and export",width,flush=True)
     except Exception:

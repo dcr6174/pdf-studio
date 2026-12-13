@@ -9,12 +9,28 @@ export type OCROptions={language:string;scale:number;skipText:boolean;signal?:Ab
 export async function recognizePages(bytes:Uint8Array,indices:number[],options:OCROptions):Promise<OCRPage[]>{
  const {createWorker}=await import('tesseract.js');let worker:Awaited<ReturnType<typeof createWorker>>|undefined;
  let current=0;const results:OCRPage[]=[];const source=await renderer(bytes);
- const cancel=()=>{void worker?.terminate();};options.signal?.addEventListener('abort',cancel,{once:true});
+ // Share the reader's on-site language packs. Other languages retain the
+ // existing Tesseract language download. Only model data is requested.
+ const local=options.language.split('+').every(lang=>['eng','hin','tel','tam','kan','mal','spa','fra'].includes(lang));
+ let stop!:(error:Error)=>void;
+ const interrupted=new Promise<never>((_,reject)=>{stop=reject;});
+ void interrupted.catch(()=>{});
+ const cancel=()=>stop(new DOMException('Recognition cancelled.','AbortError'));
+ options.signal?.addEventListener('abort',cancel,{once:true});
  try{
-  worker=await createWorker(options.language,1,{...ocrWorkerOptions,logger:m=>{if(m.status==='recognizing text')options.progress?.(`Reading page ${current+1}: ${Math.round(m.progress*100)}%`);}});
+  options.signal?.throwIfAborted();
+  const starting=createWorker(options.language,1,{
+   ...ocrWorkerOptions,
+   ...(local?{langPath:location.origin+'/vendor/ocr'}:{}),
+   // A failed language download can call errorHandler without settling createWorker.
+   errorHandler:()=>stop(new Error('Recognition failed. Check the language and connection, then try again.')),
+   logger:m=>{if(!options.signal?.aborted&&m.status==='recognizing text')options.progress?.(`Reading page ${current+1}: ${Math.round(m.progress*100)}%`);}
+  });
+  try{worker=await Promise.race([starting,interrupted]);}
+  catch(error){void starting.then(w=>w.terminate()).catch(()=>{});throw error;}
   for(const index of indices){options.signal?.throwIfAborted();current=index;const page=await source.getPage(index+1);if(options.skipText){const text=await page.getTextContent();if(text.items.some(t=>'str' in t&&t.str.trim())){options.progress?.(`Skipped page ${index+1}: existing text`);continue;}}
    const viewport=page.getViewport({scale:1}),scale=Math.min(options.scale,Math.sqrt(16000000/(viewport.width*viewport.height))),canvas=await render(bytes,index,scale,undefined,0,options.signal);
-   try{const {data}=await worker.recognize(canvas,{}, {blocks:true});options.signal?.throwIfAborted();const rows:OCRRow[]=[];
+   try{const {data}=await Promise.race([worker.recognize(canvas,{}, {blocks:true}),interrupted]);options.signal?.throwIfAborted();const rows:OCRRow[]=[];
     for(const block of data.blocks??[])for(const paragraph of block.paragraphs)for(const line of paragraph.lines){if(!line.text.trim())continue;const b=line.bbox,h=(b.y1-b.y0)/scale;
      rows.push({id:`${index}-${rows.length}`,text:line.text.trim(),originalText:line.text.trim(),x:b.x0/scale,y:b.y0/scale,width:(b.x1-b.x0)/scale,height:h,size:Math.max(6,h/0.85),confidence:line.confidence,background:'#ffffff',rects:line.words.map(w=>({x:w.bbox.x0/scale-1,y:w.bbox.y0/scale-1,width:(w.bbox.x1-w.bbox.x0)/scale+2,height:(w.bbox.y1-w.bbox.y0)/scale+2}))});}
     results.push({index,width:viewport.width,height:viewport.height,image:canvas.toDataURL('image/png'),rows});
