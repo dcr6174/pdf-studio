@@ -11,6 +11,7 @@ import {
 } from 'react';
 import {
   ArrowLeft,
+  GraduationCap,
   History,
   ArrowRight,
   Columns2,
@@ -77,6 +78,7 @@ import type { Tab } from './Desk';
 import { usePinch } from './usePinch';
 import { useAmbience } from './useAmbience';
 import { Palette, initialBrush } from './Drawing';
+import { Study } from './Study';
 import { Studio } from './Studio';
 import { download } from '@/lib/reading/workspace';
 import type { Line } from '@/lib/reading/ocr';
@@ -105,6 +107,7 @@ type Props = {
 type Drawer =
   | 'Contents'
   | 'Studio tools'
+  | 'Private study'
   | 'Reading space'
   | 'Search'
   | 'Appearance'
@@ -192,6 +195,7 @@ export function Workspace({
     [future, redo] = useState<Mark[][]>([]);
   const [draft, edit] = useState<Mark>(),
     [color, selectColor] = useState(colors[0]);
+  const [study, studySelection] = useState<{ page: number; quote: string }>();
   const [selection, select] = useState<ReturnType<typeof selectionHit>>();
   const [query, setQuery] = useState(''),
     [exact, setExact] = useState(false),
@@ -209,7 +213,9 @@ export function Workspace({
   const pages = useMemo(
     () =>
       indexedPages.map((leaf, i) =>
-        recognized[i] !== undefined ? { ...leaf, text: recognized[i], ...cleanLines(recognized[i]) } : leaf,
+        recognized[i] !== undefined
+          ? { ...leaf, grid: undefined, text: recognized[i], ...cleanLines(recognized[i]) }
+          : leaf,
       ),
     [indexedPages, recognized],
   );
@@ -243,7 +249,7 @@ export function Workspace({
     }),
     [page, percent, marks, layout, zoom, reflow, start, phone, book.title, modes],
   );
-  const persist = useSave(book.id, record, s.remember, anchor, tell);
+  const persist = useSave(book.profile, book.id, record, s.remember, anchor, tell);
   // In-memory checkpoints also work when persistence is disabled.
   useLayoutEffect(
     () => () => {
@@ -373,6 +379,7 @@ export function Workspace({
     (name?: Drawer) => {
       pauseScroll();
       select(undefined);
+      if (name !== 'Private study') studySelection(undefined);
       setDrawer(name);
       if (name) setFocus(false);
       if (name === 'Search') setMatch(0);
@@ -1107,6 +1114,37 @@ export function Workspace({
         })}
       </>
     ),
+    'Private study': drawer === 'Private study' && (
+      <Study
+        book={book}
+        pages={pages}
+        marks={marks}
+        others={others}
+        page={study?.page ?? page}
+        quote={study?.quote ?? ''}
+        indexed={indexed}
+        pick={pick}
+        remember={s.remember}
+        chapters={
+          book.pdf
+            ? outline
+                .map((row) => ({ i: row.page! - 1, title: row.title }))
+                .filter((row) => row.i >= 0 && row.i < pages.length)
+                .sort((a, b) => a.i - b.i)
+            : chapters.length
+              ? chapters
+              : pages.flatMap((p, i) =>
+                  p.blocks.some((b) => b.kind === 'h2') ? [{ i, title: p.label }] : [],
+                )
+        }
+        go={(n) => {
+          if (scans[n] !== undefined) setReflow(true);
+          jump(n);
+          panel();
+        }}
+        ocr={() => panel('Recognize text')}
+      />
+    ),
     'Studio tools': drawer === 'Studio tools' && (
       <Studio
         book={book}
@@ -1119,6 +1157,7 @@ export function Workspace({
           jump(n);
           panel();
         }}
+        study={() => panel('Private study')}
         read={() => panel()}
         annotate={() => {
           if (fixed) startDrawing();
@@ -1484,6 +1523,10 @@ export function Workspace({
           value={s.remember}
           set={(remember) => change({ remember })}
         />
+        <button className="rr-soft rr-launch" onClick={() => panel('Private study')}>
+          <GraduationCap />
+          Private study
+        </button>
         <button className="rr-soft rr-launch" onClick={() => panel('Studio tools')}>
           <PanelsTopLeft />
           Studio tools
@@ -1593,6 +1636,7 @@ export function Workspace({
             <Icon label="Open in new tab" action={pick} className={others.length ? 'rr-hide-tabplus' : ''}>
               <PlusSquare />
             </Icon>
+            {tool('Private study', <GraduationCap />, 'rr-wide')}
             {tool('Studio tools', <PanelsTopLeft />, 'rr-wide')}
             {tool('Search', <Search />, 'rr-wide')}
             <Icon
@@ -1864,6 +1908,19 @@ export function Workspace({
           </Icon>
           <Icon label="Add note" action={() => add('note')}>
             <NotebookPen />
+          </Icon>
+          <Icon
+            label="Study selection"
+            action={() => {
+              studySelection({
+                page: selection.page,
+                quote: cleanLines(selection.quote).clean.slice(0, 3500),
+              });
+              window.getSelection()?.removeAllRanges();
+              panel('Private study');
+            }}
+          >
+            <GraduationCap />
           </Icon>
           <Icon
             label="Cancel selection"

@@ -67,3 +67,5 @@ assert.equal(route('https://example.com/reader/tide-call.webp'),undefined);
 const policy=await readFile('lib/security-headers.ts','utf8');
 assert(policy.includes("connect-src 'self' blob:; form-action 'none'"));
 console.log('PASS: Reader search and speech offsets, Unicode, file formats, ZIP paths, privacy and offline routing.');
+
+await import('./verify-reader-study.mjs');

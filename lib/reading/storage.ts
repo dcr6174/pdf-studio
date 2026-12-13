@@ -1,14 +1,16 @@
 import type { Book, RecordData, Stored } from './model';
 
+import { emptyJournal, thumbnail, type Journal } from './personal';
 const stores = ['shelf', 'files', 'reading'];
 type OpenStore = 'shelf' | 'files' | 'reading';
-async function transaction<T>(
+export async function transaction<T>(
+  profile: string,
   names: OpenStore[],
   mode: IDBTransactionMode,
   run: (tx: IDBTransaction) => IDBRequest<T> | void,
 ) {
   const db = await new Promise<IDBDatabase>((resolve, reject) => {
-    const request = indexedDB.open('pdf-studio-reader', 1);
+    const request = indexedDB.open('pdf-studio-reader' + profile, 1);
     request.onupgradeneeded = () => stores.forEach((name) => request.result.createObjectStore(name));
     request.onsuccess = () => resolve(request.result);
     request.onerror = () => reject(request.error);
@@ -18,37 +20,93 @@ async function transaction<T>(
     return await new Promise<T>((resolve, reject) => {
       const tx = db.transaction(names, mode);
       tx.onabort = () => reject(tx.error);
-      const request = run(tx);
+      let request: IDBRequest<T> | void;
+      try {
+        request = run(tx);
+      } catch (e) {
+        tx.abort();
+        reject(e);
+        return;
+      }
       tx.oncomplete = () => resolve(request?.result as T);
     });
   } finally {
     db.close();
   }
 }
-function read<T>(store: OpenStore, id: string) {
-  return transaction<T | undefined>([store], 'readonly', (tx) => tx.objectStore(store).get(id));
+function read<T>(store: OpenStore, id: string, profile: string) {
+  return transaction<T | undefined>(profile, [store], 'readonly', (tx) => tx.objectStore(store).get(id));
 }
-export const getFile = (id: string) => read<File>('files', id);
-export const getProgress = (id: string) => read<RecordData>('reading', id);
-export const progress = (id: string, record: RecordData) =>
-  transaction(['reading'], 'readwrite', (tx) => tx.objectStore('reading').put(record, id));
-export const listBooks = () => transaction<Stored[]>(['shelf'], 'readonly', (tx) => tx.objectStore('shelf').getAll());
-export const updateBook = (item: Stored) =>
-  transaction(['shelf'], 'readwrite', (tx) => tx.objectStore('shelf').put(item, item.id));
-export async function saveBook({ id, title, author, format, file }: Book) {
-  const item: Stored = { id, title, author, format, size: file.size, saved: Date.now(), favorite: false };
-  await transaction(['shelf', 'files'], 'readwrite', (tx) => {
+export const getFile = (id: string, profile: string) => read<File>('files', id, profile);
+export const getProgress = (id: string, profile: string) => read<RecordData>('reading', id, profile);
+export const progress = (id: string, record: RecordData, profile = '') =>
+  transaction(profile, ['reading'], 'readwrite', (tx) => tx.objectStore('reading').put(record, id));
+export const listBooks = (profile: string) =>
+  transaction<Stored[]>(profile, ['shelf'], 'readonly', (tx) => tx.objectStore('shelf').getAll());
+export const updateBook = (item: Stored, profile: string) =>
+  transaction(profile, ['shelf'], 'readwrite', (tx) => tx.objectStore('shelf').put(item, item.id));
+export async function saveBook(book: Book) {
+  const { id, title, author, format, file, profile = '' } = book;
+  const item: Stored = {
+    id,
+    title,
+    author,
+    format,
+    size: file.size,
+    saved: Date.now(),
+    favorite: false,
+    cover: await thumbnail(book).catch(() => undefined),
+  };
+  await transaction(profile, ['shelf', 'files'], 'readwrite', (tx) => {
     tx.objectStore('shelf').put(item, id);
     tx.objectStore('files').put(file, id);
   });
   return item;
 }
-export function forget(id?: string) {
-  return transaction(['shelf', 'files', 'reading'], 'readwrite', (tx) => {
+// The journal is stored alongside hash-keyed progress, preserving the original v1 database.
+export async function journal(profile: string) {
+  return (await read<Journal>('reading', 'journal', profile)) ?? emptyJournal();
+}
+export async function editJournal(profile: string, change: (data: Journal) => void) {
+  let result = emptyJournal();
+  await transaction(profile, ['reading'], 'readwrite', (tx) => {
+    const store = tx.objectStore('reading');
+    const req = store.get('journal');
+    req.onsuccess = () => {
+      result = req.result ?? emptyJournal();
+      change(result);
+      store.put(result, 'journal');
+    };
+  });
+  return result;
+}
+export async function records(profile: string) {
+  const entries: [string, RecordData][] = [];
+  await transaction(profile, ['reading'], 'readonly', (tx) => {
+    const cursor = tx.objectStore('reading').openCursor();
+    cursor.onsuccess = () => {
+      const row = cursor.result;
+      if (!row) return;
+      if (row.key !== 'journal') entries.push([String(row.key), row.value]);
+      row.continue();
+    };
+  });
+  return entries;
+}
+export function forget(profile: string, id?: string) {
+  return transaction(profile, ['shelf', 'files', 'reading'], 'readwrite', (tx) => {
     for (const name of stores) {
       const store = tx.objectStore(name);
       if (id) store.delete(id);
       else store.clear();
+    }
+    if (id) {
+      const reading = tx.objectStore('reading'),
+        req = reading.get('journal');
+      req.onsuccess = () => {
+        const data: Journal | undefined = req.result;
+        if (data) reading.put({ ...data, words: data.words.filter((w) => w.source !== id) }, 'journal');
+      };
     }
   });
 }

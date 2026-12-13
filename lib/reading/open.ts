@@ -30,26 +30,7 @@ export async function openBook(
     file.size > 4 * MB
   )
     throw Error('Choose a plain text or markup file up to 4 MB.');
-  // Preserve existing library keys. For newly supported sizes, hash every
-  // fixed-size chunk with native Web Crypto and bind its size and order.
-  const digest = sha256.create();
-  if (file.size > 128 * MB) {
-    digest.update(new TextEncoder().encode('reader-8m-v1/' + file.size + '/'));
-    for (let at = 0; at < file.size; at += 8 * MB) {
-      signal.throwIfAborted();
-      const chunk = await file.slice(at, at + 8 * MB).arrayBuffer();
-      digest.update(new Uint8Array(await crypto.subtle.digest('SHA-256', chunk)));
-      if (!signal.aborted) report?.(Math.min(99, Math.floor((100 * (at + chunk.byteLength)) / file.size)));
-    }
-  } else {
-    digest.update(bytes);
-    for (let at = bytes.length; at < file.size; at += 2 * MB) {
-      signal.throwIfAborted();
-      digest.update(new Uint8Array(await file.slice(at, at + 2 * MB).arrayBuffer()));
-      if (!signal.aborted) report?.(Math.floor((100 * at) / file.size));
-    }
-  }
-  const id = Array.from(digest.digest(), (n) => n.toString(16).padStart(2, '0')).join('');
+  const id = await fingerprint(file, bytes, signal, report);
   const urls: string[] = [];
   const book: Book = {
     id,
@@ -186,6 +167,10 @@ export async function readLeaf(book: Book, i: number) {
   const content = await page.getTextContent();
   const lines: string[] = [];
   const paragraphs = new Set<number>();
+  // Keep wide column boundaries out of the selectable text offsets.
+  const columns: string[] = [];
+  let right: number | undefined;
+  let hasColumns = false;
   let length = 0,
     lastY: number | undefined,
     lastSize = 0;
@@ -200,6 +185,15 @@ export async function readLeaf(book: Book, i: number) {
         paragraphs.add(length - 1);
     }
     const str = part.str + (part.hasEOL ? '\n' : '');
+    if (part.str.trim()) {
+      if (right !== undefined && part.transform[4] - right > Math.max(6, part.height * 0.75)) {
+        columns.push('\t');
+        hasColumns = true;
+      }
+      right = part.transform[4] + part.width;
+    }
+    if (part.hasEOL) right = undefined;
+    columns.push(str);
     lines.push(str);
     length += str.length;
     if (part.str.trim()) {
@@ -213,6 +207,7 @@ export async function readLeaf(book: Book, i: number) {
     ...book.pages[i],
     text,
     ...cleanLines(text, paragraphs),
+    grid: hasColumns ? columns.join('') : undefined,
     ratio: ratio >= 0.05 && ratio <= 20 ? ratio : 1,
   };
 }
@@ -244,4 +239,33 @@ export async function indexPDF(
       await new Promise((resolve) => setTimeout(resolve, 18));
     }
   }
+}
+
+export async function fingerprint(
+  file: File,
+  bytes: Uint8Array,
+  signal: AbortSignal,
+  report?: (percent: number) => void,
+) {
+  // Preserve existing library keys. For newly supported sizes, hash every
+  // fixed-size chunk with native Web Crypto and bind its size and order.
+  const digest = sha256.create();
+  if (file.size > 128 * MB) {
+    digest.update(new TextEncoder().encode('reader-8m-v1/' + file.size + '/'));
+    for (let at = 0; at < file.size; at += 8 * MB) {
+      signal.throwIfAborted();
+      const chunk = await file.slice(at, at + 8 * MB).arrayBuffer();
+      digest.update(new Uint8Array(await crypto.subtle.digest('SHA-256', chunk)));
+      if (!signal.aborted) report?.(Math.min(99, Math.floor((100 * (at + chunk.byteLength)) / file.size)));
+    }
+  } else {
+    digest.update(bytes);
+    for (let at = bytes.length; at < file.size; at += 2 * MB) {
+      signal.throwIfAborted();
+      digest.update(new Uint8Array(await file.slice(at, at + 2 * MB).arrayBuffer()));
+      if (!signal.aborted) report?.(Math.floor((100 * at) / file.size));
+    }
+  }
+  const id = Array.from(digest.digest(), (n) => n.toString(16).padStart(2, '0')).join('');
+  return id;
 }

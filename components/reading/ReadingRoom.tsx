@@ -10,8 +10,6 @@ import {
   LibraryBig,
   LockKeyhole,
   Settings2,
-  Heart,
-  Trash2,
   Sun,
   Moon,
   ShieldCheck,
@@ -29,13 +27,11 @@ import {
   preferenceKey,
   themes,
   type Book,
-  type RecordData,
   type Settings,
-  type Stored,
 } from '@/lib/reading/model';
 import { prepareOffline, clearOffline } from '@/lib/reading/offline';
 import { getFile, listBooks, getProgress, saveBook, updateBook, forget } from '@/lib/reading/storage';
-import { MB, pickerFormats } from '@/lib/reading/formats';
+import { pickerFormats } from '@/lib/reading/formats';
 import { samples, sampleFile, comics, comicFile } from '@/lib/reading/samples';
 import Link from '@/components/browser-link';
 import { Appearance, Icon, Panel, Toggle } from './Controls';
@@ -43,13 +39,33 @@ import { Cover, Panorama } from './Scenery';
 import { Scanner } from './Scanner';
 import { Desk, type Tab } from './Desk';
 
-type Entry = Stored & { progress?: RecordData };
+import { Library, ShelfItem, useReadingClock, type Entry } from './Library';
+import { profiles, firstProfile, type Profile } from '@/lib/reading/personal';
 type Menu = 'Scan pages' | 'My bookshelf' | 'Reading preferences' | 'Supported formats' | 'Privacy & offline';
 type Password = { retry: boolean; accept: (value: string) => void };
 const storageMessage =
   'Device storage is unavailable or full. Reading still works, but changes may not be saved.';
 
 export function ReadingRoom() {
+  const [profile, setProfile] = useState<Profile>();
+  useEffect(() => {
+    const frame = requestAnimationFrame(() => setProfile(profiles()[0]));
+    return () => cancelAnimationFrame(frame);
+  }, []);
+  return (
+    <Room key={profile?.id ?? ''} profile={profile ?? firstProfile} ready={!!profile} switchTo={setProfile} />
+  );
+}
+function Room({
+  profile,
+  switchTo,
+  ready,
+}: {
+  profile: Profile;
+  switchTo: (p: Profile) => void;
+  ready: boolean;
+}) {
+  const scope = profile.id;
   const input = useRef<HTMLInputElement>(null),
     opening = useRef<AbortController | null>(null);
   const [s, setSettings] = useState<Settings>(defaults),
@@ -64,9 +80,8 @@ export function ReadingRoom() {
   const [password, setPassword] = useState<Password>(),
     [drag, setDrag] = useState(false);
   const [shelf, setShelf] = useState<Entry[]>([]),
-    [menu, setMenu] = useState<Menu>(),
-    [query, setQuery] = useState(''),
-    [sort, setSort] = useState('Recent');
+    [menu, setMenu] = useState<Menu>();
+  useReadingClock(scope, !!tabs.length && s.remember, tell);
   const [offline, setOffline] = useState(false),
     [offlineState, report] = useState(''),
     [preparing, prepare] = useState(false);
@@ -89,19 +104,22 @@ export function ReadingRoom() {
   }
   const refresh = useCallback(async () => {
     try {
-      const items = await listBooks();
+      const items = await listBooks(scope);
       setShelf(
-        await Promise.all(items.map(async (item) => ({ ...item, progress: await getProgress(item.id) }))),
+        await Promise.all(
+          items.map(async (item) => ({ ...item, progress: await getProgress(item.id, scope) })),
+        ),
       );
     } catch {
       tell(storageMessage);
     }
-  }, []);
+  }, [scope]);
   useEffect(() => {
+    if (!ready) return;
     const media = matchMedia('(prefers-color-scheme: dark)');
     const update = () => setDark(media.matches);
     const frame = requestAnimationFrame(() => {
-      setSettings(loadSettings());
+      setSettings(loadSettings(scope));
       update();
       void refresh();
     });
@@ -117,7 +135,7 @@ export function ReadingRoom() {
       opening.current?.abort();
       navigator.serviceWorker?.removeEventListener('controllerchange', check);
     };
-  }, [refresh]);
+  }, [refresh, ready, scope]);
   useEffect(() => {
     const tick = () => {
       const hour = new Date().getHours();
@@ -140,7 +158,6 @@ export function ReadingRoom() {
     if (selected === id) choose(remaining.at(-1)?.book.id ?? '');
     leaving?.book.dispose();
     if (!remaining.length) {
-      setQuery('');
       void refresh();
     }
   }
@@ -154,19 +171,19 @@ export function ReadingRoom() {
       const next = { ...s, ...patch };
       setSettings(next);
       try {
-        localStorage.setItem(preferenceKey, JSON.stringify(next));
+        localStorage.setItem(preferenceKey + scope, JSON.stringify(next));
       } catch {
         tell(storageMessage);
       }
     },
-    [s],
+    [s, scope],
   );
   function cancel() {
     opening.current?.abort();
     setPassword(undefined);
     setLoading(false);
   }
-  async function open(file: File, sample?: number, openScan = false) {
+  async function open(file: File, sample?: number, openScan = false, destination?: number) {
     cancel();
     setMenu(undefined);
     reportOpen(0);
@@ -185,10 +202,11 @@ export function ReadingRoom() {
         },
         reportOpen,
       );
+      book.profile = scope;
       book.sample = sample;
       book.openScan = openScan;
       const start = s.remember
-        ? await getProgress(book.id).catch(() => {
+        ? await getProgress(book.id, scope).catch(() => {
             tell(storageMessage);
             return undefined;
           })
@@ -196,6 +214,11 @@ export function ReadingRoom() {
       const alias = shelf.find((item) => item.id === book.id)?.title ?? start?.title;
       if (alias) book.title = alias;
       const phone = matchMedia('(max-width: 740px)').matches;
+      if (start) start.marks = start.marks.filter((m) => m.page < book.pages.length);
+      if (start && destination !== undefined) {
+        start.page = destination;
+        start.fraction = 0;
+      }
       if (start) {
         start.page = Math.max(0, Math.min(book.pages.length - 1, start.page));
         const previous = { layout: start.layout, zoom: start.zoom };
@@ -224,7 +247,13 @@ export function ReadingRoom() {
         tell('Already open in a tab.');
         return;
       }
-      const next = [...openTabs.current, { book, start: start ?? initialRecord() }];
+      const next = [
+        ...openTabs.current,
+        {
+          book,
+          start: start ?? { ...initialRecord(), page: Math.min(destination ?? 0, book.pages.length - 1) },
+        },
+      ];
       openTabs.current = next;
       setTabs(next);
       choose(book.id);
@@ -258,10 +287,10 @@ export function ReadingRoom() {
     }
   }
   const pick = () => input.current?.click();
-  async function resume(id: string) {
+  async function resume(id: string, destination?: number) {
     try {
-      const file = await getFile(id);
-      if (file) await open(file);
+      const file = await getFile(id, scope);
+      if (file) await open(file, undefined, false, destination);
       else tell('This saved file is no longer available. Choose it again.');
     } catch {
       tell(storageMessage);
@@ -271,13 +300,13 @@ export function ReadingRoom() {
     if (
       !confirm(
         id
-          ? 'Delete this copy, progress and notes from this browser?'
-          : 'Erase all saved Reader copies, notes and progress from this browser?',
+          ? 'Delete this copy, progress, notes and related vocabulary from this profile?'
+          : 'Erase saved books, notes, vocabulary, history and goals for this profile?',
       )
     )
       return;
     try {
-      await forget(id);
+      await forget(scope, id);
       await refresh();
       tell('Reader data removed.');
     } catch {
@@ -290,8 +319,8 @@ export function ReadingRoom() {
     setTabs(next);
     const saved = shelf.find((item) => item.id === id);
     if (saved) {
-      const { author, format, size, saved: when, favorite } = saved;
-      void updateBook({ id, title, author, format, size, saved: when, favorite })
+      const { author, format, size, saved: when, favorite, collection, cover } = saved;
+      void updateBook({ id, title, author, format, size, saved: when, favorite, collection, cover }, scope)
         .then(refresh)
         .catch(() => tell(storageMessage));
     }
@@ -317,58 +346,8 @@ export function ReadingRoom() {
         : s.theme;
   const [paper, ink, accent] = resolved === 'Custom' ? [s.paper, s.ink, s.ink] : themes[resolved];
   const night = resolved === 'Dark' || resolved === 'OLED';
-  const sorted = shelf
-    .filter((item) =>
-      (item.title + ' ' + item.author + ' ' + item.format).toLowerCase().includes(query.toLowerCase()),
-    )
-    .sort((a, b) => {
-      if (sort === 'Title') return a.title.localeCompare(b.title);
-      if (sort === 'Author') return a.author.localeCompare(b.author);
-      if (sort === 'Progress') return (b.progress?.percent ?? 0) - (a.progress?.percent ?? 0);
-      return (
-        Number(b.favorite) - Number(a.favorite) ||
-        (b.progress?.updated ?? b.saved) - (a.progress?.updated ?? a.saved)
-      );
-    });
   function showShelf() {
-    setQuery('');
     setMenu('My bookshelf');
-  }
-  function shelfItem(item: Entry, compact = false) {
-    return (
-      <div className="rr-saved" key={item.id}>
-        <button onClick={() => void resume(item.id)}>
-          <BookOpenText />
-          <span>
-            <b>{item.title}</b>
-            <small>
-              {item.format} · {item.author && item.author + ' · '}
-              {item.progress?.percent ?? 0}% · {(item.size / MB).toFixed(2)} MB
-            </small>
-            <progress value={item.progress?.percent ?? 0} max={100} />
-          </span>
-        </button>
-        {!compact && (
-          <>
-            <Icon
-              label="Favorite"
-              action={() => {
-                const { id, title, author, format, size, saved, favorite } = item;
-                void updateBook({ id, title, author, format, size, saved, favorite: !favorite })
-                  .then(refresh)
-                  .catch(() => tell(storageMessage));
-              }}
-              on={item.favorite}
-            >
-              <Heart />
-            </Icon>
-            <Icon label="Remove saved book" action={() => void remove(item.id)}>
-              <Trash2 />
-            </Icon>
-          </>
-        )}
-      </div>
-    );
   }
   return (
     <main
@@ -433,7 +412,7 @@ export function ReadingRoom() {
             <div className="rr-row">
               <button className="rr-nav" onClick={showShelf} aria-label="My bookshelf">
                 <LibraryBig />
-                <span>My bookshelf</span>
+                <span>{profile.id ? profile.name : 'My bookshelf'}</span>
               </button>
               <i />
               <Icon
@@ -491,7 +470,11 @@ export function ReadingRoom() {
                 {[...shelf]
                   .sort((a, b) => (b.progress?.updated ?? b.saved) - (a.progress?.updated ?? a.saved))
                   .slice(0, 3)
-                  .map((book) => shelfItem(book, true))}
+                  .map((book) => (
+                    <div className="rr-saved" key={book.id}>
+                      <ShelfItem item={book} resume={resume} />
+                    </div>
+                  ))}
               </div>
             </section>
           )}
@@ -554,6 +537,10 @@ export function ReadingRoom() {
               <Highlighter />
               Highlights & notes
             </span>
+            <span>
+              <BookOpenText />
+              Private study
+            </span>
           </div>
           <footer>
             <Link href="/">
@@ -571,38 +558,17 @@ export function ReadingRoom() {
           {menu === 'Scan pages' ? (
             <Scanner open={(file) => void open(file, undefined, true)} />
           ) : menu === 'My bookshelf' ? (
-            <>
-              <p className="rr-hint">
-                {shelf.length} saved · {(shelf.reduce((sum, it) => sum + it.size, 0) / MB).toFixed(2)} MB in
-                this browser
-              </p>
-              {shelf.length ? (
-                <>
-                  <input
-                    aria-label="Search bookshelf"
-                    type="search"
-                    placeholder="Search title, author or format"
-                    value={query}
-                    onChange={(e) => setQuery(e.target.value)}
-                  />
-                  <select aria-label="Sort books" value={sort} onChange={(e) => setSort(e.target.value)}>
-                    {['Recent', 'Title', 'Author', 'Progress'].map((v) => (
-                      <option key={v}>{v}</option>
-                    ))}
-                  </select>
-                  {sorted.length ? sorted.map((item) => shelfItem(item)) : <p>No matching books.</p>}
-                </>
-              ) : (
-                <p>Open a book and choose “Save to bookshelf” to keep a copy here for later.</p>
-              )}
-              <button className="rr-primary" onClick={pick}>
-                <FolderOpen />
-                Open a file
-              </button>
-              <button className="rr-soft" onClick={() => setMenu('Privacy & offline')}>
-                Manage local data
-              </button>
-            </>
+            <Library
+              profile={profile}
+              switchTo={switchTo}
+              shelf={shelf}
+              refresh={refresh}
+              manage={() => setMenu('Privacy & offline')}
+              resume={resume}
+              pick={pick}
+              remove={remove}
+              remember={s.remember}
+            />
           ) : menu === 'Reading preferences' ? (
             <>
               <Toggle
@@ -649,8 +615,8 @@ export function ReadingRoom() {
                 set={(remember) => change({ remember })}
               />
               <p className="rr-hint">
-                When enabled, a file fingerprint, reading position, highlights and notes are stored on this
-                device. Turning this off leaves earlier data intact.
+                When enabled, a file fingerprint, title, reading time, position, highlights and notes are
+                stored on this device. Turning this off leaves earlier data intact.
               </p>
               <h3>Offline reading</h3>
               <p>
@@ -676,7 +642,7 @@ export function ReadingRoom() {
                 </>
               )}
               <button className="rr-soft" onClick={() => void remove()}>
-                Clear all Reader books, notes and progress
+                Clear this profile’s reading data
               </button>
             </>
           )}

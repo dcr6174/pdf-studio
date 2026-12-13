@@ -1956,3 +1956,183 @@ body > canvas.hiddenCanvasElement {
 .rr .rr-scroll {
   scroll-behavior: auto;
 }
+
+/* Personal library and private study share the reader's paper and ink. */
+.rr .rr-nav span {
+  overflow: hidden;
+  max-width: 180px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.rr .rr-journal {
+  border-radius: 18px;
+  padding: 16px 18px;
+  background: linear-gradient(120deg, var(--leaf), color-mix(in srgb, var(--leaf) 86%, var(--ink)));
+  color: var(--paper);
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 10px;
+}
+.rr-journal small {
+  display: block;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.rr-journal strong {
+  font: 600 26px var(--serif);
+  display: block;
+}
+.rr-journal strong span {
+  font:
+    500 13px 'DM Sans Variable',
+    sans-serif;
+}
+.rr .rr-journal button {
+  font-size: 13px;
+  padding: 0 5px;
+}
+.rr-journal progress {
+  grid-column: 1/-1;
+  accent-color: var(--ink);
+  width: 100%;
+  height: 7px;
+}
+.rr .rr-sections {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 5px;
+}
+.rr .rr-modes {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+.rr .rr-sections button {
+  min-height: 64px;
+  flex-direction: column;
+  gap: 5px;
+  font-size: 13px;
+  color: var(--muted);
+  border: 1px solid var(--line);
+}
+.rr .rr-sections button[aria-pressed='true'] {
+  background: color-mix(in srgb, var(--leaf) 10%, var(--panel));
+  border-color: var(--leaf);
+  color: var(--leaf);
+  font-weight: 700;
+}
+.rr .rr-thumb {
+  display: grid;
+  place-items: center;
+  font: italic 600 23px var(--serif);
+  color: #fff7e7;
+  width: 42px;
+  height: 59px;
+  object-fit: cover;
+  box-shadow:
+    inset 4px 0 1px #0002,
+    1px 2px 6px #13191626;
+  border-radius: 3px 7px 7px 3px;
+  flex: none;
+}
+.rr-duo {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+}
+.rr-inline {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  min-width: 0;
+}
+.rr .rr-inline button:first-child {
+  margin-right: auto;
+  text-align: left;
+}
+.rr .rr-inline input {
+  flex: 1;
+}
+.rr .rr-inline button {
+  overflow-wrap: anywhere;
+}
+.rr .rr-paper {
+  padding: 15px;
+  border: 1px solid var(--line);
+  background: var(--paper);
+  border-radius: 16px;
+  overflow-wrap: anywhere;
+}
+.rr .rr-paper p {
+  white-space: pre-wrap;
+  margin: 5px 0;
+}
+.rr .rr-paper strong {
+  color: var(--leaf);
+}
+.rr .rr-question {
+  font: 500 20px/1.65 var(--serif);
+}
+.rr .rr-week {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  gap: 6px;
+}
+.rr-week div {
+  display: grid;
+  grid-template-rows: auto 65px auto;
+  align-items: end;
+  text-align: center;
+  gap: 5px;
+}
+.rr-week i {
+  background: var(--leaf);
+  border-radius: 7px;
+  min-height: 2px;
+}
+.rr .rr-grid-preview {
+  max-width: 100%;
+  overflow: auto;
+  max-height: 260px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+}
+.rr-grid-preview td {
+  padding: 6px 12px;
+  white-space: nowrap;
+  border-bottom: 1px solid var(--line);
+}
+.rr-grid-preview tr:nth-child(odd) {
+  background: var(--soft);
+}
+.rr .rr-revision {
+  font: inherit;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  color: var(--ink);
+}
+.rr .rr-device {
+  border-left: 3px solid var(--leaf);
+  padding-left: 12px;
+}
+.rr .rr-stack {
+  overflow-wrap: anywhere;
+}
+@media (max-width: 540px) {
+  .rr-panel.rr-modal .rr-saved {
+    padding: 4px;
+  }
+  .rr-panel.rr-modal .rr-saved .rr-icon {
+    width: 36px;
+  }
+  .rr .rr-sections button {
+    font-size: 12px;
+  }
+  .rr .rr-journal {
+    padding: 12px;
+    gap: 6px;
+  }
+  .rr .rr-journal strong {
+    font-size: 23px;
+  }
+}

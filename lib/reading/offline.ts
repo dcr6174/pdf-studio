@@ -8,6 +8,7 @@ export async function prepareOffline() {
     throw Error('Offline storage is unavailable.');
   await Promise.all([
     import('./open'),
+    import('./backup'),
     import('./archives'),
     import('pdfjs-dist'),
     import('marked'),
