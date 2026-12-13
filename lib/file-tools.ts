@@ -1237,7 +1237,7 @@ export const fileTools:readonly FileUtility[]=[
  ,tool('wav-peak-compressor','WAV Peak Compressor','Smooth louder peaks in a PCM16 WAV with threshold, ratio, attack and release. Stereo channels share one gain envelope.',async([file],v)=>{
   const r=(await import('./media-b43.ts')).compressWav(await file.arrayBuffer(),v);
   return out(r.changed+' of '+r.frames+' frames changed. No makeup gain or peak ceiling was applied. Listen to the copy before replacing your original.',r.buffer,'audio/wav','pdf-studio-compressed-peaks.wav');
- },{browserOnly:true,maxBytes:8*MiB,sampleAsync:async()=>(await import('./media-b43-samples.ts')).mediaB43Sample('speech-peaks.wav'),fields:[wholeField('threshold','Threshold (dBFS)',-6,-60,-1),wholeField('ratio','Ratio (x:1)',2,2,12),wholeField('attack','Attack (ms)',5,0,200),wholeField('release','Release (ms)',50,0,2000)]})
+ },{browserOnly:true,maxBytes:8*MiB,sampleAsync:async()=>(await import('./media-b43-samples.ts')).peakCompressorDemo(),fields:[wholeField('threshold','Threshold (dBFS)',-6,-60,-1),wholeField('ratio','Ratio (x:1)',2,2,12),wholeField('attack','Attack (ms)',5,0,200),wholeField('release','Release (ms)',50,0,2000)]})
  ,tool('wav-sample-bit-use-audit','WAV Sample Bit-Use Audit','Find consistently zero low bits in classic PCM WAV sample words, separately for each channel, without exporting sample values.',async([file])=>{
   const r=(await import('./media-b43.ts')).auditWavBitUse(await file.arrayBuffer());
   const rows=r.channels.map(c=>'Channel '+c.channel+': '+(c.silent?'silent':c.trailingZeroBits+' trailing zero bit(s)')).join('\n');

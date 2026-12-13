@@ -1,0 +1,61 @@
+/* File workbench only. Text tools, calculators and PDF editing keep their own layouts. */
+.everyday-page .file-utility-workbench{
+ --file-accent:var(--ps-accent,var(--ek-accent-2));
+ --file-tint:color-mix(in srgb,var(--file-accent) 8%,var(--ek-panel));
+}
+.everyday-page .file-utility-workbench .everyday-editor{
+ grid-template-columns:minmax(0,1.24fr) minmax(0,1fr);
+ align-items:start;
+}
+.everyday-page .file-utility-workbench .everyday-editor[data-phase=empty]{
+ grid-template-columns:minmax(0,1.55fr) minmax(0,1fr);
+}
+.everyday-page .file-utility-workbench .everyday-pane{
+ border-radius:22px;overflow:hidden;
+}
+.everyday-page .file-utility-workbench .everyday-pane-header{
+ min-height:64px;padding-block:12px;background:var(--ek-panel);
+}
+.file-utility-marker{
+ width:32px;height:32px;flex:0 0 auto;display:grid;place-items:center;
+ border-radius:10px;background:var(--file-tint);color:var(--file-accent);
+}
+.file-utility-result[data-ready=true] .file-utility-marker{
+ background:color-mix(in srgb,var(--ps-success) 12%,var(--ek-panel));color:var(--ps-success);
+}
+.everyday-page .file-utility-workbench .everyday-file-picker{
+ min-height:124px;border-radius:17px;background:var(--file-tint);
+}
+.everyday-page .file-utility-workbench .everyday-file-picker>svg{
+ width:36px;height:36px;padding:7px;box-sizing:border-box;background:var(--ek-panel);border-radius:10px;
+}
+.everyday-page .file-utility-workbench .file-utility-preview{
+ display:grid;gap:12px;align-items:start;align-content:start;
+}
+.everyday-page .file-utility-workbench .file-utility-preview textarea{
+ min-height:112px;max-height:45vh;line-height:1.55;
+}
+.everyday-page .file-utility-workbench .file-utility-preview textarea[hidden]{display:none}
+.file-utility-next{
+ margin:0;min-height:0;color:var(--ek-muted);font-size:.9rem;line-height:1.5;
+}
+.everyday-page .file-utility-result .file-utility-download:not(:disabled){
+ margin-inline-start:auto;background:var(--ek-accent-2);border-color:transparent;color:#fff;font-weight:750;
+}
+.everyday-page .file-utility-result .file-utility-download:hover:not(:disabled){
+ background:#3828ba;
+}
+@media(max-width:710px){
+ .everyday-page .file-utility-workbench .everyday-editor,
+ .everyday-page .file-utility-workbench .everyday-editor[data-phase=empty]{grid-template-columns:minmax(0,1fr)}
+ .everyday-page .file-utility-workbench .everyday-pane{border-radius:18px}
+ .everyday-page .file-utility-workbench .everyday-pane-header{min-height:56px;padding-block:10px}
+ .everyday-page .file-utility-workbench .everyday-pane-content{padding-block:12px}
+ .everyday-page .file-utility-workbench .everyday-pane-actions{padding-block:9px}
+ .everyday-page .file-utility-result[data-ready=true] .file-utility-download{flex:1 1 150px}
+}
+
+/* These four short audio settings stay in an even, touch-friendly grid. */
+.everyday-page .file-utility-workbench[data-tool=wav-peak-compressor] .file-utility-settings{
+ grid-template-columns:repeat(2,minmax(0,1fr));
+}
