@@ -16,11 +16,68 @@ assert.equal(rows[0].page, 1);
 assert.match(rows[0].passage, /telescope/);
 assert.equal(cards(rows)[0].answer, 'telescope');
 assert.match(revision('Sky', rows, [{ page: 1, note: 'Explore optics' }]), /p\. 2 — Explore optics/);
-const diff = compareText(pages, [
-  { text: 'The telescope captures distant light. Alpha testing starts today.' },
-]);
-assert.deepEqual([diff.plus, diff.minus], [0, 1]);
-assert.throws(() => compareText(pages, [{ text: 'z'.repeat(4000001) }]));
+
+// Page breaks are layout. Each side must still cite its own first page of text.
+const book = (...texts) => texts.map((text) => ({ text }));
+const telescope = 'The telescope captures distant light.';
+const split = book('The telescope captures', 'distant light.');
+const unchanged = { plus: 0, minus: 0, added: [], removed: [] };
+assert.deepEqual(compareText(book(telescope), split), unchanged);
+assert.deepEqual(compareText(split, book(telescope)), unchanged);
+assert.deepEqual(
+  compareText(book(telescope), book('The', 'telescope captures', 'distant light.')),
+  unchanged,
+);
+assert.deepEqual(
+  compareText(book(telescope), book('The telescope', '', ' \n ', 'captures distant light.')),
+  unchanged,
+);
+assert.deepEqual(
+  compareText(book(telescope), book('  The\ttelescope\n captures   distant\u00a0light.  ')),
+  unchanged,
+);
+assert.deepEqual(compareText(book('No final punctuation'), book('No final', 'punctuation')), unchanged);
+assert.deepEqual(compareText(book(telescope), book('The telescope captures distant light', '.')), unchanged);
+assert.deepEqual(
+  compareText(book(telescope), [
+    { text: 'incorrect', clean: 'The telescope' },
+    { text: 'captures distant light.' },
+  ]),
+  unchanged,
+);
+assert.deepEqual(
+  compareText(book(telescope), book('The telescope captures', 'distant light. A star appears.')),
+  {
+    plus: 1,
+    minus: 0,
+    added: [{ page: 1, passage: 'A star appears.' }],
+    removed: [],
+  },
+);
+assert.deepEqual(compareText(book('A star appears. ' + telescope), split), {
+  plus: 0,
+  minus: 1,
+  added: [],
+  removed: [{ page: 0, passage: 'A star appears.' }],
+});
+assert.deepEqual(
+  compareText(
+    book('Intro.', 'The telescope', 'captures distant light. End.'),
+    book('Intro.', '', 'The telescope captures', 'faint light. End.'),
+  ),
+  {
+    plus: 1,
+    minus: 1,
+    added: [{ page: 2, passage: 'The telescope captures faint light.' }],
+    removed: [{ page: 1, passage: telescope }],
+  },
+);
+const diff = compareText(pages, book('The telescope captures', 'distant light. Alpha testing starts today.'));
+assert.deepEqual(diff, { plus: 0, minus: 1, added: [], removed: [{ page: 1, passage: telescope }] });
+const many = compareText(book('Before. '.repeat(82)), book('After. '.repeat(81)));
+assert.deepEqual([many.plus, many.minus, many.added.length, many.removed.length], [81, 82, 75, 75]);
+assert.throws(() => compareText(book(' '.repeat(2000000)), book(' '.repeat(2000001))), /4 million/);
+console.log('PASS comparison across pages, whitespace, OCR, citations, duplicates, previews and size limit');
 assert.deepEqual(tables({ text: 'a,b\n"two, fields","a""b"' }, 'CSV'), [
   ['a', 'b'],
   ['two, fields', 'a"b'],

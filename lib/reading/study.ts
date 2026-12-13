@@ -120,39 +120,53 @@ export function context(p: Leaf, selection: string) {
   };
 }
 
-// Match repeated sentences one-for-one across page boundaries. Re-pagination alone
-// is not a text change. Keep counts even if the visible preview is truncated.
+// A page end contributes a word boundary, not a sentence boundary. Keep the
+// first non-empty fragment's page even if the terminator is several pages later.
+function* comparisonSentences(pages: Leaf[]): Generator<Extract> {
+  const parts: string[] = [];
+  let firstPage = 0;
+  for (const [page, leaf] of pages.entries()) {
+    const text = leafText(leaf);
+    let from = 0;
+    for (const end of text.matchAll(/[.!?।。！？]+|$/gu)) {
+      const fragment = text.slice(from, end.index).trim();
+      if (!parts.length) firstPage = page;
+      if (fragment) parts.push(fragment.replace(/\s+/gu, ' '));
+      if (!end[0]) break; // Carry the unfinished sentence into the next page.
+      yield { page: firstPage, passage: parts.join(' ') + end[0] };
+      parts.length = 0;
+      from = end.index + end[0].length;
+    }
+  }
+  if (parts.length) yield { page: firstPage, passage: parts.join(' ') };
+}
+
+// Match repeated sentences one-for-one. Keep counts even if the preview is truncated.
 export function compareText(previous: Leaf[], current: Leaf[]) {
   const counts = new Map<string, number>();
-  function key(r: Extract) {
-    return r.passage.replace(/\s+/g, ' ');
-  }
   let size = 0;
   for (const p of [...previous, ...current]) size += leafText(p).length;
   if (size > 4000000) throw Error('Compare shorter sections up to 4 million characters together.');
-  for (const r of lines(previous, 0, previous.length - 1)) {
-    const k = key(r);
-    counts.set(k, (counts.get(k) ?? 0) + 1);
+  for (const { passage } of comparisonSentences(previous)) {
+    counts.set(passage, (counts.get(passage) ?? 0) + 1);
     if (counts.size > 90000) throw Error('Too many distinct lines. Compare shorter documents.');
   }
   const added: Extract[] = [],
     removed: Extract[] = [];
   let plus = 0,
     minus = 0;
-  for (const r of lines(current, 0, current.length - 1)) {
-    const k = key(r),
-      n = counts.get(k) ?? 0;
-    if (n) counts.set(k, n - 1);
+  for (const r of comparisonSentences(current)) {
+    const n = counts.get(r.passage) ?? 0;
+    if (n) counts.set(r.passage, n - 1);
     else {
       plus++;
       if (added.length < 75) added.push(r);
     }
   }
-  for (const r of lines(previous, 0, previous.length - 1)) {
-    const k = key(r),
-      n = counts.get(k) ?? 0;
+  for (const r of comparisonSentences(previous)) {
+    const n = counts.get(r.passage) ?? 0;
     if (n) {
-      counts.set(k, n - 1);
+      counts.set(r.passage, n - 1);
       minus++;
       if (removed.length < 75) removed.push(r);
     }
