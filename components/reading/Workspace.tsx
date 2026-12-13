@@ -1,4 +1,5 @@
 import {
+  startTransition,
   useCallback,
   useDeferredValue,
   useLayoutEffect,
@@ -27,6 +28,7 @@ import {
   Headphones,
   Highlighter,
   LibraryBig,
+  PanelsTopLeft,
   List,
   Maximize,
   Minimize,
@@ -75,6 +77,9 @@ import type { Tab } from './Desk';
 import { usePinch } from './usePinch';
 import { useAmbience } from './useAmbience';
 import { Palette, initialBrush } from './Drawing';
+import { Studio } from './Studio';
+import { download } from '@/lib/reading/workspace';
+import type { Line } from '@/lib/reading/ocr';
 import { Previews } from './Previews';
 
 type Props = {
@@ -99,6 +104,7 @@ type Props = {
 };
 type Drawer =
   | 'Contents'
+  | 'Studio tools'
   | 'Reading space'
   | 'Search'
   | 'Appearance'
@@ -147,7 +153,9 @@ export function Workspace({
   const [indexedPages, setPages] = useState(() => book.pages.slice()),
     [indexed, setIndexed] = useState(book.pdf ? (book.indexed ?? 0) : book.pages.length);
   const [outline, setOutline] = useState<ReaderOutline[]>([]);
-  const [drawer, setDrawer] = useState<Drawer>(),
+  const [drawer, setDrawer] = useState<Drawer | undefined>(
+      book.openScan && !tab.scans ? 'Recognize text' : undefined,
+    ),
     [focus, setFocus] = useState(false),
     [full, setFull] = useState(false);
   const [layout, setLayout] = useState<Layout>(start.layout),
@@ -193,9 +201,16 @@ export function Workspace({
   const [status, setStatus] = useState(''),
     [scans, setScans] = useState<Record<number, number>>(tab.scans ?? {});
   const [recognized, setRecognized] = useState<Record<number, string>>(tab.recognized ?? {});
+  const lines = useRef<Record<number, Line[]>>(tab.lines ?? {});
+  const [clearLight, setLight] = useState(false),
+    [skip, setSkip] = useState(true),
+    [hand, setHand] = useState(false),
+    [summary, summarize] = useState('');
   const pages = useMemo(
     () =>
-      indexedPages.map((leaf, i) => (recognized[i] !== undefined ? { ...leaf, text: recognized[i] } : leaf)),
+      indexedPages.map((leaf, i) =>
+        recognized[i] !== undefined ? { ...leaf, text: recognized[i], ...cleanLines(recognized[i]) } : leaf,
+      ),
     [indexedPages, recognized],
   );
   const scan = useRef<AbortController | null>(null);
@@ -203,19 +218,9 @@ export function Workspace({
   const length = pages.length,
     fixed = !!book.pdf || !!pages[0].image;
   const flow = !fixed || reflow;
-  const formatting = [
-    zoom,
-    reflow,
-    fit,
-    s.size,
-    s.font,
-    s.line,
-    s.margin,
-    s.spacing,
-    s.width,
-    s.align,
-    indexed,
-  ].join('-');
+  const formatting = [zoom, reflow, fit, s.size, s.font, s.line, s.margin, s.spacing, s.width, s.align].join(
+    '-',
+  );
   const { view, page, percent, anchor, go, measure, spread } = usePosition(length, layout, start, formatting);
   const skipClick = usePinch(view, zoom, setZoom, measure);
   const scroll = useScroll(view, s);
@@ -242,7 +247,15 @@ export function Workspace({
   // In-memory checkpoints also work when persistence is disabled.
   useLayoutEffect(
     () => () => {
-      Object.assign(tab, { start: { ...record, ...anchor.current }, scans, recognized, trail, forward, fit });
+      Object.assign(tab, {
+        start: { ...record, ...anchor.current },
+        scans,
+        recognized,
+        lines: lines.current,
+        trail,
+        forward,
+        fit,
+      });
     },
     [tab, anchor, record, scans, recognized, trail, forward, fit],
   );
@@ -305,8 +318,11 @@ export function Workspace({
       void import('@/lib/reading/open')
         .then(({ indexPDF }) =>
           indexPDF(book, signal, (batch, count) => {
-            setPages((prior) => prior.map((p, i) => batch.get(i) ?? p));
-            setIndexed(count);
+            // Background text extraction must yield to touch and page navigation.
+            startTransition(() => {
+              setPages((prior) => prior.map((p, i) => batch.get(i) ?? p));
+              setIndexed(count);
+            });
           }),
         )
         .catch(() => {
@@ -524,28 +540,37 @@ export function Workspace({
     return () => window.removeEventListener('keydown', keys);
   }, [drawer, focus, panel, focusMode, jump, step, length, layout, magnify, pauseScroll, view, activePane]);
 
-  function commit(next: Mark[]) {
-    history([...past.slice(-29), marks]);
-    redo([]);
-    setMarks(next);
-    select(undefined);
-    window.getSelection()?.removeAllRanges();
-  }
+  const commit = useCallback(
+    (next: Mark[]) => {
+      history((old) => [...old.slice(-29), marks]);
+      redo([]);
+      setMarks(next);
+      select(undefined);
+      window.getSelection()?.removeAllRanges();
+    },
+    [marks],
+  );
   function startDrawing() {
     panel();
     stopSpeech();
     setReflow(false);
     draw(true);
   }
-  function editPin(mark: Mark) {
-    edit(mark);
-    panel('Edit note');
-  }
-  function onInk(mark: Mark, remove = false) {
-    if (remove) commit(marks.filter((m) => m.id !== mark.id));
-    else if (mark.drawing?.tool === 'Callout' || mark.drawing?.tool === 'Sticky note') editPin(mark);
-    else commit([...marks, mark]);
-  }
+  const editPin = useCallback(
+    (mark: Mark) => {
+      edit(mark);
+      panel('Edit note');
+    },
+    [panel],
+  );
+  const onInk = useCallback(
+    (mark: Mark, remove = false) => {
+      if (remove) commit(marks.filter((m) => m.id !== mark.id));
+      else if (mark.drawing?.tool === 'Callout' || mark.drawing?.tool === 'Sticky note') editPin(mark);
+      else commit([...marks, mark]);
+    },
+    [commit, editPin, marks],
+  );
   async function downloadAnnotated() {
     if (exporting) return;
     setExporting(true);
@@ -630,36 +655,69 @@ export function Workspace({
     scan.current?.abort();
     setStatus('');
   }
-  async function recognize() {
+  async function recognize(all = false) {
     cancelScan();
     const controller = new AbortController();
     scan.current = controller;
     const { signal } = controller;
     setStatus('Loading local recognition…');
+    summarize('');
     try {
-      const engine = await import('@/lib/reading/ocr');
-      const result = await engine.recognize(book, page, s.language, signal, setStatus);
-      if (signal.aborted) return;
-      if (!result.text) {
-        tell('No text found. Try a different language or a clearer scan.');
-        return;
-      }
-      setRecognized((old) => ({ ...old, [page]: result.text }));
-      setScans((old) => ({ ...old, [page]: result.confidence }));
-      setReflow(true);
-      go(page);
-      panel();
-      tell(
-        'Page ' +
-          (page + 1) +
-          ' recognized · ' +
-          result.confidence +
-          '% confidence. Check against the original.',
+      const { recognizeBatch } = await import('@/lib/reading/ocr');
+      const targets = all
+        ? pages.map((_, i) => i).filter((i) => recognized[i] === undefined || !skip)
+        : [page];
+      const stats = await recognizeBatch(
+        book,
+        targets,
+        s.language,
+        signal,
+        setStatus,
+        (index, result) => {
+          if (signal.aborted) return;
+          lines.current[index] = result.lines;
+          setRecognized((old) => ({ ...old, [index]: result.text }));
+          setScans((old) => ({ ...old, [index]: result.confidence }));
+        },
+        { clean: clearLight, skip: all && skip, hand },
       );
+      if (signal.aborted) return;
+      if (all)
+        summarize(
+          stats.read +
+            ' recognized · ' +
+            (stats.skipped + pages.length - targets.length) +
+            ' skipped · ' +
+            stats.failed +
+            ' unreadable. Check results before exporting.',
+        );
+      else if (!stats.read) summarize('No text found. Check the language, lighting or scan quality.');
+      else {
+        setReflow(true);
+        go(page);
+        panel();
+        tell('Page ' + (page + 1) + ' recognized. Check the text against the original.');
+      }
     } catch {
-      if (!signal.aborted) tell('Recognition failed. Check the language download and try again online.');
+      if (!signal.aborted) summarize('Recognition failed. Check the language download and try again.');
     } finally {
       if (!signal.aborted) setStatus('');
+    }
+  }
+  async function exportSearchable() {
+    cancelScan();
+    const task = new AbortController();
+    scan.current = task;
+    setStatus('Preparing copy…');
+    try {
+      const { searchable } = await import('@/lib/reading/searchable');
+      await searchable(book, recognized, lines.current, task.signal, setStatus);
+      summarize('Searchable copy saved. The original is unchanged.');
+    } catch {
+      if (!task.signal.aborted)
+        summarize('Could not export. Check the PDF password, device memory and offline fonts.');
+    } finally {
+      if (!task.signal.aborted) setStatus('');
     }
   }
 
@@ -1049,18 +1107,52 @@ export function Workspace({
         })}
       </>
     ),
-    'Recognize text': (
+    'Studio tools': drawer === 'Studio tools' && (
+      <Studio
+        book={book}
+        page={page}
+        pages={pages}
+        marks={marks}
+        save={persist}
+        go={(n) => {
+          if (scans[n] !== undefined) setReflow(true);
+          jump(n);
+          panel();
+        }}
+        read={() => panel()}
+        annotate={() => {
+          if (fixed) startDrawing();
+          else panel('Notes & bookmarks');
+        }}
+        ocr={() => panel('Recognize text')}
+      />
+    ),
+    'Recognize text': drawer === 'Recognize text' && (
       <>
-        <p>
-          Read page {page + 1} with on-device OCR. The selected language downloads on first use. Recognized
-          text lasts for this session.
+        <p className="rr-hint">
+          Text stays on this device for this session. A language pack downloads the first time you use it.
         </p>
         <label>
           Language
-          <select value={s.language} onChange={(e) => change({ language: e.target.value })}>
-            <option value="eng">English</option>
-            <option value="tel">Telugu</option>
-            <option value="hin">Hindi</option>
+          <select
+            value={s.language}
+            disabled={!!status}
+            onChange={(e) => change({ language: e.target.value })}
+          >
+            {Object.entries({
+              eng: 'English',
+              tel: 'Telugu',
+              hin: 'Hindi',
+              tam: 'Tamil',
+              kan: 'Kannada',
+              mal: 'Malayalam',
+              spa: 'Spanish',
+              fra: 'French',
+            }).map(([id, label]) => (
+              <option key={id} value={id}>
+                {label}
+              </option>
+            ))}
           </select>
         </label>
         {status ? (
@@ -1071,15 +1163,90 @@ export function Workspace({
             </button>
           </>
         ) : (
-          <button className="rr-primary" onClick={() => void recognize()}>
-            <ScanText />
-            Recognize page {page + 1}
-          </button>
-        )}
-        {scans[page] !== undefined && (
           <>
-            <p>Confidence {scans[page]}%. Check names and numbers.</p>
-            <Toggle label="Show recognized text" value={reflow} set={setReflow} />
+            <Toggle label="Reduce shadows" value={clearLight} set={setLight} />
+            <Toggle label="Separated letters & print handwriting" value={hand} set={setHand} />
+            {hand && (
+              <p className="rr-hint">
+                Experimental for spaced block letters. Cursive can be missed. Check every line.
+              </p>
+            )}
+            <button className="rr-primary" onClick={() => void recognize()}>
+              <ScanText />
+              Recognize page {page + 1}
+            </button>
+            {length > 1 && (
+              <>
+                <button className="rr-soft" onClick={() => void recognize(true)}>
+                  Recognize whole document
+                </button>
+                <Toggle label="Skip pages with text or corrections" value={skip} set={setSkip} />
+              </>
+            )}
+            {summary && <p role="status">{summary}</p>}
+            {scans[page] !== undefined && (
+              <>
+                <p>Confidence {scans[page]}%. Check names and numbers.</p>
+                <label>
+                  Correct recognized text
+                  <textarea
+                    rows={6}
+                    className="rr-ocr-editor"
+                    value={recognized[page]}
+                    onChange={(e) => setRecognized({ ...recognized, [page]: e.target.value })}
+                  />
+                </label>
+                <Toggle label="Show recognized text" value={reflow} set={setReflow} />
+              </>
+            )}
+            {Object.keys(recognized).length > 0 && (
+              <>
+                <label>
+                  Review a page
+                  <select
+                    value={scans[page] === undefined ? '' : page}
+                    onChange={(e) => {
+                      if (e.target.value !== '') jump(Number(e.target.value));
+                    }}
+                  >
+                    <option value="" disabled>
+                      Choose a recognized page
+                    </option>
+                    {Object.keys(recognized).map((i) => (
+                      <option value={i} key={i}>
+                        Page {+i + 1} · {scans[+i]}%
+                      </option>
+                    ))}
+                  </select>
+                </label>
+                <button className="rr-primary" onClick={() => void exportSearchable()}>
+                  <Download />
+                  Save searchable PDF
+                </button>
+                <button
+                  className="rr-soft"
+                  onClick={() =>
+                    download(
+                      new Blob(
+                        [
+                          Object.entries(recognized)
+                            .map(([n, t]) => 'Page ' + (+n + 1) + '\n' + t)
+                            .join('\n\n'),
+                        ],
+                        { type: 'text/plain' },
+                      ),
+                      'recognized.txt',
+                    )
+                  }
+                >
+                  Save recognized text
+                </button>
+                <p className="rr-hint">
+                  Corrections update the searchable layer. Visible pages stay as scanned. Existing text
+                  remains in the PDF, so use the skip option to avoid duplicates.
+                </p>
+              </>
+            )}
           </>
         )}
       </>
@@ -1317,6 +1484,10 @@ export function Workspace({
           value={s.remember}
           set={(remember) => change({ remember })}
         />
+        <button className="rr-soft rr-launch" onClick={() => panel('Studio tools')}>
+          <PanelsTopLeft />
+          Studio tools
+        </button>
         <div className="rr-more">
           <button onClick={() => panel('Reading space')}>
             <Volume2 />
@@ -1422,6 +1593,7 @@ export function Workspace({
             <Icon label="Open in new tab" action={pick} className={others.length ? 'rr-hide-tabplus' : ''}>
               <PlusSquare />
             </Icon>
+            {tool('Studio tools', <PanelsTopLeft />, 'rr-wide')}
             {tool('Search', <Search />, 'rr-wide')}
             <Icon
               label={bookmarked ? 'Remove bookmark' : 'Bookmark this page'}

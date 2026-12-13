@@ -2,6 +2,7 @@
 import { useCallback, useEffect, useRef, useState, type CSSProperties } from 'react';
 import {
   ArrowUpRight,
+  Camera,
   BookOpen,
   BookOpenText,
   ChevronRight,
@@ -39,10 +40,11 @@ import { samples, sampleFile, comics, comicFile } from '@/lib/reading/samples';
 import Link from '@/components/browser-link';
 import { Appearance, Icon, Panel, Toggle } from './Controls';
 import { Cover, Panorama } from './Scenery';
+import { Scanner } from './Scanner';
 import { Desk, type Tab } from './Desk';
 
 type Entry = Stored & { progress?: RecordData };
-type Menu = 'My bookshelf' | 'Reading preferences' | 'Supported formats' | 'Privacy & offline';
+type Menu = 'Scan pages' | 'My bookshelf' | 'Reading preferences' | 'Supported formats' | 'Privacy & offline';
 type Password = { retry: boolean; accept: (value: string) => void };
 const storageMessage =
   'Device storage is unavailable or full. Reading still works, but changes may not be saved.';
@@ -164,7 +166,7 @@ export function ReadingRoom() {
     setPassword(undefined);
     setLoading(false);
   }
-  async function open(file: File, sample?: number) {
+  async function open(file: File, sample?: number, openScan = false) {
     cancel();
     setMenu(undefined);
     reportOpen(0);
@@ -184,6 +186,7 @@ export function ReadingRoom() {
         reportOpen,
       );
       book.sample = sample;
+      book.openScan = openScan;
       const start = s.remember
         ? await getProgress(book.id).catch(() => {
             tell(storageMessage);
@@ -234,6 +237,23 @@ export function ReadingRoom() {
       if (!signal.aborted) {
         setLoading(false);
         setPassword(undefined);
+      }
+    }
+  }
+  async function openComic(index: number) {
+    cancel();
+    reportOpen(0);
+    setLoading(true);
+    tell('');
+    const controller = new AbortController();
+    opening.current = controller;
+    try {
+      const file = await comicFile(comics[index], controller.signal);
+      if (!controller.signal.aborted) await open(file, index + samples.length);
+    } catch {
+      if (!controller.signal.aborted) {
+        setLoading(false);
+        tell('Connect once to open this comic or prepare offline reading.');
       }
     }
   }
@@ -443,7 +463,10 @@ export function ReadingRoom() {
                 <FolderOpen />
                 Open a file
               </button>
-              <small>or drag and drop it here</small>
+              <button className="rr-camera" onClick={() => setMenu('Scan pages')}>
+                <Camera />
+                Scan pages
+              </button>
             </div>
           </section>
           <div className="rr-under">
@@ -475,7 +498,7 @@ export function ReadingRoom() {
           <section className="rr-section">
             <div className="rr-between">
               <h2>Try a sample</h2>
-              <span>Original short reads</span>
+              <span>Stories & comics</span>
             </div>
             <div className="rr-cards">
               {samples.map((item, i) => (
@@ -490,33 +513,26 @@ export function ReadingRoom() {
                   </span>
                 </button>
               ))}
-            </div>
-          </section>
-          <section className="rr-section">
-            <div className="rr-between">
-              <h2>Comics</h2>
-              <span>One-page originals</span>
-            </div>
-            <div className="rr-comics">
               {comics.map((item, i) => (
                 <button
                   key={item.slug}
-                  className="rr-comic"
+                  className="rr-story rr-comic"
                   aria-label={'Read ' + item.title}
-                  onClick={() => {
-                    void comicFile(item)
-                      .then((file) => open(file, i + samples.length))
-                      .catch(() => tell('Connect once to open this comic or prepare offline reading.'));
-                  }}
+                  onClick={() => void openComic(i)}
                 >
                   <span
-                    className="rr-cover-art"
+                    className="rr-cover rr-cover-art"
                     role="img"
                     aria-label={item.alt}
                     style={{ backgroundImage: 'url(/reader/' + item.slug + '-cover.webp)' }}
                   />
-                  <strong>{item.title}</strong>
-                  <small>{item.genre}</small>
+                  <span>
+                    <small>{item.genre}</small>
+                    <strong>{item.title}</strong>
+                    <span>
+                      Comic · 13 pages <ArrowUpRight />
+                    </span>
+                  </span>
                 </button>
               ))}
             </div>
@@ -552,7 +568,9 @@ export function ReadingRoom() {
       )}
       {menu && (
         <Panel title={menu} close={() => setMenu(undefined)} modal>
-          {menu === 'My bookshelf' ? (
+          {menu === 'Scan pages' ? (
+            <Scanner open={(file) => void open(file, undefined, true)} />
+          ) : menu === 'My bookshelf' ? (
             <>
               <p className="rr-hint">
                 {shelf.length} saved · {(shelf.reduce((sum, it) => sum + it.size, 0) / MB).toFixed(2)} MB in
@@ -637,7 +655,7 @@ export function ReadingRoom() {
               <h3>Offline reading</h3>
               <p>
                 {offline
-                  ? 'Offline caching is active. Open a file once online to load its format and any OCR languages you need.'
+                  ? 'Offline caching is active. Prepare the reader once, then run OCR in each language you need while online.'
                   : 'Connect to PDF Studio and refresh after the first visit to activate offline caching in supported browsers.'}
               </p>
               <p className="rr-hint">

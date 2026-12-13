@@ -12,7 +12,7 @@ for(const file of await readdir(new URL('node_modules/tesseract.js-core/',root))
 }
 
 // Reader OCR is entirely same-origin. Only the chosen language is fetched.
-for(const lang of ['eng','hin','tel']){
+for(const lang of ['eng','hin','tel','tam','kan','mal','spa','fra']){
  await cp(new URL('node_modules/@tesseract.js-data/'+lang+'/4.0.0_best_int/'+lang+'.traineddata.gz',root),new URL('public/vendor/ocr/'+lang+'.traineddata.gz',root));
 }
 

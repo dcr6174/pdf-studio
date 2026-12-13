@@ -104,8 +104,8 @@ export const comics = [
     alt: 'A martial artist learns to direct her power around a delicate dandelion.',
   },
 ];
-export async function comicFile(item: (typeof comics)[number]) {
-  const response = await fetch('/reader/' + item.slug + '.webp');
+export async function comicFile(item: (typeof comics)[number], signal?: AbortSignal) {
+  const response = await fetch('/reader/' + item.slug + '-v2.cbz', { signal });
   if (!response.ok) throw Error('Comic unavailable');
-  return new File([await response.blob()], item.title + '.webp', { type: 'image/webp' });
+  return new File([await response.blob()], item.title + '.cbz', { type: 'application/vnd.comicbook+zip' });
 }

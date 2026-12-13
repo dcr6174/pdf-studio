@@ -23,6 +23,17 @@ export function usePosition(length: number, layout: Layout, start: RecordData, r
     },
     [length],
   );
+  const reserveEnd = useCallback(
+    (el: HTMLDivElement) => {
+      const stack = el.firstElementChild as HTMLElement | null;
+      if (!stack) return;
+      const last = stack.lastElementChild as HTMLElement | null;
+      const space = layout === 'Scroll' && length > 1 && last ? el.clientHeight - last.offsetHeight - 18 : 0;
+      const bottom = space > 18 ? space + 'px' : '';
+      if (stack.style.paddingBottom !== bottom) stack.style.paddingBottom = bottom;
+    },
+    [layout, length],
+  );
   const measure = useCallback(() => {
     const el = view.current;
     if (!el || pending.current) return;
@@ -33,7 +44,7 @@ export function usePosition(length: number, layout: Layout, start: RecordData, r
     if (!children?.length) return;
     // Figures and fonts can change the height of earlier pages after indexing.
     // Preserve the reading line, including any scroll input since the last frame.
-    if (layout === 'Scroll' && el.firstElementChild?.getAttribute('data-type') === 'text') {
+    if (layout === 'Scroll') {
       const previous = children[anchor.current.page] as HTMLElement | undefined;
       if (previous && previous.offsetTop !== pageTop.current) {
         el.scrollTop += previous.offsetTop - pageTop.current;
@@ -45,7 +56,8 @@ export function usePosition(length: number, layout: Layout, start: RecordData, r
     while (lo < hi) {
       const mid = Math.ceil((lo + hi) / 2);
       const child = children[mid] as HTMLElement;
-      if ((across ? child.offsetLeft : child.offsetTop) <= top + (across ? el.clientWidth * 0.5 : 36)) lo = mid;
+      if ((across ? child.offsetLeft : child.offsetTop) <= top + (across ? el.clientWidth * 0.5 : 36))
+        lo = mid;
       else hi = mid - 1;
     }
     const node = children[spread ? anchor.current.page % 2 : lo] as HTMLElement;
@@ -73,13 +85,14 @@ export function usePosition(length: number, layout: Layout, start: RecordData, r
     anchor.current = { page, fraction };
     const node = el.querySelector<HTMLElement>('[data-page="' + page + '"]');
     if (!node) return;
+    reserveEnd(el);
     viewport.current = { width: el.clientWidth, height: el.clientHeight };
     pageTop.current = node.offsetTop;
     el.scrollTop = Math.max(0, node.offsetTop - 18 + node.offsetHeight * fraction);
     if (across) el.scrollLeft = Math.max(0, node.offsetLeft - 10);
     else if (pending.current) el.scrollLeft = 0;
     pending.current = null;
-  }, [view, across]);
+  }, [view, across, reserveEnd]);
   useLayoutEffect(() => {
     restore();
     const frame = requestAnimationFrame(measure);
@@ -90,12 +103,13 @@ export function usePosition(length: number, layout: Layout, start: RecordData, r
     const resize = new ResizeObserver(() => {
       const { width, height } = viewport.current;
       if (width !== el.clientWidth || height !== el.clientHeight) restore();
+      else reserveEnd(el);
       measure();
     });
     resize.observe(el);
     if (layout === 'Scroll' && el.firstElementChild) resize.observe(el.firstElementChild);
     return () => resize.disconnect();
-  }, [view, measure, restore, layout]);
+  }, [view, measure, restore, layout, reserveEnd]);
   return { view, page, percent, anchor, go, measure, spread };
 }
 
@@ -112,7 +126,9 @@ export function useSave(
     if (!dirty.current || !remember) return;
     dirty.current = false;
     const current = { ...recordRef.current, ...anchor.current, updated: Date.now() };
-    void progress(id, current).catch(() => tell('Could not save progress. Export your notes before closing.'));
+    void progress(id, current).catch(() =>
+      tell('Could not save progress. Export your notes before closing.'),
+    );
   }, [remember, id, anchor, tell]);
   useEffect(() => {
     recordRef.current = record;

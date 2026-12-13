@@ -16,6 +16,7 @@ export function useScroll(view: RefObject<HTMLDivElement | null>, s: Settings) {
   useEffect(() => {
     const el = view.current;
     if (!el || (!running && !count)) return;
+    const content = el.firstElementChild as HTMLElement | null;
     let elapsed = 0,
       frame = 0,
       last = 0,
@@ -33,7 +34,7 @@ export function useScroll(view: RefObject<HTMLDivElement | null>, s: Settings) {
       : undefined;
     function step(now: number) {
       if (!el) return;
-      const delta = last ? Math.min(65, now - last) : 0;
+      const delta = last ? Math.min(48, now - last) : 0;
       last = now;
       if (now >= resume) {
         const old = el.scrollTop;
@@ -50,16 +51,23 @@ export function useScroll(view: RefObject<HTMLDivElement | null>, s: Settings) {
           }
           if (s.boundary && old < threshold && old + pixels >= threshold) {
             el.scrollTop = threshold;
+            remainder = 0;
             elapsed = 0;
             resume = now + s.boundary * 1000;
             threshold = -1;
-          } else el.scrollTop = old + pixels;
+          } else {
+            el.scrollTop = old + pixels;
+            // Some devices quantize scrollTop to physical pixels.
+            remainder += old + pixels - el.scrollTop;
+          }
           if (el.scrollHeight - el.clientHeight - el.scrollTop < 1) {
             pause();
             return;
           }
         }
       }
+      // Interpolate subpixel travel on the compositor at slow reading speeds.
+      if (content) content.style.translate = '0 ' + -remainder + 'px';
       frame = requestAnimationFrame(step);
     }
     if (running) frame = requestAnimationFrame(step);
@@ -68,6 +76,7 @@ export function useScroll(view: RefObject<HTMLDivElement | null>, s: Settings) {
     for (const name of events) el.addEventListener(name, pause, { passive: true });
     return () => {
       cancelAnimationFrame(frame);
+      if (content) content.style.removeProperty('translate');
       clearTimeout(timer);
       document.removeEventListener('visibilitychange', visibility);
       for (const name of events) el.removeEventListener(name, pause);

@@ -22,6 +22,7 @@ export type Book = {
   pdf?: PDFDocumentProxy;
   dispose: () => void;
   sample?: number;
+  openScan?: boolean;
   indexed?: number;
 };
 export type Location = { page: number; fraction: number };

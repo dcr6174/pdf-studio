@@ -107,11 +107,27 @@ export const Surface = memo(function Surface({
   const pdf = book.pdf,
     original = !!(pdf || leaf.image) && !(reflow && leaf.text.trim());
   useEffect(() => {
-    const observer = new IntersectionObserver(([entry]) => show(entry.isIntersecting), {
-      rootMargin: '680px 0px',
-    });
+    // Keep a short buffer across a quick change of scroll direction. Avoid
+    // discarding a page on every intersection boundary crossing.
+    let release: ReturnType<typeof setTimeout> | undefined;
+    const observer = new IntersectionObserver(
+      ([entry]) => {
+        clearTimeout(release);
+        if (entry.isIntersecting) show(true);
+        else if (
+          entry.boundingClientRect.top < innerHeight * 4 &&
+          entry.boundingClientRect.bottom > -innerHeight * 3
+        )
+          release = setTimeout(() => show(false), 260);
+        else show(false);
+      },
+      { rootMargin: '950px 0px' },
+    );
     observer.observe(host.current!);
-    return () => observer.disconnect();
+    return () => {
+      clearTimeout(release);
+      observer.disconnect();
+    };
   }, []);
   useEffect(() => {
     const root = raster.current;

@@ -235,7 +235,7 @@ export async function indexPDF(
     } catch {
       /* Keep scanned pages available to OCR even when the text stream fails. */
     }
-    if (i === 0 || i % 12 === 0 || i + 1 === book.pages.length) {
+    if (i === 0 || i === 12 || i % 32 === 0 || i + 1 === book.pages.length) {
       signal.throwIfAborted();
       for (const [n, leaf] of batch) book.pages[n] = leaf;
       book.indexed = i + 1;

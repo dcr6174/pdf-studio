@@ -12,11 +12,22 @@ export async function prepareOffline() {
     import('pdfjs-dist'),
     import('marked'),
     import('./annotated'),
+    import('./ocr'),
+    import('./searchable'),
+    import('./objects'),
+    import('tesseract.js'),
   ]);
   await document.fonts.ready;
-  const urls = new Set(['/read', '/manifest.webmanifest', '/pdf.worker.min.mjs']);
+  const urls = new Set([
+    '/read',
+    '/manifest.webmanifest',
+    '/pdf.worker.min.mjs',
+    '/fonts/NotoSans-Regular.ttf',
+  ]);
+  for (const script of ['Telugu', 'Tamil', 'Devanagari', 'Kannada', 'Malayalam'])
+    urls.add('/fonts/editing/NotoSans' + script + '-Regular.ttf');
   for (const comic of comics) {
-    urls.add('/reader/' + comic.slug + '.webp');
+    urls.add('/reader/' + comic.slug + '-v2.cbz');
     urls.add('/reader/' + comic.slug + '-cover.webp');
   }
   for (const resource of performance.getEntriesByType('resource')) {
