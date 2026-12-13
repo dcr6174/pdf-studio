@@ -1,4 +1,5 @@
 'use client';
+import {StudioGlyph} from './studio-glyph';
 import {useEffect,useId,useRef,useState} from 'react';
 import {knockoutBracket,staggeredLayout,serviceTimeline,type PracticalB42Slug} from '@/lib/practical-b42';
 import {practicalB42Samples} from '@/lib/practical-b42-samples';
@@ -41,7 +42,7 @@ export function PracticalB42Workspace({slug,title,description}:{slug:PracticalB4
  }
  const field=(key:keyof Inputs,name:string,numeric=false)=><div><label htmlFor={id+key}>{name}</label><input id={id+key} inputMode={numeric?'numeric':'decimal'} maxLength={10} value={fields[key]} onChange={e=>edit(key,e.target.value)}/></div>;
  return <section className="p26" aria-labelledby={id+'title'}>
-  <header><p>ON YOUR DEVICE</p><h1 id={id+'title'}>{title}</h1><p>{description}</p></header>
+  <header><p>ON YOUR DEVICE</p><h1 id={id+'title'}><StudioGlyph id={slug} size={38}/>{title}</h1><p>{description}</p></header>
   <fieldset aria-label={title} disabled={!ready}>
    <form className="p26-stack" onSubmit={e=>{e.preventDefault();void run();}}>
     <div className="p26-actions">{practicalB42Samples[slug].map(({name,...values})=><button type="button" key={name} onClick={()=>{invalidate();setFields({...defaults,...values});}}>{name}</button>)}</div>

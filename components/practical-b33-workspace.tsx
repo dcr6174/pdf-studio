@@ -1,4 +1,5 @@
 'use client';
+import {StudioGlyph} from './studio-glyph';
 import {useId,useState,type FormEvent} from 'react';
 import {availabilityZones,criticalPathB33,truthTableB33,zoneAvailabilityB33,type PracticalB33Slug} from '@/lib/practical-b33';
 import './practical-b31.css';
@@ -19,7 +20,7 @@ export function PracticalB33Workspace({slug,title,description}:{slug:PracticalB3
  function submit(e:FormEvent){e.preventDefault();run(input);}
  function download(){if(!result)return;const u=URL.createObjectURL(new Blob([JSON.stringify(result.data,null,2)+'\n'],{type:'application/json'}));const a=document.createElement('a');a.href=u;a.download='pdf-studio-'+slug+'.json';a.click();setTimeout(()=>URL.revokeObjectURL(u),1000);}
  return <section className="everyday-shell practical-b31 practical-b33">
-  <header><h1>{title}</h1><p>{description}</p><p>Runs on this device. Your entries are not uploaded.</p></header>
+  <header><h1><StudioGlyph id={slug} size={38}/>{title}</h1><p>{description}</p><p>Runs on this device. Your entries are not uploaded.</p></header>
   <form onSubmit={submit}>
    <label htmlFor={id}>{item.label}{slug==='boolean-truth-table'?<input id={id} aria-label={item.label} type="text" value={input} maxLength={256} spellCheck={false} autoComplete="off" onChange={e=>change(e.target.value)}/>:<textarea id={id} aria-label={item.label} value={input} maxLength={4096} rows={6} spellCheck={false} onChange={e=>change(e.target.value)}/>}</label>
    <p>{item.hint}</p>

@@ -1,4 +1,5 @@
 'use client';
+import {StudioGlyph} from './studio-glyph';
 
 import {useEffect,useRef,useState,useSyncExternalStore,type FormEvent} from 'react';
 import {clozeWorksheet,multiLegClock,previewRasterType,webFigure,type PracticalB37Slug} from '@/lib/practical-b37';
@@ -64,7 +65,7 @@ export function PracticalB37Workspace({slug,title,description}:{slug:PracticalB3
    catch{setNotice('Could not download this file. Try again.');}
  }
  return <div className="everyday-workspace p37">
-   <header><h1>{title}</h1><p>{description}</p></header>
+   <header><h1><StudioGlyph id={slug} size={38}/>{title}</h1><p>{description}</p></header>
    <p className="p37-privacy">Runs in this browser. Inputs and previews are not uploaded or stored.</p>
    <form onSubmit={run} aria-busy={!ready}>
    <fieldset disabled={!ready}>

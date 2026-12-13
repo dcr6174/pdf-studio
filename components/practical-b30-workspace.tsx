@@ -1,4 +1,5 @@
 'use client';
+import {StudioGlyph} from './studio-glyph';
 import {useState,type CSSProperties,type FormEvent} from 'react';
 import {adMetrics,buttonStates,sampling} from '@/lib/practical-b30';
 import './practical-b30.css';
@@ -30,7 +31,7 @@ export function PracticalB30Workspace({slug,title,description}:{slug:string;titl
  const r=result?.value;
  const demo=result?.kind==='button'?result.value:null;
  return <section className="everyday-shell practical-b30">
-  <header><h1>{title}</h1><p>{description}</p><p>Runs on this device. Your entries are not uploaded.</p></header>
+  <header><h1><StudioGlyph id={slug} size={38}/>{title}</h1><p>{description}</p><p>Runs on this device. Your entries are not uploaded.</p></header>
   <form onSubmit={run}>
    <div className="p30-fields">{fields[kind].map(([key,label,mode,options])=><label key={key}>{label}{options?
     <select aria-label={label} value={values[key]??''} onChange={e=>change(key,e.target.value)} required><option value="">Choose…</option>{options.map(x=><option key={x} value={x}>{rules[x]}</option>)}</select>:

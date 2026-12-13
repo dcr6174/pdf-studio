@@ -1,3 +1,4 @@
+import {StudioGlyph} from './studio-glyph';
 import {ArrowRight, BookOpen, Braces, Code, FileText, Image, Presentation, Table2} from 'lucide-react';
 import './document-format.css';
 
@@ -40,6 +41,9 @@ export function DocumentFormatPair({source, target}: {source: DocumentFormatName
 }
 
 export function ToolDocumentFormats({id}: {id: string}) {
+  if(id==='create'||id==='markdown')return <StudioGlyph id={id} size={40}/>;
   const pair = getDocumentFormats(id);
-  return pair ? <DocumentFormatPair source={pair[0]} target={pair[1]}/> : null;
+  if(pair)return <DocumentFormatPair source={pair[0]} target={pair[1]}/>;
+  if(id==='workflow'||id==='create-form')return null;
+  return <span className="entry-art" style={{display:"none"}}><StudioGlyph id={id} size={42}/></span>;
 }

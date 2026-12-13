@@ -1,4 +1,5 @@
 'use client';
+import {StudioGlyph} from './studio-glyph';
 import {useEffect,useRef,useState} from 'react';
 import {csvSystematicSample,isDataB31,jsonlBatchZip,jsonlByteBatches,markdownFootnoteRenumber,readDataB31} from '../lib/data-b31';
 import {dataB31Samples} from '../lib/data-b31-samples';
@@ -54,7 +55,7 @@ export function DataB31Workspace({slug,title,description}:{slug:string;title:str
   setTimeout(()=>URL.revokeObjectURL(url),1000);
  }
  return <section className="data-b28">
-  <header><p>ON YOUR DEVICE</p><h1>{title}</h1><p>{description}</p></header>
+  <header><p>ON YOUR DEVICE</p><h1><StudioGlyph id={slug} size={38}/>{title}</h1><p>{description}</p></header>
   <form onSubmit={e=>{e.preventDefault();if(!busy)void run();}}>
    <fieldset aria-label={title} className="data-b28-stack" disabled={!ready}>
     <div className="data-b28-actions"><button type="button" onClick={()=>reset(true)}>Use sample</button><button type="button" onClick={()=>reset()}>Clear</button></div>

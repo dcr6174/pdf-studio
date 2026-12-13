@@ -1,3 +1,4 @@
+import {publicSnapshot} from '../lib/public-snapshot';
 import {canonicalPublicRedirect} from '../lib/canonical-routes';
 import {permanentlyRemovedResponse} from '../lib/permanently-removed';
 import {withSecurityHeaders} from '../lib/security-headers';
@@ -13,6 +14,11 @@ export default {
     if(removed)return withSecurityHeaders(removed,new URL(request.url).pathname);
     const canonical=canonicalPublicRedirect(request);
     if(canonical)return withSecurityHeaders(Response.redirect(canonical.toString(),308),canonical.pathname);
+    const snapshot=await publicSnapshot(request,env.ASSETS);
+    if(snapshot){
+      const response=await publicOwnerBoundary(request,env,async()=>snapshot);
+      return withSecurityHeaders(await publicPageCache(request,response),new URL(request.url).pathname);
+    }
     return edgeCachedHtml(request,ctx,async()=>{
     const response=await publicOwnerBoundary(request, env, clean => handler.fetch(clean, env, ctx));
     if(response.status>=400&&response.headers.get('content-type')?.includes('text/html')){

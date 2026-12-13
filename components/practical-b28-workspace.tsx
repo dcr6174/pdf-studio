@@ -1,4 +1,5 @@
 'use client';
+import {StudioGlyph} from './studio-glyph';
 import {useEffect,useId,useState} from 'react';
 import {clockZones,clocksAt,eventDistance,fixedInstant,isPracticalB28,viewportPixels,viewportUnits} from '@/lib/practical-b28';
 import './practical-b26.css';
@@ -82,5 +83,5 @@ export function PracticalB28Workspace({slug,title,description}:{slug:string;titl
  const [ready,setReady]=useState(false),titleId=useId();
  useEffect(()=>{const frame=requestAnimationFrame(()=>setReady(true));return()=>cancelAnimationFrame(frame);},[]);
  if(!isPracticalB28(slug))return null;
- return <section className="p26" aria-labelledby={titleId}><header><p>ON YOUR DEVICE</p><h1 id={titleId}>{title}</h1><p>{description}</p></header><fieldset aria-label={title} disabled={!ready} data-ready={ready}>{slug==='event-countdown'?<EventCountdown/>:slug==='world-clock'?<WorldClock/>:<Viewport/>}</fieldset></section>;
+ return <section className="p26" aria-labelledby={titleId}><header><p>ON YOUR DEVICE</p><h1 id={titleId}><StudioGlyph id={slug} size={38}/>{title}</h1><p>{description}</p></header><fieldset aria-label={title} disabled={!ready} data-ready={ready}>{slug==='event-countdown'?<EventCountdown/>:slug==='world-clock'?<WorldClock/>:<Viewport/>}</fieldset></section>;
 }

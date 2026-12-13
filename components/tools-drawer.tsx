@@ -1,7 +1,8 @@
 'use client';
 import { InstallApp } from '@/components/install-app';
 import Link from '@/components/browser-link';
-import { lazy, Suspense, useEffect, useState, useSyncExternalStore } from 'react';
+import {CollectionContext} from './collection-context';
+import { useContext, lazy, Suspense, useEffect, useState, useSyncExternalStore } from 'react';
 import {
   LayoutGrid,
   Menu,
@@ -64,6 +65,18 @@ export function ToolsDrawer({
 }: { onSelect?: (id: string) => void; disabled?: boolean } & NavigationHistory) {
   const [open, setOpen] = useState(false),
     [query, setQuery] = useState('');
+  const collection=useContext(CollectionContext);
+  useEffect(()=>{
+    if(!collection||onSelect||open||disabled)return;
+    const shortcut=(event:KeyboardEvent)=>{
+      if((event.metaKey||event.ctrlKey)&&event.key.toLowerCase()==='k'&&!document.querySelector('dialog[open],[role="dialog"]')){
+        event.preventDefault();
+        setOpen(true);
+      }
+    };
+    window.addEventListener('keydown',shortcut);
+    return ()=>window.removeEventListener('keydown',shortcut);
+  },[collection,onSelect,open,disabled]);
   const mobile = useSyncExternalStore(subscribeMobile, mobileSnapshot, desktopSnapshot);
   const [recent, setRecent] = useState<string[]>([]),
     [saved, setSaved] = useState<ShelfFile[]>([]);
@@ -95,13 +108,13 @@ export function ToolsDrawer({
         <button
           className="navigation-drawer-trigger"
           aria-label={open ? 'Close studio navigation' : 'Open studio navigation'}
+          title={collection?'Search tools, favourites and files':undefined}
           aria-expanded={open}
           aria-controls="studio-sitemap"
         >
-          <Menu size={21} />
+          {collection?<Search size={20} aria-hidden="true"/>:<Menu size={21} />}
           <span className="drawer-trigger-label">
-            <LayoutGrid size={17} aria-hidden="true" />
-            All tools
+            {collection?<><Search size={17} aria-hidden="true"/>Search tools</>:<><LayoutGrid size={17} aria-hidden="true" />All tools</>}
           </span>
         </button>
       </DialogTrigger>
@@ -196,7 +209,8 @@ export function ToolsDrawer({
                 My files
               </Link>
               {destinations.map(([href, title, Icon]) => (
-                <Link key={href} href={href} onClick={close}>
+                <Link key={href} href={href} onClick={close}
+                  aria-current={collection?.path===href?'page':collection?.path.startsWith(href+'/')?'location':undefined}>
                   <Icon size={18} aria-hidden="true" />
                   {title}
                 </Link>
@@ -205,7 +219,7 @@ export function ToolsDrawer({
           )}
           {!query.trim() && (
             <>
-              <details className="drawer-history">
+              {!collection&&<details className="drawer-history">
                 <summary>
                   Recently used tools
                   <ChevronDown size={16} />
@@ -252,7 +266,7 @@ export function ToolsDrawer({
                     Clear tool history
                   </button>
                 )}
-              </details>
+              </details>}
               <details className="drawer-history">
                 <summary>
                   Your recent files

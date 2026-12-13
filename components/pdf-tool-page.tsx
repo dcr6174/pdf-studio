@@ -112,7 +112,7 @@ export function PdfToolPage({id}:{id:string}){
   <SiteHeader/>
   <main className="content np-main">
    <div data-export-workspace tabIndex={-1} hidden={visible}>
-    <div className="tool-heading np-heading"><h1>{page.heading.length<=48?page.heading:tool.name}</h1><p>{tool.description}</p></div>
+    <div className="tool-heading np-heading"><h1><StudioGlyph id={id} size={42}/>{page.heading.length<=48?page.heading:tool.name}</h1><p>{tool.description}</p></div>
     <input ref={input} aria-label="Choose the main PDF" type="file" accept=".pdf,application/pdf" hidden onChange={e=>void open(e.target.files)}/>
     {!file?<><button type="button" className={`dropzone tool-drop np-drop${drag?' is-drag':''}`} disabled={opening} onClick={()=>input.current?.click()}
       onDragOver={e=>{e.preventDefault();setDrag(true);}} onDragLeave={()=>setDrag(false)} onDrop={e=>{e.preventDefault();setDrag(false);void open(e.dataTransfer.files);}}>

@@ -44,5 +44,6 @@ export default async function ToolPage({params}:{params:Promise<{slug:string}>})
  return <div className="tool-page">
   <script type="application/ld+json" dangerouslySetInnerHTML={{__html:JSON.stringify(schema).replace(/</g,'\\u003c')}}/>
   {standalone?<PdfToolPage id={t.id}/>:t.id==='pdf-to-handwriting'?<div className="creative-shell"><SiteHeader/><HandwritingStudio mode="pdf-to-handwriting"/><ToolInstructions t={t}/></div>:['cut-collect','fold-lab','attachment-map'].includes(t.id)?<><CreativePdfWorkspace mode={t.id as 'cut-collect'|'fold-lab'|'attachment-map'}/><ToolInstructions t={t}/></>:t.id==='sketch-pdf'?<div className="creative-shell"><SiteHeader/><LabVisualStudio mode="sketch-pdf" mainTool/><ToolInstructions t={t}/></div>:t.id==='ocr'?<><SiteHeader/><OCRStudio/><ToolInstructions t={t}/><SiteFooter tool="Searchable PDF"/></>:<Studio initialTool={t.id} initialHeading={t.title} initialActionLabel={t.slug==='delete-pdf-pages'?'Delete pages & download':undefined} initialPageAction={t.slug==='delete-pdf-pages'?'delete':undefined} initialOptions={compressTargets[t.slug]?{compressTarget:compressTargets[t.slug]}:undefined} guide={<ToolInstructions t={t}/>}/>}
+  {['pdf-to-handwriting','edit','watermark','sketch-pdf','cut-collect','fold-lab','attachment-map'].includes(t.id)&&<SiteFooter tool={t.title}/>}
  </div>;
 }

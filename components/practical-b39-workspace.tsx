@@ -1,4 +1,5 @@
 'use client';
+import {StudioGlyph} from './studio-glyph';
 import {useEffect,useId,useState} from 'react';
 import {mmText,raterAgreement,roundRobin,stockCuts,type PracticalB39Slug} from '@/lib/practical-b39';
 import {practicalB39Samples} from '@/lib/practical-b39-samples';
@@ -52,7 +53,7 @@ export function PracticalB39Workspace({slug,title,description}:{slug:PracticalB3
   setNotice('Report download started.');
  }
  return <section className="p26" aria-labelledby={heading}>
-  <header><p>ON YOUR DEVICE</p><h1 id={heading}>{title}</h1><p>{description}</p></header>
+  <header><p>ON YOUR DEVICE</p><h1 id={heading}><StudioGlyph id={slug} size={38}/>{title}</h1><p>{description}</p></header>
   <fieldset aria-label={title} disabled={!ready} data-ready={ready}>
    <form className="p26-stack" onSubmit={e=>{e.preventDefault();run();}}>
     <div className="p26-actions">{practicalB39Samples[slug].map(sample=><button type="button" key={sample.name} onClick={()=>{

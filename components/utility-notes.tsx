@@ -11,6 +11,19 @@ type Card={href:string;title:string;description:string};
 const clip=(text:string,limit:number)=>text.length>limit?text.slice(0,limit).trimEnd()+'…':text;
 const card=(t:UtilityRow):Card=>({href:'/utilities/'+t.slug,title:t.title,description:t.description});
 const pdfCard=(slug:string):Card[]=>{const t=seoPages.find(p=>p.slug===slug);return t?[{href:'/tools/'+t.slug,title:t.title,description:t.heading}]:[];};
+// Reuse catalogue indexes across requests and score each candidate once.
+const byCategory=new Map<string,UtilityRow[]>();
+for (const entry of [...everydayTools,...fileTools]) {
+ const category=byCategory.get(entry.category)??[];
+ category.push(entry);
+ byCategory.set(entry.category,category);
+}
+const guidesByTool=new Map<string, (typeof utilityWorkedGuides)[number][]>();
+for (const guide of utilityWorkedGuides) {
+ const rows=guidesByTool.get(guide.tool)??[];
+ rows.push(guide);
+ guidesByTool.set(guide.tool,rows);
+}
 function pickRelated(tool:UtilityRow):UtilityRow[]{
  const scoped=tool.slug.startsWith('print-')||('printFields' in tool&&!!tool.printFields);
  const groups=[
@@ -24,10 +37,12 @@ function pickRelated(tool:UtilityRow):UtilityRow[]{
  ];
  const matched=groups.find(([prefix])=>tool.slug.startsWith(prefix)||prefix==='file'&&['find-duplicate-files','attachment-size-budget'].includes(tool.slug));
  const candidates=matched?.slice(1).map(key=>getEverydayTool(key)??getFileTool(key)).filter((t):t is UtilityRow=>!!t)??[];
- const category=tool.category==='Files'?fileTools:everydayTools.filter(t=>t.category===tool.category&&(!scoped||t.printFields));
+ const category=tool.category==='Files'?fileTools:byCategory.get(tool.category)??[];
  const words=new Set(tool.slug.split('-').filter(x=>x.length>2));
  const score=(slug:string)=>slug.split('-').filter(x=>words.has(x)).length;
- const byRelevance=[...category].sort((a,b)=>score(b.slug)-score(a.slug));
+ const byRelevance=category.filter(t=>!scoped||('printFields' in t&&t.printFields))
+  .map(entry=>({entry,score:score(entry.slug)}))
+  .sort((a,b)=>b.score-a.score).map(row=>row.entry);
  const seen=new Set([tool.slug]);
  return [...candidates,...byRelevance].filter(t=>{if(seen.has(t.slug))return false;seen.add(t.slug);return true;}).slice(0,3);
 }
@@ -42,7 +57,7 @@ function CardGroup({items}:{items:Card[]}){
 /** Navigation appears as real links before optional help; the action panel stays separate. */
 export async function UtilityNotes({tool}:{tool:UtilityRow}){
  const related=pickRelated(tool);
- const workedGuides=utilityWorkedGuides.filter(g=>g.tool===tool.slug);
+ const workedGuides=guidesByTool.get(tool.slug)??[];
  let output='';
  if('label' in tool)try{output=String(await runEverydayTool(tool.slug,tool.sample)).trim();}catch{/* No example to show. */}
  const pdf=tool.slug==='pptx-text-to-pdf'?[

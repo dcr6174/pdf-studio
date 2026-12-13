@@ -1,11 +1,21 @@
 'use client';
-import {useState} from 'react';
+import {CollectionContext} from './collection-context';
+import {clearRecent,getRecent} from '@/lib/recent-tools';
+import {useContext,useState} from 'react';
 import {StudioGlyph} from './studio-glyph';
 import {Star} from 'lucide-react';
 import {homeTools, findHomeTools, type HomeTool} from '@/lib/home-catalog';
 import {getFavourites,toggleFavourite} from '@/lib/favourite-tools';
 
 export function StudioLibrary({query,onSelect,disabled,close}:{query:string;onSelect?:(id:string)=>void;disabled:boolean;close:()=>void}){
+  const collection=useContext(CollectionContext);
+  const [recent,setRecent]=useState<string[]>(()=>{
+    if(!collection)return [];
+    try{
+      const visited:unknown=JSON.parse(localStorage.getItem('pdf-studio-visited-tools')??'[]');
+      return [...new Set([...(Array.isArray(visited)?visited:[]),...getRecent()])].slice(0,6);
+    }catch{return getRecent();}
+  });
   const [saved,setSaved]=useState(getFavourites);
   const key=(t:HomeTool)=>t.pdfId??t.href;
   const items=query.trim()?findHomeTools(query).slice(0,40):saved.flatMap(id=>homeTools.find(t=>key(t)===id)??[]);
@@ -23,5 +33,13 @@ export function StudioLibrary({query,onSelect,disabled,close}:{query:string;onSe
     {items.map(row)}
     {!items.length&&<p>{query.trim()?'No matching tools.':'Star a tool here to keep it on this device.'}</p>}
     {!query.trim()&&current&&!saved.includes(key(current))&&row(current)}
+    {collection&&!query.trim()&&<details className="drawer-history">
+      <summary>Recently used tools</summary>
+      {recent.flatMap(id=>homeTools.find(t=>key(t)===id)??[]).map(row)}
+      {recent.length?<button type="button" onClick={()=>{
+        try{localStorage.removeItem('pdf-studio-visited-tools');}catch{/* optional */}
+        clearRecent();setRecent([]);
+      }}>Clear tool history</button>:<p>No tools used yet.</p>}
+    </details>}
   </section>;
 }

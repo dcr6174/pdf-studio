@@ -1,4 +1,5 @@
 'use client';
+import {StudioGlyph} from './studio-glyph';
 import {useEffect,useState} from 'react';
 import {amount,commission,savings,targetSpacing} from '@/lib/practical-b29';
 import './practical-b26.css';
@@ -61,6 +62,6 @@ function Spacing(){
 export function PracticalB29Workspace({slug,title,description}:{slug:string;title:string;description:string}){
  const [ready,setReady]=useState(false);
  useEffect(()=>{const f=requestAnimationFrame(()=>setReady(true));return()=>cancelAnimationFrame(f);},[]);
- return <section className="p26 p29" aria-busy={!ready}><h1>{title}</h1><p>{description}</p><fieldset disabled={!ready} className="p29-workspace"><legend className="p29-hidden">Tool controls</legend>
+ return <section className="p26 p29" aria-busy={!ready}><h1><StudioGlyph id={slug} size={38}/>{title}</h1><p>{description}</p><fieldset disabled={!ready} className="p29-workspace"><legend className="p29-hidden">Tool controls</legend>
  {slug==='tiered-sales-commission'?<Commission/>:slug==='savings-goal-timeline'?<Savings/>:<Spacing/>}</fieldset><p>Runs in this browser. Your inputs are not uploaded.</p></section>;
 }

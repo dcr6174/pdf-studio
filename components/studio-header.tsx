@@ -1,5 +1,7 @@
 'use client';
-import {useEffect,useState} from 'react';
+import {CollectionContext} from './collection-context';
+import {WorkspaceStar} from './workspace-star';
+import {useContext,useEffect,useState} from 'react';
 import {Search,Coffee} from 'lucide-react';
 import Link from '@/components/browser-link';
 import Image from '@/components/browser-image';
@@ -11,6 +13,7 @@ import {COFFEE_URL} from '@/lib/coffee-nudge';
 import './studio-header.css';
 import {ToolsDrawer,type NavigationHistory} from '@/components/tools-drawer';
 export function StudioHeader({onNavigate,disabled=false,owner=false,onFindTool,history}:{onNavigate?:(id:string)=>void;disabled?:boolean;shelf?:boolean;owner?:boolean;onFindTool?:()=>void;history?:NavigationHistory}){
+ const collection=useContext(CollectionContext);
  const [path,setPath]=useState('');
  useEffect(()=>{const sync=()=>setPath(location.pathname);sync();window.addEventListener('popstate',sync);return()=>window.removeEventListener('popstate',sync);},[]);
  const [authenticatedOwner,setAuthenticatedOwner]=useState(owner);
@@ -24,6 +27,7 @@ export function StudioHeader({onNavigate,disabled=false,owner=false,onFindTool,h
      <div className="header-end">
        {authenticatedOwner&&<Link className="owner-header-link" href="/analytics">Owner</Link>}
        {onFindTool&&<button type="button" className="home-find-tool" aria-label="Find a tool" title="Find a tool (Ctrl / ⌘ K)" onClick={onFindTool}><Search size={20} aria-hidden="true"/></button>}
+       {collection?.tool&&<WorkspaceStar tool={collection.tool}/>}
        <AccentPicker/><ThemeToggle/>
        <a className="studio-coffee" href={COFFEE_URL} target="_blank" rel="noopener noreferrer"
           aria-label="Buy me a coffee" title="Buy me a coffee">

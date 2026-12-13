@@ -1,4 +1,5 @@
 'use client';
+import {StudioGlyph} from './studio-glyph';
 import {useEffect,useId,useState} from 'react';
 import {bingoResult,cssRoleTokens,nextWord,seatPlan,type PracticalB43Slug} from '@/lib/practical-b43';
 import {practicalB43Samples} from '@/lib/practical-b43-samples';
@@ -44,7 +45,7 @@ export function PracticalB43Workspace({slug,title,description}:{slug:PracticalB4
   ?<textarea id={id+key} rows={key==='extras'?4:5} maxLength={5000} spellCheck={false} value={fields[key]} onChange={e=>edit(key,e.target.value)}/>
   :<input id={id+key} inputMode="numeric" maxLength={2} value={fields[key]} onChange={e=>edit(key,e.target.value)}/>}</div>;
  return <section className="p26" aria-labelledby={id+'title'}>
-  <header><p>ON YOUR DEVICE</p><h1 id={id+'title'}>{title}</h1><p>{description}</p></header>
+  <header><p>ON YOUR DEVICE</p><h1 id={id+'title'}><StudioGlyph id={slug} size={38}/>{title}</h1><p>{description}</p></header>
   <fieldset aria-label={title} disabled={!ready}>
    <form className="p26-stack" onSubmit={e=>{e.preventDefault();run();}}>
     <div className="p26-actions">{practicalB43Samples[slug].map(({name,...values})=><button type="button" key={name} onClick={()=>{clear();setFields({...blank,...values});}}>{name}</button>)}</div>

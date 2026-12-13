@@ -1,4 +1,5 @@
 'use client';
+import {StudioGlyph} from './studio-glyph';
 import {useEffect,useRef,useState} from 'react';
 import {dataB33Cases} from '../lib/data-b33-cases';
 import {inventoryMarkdownHeadings,isDataB33,loadDataB33,promoteCsvHeader,weightedByGroup} from '../lib/data-b33';
@@ -33,7 +34,7 @@ export function DataB33Workspace({slug,title,description}:{slug:string;title:str
   a.href=url;a.download='pdf-studio-'+key+'.csv';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);
  }
  return <section className="data-b28">
-  <header><p>ON YOUR DEVICE</p><h1>{title}</h1><p>{description}</p></header>
+  <header><p>ON YOUR DEVICE</p><h1><StudioGlyph id={slug} size={38}/>{title}</h1><p>{description}</p></header>
   <form onSubmit={e=>{e.preventDefault();if(!busy)run();}}>
    <fieldset className="data-b28-stack" aria-label={title} disabled={!ready}>
     <div className="data-b28-actions">
