@@ -9,6 +9,7 @@ export function usePosition(length: number, layout: Layout, start: RecordData, r
     [percent, setPercent] = useState(start.percent);
   const anchor = useRef<Location>({ page: start.page, fraction: start.fraction });
   const pending = useRef<Location | null>({ page: start.page, fraction: start.fraction });
+  const viewport = useRef({ width: 0, height: 0 });
   const [jump, request] = useState(0);
   const across = layout === 'Horizontal';
   const spread = layout === 'Spread' || layout === 'Manga';
@@ -24,6 +25,9 @@ export function usePosition(length: number, layout: Layout, start: RecordData, r
   const measure = useCallback(() => {
     const el = view.current;
     if (!el || pending.current) return;
+    // Scroll events and PDF indexing frames can run before ResizeObserver.
+    // The old pixel offset no longer describes the page in the new layout.
+    if (viewport.current.width !== el.clientWidth || viewport.current.height !== el.clientHeight) return;
     const children = el.firstElementChild?.children;
     if (!children?.length) return;
     let lo = 0,
@@ -59,6 +63,7 @@ export function usePosition(length: number, layout: Layout, start: RecordData, r
     anchor.current = { page, fraction };
     const node = el.querySelector<HTMLElement>('[data-page="' + page + '"]');
     if (!node) return;
+    viewport.current = { width: el.clientWidth, height: el.clientHeight };
     el.scrollTop = Math.max(0, node.offsetTop - 18 + node.offsetHeight * fraction);
     if (across) el.scrollLeft = Math.max(0, node.offsetLeft - 10);
     else if (pending.current) el.scrollLeft = 0;
@@ -71,12 +76,9 @@ export function usePosition(length: number, layout: Layout, start: RecordData, r
   }, [restore, jump, reformat, layout, measure]);
   useEffect(() => {
     const el = view.current!;
-    let width = el.clientWidth,
-      height = el.clientHeight;
     const resize = new ResizeObserver(() => {
+      const { width, height } = viewport.current;
       if (width !== el.clientWidth || height !== el.clientHeight) {
-        width = el.clientWidth;
-        height = el.clientHeight;
         restore();
         measure();
       }

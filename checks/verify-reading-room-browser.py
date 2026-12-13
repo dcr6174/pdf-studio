@@ -169,6 +169,19 @@ def run(browser):
     expect(page.locator(".rr-location")).to_have_text(["9 of 120", "9 of 120"])
     page.screenshot(full_page=True)
     expect(page.locator(".rr-location")).to_have_text(["9 of 120", "9 of 120"])
+    # Reproduce a scroll event during layout, before the resize observer can
+    # translate the saved page to its new pixel position.
+    for width in ("380px", ""):
+        area.first.evaluate("""(el,width) => {
+            el.style.width = width;
+            el.dispatchEvent(new Event("scroll"));
+        }""", width)
+        page.evaluate("() => new Promise(done => requestAnimationFrame(() => requestAnimationFrame(() => done(true))))")
+        expect(page.locator(".rr-location")).to_have_text(["9 of 120", "9 of 120"])
+    for width in (390, 1280):
+        page.set_viewport_size({"width": width, "height": 844})
+        page.wait_for_timeout(400)
+        expect(page.locator(".rr-location")).to_have_text(["9 of 120", "9 of 120"])
     click("Unlink scrolling")
     click("Next page")
     expect(page.locator(".rr-location")).to_have_text(["10 of 120", "9 of 120"])
