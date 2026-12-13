@@ -1,5 +1,6 @@
 'use client';
 import {useState,useSyncExternalStore} from 'react';
+import {BusinessRecordWorkspace} from './business-record-workspace';
 import {nativeSaveToDownloads} from '@/lib/app-bridge';
 import {emptySalarySlip,payCurrencies,prepareSalarySlip,salarySample,type PayDraft} from '@/lib/salary-slip';
 
@@ -10,7 +11,8 @@ export function SalarySlipWorkspace(){
  const [error,setError]=useState(''),[busy,setBusy]=useState(false);
  const set=(key:keyof PayDraft,value:string)=>{setDraft(previous=>({...previous,[key]:value}));setError('');};
  let preview:ReturnType<typeof prepareSalarySlip>|null=null;
- try{preview=prepareSalarySlip(draft);}catch{}
+ let validHint='Complete the required fields to continue.';
+ try{preview=prepareSalarySlip(draft);}catch(cause){if(cause instanceof Error)validHint=cause.message;}
  async function exportPdf(){
   if(busy)return;
   setError('');
@@ -29,8 +31,12 @@ export function SalarySlipWorkspace(){
   }catch(cause){setError(cause instanceof Error?cause.message:'Could not export the payslip.');}
   finally{setBusy(false);}
  }
- return <div className="biz-layout">
-  <form className="biz-form" noValidate onSubmit={event=>{event.preventDefault();void exportPdf();}}>
+ return <BusinessRecordWorkspace ready={ready} busy={busy} error={error} validHint={validHint}
+  preview={preview?{text:preview.text,total:preview.amount}:null} totalLabel="Net pay"
+  note="Earnings and deductions are entered by you. This does not calculate statutory payroll amounts, verify pay, or submit the document."
+  onSample={()=>{setDraft(salarySample);setError('');}}
+  onClear={()=>{setDraft(emptySalarySlip());setError('');}}
+  onDownload={()=>void exportPdf()}>
    <fieldset disabled={busy}><legend>1. Choose the pay period</legend><div className="biz-grid">
     <label>Employer name<input value={draft.employer} maxLength={100} autoComplete="off" onChange={e=>set('employer',e.target.value)}/></label>
     <label>Employee name<input value={draft.employee} maxLength={100} autoComplete="off" onChange={e=>set('employee',e.target.value)}/></label>
@@ -39,19 +45,11 @@ export function SalarySlipWorkspace(){
     <label>Currency<select value={draft.currency} onChange={e=>set('currency',e.target.value)}>{payCurrencies.map(code=><option key={code}>{code}</option>)}</select></label>
    </div></fieldset>
    <fieldset disabled={busy}><legend>2. Enter recorded amounts</legend>
-    <p id="pay-format">Use one “Label | amount” per line. Enter deductions as positive amounts. Skip ID numbers such as national IDs or bank details.</p>
-    <label htmlFor="salary-earnings">Earnings</label><textarea id="salary-earnings" rows={4} value={draft.earnings} maxLength={1800} aria-describedby="pay-format" onChange={e=>set('earnings',e.target.value)}/>
-    <label htmlFor="salary-deductions">Deductions (optional)</label><textarea id="salary-deductions" rows={4} value={draft.deductions} maxLength={1800} aria-describedby="pay-format" onChange={e=>set('deductions',e.target.value)}/>
-    <div className="biz-actions">
-     <button className="biz-button biz-primary" type="submit" disabled={!ready||busy}>{busy?'Creating PDF…':'Download PDF'}</button>
-     <button type="button" className="biz-button" disabled={!ready} onClick={()=>{setDraft(salarySample);setError('');}}>Try sample</button>
-    </div>{error&&<p role="alert" className="biz-error">{error}</p>}
+    <p id="pay-format" className="biz-footnote">Add one entry per line, like “Base pay | 30000”. Use positive amounts for deductions. Leave out national IDs and bank details.</p>
+    <div className="biz-record-formatted">
+    <div><label htmlFor="salary-earnings">Earnings</label><textarea id="salary-earnings" rows={3} placeholder="Base pay | 30000" value={draft.earnings} maxLength={1800} aria-describedby="pay-format" onChange={e=>set('earnings',e.target.value)}/></div>
+    <div><label htmlFor="salary-deductions">Deductions (optional)</label><textarea id="salary-deductions" rows={3} placeholder="Health insurance | 800" value={draft.deductions} maxLength={1800} aria-describedby="pay-format" onChange={e=>set('deductions',e.target.value)}/></div>
+    </div>
    </fieldset>
-  </form>
-  <section className="biz-preview" aria-labelledby="salary-preview">
-   <div className="biz-preview-head"><h2 id="salary-preview">3. Review net pay</h2>{preview&&<strong>{preview.amount}</strong>}</div>
-   {preview?<pre>{preview.text}</pre>:<p>Complete the fields or load the sample. The preview appears when your entries are valid.</p>}
-   <p className="biz-footnote">This tool adds the earnings you enter and subtracts the deductions you enter. It does not calculate statutory payroll amounts, verify pay, or submit the document anywhere.</p>
-  </section>
- </div>;
+ </BusinessRecordWorkspace>;
 }

@@ -1,5 +1,6 @@
 'use client';
 import {useState,useSyncExternalStore} from 'react';
+import {BusinessRecordWorkspace} from './business-record-workspace';
 import {nativeSaveToDownloads} from '@/lib/app-bridge';
 import {blankRentReceipt,prepareRentReceipt,rentCurrencies,rentSample,type RentDraft} from '@/lib/rent-receipt';
 
@@ -9,7 +10,8 @@ export function RentReceiptWorkspace(){
  const [draft,setDraft]=useState(blankRentReceipt);
  const [error,setError]=useState(''),[busy,setBusy]=useState(false);
  let preview:ReturnType<typeof prepareRentReceipt>|null=null;
- try{preview=prepareRentReceipt(draft);}catch{}
+ let validHint='Complete the required fields to continue.';
+ try{preview=prepareRentReceipt(draft);}catch(cause){if(cause instanceof Error)validHint=cause.message;}
  const set=(key:keyof RentDraft,value:string)=>{setDraft(previous=>({...previous,[key]:value}));setError('');};
  async function download(){
   if(busy)return;
@@ -29,8 +31,12 @@ export function RentReceiptWorkspace(){
   }catch(cause){setError(cause instanceof Error?cause.message:'Could not create the receipt.');}
   finally{setBusy(false);}
  }
- return <div className="biz-layout">
-  <form className="biz-form" noValidate onSubmit={event=>{event.preventDefault();void download();}}>
+ return <BusinessRecordWorkspace ready={ready} busy={busy} error={error} validHint={validHint}
+  preview={preview?{text:preview.text,total:preview.amount}:null} totalLabel="Amount received"
+  note="Record only money already received. This creates a basic record; it does not calculate taxes, determine benefit eligibility, or verify payments."
+  onSample={()=>{setDraft(rentSample);setError('');}}
+  onClear={()=>{setDraft(blankRentReceipt());setError('');}}
+  onDownload={()=>void download()}>
    <fieldset disabled={busy}><legend>1. Property and people</legend><div className="biz-grid">
     <label>Tenant name<input value={draft.tenant} maxLength={100} autoComplete="off" onChange={e=>set('tenant',e.target.value)}/></label>
     <label>Landlord or agent name<input value={draft.landlord} maxLength={100} autoComplete="off" onChange={e=>set('landlord',e.target.value)}/></label>
@@ -45,15 +51,6 @@ export function RentReceiptWorkspace(){
     <label>Currency<select value={draft.currency} onChange={e=>set('currency',e.target.value)}>{rentCurrencies.map(code=><option key={code}>{code}</option>)}</select></label>
     <label>Payment method (optional)<input value={draft.method} maxLength={80} onChange={e=>set('method',e.target.value)}/></label>
     <label>Notes (optional)<textarea value={draft.note} maxLength={400} onChange={e=>set('note',e.target.value)}/></label>
-   </div><div className="biz-actions">
-    <button className="biz-button biz-primary" type="submit" disabled={!ready||busy}>{busy?'Creating PDF…':'Download PDF'}</button>
-    <button type="button" className="biz-button" disabled={!ready} onClick={()=>{setDraft(rentSample);setError('');}}>Try sample</button>
-   </div>{error&&<p className="biz-error" role="alert">{error}</p>}</fieldset>
-  </form>
-  <section className="biz-preview" aria-labelledby="rent-preview">
-   <div className="biz-preview-head"><h2 id="rent-preview">3. Preview receipt</h2>{preview&&<strong>{preview.amount}</strong>}</div>
-   {preview?<pre>{preview.text}</pre>:<p>Complete the required details or load the sample to preview a receipt.</p>}
-   <p className="biz-footnote">Record only money already received. This creates a basic record; it does not calculate taxes, determine eligibility for benefits, or verify payments.</p>
-  </section>
- </div>;
+   </div></fieldset>
+ </BusinessRecordWorkspace>;
 }
