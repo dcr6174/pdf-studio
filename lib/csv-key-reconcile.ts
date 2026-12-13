@@ -1,7 +1,7 @@
 const maxBytes=2*1024*1024, maxRows=10000, maxColumns=50, maxField=4096, maxKey=256;
 export const csvReconcileLimits={maxBytes,maxRows,maxColumns,maxKey};
 
-export function parseReconcileCsv(input:string,allowRepairableHeaders=false){
+export function parseReconcileCsv(input:string,allowRepairableHeaders=false,delimiter=','){
  if(input.length>maxBytes||new TextEncoder().encode(input).byteLength>maxBytes)throw Error('Choose a UTF-8 CSV up to 2 MiB.');
  const rows:string[][]=[];
  let values:string[]=[],value='',state:'open'|'quote'|'closed'='open',used=false;
@@ -22,7 +22,7 @@ export function parseReconcileCsv(input:string,allowRepairableHeaders=false){
     if(source[i+1]==='"'){value+='"';i++;}
     else state='closed';
    }else value+=c;
-  }else if(c===','){used=true;field();}
+  }else if(c===delimiter){used=true;field();}
   else if(c==='\n'||c==='\r'){
    record();
    if(c==='\r'&&source[i+1]==='\n')i++;

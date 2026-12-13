@@ -49,7 +49,7 @@ export function gifFramePlan(start:number,duration:number,fps:number,total:numbe
  return Array.from({length:count},(_,i)=>({time:start+i*duration/count,delay:(Math.round((i+1)*end/count)-Math.round(i*end/count))*10}));
 }
 function canvas(w:number,h:number){if(!Number.isInteger(w)||!Number.isInteger(h)||w<1||h<1||w>8192||h>8192||w*h>24000000)throw Error('Output dimensions exceed the canvas budget.');const c=document.createElement('canvas');c.width=w;c.height=h;const ctx=c.getContext('2d',{willReadFrequently:true});if(!ctx)throw Error('Canvas is not available.');return {c,ctx};}
-async function seek(source:VideoSource,t:number,signal:AbortSignal){
+export async function seek(source:VideoSource,t:number,signal:AbortSignal){
  signal.throwIfAborted();const v=source.element;
  if(!Number.isFinite(t)||t<0||t>=source.info.duration)throw Error('Choose a time from zero to just before the video ends.');
  if(Math.abs(v.currentTime-t)<.0001){if(v.seeking)await waitEvent(v,'seeked',signal);else if(v.readyState<2)await waitEvent(v,'loadeddata',signal);return;}

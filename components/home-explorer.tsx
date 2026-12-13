@@ -24,7 +24,7 @@ const quickFilters = [
   ['converters','Convert',Repeat2], ['image','Images',ImageIcon], ['media','Audio & video',AudioLines],
   ['utilities','Utilities',Wrench], ['favorites','Favourites',Star],
 ] as const;
-const converterTools = homeTools.filter(t => getDocumentFormats(t.pdfId ?? t.href.split('/').at(-1) ?? '') ||
+const converterTools = homeTools.filter(t => t.href === '/convert' || getDocumentFormats(t.pdfId ?? t.href.split('/').at(-1) ?? '') ||
   /-to-|converter/.test(t.href));
 const cardNotes:Record<string,string> = {
   'native-text':'Change words already in a PDF.',merge:'Combine files into one PDF.',split:'Separate or extract pages.', compress:'Reduce the size of a PDF.',
