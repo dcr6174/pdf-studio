@@ -3,10 +3,18 @@ import {readFileSync} from 'node:fs';
 import {execFileSync} from 'node:child_process';
 import {compressWav,auditWavBitUse} from '../lib/media-b43.ts';
 import {cleanSrtRollingPrefixes} from '../lib/srt-clip-and-copy.ts';
-import {mediaB43Assets,mediaB43Sample} from '../lib/media-b43-samples.ts';
+import {mediaB43Assets,mediaB43Sample,peakCompressorDemo} from '../lib/media-b43-samples.ts';
 
 const asset=name=>readFileSync(new URL('../public/samples/media-b43/'+name,import.meta.url));
 const settings={threshold:'-6',ratio:'2',attack:'0',release:'0'};
+const demo=peakCompressorDemo()[0];
+const demoInput=await demo.arrayBuffer();
+const demoOutput=compressWav(demoInput,{...settings,attack:'5',release:'50'});
+assert.equal(demo.name,'demo-volume-peaks.wav');
+assert.equal(demoOutput.frames,32000);
+assert.ok(demoOutput.changed>1000 && demoOutput.changed<demoOutput.frames);
+assert.equal(demoOutput.buffer.byteLength,demoInput.byteLength);
+
 const ff=(input,format,mux)=>execFileSync('ffmpeg',['-v','error','-f',format,'-i','pipe:0','-f',mux,'pipe:1'],{input});
 const samples16=buffer=>Array.from({length:buffer.length/2},(_,i)=>buffer.readInt16LE(2*i));
 for(const name of mediaB43Assets)assert.deepEqual(Buffer.from(await mediaB43Sample(name)[0].arrayBuffer()),asset(name));

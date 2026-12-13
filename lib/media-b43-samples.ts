@@ -28,3 +28,19 @@ export function mediaB43Sample(name:MediaB43Asset){
             wav(2,[4,0,-8,0,12,0]);
  return [new File([body],name,{type:'audio/wav'})];
 }
+
+
+// An audible starter sample for the workspace. The two tiny guide fixtures
+// remain unchanged so readers can reproduce the exact PCM arithmetic there.
+export function peakCompressorDemo(){
+ const rate=16000,samples=new Int16Array(rate*2);
+ const notes=[196,246.94,220,293.66],gain=[0.28,0.86,0.32,0.76];
+ for(let i=0;i<samples.length;i++){
+  const seconds=i/rate,n=Math.floor(seconds*2),t=seconds-n/2;
+  const envelope=Math.min(1,t/0.025,(0.5-t)/0.035);
+  const angle=2*Math.PI*notes[n]*t;
+  const tone=0.88*Math.sin(angle)+0.12*Math.sin(2*angle);
+  samples[i]=Math.round(32767*tone*gain[n]*envelope);
+ }
+ return [new File([encodeWav({channels:1,rate,samples})],'demo-volume-peaks.wav',{type:'audio/wav'})];
+}
