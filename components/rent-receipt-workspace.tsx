@@ -1,5 +1,6 @@
 'use client';
 import {useState,useSyncExternalStore} from 'react';
+import {initialDesign} from './document-design';
 import {BusinessRecordWorkspace} from './business-record-workspace';
 import {nativeSaveToDownloads} from '@/lib/app-bridge';
 import {blankRentReceipt,prepareRentReceipt,rentCurrencies,rentSample,type RentDraft} from '@/lib/rent-receipt';
@@ -8,11 +9,13 @@ const subscribe=()=>()=>{};
 export function RentReceiptWorkspace(){
  const ready=useSyncExternalStore(subscribe,()=>true,()=>false);
  const [draft,setDraft]=useState(blankRentReceipt);
+ const [design,setDesign]=useState(initialDesign);
+ const [undo,setUndo]=useState<typeof draft|null>(null);
  const [error,setError]=useState(''),[busy,setBusy]=useState(false);
  let preview:ReturnType<typeof prepareRentReceipt>|null=null;
  let validHint='Complete the required fields to continue.';
  try{preview=prepareRentReceipt(draft);}catch(cause){if(cause instanceof Error)validHint=cause.message;}
- const set=(key:keyof RentDraft,value:string)=>{setDraft(previous=>({...previous,[key]:value}));setError('');};
+ const set=(key:keyof RentDraft,value:string)=>{setUndo(null);setDraft(previous=>({...previous,[key]:value}));setError('');};
  async function download(){
   if(busy)return;
   setError('');
@@ -22,7 +25,7 @@ export function RentReceiptWorkspace(){
    const {textToPDF}=await import('@/lib/text-document');
    const font=await fetch('/fonts/NotoSans-Regular.ttf');
    if(!font.ok)throw Error('The local document font could not load.');
-   const bytes=await textToPDF(receipt.text,new Uint8Array(await font.arrayBuffer()),{size:11});
+   const bytes=await textToPDF(receipt.text,new Uint8Array(await font.arrayBuffer()),{size:11,stationery:{...design,summary:'Amount received   '+receipt.amount}});
    const file=new Blob([new Uint8Array(bytes)],{type:'application/pdf'});
    if(await nativeSaveToDownloads(file,receipt.filename))return;
    const url=URL.createObjectURL(file);
@@ -31,11 +34,12 @@ export function RentReceiptWorkspace(){
   }catch(cause){setError(cause instanceof Error?cause.message:'Could not create the receipt.');}
   finally{setBusy(false);}
  }
- return <BusinessRecordWorkspace ready={ready} busy={busy} error={error} validHint={validHint}
+ return <BusinessRecordWorkspace design={design} setDesign={setDesign}
+  onUndo={undo?()=>{setDraft(undo);setUndo(null);setError('');}:undefined} ready={ready} busy={busy} error={error} validHint={validHint}
   preview={preview?{text:preview.text,total:preview.amount}:null} totalLabel="Amount received"
   note="Record only money already received. This creates a basic record; it does not calculate taxes, determine benefit eligibility, or verify payments."
-  onSample={()=>{setDraft(rentSample);setError('');}}
-  onClear={()=>{setDraft(blankRentReceipt());setError('');}}
+  onSample={()=>{setUndo(draft);setDraft(rentSample);setError('');}}
+  onClear={()=>{setUndo(draft);setDraft(blankRentReceipt());setError('');}}
   onDownload={()=>void download()}>
    <fieldset disabled={busy}><legend>1. Property and people</legend><div className="biz-grid">
     <label>Tenant name<input value={draft.tenant} maxLength={100} autoComplete="off" onChange={e=>set('tenant',e.target.value)}/></label>

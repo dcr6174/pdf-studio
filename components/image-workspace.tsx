@@ -8,6 +8,7 @@ import {
   RotateCcw,
   Maximize2,
 } from "lucide-react";
+import {WorkspaceActions} from './workspace-actions';
 import {StudioHeader} from "./studio-header";
 import Link from "./browser-link";
 import { ImageToolPicker } from "./image-tool-picker";
@@ -95,7 +96,7 @@ export function ImageWorkspace({
   );
   return (
     <div className="image-desk">
-    <StudioHeader/>
+    <StudioHeader/><WorkspaceActions/>
     <div className="iw-root" ref={root}>
       <header className="iw-header">
         <Link href="/lab/image-studio" aria-label="Back to image tools" className="iw-back">

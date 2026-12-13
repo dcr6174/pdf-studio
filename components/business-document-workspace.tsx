@@ -1,5 +1,6 @@
 'use client';
 import {ArrowLeft, ArrowUpRight, Check, Download, FileText, FlaskConical, LockKeyhole, Plus, RotateCcw, Trash2, Undo2} from 'lucide-react';
+import {DocumentDesign,DocumentPaper,initialDesign} from './document-design';
 import {StudioGlyph} from '@/components/studio-glyph';
 import {useMemo,useRef,useState,useSyncExternalStore} from 'react';
 import {downloadLocal} from '@/lib/download-local';
@@ -27,6 +28,8 @@ export function BusinessDocumentWorkspace({slug}:{slug:BusinessSlug}){
  const preview=useRef<HTMLElement>(null);
  const alert=useRef<HTMLParagraphElement>(null);
  const ready=useSyncExternalStore(subscribe,()=>true,()=>false);
+ const [design,setDesign]=useState(initialDesign);
+ const totalLabel=purchase?'Order total':slug==='receipt'?'Amount received':'Total';
  const [draft,setDraft]=useState(freshBusinessDraft);
  const [undo,setUndo]=useState<BusinessDraft|null>(null);
  const [pending,setPending]=useState(false);
@@ -57,7 +60,7 @@ export function BusinessDocumentWorkspace({slug}:{slug:BusinessSlug}){
    const {textToPDF}=await import('@/lib/text-document');
    const font=await fetch('/fonts/NotoSans-Regular.ttf');
    if(!font.ok)throw Error('The local font could not load. Try again when online.');
-   const bytes=await textToPDF(validated.text,new Uint8Array(await font.arrayBuffer()),{size:11});
+   const bytes=await textToPDF(validated.text,new Uint8Array(await font.arrayBuffer()),{size:11,stationery:{...design,summary:validated.formattedTotal?totalLabel+'   '+validated.formattedTotal:undefined}});
    const blob=new Blob([new Uint8Array(bytes)],{type:'application/pdf'});
    setFeedback(await downloadLocal(blob,validated.filename));
   }catch(e){setError(e instanceof Error?e.message:'The PDF could not be exported.');requestAnimationFrame(()=>alert.current?.focus());}
@@ -87,6 +90,7 @@ export function BusinessDocumentWorkspace({slug}:{slug:BusinessSlug}){
       {slug==='quote'&&<label>Valid until (optional)<input type="date" min={draft.date||'1900-01-01'} max="2200-12-31" value={draft.validUntil} onChange={e=>set('validUntil',e.target.value)}/></label>}
       {!packing&&<label>Currency<select value={draft.currency} onChange={e=>set('currency',e.target.value)}>{currencies.map(c=><option key={c}>{c}</option>)}</select></label>}
      </div>
+     <DocumentDesign design={design} disabled={pending} change={next=>{setDesign(next);setFeedback('');}}/>
     </fieldset>
     <fieldset disabled={pending}>
      <legend>{ui.parties}</legend>
@@ -125,7 +129,7 @@ export function BusinessDocumentWorkspace({slug}:{slug:BusinessSlug}){
    <aside className="biz-maker-side" aria-label="Document preview and export">
     <section className="biz-preview" aria-labelledby="biz-preview" ref={preview} tabIndex={-1}>
      <div className="biz-preview-head"><h2 id="biz-preview">Live preview</h2>{result?.formattedTotal&&<strong>{result.formattedTotal}</strong>}</div>
-     {result?<div className="biz-maker-paper" tabIndex={0} role="region" aria-label="PDF content preview"><pre>{result.text}</pre></div>:
+     {result?<div className="biz-maker-paper" tabIndex={0} role="region" aria-label="PDF content preview"><DocumentPaper design={design} text={result.text} label={totalLabel} total={result.formattedTotal}/></div>:
       <div className="biz-preview-empty"><FileText size={27} aria-hidden="true"/><h3>Your {doc.heading.toLowerCase()} goes here</h3><p>Fill in the required details or choose Try sample to see what the PDF will contain.</p></div>}
     </section>
     <div className="biz-maker-export">
