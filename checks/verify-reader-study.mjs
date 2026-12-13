@@ -64,6 +64,8 @@ const device = {
     };
   },
 };
+globalThis.Translator = { availability: () => new Promise(() => {}) };
+assert.equal(await capability(pair, 10), 'timeout');
 globalThis.Translator = globalThis.LanguageModel = device;
 assert.equal(await capability(pair), 'downloadable');
 assert.equal(await capability(), 'available');

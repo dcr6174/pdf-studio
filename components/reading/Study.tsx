@@ -61,14 +61,28 @@ const languages = {
   id: 'Indonesian',
 };
 
-function Device({ prompt, translate = false }: { prompt: string; translate?: boolean }) {
-  const [from, source] = useState('en'),
-    [to, target] = useState('hi'),
-    [state, report] = useState('checking');
+function Device({
+  prompt,
+  translate = false,
+  languagesForPassage,
+}: {
+  prompt: string;
+  translate?: boolean;
+  languagesForPassage?: {
+    from: string;
+    to: string;
+    source: (v: string) => void;
+    target: (v: string) => void;
+  };
+}) {
+  const [state, report] = useState('checking'),
+    [attempt, retry] = useState(0);
   const [working, busy] = useState(false),
     [text, say] = useState(''),
     [message, notify] = useState('');
   const controller = useRef<AbortController | null>(null);
+  const from = languagesForPassage?.from ?? 'en',
+    to = languagesForPassage?.to ?? 'hi';
   const pair = useMemo(
     () => (translate ? { sourceLanguage: from, targetLanguage: to } : undefined),
     [translate, from, to],
@@ -82,7 +96,7 @@ function Device({ prompt, translate = false }: { prompt: string; translate?: boo
       stale = true;
       controller.current?.abort();
     };
-  }, [pair]);
+  }, [pair, attempt]);
   function language(label: string, value: string, set: (v: string) => void) {
     return (
       <label>
@@ -129,13 +143,28 @@ function Device({ prompt, translate = false }: { prompt: string; translate?: boo
   }
   return (
     <div className="rr-stack rr-device">
-      {translate && (
+      {languagesForPassage && (
         <div className="rr-duo">
-          {language('From', from, source)}
-          {language('To', to, target)}
+          {language('From', from, languagesForPassage.source)}
+          {language('To', to, languagesForPassage.target)}
         </div>
       )}
-      {state === 'unavailable' ? (
+      {state === 'timeout' ? (
+        <>
+          <p className="rr-hint" role="status">
+            The browser did not respond to the local model check. You can keep studying with source extracts.
+          </p>
+          <button
+            className="rr-soft"
+            onClick={() => {
+              report('checking');
+              retry((n) => n + 1);
+            }}
+          >
+            Check again
+          </button>
+        </>
+      ) : state === 'unavailable' ? (
         <p className="rr-hint">
           {translate
             ? from === to
@@ -466,6 +495,8 @@ export function Study({
     [input, write] = useState('');
   const [scope, choose] = useState('book');
   const [passage, edit] = useState(() => quote || leafText(pages[page]).slice(0, 1500));
+  const [from, source] = useState('en'),
+    [to, target] = useState('hi');
   const [custom, setCustom] = useState(false);
   const body = custom || quote ? passage : leafText(pages[page]).slice(0, 1500);
   const start = scope === 'book' ? 0 : scope === 'page' ? page : Number(scope);
@@ -630,7 +661,7 @@ export function Study({
             />
           </label>
           {mode === 'Translate' ? (
-            <Device key={body} translate prompt={body} />
+            <Device key={body} translate languagesForPassage={{ from, to, source, target }} prompt={body} />
           ) : (
             <>
               {!!body.trim() && (

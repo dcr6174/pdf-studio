@@ -15,12 +15,24 @@ const engine = (pair?: Pair) => {
   const device = globalThis as typeof globalThis & { LanguageModel?: Model; Translator?: Model };
   return pair ? device.Translator : device.LanguageModel;
 };
-export async function capability(pair?: Pair) {
+// Browser components can leave availability pending indefinitely when a
+// language pack catalogue cannot be reached. Keep extractive study usable.
+export async function capability(pair?: Pair, timeout = 5500) {
+  let timer: ReturnType<typeof setTimeout> | undefined;
   try {
     if (pair && pair.sourceLanguage === pair.targetLanguage) return 'unavailable';
-    return (await engine(pair)?.availability(pair)) ?? 'unavailable';
+    const api = engine(pair);
+    if (!api) return 'unavailable';
+    return await Promise.race([
+      api.availability(pair),
+      new Promise<string>((resolve) => {
+        timer = setTimeout(() => resolve('timeout'), timeout);
+      }),
+    ]);
   } catch {
     return 'unavailable';
+  } finally {
+    clearTimeout(timer);
   }
 }
 export async function onDevice(input: string, signal: AbortSignal, update: (s: string) => void, pair?: Pair) {
