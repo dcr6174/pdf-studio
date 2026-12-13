@@ -138,3 +138,11 @@
  .utility-surface .everyday-editor .source-count span+span{display:none}
  .ws-reader .reader-search input{flex-basis:100%}
 }
+/* Keep converted numbers together while allowing validation messages to wrap. */
+.unit-table td:last-child:not(:has(.unit-invalid)){white-space:nowrap}
+.unit-table tr>:last-child{width:48%}
+@media (max-width:480px){
+ .unit-table table{table-layout:auto;font-size:.84375rem}
+ .unit-table :is(td,th){padding:10px 5px}
+ .unit-table tr>:first-child{width:40px;white-space:nowrap}
+}
