@@ -46,7 +46,7 @@ const origin = 'https://pdf-studio.in';
 const handlers = {};
 const prepared = new Set();
 for (const {slug} of comics) {
-  prepared.add(origin+'/reader/'+slug+'.webp');
+  prepared.add(origin+'/reader/'+slug+'-v2.cbz');
   prepared.add(origin+'/reader/'+slug+'-cover.webp');
 }
 runInNewContext(sw, {

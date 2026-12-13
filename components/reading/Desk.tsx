@@ -7,6 +7,7 @@ import { Workspace } from './Workspace';
 export type Tab = {
   book: Book;
   start: RecordData;
+  lines?: Record<number, import('@/lib/reading/ocr').Line[]>;
   scans?: Record<number, number>;
   recognized?: Record<number, string>;
   indexed?: number;

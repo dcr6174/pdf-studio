@@ -26,7 +26,7 @@ The Android shell’s default PDF reader destination is `/read`. The dedicated e
 
 ## Phase 2 reading and annotation tools
 
-- Open any of the three original comic shorts under **Comics**. Each has a lightweight preview and a complete one-page comic. Preparing the offline bundle caches all three.
+- Open **Tide Call**, **Moon Run** or **Sun Fist** under **Try a sample** alongside the three short reads. Each 13-page CBZ has an opening comic and 12 illustrated story pages. Preparing the offline bundle caches all three.
 - Reading view joins likely line wraps and common line-end hyphenations. Search, selection and speech map back to the original PDF text offsets. The saved page is prepared before background indexing starts. Scanned pages without text keep their original view.
 - Reflow shows detected artwork near the first recognized figure caption or below the text on its page. Tap **Figures & original layout** to inspect the source page. Automatic cropping, reading order and paragraph boundaries are approximate, particularly on multi-column layouts. Original pages remain available in Appearance.
 - EPUB navigation uses the publication's navigation document or NCX when available, then chapter headings. The main chapter list links to reading sections. **Show all sections** exposes the remaining locations, including untitled content.
@@ -35,6 +35,21 @@ The Android shell’s default PDF reader destination is `/read`. The dedicated e
 - Select text to highlight, underline, strike through or comment. **Notes & bookmarks** searches notes and highlighted text and offers undo, redo, JSON, Markdown and annotated PDF export.
 - Draw on original PDF or image pages with Pen, Pencil, Highlighter or Marker. Pen and Pencil use pressure if the device reports it. Other tools include line, arrow, rectangle, ellipse, callout and sticky note. Pick a color and thickness, drag on a page, then tap the checkmark to resume navigation. The eraser removes a drawing by touch. Notes can also be removed in the notes panel.
 - **Export annotated PDF** creates a separate copy. Highlights, underlines, strikeouts and sticky notes use PDF annotation objects. Strokes, shapes and callouts are embedded as transparent artwork. Bookmarks and passages without reliable coordinates are included as page notes. PDF export requires an unencrypted PDF that fits in device memory. It may invalidate digital signatures on the copy. Keep the original and export JSON for editable annotation data.
+
+## Phase 3 workspace
+
+Use **Studio tools** in the toolbar or under **More** on a phone. Read, annotate and recognize text inside the Reader. PDF tools open in a new same-origin tab with a one-use local transfer. The Reader stays open. Choose whether to include annotations. Each tool has its own format, file-size and password limits. Download changed files and open the resulting copies in Reader to continue with those edits.
+
+- **Edit** connects to existing text editing, images, links and metadata. The page inspector can replace direct page image resources and web link targets in an unlocked PDF. A repeated image resource changes at every placement on the selected page. Form XObjects, inline pictures and nested actions are outside its scope. Old data may remain in the file. Use Redact for private material.
+- **Pages**, **Sign & fill**, **Convert** and **Protect** open the corresponding local Studio tool. Visual signatures, supported form fields and page-image PowerPoint slides have the same limits as those tools.
+- **Ask this document** ranks passages and annotation quotes by matching words, with a page shortcut. Results are excerpts from the current document. No remote language model receives text.
+
+## Phase 4 scanning and OCR
+
+- Choose **Scan pages** on the Reader home screen. Take a photo using a supported camera picker or select JPG, PNG or WebP files. Check each preview. Edge detection works best on bright paper against a dark surface. Straightening handles small text tilts and shadow reduction converts to monochrome. Turn off unwanted adjustments and reapply them from the original photo. Rotate or remove individual scans before opening the PDF.
+- Use **More → Recognize text (OCR)** to recognize one page or a whole book. A single worker processes pages in order. By default a batch skips searchable PDF pages and previously reviewed text. Stop to retain completed pages. English, Hindi, Telugu, Tamil, Kannada, Malayalam, French and Spanish packs are served from this site. Use a pack online once before relying on offline OCR.
+- Review and correct the text for each recognized page. Spaced handwritten capitals can work in the experimental mode. Cursive and complex layouts require manual review. Corrections affect search and the invisible text layer only. Export the text or a separate searchable PDF before closing. Existing text can be duplicated if you force a second layer on a page that already has one. Encrypted PDFs and files exceeding available export memory may fail.
+- Scroll updates keep the current page stable during indexing. Auto-scroll uses fractional movement, and a short offscreen buffer avoids clearing pages during quick direction changes.
 
 ## Format limits
 
@@ -47,7 +62,7 @@ The Android shell’s default PDF reader destination is `/read`. The dedicated e
 | Markdown, HTML, TXT, CSV, TSV | Inert reading blocks, code or plain text. UTF-8 or UTF-16 with a byte order mark. Remote resources are discarded. |
 | CBZ, JPG, PNG, WebP | Image pages with natural filename order for comics. Choose Manga for right-to-left spreads. |
 
-The Reader accepts files through 500 MB (500 × 1,024 × 1,024 bytes) and up to 3,000 pages. It reads PDFs larger than 32 MB through local byte ranges. PDF export requires more memory than viewing. Plain text and markup have a 4 MB limit. ZIP-derived formats use classic ZIP, up to 4,000 entries, 32 MB per entry, 160 MB total expansion and 24 MB of markup. Images are limited to 30 megapixels, 30 MB and 16,000 pixels per side. Device memory can impose lower practical limits. Search lists up to 2,000 matches and progressively indexes up to 16 million PDF characters. OCR reads one selected scan at a time in English, Hindi or Telugu. Compare recognized text with the original, especially for low confidence. OCR text is held in memory and needs to be regenerated to restore its highlights.
+The Reader accepts files through 500 MB (500 × 1,024 × 1,024 bytes) and up to 3,000 pages. It reads PDFs larger than 32 MB through local byte ranges. PDF export requires more memory than viewing. Plain text and markup have a 4 MB limit. ZIP-derived formats use classic ZIP, up to 4,000 entries, 32 MB per entry, 160 MB total expansion and 24 MB of markup. Images are limited to 30 megapixels, 30 MB and 16,000 pixels per side. Device memory can impose lower practical limits. Search lists up to 2,000 matches and progressively indexes up to 16 million PDF characters. OCR processes the current page or a full book sequentially in one chosen language. Compare recognized text with the original, especially for low confidence. OCR text is held in memory and needs to be regenerated to restore its highlights.
 
 ## Privacy and offline use
 
@@ -63,4 +78,5 @@ On the production host, install PDF Studio using the browser menu when available
 2. With Playwright Python and Chromium installed, run `python checks/verify-reading-room-browser.py http://localhost:5173` against the dev server. Set `CHROMIUM_PATH` for a system browser. The check uses synthetic documents, verifies local exports, scroll and resume, tests narrow controls and inspects outgoing requests.
 3. After deployment, check the live canonical URL, a homepage handoff in two tabs, and an offline reload with the production service worker. Test OS voices and fullscreen on physical Android and iOS devices before claiming device compatibility.
 4. For Phase 2, install Python Playwright and PyMuPDF, then run `python checks/verify-reader-phase-two.py http://localhost:5173`. Add `--large` for the optional 500 MB size boundary test. The fixture has one readable page and a large padding stream. This tests file size independently from rendering complexity.
-5. Future work includes precise EPUB CFI positions, fixed-layout EPUB, dictionary packs, broader OCR language coverage and device performance profiling. Keep each addition behind format and capability checks.
+5. Run `python checks/verify-reader-studio.py http://localhost:5173` with the same dependencies. This opens all 39 illustrated pages, recognizes two synthetic scans, inspects a corrected searchable PDF, replaces a web link and image, and checks the local transfer to Organize. Repeat offline preparation after deployment and confirm that all three comics open without connectivity.
+6. Future work includes precise EPUB CFI positions, fixed-layout EPUB, dictionary packs, broader OCR language coverage and device performance profiling. Keep each addition behind format and capability checks.

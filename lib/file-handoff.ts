@@ -40,9 +40,9 @@ export async function putHandoff(file:File,destination:string, mime=file.type):P
  return ticket;
 }
 
-export function activateHandoff(ticket:Ticket){
+export function activateHandoff(ticket:Ticket, storage:Storage=sessionStorage){
  if(ticket.expiresAt<=Date.now())return;
- sessionStorage.setItem(FLAG,JSON.stringify(ticket));
+ storage.setItem(FLAG,JSON.stringify(ticket));
 }
 
 export function notifyHandoffReady(){
