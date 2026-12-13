@@ -1,0 +1,18 @@
+.everyday-page .html-pdf-workspace{width:min(100% - 24px,860px);margin:clamp(16px,3.5vw,40px) auto 28px;color:var(--foreground);--html-pdf-tint:color-mix(in srgb,var(--ps-action,var(--primary)) 10%,var(--card))}
+.html-pdf-workspace header{display:flex;align-items:flex-start;gap:12px;margin-bottom:15px}
+.html-pdf-workspace header>svg{box-sizing:content-box;padding:11px;flex:none;background:var(--html-pdf-tint);border-radius:14px}
+.html-pdf-workspace h1{font-size:clamp(1.65rem,5vw,2.65rem);line-height:1.08;letter-spacing:-.035em;margin:0 0 5px}
+.html-pdf-workspace p{color:var(--muted);margin:0;font-size:.9rem;line-height:1.5}
+.html-pdf-card{display:grid;gap:11px;min-width:0;background:var(--card);border:1px solid var(--border);border-radius:22px;padding:clamp(12px,3vw,24px)}
+.html-pdf-card label{font-weight:710;font-size:.9rem}
+.html-pdf-toolbar{display:flex;flex-wrap:wrap;gap:7px}
+.html-pdf-workspace :is(button,select,textarea){box-sizing:border-box;min-height:44px;border:1px solid var(--border);color:inherit;background:var(--card);border-radius:11px;font:inherit}
+.html-pdf-workspace :is(button,select,textarea):focus-visible{outline:2px solid var(--foreground);outline-offset:2px}
+.html-pdf-workspace button{display:inline-flex;align-items:center;justify-content:center;gap:7px;padding:6px 11px;font-weight:720;cursor:pointer}
+.html-pdf-workspace button:disabled{opacity:.7;cursor:default}
+.html-pdf-workspace .html-pdf-primary{color:#fff;background:color-mix(in srgb,var(--ps-action,var(--primary)) 41%,#130a22);border-color:transparent}
+.html-pdf-workspace textarea{padding:10px;width:100%;resize:vertical;background:var(--html-pdf-tint);font:1rem/1.45 ui-monospace,monospace}
+.html-pdf-workspace select{display:block;margin-top:4px;width:100%;padding:6px}
+.html-pdf-settings{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.html-pdf-workspace [role=alert]{color:var(--foreground);font-weight:710}
+.html-pdf-workspace .html-pdf-private{display:flex;align-items:center;gap:6px;margin:10px 0}.html-pdf-private svg{flex:none}

@@ -2,7 +2,7 @@ reference_url	pdf_studio_path	status
 https://tooladda.online/ats-resume-checker.html		needs-review
 https://tooladda.online/barcode-generator.html	/utilities/barcode-generator	partially-matched-live
 https://tooladda.online/bingo-card-generator.html	/lab/custom-bingo	partially-matched-live
-https://tooladda.online/calculators/age-calculator.html		needs-review
+https://tooladda.online/calculators/age-calculator.html	/utilities/age-calculator	partially-matched-staged
 https://tooladda.online/calculators/attendance-calculator.html	/planning/attendance-target	partially-matched-live
 https://tooladda.online/calculators/bmi-calculator.html	/utilities/bmi-calculator	slug-match-needs-review
 https://tooladda.online/calculators/calculator.html		needs-review
@@ -55,7 +55,7 @@ https://tooladda.online/developer-tools/markdown-to-notion.html		needs-review
 https://tooladda.online/developer-tools/mic-test.html		needs-review
 https://tooladda.online/developer-tools/responsive-design-tester.html		needs-review
 https://tooladda.online/developer-tools/ssh-key-generator.html		needs-review
-https://tooladda.online/developer-tools/webcam-test.html		needs-review
+https://tooladda.online/developer-tools/webcam-test.html	/utilities/webcam-test	partially-matched-staged
 https://tooladda.online/developer-tools/yaml-to-xml.html		needs-review
 https://tooladda.online/dns-lookup.html		needs-review
 https://tooladda.online/dns-propagation-checker.html		needs-review
@@ -72,7 +72,7 @@ https://tooladda.online/games/reversi.html		needs-review
 https://tooladda.online/handwriting-tracing-worksheet.html	/lab/handwriting-practice	partially-matched-live
 https://tooladda.online/hash-generator.html		needs-review
 https://tooladda.online/heic-converter.html		needs-review
-https://tooladda.online/html-to-pdf.html		needs-review
+https://tooladda.online/html-to-pdf.html	/utilities/html-to-pdf	partially-matched-staged
 https://tooladda.online/image-background-remover.html	/lab/image-background-remover	slug-match-needs-review
 https://tooladda.online/image-blur.html	/lab/image-blur	slug-match-needs-review
 https://tooladda.online/image-color-picker.html	/lab/image-color-picker	slug-match-needs-review
@@ -162,7 +162,7 @@ https://tooladda.online/xml-to-json-converter.html		needs-review
 https://toolsadda.com/add-pdf-bookmarks	/tools/add-pdf-bookmarks	slug-match-needs-review
 https://toolsadda.com/adsense-calculator		needs-review
 https://toolsadda.com/affordability-calculator		needs-review
-https://toolsadda.com/age-calculator		needs-review
+https://toolsadda.com/age-calculator	/utilities/age-calculator	partially-matched-staged
 https://toolsadda.com/angle-converter		needs-review
 https://toolsadda.com/apparent-power-converter		needs-review
 https://toolsadda.com/area-converter		needs-review
@@ -254,9 +254,9 @@ https://toolsadda.com/html-error-fixer		needs-review
 https://toolsadda.com/html-minifier		needs-review
 https://toolsadda.com/html-screenshot		needs-review
 https://toolsadda.com/html-to-markdown		needs-review
-https://toolsadda.com/html-to-pdf		needs-review
+https://toolsadda.com/html-to-pdf	/utilities/html-to-pdf	partially-matched-staged
 https://toolsadda.com/html-to-pdf-pro		needs-review
-https://toolsadda.com/html-to-text		needs-review
+https://toolsadda.com/html-to-text	/utilities/html-to-text	partially-matched-staged
 https://toolsadda.com/http-status-code-checker		needs-review
 https://toolsadda.com/ico-converter		needs-review
 https://toolsadda.com/ico-to-png	/utilities/ico-extract-png-frames	partially-matched-staged

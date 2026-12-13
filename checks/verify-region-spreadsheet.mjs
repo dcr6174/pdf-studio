@@ -1,0 +1,15 @@
+import assert from 'node:assert/strict';
+import {writeFile} from 'node:fs/promises';
+import {regionTableSpreadsheet} from '../lib/pdf-region-table-client.ts';
+import {read} from 'xlsx';
+const rows=[{page:2,review:false,cells:['007','=1+1']},{page:5,review:false,cells:['Cost','₹250']}];
+const bytes=await regionTableSpreadsheet(rows);
+const book=read(bytes,{type:'array'});
+const sheet=book.Sheets['Reviewed PDF rows'];
+assert.equal(sheet.A2.v,2);
+assert.equal(sheet.B2.v,'007');assert.equal(sheet.B2.t,'s');
+assert.equal(sheet.C2.v,'=1+1');assert.equal(sheet.C2.t,'s');assert.equal(sheet.C2.f,undefined);
+assert.equal(sheet.C3.v,'₹250');
+await assert.rejects(()=>regionTableSpreadsheet([]),/reviewed rows/);
+await writeFile('reviewed-fixture.xlsx',bytes);
+console.log('Spreadsheet archive generated and reopened with source pages, literal text and Unicode.');

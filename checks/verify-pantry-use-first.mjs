@@ -1,0 +1,23 @@
+import assert from 'node:assert/strict';
+import {pantrySample,pantryLists,pantryDateLabel,pantryBackup,parsePantryBackup,pantryRecord,pantryToday,pantryDay} from '../lib/pantry-use-first.ts';
+
+assert.deepEqual(pantryLists(pantrySample,'use-first').map(x=>x.name),['Yogurt','Lentils']);
+assert.deepEqual(pantryLists(pantrySample,'out').map(x=>x.name),['Rice']);
+assert.deepEqual(pantryLists(pantrySample,'all',' fridge ').map(x=>x.name),['Yogurt']);
+assert.deepEqual(pantryLists(pantrySample,'all','LENTILS').map(x=>x.name),['Lentils']);
+assert.equal(pantryDateLabel('2028-03-01','2028-02-28'),'In 2 days');
+assert.equal(pantryDateLabel('2027-02-07','2027-02-08'),'Yesterday');
+assert.equal(pantryDateLabel('2027-02-07','2027-02-07'),'Today');
+assert.equal(pantryToday(new Date(2027,1,7,23,0)),'2027-02-07');
+assert.throws(()=>pantryDay('2027-02-29'),/real date/);
+assert.throws(()=>pantryDay('2200-02-28'),/real date/);
+const rice=pantryRecord(pantrySample[2].id,{...pantrySample[2],quantity:'3',unit:'bags'});
+assert.equal(rice.quantity,3);
+const items=[...pantrySample.slice(0,2),rice];
+assert.equal(pantryLists(items,'out').length,0);
+assert.deepEqual(parsePantryBackup(pantryBackup(items)),items);
+assert.throws(()=>parsePantryBackup(pantryBackup([...items,rice])),/duplicate/);
+assert.throws(()=>parsePantryBackup(pantryBackup([{...rice,quantity:1.001}])),/two decimal/);
+assert.throws(()=>parsePantryBackup('x'.repeat(131073)),/128 KB/);
+assert.throws(()=>parsePantryBackup('{"version":2}'),/supported pantry backup/);
+console.log('PASS pantry: exact filter order, zero-stock retention, date math, backup round-trip and bounds.');

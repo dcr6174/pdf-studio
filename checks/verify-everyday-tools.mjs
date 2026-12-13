@@ -1,3 +1,6 @@
+import './verify-roommate-utility-split.mjs';
+import './verify-pantry-use-first.mjs';
+import './verify-tabletop-dice.mjs';
 import './verify-practical-b41.mjs';
 import './verify-practical-b40.mjs';
 import './verify-practical-b39.mjs';
@@ -35,7 +38,7 @@ import {localDataGuides} from '../lib/local-data-guides.ts';
 import {csvPseudonymizerGuides} from '../lib/csv-pseudonymizer-guides.ts';
 import {indiaSalaryTax2026,everydayTools, everydayCategories, runEverydayTool, searchEverydayTools} from '../lib/everyday-tools.ts';
 import {PDF_TOOL_COUNT} from '../lib/tools.ts';
-assert.equal(everydayTools.length,1008,'registered utility inventory');
+assert.equal(everydayTools.length,1020,'registered utility inventory');
 assert.equal(new Set(everydayTools.map(t=>t.slug)).size,everydayTools.length,'unique utility routes');
 assert.equal(new Set(everydayTools.map(t=>t.description)).size,everydayTools.length,'distinct utility descriptions');
 assert.ok(PDF_TOOL_COUNT+everydayTools.length>=600,'combined PDF and utility catalogue reaches 600');
@@ -49,6 +52,12 @@ for(const t of everydayTools){
  assert.ok(!/^(NaN|Infinity|-Infinity|undefined)$/.test(result),t.slug+' has a valid sample output');
 }
 const run=runEverydayTool;
+const batch45Sample=slug=>run(slug,everydayTools.find(tool=>tool.slug===slug).sample);
+assert.deepEqual(JSON.parse(await batch45Sample('pdf-table-region-review')),[{page:1,cells:['007','4'],review:false}]);
+assert.deepEqual(JSON.parse(await batch45Sample('return-warranty-desk')).map(e=>[e.kind,e.remaining]),[['return',2],['warranty',365]]);
+assert.equal(await batch45Sample('timed-caption-editor'),'1\r\n00:00:00,300 --> 00:00:01,400\r\nWelcome\r\n');
+assert.deepEqual(JSON.parse(await batch45Sample('application-upload-check'))[1].reasons,['Stored width is 270; expected 250 px.']);
+
 for(const g of polygonClipGuides)assert.equal(await run(g.tool,g.input),g.expected,g.slug);
 await assert.rejects(()=>run('css-polygon-clip-builder','0 0\n100 100\n0 100\n100 0'),/cannot cross/);
 await assert.rejects(()=>run('css-polygon-clip-builder','0 0\n100 0\n100 100\n0 0'),/unique/);

@@ -1,0 +1,20 @@
+.everyday-page .plain-html-workspace{width:min(100% - 24px,1060px);margin:clamp(16px,3.5vw,40px) auto 30px;color:var(--foreground);--html-read-tint:color-mix(in srgb,var(--ps-action,var(--primary)) 9%,var(--card))}
+.plain-html-heading{display:flex;align-items:flex-start;gap:12px;margin-bottom:14px}.plain-html-heading>svg{box-sizing:content-box;padding:11px;flex:none;background:var(--html-read-tint);border-radius:14px}
+.plain-html-workspace h1{font-size:clamp(1.7rem,5vw,2.65rem);line-height:1.08;letter-spacing:-.037em;margin:0 0 5px}.plain-html-workspace h2{font-size:1.07rem;margin:0}
+.plain-html-workspace p{font-size:.87rem;line-height:1.45;color:var(--muted);margin:0}
+.plain-html-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;align-items:start}
+.plain-html-card{display:grid;gap:9px;min-width:0;background:var(--card);border:1px solid var(--border);border-radius:22px;padding:clamp(12px,2.6vw,22px)}
+.plain-html-result{background:var(--html-read-tint)}
+.plain-html-workspace label{font-size:.9rem;font-weight:720}
+.plain-html-workspace :is(button,textarea){box-sizing:border-box;min-height:44px;border:1px solid var(--border);border-radius:11px;background:var(--card);color:inherit;font:inherit}
+.plain-html-workspace button{display:inline-flex;align-items:center;justify-content:center;gap:7px;padding:6px 11px;font-weight:700;font-size:.9rem;cursor:pointer}
+.plain-html-workspace button:disabled{opacity:.65;cursor:default}
+.plain-html-workspace :is(button,textarea,input):focus-visible{outline:2px solid var(--foreground);outline-offset:2px}
+.plain-html-workspace textarea{padding:10px;width:100%;resize:vertical;font:1rem/1.46 ui-monospace,monospace}
+.plain-html-workspace textarea::placeholder{color:var(--muted)}
+.plain-html-workspace .plain-html-primary{justify-self:start;color:#fff;background:color-mix(in srgb,var(--ps-action,var(--primary)) 42%,#130a22);border-color:transparent}
+.plain-html-buttons{display:flex;flex-wrap:wrap;gap:6px}
+.plain-html-option{display:flex;align-items:center;gap:7px;min-height:44px}
+.plain-html-workspace [role=alert]{font-weight:720;color:var(--foreground)}
+.plain-html-workspace .plain-html-private{display:flex;align-items:center;gap:6px;margin:10px 0}
+@media(max-width:680px){.plain-html-grid{grid-template-columns:minmax(0,1fr)}}

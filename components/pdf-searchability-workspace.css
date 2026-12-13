@@ -1,0 +1,17 @@
+.everyday-page .searchability-workspace{width:min(100% - 24px,840px);margin:clamp(16px,4vw,44px) auto 28px;color:var(--foreground);--audit-tint:color-mix(in srgb,var(--ps-action,var(--primary)) 10%,var(--card))}
+.searchability-heading{display:flex;align-items:flex-start;gap:11px;margin-bottom:14px}.searchability-heading>svg{box-sizing:content-box;padding:10px;flex:none;background:var(--audit-tint);border-radius:14px}
+.searchability-workspace h1{font-size:clamp(1.65rem,5vw,2.6rem);line-height:1.08;letter-spacing:-.037em;margin:0 0 5px}.searchability-workspace h2{margin:0;font-size:1.1rem}
+.searchability-workspace p{margin:0;color:var(--muted);font-size:.89rem;line-height:1.45}
+.searchability-card{display:grid;gap:10px;min-width:0;background:var(--card);border:1px solid var(--border);border-radius:22px;padding:clamp(12px,2.7vw,23px);margin-bottom:12px}
+.searchability-workspace :is(button,a){min-height:44px;box-sizing:border-box;display:inline-flex;align-items:center;gap:7px;font:inherit;font-size:.9rem;font-weight:720;color:inherit;background:var(--card);border:1px solid var(--border);border-radius:11px;padding:6px 11px}
+.searchability-workspace button{cursor:pointer}.searchability-workspace a{text-decoration:none}.searchability-workspace :is(button,a,[tabindex]):focus-visible{outline:2px solid var(--foreground);outline-offset:2px}
+.searchability-workspace .searchability-primary{color:#fff;background:color-mix(in srgb,var(--ps-action,var(--primary)) 42%,#130a22);border-color:transparent}
+.searchability-actions{display:flex;flex-wrap:wrap;gap:7px}.searchability-actions [aria-pressed=true]{background:var(--audit-tint);border-color:var(--foreground)}
+.searchability-counts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:5px}
+.searchability-counts>div{display:grid;gap:4px;min-width:0;border-radius:13px;background:var(--audit-tint);padding:8px}
+.searchability-counts strong{font-size:1.35rem;line-height:1}.searchability-counts span{font-weight:650;font-size:.78rem}
+.searchability-workspace .searchability-flagged{color:var(--foreground);overflow-wrap:anywhere}
+.searchability-table{overflow:auto;max-height:280px}.searchability-table table{border-collapse:collapse;width:100%;font-size:.83rem;text-align:left}.searchability-table :is(th,td){border-bottom:1px solid var(--border);padding:8px 5px;text-align:left}
+.searchability-progress{display:grid;gap:4px}.searchability-progress progress{width:100%;accent-color:var(--ps-action,var(--primary))}
+.searchability-workspace [role=alert]{color:var(--foreground);font-weight:720}
+.searchability-workspace .searchability-private{display:flex;align-items:center;gap:6px;margin:10px 0}.searchability-private svg{flex:none}

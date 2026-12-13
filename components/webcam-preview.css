@@ -1,0 +1,36 @@
+.everyday-page .webcam-test{width:min(100% - 24px,1080px);margin:clamp(16px,3.4vw,40px) auto 32px;color:var(--foreground);--camera-tint:color-mix(in srgb,var(--ps-action,var(--primary)) 10%,var(--card))}
+.webcam-heading{display:flex;align-items:flex-start;gap:12px;margin-bottom:17px}
+.webcam-heading>span{display:grid;place-items:center;flex:none;width:44px;height:44px;border-radius:14px;background:var(--camera-tint)}
+.webcam-heading h1{margin:0 0 5px;font-size:clamp(1.65rem,5vw,2.6rem);line-height:1.1;letter-spacing:-.04em}
+.webcam-heading p{margin:0;color:var(--muted)}
+.webcam-heading p:first-child{font-size:.72rem;font-weight:750;text-transform:uppercase;letter-spacing:.08em;margin-bottom:3px}
+.webcam-layout{display:grid;grid-template-columns:minmax(0,1.55fr) minmax(0,1fr);gap:12px;align-items:start}
+.webcam-card{min-width:0;border:1px solid var(--border);border-radius:20px;background:var(--card);padding:clamp(12px,2vw,20px)}
+.webcam-screen{display:grid;place-items:center;background:#19162a;color:#fff;border-radius:13px;min-height:132px;overflow:hidden}
+.webcam-screen video{width:100%;max-height:min(53svh,520px);object-fit:contain}
+.webcam-screen video[hidden]{display:none}
+.webcam-screen .webcam-mirror{transform:scaleX(-1)}
+.webcam-idle{text-align:center;padding:14px}
+.webcam-idle svg{display:block;margin:0 auto 4px;color:#dccdff}
+.webcam-idle p,.webcam-card p,.webcam-privacy{font-size:.88rem;margin:7px 0 0}
+.webcam-card p,.webcam-privacy{color:var(--muted)}
+.webcam-card button,.webcam-card select,.webcam-card summary,.webcam-check{min-height:44px}
+.webcam-card button{width:100%;margin-top:9px;display:flex;align-items:center;justify-content:center;gap:8px;border-radius:12px;border:1px solid var(--border);padding:6px 10px;font:inherit;font-weight:740;cursor:pointer}
+.webcam-card .webcam-start{background:color-mix(in srgb,var(--ps-action,var(--primary)) 42%,#110a22);color:#fff;border-color:transparent}
+.webcam-card .webcam-stop{background:var(--camera-tint);color:var(--foreground)}
+.webcam-card .webcam-error{color:var(--foreground);font-weight:650}
+.webcam-card h2{margin:0 0 8px;font-size:1.12rem}
+.webcam-details{display:grid;gap:10px}
+.webcam-metrics{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));margin:0;gap:7px}
+.webcam-metrics div{min-width:0;border-radius:12px;background:var(--camera-tint);padding:8px;overflow-wrap:anywhere}
+.webcam-metrics dt{font-size:.78rem}
+.webcam-metrics dd{margin:3px 0 0;font-weight:740;font-size:.98rem;font-variant-numeric:tabular-nums}
+.webcam-card summary{display:list-item;align-content:center;cursor:pointer;font-weight:700}
+.webcam-card details,.webcam-card label{font-size:.87rem}
+.webcam-card label{display:block;margin-top:5px}
+.webcam-card select{display:block;width:100%;font:inherit;font-size:1rem;color:inherit;background:var(--card);border:1px solid var(--border);border-radius:10px;margin-top:3px;padding:4px 8px}
+.webcam-card .webcam-check{display:flex;gap:8px;align-items:center}
+.webcam-card :is(button,summary,select,input):focus-visible{outline:2px solid var(--foreground);outline-offset:2px}
+.webcam-privacy{display:flex;align-items:flex-start;gap:7px;padding:4px}
+.webcam-privacy svg{flex:none}
+@media(max-width:690px){.webcam-layout{grid-template-columns:minmax(0,1fr)}}

@@ -34,12 +34,15 @@ import {fileTools,runFileTool,searchFileTools} from '../lib/file-tools.ts';
 import {everydayTools} from '../lib/everyday-tools.ts';
 const make=(value,name='sample.txt')=>new File([value],name);
 const run=runFileTool;
-assert.equal(fileTools.length,402);
+assert.equal(fileTools.length,405);
 assert.equal(new Set([...fileTools,...everydayTools].map(t=>t.slug)).size,fileTools.length+everydayTools.length,'all utility routes unique');
 assert.equal(new Set([...fileTools,...everydayTools].map(t=>t.description)).size,fileTools.length+everydayTools.length,'all descriptions unique');
 const officeAssetIds=new Set(['docx-to-editable-odt','xlsx-to-editable-ods','pptx-to-editable-odp','docx-set-paragraph-alignment','xlsx-set-print-gridlines','pptx-set-slide-master-artwork','docx-set-keep-with-next','xlsx-set-screen-zoom','pptx-set-starting-slide-number','docx-set-widow-control','xlsx-set-zero-visibility','pptx-set-show-range','docx-set-section-line-numbering','xlsx-set-worksheet-gridlines','pptx-set-show-loop','docx-compare-paragraphs','xlsx-compare-rectangle-literals','pptx-set-slide-auto-advance','docx-combine-editable-bodies','xlsx-expand-merged-labels-csv','pptx-replace-presenter-notes']);
 const officeAssetFetch=globalThis.fetch;
 const browserSamples={
+ 'pdf-searchability-check':['.pdf'],
+ 'html-to-text':['.html'],
+ 'html-to-pdf':['.html'],
  'jpeg-extract-icc-profile':['.jpg'],'pgm-binary-grayscale-to-png':['.pgm'],'png-tilt-shift-focus-band':['.png'],
  'webvtt-remove-notes':['.vtt'],'srt-append-segments':['.srt','.srt'],'wav-exact-repeat-blocks-audit':['.wav'],
  'csv-weekly-availability-intersection':['.csv'],'csv-grouped-pair-checklist':['.csv'],'json-reverse-lookup-audit':['.json'],
