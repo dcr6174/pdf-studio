@@ -16,7 +16,8 @@ export function useScroll(view: RefObject<HTMLDivElement | null>, s: Settings) {
   useEffect(() => {
     const el = view.current;
     if (!el || (!running && !count)) return;
-    let frame = 0,
+    let elapsed = 0,
+      frame = 0,
       last = 0,
       remainder = 0,
       resume = 0,
@@ -36,7 +37,9 @@ export function useScroll(view: RefObject<HTMLDivElement | null>, s: Settings) {
       last = now;
       if (now >= resume) {
         const old = el.scrollTop;
-        const amount = remainder + (delta * s.speed) / 1000;
+        elapsed += delta;
+        const ease = s.ramp ? 1 - Math.pow(1 - Math.min(1, elapsed / 1250), 3) : 1;
+        const amount = remainder + (delta * s.speed * ease) / 1000;
         const pixels = Math.floor(amount);
         remainder = amount - pixels;
         if (pixels) {
@@ -47,6 +50,7 @@ export function useScroll(view: RefObject<HTMLDivElement | null>, s: Settings) {
           }
           if (s.boundary && old < threshold && old + pixels >= threshold) {
             el.scrollTop = threshold;
+            elapsed = 0;
             resume = now + s.boundary * 1000;
             threshold = -1;
           } else el.scrollTop = old + pixels;
@@ -68,7 +72,7 @@ export function useScroll(view: RefObject<HTMLDivElement | null>, s: Settings) {
       document.removeEventListener('visibilitychange', visibility);
       for (const name of events) el.removeEventListener(name, pause);
     };
-  }, [view, running, count, pause, s.speed, s.boundary]);
+  }, [view, running, count, pause, s.speed, s.boundary, s.ramp]);
   return { running: running || !!count, count, start, pause };
 }
 
@@ -84,12 +88,14 @@ export function useNarration(pages: Leaf[], s: Settings, go: (page: number) => v
   useEffect(() => {
     latest.current = { pages, s, go, tell };
   }, [pages, s, go, tell]);
+  const owns = useRef(false);
   const invalidate = useCallback(() => {
     token.current++;
   }, []);
   const stop = useCallback(() => {
     invalidate();
-    window.speechSynthesis?.cancel();
+    if (owns.current) window.speechSynthesis?.cancel();
+    owns.current = false;
     setState('idle');
     setSpeaking(undefined);
   }, [invalidate]);
@@ -103,7 +109,8 @@ export function useNarration(pages: Leaf[], s: Settings, go: (page: number) => v
       invalidate();
       clearTimeout(timer);
       speech.removeEventListener('voiceschanged', update);
-      speech.cancel();
+      if (owns.current) speech.cancel();
+      owns.current = false;
     };
   }, [invalidate]);
   useEffect(() => {
@@ -159,6 +166,7 @@ export function useNarration(pages: Leaf[], s: Settings, go: (page: number) => v
       if (sentence === 0 || page !== position.page) go(page);
       setSpeaking({ page, start: part.start, end: part.end });
       setState('reading');
+      owns.current = true;
       speech.speak(utterance);
     },
     [stop],
@@ -166,7 +174,8 @@ export function useNarration(pages: Leaf[], s: Settings, go: (page: number) => v
   function toggle(page: number) {
     if (state === 'reading') {
       token.current++;
-      window.speechSynthesis?.cancel();
+      if (owns.current) window.speechSynthesis?.cancel();
+      owns.current = false;
       setState('paused');
     } else play(state === 'paused' ? cursor.current : { page, sentence: 0 });
   }

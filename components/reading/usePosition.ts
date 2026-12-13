@@ -10,6 +10,7 @@ export function usePosition(length: number, layout: Layout, start: RecordData, r
   const anchor = useRef<Location>({ page: start.page, fraction: start.fraction });
   const pending = useRef<Location | null>({ page: start.page, fraction: start.fraction });
   const [jump, request] = useState(0);
+  const across = layout === 'Horizontal';
   const spread = layout === 'Spread' || layout === 'Manga';
   const go = useCallback(
     (target: number, fraction = 0) => {
@@ -27,24 +28,30 @@ export function usePosition(length: number, layout: Layout, start: RecordData, r
     if (!children?.length) return;
     let lo = 0,
       hi = children.length - 1;
-    const top = el.scrollTop;
+    const top = across ? el.scrollLeft : el.scrollTop;
     while (lo < hi) {
       const mid = Math.ceil((lo + hi) / 2);
-      if ((children[mid] as HTMLElement).offsetTop <= top + 36) lo = mid;
+      const child = children[mid] as HTMLElement;
+      if ((across ? child.offsetLeft : child.offsetTop) <= top + (across ? el.clientWidth * 0.5 : 36)) lo = mid;
       else hi = mid - 1;
     }
     const node = children[spread ? anchor.current.page % 2 : lo] as HTMLElement;
     if (!node) return;
     const current = Number(node.dataset.page);
-    const fraction = clamp((top + 18 - node.offsetTop) / Math.max(1, node.offsetHeight), 0, 1);
-    const bottom = el.scrollHeight - el.clientHeight - top < 2;
-    const end = bottom && (layout === 'Scroll' || current + 1 >= length || (spread && current + 2 >= length));
-    const pct =
-      layout === 'Scroll' ? top / Math.max(1, el.scrollHeight - el.clientHeight) : (current + fraction) / length;
+    const fraction = clamp((el.scrollTop + 18 - node.offsetTop) / Math.max(1, node.offsetHeight), 0, 1);
+    const bottom = el.scrollHeight - el.clientHeight - el.scrollTop < 2;
+    const end = across
+      ? el.scrollWidth - el.clientWidth - el.scrollLeft < 2 && bottom
+      : bottom && (layout === 'Scroll' || current + 1 >= length || (spread && current + 2 >= length));
+    const pct = across
+      ? top / Math.max(1, el.scrollWidth - el.clientWidth)
+      : layout === 'Scroll'
+        ? top / Math.max(1, el.scrollHeight - el.clientHeight)
+        : (current + fraction) / length;
     anchor.current = { page: current, fraction };
     setPage(current);
     setPercent(end ? 100 : Math.min(99, Math.round(100 * pct)));
-  }, [view, layout, length, spread]);
+  }, [view, layout, length, spread, across]);
   const restore = useCallback(() => {
     const el = view.current;
     if (!el) return;
@@ -53,9 +60,10 @@ export function usePosition(length: number, layout: Layout, start: RecordData, r
     const node = el.querySelector<HTMLElement>('[data-page="' + page + '"]');
     if (!node) return;
     el.scrollTop = Math.max(0, node.offsetTop - 18 + node.offsetHeight * fraction);
-    if (pending.current) el.scrollLeft = 0;
+    if (across) el.scrollLeft = Math.max(0, node.offsetLeft - 10);
+    else if (pending.current) el.scrollLeft = 0;
     pending.current = null;
-  }, [view]);
+  }, [view, across]);
   useLayoutEffect(() => {
     restore();
     const frame = requestAnimationFrame(measure);

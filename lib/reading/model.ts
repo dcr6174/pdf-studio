@@ -12,6 +12,7 @@ export type Book = {
   pdf?: PDFDocumentProxy;
   dispose: () => void;
   sample?: number;
+  indexed?: number;
 };
 export type Location = { page: number; fraction: number };
 export type Hit = { page: number; start: number; end: number };
@@ -38,7 +39,7 @@ export type Stored = Pick<Book, 'id' | 'title' | 'author' | 'format'> & {
   saved: number;
   favorite: boolean;
 };
-export type Layout = 'Scroll' | 'Page' | 'Spread' | 'Manga';
+export type Layout = 'Scroll' | 'Horizontal' | 'Page' | 'Spread' | 'Manga';
 export const themes = {
   Paper: ['#f8f6ef', '#28342e', '#1f624f'],
   Light: ['#ffffff', '#1e2b2b', '#215c52'],
@@ -47,7 +48,7 @@ export const themes = {
   Dark: ['#202729', '#e4e6dd', '#a6dbc6'],
   OLED: ['#000000', '#e2e2e2', '#a7dabf'],
 };
-export type Theme = keyof typeof themes | 'System' | 'Custom';
+export type Theme = keyof typeof themes | 'System' | 'Scheduled' | 'Custom';
 export const fonts = {
   Literary: 'Lora, Georgia, serif',
   Classic: 'Georgia, "Times New Roman", serif',
@@ -75,6 +76,11 @@ export const defaults = {
   rulerHeight: 60,
   speed: 24,
   countdown: false,
+  turn: true,
+  ramp: true,
+  hand: 'Right',
+  wpm: 220,
+  volume: 28,
   boundary: 0,
   pdfColors: 'Original',
   remember: true,
@@ -108,7 +114,10 @@ export function loadSettings(): Settings {
       if (typeof raw[key] === typeof value) Object.assign(result, { [key]: raw[key] });
     }
     if (result.font === 'Custom') result.font = defaults.font;
-    if (![...Object.keys(themes), 'System', 'Custom'].includes(result.theme) || !Object.hasOwn(fonts, result.font))
+    if (
+      ![...Object.keys(themes), 'System', 'Scheduled', 'Custom'].includes(result.theme) ||
+      !Object.hasOwn(fonts, result.font)
+    )
       return defaults;
     return result;
   } catch {

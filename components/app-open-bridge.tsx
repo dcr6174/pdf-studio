@@ -6,7 +6,7 @@ import {activateHandoff,notifyHandoffReady,putHandoff} from '@/lib/file-handoff'
 /** Where a file handed over by the Android app opens. Reader-tool values come from the native reader's tools menu; an unknown value opens the editor, never the tool catalogue. */
 export function appOpenRoute(dest?:string):string{
  switch(dest){
-  case undefined:case 'reader':return '/tools/pdf-reader';
+  case undefined:case 'reader':return '/read';
   case 'tools':return '/';
   case 'sign':return '/tools/sign-pdf';
   case 'draw':return '/tools/add-text-and-images?mode=sketch';

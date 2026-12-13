@@ -1,6 +1,21 @@
-import { useCallback, useDeferredValue, useEffect, useMemo, useRef, useState, type CSSProperties } from 'react';
+import {
+  useCallback,
+  useDeferredValue,
+  useLayoutEffect,
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+  type CSSProperties,
+} from 'react';
 import {
   ArrowLeft,
+  History,
+  ArrowRight,
+  Columns2,
+  Volume2,
+  PlusSquare,
+  Clock3,
   Bookmark,
   BookmarkCheck,
   ChevronLeft,
@@ -42,6 +57,7 @@ import {
   type SettingChange,
   type Hit,
   type Layout,
+  type Location,
 } from '@/lib/reading/model';
 import { clamp } from '@/lib/reading/formats';
 import { exportMarks } from '@/lib/reading/storage';
@@ -52,7 +68,20 @@ import { Surface, selectionHit } from './Surface';
 import { useNarration, useScroll } from './usePlayback';
 import { usePosition, useSave } from './usePosition';
 
+import type { Tab } from './Desk';
+import { usePinch } from './usePinch';
+import { useAmbience } from './useAmbience';
+import { Previews } from './Previews';
+
 type Props = {
+  tab: Tab;
+  activePane: boolean;
+  split: boolean;
+  night: boolean;
+  register: (id: string, read: () => Location, move: (p: Location) => void) => () => void;
+  sync?: (id: string) => void;
+  others: Book[];
+  compare: (id: string) => void;
   book: Book;
   start: RecordData;
   s: Settings;
@@ -65,6 +94,7 @@ type Props = {
 };
 type Drawer =
   | 'Contents'
+  | 'Reading space'
   | 'Search'
   | 'Appearance'
   | 'Eye comfort'
@@ -82,13 +112,34 @@ const filters: Record<string, string> = {
   Original: 'none',
 };
 const emptyHits: Hit[] = [];
+function locationSnapshot(anchor: { current: Location }) {
+  return { ...anchor.current };
+}
 function headings(rows: ReaderOutline[]): ReaderOutline[] {
   return rows.flatMap((row) => [row, ...headings(row.children)]);
 }
-export function Workspace({ book, start, s, change, tell, saved, save, pick, leave }: Props) {
+export function Workspace({
+  book,
+  start,
+  s,
+  change,
+  tell,
+  saved,
+  save,
+  pick,
+  leave,
+  activePane,
+  split,
+  register,
+  sync,
+  tab,
+  others,
+  compare,
+  night,
+}: Props) {
   const shell = useRef<HTMLDivElement>(null);
-  const [indexedPages, setPages] = useState(book.pages),
-    [indexed, setIndexed] = useState(book.pdf ? 0 : book.pages.length);
+  const [indexedPages, setPages] = useState(() => book.pages.slice()),
+    [indexed, setIndexed] = useState(book.pdf ? (book.indexed ?? 0) : book.pages.length);
   const [outline, setOutline] = useState<ReaderOutline[]>([]);
   const [drawer, setDrawer] = useState<Drawer>(),
     [focus, setFocus] = useState(false),
@@ -96,7 +147,11 @@ export function Workspace({ book, start, s, change, tell, saved, save, pick, lea
   const [layout, setLayout] = useState<Layout>(start.layout),
     [zoom, setZoom] = useState(start.zoom),
     [reflow, setReflow] = useState(start.reflow);
-  const [fit, setFit] = useState('Width');
+  const [fit, setFit] = useState(tab.fit ?? 'Width');
+  const [thumbs, showThumbs] = useState(false);
+  const [trail, back] = useState<Location[]>(tab.trail ?? []);
+  const [forward, ahead] = useState<Location[]>(tab.forward ?? []);
+  const ambience = useAmbience(s.volume, activePane, tell);
   const [marks, setMarks] = useState(start.marks),
     [past, history] = useState<Mark[][]>([]),
     [future, redo] = useState<Mark[][]>([]);
@@ -109,8 +164,8 @@ export function Workspace({ book, start, s, change, tell, saved, save, pick, lea
     [match, setMatch] = useState(0);
   const [target, setTarget] = useState<Hit>();
   const [status, setStatus] = useState(''),
-    [scans, setScans] = useState<Record<number, number>>({});
-  const [recognized, setRecognized] = useState<Record<number, string>>({});
+    [scans, setScans] = useState<Record<number, number>>(tab.scans ?? {});
+  const [recognized, setRecognized] = useState<Record<number, string>>(tab.recognized ?? {});
   const pages = useMemo(
     () => indexedPages.map((leaf, i) => (recognized[i] !== undefined ? { ...leaf, text: recognized[i] } : leaf)),
     [indexedPages, recognized],
@@ -120,10 +175,21 @@ export function Workspace({ book, start, s, change, tell, saved, save, pick, lea
   const length = pages.length,
     fixed = !!book.pdf || !!pages[0].image;
   const flow = !fixed || reflow;
-  const formatting = [zoom, reflow, fit, s.size, s.font, s.line, s.margin, s.spacing, s.width, s.align, indexed].join(
-    '-',
-  );
+  const formatting = [
+    zoom,
+    reflow,
+    fit,
+    s.size,
+    s.font,
+    s.line,
+    s.margin,
+    s.spacing,
+    s.width,
+    s.align,
+    indexed,
+  ].join('-');
   const { view, page, percent, anchor, go, measure, spread } = usePosition(length, layout, start, formatting);
+  const skipClick = usePinch(view, zoom, setZoom, measure);
   const scroll = useScroll(view, s);
   const speech = useNarration(pages, s, go, tell);
   const { pause: pauseScroll } = scroll,
@@ -133,6 +199,45 @@ export function Workspace({ book, start, s, change, tell, saved, save, pick, lea
     [page, percent, marks, layout, zoom, reflow, start],
   );
   const persist = useSave(book.id, record, s.remember, anchor, tell);
+  // In-memory checkpoints also work when persistence is disabled.
+  useLayoutEffect(
+    () => () => {
+      Object.assign(tab, { start: { ...record, ...anchor.current }, scans, recognized, trail, forward, fit });
+    },
+    [tab, anchor, record, scans, recognized, trail, forward, fit],
+  );
+  useLayoutEffect(
+    () =>
+      register(
+        book.id,
+        () => anchor.current,
+        (next) => go(next.page, next.fraction),
+      ),
+    [book.id, anchor, register, go],
+  );
+  useEffect(() => {
+    if (!activePane || !sync) return;
+    const node = view.current!;
+    let frame = 0;
+    const relay = () => {
+      if (!frame)
+        frame = requestAnimationFrame(() => {
+          frame = 0;
+          sync(book.id);
+        });
+    };
+    node.addEventListener('scroll', relay);
+    relay();
+    return () => {
+      node.removeEventListener('scroll', relay);
+      cancelAnimationFrame(frame);
+    };
+  }, [activePane, book.id, sync, view, page]);
+  const words = useMemo(() => {
+    if (book.pdf && indexed < length) return 0;
+    return pages.reduce((sum, p) => sum + (p.text.match(/\S+/gu)?.length ?? 0), 0);
+  }, [book.pdf, pages, indexed, length]);
+  const timeLeft = words ? Math.max(0, Math.ceil((words * (100 - percent)) / 100 / s.wpm)) : 0;
   const bookmarked = marks.find((m) => m.page === page && m.kind === 'bookmark');
   const text = useDeferredValue(query);
   const hits = useMemo(
@@ -143,7 +248,8 @@ export function Workspace({ book, start, s, change, tell, saved, save, pick, lea
   const left = drawer === 'Contents' || drawer === 'Search' || drawer === 'Notes & bookmarks';
   const pageLabel = length === 1 ? '1 of 1' : page + 1 + ' of ' + length;
   const visibleStart = spread ? page - (page % 2) : page;
-  const visible = layout === 'Scroll' ? pages : pages.slice(visibleStart, visibleStart + (spread ? 2 : 1));
+  const continuous = layout === 'Scroll' || layout === 'Horizontal';
+  const visible = continuous ? pages : pages.slice(visibleStart, visibleStart + (spread ? 2 : 1));
 
   useEffect(() => {
     const controller = new AbortController();
@@ -173,14 +279,14 @@ export function Workspace({ book, start, s, change, tell, saved, save, pick, lea
 
   useEffect(() => {
     const onFull = () => {
-      setFull(!!document.fullscreenElement);
+      setFull(document.fullscreenElement === shell.current);
       if (!document.fullscreenElement) setFocus(false);
     };
     document.addEventListener('fullscreenchange', onFull);
     return () => document.removeEventListener('fullscreenchange', onFull);
   }, []);
   useEffect(() => {
-    if (!s.wake) return;
+    if (!s.wake || !activePane) return;
     let live = true,
       lock: WakeLockSentinel | undefined;
     const request = async () => {
@@ -199,7 +305,7 @@ export function Workspace({ book, start, s, change, tell, saved, save, pick, lea
       void lock?.release();
       document.removeEventListener('visibilitychange', request);
     };
-  }, [s.wake, tell]);
+  }, [s.wake, tell, activePane]);
   const panel = useCallback(
     (name?: Drawer) => {
       pauseScroll();
@@ -211,6 +317,15 @@ export function Workspace({ book, start, s, change, tell, saved, save, pick, lea
     },
     [pauseScroll],
   );
+  useEffect(() => {
+    if (activePane) return;
+    const frame = requestAnimationFrame(() => {
+      panel();
+      stopSpeech();
+      setFocus(false);
+    });
+    return () => cancelAnimationFrame(frame);
+  }, [activePane, panel, stopSpeech]);
   const focusMode = useCallback(() => {
     setDrawer(undefined);
     select(undefined);
@@ -240,26 +355,57 @@ export function Workspace({ book, start, s, change, tell, saved, save, pick, lea
     leave();
   };
   const jump = useCallback(
-    (n: number, fraction = 0, hit?: Hit) => {
+    (n: number, fraction = 0, hit?: Hit, track = true) => {
+      if (track) {
+        const current = locationSnapshot(anchor);
+        back((old) => [...old.slice(-49), current]);
+        ahead([]);
+      }
       pauseScroll();
       stopSpeech();
       setTarget(hit);
       go(n, fraction);
     },
-    [go, pauseScroll, stopSpeech],
+    [go, pauseScroll, stopSpeech, anchor],
   );
+  function retrace(reverse: boolean) {
+    const stack = reverse ? trail : forward;
+    const dest = stack.at(-1);
+    if (!dest) return;
+    const from = anchor.current;
+    (reverse ? ahead : back)((old) => [...old, from]);
+    (reverse ? back : ahead)(stack.slice(0, -1));
+    jump(dest.page, dest.fraction, undefined, false);
+    panel();
+  }
   const step = useCallback(
     (direction: number) => {
-      jump(visibleStart + direction * (spread ? 2 : 1));
+      const next = visibleStart + direction * (spread ? 2 : 1);
+      if (next < 0 || next >= length) return;
+      if (s.turn && !continuous && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
+        const angle = direction * (layout === 'Manga' ? -1 : 1);
+        view.current?.firstElementChild?.animate?.(
+          [
+            {
+              transform: 'perspective(1100px) translateX(' + angle * 5 + '%) rotateY(' + angle * 10 + 'deg)',
+              opacity: 0.68,
+              transformOrigin: angle > 0 ? 'left' : 'right',
+            },
+            { transform: 'none', opacity: 1 },
+          ],
+          { duration: 255, easing: 'cubic-bezier(.22,.75,.3,1)' },
+        );
+      }
+      jump(next, 0, undefined, false);
     },
-    [jump, visibleStart, spread],
+    [jump, visibleStart, spread, length, s.turn, continuous, view, layout],
   );
   const magnify = useCallback((by: number) => {
-    setZoom((v) => clamp(v + by, 50, 300));
+    setZoom((v) => clamp(v + by, 50, 1000));
   }, []);
   useEffect(() => {
     const keys = (e: KeyboardEvent) => {
-      if (e.defaultPrevented) return;
+      if (!activePane || e.defaultPrevented) return;
       if (e.key === 'Escape') {
         if (drawer) panel();
         else if (focus) focusMode();
@@ -275,7 +421,8 @@ export function Workspace({ book, start, s, change, tell, saved, save, pick, lea
         e.metaKey ||
         e.ctrlKey ||
         e.altKey ||
-        (e.target instanceof HTMLElement && e.target.closest('textarea,input,select,dialog,[contenteditable=true]'))
+        (e.target instanceof HTMLElement &&
+          e.target.closest('textarea,input,select,dialog,[contenteditable=true]'))
       )
         return;
       const el = view.current!;
@@ -327,7 +474,7 @@ export function Workspace({ book, start, s, change, tell, saved, save, pick, lea
     };
     window.addEventListener('keydown', keys);
     return () => window.removeEventListener('keydown', keys);
-  }, [drawer, focus, panel, focusMode, jump, step, length, layout, magnify, pauseScroll, view]);
+  }, [drawer, focus, panel, focusMode, jump, step, length, layout, magnify, pauseScroll, view, activePane]);
 
   function commit(next: Mark[]) {
     history([...past.slice(-29), marks]);
@@ -415,7 +562,9 @@ export function Workspace({ book, start, s, change, tell, saved, save, pick, lea
       setReflow(true);
       go(page);
       panel();
-      tell('Page ' + (page + 1) + ' recognized · ' + result.confidence + '% confidence. Check against the original.');
+      tell(
+        'Page ' + (page + 1) + ' recognized · ' + result.confidence + '% confidence. Check against the original.',
+      );
     } catch {
       if (!signal.aborted) tell('Recognition failed. Check the language download and try again online.');
     } finally {
@@ -444,7 +593,7 @@ export function Workspace({ book, start, s, change, tell, saved, save, pick, lea
       <button onClick={() => setZoom(100)} title="Reset zoom">
         {zoom}%
       </button>
-      <Icon label="Zoom in" action={() => magnify(10)} disabled={zoom >= 300}>
+      <Icon label="Zoom in" action={() => magnify(10)} disabled={zoom >= 1000}>
         <Plus />
       </Icon>
     </div>
@@ -454,13 +603,17 @@ export function Workspace({ book, start, s, change, tell, saved, save, pick, lea
       <h3>Page layout</h3>
       <Options
         label="Page layout"
-        choices={['Scroll', 'Page', 'Spread', 'Manga']}
+        choices={['Scroll', 'Horizontal', 'Page', 'Spread', 'Manga']}
         value={layout}
         set={(v) => {
           pauseScroll();
           setLayout(v as Layout);
         }}
       />
+      {!continuous && <Toggle label="Animate page turns" value={s.turn} set={(turn) => change({ turn })} />}
+      {layout === 'Horizontal' && (
+        <p className="rr-hint">Swipe sideways or use Shift + wheel to move along the document.</p>
+      )}
       {layout === 'Manga' && <p className="rr-hint">Two pages, right to left. Swipe right to move forward.</p>}
       {fixed && (
         <>
@@ -474,10 +627,18 @@ export function Workspace({ book, start, s, change, tell, saved, save, pick, lea
             }}
           />
           <Toggle label="Reflow extracted text" value={reflow} set={setReflow} />
-          <p className="rr-hint">Reflow changes the layout. Scans need OCR first. Switch off to see original pages.</p>
+          <p className="rr-hint">
+            Reflow changes the layout. Scans need OCR first. Switch off to see original pages.
+          </p>
         </>
       )}
-      <Range label="Zoom" value={zoom} unit="%" min={50} max={300} step={5} set={setZoom} />
+      <Options
+        label="Zoom presets"
+        choices={['75%', '100%', '150%', '200%']}
+        value={zoom + '%'}
+        set={(v) => setZoom(parseInt(v))}
+      />
+      <Range label="Zoom" value={zoom} unit="%" min={50} max={1000} step={5} set={setZoom} />
     </>
   );
   const readControls = (
@@ -514,11 +675,20 @@ export function Workspace({ book, start, s, change, tell, saved, save, pick, lea
     'Eye comfort': <Comfort s={s} change={change} />,
     'Auto-scroll': (
       <>
-        <Range label="Scroll speed" value={s.speed} set={(speed) => change({ speed })} min={5} max={200} unit=" px/s" />
+        <Range
+          label="Scroll speed"
+          value={s.speed}
+          set={(speed) => change({ speed })}
+          min={5}
+          max={200}
+          unit=" px/s"
+        />
         <Options
           label="Speed presets"
           choices={['Slow', 'Relaxed', 'Normal', 'Fast']}
-          value={({ 10: 'Slow', 24: 'Relaxed', 50: 'Normal', 100: 'Fast' } as Record<number, string>)[s.speed] ?? ''}
+          value={
+            ({ 10: 'Slow', 24: 'Relaxed', 50: 'Normal', 100: 'Fast' } as Record<number, string>)[s.speed] ?? ''
+          }
           set={(v) =>
             change({ speed: ({ Slow: 10, Relaxed: 24, Normal: 50, Fast: 100 } as Record<string, number>)[v] })
           }
@@ -531,6 +701,7 @@ export function Workspace({ book, start, s, change, tell, saved, save, pick, lea
           max={10}
           unit=" sec"
         />
+        <Toggle label="Gentle acceleration" value={s.ramp} set={(ramp) => change({ ramp })} />
         <Toggle label="3-second countdown" value={s.countdown} set={(countdown) => change({ countdown })} />
         <button className="rr-primary" onClick={playScroll}>
           <Play />
@@ -544,7 +715,10 @@ export function Workspace({ book, start, s, change, tell, saved, save, pick, lea
         {speech.voices.length ? (
           <label>
             Device voice
-            <select value={s.voice || speech.voices[0].voiceURI} onChange={(e) => change({ voice: e.target.value })}>
+            <select
+              value={s.voice || speech.voices[0].voiceURI}
+              onChange={(e) => change({ voice: e.target.value })}
+            >
               {speech.voices.map((v) => (
                 <option key={v.voiceURI} value={v.voiceURI}>
                   {v.name} · {v.lang}
@@ -607,37 +781,68 @@ export function Workspace({ book, start, s, change, tell, saved, save, pick, lea
           <span>of {length}</span>
           <button className="rr-soft">Go</button>
         </form>
-        {!!outline.length && (
+        <div className="rr-row rr-history">
+          <button className="rr-soft" disabled={!trail.length} onClick={() => retrace(true)}>
+            <ArrowLeft />
+            Back
+          </button>
+          <button className="rr-soft" disabled={!forward.length} onClick={() => retrace(false)}>
+            Forward
+            <ArrowRight />
+          </button>
+        </div>
+        {book.pdf && (
+          <Options
+            label="Browse document"
+            value={thumbs ? 'Thumbnails' : 'Outline'}
+            choices={['Outline', 'Thumbnails']}
+            set={(v) => showThumbs(v === 'Thumbnails')}
+          />
+        )}
+        {thumbs && book.pdf ? (
+          <Previews
+            book={book}
+            page={page}
+            jump={(i) => {
+              jump(i);
+              panel();
+            }}
+          />
+        ) : (
           <>
-            <h3>Chapters</h3>
-            {outline.map((row) => (
+            {!!outline.length && (
+              <>
+                <h3>Chapters</h3>
+                {outline.map((row) => (
+                  <button
+                    className="rr-result"
+                    key={row.id}
+                    onClick={() => {
+                      jump(row.page! - 1);
+                      panel();
+                    }}
+                  >
+                    {row.title} · {row.page}
+                  </button>
+                ))}
+              </>
+            )}
+            <h3>Pages & sections</h3>
+            {pages.map((item, i) => (
               <button
+                key={i}
                 className="rr-result"
-                key={row.id}
+                aria-pressed={page === i}
                 onClick={() => {
-                  jump(row.page! - 1);
+                  jump(i);
                   panel();
                 }}
               >
-                {row.title} · {row.page}
+                {item.label}
               </button>
             ))}
           </>
         )}
-        <h3>Pages & sections</h3>
-        {pages.map((item, i) => (
-          <button
-            key={i}
-            className="rr-result"
-            aria-pressed={page === i}
-            onClick={() => {
-              jump(i);
-              panel();
-            }}
-          >
-            {item.label}
-          </button>
-        ))}
       </>
     ),
     Search: drawer === 'Search' && (
@@ -718,8 +923,8 @@ export function Workspace({ book, start, s, change, tell, saved, save, pick, lea
     'Recognize text': (
       <>
         <p>
-          Read page {page + 1} with on-device OCR. The selected language downloads on first use. Recognized text lasts
-          for this session.
+          Read page {page + 1} with on-device OCR. The selected language downloads on first use. Recognized text
+          lasts for this session.
         </p>
         <label>
           Language
@@ -861,6 +1066,57 @@ export function Workspace({ book, start, s, change, tell, saved, save, pick, lea
         </button>
       </>
     ),
+    'Reading space': (
+      <>
+        <h3>Ambient sounds</h3>
+        <Options
+          label="Ambient sounds"
+          value={ambience.kind}
+          choices={['Off', 'Rain', 'Waves', 'Fire']}
+          set={ambience.choose}
+        />
+        <Range
+          label="Sound volume"
+          min={0}
+          max={100}
+          value={s.volume}
+          unit="%"
+          set={(volume) => change({ volume })}
+        />
+        <p className="rr-hint">Generated on this device. Sound pauses when you leave the window.</p>
+        <h3>Reading time</h3>
+        <p className="rr-hint">
+          {words
+            ? timeLeft + ' min left at your selected pace. This estimate uses readable text only.'
+            : indexed < length
+              ? 'Counting words…'
+              : 'Time estimates need readable text.'}
+        </p>
+        <Range
+          label="Words per minute"
+          min={80}
+          max={500}
+          step={10}
+          value={s.wpm}
+          set={(wpm) => change({ wpm })}
+        />
+        <h3>One-handed reading</h3>
+        <Options
+          label="Reading hand"
+          choices={['Left', 'Off', 'Right']}
+          value={s.hand}
+          set={(hand) => change({ hand })}
+        />
+        <p className="rr-hint">
+          In Page or Spread, tap the lower corner on your chosen side to advance and the upper corner to go back.
+          Tap the middle to hide controls.
+        </p>
+        <button className="rr-soft" onClick={() => panel('Eye comfort')}>
+          <Glasses />
+          Eye comfort
+        </button>
+      </>
+    ),
     More: (
       <>
         <button className="rr-primary" onClick={save} disabled={saved}>
@@ -874,10 +1130,27 @@ export function Workspace({ book, start, s, change, tell, saved, save, pick, lea
         </p>
         <Toggle label="Remember progress and notes" value={s.remember} set={(remember) => change({ remember })} />
         <div className="rr-more">
+          <button onClick={() => panel('Reading space')}>
+            <Volume2 />
+            Reading space
+          </button>
           <button onClick={pick}>
             <FolderOpen />
             Open another file
           </button>
+          {others.map((doc) => (
+            <button
+              className="rr-doc-choice"
+              key={doc.id}
+              onClick={() => {
+                panel();
+                compare(doc.id);
+              }}
+            >
+              <Columns2 />
+              <span>Compare with {doc.title}</span>
+            </button>
+          ))}
           <button onClick={() => panel('Search')}>
             <Search />
             Search
@@ -921,23 +1194,52 @@ export function Workspace({ book, start, s, change, tell, saved, save, pick, lea
   };
 
   return (
-    <div className="rr-work" ref={shell} data-focus={focus} data-panel={drawer ? (left ? 'left' : 'right') : 'none'}>
+    <div
+      className="rr-work"
+      data-hand={s.hand}
+      ref={shell}
+      data-focus={focus}
+      data-panel={drawer ? (left ? 'left' : 'right') : 'none'}
+    >
       {!focus && (
         <header className="rr-toolbar">
           <Icon label="Back to Reader" action={close}>
             <ArrowLeft />
           </Icon>
           {tool('Contents', <List />)}
+          {trail.length > 0 && (
+            <Icon className="rr-wide" label="Jump back" action={() => retrace(true)}>
+              <History />
+            </Icon>
+          )}
+          {forward.length > 0 && (
+            <Icon className="rr-wide" label="Jump forward" action={() => retrace(false)}>
+              <ArrowRight />
+            </Icon>
+          )}
           <div className="rr-title">
             <b>{book.title}</b>
             <small>
               {book.sample !== undefined ? 'Sample' : book.format} ·{' '}
-              {saved ? 'On bookshelf' : s.remember ? 'Progress saved locally' : 'Session only'}
+              {words
+                ? timeLeft + ' min left'
+                : saved
+                  ? 'On bookshelf'
+                  : s.remember
+                    ? 'Progress saved locally'
+                    : 'Session only'}
             </small>
           </div>
           <div className="rr-tools">
+            <Icon label="Open in new tab" action={pick} className={others.length ? 'rr-hide-tabplus' : ''}>
+              <PlusSquare />
+            </Icon>
             {tool('Search', <Search />, 'rr-wide')}
-            <Icon label={bookmarked ? 'Remove bookmark' : 'Bookmark this page'} on={!!bookmarked} action={bookmark}>
+            <Icon
+              label={bookmarked ? 'Remove bookmark' : 'Bookmark this page'}
+              on={!!bookmarked}
+              action={bookmark}
+            >
               {bookmarked ? <BookmarkCheck /> : <Bookmark />}
             </Icon>
             {tool('Notes & bookmarks', <NotebookPen />, 'rr-wide')}
@@ -948,6 +1250,7 @@ export function Workspace({ book, start, s, change, tell, saved, save, pick, lea
             <Icon className="rr-wide" label="Fullscreen" action={() => void fullscreen()}>
               <Maximize />
             </Icon>
+            {tool('Reading space', ambience.kind === 'Off' ? <Clock3 /> : <Volume2 />, 'rr-wide')}
             {tool('More', <MoreHorizontal />)}
           </div>
         </header>
@@ -956,7 +1259,7 @@ export function Workspace({ book, start, s, change, tell, saved, save, pick, lea
         className="rr-stage"
         style={
           {
-            '--tone': filters[s.pdfColors],
+            '--tone': filters[s.theme === 'Scheduled' && night ? 'Night' : s.pdfColors],
             '--reading-width': s.width + 'px',
             '--letter': s.spacing + 'px',
             '--size': s.size + 'px',
@@ -966,7 +1269,8 @@ export function Workspace({ book, start, s, change, tell, saved, save, pick, lea
             '--align': s.align.toLowerCase(),
             '--zoom': zoom / 100,
             '--page-ratio': pages[page].ratio ?? 1,
-            '--comfort': 'brightness(' + s.brightness + '%) sepia(' + s.warmth + '%) contrast(' + s.contrast + '%)',
+            '--comfort':
+              'brightness(' + s.brightness + '%) sepia(' + s.warmth + '%) contrast(' + s.contrast + '%)',
           } as CSSProperties
         }
       >
@@ -988,21 +1292,32 @@ export function Workspace({ book, start, s, change, tell, saved, save, pick, lea
             touch.current = e.touches.length === 1 ? { x: e.touches[0].clientX, y: e.touches[0].clientY } : null;
           }}
           onTouchEnd={(e) => {
-            if (!touch.current || layout === 'Scroll' || zoom > 100 || window.getSelection()?.toString()) return;
+            if (!touch.current || continuous || zoom > 100 || window.getSelection()?.toString()) return;
             const dx = e.changedTouches[0].clientX - touch.current.x,
               dy = e.changedTouches[0].clientY - touch.current.y;
             if (Math.abs(dx) > 66 && Math.abs(dx) > 2 * Math.abs(dy))
               step((dx < 0 ? 1 : -1) * (layout === 'Manga' ? -1 : 1));
           }}
           onClick={(e) => {
-            if ((e.target as HTMLElement).closest('a,button') || window.getSelection()?.toString()) return;
+            if (
+              performance.now() < skipClick.current ||
+              (e.target as HTMLElement).closest('a,button') ||
+              window.getSelection()?.toString()
+            )
+              return;
             if (drawer) {
               panel();
               return;
             }
             setTarget(undefined);
-            if (e.clientX > innerWidth * 0.28 && e.clientX < innerWidth * 0.72 && (innerWidth <= 740 || focus))
-              focusMode();
+            const rect = e.currentTarget.getBoundingClientRect();
+            const x = (e.clientX - rect.left) / rect.width,
+              y = (e.clientY - rect.top) / rect.height;
+            if (!continuous && zoom <= 100 && (s.hand === 'Left' ? x < 0.25 : s.hand === 'Right' && x > 0.75)) {
+              step(y < 0.42 ? -1 : 1);
+              return;
+            }
+            if (x > 0.28 && x < 0.72 && (rect.width <= 740 || focus) && !split) focusMode();
           }}
         >
           <div
@@ -1013,7 +1328,7 @@ export function Workspace({ book, start, s, change, tell, saved, save, pick, lea
             data-sample={book.sample !== undefined}
           >
             {visible.map((leaf, i) => {
-              const n = layout === 'Scroll' ? i : i + visibleStart;
+              const n = continuous ? i : i + visibleStart;
               return (
                 <Surface
                   key={n}
@@ -1022,7 +1337,7 @@ export function Workspace({ book, start, s, change, tell, saved, save, pick, lea
                   leaf={leaf}
                   reflow={reflow}
                   marks={marks}
-                  go={go}
+                  go={jump}
                   hits={drawer === 'Search' ? hits : emptyHits}
                   active={active}
                   current={page === n}
@@ -1056,7 +1371,10 @@ export function Workspace({ book, start, s, change, tell, saved, save, pick, lea
             onChange={(e) => {
               const value = +e.target.value;
               pauseScroll();
-              if (layout === 'Scroll') {
+              if (layout === 'Horizontal') {
+                const el = view.current!;
+                el.scrollLeft = ((el.scrollWidth - el.clientWidth) * value) / 100;
+              } else if (layout === 'Scroll') {
                 const el = view.current!;
                 el.scrollTop = ((el.scrollHeight - el.clientHeight) * value) / 100;
               } else jump(Math.min(length - 1, Math.floor((value * length) / 100)));

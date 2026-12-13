@@ -203,17 +203,22 @@ export function Appearance({
       <div className="rr-swatches">
         {Object.entries(themes).map(([name, [bg, ink]]) => (
           <button key={name} aria-pressed={s.theme === name} onClick={() => change({ theme: name as Theme })}>
-            <span aria-hidden="true" style={{ background: bg, color: ink }}>Aa</span>
+            <span aria-hidden="true" style={{ background: bg, color: ink }}>
+              Aa
+            </span>
             {name}
           </button>
         ))}
       </div>
       <Options
         label="Other themes"
-        choices={['System', 'Custom']}
+        choices={['System', 'Scheduled', 'Custom']}
         value={s.theme}
         set={(theme) => change({ theme: theme as Theme })}
       />
+      {s.theme === 'Scheduled' && (
+        <p className="rr-hint">Paper from 7 am to 7 pm, Dark overnight. Uses your device clock.</p>
+      )}
       {s.theme === 'Custom' && (
         <div className="rr-row">
           <label>
@@ -252,7 +257,14 @@ export function Appearance({
           </label>
           <PersonalFont change={change} />
           <Range label="Font size" min={12} max={36} unit=" px" value={s.size} set={(size) => change({ size })} />
-          <Range label="Line height" min={1.2} max={2.6} step={0.02} value={s.line} set={(line) => change({ line })} />
+          <Range
+            label="Line height"
+            min={1.2}
+            max={2.6}
+            step={0.02}
+            value={s.line}
+            set={(line) => change({ line })}
+          />
           <Range
             label="Letter spacing"
             min={0}
@@ -262,7 +274,14 @@ export function Appearance({
             value={s.spacing}
             set={(spacing) => change({ spacing })}
           />
-          <Range label="Margins" min={0} max={22} unit="%" value={s.margin} set={(margin) => change({ margin })} />
+          <Range
+            label="Margins"
+            min={0}
+            max={22}
+            unit="%"
+            value={s.margin}
+            set={(margin) => change({ margin })}
+          />
           <Options
             label="Alignment"
             choices={['Start', 'Justify', 'Center']}
@@ -330,7 +349,14 @@ export function Comfort({ s, change }: StyleProps) {
         unit="%"
       />
       <Range label="Warmth" min={0} max={75} value={s.warmth} set={(warmth) => change({ warmth })} unit="%" />
-      <Range label="Contrast" min={70} max={150} value={s.contrast} set={(contrast) => change({ contrast })} unit="%" />
+      <Range
+        label="Contrast"
+        min={70}
+        max={150}
+        value={s.contrast}
+        set={(contrast) => change({ contrast })}
+        unit="%"
+      />
       <p className="rr-hint">These controls change the reading surface. Your screen settings stay the same.</p>
       <h3>Reading guide</h3>
       <Options
@@ -360,7 +386,10 @@ export function Comfort({ s, change }: StyleProps) {
         </>
       )}
       <Toggle label="Keep screen awake if supported" value={s.wake} set={(wake) => change({ wake })} />
-      <button className="rr-soft" onClick={() => change({ brightness: 100, warmth: 0, contrast: 100, ruler: 'Off' })}>
+      <button
+        className="rr-soft"
+        onClick={() => change({ brightness: 100, warmth: 0, contrast: 100, ruler: 'Off' })}
+      >
         <RotateCcw />
         Reset comfort
       </button>

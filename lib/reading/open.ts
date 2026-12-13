@@ -63,7 +63,10 @@ export async function openBook(
       const first = (await book.pdf.getPage(1)).getViewport({ scale: 1 });
       const ratio = first.width / first.height;
       if (!Number.isFinite(ratio) || ratio < 0.05 || ratio > 20) throw Error('Unsupported PDF page dimensions.');
-      book.pages = Array.from({ length: book.pdf.numPages }, (_, i) => ({ ...leaf('Page ' + (i + 1), []), ratio }));
+      book.pages = Array.from({ length: book.pdf.numPages }, (_, i) => ({
+        ...leaf('Page ' + (i + 1), []),
+        ratio,
+      }));
     } else if (['epub', 'cbz', 'docx', 'pptx', 'xlsx', 'odt'].includes(format)) {
       if (!magic.startsWith('PK')) throw Error('Choose a valid, unencrypted ' + book.format + ' file.');
       const { archive } = await import('./archives');
@@ -77,7 +80,11 @@ export async function openBook(
       if (file.size > 4 * MB || magic.startsWith('PK\x03\x04') || magic.startsWith('%PDF-'))
         throw Error('Choose a plain text or markup file up to 4 MB.');
       const encoding =
-        bytes[0] === 255 && bytes[1] === 254 ? 'utf-16le' : bytes[0] === 254 && bytes[1] === 255 ? 'utf-16be' : 'utf-8';
+        bytes[0] === 255 && bytes[1] === 254
+          ? 'utf-16le'
+          : bytes[0] === 254 && bytes[1] === 255
+            ? 'utf-16be'
+            : 'utf-8';
       let raw: string;
       try {
         raw = new TextDecoder(encoding, { fatal: true }).decode(bytes);
@@ -112,8 +119,8 @@ export async function indexPDF(
 ) {
   if (!book.pdf) return;
   let batch = new Map<number, Leaf>(),
-    size = 0;
-  for (let i = 0; i < book.pages.length; i++) {
+    size = book.pages.reduce((total, p) => total + p.text.length, 0);
+  for (let i = book.indexed ?? 0; i < book.pages.length; i++) {
     signal.throwIfAborted();
     try {
       const page = await book.pdf.getPage(i + 1),
@@ -129,6 +136,8 @@ export async function indexPDF(
     }
     if (i === 0 || i % 12 === 0 || i + 1 === book.pages.length) {
       signal.throwIfAborted();
+      for (const [n, leaf] of batch) book.pages[n] = leaf;
+      book.indexed = i + 1;
       update(batch, i + 1);
       batch = new Map();
       await new Promise((resolve) => setTimeout(resolve, 18));

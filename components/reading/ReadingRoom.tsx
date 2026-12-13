@@ -39,21 +39,24 @@ import { samples, sampleFile } from '@/lib/reading/samples';
 import Link from '@/components/browser-link';
 import { Appearance, Icon, Panel, Toggle } from './Controls';
 import { Cover, Panorama } from './Scenery';
-import { Workspace } from './Workspace';
+import { Desk, type Tab } from './Desk';
 
-type Session = { book: Book; start: RecordData };
 type Entry = Stored & { progress?: RecordData };
 type Menu = 'My bookshelf' | 'Reading preferences' | 'Supported formats' | 'Privacy & offline';
 type Password = { retry: boolean; accept: (value: string) => void };
-const storageMessage = 'Device storage is unavailable or full. Reading still works, but changes may not be saved.';
+const storageMessage =
+  'Device storage is unavailable or full. Reading still works, but changes may not be saved.';
 
 export function ReadingRoom() {
   const input = useRef<HTMLInputElement>(null),
     opening = useRef<AbortController | null>(null);
   const [s, setSettings] = useState<Settings>(defaults),
     [dark, setDark] = useState(false);
-  const [session, setSession] = useState<Session>(),
-    [loading, setLoading] = useState(false),
+  const [tabs, setTabs] = useState<Tab[]>([]);
+  const openTabs = useRef<Tab[]>([]);
+  const [selected, choose] = useState('');
+  const [evening, setEvening] = useState(false);
+  const [loading, setLoading] = useState(false),
     [message, tell] = useState('');
   const [password, setPassword] = useState<Password>(),
     [drag, setDrag] = useState(false);
@@ -111,9 +114,31 @@ export function ReadingRoom() {
     };
   }, [refresh]);
   useEffect(() => {
-    if (session) window.scrollTo(0, 0);
-    return () => session?.book.dispose();
-  }, [session]);
+    const tick = () => {
+      const hour = new Date().getHours();
+      setEvening(hour >= 19 || hour < 7);
+    };
+    tick();
+    const timer = window.setInterval(tick, 30000);
+    document.addEventListener('visibilitychange', tick);
+    return () => {
+      clearInterval(timer);
+      document.removeEventListener('visibilitychange', tick);
+      for (const t of openTabs.current) t.book.dispose();
+    };
+  }, []);
+  function removeTab(id: string) {
+    const leaving = openTabs.current.find((t) => t.book.id === id);
+    const remaining = openTabs.current.filter((t) => t !== leaving);
+    openTabs.current = remaining;
+    setTabs(remaining);
+    if (selected === id) choose(remaining.at(-1)?.book.id ?? '');
+    leaving?.book.dispose();
+    if (!remaining.length) {
+      setQuery('');
+      void refresh();
+    }
+  }
   useEffect(() => {
     if (!message) return;
     const timer = setTimeout(() => tell(''), 6500);
@@ -160,7 +185,18 @@ export function ReadingRoom() {
         book.dispose();
         return;
       }
-      setSession({ book, start: start ?? initialRecord() });
+      const same = openTabs.current.find((t) => t.book.id === book.id);
+      if (same) {
+        book.dispose();
+        choose(same.book.id);
+        tell('Already open in a tab.');
+        return;
+      }
+      const next = [...openTabs.current, { book, start: start ?? initialRecord() }];
+      openTabs.current = next;
+      setTabs(next);
+      choose(book.id);
+      window.scrollTo(0, 0);
       if (['PPTX', 'XLSX', 'ODT', 'DOCX'].includes(book.format))
         tell('Reading view shows document content. Complex layouts and graphics may differ.');
     } catch (e) {
@@ -199,27 +235,38 @@ export function ReadingRoom() {
       tell(storageMessage);
     }
   }
-  async function save() {
-    if (!session) return;
+  async function save(book: Book) {
     try {
-      await saveBook(session.book);
+      await saveBook(book);
       await refresh();
       tell('Saved to My bookshelf on this device.');
     } catch {
       tell(storageMessage);
     }
   }
-  const resolved = s.theme === 'System' ? (dark ? 'Dark' : 'Light') : s.theme;
+  const resolved =
+    s.theme === 'Scheduled'
+      ? evening
+        ? 'Dark'
+        : 'Paper'
+      : s.theme === 'System'
+        ? dark
+          ? 'Dark'
+          : 'Light'
+        : s.theme;
   const [paper, ink, accent] = resolved === 'Custom' ? [s.paper, s.ink, s.ink] : themes[resolved];
   const night = resolved === 'Dark' || resolved === 'OLED';
   const sorted = shelf
-    .filter((item) => (item.title + ' ' + item.author + ' ' + item.format).toLowerCase().includes(query.toLowerCase()))
+    .filter((item) =>
+      (item.title + ' ' + item.author + ' ' + item.format).toLowerCase().includes(query.toLowerCase()),
+    )
     .sort((a, b) => {
       if (sort === 'Title') return a.title.localeCompare(b.title);
       if (sort === 'Author') return a.author.localeCompare(b.author);
       if (sort === 'Progress') return (b.progress?.percent ?? 0) - (a.progress?.percent ?? 0);
       return (
-        Number(b.favorite) - Number(a.favorite) || (b.progress?.updated ?? b.saved) - (a.progress?.updated ?? a.saved)
+        Number(b.favorite) - Number(a.favorite) ||
+        (b.progress?.updated ?? b.saved) - (a.progress?.updated ?? a.saved)
       );
     });
   function showShelf() {
@@ -296,21 +343,19 @@ export function ReadingRoom() {
           e.target.value = '';
         }}
       />
-      {session ? (
-        <Workspace
-          key={session.book.id}
-          {...session}
+      {tabs.length ? (
+        <Desk
+          tabs={tabs}
+          selected={selected}
+          choose={choose}
+          remove={removeTab}
+          pick={pick}
+          save={save}
+          saved={(id) => shelf.some((item) => item.id === id)}
           s={s}
+          night={night}
           change={change}
           tell={tell}
-          save={save}
-          saved={shelf.some((item) => item.id === session.book.id)}
-          pick={pick}
-          leave={() => {
-            setSession(undefined);
-            setQuery('');
-            void refresh();
-          }}
         />
       ) : (
         <div className="rr-home">
@@ -471,7 +516,11 @@ export function ReadingRoom() {
             </>
           ) : menu === 'Reading preferences' ? (
             <>
-              <Toggle label="Remember progress and notes" value={s.remember} set={(remember) => change({ remember })} />
+              <Toggle
+                label="Remember progress and notes"
+                value={s.remember}
+                set={(remember) => change({ remember })}
+              />
               <Appearance s={s} change={change} />
               <button className="rr-soft" onClick={() => setMenu('Privacy & offline')}>
                 Privacy & offline
@@ -487,12 +536,12 @@ export function ReadingRoom() {
               <p>
                 <b>Reading view</b>
                 <br />
-                Unencrypted EPUB, DOCX, ODT, TXT, Markdown, HTML, CSV and TSV. PPTX and XLSX show slide text and cell
-                values. Layouts, formulas, styles and images may differ.
+                Unencrypted EPUB, DOCX, ODT, TXT, Markdown, HTML, CSV and TSV. PPTX and XLSX show slide text and
+                cell values. Layouts, formulas, styles and images may differ.
               </p>
               <p className="rr-hint">
-                Up to 128 MB, 3,000 pages or 4 MB of plain text. Archives have separate expansion limits. Convert older
-                DOC files or DRM-free MOBI books to PDF or EPUB first.
+                Up to 128 MB, 3,000 pages or 4 MB of plain text. Archives have separate expansion limits. Convert
+                older DOC files or DRM-free MOBI books to PDF or EPUB first.
               </p>
               <button className="rr-primary" onClick={pick}>
                 Open a file
@@ -501,13 +550,17 @@ export function ReadingRoom() {
           ) : (
             <>
               <p>
-                Files open in memory. Only “Save to bookshelf” keeps a copy. The browser can remove local data, so keep
-                your originals and export important notes.
+                Files open in memory. Only “Save to bookshelf” keeps a copy. The browser can remove local data, so
+                keep your originals and export important notes.
               </p>
-              <Toggle label="Remember progress and notes" value={s.remember} set={(remember) => change({ remember })} />
+              <Toggle
+                label="Remember progress and notes"
+                value={s.remember}
+                set={(remember) => change({ remember })}
+              />
               <p className="rr-hint">
-                When enabled, a file fingerprint, reading position, highlights and notes are stored on this device.
-                Turning this off leaves earlier data intact.
+                When enabled, a file fingerprint, reading position, highlights and notes are stored on this
+                device. Turning this off leaves earlier data intact.
               </p>
               <h3>Offline reading</h3>
               <p>
@@ -516,8 +569,8 @@ export function ReadingRoom() {
                   : 'Connect to PDF Studio and refresh after the first visit to activate offline caching in supported browsers.'}
               </p>
               <p className="rr-hint">
-                Install PDF Studio from the browser menu. Reopen /read to use previously cached formats with a local
-                file or saved copy.
+                Install PDF Studio from the browser menu. Reopen /read to use previously cached formats with a
+                local file or saved copy.
               </p>
               {offline && (
                 <>
@@ -551,7 +604,14 @@ export function ReadingRoom() {
               }}
             >
               {password.retry && <p role="alert">Incorrect password. Try again.</p>}
-              <input type="password" name="password" aria-label="PDF password" data-first required autoComplete="off" />
+              <input
+                type="password"
+                name="password"
+                aria-label="PDF password"
+                data-first
+                required
+                autoComplete="off"
+              />
               <button className="rr-primary">Unlock</button>
             </form>
           </Panel>
