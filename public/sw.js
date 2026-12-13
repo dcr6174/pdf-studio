@@ -88,6 +88,13 @@ self.addEventListener('fetch', (event) => {
     return;
   }
 
+  // Comic pages and covers belong to the optional Reader offline bundle.
+  // Read the prepared copy without duplicating it in the shared runtime cache.
+  if (/^\/reader\/[a-z0-9-]+\.webp$/.test(url.pathname) && !url.search) {
+    event.respondWith(caches.match(req).then((hit) => hit || fetch(req)));
+    return;
+  }
+
   if (STATIC_PATHS.test(url.pathname) || STATIC_FILES.test(url.pathname)) {
     event.respondWith(
       caches.match(req).then((hit) => {

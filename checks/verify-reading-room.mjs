@@ -1,5 +1,7 @@
 import assert from 'node:assert/strict';
 import {readFile} from 'node:fs/promises';
+import {runInNewContext} from 'node:vm';
+import {comics} from '../lib/reading/samples.ts';
 import {searchPages,sentences,cleanLines,snippet,readingSpan,sourceSpan} from '../lib/reading/search.ts';
 import {readerExtensions,pickerFormats} from '../lib/reading/formats.ts';
 import {initialRecord} from '../lib/reading/model.ts';
@@ -39,6 +41,29 @@ const sample=await readFile('public/test-fixtures/source.epub');
 assert((await readZipManifest(new Blob([sample]))).entries.some(e=>e.path==='META-INF/container.xml'));
 const sw=await readFile('public/sw.js','utf8');
 assert(sw.includes("'/read'"));
+// Exercise the installed worker's routing with the network disconnected.
+const origin = 'https://pdf-studio.in';
+const handlers = {};
+const prepared = new Set();
+for (const {slug} of comics) {
+  prepared.add(origin+'/reader/'+slug+'.webp');
+  prepared.add(origin+'/reader/'+slug+'-cover.webp');
+}
+runInNewContext(sw, {
+  URL,
+  self: {location:{origin},addEventListener(type,handler){handlers[type]=handler;}},
+  caches: {match:async request=>prepared.has(request.url) ? request.url : undefined},
+  fetch(){throw Error('Network unavailable');},
+});
+function route(url) {
+  let result;
+  handlers.fetch({request:new Request(url),respondWith(value){result=value;}});
+  return result;
+}
+assert.equal(prepared.size,6);
+for (const url of prepared) assert.equal(await route(url),url);
+assert.equal(route(origin+'/reader/private.pdf'),undefined);
+assert.equal(route('https://example.com/reader/tide-call.webp'),undefined);
 const policy=await readFile('lib/security-headers.ts','utf8');
 assert(policy.includes("connect-src 'self' blob:; form-action 'none'"));
 console.log('PASS: Reader search and speech offsets, Unicode, file formats, ZIP paths, privacy and offline routing.');
