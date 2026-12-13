@@ -86,13 +86,13 @@
  border-radius:calc(8 * var(--pt));padding:calc(9 * var(--pt)) calc(12 * var(--pt));display:grid;gap:calc(2 * var(--pt))}
 .doc-note p{font-size:calc(8.6 * var(--pt));line-height:1.4;color:#3d4350}
 
-.doc-signatures{display:flex;justify-content:space-between;gap:calc(16 * var(--pt));margin-top:calc(18 * var(--pt))}
+.doc-signatures{display:flex;justify-content:space-between;gap:calc(16 * var(--pt));margin-top:calc(30 * var(--pt))}
 .doc-signatures>div{width:calc(190 * var(--pt));max-width:48%;display:grid;gap:calc(2 * var(--pt));position:relative}
 .doc-signatures>div:only-child{margin-left:auto}
 .doc-sign-line{display:block;border-top:calc(.8 * var(--pt)) solid #8b8f9c;margin-bottom:calc(4 * var(--pt))}
 .doc-signatures b{font-size:calc(9.2 * var(--pt));color:var(--doc-ink)}
 .doc-signatures span{font-size:calc(8.4 * var(--pt));color:#4a5160}
-.doc-stamp{position:absolute;left:calc(-88 * var(--pt));top:calc(-14 * var(--pt));width:calc(74 * var(--pt));height:calc(26 * var(--pt));
+.doc-stamp{position:absolute;left:calc(-88 * var(--pt));top:calc(-24 * var(--pt));width:calc(74 * var(--pt));height:calc(26 * var(--pt));
  border:calc(.8 * var(--pt)) dashed var(--doc-ink-soft);border-radius:calc(4 * var(--pt));display:grid;place-items:center;
  font-size:calc(7.4 * var(--pt))!important;color:#5a6273!important;text-align:center;line-height:1.15}
 
