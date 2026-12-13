@@ -14,7 +14,6 @@ type Props = {
   maxWidth?: number;
   pageHeight: number;
   onGeometry: (next: FrameOptions) => void;
-  showOriginal: boolean;
   compact: boolean;
   dock: RefObject<HTMLDivElement | null>;
   objects: TextObject[];
@@ -43,7 +42,6 @@ export function InlinePDFText({
   pageHeight,
   onGeometry,
   click,
-  showOriginal,
   compact,
   dock,
   objects,
@@ -213,7 +211,7 @@ export function InlinePDFText({
       el.setSelectionRange(start, start);
       if (hit.word) selectWord(el);
     }
-    frame.current?.scrollIntoView({ block: compact ? 'center' : 'nearest', inline: 'nearest' });
+    frame.current?.scrollIntoView({ block: compact ? 'center' : 'nearest', inline: compact ? 'center' : 'nearest' });
     // Initial pointer placement only. Re-running while typing would move the caret.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [inputRef, compact]);
@@ -295,7 +293,7 @@ export function InlinePDFText({
   const lines = Math.max(rows, value.split('\n').length);
   return (
     <>
-      {!showOriginal && (geometry.dx || geometry.dy || geometry.width !== undefined) ? (
+      {geometry.dx || geometry.dy || geometry.width !== undefined ? (
         <div
           className="nt-old-box"
           style={{
@@ -311,7 +309,6 @@ export function InlinePDFText({
         ref={frame}
         className="nt-inline-frame"
         style={{
-          visibility: showOriginal ? 'hidden' : 'visible',
           left: (left + (geometry.dx ?? 0) / pageWidth) * 100 + '%',
           top: (top + (geometry.dy ?? 0) / pageHeight) * 100 + '%',
           width: widthPx + 'px',

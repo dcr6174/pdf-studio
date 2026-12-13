@@ -170,7 +170,7 @@ main.studio-shell.native-text-workspace>.content{width:100%!important;max-width:
  .native-focused .board-scroll{padding:10px!important}
  .native-focused .nt-mobile-draft:not(:empty){padding:8px;display:grid;gap:6px;background:var(--nt-surface);flex:none}
  .native-focused .nt-mobile-draft textarea.nt-inline-input{width:100%!important;min-height:56px!important;height:clamp(56px,10dvh,100px)!important;line-height:1.35!important;font:16px/1.35 system-ui!important;color:var(--nt-text)!important;background:var(--nt-bg)!important;border:1px solid var(--nt-accent)!important;padding:7px 10px!important;border-radius:8px!important;overflow:auto!important;white-space:pre-wrap!important;resize:none}
- .native-focused .nt-mobile-draft .nt-inline-toolbar{position:static;max-width:none;box-shadow:none;padding:0;border:0;margin:0;display:flex;transform:none}
+ .native-focused .nt-mobile-draft .nt-inline-toolbar{position:static;width:100%;max-width:none;box-shadow:none;padding:0;border:0;margin:0;display:flex;transform:none}
  .native-focused .nt-mobile-draft .nt-inline-toolbar button{min-width:0;flex:1;min-height:44px}
  .native-focused[data-editing=true] :is(.nt-file,.native-canvas-hint){display:none}
  .native-focused.nt-mobile-actions aside.native-controls:not([hidden]){flex:1 1 auto;overflow:auto!important}
@@ -214,7 +214,7 @@ main.studio-shell.native-text-workspace>.content{width:100%!important;max-width:
  position:static;margin:0;padding:0;border:0;box-shadow:none;flex:none;gap:6px;background:transparent
 }
 .native-focused .nt-format .nt-draft-actions button,.native-focused .nt-preview-button,
-.native-focused .nt-before,.native-focused .nt-compare button,.native-focused .nt-scan-start button{
+.native-focused .native-commandbar button.nt-before,.native-focused .nt-compare button,.native-focused .nt-scan-start button{
  display:flex;align-items:center;justify-content:center;gap:5px;padding:6px 12px;min-height:36px;
  font-size:13px;font-weight:600;white-space:nowrap;flex:none;width:auto;
  border:1px solid var(--nt-line);border-radius:9px;background:var(--nt-surface);color:var(--nt-text)
@@ -223,11 +223,16 @@ main.studio-shell.native-text-workspace>.content{width:100%!important;max-width:
 .native-focused .nt-scan-start button:first-of-type{
  background:var(--primary);color:var(--primary-foreground);border-color:transparent
 }
-.native-focused .nt-preview-button,.native-focused .nt-before{color:var(--nt-accent);background:var(--nt-soft);border-color:transparent}
+.native-focused .nt-preview-button,.native-focused .native-commandbar button.nt-before{color:var(--nt-accent);background:var(--nt-soft);border-color:transparent}
 .native-focused .nt-format button:disabled{opacity:.45}
 .native-focused .nt-old-box{position:absolute;pointer-events:none;z-index:3}
 .native-focused .nt-inline-frame{min-width:0;outline:1.5px solid var(--nt-accent);outline-offset:1px;box-shadow:none}
 .native-focused .nt-inline-frame textarea.nt-inline-input{padding:0!important;border:0!important;min-height:0!important;scrollbar-width:none}
+/* PDF bounds stop at the last painted pixel. Allow for the final
+   glyph's side bearing so an unchanged line does not wrap while typing. */
+.native-focused .nt-inline-frame :is(textarea.nt-inline-input[wrap=soft],.nt-live-line){
+ width:calc(100% + .18em)!important;background:transparent!important
+}
 .native-focused .nt-inline-frame :is(.nt-move-handle,.nt-size-handle){
  touch-action:none;position:absolute;top:50%;transform:translateY(-50%);width:23px;height:23px;
  min-width:23px!important;min-height:23px!important;padding:0;border-radius:7px;z-index:7;
@@ -264,6 +269,8 @@ main.studio-shell.native-text-workspace>.content{width:100%!important;max-width:
  .native-focused .nt-scan-start{gap:6px;padding:6px}
  .native-focused .nt-scan-start span{display:none}
  .native-focused .nt-scan-start button{min-height:42px}
+ .native-focused .nt-mobile-draft .nt-inline-toolbar button{font-family:inherit;font-size:14px}
+ .native-focused .native-page.nt-typing .native-hit:not(.selected,:focus-visible){background:transparent!important;border-color:transparent!important;box-shadow:none!important;outline:none!important}
  .native-focused .nt-mobile-draft:not(:empty){padding-bottom:max(8px,env(safe-area-inset-bottom));border-top:1px solid var(--nt-line)}
  .native-focused .nt-inline-frame :is(.nt-move-handle,.nt-size-handle){width:28px;height:28px}
 }

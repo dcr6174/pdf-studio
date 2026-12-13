@@ -119,12 +119,12 @@ def test(browser, width):
                 assert lines[-1]["origin"][1]-lines[1]["origin"][1]>30
                 text=subprocess.check_output(["pdftotext",str(result),"-"]).decode()
                 assert text.index("Please bring")<text.index("You can collect")<text.index("The first session")
-        page.get_by_label("Choose page",exact=True).select_option("2")
+        page.get_by_label("Choose page",exact=True).select_option(label="3")
         expect(btn("Recognize text")).to_be_visible()
         assert not errors, errors
         print("PASS text selection, formatting and export",width,flush=True)
     except Exception:
-        print("Failed at",width,page.locator(".native-error").all_text_contents(),errors,flush=True)
+        print("Failed at",width,errors,flush=True)
         shot("failed")
         raise
     finally:

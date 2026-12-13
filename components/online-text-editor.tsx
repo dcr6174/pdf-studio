@@ -142,6 +142,7 @@ export function OnlineTextEditor({
     future = useRef<Uint8Array[]>([]),
     alive = useRef(true),
     applying = useRef<Promise<boolean> | undefined>(undefined),
+    redrawing = useRef<Uint8Array | undefined>(undefined),
     replacement = useRef<HTMLTextAreaElement>(null),
     recoveryId = useRef(''),
     searchVersion = useRef(0),
@@ -376,6 +377,7 @@ export function OnlineTextEditor({
     const client = worker.current;
     queueMicrotask(() => {
       if (!valid) return;
+      redrawing.current = bytes;
       setBusy(true);
       setObjects([]);
       setError('');
@@ -430,12 +432,16 @@ export function OnlineTextEditor({
         } catch (e) {
           if (valid) setError(message(e));
         } finally {
-          if (valid) setBusy(false);
+          if (valid) {
+            redrawing.current = undefined;
+            setBusy(false);
+          }
         }
       })();
     });
     return () => {
       valid = false;
+      redrawing.current = undefined;
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [bytes, page, zoom, previewRetry]);
@@ -570,7 +576,7 @@ export function OnlineTextEditor({
     const key = event.key.toLowerCase();
     if (key === 's') {
       event.preventDefault();
-      if (!busy) void exportPDF();
+      void exportPDF();
     }
     if (key === 'f') {
       event.preventDefault();
@@ -827,7 +833,11 @@ export function OnlineTextEditor({
       );
   }
   async function exportPDF() {
-    if (exporting || (busy && !applying.current)) return;
+    // A completed edit can be saved even while its preview is being repainted.
+    // Don't let Ctrl+S race an unfinished batch, page change or draft.
+    const canSave = dirty && !pending && selected === undefined && scanSelected === undefined &&
+      redrawing.current && redrawing.current === latest.current;
+    if (exporting || (busy && !applying.current && !canSave)) return;
     setExporting(true);
     try {
       if (!(await apply())) return;
@@ -1044,7 +1054,7 @@ export function OnlineTextEditor({
   }
   const formatBar =
     active || scanRow ? (
-      <div className="nt-format" role="group" aria-label="Text formatting">
+      <div className="nt-format" inert={busy || exporting} role="group" aria-label="Text formatting">
         <div className="nt-tools">
           {active?.layout && (
             <label className="nt-field">
@@ -1572,7 +1582,6 @@ export function OnlineTextEditor({
                   click={pointer}
                   pageHeight={surface?.pageHeight ?? 792}
                   geometry={geometry}
-                  showOriginal={false}
                   maxWidth={frame?.width}
                   onGeometry={(next) => {
                     setGeometry(next);
