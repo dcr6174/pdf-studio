@@ -44,7 +44,7 @@ export function wordBlocks(page:WordPage):(Paragraph|Table)[]{
 export async function packWordPages(pages:WordPage[]):Promise<Blob>{
  return Packer.toBlob(new Document({sections:pages.map(page=>{const children=wordBlocks(page);return {properties:{type:SectionType.NEXT_PAGE,page:{size:{width:Math.round(page.width*20),height:Math.round(page.height*20)},margin:{top:Math.round(Math.min(36,page.height/8)*20),bottom:Math.round(Math.min(36,page.height/8)*20),left:Math.round(Math.min(36,page.width/8)*20),right:Math.round(Math.min(36,page.width/8)*20)}}},children:children.length?children:[new Paragraph('')]};})}));
 }
-export async function convertWord(bytes:Uint8Array,name:string,options:Options,progress:(n:number)=>void,signal?:AbortSignal,expectedPages?:number):Promise<Output>{
+export async function convertWord(bytes:Uint8Array,name:string,options:Pick<Options,'wordMode'|'wordOCR'|'wordLanguage'>,progress:(n:number)=>void,signal?:AbortSignal,expectedPages?:number):Promise<Output>{
  signal?.throwIfAborted();
  const source=await renderer(bytes),pages:WordPage[]=[],images:{data:Uint8Array;width:number;height:number}[]=[],missing:number[]=[],blank:number[]=[];
  const appearance=options.wordMode==='appearance';

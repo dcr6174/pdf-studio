@@ -7,7 +7,7 @@ import {COFFEE_NUDGE_DELAY,COFFEE_NUDGE_SHOWN,COFFEE_NUDGE_STARTED,COFFEE_URL,co
 import './site-coffee-nudge.css';
 
 export function SiteCoffeeNudge(){
- const reading=usePathname()?.replace(/\/$/,'')==='/read';
+ const reading=['/read','/convert'].includes(usePathname()?.replace(/\/$/,'')??'');
  const [show,setShow]=useState(false);
  useEffect(()=>{
   if(reading)return;

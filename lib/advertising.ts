@@ -6,6 +6,6 @@ export const AD_SLOT = '7345764201';
 export function isAdvertisingPage(path:string){
  if(path==='/')return false; // The homepage owns its top-only sponsorship panel.
  if(imageTools.some(tool=>path.replace(/\/$/,'')==='/lab/'+tool.slug))return false;
- return !/^\/(?:analytics|api|privacy|terms|read)(?:\/|$)/.test(path);
+ return !/^\/(?:analytics|api|privacy|terms|read|convert)(?:\/|$)/.test(path);
 }
 
