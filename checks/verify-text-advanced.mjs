@@ -42,3 +42,60 @@ for(const value of ['First\nSecond','नमस्ते\nदुनिया']){
  assert(source.objects(0).some(o=>o.text==='Original text'));
  source.close();console.log('PASS line breaks reject overlap and retain original document');
 }
+
+// Regression fixture for editing common fields in an exported PDF. All sizes
+// and positions are read back from the saved document, never the HTML draft.
+{
+  await build({configFile:false,logLevel:'error',build:{ssr:'lib/text-search.ts',outDir:'.text-search-check',emptyOutDir:true,rollupOptions:{output:{entryFileNames:'search.mjs'}}}});
+  const {searchText,replacementParts}=await import('../.text-search-check/search.mjs');
+  const pdf=await PDFDocument.create(), regular=await pdf.embedFont(StandardFonts.Helvetica);
+  const bold=await pdf.embedFont(StandardFonts.HelveticaBold), sheet=pdf.addPage([595,842]);
+  function draw(text,x,y,size=15,font=regular){sheet.drawText(text,{x,y,size,font});}
+  draw('Room A',54,660);
+  draw('Maya Rao',357,660);
+  draw('Please bring your laptop and a copy of the workshop guide.',54,610,13);
+  draw('You can collect a printed copy at the registration desk.',54,592,13);
+  draw('The first session will begin at ten in the morning.',54,574,13);
+  draw('Contact',54,397,13);
+  draw('Maya',102,397,13,bold);
+  draw('for more details.',139,397,13);
+  draw('ID',54,340);
+  sheet.drawLine({start:{x:91,y:331},end:{x:91,y:360},thickness:2});
+  pdf.addPage([595,842]).drawText('Keep page two',{x:50,y:700,size:12,font:regular});
+  let saved=await pdf.save();
+  function read(bytes,page=0){
+    const document=new OnlineTextDocument(m,bytes);
+    try{return document.objects(page);}finally{document.close();}
+  }
+  async function change(source,text,options={}){
+    const ids=read(saved).filter(o=>source.test(o.text)).map(o=>o.index);
+    assert.ok(ids.length,source.toString());
+    const result=await editText(saved,0,ids,text,{fit:false,...options});
+    saved=result.bytes;
+    return read(saved).find(o=>o.text===text);
+  }
+  const found=searchText(read(saved),'Contact Maya',0);
+  assert.equal(found.length,1);
+  assert.deepEqual(replacementParts(found[0],'Contact Maya','Call Riya').map(r=>r.value),['Riya','Call']);
+  assert.equal(searchText(read(saved),'Room A Maya',0).length,0);
+  assert.equal((await change(/^Room A$/,'Room 204')).size,15);
+  assert.equal((await change(/^Maya Rao$/,'Maya Venkataraman')).size,15);
+  const paragraph=read(saved).filter(o=>/^(Please|You can|The first)/.test(o.text));
+  const words=paragraph.map(o=>o.text);
+  await change(/^(Please|You can|The first)/,words[0]+'\n'+words[1]+'\n\n'+words[2],{paragraph:true,multiline:true});
+  const updated=read(saved).filter(o=>words.includes(o.text));
+  assert.deepEqual(updated.map(o=>o.text),words);
+  assert.ok(updated.every(o=>o.font==='Helvetica'&&o.size===13));
+  assert.equal(updated[0].layout.baseline,610);
+  assert.equal(updated[2].layout.baseline,556);
+  assert.equal((await change(/^Maya$/,'Riya')).font,'Helvetica-Bold');
+  await assert.rejects(change(/^ID$/,'An ID that crosses the vertical rule'),/space|fit/i);
+  await assert.rejects(change(/^Room 204$/,'A very long name '.repeat(6)),/space|fit/i);
+  await assert.rejects(change(/^Room 204$/,'Room 1',{dx:303}),/overlap/);
+  const moved=await change(/^Room 204$/,'Hall 2',{dx:20,dy:6,width:88,align:'center',underline:true});
+  assert.ok(moved.underline&&moved.layout.left>90&&moved.layout.left<105);
+  assert.equal(moved.layout.baseline,654);
+  assert.ok(!(await change(/^Hall 2$/,'Hall 3',{underline:false})).underline);
+  assert.deepEqual(read(saved,1).map(o=>o.text),['Keep page two']);
+  console.log('PASS original sizes, line order, bold name, mixed search, reflow, obstacles, box movement, alignment, underline and re-edit');
+}

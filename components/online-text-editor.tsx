@@ -4,15 +4,19 @@ import { downloadLocal } from '@/lib/download-local';
 import { TextPageStrip } from './text-page-strip';
 import { PanelsLeftBottom, Bold, Italic, RotateCcw } from 'lucide-react';
 import { useEffectEvent } from 'react';
-import { InlinePDFText } from './native-inline-text';
-import { useEffect, useImperativeHandle, useRef, useState, type Ref } from 'react';
+import { InlinePDFText, type TextClick } from './native-inline-text';
+import { TextComparison, type Comparison } from './text-comparison';
+import { searchText, replacementParts, type TextMatch as Match } from '@/lib/text-search';
+import { planTextFrame, type FrameOptions } from '@/lib/text-frame';
+import { AlignLeft, AlignRight, AlignCenter, Underline, SlidersHorizontal, Columns2 } from 'lucide-react';
+import { useEffect, useMemo, useImperativeHandle, useRef, useState, type Ref } from 'react';
 import { processPDF, type Loaded, type PageItem, type Mark, type Output } from '@/lib/pdf-client';
 import { TextWorkerClient } from '@/lib/text-worker-client';
 import { textSelection, selectionText, type TextScope } from '@/lib/text-selection';
 import { editingFonts } from '@/lib/editing-font-catalog';
 import type { EditingFont } from '@/lib/text-fonts';
 import { recoveryKey, textRecovery, trimTextHistory, type TextRecovery } from '@/lib/text-edit-recovery';
-import type { TextObject, TextEditOptions } from '@/lib/text-worker-protocol';
+import type { TextView, TextObject, TextEditOptions } from '@/lib/text-worker-protocol';
 import { validateTextInput } from '@/lib/input-validation';
 import { exportFilename } from '@/lib/export-filename';
 import {
@@ -55,7 +59,7 @@ type Props = {
   onDirty: (dirty: boolean) => void;
   onCommit: (blob: Blob) => Promise<void>;
 };
-type Match = { page: number; object: TextObject };
+
 const message = (error: unknown) =>
   error instanceof Error ? error.message : 'The PDF could not be processed.';
 export function OnlineTextEditor({
@@ -73,6 +77,10 @@ export function OnlineTextEditor({
   onOCR,
   onAdd,
 }: Props) {
+  const [surface, setSurface] = useState<TextView>();
+  const [pointer, setPointer] = useState<TextClick>();
+  const [geometry, setGeometry] = useState<FrameOptions>({});
+  const [comparison, setComparison] = useState<Comparison>();
   const [showPages, setShowPages] = useState(true);
   const [compact, setCompact] = useState(false);
   const [exporting, setExporting] = useState(false);
@@ -91,7 +99,7 @@ export function OnlineTextEditor({
     [error, setError] = useState(''),
     [notice, setNotice] = useState(''),
     [dirty, setDirty] = useState(false),
-    [fit, setFit] = useState(true),
+    [fit, setFit] = useState(false),
     [query, setQuery] = useState(''),
     [fontSize, setFontSize] = useState(12),
     [color, setColor] = useState('#000000'),
@@ -142,7 +150,22 @@ export function OnlineTextEditor({
     uploadInput = useRef<HTMLInputElement>(null),
     root = useRef<HTMLElement>(null),
     batchCancelled = useRef(false);
-  const group = selected === undefined ? [] : textSelection(objects, selected, scope),
+  const group = useMemo(
+      () => (selected === undefined ? [] : textSelection(objects, selected, scope)),
+      [objects, selected, scope],
+    ),
+    wrapLines = scope === 'paragraph' || /[\r\n]/.test(value),
+    frame = useMemo(() => {
+      if (!surface || !group.length) return;
+      try {
+        return planTextFrame(surface, group, geometry, wrapLines);
+      } catch {
+        return {
+          width: geometry.width ?? Math.max(...group.map((o) => o.width)) * surface.pageWidth,
+          invalid: true,
+        };
+      }
+    }, [surface, group, geometry, wrapLines]),
     active = group.length ? group.reduce((a, b) => (a.width >= b.width ? a : b)) : undefined,
     scanRow = scan?.rows.find((r) => r.id === scanSelected),
     draftOriginal = scanRow?.originalText ?? selectionText(group, scope),
@@ -150,6 +173,11 @@ export function OnlineTextEditor({
   const pending =
       !!(active || scanRow) &&
       (value !== draftOriginal ||
+        !!geometry.width ||
+        !!geometry.dx ||
+        !!geometry.dy ||
+        !!geometry.underline !== !!active?.underline ||
+        (geometry.align ?? 'left') !== 'left' ||
         fontChoice !== 'auto' ||
         direction !== 'auto' ||
         (canStyle &&
@@ -158,8 +186,9 @@ export function OnlineTextEditor({
             spacing !== 0 ||
             direction !== 'auto' ||
             lineHeight !== 1.25))),
-    filtered = objects.filter((o) => o.text.toLocaleLowerCase().includes(query.toLocaleLowerCase()));
+    filtered = useMemo(() => searchText(objects, query, page), [objects, query, page]);
   const options = (): TextEditOptions => ({
+    ...geometry,
     fit,
     size: canStyle ? fontSize : undefined,
     color: canStyle ? color : undefined,
@@ -169,7 +198,7 @@ export function OnlineTextEditor({
     multiline: /[\r\n]/.test(value),
     direction,
     spacing,
-    lineHeight,
+    lineHeight: lineHeight === 1.25 ? undefined : lineHeight,
   });
   function sampleBackground(selection: TextObject[]) {
     const c = canvas.current;
@@ -185,7 +214,10 @@ export function OnlineTextEditor({
     const pixel = c.getContext('2d')?.getImageData(x, y, 1, 1).data;
     if (pixel) setDraftBackground(`rgb(${pixel[0]},${pixel[1]},${pixel[2]})`);
   }
-  function choose(object: TextObject, list = objects, nextScope = scope) {
+  function choose(object: TextObject, list = objects, nextScope: TextScope = 'line', hit?: TextClick) {
+    setPointer(hit);
+    setGeometry({ underline: !!object.underline });
+    setFit(false);
     const selectedGroup = textSelection(list, object.index, nextScope),
       main = selectedGroup.reduce((a, b) => (a.width >= b.width ? a : b));
     setScanSelected(undefined);
@@ -201,7 +233,7 @@ export function OnlineTextEditor({
     setError('');
     setNotice('');
     setMobileActions(false);
-    if (!compact) setPanelOpen(true);
+    setFontStatus('');
     sampleBackground(selectedGroup);
     setTimeout(() => replacement.current?.focus({ preventScroll: true }), 0);
   }
@@ -358,7 +390,8 @@ export function OnlineTextEditor({
               .getContext('2d')!
               .putImageData(new ImageData(new Uint8ClampedArray(view.rgba), view.width, view.height), 0, 0);
           }
-          setPageWidth(view.width / Math.min(3, 1.5 * zoom));
+          setSurface(view);
+          setPageWidth(view.pageWidth);
           setCount(view.pageCount);
           setObjects(view.objects);
           const next = deferred.current;
@@ -367,6 +400,8 @@ export function OnlineTextEditor({
             const target = view.objects.find((o) => o.index === next.draft!.selected);
             if (target) {
               choose(target, view.objects, next.draft.scope);
+              const { dx, dy, width, underline, align } = next.draft.options;
+              setGeometry({ dx, dy, width, underline, align });
               setValue(next.draft.value);
               setFontSize(next.draft.options.size ?? target.size ?? 12);
               setColor(next.draft.options.color ?? target.color ?? '#000000');
@@ -390,7 +425,7 @@ export function OnlineTextEditor({
                 Math.abs(o.left - next.object!.left) < 0.01 &&
                 Math.abs(o.top - next.object!.top) < 0.01,
             );
-            if (target) choose(target, view.objects, scope);
+            if (target) choose(target, view.objects);
           }
         } catch (e) {
           if (valid) setError(message(e));
@@ -429,6 +464,7 @@ export function OnlineTextEditor({
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [
     bytes,
+    geometry,
     value,
     page,
     scope,
@@ -472,11 +508,7 @@ export function OnlineTextEditor({
             if (version !== searchVersion.current) return;
             const found = await client.objects(current, i);
             if (version !== searchVersion.current) return;
-            result.push(
-              ...found
-                .filter((o) => o.text.toLocaleLowerCase().includes(query.toLocaleLowerCase()))
-                .map((object) => ({ page: i, object })),
-            );
+            result.push(...searchText(found, query, i));
             setMatches([...result]);
             setSearching(i + 1);
           }
@@ -498,7 +530,7 @@ export function OnlineTextEditor({
     const media = window.matchMedia('(max-width: 760px)');
     const update = () => {
       setCompact(media.matches);
-      setPanelOpen(!media.matches);
+      setPanelOpen(false);
       setMobileActions(false);
     };
     update();
@@ -524,6 +556,7 @@ export function OnlineTextEditor({
   }, [compact]);
   const keyAction = useEffectEvent((event: KeyboardEvent) => {
     if (
+      comparison ||
       exporting ||
       event.defaultPrevented ||
       event.isComposing ||
@@ -567,27 +600,69 @@ export function OnlineTextEditor({
     setFontChoice('sans' + (bold ? '-bold' : '') + (italic ? '-italic' : ''));
     setError('');
   }
-  function changeInline(next: string, caret: number) {
-    let position = caret;
-    if (scope === 'line' && selected !== undefined && /[\r\n]/.test(next) && !/[\r\n]/.test(value)) {
-      const paragraph = textSelection(objects, selected, 'paragraph');
-      if (paragraph.length > group.length && active?.layout?.baseline !== undefined) {
-        const baseline = active.layout.baseline,
-          tolerance = Math.max(1, (active.size ?? 12) * 0.2),
-          before = paragraph.filter((o) => (o.layout?.baseline ?? baseline) > baseline + tolerance),
-          after = paragraph.filter((o) => (o.layout?.baseline ?? baseline) < baseline - tolerance),
-          prefix = selectionText(before, 'paragraph'),
-          suffix = selectionText(after, 'paragraph');
-        next = (prefix ? prefix + '\n' : '') + next + (suffix ? '\n' + suffix : '');
-        position += prefix ? prefix.length + 1 : 0;
-        setScope('paragraph');
-        setTimeout(() => replacement.current?.setSelectionRange(position, position), 0);
-      }
-    }
+  function changeInline(next: string) {
     setValue(next);
     setError('');
     setDownloaded(false);
     onOutput(undefined);
+  }
+  async function compareOriginal() {
+    if (!surface || !worker.current || !original.current || !bytes) return;
+    setBusy(true);
+    try {
+      const before = await worker.current.inspect(original.current, page, Math.min(3, 1.5 * zoom));
+      setComparison({
+        before,
+        after: surface,
+        result: { bytes, fontStatus: 'Original and current PDF · Page ' + (page + 1) },
+        top: 0,
+        bottom: 1,
+        readOnly: true,
+      });
+    } catch (e) {
+      setError(message(e));
+    } finally {
+      setBusy(false);
+    }
+  }
+  async function previewChange() {
+    if (busy || !surface || !worker.current || !bytes || !active || !pending || !value.trim()) return;
+    setBusy(true);
+    setError('');
+    try {
+      const result = await worker.current.edit(
+        bytes,
+        page,
+        group.map((o) => o.index),
+        value,
+        options(),
+      );
+      const after = await worker.current.inspect(result.bytes, page, Math.min(3, 1.5 * zoom));
+      const top = Math.min(...group.map((o) => o.top)),
+        end = Math.max(...group.map((o) => o.top + o.height));
+      const delta = (geometry.dy ?? 0) / surface.pageHeight;
+      const changed = after.objects.filter(
+        (o) =>
+          !objects.some(
+            (old) =>
+              old.text === o.text &&
+              Math.abs(old.left - o.left) < 0.0001 &&
+              Math.abs(old.top - o.top) < 0.0001,
+          ),
+      );
+      if (alive.current)
+        setComparison({
+          before: surface,
+          after,
+          result,
+          top: Math.max(0, Math.min(top, top + delta, ...changed.map((o) => o.top)) - 0.06),
+          bottom: Math.min(1, Math.max(end, end + delta, ...changed.map((o) => o.top + o.height)) + 0.06),
+        });
+    } catch (e) {
+      setError(message(e));
+    } finally {
+      setBusy(false);
+    }
   }
   async function finishInline() {
     if (pending) {
@@ -608,7 +683,7 @@ export function OnlineTextEditor({
     setError('');
     setNotice('Draft cancelled.');
   }
-  async function select(object: TextObject, nextScope = scope) {
+  async function select(object: TextObject, nextScope: TextScope = 'line', hit?: TextClick) {
     if (busy) return;
     if (pending) {
       if (!(await apply())) return;
@@ -621,8 +696,8 @@ export function OnlineTextEditor({
         );
       if (!target) return;
       setObjects(list);
-      choose(target, list, nextScope);
-    } else choose(object, objects, nextScope);
+      choose(target, list, nextScope, hit);
+    } else choose(object, objects, nextScope, hit);
   }
   function record(next: Uint8Array, text: string) {
     if (!latest.current) return;
@@ -641,6 +716,7 @@ export function OnlineTextEditor({
     onOutput(undefined);
     setMobileActions(false);
     setNotice(text);
+    setComparison(undefined);
   }
   function apply(): Promise<boolean> {
     if (applying.current) return applying.current;
@@ -880,24 +956,28 @@ export function OnlineTextEditor({
     setBatchProgress('Preparing replacements…');
     let current = latest.current;
     try {
-      const editOptions: TextEditOptions = { fit: true, font: uploaded.find((f) => f.id === fontChoice) };
+      const editOptions: TextEditOptions = { fit: false, font: uploaded.find((f) => f.id === fontChoice) };
       editOptions.fontId = fontChoice !== 'auto' && !editOptions.font ? fontChoice : undefined;
       let edited = 0;
       for (const match of [...matches].sort((a, b) => b.page - a.page || b.object.top - a.object.top)) {
         if (batchCancelled.current) throw new Error('Replacement cancelled.');
         setBatchProgress(`Replacing region ${edited + 1} of ${matches.length}…`);
-        const list = await worker.current!.objects(current, match.page),
-          target = list.find(
+        for (const part of replacementParts(match, query, replaceValue)) {
+          const list = await worker.current!.objects(current, match.page);
+          const target = list.find(
             (o) =>
-              o.text === match.object.text &&
-              Math.abs(o.left - match.object.left) < 0.01 &&
-              Math.abs(o.top - match.object.top) < 0.01,
+              o.text === part.object.text &&
+              Math.abs(o.left - part.object.left) < 0.005 &&
+              Math.abs(o.top - part.object.top) < 0.005,
           );
-        if (!target) throw new Error('A search match changed. Search again before replacing.');
-        const escaped = query.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'),
-          text = target.text.replace(new RegExp(escaped, 'giu'), () => replaceValue);
-        const result = await worker.current!.edit(current, match.page, [target.index], text, editOptions);
-        current = result.bytes;
+          if (!target) throw new Error('A search match changed. Search again before replacing.');
+          const result = await worker.current!.edit(current, match.page, [target.index], part.value, {
+            ...editOptions,
+            fit: false,
+            underline: target.underline,
+          });
+          current = result.bytes;
+        }
         edited++;
       }
       if (batchCancelled.current) throw new Error('Replacement cancelled.');
@@ -949,6 +1029,9 @@ export function OnlineTextEditor({
     setSpacing(0);
     setLineHeight(1.25);
     setDirection('auto');
+    setGeometry({});
+    setPointer(undefined);
+    setFit(true);
     setScanSelected(row.id);
     setValue(row.originalText);
     setFontSize(row.size);
@@ -959,6 +1042,177 @@ export function OnlineTextEditor({
     setDraftBackground(scanBackground);
     setError('');
   }
+  const formatBar =
+    active || scanRow ? (
+      <div className="nt-format" role="group" aria-label="Text formatting">
+        <div className="nt-tools">
+          {active?.layout && (
+            <label className="nt-field">
+              Selection
+              <select
+                aria-label="Text selection"
+                value={scope}
+                disabled={busy || pending}
+                onChange={(e) => void select(active, e.target.value as TextScope)}
+              >
+                <option value="object">Text object</option>
+                <option value="line">Line</option>
+                <option value="paragraph">Paragraph</option>
+              </select>
+            </label>
+          )}
+          <label className="nt-field">
+            Font
+            <select
+              aria-label="Replacement font"
+              value={fontChoice}
+              onChange={(e) => setFontChoice(e.target.value)}
+            >
+              <option value="auto">{active?.font?.replace(/^[A-Z]{6}\+/, '') || 'Automatic'}</option>
+              {editingFonts.map((f) => (
+                <option value={f[0]} key={f[0]}>
+                  {f[1]}
+                </option>
+              ))}
+              {uploaded.map((f) => (
+                <option key={f.id} value={f.id}>
+                  {f.name} · uploaded
+                </option>
+              ))}
+            </select>
+          </label>
+          {canStyle && (
+            <label className="nt-field">
+              Size
+              <input
+                aria-label="Font size in points"
+                type="number"
+                step={0.5}
+                min={4}
+                max={144}
+                value={fontSize}
+                onChange={(e) => setFontSize(Number(e.target.value))}
+              />
+            </label>
+          )}{' '}
+          <div className="nt-quick" role="group" aria-label="Quick formatting">
+            <button
+              type="button"
+              aria-label="Noto Sans bold"
+              aria-pressed={fontChoice.includes('bold')}
+              title="Noto Sans bold"
+              onClick={() => styleText('bold')}
+            >
+              <Bold size={17} />
+            </button>
+            <button
+              type="button"
+              aria-label="Noto Sans italic"
+              aria-pressed={fontChoice.includes('italic')}
+              title="Noto Sans italic"
+              onClick={() => styleText('italic')}
+            >
+              <Italic size={17} />
+            </button>
+            {frame && (
+              <>
+                <button
+                  aria-pressed={!!geometry.underline}
+                  aria-label="Underline"
+                  title="Underline"
+                  onClick={() => setGeometry({ ...geometry, underline: !geometry.underline })}
+                >
+                  <Underline size={17} />
+                </button>
+                {(['left', 'center', 'right'] as const).map((align, i) => {
+                  const Icon = [AlignLeft, AlignCenter, AlignRight][i];
+                  return (
+                    <button
+                      key={align}
+                      aria-label={'Align ' + align}
+                      title={'Align ' + align}
+                      aria-pressed={(geometry.align ?? 'left') === align}
+                      onClick={() => setGeometry({ ...geometry, align })}
+                    >
+                      <Icon size={17} />
+                    </button>
+                  );
+                })}
+              </>
+            )}
+            {canStyle && (
+              <input
+                type="color"
+                value={color}
+                title="Text colour"
+                aria-label="Text colour"
+                onChange={(e) => setColor(e.target.value)}
+              />
+            )}
+            <button
+              type="button"
+              title="Restore original style"
+              aria-label="Restore original style"
+              onClick={() => {
+                setFontChoice('auto');
+                setFontSize(scanRow?.size ?? active?.size ?? 12);
+                setSpacing(0);
+                setLineHeight(1.25);
+                setGeometry({ underline: !!active?.underline });
+                setDirection('auto');
+                setColor(active?.color ?? '#000000');
+                setError('');
+              }}
+            >
+              <RotateCcw size={17} />
+            </button>
+          </div>
+          {!compact && (
+            <button
+              className="nt-more"
+              title="Spacing and more"
+              aria-label="Spacing and more"
+              onClick={() => {
+                setPanelOpen(true);
+                requestAnimationFrame(() => {
+                  const panel = root.current?.querySelector('details.nt-appearance');
+                  if (panel instanceof HTMLDetailsElement) {
+                    panel.open = true;
+                    panel.scrollIntoView({ block: 'nearest' });
+                  }
+                });
+              }}
+            >
+              <SlidersHorizontal size={17} />
+            </button>
+          )}
+        </div>
+        {active && (
+          <button
+            className="nt-preview-button"
+            disabled={!pending || busy || !value.trim()}
+            onClick={() => void previewChange()}
+            title="Compare before and after"
+          >
+            Preview
+          </button>
+        )}
+        <div className="nt-draft-actions">
+          <button
+            className="nt-primary"
+            aria-label="Apply change"
+            disabled={busy}
+            onClick={() => void finishInline()}
+          >
+            {busy ? <Loader2 size={16} className="nt-spin" /> : <Check size={16} />}Done
+          </button>
+          <button disabled={busy} onClick={cancel}>
+            <X size={16} />
+            Cancel
+          </button>
+        </div>
+      </div>
+    ) : null;
   useImperativeHandle(controller, () => ({ exportPDF, goToPage: changePage, commit }));
   return (
     <section
@@ -968,6 +1222,16 @@ export function OnlineTextEditor({
       aria-busy={busy || exporting}
       data-editing={!!(active || scanRow)}
     >
+      {comparison && (
+        <TextComparison
+          preview={comparison}
+          back={() => setComparison(undefined)}
+          save={() => {
+            record(comparison.result.bytes, 'Text updated and export checked.');
+            setFontStatus(comparison.result.fontStatus);
+          }}
+        />
+      )}
       <header className="nt-title">
         <div>
           <h1>
@@ -976,7 +1240,7 @@ export function OnlineTextEditor({
           </h1>
           <p>
             {pending
-              ? 'Draft · apply to update the page'
+              ? 'Press Done or click outside the text to save'
               : dirty
                 ? downloaded
                   ? 'Export checked'
@@ -1094,6 +1358,12 @@ export function OnlineTextEditor({
             <ChevronRight size={18} />
           </button>
         </div>
+        {!compact && dirty && !active && !scanRow && (
+          <button className="nt-before" disabled={busy} onClick={() => void compareOriginal()}>
+            <Columns2 size={16} />
+            Compare original
+          </button>
+        )}
         <div className="native-history">
           <button
             title="Undo text edit (Ctrl or ⌘ Z)"
@@ -1129,6 +1399,20 @@ export function OnlineTextEditor({
           </select>
         </div>
       </div>
+      {!compact && formatBar}
+      {frame && 'invalid' in frame && (
+        <p className="nt-box-warning" role="status">
+          The box reaches other content. Move or resize it before saving.{' '}
+          <button onClick={() => setGeometry({ underline: geometry.underline, align: geometry.align })}>
+            Reset position
+          </button>
+        </p>
+      )}
+      {scanRow && !mobileActions && (
+        <p className="nt-box-warning">
+          Recognized text · Editing flattens this page and removes its links and forms.
+        </p>
+      )}
       <div className="nt-mobile-tabs" role="group" aria-label="Mobile workspace view">
         <button aria-pressed={!mobileActions} onClick={() => setMobileActions(false)}>
           PDF preview
@@ -1195,16 +1479,39 @@ export function OnlineTextEditor({
                   value.length +
                   ' characters'
                 : objects.length
-                  ? 'Select text on the page or in the list'
+                  ? 'Click a word to edit it. Double-click to select it.'
                   : busy
                     ? 'Reading your PDF…'
-                    : 'No selectable text · open Find & edit for OCR'}
-            <span>{fontStatus || (dirty ? 'Edited PDF' : 'PDF preview')}</span>
+                    : 'No selectable text on this page'}
+            <span>
+              {active && fontChoice !== 'auto'
+                ? (editingFonts.find((f) => f[0] === fontChoice)?.[1] ?? 'Custom font')
+                : fontStatus || (dirty ? 'Edited PDF' : 'PDF preview')}
+            </span>
           </div>
+          {!busy && !objects.length && !scan && bytes && (
+            <div className="nt-scan-start">
+              <ScanText size={18} />
+              <span>This page may be a scan.</span>
+              <button onClick={() => void recognize()}>Recognize text</button>
+              <button
+                onClick={() => {
+                  setPanelOpen(true);
+                  setMobileActions(compact);
+                  const el = root.current?.querySelector('details.nt-recognize');
+                  if (el instanceof HTMLDetailsElement) el.open = true;
+                }}
+              >
+                Language
+              </button>
+            </div>
+          )}
           <div className="board-scroll" ref={board}>
             <div
               className={`native-page ${active || scanRow ? 'nt-typing' : ''}`}
-              style={{ width: `${zoom * 100}%` }}
+              style={{
+                width: `${(compact && active && zoom === 1 ? Math.max(zoom, Math.min(2, 23 / (active.size ?? 12))) : zoom) * 100}%`,
+              }}
             >
               <canvas
                 ref={canvas}
@@ -1225,7 +1532,21 @@ export function OnlineTextEditor({
                     }}
                     aria-label={`Edit text: ${o.text}`}
                     aria-pressed={group.some((g) => g.index === o.index)}
-                    onClick={() => void select(o)}
+                    onClick={(e) => {
+                      const r = e.currentTarget.getBoundingClientRect();
+                      void select(
+                        o,
+                        'line',
+                        e.detail
+                          ? {
+                              object: o,
+                              fraction: (e.clientX - r.left) / Math.max(1, r.width),
+                              time: Date.now(),
+                              word: e.detail > 1,
+                            }
+                          : undefined,
+                      );
+                    }}
                   />
                 ))}
               {!busy &&
@@ -1248,6 +1569,15 @@ export function OnlineTextEditor({
                   key={`${page}:${selected ?? scanSelected}:${scope}`}
                   compact={compact}
                   dock={mobileDock}
+                  click={pointer}
+                  pageHeight={surface?.pageHeight ?? 792}
+                  geometry={geometry}
+                  showOriginal={false}
+                  maxWidth={frame?.width}
+                  onGeometry={(next) => {
+                    setGeometry(next);
+                    setError('');
+                  }}
                   objects={group}
                   scanBounds={
                     scanRow && scan
@@ -1306,6 +1636,7 @@ export function OnlineTextEditor({
           inert={busy ? true : undefined}
           hidden={!panelOpen}
         >
+          {compact && formatBar}
           <h2>{active || scanRow ? 'Edit selected text' : 'Choose text to edit'}</h2>
           {active || scanRow ? (
             <>
@@ -1314,21 +1645,6 @@ export function OnlineTextEditor({
                   Reconstructed region · OCR confidence {Math.round(scanRow.confidence)}%. This page becomes
                   an image background with editable replacement text. Its links and form fields are removed.
                 </p>
-              )}
-              {active?.layout && (
-                <label className="nt-field">
-                  Selection
-                  <select
-                    aria-label="Text selection"
-                    value={scope}
-                    disabled={busy || pending}
-                    onChange={(e) => void select(active, e.target.value as TextScope)}
-                  >
-                    <option value="object">Text object · retain mixed styles</option>
-                    <option value="line">Line</option>
-                    <option value="paragraph">Paragraph · wrap in its area</option>
-                  </select>
-                </label>
               )}
               <p className="nt-help">
                 {pending
@@ -1354,51 +1670,6 @@ export function OnlineTextEditor({
                   ? 'Wrap within the selected paragraph. Nearby content stays in place.'
                   : 'Enter adds a new line. Done or Ctrl / ⌘ + Enter saves. Extra lines use available space without moving nearby content.'}
               </p>
-              <div className="nt-quick" role="group" aria-label="Quick formatting">
-                <button
-                  type="button"
-                  aria-label="Noto Sans bold"
-                  aria-pressed={fontChoice.includes('bold')}
-                  title="Noto Sans bold"
-                  onClick={() => styleText('bold')}
-                >
-                  <Bold size={17} />
-                </button>
-                <button
-                  type="button"
-                  aria-label="Noto Sans italic"
-                  aria-pressed={fontChoice.includes('italic')}
-                  title="Noto Sans italic"
-                  onClick={() => styleText('italic')}
-                >
-                  <Italic size={17} />
-                </button>
-                {canStyle && (
-                  <input
-                    type="color"
-                    value={color}
-                    title="Text colour"
-                    aria-label="Text colour"
-                    onChange={(e) => setColor(e.target.value)}
-                  />
-                )}
-                <button
-                  type="button"
-                  title="Restore original style"
-                  aria-label="Restore original style"
-                  onClick={() => {
-                    setFontChoice('auto');
-                    setFontSize(scanRow?.size ?? active?.size ?? 12);
-                    setSpacing(0);
-                    setLineHeight(1.25);
-                    setDirection('auto');
-                    setColor(active?.color ?? '#000000');
-                    setError('');
-                  }}
-                >
-                  <RotateCcw size={17} />
-                </button>
-              </div>
               <p className="nt-help">
                 {fontChoice === 'auto'
                   ? 'Bold and italic switch to Noto Sans.'
@@ -1406,26 +1677,6 @@ export function OnlineTextEditor({
               </p>
               <details className="nt-appearance">
                 <summary>Font and appearance</summary>
-                <label className="nt-field">
-                  Font
-                  <select
-                    aria-label="Replacement font"
-                    value={fontChoice}
-                    onChange={(e) => setFontChoice(e.target.value)}
-                  >
-                    <option value="auto">Automatic · keep original when possible</option>
-                    {editingFonts.map((f) => (
-                      <option value={f[0]} key={f[0]}>
-                        {f[1]}
-                      </option>
-                    ))}
-                    {uploaded.map((f) => (
-                      <option key={f.id} value={f.id}>
-                        {f.name} · uploaded
-                      </option>
-                    ))}
-                  </select>
-                </label>
                 <input
                   ref={uploadInput}
                   type="file"
@@ -1448,21 +1699,6 @@ export function OnlineTextEditor({
                 </button>
                 {canStyle && (
                   <div>
-                    <label className="nt-field">
-                      Font size (pt)
-                      <input
-                        aria-label="Font size in points"
-                        type="number"
-                        min={4}
-                        max={144}
-                        value={fontSize}
-                        onChange={(e) => setFontSize(Number(e.target.value))}
-                      />
-                    </label>
-                    <label className="nt-field">
-                      Colour
-                      <input type="color" value={color} onChange={(e) => setColor(e.target.value)} />
-                    </label>
                     <label className="nt-field">
                       Character spacing (pt)
                       <input
@@ -1513,15 +1749,6 @@ export function OnlineTextEditor({
                   Upload a font for characters the available fonts cannot cover.
                 </p>
               </details>
-              <div className="nt-draft-actions">
-                <button className="nt-primary" disabled={busy || !pending} onClick={() => void apply()}>
-                  {busy ? <Loader2 size={16} className="nt-spin" /> : <Check size={16} />}Apply change
-                </button>
-                <button disabled={busy} onClick={cancel}>
-                  <X size={16} />
-                  Cancel
-                </button>
-              </div>
               <button
                 className="nt-delete"
                 disabled={busy}
@@ -1568,17 +1795,17 @@ export function OnlineTextEditor({
                       onClick={() => void openMatch(match)}
                     >
                       <small>Page {match.page + 1}</small>
-                      {match.object.text}
+                      {match.label}
                     </button>
                   ))
-                : filtered.map((o) => (
+                : filtered.map(({ object: o, label }) => (
                     <button
                       key={o.index}
                       disabled={busy}
                       aria-pressed={group.some((g) => g.index === o.index)}
                       onClick={() => void select(o)}
                     >
-                      {o.text}
+                      {label}
                     </button>
                   ))}
               {!busy && !error && !objects.length && !scan && (
@@ -1621,7 +1848,7 @@ export function OnlineTextEditor({
                     <ol>
                       {matches.slice(0, 500).map((m, i) => (
                         <li key={i}>
-                          <b>Page {m.page + 1}</b> · {m.object.text}
+                          <b>Page {m.page + 1}</b> · {m.label}
                         </li>
                       ))}
                     </ol>
