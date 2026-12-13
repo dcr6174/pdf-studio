@@ -2,6 +2,7 @@ import { Fragment, memo, useEffect, useRef, useState } from 'react';
 import type { Book, Hit, Leaf, Mark } from '@/lib/reading/model';
 import { safeLink } from '@/lib/page-geometry';
 import { acquireReaderRender } from '@/lib/reader-render-queue';
+import { sharpen } from './detail';
 import BrowserImage from '@/components/browser-image';
 
 export function selectionHit(root: HTMLElement) {
@@ -74,7 +75,17 @@ type Props = {
   active?: Hit;
   go: (page: number) => void;
 };
-export const Surface = memo(function Surface({ current, book, leaf, page, reflow, marks, hits, active, go }: Props) {
+export const Surface = memo(function Surface({
+  current,
+  book,
+  leaf,
+  page,
+  reflow,
+  marks,
+  hits,
+  active,
+  go,
+}: Props) {
   const host = useRef<HTMLElement>(null),
     raster = useRef<HTMLDivElement>(null),
     ink = useRef<HTMLDivElement>(null);
@@ -83,7 +94,9 @@ export const Surface = memo(function Surface({ current, book, leaf, page, reflow
   const pdf = book.pdf,
     original = !!(pdf || leaf.image) && !(reflow && leaf.text.trim());
   useEffect(() => {
-    const observer = new IntersectionObserver(([entry]) => show(entry.isIntersecting), { rootMargin: '680px 0px' });
+    const observer = new IntersectionObserver(([entry]) => show(entry.isIntersecting), {
+      rootMargin: '680px 0px',
+    });
     observer.observe(host.current!);
     return () => observer.disconnect();
   }, []);
@@ -92,6 +105,7 @@ export const Surface = memo(function Surface({ current, book, leaf, page, reflow
     if (!visible || !pdf || !root || !original) return;
     const abort = new AbortController();
     const signal = abort.signal;
+    let detach: (() => void) | undefined;
     let rendering: { cancel: () => void } | undefined,
       selection: { cancel: () => void } | undefined,
       version = 0;
@@ -124,12 +138,17 @@ export const Surface = memo(function Surface({ current, book, leaf, page, reflow
         canvas.width = Math.ceil(viewport.width * dpr);
         canvas.height = Math.ceil(viewport.height * dpr);
         canvas.setAttribute('aria-label', 'PDF page ' + (page + 1));
-        const task = p.render({ canvasContext: canvas.getContext('2d')!, viewport, transform: [dpr, 0, 0, dpr, 0, 0] });
+        const task = p.render({
+          canvasContext: canvas.getContext('2d')!,
+          viewport,
+          transform: [dpr, 0, 0, dpr, 0, 0],
+        });
         rendering = task;
         await task.promise;
         if (stale()) return;
         error(false);
         root.replaceChildren(canvas);
+        if (dpr < 1) detach = sharpen(root, p, scale);
         const pdfjs = await import('pdfjs-dist');
         if (stale()) return;
         const layer = document.createElement('div');
@@ -137,7 +156,11 @@ export const Surface = memo(function Surface({ current, book, leaf, page, reflow
         layer.style.setProperty('--scale-factor', String(scale));
         layer.dataset.words = String(page);
         root.appendChild(layer);
-        const textLayer = new pdfjs.TextLayer({ textContentSource: p.streamTextContent(), container: layer, viewport });
+        const textLayer = new pdfjs.TextLayer({
+          textContentSource: p.streamTextContent(),
+          container: layer,
+          viewport,
+        });
         selection = textLayer;
         await textLayer.render();
         if (stale()) return;
@@ -187,6 +210,7 @@ export const Surface = memo(function Surface({ current, book, leaf, page, reflow
       const width = entry.contentRect.width;
       if (width === last) return;
       last = width;
+      detach?.();
       rendering?.cancel();
       selection?.cancel();
       void render(root, width, ++version);
@@ -195,6 +219,7 @@ export const Surface = memo(function Surface({ current, book, leaf, page, reflow
     return () => {
       abort.abort();
       resize.disconnect();
+      detach?.();
       rendering?.cancel();
       selection?.cancel();
       root.replaceChildren();
@@ -238,12 +263,12 @@ export const Surface = memo(function Surface({ current, book, leaf, page, reflow
     >
       {original ? (
         pdf ? (
-          <div className="rr-raster" ref={raster} />
+          <div key="raster" className="rr-raster" ref={raster} />
         ) : (
           visible && <BrowserImage src={leaf.image!} alt={leaf.label} onError={() => error(true)} />
         )
       ) : (
-        <div data-words={page} dir="auto">
+        <div key="prose" data-words={page} dir="auto">
           {leaf.blocks.length ? (
             leaf.blocks.map(({ kind, text, src }, i) => {
               const Tag = kind === 'li' ? 'p' : kind === 'image' ? 'div' : kind;
