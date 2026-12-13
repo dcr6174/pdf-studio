@@ -182,7 +182,19 @@ export function Desk({
                 saved={saved(book.id)}
                 pick={pick}
                 leave={() => close(book.id)}
-                others={tabs.filter((t) => t !== tab).map((t) => t.book)}
+                others={tabs
+                  .filter((t) => t !== tab)
+                  .map(({ book: other, recognized }) => {
+                    if (!recognized || !Object.keys(recognized).length) return other;
+                    return {
+                      ...other,
+                      pages: other.pages.map((leaf, i) =>
+                        recognized[i] === undefined
+                          ? leaf
+                          : { ...leaf, text: recognized[i], clean: recognized[i] },
+                      ),
+                    };
+                  })}
                 compare={(id) => {
                   choose(book.id);
                   setActive(book.id);

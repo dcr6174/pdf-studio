@@ -114,6 +114,7 @@ export function usePosition(length: number, layout: Layout, start: RecordData, r
 }
 
 export function useSave(
+  profile: string | undefined,
   id: string,
   record: RecordData,
   remember: boolean,
@@ -126,10 +127,10 @@ export function useSave(
     if (!dirty.current || !remember) return;
     dirty.current = false;
     const current = { ...recordRef.current, ...anchor.current, updated: Date.now() };
-    void progress(id, current).catch(() =>
+    void progress(id, current, profile).catch(() =>
       tell('Could not save progress. Export your notes before closing.'),
     );
-  }, [remember, id, anchor, tell]);
+  }, [remember, id, anchor, tell, profile]);
   useEffect(() => {
     recordRef.current = record;
     dirty.current = true;

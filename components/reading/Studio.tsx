@@ -167,6 +167,7 @@ export function Studio({
   marks,
   go,
   read,
+  study,
   annotate,
   ocr,
   save,
@@ -176,6 +177,7 @@ export function Studio({
   pages: Leaf[];
   marks: Mark[];
   go: (i: number) => void;
+  study: () => void;
   read: () => void;
   annotate: () => void;
   ocr: () => void;
@@ -238,6 +240,9 @@ export function Studio({
           </button>
         )}
       </div>
+      <button className="rr-soft" onClick={study}>
+        Private study · Summaries & practice
+      </button>
       {book.pdf && (
         <>
           <p className="rr-hint">Open the PDF in another Studio tab. Each tool saves its own copy.</p>

@@ -8,6 +8,7 @@ export type Leaf = {
   ratio?: number;
   image?: string;
   clean?: string;
+  grid?: string;
   joins?: number[];
   chapter?: string;
   depth?: number;
@@ -22,6 +23,7 @@ export type Book = {
   pdf?: PDFDocumentProxy;
   dispose: () => void;
   sample?: number;
+  profile?: string;
   openScan?: boolean;
   indexed?: number;
 };
@@ -68,6 +70,8 @@ export type Stored = Pick<Book, 'id' | 'title' | 'author' | 'format'> & {
   size: number;
   saved: number;
   favorite: boolean;
+  collection?: string;
+  cover?: string;
 };
 export type Layout = 'Scroll' | 'Horizontal' | 'Page' | 'Spread' | 'Manga';
 export const themes = {
@@ -136,9 +140,9 @@ export function initialRecord(): RecordData {
   };
 }
 export const preferenceKey = 'pdf-studio.reader.preferences.v1';
-export function loadSettings(): Settings {
+export function loadSettings(profile = ''): Settings {
   try {
-    const raw = JSON.parse(localStorage.getItem(preferenceKey) ?? '{}');
+    const raw = JSON.parse(localStorage.getItem(preferenceKey + profile) ?? '{}');
     const result = { ...defaults };
     for (const [key, value] of Object.entries(defaults)) {
       if (typeof raw[key] === typeof value) Object.assign(result, { [key]: raw[key] });

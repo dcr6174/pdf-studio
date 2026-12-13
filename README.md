@@ -6,7 +6,9 @@
 
 ## PDF Studio Reader
 
-[Read anything. Your way.](https://pdf-studio.in/read) Open a local file, select **Read in Studio** after a compatible homepage drop, or start with one of three original sample stories. Use **Aa** to change typography and page layout. Open **Eye comfort** for warmth, dimming and a reading guide. Use the double chevron in the bottom bar for auto-scroll. On phones, tap the middle of the page for focus mode and open **More** for the complete menu.
+[Read anything. Your way.](https://pdf-studio.in/read) Open a local file, select **Read in Studio** after a compatible homepage drop, or start with a short story or a 13-page comic. Use **Aa** to change typography and page layout. Open **Eye comfort** for warmth, dimming and a reading guide. Use the double chevron in the bottom bar for auto-scroll. On phones, tap the middle of the page for focus mode and open **More** for the complete menu.
+
+Open **Private study** to ask questions with page references, summarize chapters, practice recall, compare versions or export tables. Optional AI explanations and translation use supported on-device browser models. **My bookshelf** groups saved books, activity, vocabulary and profiles. Back up your library from **Profiles**.
 
 Files open in memory. **Save to bookshelf** keeps a copy in this browser. Progress and annotations are saved separately by content fingerprint unless switched off. Export important notes before clearing site data. See the [format limits, privacy model and test plan](docs/READER.md).
 

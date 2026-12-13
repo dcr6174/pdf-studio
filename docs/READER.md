@@ -51,6 +51,24 @@ Use **Studio tools** in the toolbar or under **More** on a phone. Read, annotate
 - Review and correct the text for each recognized page. Spaced handwritten capitals can work in the experimental mode. Cursive and complex layouts require manual review. Corrections affect search and the invisible text layer only. Export the text or a separate searchable PDF before closing. Existing text can be duplicated if you force a second layer on a page that already has one. Encrypted PDFs and files exceeding available export memory may fail.
 - Scroll updates keep the current page stable during indexing. Auto-scroll uses fractional movement, and a short offscreen buffer avoids clearing pages during quick direction changes.
 
+## Phase 5 private study
+
+Open **More → Private study** or use the graduation cap on desktop. Select text and choose **Study selection** to start with a particular passage.
+
+- **Ask** ranks matching sentences and notes. Tap a citation to open its source page. **Summary** extracts key sentences from the whole book, a chapter or a page. Longer documents are sampled. Wait for indexing or recognize scanned pages first.
+- **Explain** shows the surrounding text, key terms and related passages. A compatible browser can also generate an explanation, a summary or an answer using its own on-device language model. **Translate** uses the browser’s on-device translator for the selected pair. Both require browser and device support. Reader asks before starting a model that might need a download. It has no online model fallback. Review model output against the source.
+- **Flashcards** and **Practice** hide words in source sentences for recall. **Revision** exports passages, your annotations, questions and answers to Markdown.
+- **Tables** detects columns from positioning, spacing and delimiters on the current page. Check the preview before downloading CSV. Complex grids and image-only tables may need manual work. The export quotes cells and escapes potential spreadsheet formulas.
+- **Compare** uses an earlier version in another Reader tab. It counts added and removed sentences, including repeat occurrences. It ignores order and layout, shows up to 75 examples per side and supports up to four million text characters across both files.
+
+## Phase 6 personal library
+
+- Choose **More → Save to bookshelf** for a local copy. Continue reading shows the three most recently opened saved books. **My bookshelf → Books** lets you favorite, group, sort and search them. Use the folder button to assign a collection or clear the name to remove the assignment.
+- **Activity** shows recent positions, a daily target and a week of reading time. A minute of reading counts toward a streak. Tracking pauses in hidden windows and after three idle minutes. Turn off **Remember progress and notes** to pause new progress and activity records. Opening a history item without a saved copy requires picking the original file.
+- Choose **Study selection → Save word** for vocabulary. Add a meaning or example, review it under **Words**, mark it learned or revisit a saved source.
+- **Profiles** separates local libraries, preferences and activity. The existing library remains the default. Profiles have no passwords and anyone using this browser can switch between them.
+- Under **Profiles**, download a private, unencrypted `.psreader` backup with or without saved books. It includes reading positions, marks, vocabulary, goals and activity. Device preferences, temporary OCR and custom fonts stay out. Saved files are checked by fingerprint on restore. Restoration creates a separate profile and needs enough free browser storage. The metadata index has a 32 MB limit. Keep original files separately.
+
 ## Format limits
 
 | Input | Reading experience |
@@ -66,17 +84,18 @@ The Reader accepts files through 500 MB (500 × 1,024 × 1,024 bytes) and up to 
 
 ## Privacy and offline use
 
-The page excludes ad slots and third-party network destinations. PDF.js and OCR workers, language models, UI fonts and libraries are hosted on the same origin. The reader constructs text elements from parsed blocks. It never mounts imported HTML, styles or scripts. Following a PDF web link explicitly leaves the app.
+The page excludes ad slots and third-party network destinations. PDF.js and OCR workers, OCR language data, UI fonts and libraries are hosted on the same origin. Optional on-device AI models and translation packs are managed by the browser. The reader constructs text elements from parsed blocks. It never mounts imported HTML, styles or scripts. Following a PDF web link explicitly leaves the app.
 
 The source file stays in memory unless saved. The homepage handoff briefly uses IndexedDB with a random single-use ticket and a three-minute expiry. The Reader database separates file copies, shelf metadata and reading state keyed by SHA-256. For newly supported files over 128 MB, the identifier covers the file length and ordered SHA-256 digests of all 8 MB chunks. Progress and annotations, including selected quotes, are saved by default. Turn off **Remember progress and notes** for session-only reading. Existing entries remain until explicitly removed. IndexedDB is local browser storage, not an encrypted vault. Do not rely on it as the only copy.
 
 On the production host, install PDF Studio using the browser menu when available. Once the service worker is active, use **Privacy & offline → Prepare for offline reading**. Open the intended document and any required OCR language once online. Reopen `/read` with the original local file or a retained book. Storage eviction and browser restrictions can remove offline assets. Clearing the extra bundle leaves shared caches and reading records alone.
 
-## Verification and next phases
+## Verification
 
 1. Run `npm ci`, `npm run lint` and `npm run build`. The build includes `node --experimental-strip-types checks/verify-reading-room.mjs` and prepares the public Reader page.
 2. With Playwright Python and Chromium installed, run `python checks/verify-reading-room-browser.py http://localhost:5173` against the dev server. Set `CHROMIUM_PATH` for a system browser. The check uses synthetic documents, verifies local exports, scroll and resume, tests narrow controls and inspects outgoing requests.
 3. After deployment, check the live canonical URL, a homepage handoff in two tabs, and an offline reload with the production service worker. Test OS voices and fullscreen on physical Android and iOS devices before claiming device compatibility.
 4. For Phase 2, install Python Playwright and PyMuPDF, then run `python checks/verify-reader-phase-two.py http://localhost:5173`. Add `--large` for the optional 500 MB size boundary test. The fixture has one readable page and a large padding stream. This tests file size independently from rendering complexity.
 5. Run `python checks/verify-reader-studio.py http://localhost:5173` with the same dependencies. This opens all 39 illustrated pages, recognizes two synthetic scans, inspects a corrected searchable PDF, replaces a web link and image, and checks the local transfer to Organize. Repeat offline preparation after deployment and confirm that all three comics open without connectivity.
-6. Future work includes precise EPUB CFI positions, fixed-layout EPUB, dictionary packs, broader OCR language coverage and device performance profiling. Keep each addition behind format and capability checks.
+6. Run `python checks/verify-reader-all.py http://localhost:5173 --large` against a single build for all six phases. This includes the study and profile tests, backup corruption checks and all earlier Reader checks above. Device model contracts use test doubles for deterministic tests. Check actual model availability, download consent and quality separately on supported hardware.
+7. Future work includes precise EPUB CFI positions, fixed-layout EPUB, dictionary packs, broader OCR language coverage and device performance profiling. Keep each addition behind format and capability checks.
