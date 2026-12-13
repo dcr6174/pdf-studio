@@ -2739,7 +2739,7 @@ export async function readOfficeB35OpenDocument(input:Uint8Array){
  return read('content.xml','urn:oasis:names:tc:opendocument:xmlns:office:1.0','document-content');
 }
 
-export async function readOfficeB35Handout(input:Uint8Array,includeNotes:boolean){
+export async function readOfficeB35Handout(input:Uint8Array,includeNotes:boolean,omitHiddenTextShapes=false){
  const read=await packageReader(input);
  await mainPart(read,'ppt/presentation.xml','presentationml.presentation.main');
  const parts=await ordered(read,'ppt/presentation.xml',p,'presentation','sldIdLst','sldId','slide',/^ppt\/slides\/slide\d+\.xml$/);
@@ -2756,6 +2756,11 @@ export async function readOfficeB35Handout(input:Uint8Array,includeNotes:boolean
   const titles:string[]=[],body:string[]=[];
   let notes:string[]=[];
   for(const shape of children(tree,p,'sp')){
+   if(omitHiddenTextShapes){
+    const state=children(shape,p,'nvSpPr').flatMap(e=>children(e,p,'cNvPr'))[0]?.getAttribute('hidden')??'0';
+    if(!['0','1','false','true'].includes(state))throw Error('A PowerPoint text shape has invalid visibility.');
+    if(['1','true'].includes(state))continue;
+   }
    const type=placeholders(shape)[0]?.getAttribute('type')??'';
    if(['dt','sldNum','hdr','ftr'].includes(type))continue;
    (['title','ctrTitle'].includes(type)?titles:body).push(...shapeText(shape));
@@ -3209,4 +3214,81 @@ export async function setPowerPointMasterShapes(input:Uint8Array,index:number,mo
  exactlyOne(slide,p,'cSld');
  slide.setAttribute('showMasterSp',mode==='Show master artwork'?'1':'0');
  return write(part.full,slide,`Slide ${index}: ${mode.toLowerCase()}. Slide visibility, its own content, and the shared master remain unchanged.`);
+}
+
+/** Visible worksheets only; literal typed cells, no formula or hidden-cell re-export. */
+export async function readOfficeB44LiteralWorkbook(input:Uint8Array){
+ const read=await packageReader(input);
+ await mainPart(read,'xl/workbook.xml','spreadsheetml.sheet.main');
+ const parts=await ordered(read,'xl/workbook.xml',x,'workbook','sheets','sheet','worksheet',/^xl\/worksheets\/sheet\d+\.xml$/);
+ const visible=parts.filter(part=>{
+  const state=part.node.getAttribute('state')??'visible';
+  if(!['visible','hidden','veryHidden'].includes(state))throw Error('Unsupported worksheet visibility.');
+  return state==='visible';
+ });
+ if(!visible.length||visible.length>12)throw Error('Use a workbook with 1–12 visible worksheets.');
+ type Cell={row:number;column:number;kind:'text'|'number'|'boolean';value:string};
+ let strings:string[]|undefined,totalCells=0,totalText=0;
+ const sheets:{name:string;cells:Cell[]}[]=[];
+ const sheetNames=new Set<string>();
+ const hiddenDimension=(node:Element,key:string)=>{
+  const size=node.getAttribute(key);return size!==null&&(!scalarNumber.test(size)||!Number.isFinite(Number(size))||Number(size)<=0);
+ };
+ for(const {node,full} of visible){
+  const name=node.getAttribute('name')??'';
+  if(!name.trim()||name.length>31||/[\x00-\x1f]/u.test(name)||sheetNames.has(name.toLowerCase()))throw Error('Use original worksheet names of 1–31 characters without duplicates.');
+  sheetNames.add(name.toLowerCase());
+  const sheet=await read(full,x,'worksheet');
+  if(children(sheet,x,'mergeCells').length||children(sheet,x,'autoFilter').length||children(sheet,mc,'AlternateContent').length)
+   throw Error('Remove merged cells, filter ranges and alternate sheet markup before exporting.');
+  if(children(sheet,x,'sheetFormatPr').some(node=>!['0','false'].includes(node.getAttribute('zeroHeight')??'0')||hiddenDimension(node,'defaultRowHeight')||hiddenDimension(node,'defaultColWidth')))
+   throw Error('Unhide default worksheet rows and columns before exporting.');
+  if(children(sheet,x,'cols').flatMap(block=>children(block,x,'col')).some(col=>!['0','false'].includes(col.getAttribute('hidden')??'0')||hiddenDimension(col,'width')))
+   throw Error('Unhide worksheet columns before exporting.');
+  const cells:Cell[]=[],seenRows=new Set<number>();
+  for(const row of children(exactlyOne(sheet,x,'sheetData'),x,'row')){
+   const rowNumber=Number(row.getAttribute('r'));
+   if(!Number.isInteger(rowNumber)||rowNumber<1||rowNumber>2000||seenRows.has(rowNumber))
+    throw Error('Use 1–2,000 explicitly numbered rows per worksheet without duplicates.');
+   if(!['0','false'].includes(row.getAttribute('hidden')??'0')||hiddenDimension(row,'ht'))throw Error('Unhide worksheet rows before exporting.');
+   seenRows.add(rowNumber);
+   const seenColumns=new Set<number>();
+   for(const cell of children(row,x,'c')){
+    const addr=/^([A-Z]{1,2})([1-9][0-9]{0,3})$/.exec(cell.getAttribute('r')??'');
+    const column=addr?[...addr[1]].reduce((n,b)=>n*26+b.charCodeAt(0)-64,0):0;
+    if(!addr||Number(addr[2])!==rowNumber||column<1||column>128||seenColumns.has(column))
+     throw Error('Use worksheet addresses in up to 128 columns without duplicates.');
+    seenColumns.add(column);
+    const values=children(cell,x,'v'),inline=children(cell,x,'is');
+    if(children(cell,x,'f').length)throw Error('The workbook contains formulas. Save a values-only copy first.');
+    if(values.length>1||inline.length>1||(values.length&&inline.length))throw Error('Conflicting worksheet cell data.');
+    if(!values.length&&!inline.length)continue;
+    const type=cell.getAttribute('t')??'n';
+    let value=values[0]?.textContent??'',kind:Cell['kind'];
+    if(type==='s'&&values.length){
+     if(!strings){
+      const links=relationships(await read('xl/_rels/workbook.xml.rels',pkg,'Relationships')).filter(link=>link.type===rel+'/sharedStrings');
+      if(links.length!==1||links[0].mode!=='Internal'||!['sharedStrings.xml','/xl/sharedStrings.xml'].includes(links[0].target))
+       throw Error('A standard shared-string part is required.');
+      strings=children(await read('xl/sharedStrings.xml',x,'sst'),x,'si').map(officeString);
+     }
+     if(!/^\d{1,6}$/.test(value)||Number(value)>=strings.length)throw Error('Invalid shared-string index.');
+     value=strings[Number(value)];kind='text';
+    }else if(type==='inlineStr'&&inline.length){
+     value=officeString(inline[0]);kind='text';
+    }else if(type==='str'&&values.length){kind='text';}
+    else if(type==='b'&&values.length&&['0','1'].includes(value)){kind='boolean';value=value==='1'?'true':'false';}
+    else if(type==='n'&&values.length&&value.length<=48&&scalarNumber.test(value)&&Number.isFinite(Number(value))){
+     kind='number';value=String(Number(value));
+    }else throw Error('Use literal text, finite numbers and Boolean cells only; stored errors and typed dates are unsupported.');
+    totalText+=value.length;
+    if(++totalCells>12000||totalText>140000||value.length>8000)
+     throw Error('Use up to 12,000 stored cells and 140,000 characters in total.');
+    cells.push({row:rowNumber,column,kind,value});
+   }
+  }
+  sheets.push({name,cells:cells.sort((a,b)=>a.row-b.row||a.column-b.column)});
+ }
+ if(!totalCells)throw Error('No stored literal cells were found in visible worksheets.');
+ return {sheets,totalCells,skipped:parts.length-visible.length};
 }

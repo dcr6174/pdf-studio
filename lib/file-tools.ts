@@ -1,3 +1,4 @@
+import {rasterB44Sample} from './raster-b44-samples.ts';
 import {rasterB43Sample} from './raster-b43-samples.ts';
 import {rasterB42Sample} from './raster-b42-samples.ts';
 import {rasterB41Sample} from './raster-b41-samples.ts';
@@ -1039,6 +1040,45 @@ export const fileTools:readonly FileUtility[]=[
  ,tool('apng-frames-to-png-zip','APNG Animation Frames to PNG ZIP','Export composited APNG animation frames as numbered full-size PNGs with a timing index, on your device.',async([f])=>(await import('./raster-b35.ts')).makeFrameZip(f),{browserOnly:true,maxBytes:8*MiB,sample:()=>[rasterB35Sample('indicator.apng')]}),
  tool('jpeg-extract-exif-thumbnail','JPEG EXIF Embedded Thumbnail Extractor','Download the original JPEG preview stored inside your photo without resizing or recompressing the full image.',async([f])=>(await import('./raster-b35.ts')).makeExifThumbnail(f),{browserOnly:true,maxBytes:8*MiB,sample:()=>[rasterB35Sample('camera-preview.jpg')]}),
  tool('png-layer-stack-to-openraster','PNG Layer Stack to OpenRaster','Package ordered PNGs as editable OpenRaster layers with optional pixel offsets and a flattened preview.',async(files,v)=>(await import('./raster-b35.ts')).makeOpenRaster(files,v.offsets??'',v.name??''),{count:2,maxCount:6,browserOnly:true,maxBytes:4*MiB,maxBatchBytes:16*MiB,fields:[{id:'offsets',label:'Overlay offsets',initial:'',text:true,textMax:64,optional:true},{id:'name',label:'Top layer name',initial:'',text:true,textMax:80,optional:true}],sample:()=>[rasterB35Sample('red-base.png'),rasterB35Sample('blue-mark.png')]})
+ ,tool('csv-weekly-availability-intersection','CSV Weekly Availability Intersection','Find shared windows for everyone across a recurring week on one clock. Blank day cells mean unavailable.',async([file])=>{
+  const m=await import('./data-b44.ts'),r=m.weeklyAvailability(await m.readDataB44(file));
+  return out(r.windows+' shared weekly window(s). The report excludes participant names.',r.text,'application/json;charset=utf-8','pdf-studio-csv-weekly-availability-intersection.json');
+ },{browserOnly:true,maxBytes:256*1024,sampleAsync:async()=>(await import('./data-b44-samples.ts')).dataB44Sample('csv-weekly-availability-intersection')})
+ ,tool('csv-grouped-pair-checklist','CSV Grouped Pair Checklist','Check all combinations of two expected label lists against a CSV. See missing, repeated and unexpected pairs.',async([file],v)=>{
+  const m=await import('./data-b44.ts'),r=m.groupedPairChecklist(await m.readDataB44(file),v.group??'',v.item??'',v.groups??'',v.items??'');
+  return out(r.missing+' missing, '+r.duplicates+' repeated required, '+r.unexpected+' unexpected pair(s). The report includes pair labels.',r.text,'application/json;charset=utf-8','pdf-studio-csv-grouped-pair-checklist.json');
+ },{browserOnly:true,maxBytes:256*1024,sampleAsync:async()=>(await import('./data-b44-samples.ts')).dataB44Sample('csv-grouped-pair-checklist'),fields:[{id:'group',label:'Group column',initial:'depot',text:true,textMax:256},{id:'item',label:'Item column',initial:'part',text:true,textMax:256},{id:'groups',label:'Required groups, separated by |',initial:'East|West',text:true,textMax:3300},{id:'items',label:'Required items, separated by |',initial:'Kit|Tape',text:true,textMax:3300}]})
+ ,tool('json-reverse-lookup-audit','JSON Reverse Lookup Audit','Find values that point back to several keys in a flat JSON text dictionary. Does not rewrite the dictionary.',async([file])=>{
+  const m=await import('./data-b44.ts'),r=m.reverseLookupAudit(await m.readDataB44(file));
+  return out(r.collisions+' ambiguous value(s). The report includes the corresponding values and keys.',r.text,'application/json;charset=utf-8','pdf-studio-json-reverse-lookup-audit.json');
+ },{browserOnly:true,maxBytes:256*1024,sampleAsync:async()=>(await import('./data-b44-samples.ts')).dataB44Sample('json-reverse-lookup-audit')})
+ ,tool('webvtt-remove-notes','WebVTT Note Remover','Remove standalone WebVTT NOTE blocks from a sharing copy without removing dialogue, cue IDs, timings, settings, STYLE or REGION blocks.',async([file])=>{
+  const r=(await import('./media-b44.ts')).removeVttNotes(await decodeEditInput(file,'WebVTT captions'));
+  return out(r.removed+' note block(s) removed · '+r.cues+' cue(s) kept. Review the remaining captions before sharing.',r.text,'text/vtt;charset=utf-8','pdf-studio-vtt-without-notes.vtt');
+ },{browserOnly:true,maxBytes:512*1024,sampleAsync:async()=>(await import('./media-b44-samples.ts')).mediaB44Sample('notes')})
+ ,tool('srt-append-segments','SRT Segment Append','Join two chronological SRT segments. Keep the first timeline and place the second segment’s first cue at an exact time, preserving its internal spacing.',async([head,tail],v)=>{
+  const r=(await import('./srt-clip-and-copy.ts')).appendSrtSegment(await decodeEditInput(head,'First SRT'),await decodeEditInput(tail,'Second SRT'),Number(v.placement));
+  return out(r.first+' first-segment cue(s) + '+r.second+' appended cue(s). Preview with the edited video.',r.text,'application/x-subrip;charset=utf-8','pdf-studio-appended-segments.srt');
+ },{browserOnly:true,count:2,maxBytes:512*1024,sampleAsync:async()=>(await import('./media-b44-samples.ts')).mediaB44Sample('append'),fields:[wholeField('placement','Second segment start (ms)',2500,0,35999999999)]})
+ ,tool('wav-exact-repeat-blocks-audit','WAV Exact Repeat Blocks Audit','Find byte-identical non-silent PCM16 sample blocks on a fixed frame grid. Export positions and counts, not the audio samples.',async([file],v)=>{
+  const r=(await import('./media-b44.ts')).auditExactPcmBlocks(await file.arrayBuffer(),Number(v.frames));
+  return out(r.repeats.length+' repeated block(s) · '+r.silentBlocks+' silent block(s) skipped · '+r.ignoredTailFrames+' tail frames ignored.',JSON.stringify(r,null,2)+'\n','application/json','pdf-studio-wav-exact-repeats.json');
+ },{browserOnly:true,maxBytes:8*MiB,sampleAsync:async()=>(await import('./media-b44-samples.ts')).mediaB44Sample('repeat'),fields:[wholeField('frames','Frames per block',8,8,48000)]})
+ ,tool('jpeg-extract-icc-profile','JPEG ICC Profile Extractor','Recover the numbered pieces of one embedded ICC profile from a JPEG and download the original profile bytes without changing the photo.',async([f])=>(await import('./raster-b44-client.ts')).runRasterB44({kind:'icc',file:f}),{browserOnly:true,maxBytes:4*MiB,sample:()=>[rasterB44Sample('press-proof.jpg')]})
+ ,tool('pgm-binary-grayscale-to-png','Binary PGM Grayscale to PNG','Open a binary P5 grayscale scan as a regular eight-bit PNG. Scale single-byte or big-endian two-byte samples by their declared maximum.',async([f])=>(await import('./raster-b44-client.ts')).runRasterB44({kind:'pgm',file:f}),{browserOnly:true,maxBytes:4*MiB,sample:()=>[rasterB44Sample('scanner-step.pgm')]})
+ ,tool('png-tilt-shift-focus-band','PNG Tilt-Shift Focus Band','Keep selected rows or columns sharp while gradually softening outside the focus band. Export a PNG without changing the canvas size.',async([f],v)=>(await import('./raster-b44-client.ts')).runRasterB44({kind:'focus',file:f,axis:v.focusAxis,first:Number(v.focusStart),last:Number(v.focusEnd),feather:Number(v.focusTransition),radius:Number(v.focusRadius)}),{browserOnly:true,maxBytes:4*MiB,sample:()=>[rasterB44Sample('row-focus.png')],fields:[{id:'focusAxis',label:'Focus direction',initial:'Horizontal',choices:['Horizontal','Vertical']},wholeField('focusStart','First sharp row or column',2,1,768),wholeField('focusEnd','Last sharp row or column',2,1,768),wholeField('focusTransition','Transition (pixels)',1,1,256),wholeField('focusRadius','Maximum blur radius (pixels)',1,1,24)]})
+ ,tool('docx-to-editable-odt','Word to Editable ODT','Open simple Word body text in Writer. Preserve supported headings, paragraphs and flat lists without copying layout, links or artwork.',async([file])=>{
+  const m=await import('./office-b44.ts'),r=await m.wordToEditableOdt(await bytes(file));
+  return out(r.summary,r.bytes,m.b44Mime('text'),'pdf-studio-word.odt');
+ },{browserOnly:true,maxBytes:8*MiB,sampleAsync:async()=>(await import('./office-b44-samples.ts')).officeB44Sample('handoff.docx')})
+ ,tool('xlsx-to-editable-ods','Excel to Editable ODS','Move stored numbers, text and Booleans from visible worksheets into Calc. No formulas, merged cells, filtered ranges or hidden rows and columns.',async([file])=>{
+  const m=await import('./office-b44.ts'),r=await m.excelToEditableOds(await bytes(file));
+  return out(r.summary,r.bytes,m.b44Mime('spreadsheet'),'pdf-studio-excel.ods');
+ },{browserOnly:true,maxBytes:8*MiB,sampleAsync:async()=>(await import('./office-b44-samples.ts')).officeB44Sample('intake.xlsx')})
+ ,tool('pptx-to-editable-odp','PowerPoint Text to Editable ODP','Rebuild visible slide titles and body text in Impress. Creates new plain layouts, without speaker notes, images or original design.',async([file])=>{
+  const m=await import('./office-b44.ts'),r=await m.powerPointToEditableOdp(await bytes(file));
+  return out(r.summary,r.bytes,m.b44Mime('presentation'),'pdf-studio-slides.odp');
+ },{browserOnly:true,maxBytes:8*MiB,sampleAsync:async()=>(await import('./office-b44-samples.ts')).officeB44Sample('meeting.pptx')})
  ,tool('docx-set-paragraph-alignment','Set Word Paragraph Alignment','Center, left-align, right-align, or restore the style alignment of one top-level Word paragraph.',async([file],v)=>{
   const r=await (await import('./office-local-inspections.ts')).setWordParagraphAlignment(await bytes(file),Number(v.paragraph),v.mode??'');
   return out(r.summary,r.bytes,'application/vnd.openxmlformats-officedocument.wordprocessingml.document','pdf-studio-docx-set-paragraph-alignment.docx');
