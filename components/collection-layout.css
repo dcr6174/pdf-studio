@@ -241,3 +241,20 @@ html body .collection-layout .studio-shell:is(.empty-tool,.np-shell) button.drop
 .collection-layout .utility-below .utility-browse-strip{display:flex;flex-wrap:wrap;gap:8px 18px}
 .collection-layout .utility-below :is(.utility-browse-strip a,.utility-browse){display:inline-flex;gap:5px;align-items:center;min-height:44px;color:var(--primary)}
 .collection-layout .utility-example :is(code,pre){white-space:pre-wrap;overflow-wrap:anywhere}
+
+/* Keep the calculator's keypad visible on short desktop screens. */
+.collection-layout .utility-surface main.sci-wide-page > .sci-page > header.sci-head:has(h1) {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  justify-content: flex-start;
+  gap: 12px;
+  padding: 0;
+  margin: 4px 0 10px;
+}
+.collection-layout .utility-surface main.sci-wide-page > .sci-page > header.sci-head h1 {
+  min-width: 0;
+  margin: 0;
+  font-size: clamp(1.4rem, 2.6vw, 2.25rem);
+  line-height: 1.12;
+}
