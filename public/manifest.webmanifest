@@ -29,6 +29,7 @@
     }
   ],
   "shortcuts": [
+    {"name": "PDF Studio Reader", "url": "/read"},
     {
       "name": "Merge PDFs",
       "url": "/#merge"

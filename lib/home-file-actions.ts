@@ -1,5 +1,7 @@
 import {homeTools, pdfEntries, type HomeTool} from './home-catalog';
 
+import {readerExtensions} from './reading/formats';
+
 const byPath = new Map(homeTools.map(tool => [tool.href, tool]));
 const byId = new Map(pdfEntries.map(tool => [tool.pdfId, tool]));
 const pdfActions = ['compress','split','merge','rotate','sign','edit','word','jpg','organize','numbers','encrypt','ocr'];
@@ -38,6 +40,7 @@ export function actionsForFile(file: File) {
     label = 'Audio';
     if (ext === 'wav' || ['audio/wav','audio/x-wav','audio/wave'].includes(mime)) keys = ['/media/wav-trim','/media/wav-normalize','/media/wav-spectrogram'];
   }
+  if (isPdf || (ext && readerExtensions.includes(ext))) keys = ['/read', ...keys];
   if (!isPdf) keys.push('/utilities/file-information', '/utilities/file-signature');
   const actions = keys.map(key => byId.get(key) ?? byPath.get(key)).filter((tool): tool is HomeTool => !!tool);
   return {label, isPdf, actions};

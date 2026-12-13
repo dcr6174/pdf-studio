@@ -11,6 +11,11 @@ for(const file of await readdir(new URL('node_modules/tesseract.js-core/',root))
  if(/^tesseract-core.*\.wasm(?:\.js)?$/.test(file))await cp(new URL('node_modules/tesseract.js-core/'+file,root),new URL('public/vendor/ocr/'+file,root));
 }
 
+// Reader OCR is entirely same-origin. Only the chosen language is fetched.
+for(const lang of ['eng','hin','tel']){
+ await cp(new URL('node_modules/@tesseract.js-data/'+lang+'/4.0.0_best_int/'+lang+'.traineddata.gz',root),new URL('public/vendor/ocr/'+lang+'.traineddata.gz',root));
+}
+
 // Allow a fresh checkout to run locally before a real D1 ID is configured.
 try { await access(new URL('wrangler.public.json',root)); } catch { await cp(new URL('wrangler.public.example.json',root),new URL('wrangler.public.json',root)); }
 await mkdir(new URL('public/vendor/',root),{recursive:true});

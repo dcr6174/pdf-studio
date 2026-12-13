@@ -3,17 +3,17 @@
    assets (/_next/static, /brand, /fonts, pdf.js support files) are
    cache-first because their URLs change when bytes change. API calls and
    third-party requests are never intercepted. */
-const VERSION = 'psw-2';
+const VERSION = 'psw-3';
 const RUNTIME = VERSION + '-runtime';
 const OFFLINE_URL = '/offline';
 const PRECACHE = ['/', OFFLINE_URL, '/manifest.webmanifest'];
 // Most-used tool pages. Their HTML and the hashed JS/CSS they reference are
 // cached at install so these tools open offline without a prior visit.
-const TOOL_PAGES = ['/tools/merge-pdf', '/tools/split-pdf', '/tools/compress-pdf', '/tools/sign-pdf', '/tools/pdf-to-jpg', '/tools/pdf-reader'];
+const TOOL_PAGES = ['/read', '/tools/merge-pdf', '/tools/split-pdf', '/tools/compress-pdf', '/tools/sign-pdf', '/tools/pdf-to-jpg', '/tools/pdf-reader'];
 // Large engine files, cached after activation and skipped on Data Saver or
 // slow connections. They are also cached on first use by the fetch handler.
 const HEAVY = ['/vendor/pdfium.wasm', '/pdf.worker.min.mjs'];
-const ASSET_REF = /\/_next\/static\/[^"'\\\s)]+\.(?:js|css|woff2?)/g;
+const ASSET_REF = /\/(?:_next\/static|assets)\/[^"'\\\s)]+\.(?:js|css|woff2?)/g;
 
 function slowConnection() {
   const c = self.navigator && self.navigator.connection;
@@ -44,7 +44,7 @@ async function precacheHeavy(cache) {
     if (res.ok) await cache.put(u, res);
   }));
 }
-const STATIC_PATHS = /^\/(_next\/static|brand|fonts|cmaps|standard_fonts|vendor)\//;
+const STATIC_PATHS = /^\/(_next\/static|assets|brand|fonts|cmaps|standard_fonts|vendor)\//;
 const STATIC_FILES = /^\/(pdf\.worker\.min\.mjs|favicon\.(ico|svg))$/;
 
 self.addEventListener('install', (event) => {
@@ -58,7 +58,7 @@ self.addEventListener('install', (event) => {
 self.addEventListener('activate', (event) => {
   event.waitUntil(
     caches.keys()
-      .then((keys) => Promise.all(keys.filter((k) => !k.startsWith(VERSION)).map((k) => caches.delete(k))))
+      .then((keys) => Promise.all(keys.filter((k) => k.startsWith('psw-') && !k.startsWith(VERSION)).map((k) => caches.delete(k))))
       .then(() => self.clients.claim())
       .then(() => caches.open(RUNTIME).then(precacheHeavy))
   );

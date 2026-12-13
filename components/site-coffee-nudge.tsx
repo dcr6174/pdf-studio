@@ -1,13 +1,16 @@
 'use client';
 
 import {useEffect,useState} from 'react';
+import {usePathname} from 'next/navigation';
 import {Coffee,X} from 'lucide-react';
 import {COFFEE_NUDGE_DELAY,COFFEE_NUDGE_SHOWN,COFFEE_NUDGE_STARTED,COFFEE_URL,coffeeVisitStarted} from '@/lib/coffee-nudge';
 import './site-coffee-nudge.css';
 
 export function SiteCoffeeNudge(){
+ const reading=usePathname()?.replace(/\/$/,'')==='/read';
  const [show,setShow]=useState(false);
  useEffect(()=>{
+  if(reading)return;
   let shown=false,start=Date.now(),timer:number|undefined;
   try{
    if(sessionStorage.getItem(COFFEE_NUDGE_SHOWN)==='yes')return;
@@ -27,8 +30,8 @@ export function SiteCoffeeNudge(){
   check();
   document.addEventListener('visibilitychange',check);
   return ()=>{if(timer!==undefined)window.clearTimeout(timer);document.removeEventListener('visibilitychange',check);};
- },[]);
- if(!show)return null;
+ },[reading]);
+ if(reading||!show)return null;
  return <aside className="site-coffee-nudge" aria-label="Support PDF Studio">
   <span className="site-coffee-mark"><Coffee size={23} aria-hidden="true"/></span>
   <div><strong>Finding PDF Studio useful?</strong><p>Help keep the tools free.</p><a href={COFFEE_URL} target="_blank" rel="noopener noreferrer" onClick={()=>setShow(false)}>Buy me a coffee</a></div>

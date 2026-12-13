@@ -116,7 +116,7 @@ export function HomePdfIntake({dropTarget,onNavigate,onBrowseAll,onFileSelected,
     event.preventDefault(); void open(tool);
   }
   const action = (tool: HomeTool) => <a key={tool.href} href={tool.href} onClick={e => transfer(e,tool)}>
-    {tool.title}</a>;
+    {tool.href === '/read' ? 'Read in Studio' : tool.title}</a>;
 
   return <div className={'hx-drop' + (drag ? ' is-drag' : '') + (file ? ' has-file' : '')}>
     <input ref={fileInput} type="file" aria-label="Choose a local file" hidden onChange={e => {if (e.target.files?.[0]) { pick(e.target.files[0]); requestAnimationFrame(() => removeButton.current?.focus()); } e.target.value='';}}/>

@@ -3,6 +3,9 @@
 Dependencies retain the licences in their installed packages, as locked in package-lock.json. Application MIT licensing does not replace those licences.
 
 - PDF.js worker, CMaps and standard fonts: Mozilla PDF.js, Apache-2.0. See public/PDFJS-LICENSE.txt and upstream https://github.com/mozilla/pdf.js.
+- Reader uses self-hosted DM Sans and Lora under SIL Open Font License 1.1. See [DM Sans](public/licenses/DM-Sans-OFL.txt) and [Lora](public/licenses/Lora-OFL.txt).
+- Reader parses inert markup with parse5 and Marked and checks image dimensions with image-size. Their package licences are MIT.
+- Reader OCR copies the English, Hindi and Telugu integer models from the pinned @tesseract.js-data packages (MIT package licences) at build time. Tesseract language data is distributed under Apache-2.0.
 - Noto Sans Regular: SIL Open Font License 1.1. See public/fonts/OFL.txt and upstream https://github.com/notofonts/notofonts.github.io.
 - pdf-lib and @pdf-lib/fontkit: MIT.
 - @libpdf/core: MIT.
