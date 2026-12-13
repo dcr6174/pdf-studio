@@ -8,9 +8,9 @@ import {createCanvas} from '@napi-rs/canvas';
 const root=new URL('../',import.meta.url),out=new URL('work/watermark-check/',root);
 await mkdir(out,{recursive:true});
 await cp(new URL('lib/vendor/',root),new URL('vendor/',out),{recursive:true});
-for(const name of ['text-paragraph','online-text-engine','watermark-engine']){
+for(const name of ['text-paragraph','text-frame','online-text-engine','watermark-engine']){
  const source=await readFile(new URL('lib/'+name+'.ts',root),'utf8');
- const js=ts.transpileModule(source,{compilerOptions:{target:ts.ScriptTarget.ES2022,module:ts.ModuleKind.ESNext}}).outputText.replace("'./text-paragraph'","'./text-paragraph.mjs'").replace("'./online-text-engine'","'./online-text-engine.mjs'");
+ const js=ts.transpileModule(source,{compilerOptions:{target:ts.ScriptTarget.ES2022,module:ts.ModuleKind.ESNext}}).outputText.replace("'./text-frame'","'./text-frame.mjs'").replace("'./text-paragraph'","'./text-paragraph.mjs'").replace("'./online-text-engine'","'./online-text-engine.mjs'");
  await writeFile(new URL(name+'.mjs',out),js);
 }
 const require=createRequire(import.meta.url),wasm=await readFile(require.resolve('@embedpdf/pdfium/pdfium.wasm'));

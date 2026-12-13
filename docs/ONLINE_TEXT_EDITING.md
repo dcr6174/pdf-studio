@@ -1,25 +1,35 @@
-# Online existing-text editing
+# Edit existing PDF text
 
-Implemented 2026-09-30. Uses @embedpdf/pdfium 2.15.1 and its bundled PDFium WASM. It runs in the browser; only engine assets are fetched from our own origin. Document bytes are never sent to the engine host or analytics.
+Open **Edit existing text** and click a word on the page. Double-click to select a word, type the correction, then choose **Done**, click clear space on the page, or press Ctrl/Command + Enter. Escape cancels a draft. Download also commits the current edit. The editor uses PDFium in a browser worker. PDF data and recovery copies stay on the device.
 
-Open **Edit existing text**, choose a PDF, click a text object or select it from the accessible text list, change the text, **Apply and preview**, then **Export edited PDF**. Preview uses PDFium's actual changed document, rather than an HTML text overlay. The saved PDF contains the changed native text object. Other workspace operations and annotations are assembled before editing. Export before changing tools; Continue editing moves the exported document into the shared workspace.
+## Editing options
 
-## Supported scope
+- Each new selection starts in Line mode. A line can use clear space before the next text or graphic. Automatic shrinking is off for native edits. Enable **Fit text** under editing controls to allow a smaller size, then check **Preview**.
+- **Text object** limits the selection to one part of a line. Choose **Paragraph** before typing to work on compatible lines together. Enter inserts a line break. It does not expand the selection. Leave room below for additional lines. Other objects stay in place.
+- On supported horizontal text, drag the left handle to reposition the text or the right handle to adjust the width. Focus a handle and use arrow keys for fine adjustments. Use the toolbar to change the font, size, colour, alignment or underline. Bold and italic use Noto Sans variants. More options include spacing, text direction and uploading an embeddable TTF or OTF.
+- **Preview** renders the proposed PDF and compares it with the current page. Choose **Use this change** or **Keep editing**. On desktop, **Compare original** compares the whole current page with its initial state. On narrow screens, use **Style** for the formatting panel.
+- **Find** searches visible text including phrases split across adjacent styles. Enable **Search all pages** to review a batch of replacements. If an edit cannot fit, the batch is rolled back.
+- For a scan, choose the recognition language and **Recognize text**. Verify the words before applying. Reconstruction flattens that page and removes its links and form fields. Recognition cannot recover the original font from pixels.
 
-- Top-level text objects, including embedded fonts when the requested characters occur in the same font on that page.
-- Standard Helvetica, Times and Courier ASCII edits.
-- Single-line edits within the original object bounds; no paragraph reflow.
-- Native page rotations, click selection, keyboard-accessible text list, zoom, ten document snapshots for undo/redo, export and actual PDF preview.
-- 50 MB / 100 pages for this editor; engine loaded on demand. No accounts, watermarks or server processing.
+## Boundaries
 
-## Limits and verification
+Edits can invalidate digital signatures. Use Redact for sensitive material. Fixed-position edits have fewer options on rotated or clipped objects and offset crop boxes. Some embedded fonts contain only a subset of characters. A fallback font can change spacing or appearance. Verify the saved file in your target PDF reader. The on-page typing field approximates the font. Preview uses the exported rendering.
 
-Scans have no original text objects. Nested form graphics aren't traversed yet. Unavailable embedded glyphs require future explicit font substitution; current edits reject them. Existing PDF shaping, unusual fonts, clipping, text split across many objects and font encodings need representative document testing. Editing invalidates digital signatures. This is not secure redaction.
+## Checks
 
-`node checks/verify-online-text.mjs` exercises real WASM edit/save/reopen, changed raster pixels, four page rotations, preserved adjacent text, overflow rollback, unsupported characters, multiline rejection, blank and malformed files. TypeScript and production build also run. Device/browser interactions and large real documents have not been independently verified.
+Run `npm run verify:text`, `node checks/verify-horizontal-flow.mjs` and `npm run build`. Use `node checks/verify-text-worker-build.mjs` to verify that the production browser worker loads from the same origin.
 
-## Deployment and licensing
+For browser checks, create a temporary output directory and run the following with Chromium, Python Playwright, PyMuPDF and Poppler installed.
 
-`npm ci` and `npm run build:public` copy the pinned WASM and upstream license notices into `/public/vendor`. Deploy normally with the existing Cloudflare build; no new service, secrets or paid API is required. Wrapper MIT license and PDFium/third-party notices are distributed alongside the asset; see installed `LICENSE` and `LICENSE.pdfium` for exact terms. WASM is approximately 4.6 MB before transfer compression.
+```sh
+mkdir -p work/text-review
+node checks/platform-worker.mjs work/text-review python checks/platform-edit-natural.py
+node checks/platform-worker.mjs work/text-review python checks/platform-typing.py
+node checks/platform-worker.mjs work/text-review python checks/platform-editor.py
+```
 
-Sources reviewed: https://github.com/embedpdf/embed-pdf-viewer/tree/main/packages/pdfium and https://pdfium.googlesource.com/pdfium/+/refs/heads/main/public/fpdf_edit.h . Marketing claims about full paragraph editing are not relied on for this implementation.
+The first check builds a synthetic document and verifies cursor placement, paragraph selection, mixed-style search, the original font sizes in the download, reading order and unchanged neighbouring pages. The others cover mobile and desktop widths, a simulated Android download bridge, zoom, draft recovery after overflow, history and batch replacement. Physical keyboards and touch keyboards should also be checked on real devices.
+
+## Dependencies
+
+The engine uses the pinned @embedpdf/pdfium package. The install and build steps copy the WASM and the upstream PDFium and third-party license notices to the local vendor directory. No external document processing service is required.

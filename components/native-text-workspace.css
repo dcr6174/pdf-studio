@@ -170,7 +170,7 @@ main.studio-shell.native-text-workspace>.content{width:100%!important;max-width:
  .native-focused .board-scroll{padding:10px!important}
  .native-focused .nt-mobile-draft:not(:empty){padding:8px;display:grid;gap:6px;background:var(--nt-surface);flex:none}
  .native-focused .nt-mobile-draft textarea.nt-inline-input{width:100%!important;min-height:56px!important;height:clamp(56px,10dvh,100px)!important;line-height:1.35!important;font:16px/1.35 system-ui!important;color:var(--nt-text)!important;background:var(--nt-bg)!important;border:1px solid var(--nt-accent)!important;padding:7px 10px!important;border-radius:8px!important;overflow:auto!important;white-space:pre-wrap!important;resize:none}
- .native-focused .nt-mobile-draft .nt-inline-toolbar{position:static;max-width:none;box-shadow:none;padding:0;border:0;margin:0;display:flex;transform:none}
+ .native-focused .nt-mobile-draft .nt-inline-toolbar{position:static;width:100%;max-width:none;box-shadow:none;padding:0;border:0;margin:0;display:flex;transform:none}
  .native-focused .nt-mobile-draft .nt-inline-toolbar button{min-width:0;flex:1;min-height:44px}
  .native-focused[data-editing=true] :is(.nt-file,.native-canvas-hint){display:none}
  .native-focused.nt-mobile-actions aside.native-controls:not([hidden]){flex:1 1 auto;overflow:auto!important}
@@ -185,4 +185,92 @@ main.studio-shell.native-text-workspace>.content{width:100%!important;max-width:
  .native-focused[data-editing=true] .native-commandbar{display:none}
  .native-focused .nt-title{padding:3px 9px}
  .native-focused .nt-mobile-tabs{padding:2px 8px}
+}
+
+/* Keep controls outside the sheet. The two small handles are the only
+   controls anchored to the selected text. */
+.native-focused .native-hit:not(:hover,:focus-visible,.selected){border-color:transparent!important}
+.native-focused .nt-format,.native-focused .nt-tools,.native-focused .nt-scan-start,
+.native-focused .nt-format .nt-draft-actions,.native-focused .nt-box-warning{
+ display:flex;align-items:center;gap:8px;
+}
+.native-focused .nt-format{
+ min-width:0;flex:none;padding:8px 18px;background:var(--nt-surface);border-bottom:1px solid var(--nt-line);
+}
+.native-focused .nt-tools{min-width:0;overflow-x:auto;scrollbar-width:thin;flex:1}
+.native-focused .nt-format .nt-field{display:flex;align-items:center;gap:5px;font-size:0;margin:0;flex:none}
+.native-focused .nt-format .nt-field :is(select,input){
+ width:auto;height:36px;min-height:36px;max-width:148px;font-size:13px;padding:4px 8px;
+ background:var(--nt-bg);border:1px solid var(--nt-line);color:var(--nt-text);border-radius:8px;margin:0
+}
+.native-focused .nt-format .nt-field input[type=number]{width:63px}
+.native-focused .nt-format .nt-quick{margin:0;gap:3px;flex:none}
+.native-focused .nt-format .nt-quick :is(button,input),.native-focused .nt-more{
+ width:36px;min-width:36px;height:36px;min-height:36px;padding:7px;flex:none;
+}
+.native-focused .nt-tools button:not([aria-pressed=true],:hover){background:transparent;border-color:transparent}
+.native-focused .nt-tools button:hover{color:var(--nt-accent);background:var(--nt-soft)}
+.native-focused .nt-format .nt-draft-actions{
+ position:static;margin:0;padding:0;border:0;box-shadow:none;flex:none;gap:6px;background:transparent
+}
+.native-focused .nt-format .nt-draft-actions button,.native-focused .nt-preview-button,
+.native-focused .native-commandbar button.nt-before,.native-focused .nt-compare button,.native-focused .nt-scan-start button{
+ display:flex;align-items:center;justify-content:center;gap:5px;padding:6px 12px;min-height:36px;
+ font-size:13px;font-weight:600;white-space:nowrap;flex:none;width:auto;
+ border:1px solid var(--nt-line);border-radius:9px;background:var(--nt-surface);color:var(--nt-text)
+}
+.native-focused .nt-format .nt-draft-actions button.nt-primary,.native-focused .nt-compare button.nt-primary,
+.native-focused .nt-scan-start button:first-of-type{
+ background:var(--primary);color:var(--primary-foreground);border-color:transparent
+}
+.native-focused .nt-preview-button,.native-focused .native-commandbar button.nt-before{color:var(--nt-accent);background:var(--nt-soft);border-color:transparent}
+.native-focused .nt-format button:disabled{opacity:.45}
+.native-focused .nt-old-box{position:absolute;pointer-events:none;z-index:3}
+.native-focused .nt-inline-frame{min-width:0;outline:1.5px solid var(--nt-accent);outline-offset:1px;box-shadow:none}
+.native-focused .nt-inline-frame textarea.nt-inline-input{padding:0!important;border:0!important;min-height:0!important;scrollbar-width:none}
+/* PDF bounds stop at the last painted pixel. Allow for the final
+   glyph's side bearing so an unchanged line does not wrap while typing. */
+.native-focused .nt-inline-frame :is(textarea.nt-inline-input[wrap=soft],.nt-live-line){
+ width:calc(100% + .18em)!important;background:transparent!important
+}
+.native-focused .nt-inline-frame :is(.nt-move-handle,.nt-size-handle){
+ touch-action:none;position:absolute;top:50%;transform:translateY(-50%);width:23px;height:23px;
+ min-width:23px!important;min-height:23px!important;padding:0;border-radius:7px;z-index:7;
+ display:grid;place-items:center;font:600 15px/1 system-ui;
+ background:var(--nt-surface);border:1px solid var(--nt-accent);color:var(--nt-accent);
+ box-shadow:0 1px 3px #15163722
+}
+.native-focused .nt-move-handle{right:calc(100% + 5px);cursor:move}
+.native-focused .nt-size-handle{left:calc(100% + 5px);cursor:ew-resize}
+.native-focused .nt-compare{width:min(850px,94vw);max-height:90dvh;margin:auto;padding:20px;border-radius:18px;
+ background:var(--nt-surface);color:var(--nt-text);border:1px solid var(--nt-line);box-shadow:0 15px 80px #17123233}
+.native-focused .nt-compare::backdrop{background:#12162966}
+.native-focused .nt-compare h2{margin:0;font:700 21px/1.2 var(--font-display)}
+.native-focused .nt-compare p{margin:6px 0 14px;color:var(--nt-muted);font-size:13px}
+.native-focused .nt-compare figure{margin:0 0 10px}
+.native-focused .nt-compare figcaption{font-size:13px;font-weight:600;margin:0 0 6px}
+.native-focused .nt-compare canvas{display:block;width:100%;height:auto;border:1px solid var(--nt-line);border-radius:8px}
+.native-focused .nt-compare footer{display:flex;gap:8px;justify-content:flex-end;margin:16px 0 0;padding:0}
+.native-focused .nt-excerpts{max-height:60dvh;overflow:auto}
+.native-focused .nt-scan-start,.native-focused .nt-box-warning{margin:0;padding:7px 16px;flex-wrap:wrap;font-size:13px;background:var(--nt-soft);color:var(--nt-text)}
+.native-focused .nt-box-warning button{color:var(--nt-accent);text-decoration:underline}
+.native-focused .nt-mobile-draft{order:5}
+@media(min-width:761px){
+ .native-focused[data-editing=true] .nt-file{display:none}
+ .native-focused .nt-format{min-height:57px}
+ .native-focused .nt-tools .nt-field select[aria-label="Text selection"]{max-width:110px}
+}
+@media(max-width:760px){
+ .native-focused .nt-format,.native-focused .nt-tools{flex-wrap:wrap;align-items:center;overflow:visible;width:100%;padding:0}
+ .native-focused .nt-format{padding-bottom:14px;margin-bottom:16px}
+ .native-focused .nt-format .nt-quick{flex-wrap:wrap;width:100%}
+ .native-focused .nt-format .nt-quick :is(button,input){height:42px;min-width:42px}
+ .native-focused .nt-tools{flex:auto}
+ .native-focused .nt-scan-start{gap:6px;padding:6px}
+ .native-focused .nt-scan-start span{display:none}
+ .native-focused .nt-scan-start button{min-height:42px}
+ .native-focused .nt-mobile-draft .nt-inline-toolbar button{font-family:inherit;font-size:14px}
+ .native-focused .native-page.nt-typing .native-hit:not(.selected,:focus-visible){background:transparent!important;border-color:transparent!important;box-shadow:none!important;outline:none!important}
+ .native-focused .nt-mobile-draft:not(:empty){padding-bottom:max(8px,env(safe-area-inset-bottom));border-top:1px solid var(--nt-line)}
+ .native-focused .nt-inline-frame :is(.nt-move-handle,.nt-size-handle){width:28px;height:28px}
 }
