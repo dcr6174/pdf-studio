@@ -18,10 +18,10 @@ with sync_playwright() as playwright:
         page.get_by_role("link", name="Rent Receipt Maker", exact=False).click()
         expect(page.get_by_role("heading", name="Rent Receipt Maker")).to_be_visible()
         page.get_by_role("button", name="Try sample").click(timeout=60000)
-        expect(page.locator(".biz-preview pre")).to_contain_text("INR 12,500.00")
+        expect(page.locator(".biz-record-paper pre")).to_contain_text("INR 12,500.00")
         page.get_by_label("Rental period end").fill("2026-04-30")
-        page.get_by_role("button", name="Download PDF").click()
-        expect(page.get_by_role("alert")).to_contain_text("before its start")
+        expect(page.get_by_role("button", name="Download PDF")).to_be_disabled()
+        expect(page.locator(".biz-record-status")).to_contain_text("before its start")
         page.get_by_label("Rental period end").fill("2026-05-31")
         if width == 360:
             page.get_by_label("Rental period start").fill("2026-08-01")
@@ -39,6 +39,9 @@ with sync_playwright() as playwright:
             assert marker in decoded, decoded
         if width == 360:
             assert "Payment received: 2026-09-05" in decoded and "Rental period: 2026-08-01 to 2026-08-31" in decoded
+        page.get_by_role("button", name="Clear", exact=True).click()
+        expect(page.get_by_role("button", name="Download PDF")).to_be_disabled()
+        expect(page.locator(".biz-record-paper")).to_have_count(0)
         assert not writes, writes
         page.get_by_role("link", name="Record rent received for one month").click()
         expect(page).to_have_url(re.compile(r"/guides/document-one-month-of-rent$"), timeout=60000)

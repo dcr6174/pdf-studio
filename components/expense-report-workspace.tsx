@@ -1,5 +1,6 @@
 'use client';
 import {useRef,useState,useSyncExternalStore} from 'react';
+import {BusinessRecordWorkspace} from './business-record-workspace';
 import {nativeSaveToDownloads} from '@/lib/app-bridge';
 import {blankExpense,emptyExpenseReport,expenseCurrencies,expenseLimit,expenseReportSample,expenseStatuses,prepareExpenseReport,type ExpenseDraft,type ExpenseLine,type ExpenseStatus} from '@/lib/expense-report';
 
@@ -23,7 +24,8 @@ export function ExpenseReportWorkspace(){
   setDraft(prev=>prev.lines.length>1?{...prev,lines:prev.lines.filter(line=>line.id!==id)}:prev);setError('');
  }
  let preview:ReturnType<typeof prepareExpenseReport>|null=null;
- try{preview=prepareExpenseReport(draft);}catch{}
+ let validHint='Complete the required fields to continue.';
+ try{preview=prepareExpenseReport(draft);}catch(cause){if(cause instanceof Error)validHint=cause.message;}
  async function exportPdf(){
   if(exporting.current)return;
   setError('');
@@ -42,8 +44,12 @@ export function ExpenseReportWorkspace(){
   }catch(cause){setError(cause instanceof Error?cause.message:'Could not download the report.');}
   finally{exporting.current=false;setBusy(false);}
  }
- return <div className="biz-layout">
-  <form className="biz-form" noValidate onSubmit={event=>{event.preventDefault();void exportPdf();}}>
+ return <BusinessRecordWorkspace ready={ready} busy={busy} error={error} validHint={validHint}
+  preview={preview?{text:preview.text,total:preview.formattedTotal}:null} totalLabel="Recorded total"
+  note="Amounts and statuses are entered by you. No receipts are attached, no claim is submitted, and no payment or eligibility is verified."
+  onSample={()=>{setDraft(expenseReportSample());nextId.current=4;setError('');}}
+  onClear={()=>{setDraft(emptyExpenseReport());nextId.current=2;setError('');}}
+  onDownload={()=>void exportPdf()}>
    <fieldset disabled={busy}><legend>1. Identify the report</legend><div className="biz-grid">
     <label>Report reference<input value={draft.reference} maxLength={40} placeholder="TRIP-014" autoComplete="off" onChange={e=>change('reference',e.target.value)}/></label>
     <label>Prepared by<input value={draft.preparedBy} maxLength={90} autoComplete="off" onChange={e=>change('preparedBy',e.target.value)}/></label>
@@ -63,17 +69,6 @@ export function ExpenseReportWorkspace(){
      </div></fieldset>
     )}</div>
     <button type="button" className="biz-button" disabled={!ready||draft.lines.length>=expenseLimit} onClick={addExpense}>Add expense</button>
-    <div className="biz-actions">
-     <button className="biz-button biz-primary" type="submit" disabled={!ready||busy}>{busy?'Creating PDF…':'Download PDF'}</button>
-     <button className="biz-button" type="button" disabled={!ready} onClick={()=>{setDraft(expenseReportSample());nextId.current=4;setError('');}}>Try sample</button>
-     <button className="biz-button" type="button" disabled={!ready} onClick={()=>{setDraft(emptyExpenseReport());nextId.current=2;setError('');}}>Clear</button>
-    </div>{error&&<p role="alert" className="biz-error">{error}</p>}
-   </fieldset>
-  </form>
-  <section className="biz-preview" aria-labelledby="expense-review">
-   <div className="biz-preview-head"><h2 id="expense-review">3. Review recorded costs</h2>{preview&&<strong>{preview.formattedTotal}</strong>}</div>
-   {preview?<pre>{preview.text}</pre>:<p>Fill in the report and expenses or try the sample to preview your PDF.</p>}
-   <p className="biz-footnote">Amounts and statuses are entered by you. No receipts are attached, no claim is submitted, and no payment or eligibility is verified. Your entries stay on this device.</p>
-  </section>
- </div>;
+    </fieldset>
+ </BusinessRecordWorkspace>;
 }

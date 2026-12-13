@@ -18,10 +18,10 @@ with sync_playwright() as playwright:
         page.get_by_role("link", name="Salary Slip Maker", exact=False).click()
         expect(page.get_by_role("heading", name="Salary Slip Maker")).to_be_visible()
         page.get_by_role("button", name="Try sample").click(timeout=60000)
-        expect(page.locator(".biz-preview pre")).to_contain_text("Net pay: INR 36,000.50")
+        expect(page.locator(".biz-record-paper pre")).to_contain_text("Net pay: INR 36,000.50")
         page.get_by_label("Deductions (optional)").fill("Wrong | 999999")
-        page.get_by_role("button", name="Download PDF").click()
-        expect(page.get_by_role("alert")).to_contain_text("exceed earnings")
+        expect(page.get_by_role("button", name="Download PDF")).to_be_disabled()
+        expect(page.locator(".biz-record-status")).to_contain_text("exceed earnings")
         if width == 360:
             page.get_by_role("combobox", name="Currency").select_option("USD")
             page.get_by_label("Earnings", exact=True).fill("Hourly pay | 240.10\nExtra shift | 59.90")
@@ -37,6 +37,9 @@ with sync_playwright() as playwright:
         words = subprocess.check_output(["pdftotext", str(pending.value.path()), "-"], text=True)
         for marker in ["SALARY SLIP", "Pay month: 2026-05", "Cedar Workshop", *expected]:
             assert marker in words, words
+        page.get_by_role("button", name="Clear", exact=True).click()
+        expect(page.get_by_role("button", name="Download PDF")).to_be_disabled()
+        expect(page.locator(".biz-record-paper")).to_have_count(0)
         assert not writes, writes
         page.get_by_role("link", name="Prepare a monthly slip from recorded payroll").click()
         expect(page).to_have_url(re.compile(r"/guides/prepare-a-monthly-salary-slip$"), timeout=60000)
