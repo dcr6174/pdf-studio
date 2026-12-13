@@ -45,5 +45,5 @@ export function ToolDocumentFormats({id}: {id: string}) {
   const pair = getDocumentFormats(id);
   if(pair)return <DocumentFormatPair source={pair[0]} target={pair[1]}/>;
   if(id==='workflow'||id==='create-form')return null;
-  return <span className="entry-art" hidden><StudioGlyph id={id} size={42}/></span>;
+  return <span className="entry-art" style={{display:"none"}}><StudioGlyph id={id} size={42}/></span>;
 }
