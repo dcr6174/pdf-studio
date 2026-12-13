@@ -1,6 +1,7 @@
 'use client';
 import './everyday-tools.css';
 
+import {BatchConverter} from './batch-converter';
 import {useRef,useState} from 'react';
 import {ArrowLeft,ArrowLeftRight,Check,Clipboard,Download,FlaskConical,RotateCcw} from 'lucide-react';
 import Link from './browser-link';
@@ -22,6 +23,7 @@ function calculate(tool:Utility,input:string){
 }
 
 export function UnitConverter({slug}:{slug:string}){
+  const [batch,setBatch]=useState(false),[list,setList]=useState('');
   const [reverse,setReverse]=useState(false);
   const [source,setSource]=useState('');
   const [notice,setNotice]=useState('');
@@ -57,6 +59,12 @@ export function UnitConverter({slug}:{slug:string}){
       <StudioGlyph id={slug} size={46}/>
       <div><p>{original.category}</p><h1 id="unit-heading">{from.title}</h1></div>
     </header>
+    <div className="unit-modes" role="group" aria-label="Conversion mode">
+      <button type="button" aria-pressed={!batch} onClick={()=>setBatch(false)}>Single value</button>
+      <button type="button" aria-pressed={batch} onClick={()=>setBatch(true)}>Convert a list</button>
+      {batch&&<button type="button" onClick={swap} aria-label="Swap units"><ArrowLeftRight size={17}/></button>}
+    </div>
+    {batch?<BatchConverter key={from.slug} from={from} to={to} convert={calculate} value={list} onChange={setList}/>:<>
     <div className="unit-pair">
       <section className="unit-pane">
         <label htmlFor="unit-source">{from.label}</label>
@@ -82,5 +90,11 @@ export function UnitConverter({slug}:{slug:string}){
         </div>
       </section>
     </div>
+    <div className="unit-reference" role="group" aria-label="Quick conversions">
+     {['1','5','10','50','100'].map(n=>{const v=calculate(from,n);return v.answer?<button type="button" key={n} onClick={()=>change(n)}>
+       <span>{n} {from.label}</span><strong>{v.answer} {to.label}</strong>
+     </button>:null;})}
+    </div>
+    </>}
   </section>;
 }

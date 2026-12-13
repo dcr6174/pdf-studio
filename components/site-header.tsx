@@ -1,4 +1,5 @@
 import {BookOpen, Building2, Heart, LayoutGrid, LifeBuoy, Network, ShieldCheck} from 'lucide-react';
+import {WorkspaceActions} from './workspace-actions';
 import {StudioHeader} from '@/components/studio-header';
 import Link from '@/components/browser-link';
 import Image from '@/components/browser-image';
@@ -7,7 +8,7 @@ import {COFFEE_URL} from '@/lib/coffee-nudge';
 import {mailtoLink} from '@/lib/contact';
 import './site-footer.css';
 
-export function SiteHeader(){return <StudioHeader/>;}
+export function SiteHeader(){return <><StudioHeader/><WorkspaceActions/></>;}
 
 export function SiteFooter({tool='PDF Studio'}:{tool?:string}) {
   return <footer className="site-footer pdf-site-footer">
