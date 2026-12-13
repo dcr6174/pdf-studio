@@ -8,12 +8,12 @@ import './business-doc-sheet.css';
  * PDF measurement multiplied by --pt, which is one A4 point at the current
  * preview width, so the sheet and the exported PDF stay in step.
  */
-export function BusinessDocSheet({doc, ink, logo}: {doc: BusinessDoc; ink: string; logo?: string}) {
+export function BusinessDocSheet({doc, ink, logo, initials}: {doc: BusinessDoc; ink: string; logo?: string; initials?: boolean}) {
   return <div className="doc-sheet" style={{'--doc-ink': ink} as React.CSSProperties}>
     <div className="doc-sheet-inner">
       <header className="doc-head">
         <div className="doc-head-id">
-          <span className="doc-tile">{logo ? <Image alt="" src={logo} width={44} height={44}/> : issuerInitials(doc.issuer.name)}</span>
+          {(logo || initials !== false) && <span className="doc-tile">{logo ? <Image alt="" src={logo} width={44} height={44}/> : issuerInitials(doc.issuer.name)}</span>}
           <div className="doc-head-text">
             <b>{doc.issuer.name}</b>
             {doc.issuer.lines.map((line, index) => <span key={index}>{line}</span>)}

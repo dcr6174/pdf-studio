@@ -37,3 +37,5 @@
 .biz-doc .paper-design img{object-fit:contain}
 .biz-doc .biz-doc-layout{grid-template-columns:minmax(0,1fr) minmax(0,1.12fr)}
 @media(max-width:1080px){.biz-doc .biz-doc-layout{grid-template-columns:minmax(0,1fr)}}
+.biz-doc .biz-toggle[aria-pressed=true]{border-color:var(--primary);color:var(--primary)}
+.biz-doc .biz-toggle-off{display:inline-block;width:14px;height:14px;border:1.5px solid currentColor;border-radius:4px;opacity:.45}
