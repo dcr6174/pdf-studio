@@ -1,0 +1,95 @@
+/* Scope the workspace palette to routed tools. Standalone articles and the home surface keep their original theme. */
+.collection-layout:has(.ws-bar){
+ --section-ink:var(--primary);--sheet:color-mix(in srgb,var(--section-ink) 5%,var(--card));
+ --panel-line:color-mix(in srgb,var(--section-ink) 12%,var(--border));
+ --paper-lift:0 2px 3px #24185704,0 12px 32px #27176b09;
+}
+.collection-layout:has(.ws-bar[data-family=planning]){--section-ink:light-dark(#08715d,#63d8bc)}
+.collection-layout:has(.ws-bar[data-family=business]){--section-ink:light-dark(#3956b5,#9badff)}
+.collection-layout:has(.ws-bar[data-family=media]){--section-ink:light-dark(#a23065,#ffa6ce)}
+.collection-layout:has(.ws-bar[data-family=image]){--section-ink:light-dark(#0061b8,#8ccaff)}
+.collection-layout:has(.ws-bar[data-family=creative]){--section-ink:light-dark(#a94519,#ffb38e)}
+.collection-layout:has(.ws-bar[data-family=archives]){--section-ink:light-dark(#866014,#ffd47d)}
+.ws-bar,.ws-bar *{box-sizing:border-box;min-width:0}
+.ws-bar{
+ width:min(100%,1280px);padding:6px clamp(12px,3vw,38px) 0;display:flex;align-items:center;
+ gap:5px;margin:0 auto;color:var(--foreground);font-size:.86rem;font-weight:610;flex:none;
+}
+.ws-bar button,.ws-bar>a{display:inline-flex;justify-content:center;align-items:center;gap:7px;min-height:44px;padding:6px 12px;font:inherit;line-height:1.2;color:inherit;border:1px solid transparent;background:none;border-radius:11px;cursor:pointer;text-decoration:none}
+.ws-bar svg{flex:none}
+.ws-bar>a{margin-right:auto;padding-left:0;color:var(--section-ink)}
+.ws-bar>button{background:var(--card);border-color:var(--border)}
+.ws-bar button:is(:hover,[aria-pressed=true]){border-color:var(--section-ink);background:var(--sheet);color:var(--section-ink)}
+.ws-bar .ws-announcement{position:absolute;clip-path:inset(50%);width:1px;height:1px;overflow:hidden}
+.ws-bar dialog{background:var(--card);border:1px solid var(--border);padding:14px;color:var(--foreground);width:min(470px,calc(100vw - 26px));max-height:85dvh;border-radius:22px;box-shadow:0 25px 95px #1007363b;margin:auto}
+.ws-bar dialog::backdrop{background:#10082677;backdrop-filter:blur(3px)}
+.ws-bar dialog header{display:flex;align-items:center;gap:10px;padding-left:10px;font-size:1.06rem}
+.ws-bar dialog header button{margin-left:auto}
+.ws-bar dialog input{width:100%;padding:12px;border-radius:12px;color:inherit;background:var(--background);border:1px solid var(--border);font-weight:400;line-height:1.4;margin-block:10px;font-size:16px}
+.ws-bar .ws-jumps{max-height:48dvh;overflow:auto;padding:4px}
+.ws-bar .ws-jumps button{display:flex;width:100%;text-align:left;justify-content:space-between;overflow-wrap:anywhere;font-size:.95rem}
+.ws-bar .ws-jumps p{font-weight:450;padding:0 8px;color:var(--muted)}
+.collection-layout:has(.ws-bar) main :is(.everyday-back,.plan-trail,.audio-back,.archive-back,.biz-back,.biz-maker-trail,.inv-trail,.tempo-back,.stereo-audit-back,.peak-audit-back,.quiet-audit-link,.design-back){display:none}
+.collection-layout:has(.ws-bar[data-focus=true]) :is(.studio-header,.utility-below,.planning-related,.biz-links,.audio-related,.archive-related,.site-footer,.design-related,.lab-quick-guide,.planning-directory-link){display:none!important}
+.collection-layout:has(.ws-bar[data-focus=true]) .ws-bar{background:var(--background);position:sticky;top:0;z-index:15;padding-block:4px}
+.collection-layout:has(.ws-bar) main :is(.planning-panel,.archive-panel,.archive-intake,.audio-panel,.quiet-audit-panel,.stereo-audit-panel,.peak-audit-panel,.tempo-panel,.design-card,.sprite-card,.biz-form>fieldset,.inv-columns fieldset,.omr-card,.ic-card,.ip-panel,.tfav-card,.cw-card,.key-card,.local-compare-card,.csv-chart-card,.mdpng-card,.inventory-panel,.folder-panel,.filename-panel,.seat-panel,.retail-panel,.linbar-card,.qr-sheet-panel,.fun-panel,.printable-preview-panel,.printable-controls,.lab-panel){
+ border:1px solid var(--panel-line);border-radius:19px;box-shadow:var(--paper-lift);background:var(--card);min-width:0
+}
+.collection-layout:has(.ws-bar) main :is(.planning-eyebrow,.audio-eyebrow,.archive-kicker,.printable-kicker){color:var(--section-ink)}
+.collection-layout:has(.ws-bar) main :is(.audio-panel,.archive-panel,.planning-panel,.design-card,.printable-control-section,.omr-card,.ip-panel,.tempo-panel,.lab-panel,.csv-chart-card,.filename-panel,.seat-panel,.cw-card) h2{
+ font:680 1.14rem/1.25 var(--font-display);letter-spacing:-.02em
+}
+.collection-layout:has(.ws-bar) main :is(.planning-fields,.archive-options,.audio-panel,.printable-controls,.design-controls,.csv-chart-card,.seat-panel,.linbar-card,.omr-card,.retail-panel,.key-card,.cw-card,.ip-panel,.local-compare-card,.inventory-panel,.qr-sheet-layout) :is(input:not([type=checkbox],[type=radio],[type=color],[type=range],[type=file]),select,textarea){border:1px solid var(--panel-line);border-radius:11px;min-height:44px;background:var(--background);color:var(--foreground);font-size:1rem;max-width:100%}
+.collection-layout:has(.ws-bar) main :is(.audio-heading,.plan-title,.archive-head,.design-hero,.biz-maker-head,.biz-head,.inv-title){margin:12px 0 20px}
+.collection-layout:has(.ws-bar) main:is(.planning-page,.archive-page,.audio-page,.tempo-page,.stereo-audit-page,.quiet-audit-page,.peak-audit-page,.design-studio){padding-block-start:4px}
+.collection-layout:has(.ws-bar) main:is(.audio-page,.tempo-page,.stereo-audit-page,.quiet-audit-page,.peak-audit-page) :is(audio,video){width:100%;accent-color:var(--section-ink)}
+.collection-layout:has(.ws-bar) .audio-panel .audio-waveform{background:var(--sheet);border-radius:12px;padding:6px}
+.collection-layout:has(.ws-bar) main :is(.audio-panel,.tempo-panel,.quiet-audit-panel,.peak-audit-panel,.stereo-audit-panel):last-child{background:linear-gradient(155deg,var(--sheet),var(--card) 76%)}
+.collection-layout:has(.ws-bar) .image-desk .iw-stage,.collection-layout:has(.ws-bar) :is(.printable-paper-stage,.design-preview,.sprite-preview,.visual-preview,.fun-preview,.iw-empty){
+ background-color:var(--sheet);background-image:radial-gradient(color-mix(in srgb,var(--section-ink) 12%,transparent) 1px,transparent 1.2px);background-size:18px 18px
+}
+.collection-layout:has(.ws-bar) .iw-panel{box-shadow:-5px 0 22px #211a4709;border-color:var(--panel-line)}
+.collection-layout:has(.ws-bar) .iw-stage .iv-toolbar{overflow:auto;max-width:calc(100% - 16px);border-radius:14px;border:1px solid var(--panel-line);box-shadow:var(--paper-lift)}
+.collection-layout:has(.ws-bar) .iw-stage .iv-toolbar>*{flex:none}
+.iv-thirds{position:absolute;pointer-events:none;background:linear-gradient(90deg,transparent calc(100% - 2px),#0006 calc(100% - 2px),#fffe calc(100% - 1px)),linear-gradient(0deg,transparent calc(100% - 2px),#0006 calc(100% - 2px),#fffe calc(100% - 1px));background-size:33.333333% 33.333333%}
+@media(max-width:650px){
+ .ws-bar{gap:4px;padding-top:4px}
+ .ws-bar>button{width:44px;flex:none;padding:0}
+ .ws-bar>button span{display:none}
+ .ws-bar>a{padding-right:3px}
+ .collection-layout:has(.ws-bar) main :is(.audio-heading,.plan-title,.archive-head,.design-hero,.biz-maker-head,.biz-head,.inv-title){margin-block:6px 14px}
+}
+@media(min-width:1000px){
+ .site-frame:has(.sci-wide-page) .ws-bar{height:0;padding:0 24px;position:relative;top:24px;justify-content:flex-end;pointer-events:none}
+ .site-frame:has(.sci-wide-page) .ws-bar>*{pointer-events:auto}
+ .site-frame:has(.sci-wide-page) .ws-bar>a{display:none}
+ .site-frame:has(.sci-wide-page) .sci-head{padding-right:354px}
+}
+@media print{.ws-bar{display:none!important}}
+.collection-layout .planning-page .planning-result{background:linear-gradient(150deg,var(--sheet),var(--card) 85%)}
+.planning-result .planning-value,.planning-result .planning-live{color:var(--section-ink)}
+.planning-page .plan-scenarios{margin:10px 0 14px;display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.plan-compare{display:grid;grid-template-columns:1fr 1fr;gap:10px;width:100%;font-variant-numeric:tabular-nums}
+.plan-compare>div{display:grid;gap:4px;padding:12px;min-width:0;background:var(--card);border:1px solid var(--panel-line);border-radius:13px;overflow-wrap:anywhere}
+.plan-compare>div:last-child{background:var(--sheet);border-color:var(--section-ink)}
+.plan-compare span{font-size:.82rem;color:var(--muted)}
+.plan-scenarios details{width:100%}
+.plan-scenarios summary{line-height:44px;cursor:pointer;font-weight:620}
+.plan-scenarios table{width:100%;table-layout:fixed;border-collapse:collapse;font-size:.875rem}
+.plan-scenarios :is(td,th){text-align:left;padding:8px;overflow-wrap:anywhere;border-bottom:1px solid var(--panel-line)}
+.plan-scenarios mark{background:var(--sheet);font-weight:700;color:var(--section-ink)}
+.media-preview-settings,.media-preview-settings label,.archive-page .archive-list .zip-order,.zip-find{display:flex;flex-wrap:wrap;align-items:center;gap:6px;font-size:.86rem;font-weight:600}
+.media-preview-settings{margin:10px 0}
+.media-preview-settings :is(button,select),.zip-find input,.archive-page .zip-order button{display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:44px;min-width:44px;background:var(--card);color:var(--foreground);border:1px solid var(--panel-line);padding:7px 10px;border-radius:11px;font:inherit;cursor:pointer}
+.media-preview-settings button[aria-pressed=true]{border-color:var(--section-ink);background:var(--sheet);color:var(--section-ink)}
+.archive-page .archive-list .zip-order{flex:0 0 auto;gap:3px}
+.archive-page .zip-order button:disabled{opacity:.38;cursor:default}
+.zip-find{margin:14px 0;gap:12px}
+.zip-find input{flex:1;min-width:140px;max-width:100%;cursor:text;font-size:1rem}
+@media(max-width:580px){
+ .archive-page .archive-list li:has(.zip-order){flex-wrap:wrap}
+ .archive-page .archive-list .zip-order{width:100%;justify-content:flex-end}
+}
+.print-history{display:flex;flex-wrap:wrap;gap:7px;margin:0 0 10px}
+.print-history button{padding:8px 12px;color:var(--foreground);background:var(--card);min-height:44px;border:1px solid var(--border);border-radius:11px;font:inherit;font-size:.9rem;font-weight:600;cursor:pointer}
+.print-history button:disabled{opacity:.55;cursor:default}

@@ -1,6 +1,6 @@
 "use client";
 import { useEffect, useRef, useState, type PointerEvent } from "react";
-import { Minus, Plus, Scan, Move, Image as ImageIcon } from "lucide-react";
+import { Minus, Plus, Grid3X3, Scan, Move, Image as ImageIcon } from "lucide-react";
 import type { Rect } from "@/lib/image-lab";
 type Point = { x: number; y: number };
 type Props = {
@@ -39,6 +39,7 @@ export function ImageViewport({
     [zoom, setZoom] = useState<number | null>(null),
     [pan, setPan] = useState({ x: 0, y: 0 }),
     [hand, setHand] = useState(false),
+    [thirds, setThirds] = useState(false),
     [checker, setChecker] = useState(true),
     [space, setSpace] = useState(false);
   const pointers = useRef(new Map<number, Point>()),
@@ -343,6 +344,7 @@ export function ImageViewport({
             style={{ width: iw * scale, height: ih * scale, left, top }}
             aria-label={label}
           />
+          {thirds && <div aria-hidden="true" className="iv-thirds" style={{width:iw*scale,height:ih*scale,left,top}}/>}
           {rect && onRect && (
             <div
               className="iv-selection"
@@ -416,6 +418,9 @@ export function ImageViewport({
             onClick={() => setHand(!hand)}
           >
             <Move size={16} />
+          </button>
+          <button type="button" aria-label="Rule of thirds grid" title="Rule of thirds grid" aria-pressed={thirds} onClick={()=>setThirds(!thirds)}>
+            <Grid3X3 size={16}/>
           </button>
           <button
             aria-label="Toggle transparency background"

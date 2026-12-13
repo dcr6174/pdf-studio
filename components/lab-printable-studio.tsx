@@ -22,6 +22,7 @@ async function readPhoto(file:File,signal:AbortSignal):Promise<Picture>{
 export function LabPrintableStudio({mode}:{mode:PrintableMode}){
   const tool=printableTools.find(t=>t.slug===mode)!;
   const [settings,setSettings]=useState(()=>({...defaultPrintableSettings(),title:mode==='custom-bingo'?'Good Times Bingo':'Small things, big memories'})),[pictures,setPictures]=useState<Picture[]>([]),[result,setResult]=useState<PrintResult>(),[sheet,setSheet]=useState(0),[busy,setBusy]=useState(false),[status,setStatus]=useState(''),[error,setError]=useState(''),[stale,setStale]=useState(false),[success,setSuccess]=useState(false),[mobileTab,setMobileTab]=useState<'design'|'preview'>('design'),[zoom,setZoom]=useState('fit');
+  const [undo,setUndo]=useState<PrintableSettings>(),[redo,setRedo]=useState<PrintableSettings>();
   const [pdfRange,setPdfRange]=useState('1-8'),[sourcePages,setSourcePages]=useState<{page:number;text:string}[]>([]),[sourceIndex,setSourceIndex]=useState(0),[selectedCard,setSelectedCard]=useState(0);
   const preview=useRef<HTMLCanvasElement>(null),sourceText=useRef<HTMLTextAreaElement>(null),job=useRef<AbortController|null>(null),assets=useRef<Picture[]>([]),output=useRef<PrintResult|undefined>(undefined),dirty=useRef(false);
   const isText=mode==='custom-bingo'||mode==='printable-flashcards',maxImages=mode==='mini-zine-maker'?8:mode==='photo-booth-strips'?4:1;
@@ -29,7 +30,13 @@ export function LabPrintableStudio({mode}:{mode:PrintableMode}){
   useEffect(()=>{output.current=result;},[result]);
   useEffect(()=>{const warn=(e:BeforeUnloadEvent)=>{if(dirty.current){e.preventDefault();e.returnValue='';}};window.addEventListener('beforeunload',warn);return()=>{job.current?.abort();freePictures(assets.current);output.current?.sheets.forEach(s=>{s.canvas.width=0;s.canvas.height=0;});window.removeEventListener('beforeunload',warn);};},[]);
   useEffect(()=>{const target=preview.current,current=result?.sheets[sheet];if(!target||!current)return;target.width=current.canvas.width;target.height=current.canvas.height;target.getContext('2d')!.drawImage(current.canvas,0,0);},[result,sheet,mobileTab]);
-  const change=<K extends keyof PrintableSettings>(key:K,value:PrintableSettings[K])=>{setSettings(s=>({...s,[key]:value}));setStale(true);setSuccess(false);dirty.current=true;};
+  const change=<K extends keyof PrintableSettings>(key:K,value:PrintableSettings[K])=>{setUndo(settings);setRedo(undefined);setSettings(s=>({...s,[key]:value}));setStale(true);setSuccess(false);dirty.current=true;};
+  function restore(target:PrintableSettings|undefined,back:boolean){
+    if(!target)return;
+    setUndo(back?undefined:settings);setRedo(back?settings:undefined);
+    setSettings(target);setSelectedCard(i=>Math.max(0,Math.min(target.cards.length-1,i)));
+    setStale(true);setSuccess(false);dirty.current=true;
+  }
   function changePictures(next:Picture[]){setPictures(next);assets.current=next;setStale(true);setSuccess(false);dirty.current=true;}
   async function perform(action:(signal:AbortSignal)=>Promise<void>){if(job.current)return;const controller=new AbortController();job.current=controller;setBusy(true);setError('');setSuccess(false);try{await action(controller.signal);}catch(e){if(controller.signal.aborted||cancelError(e))setStatus('Cancelled. Your previous work is still here.');else{setError(e instanceof Error?e.message:'Something went wrong. Try again.');setStatus('');}}finally{if(job.current===controller){job.current=null;setBusy(false);}}}
   async function upload(files:FileList|null){if(!files?.length)return;const list=Array.from(files);await perform(async signal=>{
@@ -63,6 +70,10 @@ export function LabPrintableStudio({mode}:{mode:PrintableMode}){
     {error&&<div className="printable-error" role="alert"><span>{error}</span><button aria-label="Dismiss error" onClick={()=>setError('')}><X size={18}/></button></div>}
     <div className="printable-layout" data-panel={mobileTab}>
       <aside className="printable-controls" aria-label="Design controls"><fieldset disabled={busy}>
+        <div className="print-history" role="group" aria-label="Design history">
+          <button type="button" onClick={()=>restore(undo,true)} disabled={!undo}>Undo setting</button>
+          <button type="button" onClick={()=>restore(redo,false)} disabled={!redo}>Redo</button>
+        </div>
         {!isText&&<section className="printable-control-section"><h2><Camera size={18}/>Your {mode==='mini-zine-maker'?'pages':'photos'}</h2><label className="printable-drop" onDragOver={e=>e.preventDefault()} onDrop={e=>{e.preventDefault();if(!busy)void upload(e.dataTransfer.files);}}><ImagePlus size={24}/><strong>{pictures.length?'Add or replace images':'Choose images'}</strong><span>{mode==='mini-zine-maker'?'Eight images or an eight-page PDF selection':'PNG, JPG or WebP'}</span><input aria-label="Choose images" type="file" multiple={maxImages>1} accept={mode==='mini-zine-maker'?'.png,.jpg,.jpeg,.webp,.pdf':'.png,.jpg,.jpeg,.webp'} onChange={e=>{void upload(e.target.files);e.target.value='';}}/></label>{mode==='mini-zine-maker'&&<Field label="PDF pages to import"><input value={pdfRange} onChange={e=>setPdfRange(e.target.value)} placeholder="1-8"/><small>Choose eight consecutive pages before opening a PDF.</small></Field>}<button className="printable-example" onClick={()=>void example()}>Try example artwork</button>
           {!!pictures.length&&<ol className="printable-photos">{pictures.map((p,i)=><li key={p.id}><Image src={p.url} alt={p.name} width={52} height={64}/><span><b>{mode==='mini-zine-maker'?(i===0?'Cover':`Page ${i+1}`):`Photo ${i+1}`}</b><small title={p.name}>{p.name}</small></span><div><button aria-label={`Move image ${i+1} earlier`} disabled={i===0} onClick={()=>movePicture(i,-1)}><ArrowUp size={16}/></button><button aria-label={`Move image ${i+1} later`} disabled={i===pictures.length-1} onClick={()=>movePicture(i,1)}><ArrowDown size={16}/></button><button aria-label={`Remove image ${i+1}`} onClick={()=>{freePictures([p]);changePictures(pictures.filter((_,j)=>j!==i));}}><Trash2 size={16}/></button></div></li>)}</ol>}
         </section>}

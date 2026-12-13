@@ -2,7 +2,7 @@
 
 import {StudioGlyph} from '@/components/studio-glyph';
 import {useEffect,useRef,useState} from 'react';
-import {Archive,Download,FilePlus2,Folder,LockKeyhole} from 'lucide-react';
+import {Archive,ArrowUp,ArrowDown,X,Download,FilePlus2,Folder,LockKeyhole} from 'lucide-react';
 import Link from '@/components/browser-link';
 import {archiveLimits,archiveTools,type ArchiveSlug} from '@/lib/archive-tools';
 import type {ZipContents,ZipEntry} from '@/lib/local-archive';
@@ -28,6 +28,14 @@ export function ArchiveWorkspace({slug}:{slug:ArchiveSlug}){
  const [error,setError]=useState(''),[status,setStatus]=useState(''),[prefix,setPrefix]=useState('document'),[start,setStart]=useState('1');
  const picker=useRef<HTMLInputElement>(null),revision=useRef(0);
  useEffect(()=>()=>{revision.current++;},[]);
+ const [filter,setFilter]=useState('');
+ const entries=zip?.entries.filter(entry=>entry.name.toLowerCase().includes(filter.trim().toLowerCase()))??[];
+ function editList(index:number,by:number){
+  const next=[...files];
+  const [item]=next.splice(index,1);
+  if(by)next.splice(index+by,0,item);
+  setFiles(next);setError('');setStatus('');
+ }
  const total=files.reduce((sum,f)=>sum+f.size,0);
  const seq=Number(start);
  const width=Math.max(2,String(seq+files.length-1).length);
@@ -35,7 +43,7 @@ export function ArchiveWorkspace({slug}:{slug:ArchiveSlug}){
  async function choose(list:File[]){
   if(!list.length||busy)return;
   const current=++revision.current;
-  setError('');setStatus('');setZip(null);setFiles([]);
+  setError('');setStatus('');setZip(null);setFiles([]);setFilter('');
   if(browse){
    if(list.length!==1){setError('Choose one ZIP file.');return;}
    setBusy(true);
@@ -85,14 +93,20 @@ export function ArchiveWorkspace({slug}:{slug:ArchiveSlug}){
    </fieldset>}
    <ul className="archive-list">{files.map((file,i)=>{
     const dot=file.name.lastIndexOf('.'),ext=dot>0?file.name.slice(dot):'';
-    return <li key={i}><Archive size={18} aria-hidden="true"/><div><strong>{file.name}</strong>{rename&&start&&seq>=1&&seq<=999999&&Number.isInteger(seq)&&<small>{prefix.trim()}-{String(seq+i).padStart(width,'0')}{ext}</small>}</div><span>{fmt(file.size)}</span></li>;
+    return <li key={i}><Archive size={18} aria-hidden="true"/><div><strong>{file.name}</strong>{rename&&start&&seq>=1&&seq<=999999&&Number.isInteger(seq)&&<small>{prefix.trim()}-{String(seq+i).padStart(width,'0')}{ext}</small>}</div><span>{fmt(file.size)}</span>
+     <div className="zip-order">
+      <button type="button" aria-label={'Move file '+(i+1)+' up'} disabled={busy||i===0} onClick={()=>editList(i,-1)}><ArrowUp size={16}/></button>
+      <button type="button" aria-label={'Move file '+(i+1)+' down'} disabled={busy||i===files.length-1} onClick={()=>editList(i,1)}><ArrowDown size={16}/></button>
+      <button type="button" aria-label={'Remove file '+(i+1)} disabled={busy} onClick={()=>editList(i,0)}><X size={16}/></button>
+     </div></li>;
    })}</ul>
    <button className="archive-primary" type="button" disabled={busy} onClick={()=>void run()}><Download size={18} aria-hidden="true"/>{busy?'Preparing…':rename?'Download renamed files':'Download ZIP'}</button>
   </section>}
   {zip&&<section className="archive-panel" aria-label="Archive contents">
    <div className="archive-panel-head"><h2>{zip.file.name}</h2><p>{zip.entries.length} entries</p></div>
    {!zip.entries.length&&<p>This ZIP is empty.</p>}
-   <ul className="archive-list">{zip.entries.map(entry=>{
+    {!!zip.entries.length&&<label className="zip-find">Find a file<input type="search" value={filter} placeholder="Name or folder" onChange={e=>setFilter(e.target.value)}/><span role="status">{entries.length} of {zip.entries.length}</span></label>}
+   <ul className="archive-list">{entries.map(entry=>{
     const issue=whyNot(entry),Icon=entry.directory?Folder:Archive;
     return <li key={entry.name}><Icon size={18} aria-hidden="true"/><div><strong>{entry.name}</strong><small>{issue||fmt(entry.size)}</small></div>{!issue&&<button type="button" className="archive-secondary" disabled={busy} onClick={()=>void run(entry)} aria-label={'Download '+entry.name}><Download size={16} aria-hidden="true"/> Download</button>}</li>;
    })}</ul>

@@ -1,5 +1,6 @@
 'use client';
 import {unavailableFile,chooseAgain} from '@/lib/local-file-read';
+import {PlaybackControls} from './playback-controls';
 import {StudioGlyph} from '@/components/studio-glyph';
 import {MediaField} from './media-field';
 import {useEffect,useRef,useState} from 'react';
@@ -19,6 +20,7 @@ const db=(value:number|null)=>value===null?'Silent':value.toFixed(2)+' dBFS';
 function Waveform({peaks}:{peaks:number[]}){return <svg className="audio-waveform" viewBox="0 0 256 72" role="img" aria-label="Audio waveform preview" preserveAspectRatio="none"><path d="M0 36H256" stroke="currentColor" opacity=".3"/>{peaks.map((p,i)=><rect key={i} x={i*4+.5} y={36-Math.max(1,p*34)} width={3} height={Math.max(2,p*68)} rx={1} fill="currentColor"/>)}</svg>;}
 
 export function AudioWorkspace({slug}:{slug:string}){
+ const original=useRef<HTMLAudioElement>(null),processed=useRef<HTMLAudioElement>(null);
  const tool=getAudioTool(slug);
  const [source,setSource]=useState<Loaded|null>(null),[output,setOutput]=useState<Output|null>(null);
  const [values,setValues]=useState<Record<string,string>>(()=>tool?defaultAudioValues(tool):{});
@@ -78,12 +80,12 @@ export function AudioWorkspace({slug}:{slug:string}){
     <input ref={input} type="file" hidden accept=".wav,audio/wav,audio/x-wav" onChange={e=>{void load(e.target.files?.[0]);e.target.value='';}}/>
     <button type="button" className="audio-drop" disabled={busy} onClick={()=>input.current?.click()} onDragOver={e=>e.preventDefault()} onDrop={e=>{e.preventDefault();void load(e.dataTransfer.files[0]);}}><UploadCloud size={28} aria-hidden="true"/><strong>{source?'Choose another WAV':'Choose or drop a WAV'}</strong><span>PCM 16-bit · mono or stereo · up to 32 MiB</span></button>
     <div className="audio-actions"><button type="button" disabled={busy} onClick={example}><FlaskConical size={16} aria-hidden="true"/> Try sample</button><button type="button" disabled={!source||busy} onClick={reset}>Clear</button></div>
-    {source&&<><p className="audio-filename"><FileAudio size={17} aria-hidden="true"/> {source.name}</p><Waveform peaks={source.info.peaks}/><audio key={source.url} controls preload="auto" src={source.url} aria-label="Original audio" onError={()=>setError("Audio preview could not load. Try reloading or another WAV file.")}/><a className="audio-original-download" href={source.url} download={source.name}>Download original WAV</a><p className="audio-meta">{source.info.seconds.toFixed(3)} s · {source.info.rate.toLocaleString()} Hz · {source.info.channels===1?'Mono':'Stereo'} · Peak {db(source.info.peakDb)}</p></>}
+    {source&&<><p className="audio-filename"><FileAudio size={17} aria-hidden="true"/> {source.name}</p><Waveform peaks={source.info.peaks}/><audio ref={original} key={source.url} controls preload="auto" src={source.url} aria-label="Original audio" onError={()=>setError("Audio preview could not load. Try reloading or another WAV file.")}/><PlaybackControls key={'play-'+source.url} player={original} other={processed} name="Original"/><a className="audio-original-download" href={source.url} download={source.name}>Download original WAV</a><p className="audio-meta">{source.info.seconds.toFixed(3)} s · {source.info.rate.toLocaleString()} Hz · {source.info.channels===1?'Mono':'Stereo'} · Peak {db(source.info.peakDb)}</p></>}
     <form onSubmit={e=>{e.preventDefault();void run();}}><div className="audio-fields">{tool.fields.map(f=><MediaField key={f.id} field={{...f,max:f.id==='frequency'&&source?Math.min(f.max,source.info.rate/2):f.max}} value={values[f.id]??''} numberStep="any" disabled={busy} onChange={value=>{clearOutput();setError('');setValues(v=>({...v,[f.id]:value}));}}/>)}</div>
     <button className="audio-primary" type="submit" disabled={!source||busy}>{busy?'Processing…':'Process audio'}</button>{busy&&<div className="audio-actions"><button type="button" onClick={cancel}>Cancel operation</button></div>}</form>
    </section>
    <section className="audio-panel audio-output" aria-busy={busy}><h2>02 · Result</h2>
-    {output?<><p className="audio-filename"><FileAudio size={17} aria-hidden="true"/> {output.name}</p><Waveform peaks={output.info.peaks}/><audio key={output.url} controls preload="auto" src={output.url} aria-label="Processed audio" onError={()=>setError("Result playback could not load. You can still download the WAV file.")}/><p className="audio-meta">{output.info.seconds.toFixed(3)} s · {output.info.rate.toLocaleString()} Hz · {output.info.channels===1?'Mono':'Stereo'} · Peak {db(output.info.peakDb)}</p>
+    {output?<><p className="audio-filename"><FileAudio size={17} aria-hidden="true"/> {output.name}</p><Waveform peaks={output.info.peaks}/><audio ref={processed} key={output.url} controls preload="auto" src={output.url} aria-label="Processed audio" onError={()=>setError("Result playback could not load. You can still download the WAV file.")}/><PlaybackControls key={'play-'+output.url} player={processed} other={original} name="Result"/><p className="audio-meta">{output.info.seconds.toFixed(3)} s · {output.info.rate.toLocaleString()} Hz · {output.info.channels===1?'Mono':'Stereo'} · Peak {db(output.info.peakDb)}</p>
     {output.clipped>0&&<p role="alert">Warning: {output.clipped.toLocaleString()} samples clipped. Adjust the settings to reduce distortion.</p>}{output.note&&<p>{output.note}</p>}
     <a className="audio-primary audio-download" href={output.url} download={output.name}><Download size={18} aria-hidden="true"/> Download WAV</a></>:<div className="audio-empty"><FileAudio size={36} aria-hidden="true"/><p>Your processed audio will appear here.</p></div>}
     {error&&<p role="alert" className="audio-error">{error}</p>}<p role="status">{notice}</p>

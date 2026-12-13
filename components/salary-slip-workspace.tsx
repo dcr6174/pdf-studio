@@ -1,5 +1,6 @@
 'use client';
 import {useState,useSyncExternalStore} from 'react';
+import {initialDesign} from './document-design';
 import {BusinessRecordWorkspace} from './business-record-workspace';
 import {nativeSaveToDownloads} from '@/lib/app-bridge';
 import {emptySalarySlip,payCurrencies,prepareSalarySlip,salarySample,type PayDraft} from '@/lib/salary-slip';
@@ -8,8 +9,10 @@ const subscribe=()=>()=>{};
 export function SalarySlipWorkspace(){
  const ready=useSyncExternalStore(subscribe,()=>true,()=>false);
  const [draft,setDraft]=useState(emptySalarySlip);
+ const [design,setDesign]=useState(initialDesign);
+ const [undo,setUndo]=useState<typeof draft|null>(null);
  const [error,setError]=useState(''),[busy,setBusy]=useState(false);
- const set=(key:keyof PayDraft,value:string)=>{setDraft(previous=>({...previous,[key]:value}));setError('');};
+ const set=(key:keyof PayDraft,value:string)=>{setUndo(null);setDraft(previous=>({...previous,[key]:value}));setError('');};
  let preview:ReturnType<typeof prepareSalarySlip>|null=null;
  let validHint='Complete the required fields to continue.';
  try{preview=prepareSalarySlip(draft);}catch(cause){if(cause instanceof Error)validHint=cause.message;}
@@ -22,7 +25,7 @@ export function SalarySlipWorkspace(){
    const {textToPDF}=await import('@/lib/text-document');
    const font=await fetch('/fonts/NotoSans-Regular.ttf');
    if(!font.ok)throw Error('The local document font could not load.');
-   const bytes=await textToPDF(slip.text,new Uint8Array(await font.arrayBuffer()),{size:11});
+   const bytes=await textToPDF(slip.text,new Uint8Array(await font.arrayBuffer()),{size:11,stationery:{...design,summary:'Net pay   '+slip.amount}});
    const blob=new Blob([new Uint8Array(bytes)],{type:'application/pdf'});
    if(await nativeSaveToDownloads(blob,slip.filename))return;
    const url=URL.createObjectURL(blob);
@@ -31,11 +34,12 @@ export function SalarySlipWorkspace(){
   }catch(cause){setError(cause instanceof Error?cause.message:'Could not export the payslip.');}
   finally{setBusy(false);}
  }
- return <BusinessRecordWorkspace ready={ready} busy={busy} error={error} validHint={validHint}
+ return <BusinessRecordWorkspace design={design} setDesign={setDesign}
+  onUndo={undo?()=>{setDraft(undo);setUndo(null);setError('');}:undefined} ready={ready} busy={busy} error={error} validHint={validHint}
   preview={preview?{text:preview.text,total:preview.amount}:null} totalLabel="Net pay"
   note="Earnings and deductions are entered by you. This does not calculate statutory payroll amounts, verify pay, or submit the document."
-  onSample={()=>{setDraft(salarySample);setError('');}}
-  onClear={()=>{setDraft(emptySalarySlip());setError('');}}
+  onSample={()=>{setUndo(draft);setDraft(salarySample);setError('');}}
+  onClear={()=>{setUndo(draft);setDraft(emptySalarySlip());setError('');}}
   onDownload={()=>void exportPdf()}>
    <fieldset disabled={busy}><legend>1. Choose the pay period</legend><div className="biz-grid">
     <label>Employer name<input value={draft.employer} maxLength={100} autoComplete="off" onChange={e=>set('employer',e.target.value)}/></label>
