@@ -1,9 +1,19 @@
 import './verify-expense-report.mjs';
 import assert from 'node:assert/strict';
 import {businessDocuments,prepareBusinessDocument,sampleBusinessDraft,freshBusinessDraft} from '../lib/business-documents.ts';
+import {issuerInitials,amountInWords,docDate,moneyText} from '../lib/business-doc.ts';
 const run=(slug,patch={})=>prepareBusinessDocument(slug,{...sampleBusinessDraft(slug),...patch});
 const flat=result=>JSON.stringify(result.doc);
 assert.equal(new Set(businessDocuments.map(d=>d.slug)).size,5);
+// Letterhead initials come only from a real two-word issuer name.
+assert.equal(issuerInitials('Lumen & Co. Design Studio'),'LC');
+assert.equal(issuerInitials('Brewline'),'');
+assert.equal(issuerInitials('  '),'');
+assert.equal(issuerInitials('& Co.'),'');
+// Shared formatting primitives.
+assert.equal(moneyText(10620000,'INR'),'₹1,06,200.00');
+assert.equal(amountInWords(2800000,'INR'),'Rupees Twenty-Eight Thousand only');
+assert.equal(docDate('2026-12-13'),'13 Dec 2026');
 assert.equal(run('invoice',{tax:'18'}).formattedTotal,'₹1,06,200.00');
 assert.equal(run('invoice',{tax:'50',taxMode:'single',lines:[{name:'Part',price:'0.01',quantity:'1'}]}).formattedTotal,'₹0.02');
 assert.equal(run('invoice',{tax:'99.99',taxMode:'single',lines:Array.from({length:20},()=>({name:'Part',price:'999999.99',quantity:'9999'}))}).total,Number((99999999n*9999n*20n*19999n+5000n)/10000n));

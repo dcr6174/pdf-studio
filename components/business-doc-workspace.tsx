@@ -6,7 +6,7 @@ import {StudioGlyph} from '@/components/studio-glyph';
 import {BusinessDocSheet} from './business-doc-sheet';
 import {inks,readLogo} from './document-brand';
 import {downloadLocal} from '@/lib/download-local';
-import {docStrings,type BusinessDoc} from '@/lib/business-doc';
+import {docStrings,issuerInitials,type BusinessDoc} from '@/lib/business-doc';
 import {blankLine,businessDocuments,freshBusinessDraft,prepareBusinessDocument,sampleBusinessDraft,currencies,taxModes,type BusinessDraft,type BusinessLine,type BusinessSlug} from '@/lib/business-documents';
 import {blankRentReceipt,prepareRentReceipt,rentCurrencies,rentSample,type RentDraft} from '@/lib/rent-receipt';
 import {emptySalarySlip,payCurrencies,prepareSalarySlip,salarySample,type PayDraft} from '@/lib/salary-slip';
@@ -32,6 +32,7 @@ type State=
  |{kind:'salary';draft:PayDraft}
  |{kind:'expense';draft:ExpenseDraft};
 
+const previewSourceName=(state:State)=>state.kind==='business'?state.draft.sender:state.kind==='rent'?state.draft.landlord:state.kind==='salary'?state.draft.employer:state.draft.preparedBy;
 const isBusiness=(slug:BusinessToolSlug):slug is BusinessSlug=>businessDocuments.some(item=>item.slug===slug);
 
 function initialState(slug:BusinessToolSlug):State{
@@ -70,6 +71,7 @@ export function BusinessDocWorkspace({slug}:{slug:BusinessToolSlug}){
  const editor=useRef<HTMLFormElement>(null);
  const previewRef=useRef<HTMLElement>(null);
 
+ const initialsAvailable=issuerInitials(previewSourceName(state))!=='';
  const preview=useMemo(()=>{try{return build(state,sample);}catch{return null;}},[state,sample]);
  const hint=useMemo(()=>{try{build(state,sample);return '';}catch(cause){return cause instanceof Error?cause.message:'';}},[state,sample]);
 
@@ -141,8 +143,8 @@ export function BusinessDocWorkspace({slug}:{slug:BusinessToolSlug}){
       }}/>
       <button type="button" className="biz-button" disabled={busy} onClick={()=>logoInput.current?.click()}>{design.logo?'Change logo':'Add logo'}</button>
       {design.logo&&<button type="button" className="biz-button" disabled={busy} aria-label="Remove logo" onClick={()=>setDesign({ink:design.ink,initials:design.initials})}><Trash2 size={16}/></button>}
-      <button type="button" className="biz-button biz-toggle" disabled={busy||Boolean(design.logo)} aria-pressed={design.initials!==false}
-       title={design.logo?'A logo replaces the initials tile':undefined}
+      <button type="button" className="biz-button biz-toggle" disabled={busy||Boolean(design.logo)||!initialsAvailable} aria-pressed={design.initials!==false}
+       title={design.logo?'A logo replaces the initials tile':!initialsAvailable?'Enter a business name with at least two words to show initials':undefined}
        onClick={()=>setDesign({...design,initials:design.initials===false})}>
        {design.initials!==false?<Check size={16}/>:<span className="biz-toggle-off" aria-hidden="true"/>}Show initials
       </button>

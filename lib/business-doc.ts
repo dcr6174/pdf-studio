@@ -124,12 +124,18 @@ export function amountInWords(minor: number, currency = 'INR') {
   return major + ' ' + words + tail + ' only';
 }
 
-/** Two initials for the letterhead tile, from the issuer name. */
+/**
+ * Two initials for the letterhead tile, but only from a real name: at least two
+ * words that each start with a letter or digit. Anything else returns '' so the
+ * document shows no tile rather than an invented mark.
+ */
 export function issuerInitials(name: string) {
-  const words = name.trim().split(/\s+/).filter(Boolean);
-  if (!words.length) return '·';
-  if (words.length === 1) return words[0].slice(0, 2).toUpperCase();
-  return (words[0][0] + words[1][0]).toUpperCase();
+  const letters = name.trim().split(/\s+/).map(word => {
+    const match = /[\p{L}\p{N}]/u.exec(word);
+    return match ? match[0] : '';
+  }).filter(Boolean);
+  if (letters.length < 2) return '';
+  return (letters[0] + letters[1]).toUpperCase();
 }
 
 const taxLine = /^(gstin|gst\s*(no|in)?|pan|cin|tax\s*id|vat|tin|abn|uen)\b/i;

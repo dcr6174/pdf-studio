@@ -159,10 +159,10 @@ export async function businessDocPDF(doc: BusinessDoc, design: {ink: string; log
       /* a logo that cannot be embedded falls back to the initials tile */
     }
   }
-  const showTile = Boolean(design.logo) || design.initials !== false;
+  const initials = issuerInitials(doc.issuer.name);
+  const showTile = Boolean(design.logo) || (design.initials !== false && Boolean(initials));
   if (!design.logo && showTile) {
     roundRect(M + 14, M + 16, 44, 44, 10, white);
-    const initials = (doc.issuer.name || '·').split(/\s+/).filter(Boolean).slice(0, 2).map(word => word[0]).join('').toUpperCase() || '·';
     text(initials, M + 36, M + 28, {size: 15, weight: 'bold', color: accent, align: 'center'});
   }
   const issuerLeft = showTile ? M + 70 : M + 16;
