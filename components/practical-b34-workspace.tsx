@@ -1,4 +1,5 @@
 'use client';
+import {StudioGlyph} from './studio-glyph';
 import {useEffect,useRef,useState,useSyncExternalStore,type FormEvent} from 'react';
 import {embedSnippet,prompterOffset,prompterPlan,staffPlan,type PracticalB34Slug} from '@/lib/practical-b34';
 import './practical-b34.css';
@@ -142,7 +143,7 @@ function Embed(){
 export function PracticalB34Workspace({slug,title,description}:{slug:PracticalB34Slug;title:string;description:string}){
  const ready=useSyncExternalStore(subscribeToHydration,hydrated,serverRender);
  return <section className="everyday-shell practical-b34" aria-busy={!ready}>
-  <header><h1>{title}</h1><p>{description}</p><p>Runs on this device. Your entries are not uploaded.</p></header>
+  <header><h1><StudioGlyph id={slug} size={38}/>{title}</h1><p>{description}</p><p>Runs on this device. Your entries are not uploaded.</p></header>
   <fieldset className="p34-controls" disabled={!ready}>{slug==='local-teleprompter'?<Prompter/>:slug==='music-manuscript-pdf'?<Staff/>:<Embed/>}</fieldset>
  </section>;
 }

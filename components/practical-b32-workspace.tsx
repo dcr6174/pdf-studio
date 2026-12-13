@@ -1,4 +1,5 @@
 'use client';
+import {StudioGlyph} from './studio-glyph';
 import {useEffect,useId,useRef,useState,type FormEvent} from 'react';
 import {contrastB32,polygonB32,polygonSample,timelineAtB32,timelineB32,timelineSample,transformB32} from '@/lib/practical-b32';
 import './practical-b31.css';
@@ -52,7 +53,7 @@ export function PracticalB32Workspace({slug,title,description}:{slug:string;titl
  const state=result?.kind==='timeline'?timelineAtB32(result.data.stops,position):null;
  function input(k:keyof Data,name:string,length:number){return <label htmlFor={id+k}>{name}<input id={id+k} aria-label={name} type="text" maxLength={length} spellCheck={false} autoComplete="off" value={fields[k]} onChange={e=>edit(k,e.target.value)}/></label>;}
  return <section className="everyday-shell practical-b31 practical-b32">
-  <header><h1>{title}</h1><p>{description}</p><p>Runs on this device. Your entries are not uploaded.</p></header>
+  <header><h1><StudioGlyph id={slug} size={38}/>{title}</h1><p>{description}</p><p>Runs on this device. Your entries are not uploaded.</p></header>
   <form onSubmit={submit}>
    {kind!=='contrast'&&<label htmlFor={id+'text'}>{kind==='timeline'?'Keyframe rows':'Polygon vertices'}<textarea id={id+'text'} aria-label={kind==='timeline'?'Keyframe rows':'Polygon vertices'} rows={6} maxLength={4096} spellCheck={false} value={fields.text} onChange={e=>edit('text',e.target.value)}/></label>}
    <div className="p31-fields">{kind==='timeline'?input('duration','Duration (ms)',8):kind==='contrast'?<>{input('foreground','Foreground (#RRGGBBAA)',9)}{input('backdrop','First backdrop (#RRGGBB)',7)}{input('second','Second backdrop (optional)',7)}</>:null}</div>

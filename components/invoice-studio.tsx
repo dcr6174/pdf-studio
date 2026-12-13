@@ -1,4 +1,5 @@
 'use client';
+import {StudioGlyph} from './studio-glyph';
 import {useEffect,useRef,useState,type CSSProperties} from 'react';
 import {ArrowLeft,ArrowUpRight,Check,Copy,Download,FlaskConical,ImagePlus,LockKeyhole,Plus,RotateCcw,Trash2,Undo2} from 'lucide-react';
 import Link from './browser-link';
@@ -96,7 +97,7 @@ export function InvoiceStudio(){
  }
  return <main className="inv-studio" style={{'--inv-ink':ink} as CSSProperties}>
   <div className="inv-trail"><Link href="/business"><ArrowLeft size={16}/>Business documents</Link><span><LockKeyhole size={14}/>On your device</span></div>
-  <header className="inv-title"><div><h1>Invoice generator</h1><p>Create an itemized invoice and download it as a PDF.</p></div>
+  <header className="inv-title"><div><h1><StudioGlyph id="invoice" category="business" size={44}/>Invoice generator</h1><p>Create an itemized invoice and download it as a PDF.</p></div>
    <div className="inv-tools">
     <button type="button" disabled={busy} onClick={()=>replace({...initial(),draft:sampleBusinessDraft()})}><FlaskConical size={16}/>Try sample</button>
     <button type="button" disabled={busy} onClick={()=>replace(initial())}><RotateCcw size={16}/>Clear</button>

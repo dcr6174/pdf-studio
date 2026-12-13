@@ -1,4 +1,5 @@
 'use client';
+import {StudioGlyph} from './studio-glyph';
 import {useId,useState,type FormEvent} from 'react';
 import {columns31,figures31,layout31,segment31} from '@/lib/practical-b31';
 import './practical-b31.css';
@@ -54,7 +55,7 @@ export function PracticalB31Workspace({slug,title,description}:{slug:string;titl
  const cols=result?.kind==='layout'?columns31(result.value.rules,width):1;
  const format=(p:{x:string;y:string})=>`(${p.x}, ${p.y})`;
  return <section className="everyday-shell practical-b31">
-  <header><h1>{title}</h1><p>{description}</p><p>Runs on this device. Your entries are not uploaded.</p></header>
+  <header><h1><StudioGlyph id={slug} size={38}/>{title}</h1><p>{description}</p><p>Runs on this device. Your entries are not uploaded.</p></header>
   <form onSubmit={submit}>
    <div className="p31-fields">{fields[kind].map(([key,label])=><label key={key} htmlFor={id+key}>{label}
     <input id={id+key} spellCheck={false} autoComplete="off" type="text" inputMode={key==='number'?'text':kind==='segment'?'decimal':'numeric'} maxLength={key==='number'?96:12} value={entries[key]??''} onChange={e=>{const value=e.target.value;setEntries(v=>({...v,[key]:value}));setResult(null);setError('');}}/>

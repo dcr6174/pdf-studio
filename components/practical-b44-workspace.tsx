@@ -1,4 +1,5 @@
 'use client';
+import {StudioGlyph} from './studio-glyph';
 import {useEffect,useId,useState} from 'react';
 import {calibrateRuler,flexAlign,flexDirections,flexJustify,flexLayout,flexWraps,postFold,rulerDistance,rulerScale,type PracticalB44Slug} from '@/lib/practical-b44';
 import {practicalB44Samples} from '@/lib/practical-b44-samples';
@@ -63,7 +64,7 @@ export function PracticalB44Workspace({slug,title,description}:{slug:PracticalB4
  const select=(key:Key,label:string,values:readonly string[])=><div><label htmlFor={id+key}>{label}</label><select id={id+key} value={fields[key]} onChange={e=>edit(key,e.target.value)}><option value="">Choose…</option>{values.map(v=><option key={v} value={v}>{v}</option>)}</select></div>;
  const bar=(name:string,raw:string)=><div className="p44-ruler-scroll" aria-label={name+' ruler'} tabIndex={0}><div className="p44-ruler-bar" style={{width:rulerWidth(raw)}} aria-hidden="true"/></div>;
  return <section className="p26 p44" data-layout={flex?'flex':ruler?'ruler':'post'} aria-labelledby={id+'title'}>
-  <header><p>ON YOUR DEVICE</p><h1 id={id+'title'}>{title}</h1><p>{description}</p></header>
+  <header><p>ON YOUR DEVICE</p><h1 id={id+'title'}><StudioGlyph id={slug} size={38}/>{title}</h1><p>{description}</p></header>
   <fieldset aria-label={title} disabled={!ready}>
    <form className="p26-stack" onSubmit={e=>{e.preventDefault();run();}}>
     <div className="p26-actions p44-samples" role="group" aria-label="Try a sample">{practicalB44Samples[slug].map(({name,...values})=><button type="button" key={name} onClick={()=>{clear();setFields({...blank,...values});}}>{name}</button>)}</div>

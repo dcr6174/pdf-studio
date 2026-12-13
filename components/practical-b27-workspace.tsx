@@ -1,4 +1,5 @@
 'use client';
+import {StudioGlyph} from './studio-glyph';
 import {useEffect,useState} from 'react';
 import {cronPreview,elapsedWatch,formatWatch,isPracticalB27,lapsCsv,newWatch,spacingCss,spacingScale,tickWatch} from '@/lib/practical-b27';
 import './practical-b26.css';
@@ -69,5 +70,5 @@ export function PracticalB27Workspace({slug,title,description}:{slug:string;titl
  const [ready,setReady]=useState(false);
  useEffect(()=>{const frame=requestAnimationFrame(()=>setReady(true));return()=>cancelAnimationFrame(frame);},[]);
  if(!isPracticalB27(slug))return null;
- return <section className="p26"><header><p>ON YOUR DEVICE</p><h1>{title}</h1><p>{description}</p></header><fieldset aria-label={title} disabled={!ready}>{slug==='cron-expression-preview'?<Cron/>:slug==='lap-stopwatch'?<Watch/>:<Scale/>}</fieldset></section>;
+ return <section className="p26"><header><p>ON YOUR DEVICE</p><h1><StudioGlyph id={slug} size={38}/>{title}</h1><p>{description}</p></header><fieldset aria-label={title} disabled={!ready}>{slug==='cron-expression-preview'?<Cron/>:slug==='lap-stopwatch'?<Watch/>:<Scale/>}</fieldset></section>;
 }

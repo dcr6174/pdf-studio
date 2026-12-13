@@ -1,68 +1,35 @@
-import {PracticalB44Workspace} from '@/components/practical-b44-workspace';
 import {isPracticalB44} from '@/lib/practical-b44';
-import {PracticalB43Workspace} from '@/components/practical-b43-workspace';
 import {isPracticalB43} from '@/lib/practical-b43';
-import {PracticalB42Workspace} from '@/components/practical-b42-workspace';
 import {isPracticalB42} from '@/lib/practical-b42';
-import {PracticalB41Workspace} from '@/components/practical-b41-workspace';
 import {isPracticalB41} from '@/lib/practical-b41';
-import {PracticalB40Workspace} from '@/components/practical-b40-workspace';
 import {isPracticalB40} from '@/lib/practical-b40';
-import {PracticalB39Workspace} from '@/components/practical-b39-workspace';
 import {isPracticalB39} from '@/lib/practical-b39';
-import {PracticalB38Workspace} from '@/components/practical-b38-workspace';
 import {isPracticalB38} from '@/lib/practical-b38';
-import {PracticalB37Workspace} from '@/components/practical-b37-workspace';
 import {isPracticalB37} from '@/lib/practical-b37';
-import {PracticalB36Workspace} from '@/components/practical-b36-workspace';
 import {isPracticalB36} from '@/lib/practical-b36';
-import {PracticalB35Workspace} from '@/components/practical-b35-workspace';
 import {isPracticalB35} from '@/lib/practical-b35';
-import {PracticalB34Workspace} from '@/components/practical-b34-workspace';
 import {isPracticalB34} from '@/lib/practical-b34';
-import {StereoTonePair} from '@/components/stereo-tone-pair';
-import {DataB33Workspace} from '@/components/data-b33-workspace';
 import {isDataB33} from '@/lib/data-b33';
-import {PracticalB33Workspace} from '@/components/practical-b33-workspace';
 import {isPracticalB33} from '@/lib/practical-b33';
-import {DataB32Workspace} from '@/components/data-b32-workspace';
 import {isDataB32} from '@/lib/data-b32';
-import {PracticalB32Workspace} from '@/components/practical-b32-workspace';
 import {isPracticalB32} from '@/lib/practical-b32';
-import {DataB31Workspace} from '@/components/data-b31-workspace';
 import {isDataB31} from '@/lib/data-b31';
-import {PracticalB31Workspace} from '@/components/practical-b31-workspace';
 import {isPracticalB31} from '@/lib/practical-b31';
-import {PracticalB30Workspace} from '@/components/practical-b30-workspace';
 import {isPracticalB30} from '@/lib/practical-b30';
-import {DataB30Workspace} from '@/components/data-b30-workspace';
 import {isDataB30} from '@/lib/data-b30';
-import {DataB29Workspace} from '@/components/data-b29-workspace';
 import {isDataB29} from '@/lib/data-b29';
-import {PracticalB29Workspace} from '@/components/practical-b29-workspace';
 import {isPracticalB29} from '@/lib/practical-b29';
-import {DataB28Workspace} from '@/components/data-b28-workspace';
 import {isDataB28} from '@/lib/data-b28';
-import {PracticalB28Workspace} from '@/components/practical-b28-workspace';
 import {isPracticalB28} from '@/lib/practical-b28';
-import {PracticalB27Workspace} from '@/components/practical-b27-workspace';
 import {isPracticalB27} from '@/lib/practical-b27';
-import {PomodoroB26Workspace} from '@/components/pomodoro-b26-workspace';
-import {PracticalB26Workspace} from '@/components/practical-b26-workspace';
 import {isPracticalB26} from '@/lib/practical-b26';
-import {InteractiveB25Workspace} from '@/components/interactive-b25-workspace';
 import {isInteractiveB25} from '@/lib/interactive-b25';
 import {SiteFrame} from '@/components/site-frame';
 import {pageMeta} from '@/lib/page-meta';
-import {everydayTools,getEverydayTool} from '@/lib/everyday-tools';
+import {everydayTools,getEverydayTool,isConversionCategory} from '@/lib/everyday-tools';
 import {fileTools,getFileTool} from '@/lib/file-tools';
-import {FileUtilityWorkspace} from '@/components/file-utility-workspace';
-import {EverydayWorkspace} from '@/components/everyday-workspace';
-import {DesignB23Workspace} from '@/components/design-b23-workspace';
 import {isDesignB23} from '@/lib/design-b23';
-import {RasterGeneratorWorkspace} from '@/components/raster-generator-b23';
 import {isRasterGenerator} from '@/lib/raster-generator-b23';
-import {EducationB24Workspace} from '@/components/education-b24-workspace';
 import {isEducationB24} from '@/lib/education-b24';
 import {UtilityNotes} from '@/components/utility-notes';
 import {notFound} from 'next/navigation';
@@ -79,4 +46,156 @@ function utilityDescription(title:string,description:string){
 }
 export function generateStaticParams(){return [...everydayTools,...fileTools].map(t=>({slug:t.slug}));}
 export async function generateMetadata({params}:{params:Promise<{slug:string}>}){const {slug}=await params;const t=getEverydayTool(slug)??getFileTool(slug);return t?pageMeta('/utilities/'+slug,t.title+' — free online',utilityDescription(t.title,t.description)):{};}
-export default async function UtilityPage({params}:{params:Promise<{slug:string}>}){const {slug}=await params;const fileTool=getFileTool(slug);const tool=getEverydayTool(slug);if(!tool&&!fileTool)notFound();return <SiteFrame><main className="everyday-page">{isPracticalB44(slug)?<PracticalB44Workspace key={slug} slug={slug} title={tool!.title} description={tool!.description}/>:isPracticalB43(slug)?<PracticalB43Workspace key={slug} slug={slug} title={tool!.title} description={tool!.description}/>:isPracticalB42(slug)?<PracticalB42Workspace key={slug} slug={slug} title={tool!.title} description={tool!.description}/>:isPracticalB41(slug)?<PracticalB41Workspace key={slug} slug={slug} title={tool!.title} description={tool!.description}/>:isPracticalB40(slug)?<PracticalB40Workspace key={slug} slug={slug} title={tool!.title} description={tool!.description}/>:isPracticalB39(slug)?<PracticalB39Workspace key={slug} slug={slug} title={tool!.title} description={tool!.description}/>:isPracticalB38(slug)?<PracticalB38Workspace key={slug} slug={slug} title={tool!.title} description={tool!.description}/>:isPracticalB37(slug)?<PracticalB37Workspace key={slug} slug={slug} title={tool!.title} description={tool!.description}/>:isPracticalB36(slug)?<PracticalB36Workspace key={slug} slug={slug} title={tool!.title} description={tool!.description}/>:isPracticalB35(slug)?<PracticalB35Workspace key={slug} slug={slug} title={tool!.title} description={tool!.description}/>:slug==='stereo-tone-pair'?<StereoTonePair key={slug} title={tool!.title} description={tool!.description}/>:isPracticalB34(slug)?<PracticalB34Workspace key={slug} slug={slug} title={tool!.title} description={tool!.description}/>:isDataB33(slug)?<DataB33Workspace key={slug} slug={slug} title={tool!.title} description={tool!.description}/>:isPracticalB33(slug)?<PracticalB33Workspace key={slug} slug={slug} title={tool!.title} description={tool!.description}/>:isDataB32(slug)?<DataB32Workspace key={slug} slug={slug} title={tool!.title} description={tool!.description}/>:isPracticalB32(slug)?<PracticalB32Workspace key={slug} slug={slug} title={tool!.title} description={tool!.description}/>:isDataB31(slug)?<DataB31Workspace key={slug} slug={slug} title={tool!.title} description={tool!.description}/>:isPracticalB31(slug)?<PracticalB31Workspace key={slug} slug={slug} title={tool!.title} description={tool!.description}/>:isDataB30(slug)?<DataB30Workspace key={slug} slug={slug} title={tool!.title} description={tool!.description}/>:isDataB29(slug)?<DataB29Workspace key={slug} slug={slug} title={tool!.title} description={tool!.description}/>:isPracticalB30(slug)?<PracticalB30Workspace key={slug} slug={slug} title={tool!.title} description={tool!.description}/>:isPracticalB29(slug)?<PracticalB29Workspace key={slug} slug={slug} title={tool!.title} description={tool!.description}/>:isDataB28(slug)?<DataB28Workspace key={slug} slug={slug} title={(fileTool??tool)!.title} description={(fileTool??tool)!.description}/>:fileTool?<FileUtilityWorkspace key={slug} slug={slug}/>:isPracticalB28(slug)?<PracticalB28Workspace key={slug} slug={slug} title={tool!.title} description={tool!.description}/>:isPracticalB27(slug)?<PracticalB27Workspace key={slug} slug={slug} title={tool!.title} description={tool!.description}/>:slug==='pomodoro-timer'?<PomodoroB26Workspace key={slug} title={tool!.title} description={tool!.description}/>:isPracticalB26(slug)?<PracticalB26Workspace key={slug} slug={slug} title={tool!.title} description={tool!.description}/>:isInteractiveB25(slug)?<InteractiveB25Workspace key={slug} slug={slug} title={tool!.title} description={tool!.description}/>:isEducationB24(slug)?<EducationB24Workspace key={slug} slug={slug} title={tool!.title} description={tool!.description}/>:isDesignB23(slug)?<DesignB23Workspace key={slug} slug={slug} title={tool!.title} description={tool!.description}/>:isRasterGenerator(slug)?<RasterGeneratorWorkspace key={slug} slug={slug}/>:<EverydayWorkspace key={slug} slug={slug}/>}<UtilityNotes tool={(fileTool??tool)!}/></main></SiteFrame>;}
+// Resolve the selected client reference on the server. Avoid a browser-only
+// loading shell and keep the workspace and its controls in the initial HTML.
+async function workspace(slug:string, fileTool:boolean, identity:{title:string; description:string}) {
+  if (isPracticalB44(slug)) {
+    const {PracticalB44Workspace} = await import('@/components/practical-b44-workspace');
+    return <PracticalB44Workspace key={slug} slug={slug} {...identity}/>;
+  }
+  if (isPracticalB43(slug)) {
+    const {PracticalB43Workspace} = await import('@/components/practical-b43-workspace');
+    return <PracticalB43Workspace key={slug} slug={slug} {...identity}/>;
+  }
+  if (isPracticalB42(slug)) {
+    const {PracticalB42Workspace} = await import('@/components/practical-b42-workspace');
+    return <PracticalB42Workspace key={slug} slug={slug} {...identity}/>;
+  }
+  if (isPracticalB41(slug)) {
+    const {PracticalB41Workspace} = await import('@/components/practical-b41-workspace');
+    return <PracticalB41Workspace key={slug} slug={slug} {...identity}/>;
+  }
+  if (isPracticalB40(slug)) {
+    const {PracticalB40Workspace} = await import('@/components/practical-b40-workspace');
+    return <PracticalB40Workspace key={slug} slug={slug} {...identity}/>;
+  }
+  if (isPracticalB39(slug)) {
+    const {PracticalB39Workspace} = await import('@/components/practical-b39-workspace');
+    return <PracticalB39Workspace key={slug} slug={slug} {...identity}/>;
+  }
+  if (isPracticalB38(slug)) {
+    const {PracticalB38Workspace} = await import('@/components/practical-b38-workspace');
+    return <PracticalB38Workspace key={slug} slug={slug} {...identity}/>;
+  }
+  if (isPracticalB37(slug)) {
+    const {PracticalB37Workspace} = await import('@/components/practical-b37-workspace');
+    return <PracticalB37Workspace key={slug} slug={slug} {...identity}/>;
+  }
+  if (isPracticalB36(slug)) {
+    const {PracticalB36Workspace} = await import('@/components/practical-b36-workspace');
+    return <PracticalB36Workspace key={slug} slug={slug} {...identity}/>;
+  }
+  if (isPracticalB35(slug)) {
+    const {PracticalB35Workspace} = await import('@/components/practical-b35-workspace');
+    return <PracticalB35Workspace key={slug} slug={slug} {...identity}/>;
+  }
+  if (slug==='stereo-tone-pair') {
+    const {StereoTonePair} = await import('@/components/stereo-tone-pair');
+    return <StereoTonePair key={slug} {...identity}/>;
+  }
+  if (isPracticalB34(slug)) {
+    const {PracticalB34Workspace} = await import('@/components/practical-b34-workspace');
+    return <PracticalB34Workspace key={slug} slug={slug} {...identity}/>;
+  }
+  if (isDataB33(slug)) {
+    const {DataB33Workspace} = await import('@/components/data-b33-workspace');
+    return <DataB33Workspace key={slug} slug={slug} {...identity}/>;
+  }
+  if (isPracticalB33(slug)) {
+    const {PracticalB33Workspace} = await import('@/components/practical-b33-workspace');
+    return <PracticalB33Workspace key={slug} slug={slug} {...identity}/>;
+  }
+  if (isDataB32(slug)) {
+    const {DataB32Workspace} = await import('@/components/data-b32-workspace');
+    return <DataB32Workspace key={slug} slug={slug} {...identity}/>;
+  }
+  if (isPracticalB32(slug)) {
+    const {PracticalB32Workspace} = await import('@/components/practical-b32-workspace');
+    return <PracticalB32Workspace key={slug} slug={slug} {...identity}/>;
+  }
+  if (isDataB31(slug)) {
+    const {DataB31Workspace} = await import('@/components/data-b31-workspace');
+    return <DataB31Workspace key={slug} slug={slug} {...identity}/>;
+  }
+  if (isPracticalB31(slug)) {
+    const {PracticalB31Workspace} = await import('@/components/practical-b31-workspace');
+    return <PracticalB31Workspace key={slug} slug={slug} {...identity}/>;
+  }
+  if (isDataB30(slug)) {
+    const {DataB30Workspace} = await import('@/components/data-b30-workspace');
+    return <DataB30Workspace key={slug} slug={slug} {...identity}/>;
+  }
+  if (isDataB29(slug)) {
+    const {DataB29Workspace} = await import('@/components/data-b29-workspace');
+    return <DataB29Workspace key={slug} slug={slug} {...identity}/>;
+  }
+  if (isPracticalB30(slug)) {
+    const {PracticalB30Workspace} = await import('@/components/practical-b30-workspace');
+    return <PracticalB30Workspace key={slug} slug={slug} {...identity}/>;
+  }
+  if (isPracticalB29(slug)) {
+    const {PracticalB29Workspace} = await import('@/components/practical-b29-workspace');
+    return <PracticalB29Workspace key={slug} slug={slug} {...identity}/>;
+  }
+  if (isDataB28(slug)) {
+    const {DataB28Workspace} = await import('@/components/data-b28-workspace');
+    return <DataB28Workspace key={slug} slug={slug} {...identity}/>;
+  }
+  if (fileTool) {
+    const {FileUtilityWorkspace} = await import('@/components/file-utility-workspace');
+    return <FileUtilityWorkspace key={slug} slug={slug}/>;
+  }
+  if (isPracticalB28(slug)) {
+    const {PracticalB28Workspace} = await import('@/components/practical-b28-workspace');
+    return <PracticalB28Workspace key={slug} slug={slug} {...identity}/>;
+  }
+  if (isPracticalB27(slug)) {
+    const {PracticalB27Workspace} = await import('@/components/practical-b27-workspace');
+    return <PracticalB27Workspace key={slug} slug={slug} {...identity}/>;
+  }
+  if (slug==='pomodoro-timer') {
+    const {PomodoroB26Workspace} = await import('@/components/pomodoro-b26-workspace');
+    return <PomodoroB26Workspace key={slug} {...identity}/>;
+  }
+  if (isPracticalB26(slug)) {
+    const {PracticalB26Workspace} = await import('@/components/practical-b26-workspace');
+    return <PracticalB26Workspace key={slug} slug={slug} {...identity}/>;
+  }
+  if (isInteractiveB25(slug)) {
+    const {InteractiveB25Workspace} = await import('@/components/interactive-b25-workspace');
+    return <InteractiveB25Workspace key={slug} slug={slug} {...identity}/>;
+  }
+  if (isEducationB24(slug)) {
+    const {EducationB24Workspace} = await import('@/components/education-b24-workspace');
+    return <EducationB24Workspace key={slug} slug={slug} {...identity}/>;
+  }
+  if (isDesignB23(slug)) {
+    const {DesignB23Workspace} = await import('@/components/design-b23-workspace');
+    return <DesignB23Workspace key={slug} slug={slug} {...identity}/>;
+  }
+  if (isRasterGenerator(slug)) {
+    const {RasterGeneratorWorkspace} = await import('@/components/raster-generator-b23');
+    return <RasterGeneratorWorkspace key={slug} slug={slug}/>;
+  }
+  const tool=getEverydayTool(slug);
+  if (tool&&isConversionCategory(tool.category)) {
+    const {UnitConverter}=await import('@/components/unit-converter');
+    return <UnitConverter key={slug} slug={slug}/>;
+  }
+  const {EverydayWorkspace} = await import('@/components/everyday-workspace');
+  return <EverydayWorkspace key={slug} slug={slug}/>;
+}
+
+export default async function UtilityPage({params}:{params:Promise<{slug:string}>}) {
+  const {slug}=await params;
+  const fileTool=getFileTool(slug);
+  const tool=getEverydayTool(slug)??fileTool;
+  if (!tool) notFound();
+  const content=await workspace(slug, Boolean(fileTool), {title:tool.title,description:tool.description});
+  return <SiteFrame>
+    <main className="everyday-page">
+      {content}
+      <UtilityNotes tool={tool}/>
+    </main>
+  </SiteFrame>;
+}

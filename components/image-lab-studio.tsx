@@ -1,4 +1,5 @@
 "use client";
+import {StudioGlyph} from './studio-glyph';
 import {shelf} from '@/lib/shelf';
 import {brandDownloadName} from '@/lib/export-filename';
 import { useCallback, useEffect, useRef, useState } from "react";
@@ -785,7 +786,7 @@ export function ImageLabStudio({ mode }: { mode: ImageToolSlug }) {
         <span>✦</span>
       </div>
       <span className="iw-eyebrow">YOUR EVERYDAY IMAGE STUDIO</span>
-      <h2>{tool.title}</h2>
+      <h2><StudioGlyph id={mode} category="image" size={42}/>{tool.title}</h2>
       <p>{tool.description}</p>
       <button className="iw-primary" onClick={() => browse()}>
         <Upload size={17} />

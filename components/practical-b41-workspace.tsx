@@ -1,4 +1,5 @@
 'use client';
+import {StudioGlyph} from './studio-glyph';
 import {useEffect,useId,useRef,useState} from 'react';
 import {foldedNameTents,seededGroups,mountingMarks,type PracticalB41Slug} from '@/lib/practical-b41';
 import {practicalB41Samples} from '@/lib/practical-b41-samples';
@@ -41,7 +42,7 @@ export function PracticalB41Workspace({slug,title,description}:{slug:PracticalB4
   a.href=url;a.download='pdf-studio-'+slug+(data.pdf?'.pdf':'.txt');a.click();setTimeout(()=>URL.revokeObjectURL(url),1500);
  }
  return <section className="p26" aria-labelledby={heading}>
-  <header><p>ON YOUR DEVICE</p><h1 id={heading}>{title}</h1><p>{description}</p></header>
+  <header><p>ON YOUR DEVICE</p><h1 id={heading}><StudioGlyph id={slug} size={38}/>{title}</h1><p>{description}</p></header>
   <fieldset aria-label={title} disabled={!ready}>
    <form className="p26-stack" onSubmit={e=>{e.preventDefault();void run();}}>
     <div className="p26-actions">{practicalB41Samples[slug].map(({name,...values})=><button type="button" key={name} onClick={()=>{invalidate();setFields({...defaults,...values});}}>{name}</button>)}</div>

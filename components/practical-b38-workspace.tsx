@@ -1,4 +1,5 @@
 'use client';
+import {StudioGlyph} from './studio-glyph';
 
 import {useRef,useState,useSyncExternalStore,type FormEvent} from 'react';
 import {downloadLocal} from '@/lib/download-local';
@@ -36,7 +37,7 @@ export function PracticalB38Workspace({slug,title,description}:{slug:PracticalB3
  }
  const edit=(key:keyof PrintForm,val:string)=>change({...form,[key]:val});
  return <div className="everyday-workspace p37 p38">
-  <header><h1>{title}</h1><p>{description}</p></header>
+  <header><h1><StudioGlyph id={slug} size={38}/>{title}</h1><p>{description}</p></header>
   <p className="p37-privacy">Inputs and PDFs stay in your browser. Print at Actual Size (100%), not Fit to Page.</p>
   <form aria-busy={!ready} onSubmit={build}><fieldset disabled={!ready}><legend>Print settings</legend>
    <div className="p37-actions">{practicalB38Samples[slug].map(s=><button type="button" key={s.name} onClick={()=>change({...printDefaults,...s.values})}>{s.name}</button>)}</div>

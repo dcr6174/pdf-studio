@@ -1,4 +1,5 @@
 "use client";
+import {StudioGlyph} from './studio-glyph';
 
 import {useRef,useState,useSyncExternalStore} from 'react';
 import {emergencyContactCard,groupedHeaderTable,weeklyRota,type PracticalB36Slug} from '@/lib/practical-b36';
@@ -47,7 +48,7 @@ export function PracticalB36Workspace({slug,title,description}:{slug:PracticalB3
  }
  const label=kind==='table'?'Table caption':kind==='rota'?'Days to cover':'Heading';
  return <section className="everyday-shell practical-b36" aria-busy={!ready}>
-  <header><h1>{title}</h1><p>{description}</p></header>
+  <header><h1><StudioGlyph id={slug} size={38}/>{title}</h1><p>{description}</p></header>
   <form onSubmit={e=>{e.preventDefault();run();}}>
    <fieldset disabled={!ready} className="p36-fields">
     <legend>Set up your {kind==='rota'?'rota':kind}</legend>

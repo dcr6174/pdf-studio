@@ -1,4 +1,5 @@
 'use client';
+import {StudioGlyph} from './studio-glyph';
 import {useEffect,useRef,useState} from 'react';
 import {dataB32Cases} from '../lib/data-b32-cases';
 import {inlineMarkdownReferences,isDataB32,loadDataB32,mergeJsonBranches,repairCsvHeaders} from '../lib/data-b32';
@@ -34,7 +35,7 @@ export function DataB32Workspace({slug,title,description}:{slug:string;title:str
   a.href=url;a.download='pdf-studio-'+s+'.'+c.ext;a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);
  }
  return <section className="data-b28">
-  <header><p>ON YOUR DEVICE</p><h1>{title}</h1><p>{description}</p></header>
+  <header><p>ON YOUR DEVICE</p><h1><StudioGlyph id={slug} size={38}/>{title}</h1><p>{description}</p></header>
   <form onSubmit={e=>{e.preventDefault();if(!fileBusy)run();}}>
    <fieldset className="data-b28-stack" aria-label={title} disabled={!ready}>
     <div className="data-b28-actions"><button type="button" onClick={()=>{invalidate();const f=dataB32Cases.find(x=>x.tool===s)!.files;setValues([f[0],f[1]??'',f[2]??'']);}}>Use sample</button><button type="button" onClick={()=>{invalidate();setValues(['','','']);}}>Clear</button></div>

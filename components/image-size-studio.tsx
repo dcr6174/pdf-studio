@@ -1,4 +1,5 @@
 "use client";
+import {StudioGlyph} from './studio-glyph';
 import {shelf} from '@/lib/shelf';
 import {brandDownloadName} from '@/lib/export-filename';
 import { useEffect, useRef, useState } from "react";
@@ -377,7 +378,7 @@ export function ImageSizeStudio() {
               <div className="iw-empty-art">
                 <ImageIcon size={36} />
               </div>
-              <h2>A smaller file. A clearer workspace.</h2>
+              <h2><StudioGlyph id="image-size-reducer" category="image" size={42}/>Image size reducer</h2>
               <p>
                 Fit a photo or signature to your upload limit, then inspect the
                 actual result.

@@ -6,6 +6,7 @@
   "compatibility_flags": [
     "nodejs_compat"
   ],
+  "assets": {"binding":"ASSETS"},
   "workers_dev": true,
   "preview_urls": false,
   "d1_databases": [

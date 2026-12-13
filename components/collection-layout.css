@@ -1,0 +1,232 @@
+/* A collection boundary, never mounted on the home route. Keep real editor
+   containers as the containing blocks for their fixed and sticky controls. */
+.collection-layout {
+  display:contents;
+  --ws-tint:color-mix(in srgb,var(--primary) 6%,var(--card));
+  --ws-line:color-mix(in srgb,var(--primary) 14%,var(--border));
+  --ws-shadow:0 3px 6px #26195204,0 12px 32px #26195208;
+  --ws-radius:18px;
+  --ws-gap:clamp(12px,1.7vw,22px);
+}
+.collection-layout :where(input,select,textarea,button,a,summary,[tabindex]):focus-visible {
+  outline:3px solid var(--primary)!important;
+  outline-offset:3px;
+  scroll-margin-block:96px;
+}
+.collection-layout :is(input[type=range],progress){accent-color:var(--primary)}
+.collection-layout .workspace-star {
+  display:grid;place-items:center;flex:none;width:44px;height:44px;border-radius:12px;
+  background:var(--card);color:var(--foreground);border:1px solid var(--border);
+}
+.collection-layout .workspace-star:is(:hover,[aria-pressed=true]){background:var(--ws-tint);color:var(--primary);border-color:var(--ws-line)}
+.collection-layout .studio-directory-control .drawer-trigger-label {
+  background:var(--soft);border-radius:12px;padding:0 14px;min-height:42px;gap:10px;
+}
+.navigation-drawer .drawer-quick-links a[aria-current]{background:var(--blue-soft);color:var(--primary)}
+.collection-layout .site-footer{margin-top:clamp(24px,4vw,56px)}
+.collection-layout .site-footer .footer-columns a{min-height:36px}
+.collection-layout main :is(.everyday-card,.audio-card,.planning-card,.archive-directory>a,.biz-directory>a,.tools-directory .tool-card,.utility-link-card,.lab-tool-card,.plan-links>a) {
+  border:1px solid var(--border);border-radius:16px;background:var(--card);
+  box-shadow:0 2px 4px #24115d05;transition:border-color .16s,box-shadow .16s;
+}
+.collection-layout main :is(.everyday-card,.audio-card,.planning-card,.archive-directory>a,.biz-directory>a,.tools-directory .tool-card,.utility-link-card,.lab-tool-card,.plan-links>a):is(:hover,:focus-visible){
+  background:var(--ws-tint);box-shadow:var(--ws-shadow);border-color:var(--primary);
+}
+.collection-layout[data-workspace=true] main :is(.everyday-workspace-head,.unit-heading,.inv-title,.plan-title,.audio-heading,.archive-head,.biz-head,.design-hero,.printable-heading,.lab-workspace-heading,.omr-header,.tool-heading,.creative-pdf-title,.p26>header,.data-b28>header,.everyday-shell>header) h1,
+.collection-layout[data-workspace=true] .everyday-page>section>header h1 {
+  font:700 clamp(1.55rem,2.5vw,2.25rem)/1.14 var(--font-display);
+  color:var(--foreground);letter-spacing:-.035em;overflow-wrap:anywhere;
+}
+.collection-layout[data-workspace=true] :is(.everyday-back,.planning-back,.audio-back,.archive-back,.biz-back,.inv-trail a,.plan-trail a){
+  display:inline-flex;gap:7px;align-items:center;color:var(--primary);min-height:44px;
+  font-size:.925rem;font-weight:600;text-decoration:none;
+}
+.collection-layout[data-workspace=true] main :is(.audio-heading,.archive-head,.biz-head,.plan-title,.inv-title,.design-hero,.everyday-workspace-head){
+  border:0;background:transparent;padding:0;margin-block:6px 20px;box-shadow:none;min-width:0;
+}
+.collection-layout[data-workspace=true] main :is(.audio-heading,.archive-head,.biz-head,.plan-title,.inv-title,.design-hero,.everyday-workspace-head) h1{margin-block:3px 5px}
+.collection-layout[data-workspace=true] :is(.audio-heading,.archive-head,.biz-head,.plan-title,.inv-title,.design-hero,.everyday-workspace-head) p:not([class*="eyebrow"],[class*="kicker"]){
+  color:var(--muted);max-width:72ch;font-size:1rem;line-height:1.5;
+}
+.collection-layout[data-workspace=true] main :is(.audio-heading,.archive-head,.biz-head,.everyday-workspace-head) .studio-glyph{
+  float:inline-start;margin:0 14px 6px 0;
+}
+.collection-layout main :is(.audio-eyebrow,.archive-kicker,.everyday-eyebrow,.planning-eyebrow,.unit-heading p){
+  font-size:.73rem;letter-spacing:.1em;text-transform:uppercase;font-weight:700;color:var(--primary);
+}
+.collection-layout .utility-surface main.everyday-page>section:is(.p26,.data-b28,.everyday-shell) {
+  border:1px solid var(--border);background:var(--card);border-radius:var(--ws-radius);
+  padding:clamp(14px,2vw,28px);box-shadow:var(--ws-shadow);min-width:0;max-width:100%;
+}
+.collection-layout .utility-surface main.everyday-page>section:is(.p26,.data-b28,.everyday-shell)>header {
+  border-bottom:1px solid var(--border);padding:0 0 18px;margin:0 0 18px;
+}
+.collection-layout .utility-surface main.everyday-page>section:is(.p26,.data-b28,.everyday-shell)>header p {
+  color:var(--muted);line-height:1.5;max-width:72ch;
+}
+.collection-layout .utility-surface main.everyday-page>section>header p:first-child:has(+h1) {
+  color:var(--primary);font-size:.73rem;letter-spacing:.1em;font-weight:700;margin:0 0 8px;
+}
+.collection-layout .utility-surface :is(.p26,.data-b28,.everyday-shell) :is(button,select,input:not([type=checkbox],[type=radio],[type=range])){
+  min-height:44px;border-radius:10px;max-width:100%;
+}
+.collection-layout .utility-surface :is(.p26,.data-b28,.everyday-shell) button[type=submit]{
+  background:var(--primary);border-color:transparent;color:white;padding-inline:18px;
+}
+/* Inputs, preview panels and in-context feedback. */
+.collection-layout main :is(.everyday-editor,.audio-grid,.planning-grid,.biz-layout,.inv-columns){gap:var(--ws-gap)}
+.collection-layout main :is(.everyday-editor .everyday-pane,.audio-panel,.archive-panel,.planning-panel,.biz-preview,.biz-form,.inv-studio fieldset,.np-card,.unit-pane){
+  background:var(--card);border:1px solid var(--border);border-radius:var(--ws-radius);box-shadow:var(--ws-shadow);min-width:0;
+}
+.collection-layout main :is(.everyday-editor .everyday-output,.audio-output,.planning-result,.unit-result,.inv-side .biz-preview) {
+  background:linear-gradient(145deg,var(--ws-tint),var(--card) 85%);border-color:var(--ws-line);
+}
+.collection-layout main .everyday-editor .everyday-pane-header {background:transparent;padding:14px 18px;border-bottom:1px solid var(--border)}
+.collection-layout .everyday-editor .everyday-step {border-radius:9px;background:var(--ws-tint);color:var(--primary);font-variant-numeric:tabular-nums}
+.collection-layout .everyday-editor .everyday-pane-actions {display:flex;gap:8px;flex-wrap:wrap;background:transparent;padding:12px 16px}
+.collection-layout .everyday-editor .everyday-pane-actions .everyday-button {min-height:44px;padding-inline:13px;width:auto;max-width:100%;margin:0}
+.collection-layout .everyday-editor .everyday-pane-actions .everyday-run {margin-inline-start:auto;flex-grow:1;max-width:230px}
+.collection-layout .everyday-editor .everyday-live-result {border:0;background:none;box-shadow:none;padding:12px}
+.collection-layout .everyday-editor .everyday-live-number,.collection-layout .planning-page .planning-value {
+  color:var(--primary);font:700 clamp(2rem,4vw,3.25rem)/1.1 var(--font-display);font-variant-numeric:tabular-nums;overflow-wrap:anywhere;
+}
+.collection-layout main :is(.everyday-run,.archive-primary,.audio-primary,.inv-primary,.biz-primary,.iw-primary,.merge-result-download,.tool-drop .primary){
+  min-height:46px;border-radius:12px;background:var(--primary);color:#fff;font-weight:650;
+}
+.collection-layout main :is(.everyday-error,.biz-error,.audio-error,.archive-error,.iw-error) {
+  border-inline-start:3px solid var(--error);padding:12px 14px;background:color-mix(in srgb,var(--error) 8%,var(--card));color:var(--foreground);overflow-wrap:anywhere;
+}
+.collection-layout main :is(.everyday-output,.unit-result)[data-ready=true] {border-color:color-mix(in srgb,var(--success) 55%,var(--border))}
+.collection-layout main :is(.everyday-output[data-ready=true] .everyday-step,.audio-download,.inv-confirm,.export-result-page .ps-output,.unit-result[data-ready=true] .unit-answer,.p26 section[aria-label="Result"]) {
+  animation:ws-complete .32s ease-out both;
+}
+@keyframes ws-complete {from{opacity:.5;transform:translateY(5px)}to{opacity:1;transform:translateY(0)}}
+/* Converters preserve the route's unit pair and calculate on each edit. */
+.collection-layout .unit-workspace{margin:auto}
+.collection-layout .utility-surface main.everyday-page>section.unit-workspace>header.unit-heading{display:flex;justify-content:flex-start;align-items:center;gap:14px;margin:4px 0 18px;padding:0}
+.unit-heading p,.unit-heading h1{margin:0}
+.collection-layout .utility-surface main.everyday-page>section.unit-workspace>header.unit-heading h1{margin-bottom:0}
+.unit-pair{display:grid;grid-template-columns:minmax(0,1fr) 60px minmax(0,1fr);align-items:stretch}
+.unit-pane{display:flex;flex-direction:column;gap:14px;padding:clamp(16px,2.2vw,28px)}
+.unit-pane label{font-weight:650;font-size:1.05rem}
+.collection-layout .unit-pane input{
+  width:100%;min-width:0;height:auto;border:1px solid var(--border);background:var(--background);padding:14px;
+  border-radius:12px;font:650 clamp(1.55rem,3vw,2.4rem)/1.3 var(--font-display);color:var(--foreground);font-variant-numeric:tabular-nums;
+}
+.unit-pane input[aria-invalid=true]{border-color:var(--error)}
+.collection-layout .unit-pane .unit-answer{color:var(--primary);background:var(--card)}
+.unit-pane p{margin:0;color:var(--muted);font-size:.94rem;overflow-wrap:anywhere}
+.unit-actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:auto}
+.unit-pair button {display:inline-flex;align-items:center;justify-content:center;gap:7px;min-height:44px;background:var(--card);border-radius:11px;border:1px solid var(--border);color:var(--foreground);padding:8px 13px;font-weight:600}
+.unit-pair button:disabled{opacity:.6}
+.unit-pair .unit-swap,.unit-result button:first-child{background:var(--primary);color:white;border:0}
+.unit-pair .unit-swap {place-self:center;width:46px;height:46px;padding:0;border-radius:50%}
+.unit-pair button:enabled:hover{box-shadow:0 0 0 2px var(--ws-line)}
+/* Image, document and batch workspaces retain their native canvas dimensions. */
+.collection-layout .image-desk .iw-stage:has(.iw-empty){
+  background-color:var(--background);
+  background-image:radial-gradient(var(--ws-line) .9px,transparent 1px);
+  background-size:18px 18px;
+}
+.collection-layout .image-desk .iw-stage .iw-empty {
+  width:min(540px,calc(100% - 32px));height:auto;min-height:0;
+  margin:auto;border-radius:22px;border:1px solid var(--ws-line);padding:clamp(18px,3.5vw,46px) 18px;
+  background:var(--card);box-shadow:var(--ws-shadow);color:var(--foreground);
+}
+.collection-layout .image-desk .iw-empty :is(.iw-empty-art,.iw-eyebrow){display:none}
+.collection-layout .image-desk .iw-empty h2 {color:var(--foreground);font:700 clamp(1.5rem,2.6vw,2rem)/1.25 var(--font-display)}
+.collection-layout .image-desk .iw-empty :is(p,small,.iw-empty-trust){color:var(--muted)}
+.collection-layout .image-desk .iw-panel {background:var(--card);border-inline-start:1px solid var(--border)}
+.collection-layout .inv-studio .inv-line{border-bottom:1px solid var(--border);padding-block:12px}
+.collection-layout :is(.inv-studio,.biz-shell) :is(.inv-line,.biz-item) input[inputmode]{font-variant-numeric:tabular-nums}
+.collection-layout .biz-preview-head strong{font-variant-numeric:tabular-nums;color:var(--primary)}
+.collection-layout .tool-page .empty-tool:not(.document-loaded) .tool-heading {margin-block:clamp(12px,2vw,26px);text-align:center}
+.collection-layout .tool-page :is(.empty-tool,.np-main) .tool-drop {
+  border:1.5px dashed color-mix(in srgb,var(--primary) 45%,var(--border));
+  border-radius:22px;background:var(--card);box-shadow:var(--ws-shadow);
+}
+.collection-layout .tool-page :is(.empty-tool,.np-main) .tool-drop:is(:hover,:focus-visible){border-color:var(--primary);background:var(--ws-tint)}
+.collection-layout .tool-page .export-result-page .ps-output {
+  border:1px solid var(--ws-line);background:var(--ws-tint);border-radius:16px;padding:16px;overflow-wrap:anywhere;
+}
+.collection-layout .tool-page .export-result-page .merge-result-download{min-height:52px}
+.collection-layout :is(dialog.iw-dialog,dialog.iw-tool-dialog,.mood-help) {
+  background:var(--card);color:var(--foreground);border:1px solid var(--border);border-radius:20px;
+  max-height:calc(100dvh - 32px);overscroll-behavior:contain;
+}
+.collection-layout :is(dialog.iw-dialog,dialog.iw-tool-dialog,.mood-help)::backdrop {background:#12112780}
+@media(max-width:1099px){
+  .collection-layout .studio-header .workspace-star {width:40px;height:40px;border:none;background:transparent}
+  .collection-layout .studio-header .header-end{gap:2px!important}
+}
+@media(max-width:760px){
+  .collection-layout .unit-pair{grid-template-columns:minmax(0,1fr);gap:12px}
+  .unit-pair .unit-swap {margin-block:-18px;position:relative;z-index:1;box-shadow:0 0 0 5px var(--background)}
+  .unit-swap svg{transform:rotate(90deg)}
+  .unit-actions button {flex:1 1 auto;padding-inline:9px;font-size:.92rem}
+  .unit-pane{gap:10px}
+  .collection-layout .utility-surface .everyday-page .everyday-workspace-head{
+    display:block;margin:0 0 14px;text-align:start;
+  }
+  .collection-layout .utility-surface .everyday-workspace-head>div:first-child {display:grid;grid-template-columns:auto minmax(0,1fr);column-gap:12px;text-align:start;width:100%;padding:0}
+  .collection-layout .utility-surface .everyday-workspace-head h1 {font-size:1.55rem;margin:3px 0 6px}
+  .collection-layout .utility-surface .everyday-workspace-head .studio-glyph{position:relative;float:none;margin:0;transform:none}
+  .collection-layout .utility-surface .everyday-workspace-head p:last-child{clear:both;padding-top:4px}
+  .collection-layout .utility-surface .everyday-workspace-head .everyday-local {display:none}
+  .collection-layout .everyday-editor .everyday-pane-actions .everyday-run {max-width:none;flex-basis:110px}
+  .collection-layout .everyday-editor .everyday-pane-actions .everyday-button {padding-inline:10px;font-size:.91rem}
+  .collection-layout .everyday-editor .everyday-pane-header {min-height:52px;padding:10px 14px}
+  .collection-layout .everyday-editor .everyday-pane-actions {padding:10px 12px}
+  .collection-layout .image-desk .iw-dialog {border-radius:20px 20px 0 0;max-height:90dvh;margin:auto 0 0;padding-bottom:env(safe-area-inset-bottom)}
+  .collection-layout .site-footer .footer-columns a{min-height:44px}
+  .collection-layout .inv-studio .inv-export {padding-bottom:max(10px,env(safe-area-inset-bottom))}
+}
+@media(max-width:365px){
+  .collection-layout .studio-header .workspace-star{display:none}
+  .collection-layout .unit-actions button{font-size:.86rem;padding-inline:7px}
+}
+@media(max-height:520px){
+  .collection-layout .image-desk .iw-stage:has(.iw-empty){overflow-y:auto}
+}
+@media(prefers-reduced-motion:reduce){
+  .collection-layout :is(.everyday-output .everyday-step,.audio-download,.inv-confirm,.export-result-page .ps-output,.unit-answer,.p26 section[aria-label="Result"]){animation:none!important}
+}
+@media print{
+  .collection-layout :is(.studio-header,.site-footer,.inv-tools,.inv-trail,.inv-export,.biz-actions,.inv-studio form,.inv-title,.biz-back){display:none!important}
+  .collection-layout .inv-columns{display:block}
+  .collection-layout .inv-side{position:static}
+  .collection-layout .inv-studio .inv-preview {box-shadow:none;border:0;background:white}
+  .collection-layout .inv-preview .biz-preview-head{display:none}
+  .collection-layout :is(.inv-preview,.biz-preview) tr{break-inside:avoid}
+}
+.collection-layout .site-frame .mood-lab{position:relative;inset:auto;z-index:0;min-height:calc(100dvh - var(--studio-header-height,76px))}
+.collection-layout .tool-page:has(.document-loaded)>.site-footer{display:none}
+/* A single icon beside the title on the upload screen. Keep the existing
+   source/target artwork for format converters and the loaded document UI. */
+html body .collection-layout .studio-shell.empty-tool:has(.tool-drop) .tool-heading:not([hidden]):has(.entry-art){
+  display:grid;grid-template-columns:auto minmax(0,auto);align-items:center;
+  justify-content:center;gap:6px 12px;
+}
+html body .collection-layout .empty-tool:has(.tool-drop) .tool-heading .entry-art{display:inline-flex!important;grid-column:1}
+html body .collection-layout .empty-tool:has(.tool-drop) .tool-heading:has(.entry-art) h1{margin:0;grid-column:2}
+html body .collection-layout .empty-tool:has(.tool-drop) .tool-heading:has(.entry-art) p{grid-column:1/-1}
+html body .collection-layout .studio-shell:is(.empty-tool,.np-shell):has(.tool-drop)>.content{
+  padding-block:clamp(16px,2.2vw,32px) clamp(28px,4vw,56px)!important;
+}
+html body .collection-layout .studio-shell:is(.empty-tool,.np-shell):has(.tool-drop) .tool-heading h1 {
+  font-size:clamp(1.65rem,2.7vw,2.4rem);overflow-wrap:anywhere;
+}
+html body .collection-layout .studio-shell:has(.entry-art,.np-heading) .tool-drop>.studio-glyph{display:none}
+html body .collection-layout .studio-shell:is(.empty-tool,.np-shell) button.dropzone.tool-drop{
+  min-height:0;gap:10px;padding:clamp(22px,3.8vw,42px) 18px;
+  border:1.5px dashed color-mix(in srgb,var(--primary) 55%,var(--border));
+  background:linear-gradient(165deg,var(--card) 45%,var(--ws-tint));box-shadow:var(--ws-shadow);
+}
+html body .collection-layout .studio-shell:is(.empty-tool,.np-shell) button.dropzone.tool-drop:is(:hover,:focus-visible){
+  border-color:var(--primary);background:var(--ws-tint);
+}
+.collection-layout .tool-page :is(.page-card,.merge-file,.np-card,.merge-files article){border-radius:var(--ws-radius)}
+.collection-layout .tool-page .merge-result-page .merge-result-download{background:var(--primary);border-radius:14px}
+.collection-layout .tool-page .merge-result-page .merge-result-next{border-top:1px solid var(--border);padding-top:18px}
+.collection-layout .tool-page .merge-result-page .merge-result-next button{min-height:44px}
+.collection-layout .tool-page:has(.home-shell,.shelf-shell)>.site-footer{display:none}

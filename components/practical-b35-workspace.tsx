@@ -1,4 +1,5 @@
 "use client";
+import {StudioGlyph} from './studio-glyph';
 
 import {useEffect,useRef,useState,useSyncExternalStore} from "react";
 import {focusTriage,phraseBoard,shoppingList,type PracticalB35Slug} from "@/lib/practical-b35";
@@ -61,7 +62,7 @@ export function PracticalB35Workspace({slug,title,description}:{slug:PracticalB3
   const exampleA=phrase?samples.household:shop?samples.baking:samples.priorities;
   const exampleB=phrase?samples.station:shop?samples.market:samples.visibility;
   return <section className="everyday-shell practical-b35" aria-busy={!ready}>
-    <header><h1>{title}</h1><p>{description}</p></header>
+    <header><h1><StudioGlyph id={slug} size={38}/>{title}</h1><p>{description}</p></header>
     <fieldset className="p35-controls" disabled={!ready} hidden={active!==null}>
       <label>{phrase?"Phrases, one per line":shop?"Ingredients from each recipe":"Simple HTML snippet"}
         <textarea rows={7} maxLength={phrase?1000:shop?18000:65536} value={text} onChange={(e)=>edit(e.currentTarget.value)} spellCheck={false} />

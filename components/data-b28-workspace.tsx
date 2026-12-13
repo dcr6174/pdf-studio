@@ -1,4 +1,5 @@
 'use client';
+import {StudioGlyph} from './studio-glyph';
 import {useEffect,useRef,useState} from 'react';
 import {csvSplitByGroup,inspectSplitCsv,isDataB28,xmlNamespaceInventory,makeGroupZip,readDataB28,xmlSyntaxCheck} from '../lib/data-b28';
 import './data-b28.css';
@@ -58,7 +59,7 @@ export function DataB28Workspace({slug,title,description}:{slug:string;title:str
   else save(result.kind==='xml'?'xml-syntax.json':'xml-namespace-inventory.json','application/json',JSON.stringify(result.report,null,2)+'\n');
  }
  return <section className="data-b28">
-  <header><p>ON YOUR DEVICE</p><h1>{title}</h1><p>{description}</p></header>
+  <header><p>ON YOUR DEVICE</p><h1><StudioGlyph id={slug} size={38}/>{title}</h1><p>{description}</p></header>
   <fieldset aria-label={title} disabled={!ready} className="data-b28-stack">
    <div className="data-b28-fields">
     <label>Choose {kind} file<input ref={fileInput} type="file" accept={csv?'.csv,text/csv':'.xml,application/xml,text/xml'} onChange={e=>{const file=e.target.files?.[0];if(file)void load(file);}}/></label>
