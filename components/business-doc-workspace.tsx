@@ -85,10 +85,6 @@ export function BusinessDocWorkspace({slug}:{slug:BusinessToolSlug}){
  function editRent(patch:Partial<RentDraft>){if(state.kind!=='rent')return;update({...state,draft:{...state.draft,...patch}});}
  function editPay(patch:Partial<PayDraft>){if(state.kind!=='salary')return;update({...state,draft:{...state.draft,...patch}});}
  function editExpense(patch:Partial<ExpenseDraft>){if(state.kind!=='expense')return;update({...state,draft:{...state.draft,...patch}});}
- function editLine(index:number,patch:Partial<BusinessLine>){
-  if(state.kind!=='business')return;
-  edit({lines:state.draft.lines.map((line,i)=>i===index?{...line,...patch}:line)});
- }
  function loadSample(){setUndo(state);setState(sampleState(slug));setSample(true);setError('');setNotice('');setDirty(true);}
  function clear(){setUndo(state);setState(initialState(slug));setSample(false);setError('');setNotice('');setDirty(false);}
  function restore(){if(!undo)return;setState(undo);setUndo(null);setError('');}

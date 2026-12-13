@@ -1,4 +1,4 @@
-import {amountText, docDate, moneyText, splitIssuer, type BusinessDoc, type DocRow, type DocTone} from './business-doc.ts';
+import {amountText, docDate, splitIssuer, type BusinessDoc, type DocRow, type DocTone} from './business-doc.ts';
 import {currencies, formatBusinessMoney} from './business-documents.ts';
 
 export {currencies as expenseCurrencies};
@@ -86,7 +86,7 @@ export function prepareExpenseReport(draft:ExpenseDraft,sample=false){
   meta:[{label:'Employee',value:preparedBy},{label:'Period',value:docDate(first)+' to '+docDate(last)},{label:'Report',value:reference}],
   blocks:[
    {type:'parties',parties:[
-    {label:'Submitted by',name:preparedBy,lines:[...(approver?[]:[]),'Report '+reference]},
+    {label:'Submitted by',name:preparedBy,lines:['Report '+reference,'Prepared '+docDate(reportDate)]},
     {label:'Approver',name:approver||'Not set',lines:[...(approverRole?[approverRole]:[]),...(reviewed?['Reviewed '+docDate(reviewed)]:[])]},
    ]},
    {type:'table',columns:[{label:'Date',width:15},{label:'Category',width:15},{label:'Description',width:39},{label:'Amount',width:14,align:'right'},{label:'Status',width:17,align:'right'}],rows},

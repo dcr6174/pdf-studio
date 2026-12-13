@@ -1,4 +1,4 @@
-import {amountInWords, amountText, docDate, moneyText, splitIssuer, type BusinessDoc} from './business-doc.ts';
+import {amountInWords, docDate, moneyText, type BusinessDoc} from './business-doc.ts';
 
 export const rentCurrencies=['INR','USD','EUR','GBP','CAD','AUD'] as const;
 export type RentDraft={reference:string;tenant:string;landlord:string;property:string;tenantAddress:string;start:string;end:string;received:string;amount:string;currency:string;method:string;pan:string;note:string};

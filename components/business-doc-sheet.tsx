@@ -1,4 +1,5 @@
 'use client';
+import Image from './browser-image';
 import {issuerInitials, toneColors, type BusinessDoc, type DocBlock, type DocColumn, type DocRow} from '@/lib/business-doc';
 import './business-doc-sheet.css';
 
@@ -12,7 +13,7 @@ export function BusinessDocSheet({doc, ink, logo}: {doc: BusinessDoc; ink: strin
     <div className="doc-sheet-inner">
       <header className="doc-head">
         <div className="doc-head-id">
-          <span className="doc-tile">{logo ? <img src={logo} alt=""/> : issuerInitials(doc.issuer.name)}</span>
+          <span className="doc-tile">{logo ? <Image alt="" src={logo} width={44} height={44}/> : issuerInitials(doc.issuer.name)}</span>
           <div className="doc-head-text">
             <b>{doc.issuer.name}</b>
             {doc.issuer.lines.map((line, index) => <span key={index}>{line}</span>)}
