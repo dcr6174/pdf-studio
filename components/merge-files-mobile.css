@@ -10,3 +10,48 @@
  .merge-card-actions button{min-height:36px}
 }
 @media(max-width:359px){html .studio-shell.document-shell .merge-document-grid,html .studio-shell[data-tool] .merge-document-grid{grid-template-columns:1fr!important}}
+
+/* Merge gets compact rows and a live output count. Other tools keep their grid. */
+.merge-phone-summary,.merge-phone-order{display:none}
+@media(max-width:699px){
+ html body .studio-shell[data-tool=merge] .merge-document-grid{
+  grid-template-columns:minmax(0,1fr)!important;margin-inline:0!important
+ }
+ html body .studio-shell[data-tool=merge] .merge-phone-summary{
+  display:flex;align-items:baseline;justify-content:space-between;flex-wrap:wrap;
+  gap:4px 12px;margin:12px 0 10px;padding-inline:4px
+ }
+ [data-tool=merge] .merge-phone-summary h2{margin:0;font-size:1rem;font-weight:700}
+ [data-tool=merge] .merge-phone-summary p{margin:0;color:var(--muted);font-size:.8125rem}
+ html body .studio-shell[data-tool=merge] .merge-document-card{
+  display:grid;grid-template-columns:56px minmax(0,1fr);
+  grid-template-areas:"cover details" "tools tools" "actions actions" "pages pages";
+  align-items:center;gap:6px 12px;padding:12px
+ }
+ html body .studio-shell[data-tool=merge] .merge-document-card .merge-cover{
+  grid-area:cover;width:56px;height:66px;margin:0;padding:4px;box-sizing:border-box
+ }
+ html body .studio-shell[data-tool=merge] .merge-document-card.is-zoomed .merge-cover{
+  grid-column:1/-1;grid-row:1;width:100%;height:180px;max-height:none
+ }
+ html body .studio-shell[data-tool=merge] .merge-document-card.is-zoomed{
+  grid-template-areas:"cover cover" "details details" "tools tools" "actions actions" "pages pages"
+ }
+ html body .studio-shell[data-tool=merge] .merge-file-info{grid-area:details}
+ html body .studio-shell[data-tool=merge] .merge-file-info b{
+  overflow:visible;white-space:normal;overflow-wrap:anywhere;line-height:1.3;font-size:.9375rem
+ }
+ html body .studio-shell[data-tool=merge] .merge-file-info small{font-size:.8125rem}
+ html body .studio-shell[data-tool=merge] .merge-card-top{grid-area:tools;gap:4px;margin:0}
+ html body .studio-shell[data-tool=merge] .merge-card-top .merge-order{flex:none;width:28px;height:28px;margin-right:4px}
+ html body .studio-shell[data-tool=merge] .merge-card-actions{grid-area:actions;gap:6px;margin:0;padding-top:4px}
+ html body .studio-shell[data-tool=merge] .merge-phone-order{display:flex;gap:4px}
+ html body .studio-shell[data-tool=merge] .merge-phone-order button{margin:0}
+ html body .studio-shell[data-tool=merge] :is(.merge-card-top,.merge-card-actions,.merge-inline-page) button{
+  min-width:44px;min-height:44px;flex-shrink:0
+ }
+ html body .studio-shell[data-tool=merge] .merge-inline-pages{grid-area:pages}
+ html body .studio-shell[data-tool=merge] .merge-card-actions>button{
+  font-size:.875rem;font-weight:650;padding-inline:12px
+ }
+}
