@@ -231,10 +231,25 @@ export function Workspace({
       book.openScan && !tab.scans ? 'Recognize text' : undefined,
     ),
     [focus, setFocus] = useState(false),
-    [full, setFull] = useState(false);
-  const [layout, setLayout] = useState<Layout>(start.layout),
-    [zoom, setZoom] = useState(start.zoom),
-    [reflow, setReflow] = useState(start.reflow);
+    [full, setFull] = useState(false),
+    [presenting, setPresenting] = useState(false);
+  const [readerLayout, setLayout] = useState<Layout>(start.layout),
+    [readerZoom, setZoom] = useState(start.zoom),
+    [readerReflow, setReflow] = useState(start.reflow);
+  const layout: Layout = presenting ? 'Page' : readerLayout;
+  const zoom = presenting ? 100 : readerZoom;
+  const reflow = !presenting && readerReflow;
+  const presentControls = useRef<HTMLElement>(null);
+  const restorePresentFocus = useRef(false);
+  useLayoutEffect(() => {
+    if (presenting) {
+      restorePresentFocus.current = true;
+      presentControls.current?.focus({ preventScroll: true });
+    } else if (restorePresentFocus.current) {
+      restorePresentFocus.current = false;
+      shell.current?.querySelector<HTMLButtonElement>('button[aria-label="More"]')?.focus({ preventScroll: true });
+    }
+  }, [presenting]);
   const [brush, setBrush] = useState(initialBrush),
     [drawing, draw] = useState(false),
     [exporting, setExporting] = useState(false);
@@ -243,14 +258,15 @@ export function Workspace({
   const [showSections, setSections] = useState(false);
   const [phone, isPhone] = useState(() => window.matchMedia('(max-width: 740px)').matches);
   const [modes, storeModes] = useState({ phone: start.phoneView, desktop: start.desktopView });
-  const [fit, setFit] = useState(tab.fit ?? start.fit ?? 'Width');
+  const [readerFit, setFit] = useState(tab.fit ?? start.fit ?? 'Width');
+  const fit = presenting ? 'Page fit' : readerFit;
   const [rotation, rotate] = useState(0);
   const [printing, setPrinting] = useState(false);
   const [pageError, setPageError] = useState('');
   useEffect(() => {
     const media = matchMedia('(max-width: 740px)');
     function switchMode() {
-      storeModes((prev) => ({ ...prev, [phone ? 'phone' : 'desktop']: { layout, zoom } }));
+      storeModes((prev) => ({ ...prev, [phone ? 'phone' : 'desktop']: { layout: readerLayout, zoom: readerZoom } }));
       const next = modes[media.matches ? 'phone' : 'desktop'];
       isPhone(media.matches);
       setLayout(next?.layout ?? 'Scroll');
@@ -259,7 +275,7 @@ export function Workspace({
     }
     media.addEventListener('change', switchMode);
     return () => media.removeEventListener('change', switchMode);
-  }, [layout, phone, zoom, modes]);
+  }, [readerLayout, phone, readerZoom, modes]);
   const [thumbs, showThumbs] = useState(false);
   const [trail, back] = useState<Location[]>(tab.trail ?? []);
   const [forward, ahead] = useState<Location[]>(tab.forward ?? []);
@@ -315,7 +331,7 @@ export function Workspace({
     s.align,
   ].join('-');
   const { view, page, percent, anchor, go, measure, spread } = usePosition(length, layout, start, formatting);
-  const skipClick = usePinch(view, zoom, setZoom, measure);
+  const skipClick = usePinch(view, zoom, setZoom, measure, !presenting);
   const scroll = useScroll(view, s);
   const speech = useNarration(pages, s, go, tell);
   const { pause: pauseScroll } = scroll,
@@ -326,16 +342,16 @@ export function Workspace({
       page,
       percent,
       marks,
-      layout,
-      zoom,
-      reflow,
-      fit,
+      layout: readerLayout,
+      zoom: readerZoom,
+      reflow: readerReflow,
+      fit: readerFit,
       title: book.title,
       phone,
-      phoneView: phone ? { layout, zoom } : modes.phone,
-      desktopView: phone ? modes.desktop : { layout, zoom },
+      phoneView: phone ? { layout: readerLayout, zoom: readerZoom } : modes.phone,
+      desktopView: phone ? modes.desktop : { layout: readerLayout, zoom: readerZoom },
     }),
-    [page, percent, marks, layout, zoom, reflow, fit, start, phone, book.title, modes],
+    [page, percent, marks, readerLayout, readerZoom, readerReflow, readerFit, start, phone, book.title, modes],
   );
   const persist = useSave(book.profile, book.id, record, s.remember, anchor, tell);
   // In-memory checkpoints also work when persistence is disabled.
@@ -348,10 +364,10 @@ export function Workspace({
         lines,
         trail,
         forward,
-        fit,
+        fit: readerFit,
       });
     },
-    [tab, anchor, record, scans, recognized, lines, trail, forward, fit],
+    [tab, anchor, record, scans, recognized, lines, trail, forward, readerFit],
   );
   useLayoutEffect(
     () =>
@@ -440,7 +456,10 @@ export function Workspace({
   useEffect(() => {
     const onFull = () => {
       setFull(document.fullscreenElement === shell.current);
-      if (!document.fullscreenElement) setFocus(false);
+      if (!document.fullscreenElement) {
+        setFocus(false);
+        setPresenting(false);
+      }
     };
     document.addEventListener('fullscreenchange', onFull);
     return () => document.removeEventListener('fullscreenchange', onFull);
@@ -485,6 +504,7 @@ export function Workspace({
       panel();
       stopSpeech();
       setFocus(false);
+      setPresenting(false);
       draw(false);
     });
     return () => cancelAnimationFrame(frame);
@@ -492,11 +512,12 @@ export function Workspace({
   const focusMode = useCallback(() => {
     setDrawer(undefined);
     select(undefined);
-    if (document.fullscreenElement) {
-      void document.exitFullscreen().catch(() => {});
+    if (document.fullscreenElement === shell.current || presenting) {
+      if (document.fullscreenElement === shell.current) void document.exitFullscreen().catch(() => {});
       setFocus(false);
+      setPresenting(false);
     } else setFocus((v) => !v);
-  }, []);
+  }, [presenting]);
   async function fullscreen() {
     if (full) {
       focusMode();
@@ -508,6 +529,20 @@ export function Workspace({
       await shell.current?.requestFullscreen();
     } catch {
       tell('Using focus mode. Fullscreen is unavailable here.');
+    }
+  }
+  async function present() {
+    if (!book.pdf || split || presenting) return;
+    panel();
+    stopSpeech();
+    draw(false);
+    setFocus(true);
+    setPresenting(true);
+    go(anchor.current.page);
+    try {
+      await shell.current?.requestFullscreen();
+    } catch {
+      tell('Presenting in this window. Fullscreen is unavailable here.');
     }
   }
   const close = () => {
@@ -545,7 +580,7 @@ export function Workspace({
     (direction: number) => {
       const next = visibleStart + direction * (spread ? 2 : 1);
       if (next < 0 || next >= length) return;
-      if (s.turn && !continuous && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      if (s.turn && !presenting && !continuous && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
         const angle = direction * (layout === 'Manga' ? -1 : 1);
         view.current?.firstElementChild?.animate?.(
           [
@@ -561,7 +596,7 @@ export function Workspace({
       }
       jump(next, 0, undefined, false);
     },
-    [jump, visibleStart, spread, length, s.turn, continuous, view, layout],
+    [jump, visibleStart, spread, length, s.turn, presenting, continuous, view, layout],
   );
   const magnify = useCallback((by: number) => {
     setZoom((v) => clamp(v + by, 50, 1000));
@@ -576,6 +611,35 @@ export function Workspace({
           pauseScroll();
           exitSplit();
         } else pauseScroll();
+        return;
+      }
+      if (presenting) {
+        if (e.metaKey || e.ctrlKey || e.altKey) return;
+        if (e.key === ' ' && e.target instanceof HTMLButtonElement) return;
+        switch (e.key) {
+          case 'ArrowLeft':
+          case 'ArrowUp':
+          case 'PageUp':
+            step(-1);
+            break;
+          case 'ArrowRight':
+          case 'ArrowDown':
+          case 'PageDown':
+            step(1);
+            break;
+          case ' ':
+            step(e.shiftKey ? -1 : 1);
+            break;
+          case 'Home':
+            jump(0, 0, undefined, false);
+            break;
+          case 'End':
+            jump(length - 1, 0, undefined, false);
+            break;
+          default:
+            return;
+        }
+        e.preventDefault();
         return;
       }
       if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'f') {
@@ -643,6 +707,7 @@ export function Workspace({
   }, [
     drawer,
     focus,
+    presenting,
     split,
     exitSplit,
     panel,
@@ -1825,6 +1890,12 @@ export function Workspace({
               Recognize text (OCR)
             </button>
           )}
+          {book.pdf && !split && (
+            <button onClick={() => void present()}>
+              <Maximize />
+              Present PDF
+            </button>
+          )}
           <button onClick={focusMode}>
             <Expand />
             Focus mode
@@ -1847,6 +1918,7 @@ export function Workspace({
       data-hand={s.hand}
       ref={shell}
       data-focus={focus}
+      data-presenting={presenting}
       data-panel={drawer ? (left ? 'left' : 'right') : 'none'}
     >
       {!focus && (
@@ -1922,7 +1994,7 @@ export function Workspace({
         style={
           {
             '--tone': filters[s.theme === 'Scheduled' && night ? 'Night' : s.pdfColors],
-            '--reading-width': s.width + 'px',
+            '--reading-width': presenting ? '100vw' : s.width + 'px',
             '--letter': s.spacing + 'px',
             '--size': s.size + 'px',
             '--type': fonts[s.font],
@@ -2001,7 +2073,7 @@ export function Workspace({
               step(y < 0.42 ? -1 : 1);
               return;
             }
-            if (x > 0.28 && x < 0.72 && (rect.width <= 740 || focus) && !split) focusMode();
+            if (!presenting && x > 0.28 && x < 0.72 && (rect.width <= 740 || focus) && !split) focusMode();
           }}
         >
           <div
@@ -2042,7 +2114,20 @@ export function Workspace({
           />
         )}
       </div>
-      {focus ? (
+      {presenting ? (
+        <nav className="rr-present-controls" aria-label="PDF presentation controls" ref={presentControls} tabIndex={-1}>
+          <Icon label="Previous slide" disabled={visibleStart === 0} action={() => step(-1)}>
+            <ChevronLeft />
+          </Icon>
+          <span aria-live="polite">Slide {visibleStart + 1} of {length}</span>
+          <Icon label="Next slide" disabled={visibleStart + 1 >= length} action={() => step(1)}>
+            <ChevronRight />
+          </Icon>
+          <Icon label="Exit presentation" action={focusMode}>
+            <Minimize />
+          </Icon>
+        </nav>
+      ) : focus ? (
         <Icon className="rr-unfocus" label="Exit focus mode" action={focusMode}>
           <Minimize />
         </Icon>
