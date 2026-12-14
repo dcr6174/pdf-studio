@@ -1,3 +1,4 @@
+import { detectPhoto } from './photo-formats';
 import { hint, limits, type Source } from './formats';
 import { readZipManifest } from '../zip-manifest-compare';
 
@@ -10,7 +11,8 @@ export async function inspect(file: File, details: Details = {}): Promise<Source
   if (file.size > 64 * MiB) throw Error('Choose a file up to 64 MiB.');
   const b = new Uint8Array(await file.slice(0, 65536).arrayBuffer());
   const ascii = (start: number, n: number) => String.fromCharCode(...b.subarray(start, start + n));
-  const ext = hint(file);
+  const ext = hint(file, 'converter');
+  const photo = detectPhoto(b, ext, file.size);
   let type: Source | undefined;
   if (ascii(0, 8) === '\x89PNG\r\n\x1a\n') {
     type = 'png';
@@ -18,6 +20,7 @@ export async function inspect(file: File, details: Details = {}): Promise<Source
   else if (ascii(0, 4) === 'RIFF' && ascii(8, 4) === 'WEBP') {
     type = 'webp';
   } else if (ascii(0, 4) === 'RIFF' && ascii(8, 4) === 'WAVE') type = 'wav';
+  else if (photo) type = photo;
   else if (ascii(4, 4) === 'ftyp' && !/avif|heic|mif1|heix|avis|M4A /.test(ascii(8, 4))) type = 'mp4';
   else if (ascii(0, 4) === '\x1aE\xdf\xa3' && ascii(0, 128).includes('webm')) type = 'webm';
   else if (ascii(0, 3) === 'ID3' || (b[0] === 255 && (b[1] & 0xe6) === 0xe2)) type = 'mp3';

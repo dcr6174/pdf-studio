@@ -45,6 +45,13 @@ for (const source of sources) {
 }
 assert.equal(hint({ name: 'PHOTO.JPEG', type: '' }), 'jpg');
 assert.equal(matches('jpeg', 'png'), false);
+const home = ['pdf', 'docx', 'txt', 'png', 'jpg', 'webp', 'csv', 'xlsx', 'json', 'mp4', 'webm', 'mp3', 'wav'];
+for (const id of sources) {
+  const file = { name: 'sample.' + id, type: formats[id][2] };
+  assert.equal(hint(file), home.includes(id) ? id : undefined, 'Homepage suggestion drift for ' + id);
+  assert.equal(hint(file, 'converter'), id);
+}
+assert.equal(hint({ name: 'test.tif', type: '' }, 'converter'), 'tiff');
 assert.equal(enabled.size, routeCount);
 const extras = [...enabled].filter((id) => !candidates.has(id));
 if (process.argv.includes('--csv')) {

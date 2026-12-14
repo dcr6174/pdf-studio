@@ -334,7 +334,6 @@
 .uc .uc-tiles button,
 .uc .uc-choice,
 .uc .uc-select,
-.uc-catalog button,
 .uc .uc-download {
   background: var(--card);
   border: var(--line);
@@ -362,60 +361,226 @@
 .uc-arrow {
   color: var(--muted);
 }
-.uc
-  :is(.uc-choice, .uc-select, .uc-tiles button, .uc-download, .uc-catalog button):is(
-    :enabled:hover,
-    [aria-pressed='true']
-  ) {
+.uc :is(.uc-choice, .uc-select, .uc-tiles button, .uc-download):is(:enabled:hover, [aria-pressed='true']) {
   border-color: var(--accent);
   background: var(--tint);
 }
-.uc-catalog {
-  border-top: var(--line);
-  font-size: 15px;
+.uc .uc-suggest {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(126px, 1fr));
+  gap: 10px;
+  margin: 16px 0 0;
+}
+.uc .uc-suggest button,
+.uc .uc-sources button,
+.uc .uc-destinations button {
+  background: var(--card);
+  border: var(--line);
+  border-radius: 13px;
+  min-width: 0;
+  min-height: 46px;
+  padding: 10px 12px;
+  color: var(--foreground);
+  font-size: 14px;
+  text-align: left;
+}
+.uc .uc-suggest button {
+  justify-content: flex-start;
+  gap: 11px;
+}
+.uc .uc-suggest .uc-filemark {
+  width: 28px;
+  height: 35px;
+  border-radius: 6px;
+}
+.uc .uc-suggest .uc-filemark svg {
+  width: 16px;
+}
+.uc .uc-suggest small,
+.uc .uc-dest-title small {
+  font-size: 12px;
+  font-weight: 500;
   color: var(--muted);
+  display: block;
 }
-.uc-catalog summary {
+.uc .uc-suggest button[aria-haspopup] {
+  justify-content: center;
+  color: var(--ink);
+  background: var(--tint);
+}
+.uc .uc-explorer {
+  background: var(--card);
+  border: var(--line);
+  border-radius: 19px;
+  padding: 0 19px;
+  box-shadow: 0 2px 5px #18133e06;
+}
+.uc .uc-discover {
   display: flex;
-  justify-content: space-between;
-  align-items: center;
-  cursor: pointer;
-  font-weight: 660;
-  padding: 19px 0;
+  justify-content: flex-start;
+  width: 100%;
+  padding: 17px 0;
+  color: var(--foreground);
+  min-height: 56px;
 }
-.uc-catalog[open] summary svg {
+.uc .uc-discover svg {
+  color: var(--ink);
+}
+.uc .uc-discover svg:last-child {
+  margin-left: auto;
+}
+.uc .uc-discover[aria-expanded='true'] svg:last-child {
   transform: rotate(180deg);
 }
-.uc-catalog > div {
+.uc .uc-explorer .uc-filter {
+  max-width: 100%;
+  margin: 3px 0 12px;
+}
+.uc .uc-explorer p {
+  color: var(--muted);
+  font-size: 14px;
+  padding: 8px 0 17px;
+}
+.uc .uc-match {
   display: grid;
-  grid-template-columns: repeat(2, 1fr);
-  column-gap: 30px;
-}
-.uc-catalog > div > div {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  padding: 11px 0;
+  grid-template-columns: minmax(140px, 22%) 1fr;
+  gap: 22px;
+  align-items: start;
+  padding: 16px 0 20px;
   border-top: var(--line);
-  flex-wrap: wrap;
+  margin-top: 12px;
 }
-.uc-catalog strong {
+.uc .uc-sources {
   display: flex;
-  align-items: center;
+  flex-direction: column;
+  gap: 5px;
+  overflow: auto;
+  max-height: 390px;
+  overscroll-behavior: contain;
+  scrollbar-width: thin;
+  padding: 4px;
+}
+.uc .uc-sources button {
   justify-content: space-between;
-  width: 126px;
-  margin-right: auto;
+  min-width: 0;
+  overflow-wrap: anywhere;
+  flex: none;
+  border-color: transparent;
 }
-.uc-catalog small {
-  font-weight: 500;
+.uc .uc-sources small {
+  color: var(--muted);
+  font-weight: 550;
 }
-.uc .uc-catalog button {
-  padding: 7px 10px;
-  border-radius: 9px;
+.uc .uc-dest-title {
+  display: flex;
+  gap: 12px;
+  align-items: center;
+  margin: 7px 0 17px;
+}
+.uc .uc-dest-title strong {
+  font-size: 17px;
+}
+.uc .uc-destinations,
+.uc .uc-match > * {
+  min-width: 0;
+}
+.uc .uc-destinations > div:last-child {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(108px, 1fr));
+  gap: 7px;
+}
+.uc .uc-destinations button {
+  justify-content: space-between;
+  overflow-wrap: anywhere;
+  flex-wrap: wrap;
+  gap: 3px;
   font-size: 13px;
 }
-.uc .uc-catalog button:disabled {
-  opacity: 1;
+.uc .uc-destinations button svg {
+  color: var(--muted);
+}
+.uc :is(.uc-suggest, .uc-sources, .uc-destinations) button:is(:hover:enabled, [aria-pressed='true']) {
+  border-color: var(--accent);
+  background: var(--tint);
+  color: var(--ink);
+}
+.uc .uc-controls label.uc-ack {
+  flex-direction: row;
+  align-items: center;
+  flex-basis: 100%;
+  gap: 10px;
+  cursor: pointer;
+  min-height: 44px;
+}
+.uc .uc-ack input[type='checkbox'] {
+  height: 21px;
+  width: 21px;
+  flex: none;
+}
+.uc .uc-headings a {
+  color: var(--ink);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.uc .uc-format > span + span {
+  min-width: 0;
+}
+.uc .uc-format strong {
+  display: block;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.uc .uc-summary .uc-select {
+  max-width: 44%;
+  overflow-wrap: anywhere;
+}
+.uc .uc-options .uc-choice {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+@media (max-width: 680px) {
+  .uc .uc-explorer {
+    padding: 0 11px;
+  }
+  .uc .uc-discover {
+    font-size: 14px;
+  }
+  .uc .uc-match {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 10px;
+    padding-top: 10px;
+  }
+  .uc .uc-sources {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(95px, 1fr));
+    max-height: 158px;
+    background: var(--background);
+    border-radius: 12px;
+  }
+  .uc .uc-sources button {
+    padding: 7px;
+    gap: 4px;
+    font-size: 12px;
+  }
+  .uc .uc-suggest {
+    gap: 6px;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .uc .uc-suggest button {
+    padding: 9px 7px;
+    font-size: 13px;
+    gap: 6px;
+  }
+  .uc .uc-suggest small {
+    font-size: 11px;
+  }
+  .uc .uc-suggest .uc-filemark {
+    width: 21px;
+    height: 27px;
+  }
+  .uc .uc-suggest .uc-filemark svg {
+    width: 13px;
+  }
 }
 .uc-drag {
   position: fixed;
@@ -749,7 +914,6 @@ body:has(.uc-picker[open]) {
 }
 .uc .uc-link,
 .uc .uc-sample,
-.uc .uc-catalog button,
 .uc .uc-tabs button,
 .uc .uc-select,
 .uc .uc-icon {
@@ -844,9 +1008,6 @@ body:has(.uc-picker[open]) {
   padding-bottom: 8px;
 }
 @media (max-width: 940px) {
-  .uc-catalog > div {
-    grid-template-columns: 1fr;
-  }
 }
 @media (max-width: 710px) {
   .uc-body {
@@ -1004,9 +1165,6 @@ body:has(.uc-picker[open]) {
   }
   .uc-tiles .uc-filemark svg {
     width: 14px;
-  }
-  .uc-catalog strong {
-    width: 100%;
   }
   .uc .uc-picker {
     margin: auto auto 0;
