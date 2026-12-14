@@ -82,13 +82,34 @@ export const limits: Record<Source, number> = {
   wav: 32,
 };
 
-export function hint(file: Pick<File, 'name' | 'type'>) {
+// The homepage shares this helper. Keep its existing file recommendations stable.
+const homeSources: readonly Source[] = [
+  'pdf',
+  'docx',
+  'txt',
+  'png',
+  'jpg',
+  'webp',
+  'csv',
+  'xlsx',
+  'json',
+  'mp4',
+  'webm',
+  'mp3',
+  'wav',
+];
+export function hint(file: Pick<File, 'name' | 'type'>, scope: 'home' | 'converter' = 'home') {
   const ext =
     file.name
       .split('.')
       .pop()
       ?.toLowerCase()
       .replace(/^jpeg$/, 'jpg') || '';
+  if (scope === 'home') {
+    return isSource(ext) && homeSources.includes(ext)
+      ? ext
+      : homeSources.find((id) => formats[id][2] === file.type);
+  }
   const key = Object.hasOwn(aliases, ext) ? aliases[ext] : ext;
   return isSource(key) ? key : sources.find((f) => formats[f][2] === file.type);
 }

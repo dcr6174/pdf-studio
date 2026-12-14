@@ -11,9 +11,14 @@ self.onmessage = async ({ data }: MessageEvent<Work>) => {
       throw Error('Choose an available image conversion.');
     if (isStack(from) && !options.singleFrame)
       throw Error('Confirm that you want only the first image or composite.');
-    const response = await fetch('/vendor/convert/magick-0.0.47/magick.wasm');
-    if (!response.ok) throw Error('The image engine could not load. Reconnect and try again.');
-    await setupImageCodec(new Uint8Array(await response.arrayBuffer()));
+    try {
+      // A dedicated worker keeps cancellation immediate. Reuse the versioned binary between jobs.
+      const response = await fetch('/vendor/convert/magick-0.0.47/magick.wasm', { cache: 'force-cache' });
+      if (!response.ok) throw Error();
+      await setupImageCodec(new Uint8Array(await response.arrayBuffer()));
+    } catch {
+      throw Error('The image engine could not load. Reconnect and try again.');
+    }
     self.postMessage({ ...id, progress: 28 });
     const result = transcodeImage(new Uint8Array(await file.arrayBuffer()), from, to, options);
     const blob = new Blob([result.output], { type: formats[to][2] });

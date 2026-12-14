@@ -617,7 +617,9 @@ export function Converter() {
                         ? 'Waiting in queue…'
                         : j.progress >= 99
                           ? 'Checking output…'
-                          : 'Converting…'}
+                          : j.progress === 0 && j.from && j.to && usesImageCodec(j.from, j.to)
+                            ? 'Loading the image engine…'
+                            : 'Converting…'}
                       {j.progress !== undefined && (
                         <progress
                           aria-label="Conversion progress"

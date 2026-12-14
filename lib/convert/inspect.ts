@@ -11,7 +11,7 @@ export async function inspect(file: File, details: Details = {}): Promise<Source
   if (file.size > 64 * MiB) throw Error('Choose a file up to 64 MiB.');
   const b = new Uint8Array(await file.slice(0, 65536).arrayBuffer());
   const ascii = (start: number, n: number) => String.fromCharCode(...b.subarray(start, start + n));
-  const ext = hint(file);
+  const ext = hint(file, 'converter');
   const photo = detectPhoto(b, ext, file.size);
   let type: Source | undefined;
   if (ascii(0, 8) === '\x89PNG\r\n\x1a\n') {
