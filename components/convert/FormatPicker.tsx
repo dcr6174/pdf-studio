@@ -11,11 +11,13 @@ import {
   Table2,
   FileBox,
   ArrowRight,
+  Captions,
 } from 'lucide-react';
 import { formats, type Format, type Source } from '@/lib/convert/formats';
 
+import { captionAliases } from '@/lib/convert/caption-formats';
 import { aliases } from '@/lib/convert/photo-formats';
-const glyphs = { Documents: FileText, Images: Photo, Video: Film, Audio: Music, Data: Table2 };
+const glyphs = { Captions, Documents: FileText, Images: Photo, Video: Film, Audio: Music, Data: Table2 };
 export function FileMark({ type, auto = false }: { type?: Format; auto?: boolean }) {
   const group = type ? formats[type][0] : undefined;
   const Icon = group ? glyphs[group] : auto ? ScanLine : FileBox;
@@ -70,7 +72,11 @@ export function FormatPicker({ menu, close }: { menu: Menu; close: () => void })
   const [category, setCategory] = useState('All');
   const groups = ['All', ...new Set(menu.choices.map((f) => formats[f][0]))];
   const term = query.trim().toLowerCase().replace(/^\./, '');
-  const q = Object.hasOwn(aliases, term) ? aliases[term] : term;
+  const q = Object.hasOwn(captionAliases, term)
+    ? captionAliases[term]
+    : Object.hasOwn(aliases, term)
+      ? aliases[term]
+      : term;
   const visible = menu.choices.filter((f) =>
     q
       ? [f, ...formats[f].slice(0, 2), intent(f, menu.from), intents[f]].join(' ').toLowerCase().includes(q)
