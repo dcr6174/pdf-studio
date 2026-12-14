@@ -36,14 +36,11 @@ export function TextComparison({
   back: () => void;
   save: () => void;
 }) {
-  const ref = useRef<HTMLDialogElement>(null);
-  useLayoutEffect(() => {
-    const el = ref.current!;
-    el.showModal();
-    return () => el.close();
-  }, []);
+  const ref = useRef<HTMLElement>(null);
+  useLayoutEffect(() => {ref.current?.focus();}, []);
   return (
-    <dialog className="nt-compare" ref={ref} aria-label="Compare PDF changes" onCancel={back}>
+    <section className="nt-compare" ref={ref} tabIndex={-1} aria-label="Compare PDF changes"
+      onKeyDown={e=>{if(e.key==='Escape'){e.preventDefault();e.stopPropagation();back();}}}>
       <h2>Check your edit</h2>
       <p>{preview.result.fontStatus}</p>
       <div className="nt-excerpts">
@@ -62,6 +59,6 @@ export function TextComparison({
           </button>
         )}
       </footer>
-    </dialog>
+    </section>
   );
 }

@@ -1,5 +1,8 @@
 'use client';
 import './native-text-workspace.css';
+import './writing-page.css';
+import { WritingPage } from './writing-page';
+import { FileText, PenLine } from 'lucide-react';
 import { downloadLocal } from '@/lib/download-local';
 import { TextPageStrip } from './text-page-strip';
 import { PanelsLeftBottom, Bold, Italic, RotateCcw } from 'lucide-react';
@@ -81,13 +84,14 @@ export function OnlineTextEditor({
   const [pointer, setPointer] = useState<TextClick>();
   const [geometry, setGeometry] = useState<FrameOptions>({});
   const [comparison, setComparison] = useState<Comparison>();
-  const [showPages, setShowPages] = useState(true);
+  const [showPages, setShowPages] = useState(false);
   const [compact, setCompact] = useState(false);
   const [exporting, setExporting] = useState(false);
   const [editClient, setEditClient] = useState<TextWorkerClient>();
   const searchBox = useRef<HTMLInputElement>(null);
   const board = useRef<HTMLDivElement>(null);
-  const mobileDock = useRef<HTMLDivElement>(null);
+  const [writing, setWriting] = useState(true);
+  const [confirmDiscard, setConfirmDiscard] = useState(false);
   const [bytes, setBytes] = useState<Uint8Array>(),
     [page, setPage] = useState(initialPage),
     [count, setCount] = useState(0),
@@ -146,7 +150,7 @@ export function OnlineTextEditor({
     replacement = useRef<HTMLTextAreaElement>(null),
     recoveryId = useRef(''),
     searchVersion = useRef(0),
-    deferred = useRef<{ object?: TextObject; draft?: TextRecovery['draft'] } | undefined>(undefined),
+    deferred = useRef<{ object?: TextObject; hit?: TextClick; draft?: TextRecovery['draft'] } | undefined>(undefined),
     scanAbort = useRef<AbortController | undefined>(undefined),
     uploadInput = useRef<HTMLInputElement>(null),
     root = useRef<HTMLElement>(null),
@@ -216,6 +220,7 @@ export function OnlineTextEditor({
     if (pixel) setDraftBackground(`rgb(${pixel[0]},${pixel[1]},${pixel[2]})`);
   }
   function choose(object: TextObject, list = objects, nextScope: TextScope = 'line', hit?: TextClick) {
+    setConfirmDiscard(false);
     setPointer(hit);
     setGeometry({ underline: !!object.underline });
     setFit(false);
@@ -379,7 +384,6 @@ export function OnlineTextEditor({
       if (!valid) return;
       redrawing.current = bytes;
       setBusy(true);
-      setObjects([]);
       setError('');
       (async () => {
         try {
@@ -427,7 +431,8 @@ export function OnlineTextEditor({
                 Math.abs(o.left - next.object!.left) < 0.01 &&
                 Math.abs(o.top - next.object!.top) < 0.01,
             );
-            if (target) choose(target, view.objects);
+            if (target) choose(target, view.objects, 'line', next.hit ? {...next.hit,object:target} : undefined);
+            else setNotice('Your edit is saved. Choose another line to continue.');
           }
         } catch (e) {
           if (valid) setError(message(e));
@@ -574,6 +579,12 @@ export function OnlineTextEditor({
       event.target instanceof HTMLElement &&
       event.target.closest('input,textarea,select,[contenteditable=true]');
     const key = event.key.toLowerCase();
+    if (event.target === replacement.current && !busy && active && (key==='b'||key==='i'||(key==='u' && frame))) {
+      event.preventDefault();
+      if(key==='u') setGeometry({...geometry,underline:!geometry.underline});
+      else styleText(key==='b'?'bold':'italic');
+      return;
+    }
     if (key === 's') {
       event.preventDefault();
       void exportPDF();
@@ -600,9 +611,11 @@ export function OnlineTextEditor({
       searchBox.current?.select();
     });
   }
+  const isBold=fontChoice==='auto'?/bold|heavy/i.test(active?.font??''):fontChoice.includes('bold');
+  const isItalic=fontChoice==='auto'?/italic|oblique/i.test(active?.font??''):fontChoice.includes('italic');
   function styleText(style: 'bold' | 'italic') {
-    const bold = style === 'bold' ? !fontChoice.includes('bold') : fontChoice.includes('bold');
-    const italic = style === 'italic' ? !fontChoice.includes('italic') : fontChoice.includes('italic');
+    const bold = style === 'bold' ? !isBold : isBold;
+    const italic = style === 'italic' ? !isItalic : isItalic;
     setFontChoice('sans' + (bold ? '-bold' : '') + (italic ? '-italic' : ''));
     setError('');
   }
@@ -687,23 +700,21 @@ export function OnlineTextEditor({
     setSelected(undefined);
     setScanSelected(undefined);
     setError('');
-    setNotice('Draft cancelled.');
+    setNotice('');
   }
   async function select(object: TextObject, nextScope: TextScope = 'line', hit?: TextClick) {
     if (busy) return;
-    if (pending) {
-      if (!(await apply())) return;
-      const list = await worker.current!.objects(latest.current!, page),
-        target = list.find(
-          (o) =>
-            o.text === object.text &&
-            Math.abs(o.left - object.left) < 0.01 &&
-            Math.abs(o.top - object.top) < 0.01,
-        );
-      if (!target) return;
-      setObjects(list);
-      choose(target, list, nextScope, hit);
-    } else choose(object, objects, nextScope, hit);
+    if (!pending) {
+      choose(object,objects,nextScope,hit);
+      return;
+    }
+    // The PDF writer may renumber objects. Hand the next click to the new
+    // inspection instead of racing a second extraction against the redraw.
+    deferred.current = {object,hit};
+    if (!(await apply())) {
+      deferred.current=undefined;
+      replacement.current?.focus({preventScroll:true});
+    }
   }
   function record(next: Uint8Array, text: string) {
     if (!latest.current) return;
@@ -741,11 +752,6 @@ export function OnlineTextEditor({
       );
       return Promise.resolve(false);
     }
-    if (
-      !value.trim() &&
-      !window.confirm('Remove the selected text from this page? You can undo this change.')
-    )
-      return Promise.resolve(false);
     if (!worker.current || !bytes || (!active && !scanRow)) return Promise.resolve(false);
     const run = (async () => {
       setBusy(true);
@@ -769,7 +775,7 @@ export function OnlineTextEditor({
           if (!alive.current) return false;
           record(
             result.bytes,
-            value.trim() ? 'Text updated and export checked.' : 'Selected text removed. Undo can restore it.',
+            value.trim() ? '' : 'Selected text removed. Undo can restore it.',
           );
           setFontStatus(result.fontStatus);
         }
@@ -788,11 +794,12 @@ export function OnlineTextEditor({
     return run;
   }
   async function changePage(next: number) {
-    if (busy || exporting || next < 0 || next >= count) return;
+    if (busy || exporting || next < 0 || next >= count || next === page) return;
     if (!(await apply())) return;
     setSelected(undefined);
     setScanSelected(undefined);
     setScan(undefined);
+    setObjects([]);
     setFontStatus('');
     setPage(next);
     onPageChange?.(next);
@@ -901,8 +908,8 @@ export function OnlineTextEditor({
     }
   }
   async function discard() {
-    if (!original.current || !window.confirm('Discard all edits to this PDF, including your undo history?'))
-      return;
+    if (!original.current) return;
+    setConfirmDiscard(false);
     setFontStatus('');
     setError('');
     latest.current = original.current;
@@ -1052,9 +1059,10 @@ export function OnlineTextEditor({
     setDraftBackground(scanBackground);
     setError('');
   }
+  const writeView = writing && !scan && objects.some(o=>o.text.trim());
   const formatBar =
     active || scanRow ? (
-      <div className="nt-format" inert={busy || exporting} role="group" aria-label="Text formatting">
+      <div className="nt-format" onMouseDown={e=>{if((e.target as Element).closest('button'))e.preventDefault();}} inert={busy || exporting || !!comparison} role="group" aria-label="Text formatting">
         <div className="nt-tools">
           {active?.layout && (
             <label className="nt-field">
@@ -1109,7 +1117,7 @@ export function OnlineTextEditor({
             <button
               type="button"
               aria-label="Noto Sans bold"
-              aria-pressed={fontChoice.includes('bold')}
+              aria-pressed={isBold}
               title="Noto Sans bold"
               onClick={() => styleText('bold')}
             >
@@ -1118,7 +1126,7 @@ export function OnlineTextEditor({
             <button
               type="button"
               aria-label="Noto Sans italic"
-              aria-pressed={fontChoice.includes('italic')}
+              aria-pressed={isItalic}
               title="Noto Sans italic"
               onClick={() => styleText('italic')}
             >
@@ -1177,13 +1185,14 @@ export function OnlineTextEditor({
               <RotateCcw size={17} />
             </button>
           </div>
-          {!compact && (
+          {(
             <button
               className="nt-more"
               title="Spacing and more"
               aria-label="Spacing and more"
               onClick={() => {
                 setPanelOpen(true);
+                setMobileActions(compact);
                 requestAnimationFrame(() => {
                   const panel = root.current?.querySelector('details.nt-appearance');
                   if (panel instanceof HTMLDetailsElement) {
@@ -1210,15 +1219,14 @@ export function OnlineTextEditor({
         <div className="nt-draft-actions">
           <button
             className="nt-primary"
-            aria-label="Apply change"
+            aria-label="Finish editing" title="Finish editing (Ctrl or ⌘ Enter)"
             disabled={busy}
             onClick={() => void finishInline()}
           >
-            {busy ? <Loader2 size={16} className="nt-spin" /> : <Check size={16} />}Done
+            {busy ? <Loader2 size={16} className="nt-spin" /> : <Check size={16} />}<span>Done</span>
           </button>
-          <button disabled={busy} onClick={cancel}>
+          <button aria-label="Cancel current edit" title="Cancel current edit (Esc)" disabled={busy} onClick={cancel}>
             <X size={16} />
-            Cancel
           </button>
         </div>
       </div>
@@ -1227,38 +1235,20 @@ export function OnlineTextEditor({
   return (
     <section
       ref={root}
-      className={`native-editor native-focused ${expanded ? 'nt-expanded' : ''} ${panelOpen ? '' : 'nt-panel-hidden'} ${mobileActions ? 'nt-mobile-actions' : ''}`}
+      className={`native-editor native-focused nt-writer ${expanded ? 'nt-expanded' : ''} ${panelOpen ? '' : 'nt-panel-hidden'} ${mobileActions ? 'nt-mobile-actions' : ''}`}
       aria-label="Edit existing PDF text"
       aria-busy={busy || exporting}
       data-editing={!!(active || scanRow)}
+      data-writing={writeView}
+      data-comparing={!!comparison}
     >
-      {comparison && (
-        <TextComparison
-          preview={comparison}
-          back={() => setComparison(undefined)}
-          save={() => {
-            record(comparison.result.bytes, 'Text updated and export checked.');
-            setFontStatus(comparison.result.fontStatus);
-          }}
-        />
-      )}
       <header className="nt-title">
         <div>
-          <h1>
-            <Type size={20} aria-hidden="true" />
-            Edit existing text
-          </h1>
-          <p>
-            {pending
-              ? 'Press Done or click outside the text to save'
-              : dirty
-                ? downloaded
-                  ? 'Export checked'
-                  : 'Changes on this device'
-                : 'Select text to change the original PDF'}
-          </p>
+          <h1><Type size={20} aria-hidden="true" />Edit PDF text</h1>
+          <p title={files.map(f=>f.name).join(', ')}>{files.map(f=>f.name).join(', ')}</p>
         </div>
-        <div className="nt-header-actions">
+        <div className="nt-header-actions" inert={!!comparison}>
+          {onAdd && <button className="wp-switch" disabled={busy||dirty||pending} onClick={onAdd}>Change PDF</button>}
           <button
             title="Find text (Ctrl or ⌘ F)"
             aria-label="Find in document"
@@ -1289,7 +1279,7 @@ export function OnlineTextEditor({
           <button
             className="nt-download"
             title="Download PDF (Ctrl or ⌘ S)"
-            disabled={busy || exporting || !bytes}
+            disabled={busy || exporting || !!comparison || !bytes}
             onClick={() => void exportPDF()}
           >
             <Download size={17} />
@@ -1297,15 +1287,6 @@ export function OnlineTextEditor({
           </button>
         </div>
       </header>
-      <div className="nt-file">
-        <strong title={files.map((f) => f.name).join(', ')}>{files.map((f) => f.name).join(', ')}</strong>
-        <span>{count || pages.length} pages · On your device</span>
-        {onAdd && (
-          <button disabled={busy || dirty || pending} onClick={onAdd}>
-            Change PDF
-          </button>
-        )}
-      </div>
       {recovery && (
         <div className="nt-recovery" role="status">
           <span>A previous editing session is available.</span>
@@ -1325,7 +1306,13 @@ export function OnlineTextEditor({
           </button>
         </div>
       )}
-      <div className="native-commandbar" inert={exporting ? true : undefined}>
+      <div className="native-commandbar" inert={exporting || !!comparison ? true : undefined}>
+        <div className="wp-modes" role="group" aria-label="Document view">
+          <button aria-label="Writing view" title="Write without the page layout" aria-pressed={writeView} disabled={busy||!objects.length||!!scan}
+            onClick={()=>{setWriting(true);setMobileActions(false);}}><PenLine size={16}/><span>Write</span></button>
+          <button aria-label="PDF layout" title="See text in its original position" aria-pressed={!writeView} disabled={busy}
+            onClick={()=>{setWriting(false);setMobileActions(false);}}><FileText size={16}/><span>PDF layout</span></button>
+        </div>
         <div className="native-paging">
           <button
             className="nt-toggle-pages"
@@ -1409,7 +1396,11 @@ export function OnlineTextEditor({
           </select>
         </div>
       </div>
-      {!compact && formatBar}
+      {formatBar || <div className="wp-guide">
+        <PenLine size={15}/>
+        <span>{busy ? 'Opening page…' : writeView ? (compact ? 'Tap any text to type. Tap another line to keep the change.' : 'Click any text to type. Press Tab to edit the next line.') : 'Select text on the page to edit it.'}</span>
+        <span>{dirty ? downloaded ? 'Downloaded' : 'Edited locally' : 'On this device'}</span>
+      </div>}
       {frame && 'invalid' in frame && (
         <p className="nt-box-warning" role="status">
           The box reaches other content. Move or resize it before saving.{' '}
@@ -1453,6 +1444,7 @@ export function OnlineTextEditor({
       {error && (
         <p className="native-error" role="alert">
           {error}{' '}
+          {pending && !fit && !wrapLines && <button onClick={()=>{setFit(true);setError('');replacement.current?.focus();}}>Fit text</button>}
           {!pending && (
             <button onClick={() => (bytes ? setPreviewRetry((n) => n + 1) : setRetry((n) => n + 1))}>
               Retry
@@ -1466,7 +1458,17 @@ export function OnlineTextEditor({
           {notice}
         </p>
       )}
-      <div className="native-layout" inert={exporting ? true : undefined}>
+      {comparison && (
+        <TextComparison
+          preview={comparison}
+          back={() => setComparison(undefined)}
+          save={() => {
+            record(comparison.result.bytes, 'Text updated and export checked.');
+            setFontStatus(comparison.result.fontStatus);
+          }}
+        />
+      )}
+      <div className="native-layout" inert={exporting || !!comparison ? true : undefined}>
         {showPages && !compact && editClient && bytes && count > 1 && (
           <TextPageStrip
             render={editClient}
@@ -1478,7 +1480,7 @@ export function OnlineTextEditor({
           />
         )}
         <div className="native-canvas-area">
-          <div ref={mobileDock} className="nt-mobile-draft" />
+
           <div className="native-canvas-hint">
             {scan
               ? 'Choose a recognized region'
@@ -1516,8 +1518,22 @@ export function OnlineTextEditor({
               </button>
             </div>
           )}
-          <div className="board-scroll" ref={board}>
+          <div className="board-scroll" ref={board} onClick={e=>{if(!busy && e.target===e.currentTarget)void finishInline();}}>
+            {writeView && <WritingPage
+              objects={objects} selection={group} selected={selected} value={value} page={page} busy={busy}
+              scope={scope} click={pointer} zoom={zoom}
+              inputRef={replacement} change={changeInline}
+              onSelect={(object,hit)=>void select(object,'line',hit)}
+              finish={()=>void finishInline()} cancel={cancel}
+              style={{
+                ...(fontSize!==active?.size && active?.size ? {fontSize:Math.min(4,Math.max(.8,fontSize/active.size))+'em'} : {}),
+                ...(fontChoice!=='auto'?{fontWeight:fontChoice.includes('bold')?700:400,fontStyle:fontChoice.includes('italic')?'italic':'normal'}:{}),
+                color:color!==active?.color?color:undefined,letterSpacing:spacing+'pt',textDecoration:geometry.underline?'underline':'none',
+                textAlign:geometry.align,direction:direction==='auto'?undefined:direction,
+                lineHeight:lineHeight===1.25?undefined:lineHeight,
+              }}/>}
             <div
+              hidden={writeView}
               className={`native-page ${active || scanRow ? 'nt-typing' : ''}`}
               style={{
                 width: `${(compact && active && zoom === 1 ? Math.max(zoom, Math.min(2, 23 / (active.size ?? 12))) : zoom) * 100}%`,
@@ -1528,7 +1544,7 @@ export function OnlineTextEditor({
                 aria-label={`Actual PDF page ${page + 1}`}
                 onClick={() => void finishInline()}
               />
-              {!busy &&
+              {!busy && !writeView &&
                 !scan &&
                 objects.map((o) => (
                   <button
@@ -1574,11 +1590,10 @@ export function OnlineTextEditor({
                     onClick={() => selectScan(row)}
                   />
                 ))}
-              {!busy && (active || scanRow) && (
+              {!writeView && !busy && (active || scanRow) && (
                 <InlinePDFText
                   key={`${page}:${selected ?? scanSelected}:${scope}`}
                   compact={compact}
-                  dock={mobileDock}
                   click={pointer}
                   pageHeight={surface?.pageHeight ?? 792}
                   geometry={geometry}
@@ -1614,17 +1629,6 @@ export function OnlineTextEditor({
                   onChange={changeInline}
                   onDone={() => void finishInline()}
                   onCancel={cancel}
-                  onSettings={() => {
-                    setPanelOpen(true);
-                    setMobileActions(compact);
-                    requestAnimationFrame(() => {
-                      const section = root.current?.querySelector<HTMLDetailsElement>('.nt-appearance');
-                      if (section) {
-                        section.open = true;
-                        section.querySelector('select')?.focus();
-                      }
-                    });
-                  }}
                 />
               )}
               {busy && (
@@ -1645,7 +1649,8 @@ export function OnlineTextEditor({
           inert={busy ? true : undefined}
           hidden={!panelOpen}
         >
-          {compact && formatBar}
+
+          <button className="wp-back" onClick={()=>{setPanelOpen(false);setMobileActions(false);requestAnimationFrame(()=>replacement.current?.focus());}}>Back to writing</button>
           <h2>{active || scanRow ? 'Edit selected text' : 'Choose text to edit'}</h2>
           {active || scanRow ? (
             <>
@@ -1657,7 +1662,7 @@ export function OnlineTextEditor({
               )}
               <p className="nt-help">
                 {pending
-                  ? 'Apply or cancel this draft before changing the selection.'
+                  ? 'Click another line to keep your changes, or press Escape to undo this line.'
                   : 'Changes affect the original PDF text.'}{' '}
                 <button
                   type="button"
@@ -1950,9 +1955,11 @@ export function OnlineTextEditor({
               <button disabled={busy} onClick={() => void commit()}>
                 Keep edits in workspace
               </button>
-              <button disabled={busy} onClick={() => void discard()}>
-                Discard all edits
-              </button>
+              {confirmDiscard ? <div className="wp-discard">
+                <p>Discard all edits and undo history?</p>
+                <button disabled={busy} onClick={()=>void discard()}>Discard permanently</button>
+                <button onClick={()=>setConfirmDiscard(false)}>Keep editing</button>
+              </div> : <button disabled={busy} onClick={()=>setConfirmDiscard(true)}>Discard all edits</button>}
             </div>
           )}
         </aside>
