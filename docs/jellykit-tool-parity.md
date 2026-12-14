@@ -24,6 +24,13 @@ HEIC → JPEG. A source match is not full parity: compare image variants,
 orientation, output dimensions, multi-file handling and supported browsers.
 No extra paid processing or upload path is used to fill gaps.
 
+## Contact sheets (December 14)
+
+| Reference workflow | PDF Studio | Verified behavior and remaining scope |
+| --- | --- | --- |
+| [Contact Sheet](https://jellykit.site/tools/contact-sheet/) | [Image Contact Sheet](https://pdf-studio.in/lab/image-contact-sheet) | Live PNG exports verified at phone and desktop widths. Use filename captions, ordered numbers, or no captions; removing an image invalidates the old download. Compare memory limits and formats separately. Numbered labels do not redact photo content. |
+| [Video Thumbnails](https://jellykit.site/tools/video-thumbnails/) | [Video Contact Sheet](https://pdf-studio.in/media/video-contact-sheet) | Existing local engine makes a timestamped PNG of 2–16 evenly spaced frame samples from compatible video, up to 64 MiB. Explicit generation avoids decoding on every edit; no claim of continuous preview or identical codec scope. The sample clip and clearer export action are a tested upgrade to this route, not another tool; pending a public output check at time of writing. |
+
 ## Other reference catalogs
 
 Use the [ToolsAdda parity ledger](toolsadda-tool-parity.tsv) alongside this JellyKit
@@ -197,7 +204,7 @@ remain unverified against the reference.
 
 
 Batch 39 confirmed two scoped counterparts already live, not new tools.
-[Image Contact Sheet](/lab/image-contact-sheet) locally exports a PNG grid and
+[Image Contact Sheet](https://pdf-studio.in/lab/image-contact-sheet) locally exports a PNG grid and
 optional filename captions. The verified sample types were PNG, JPEG, WebP,
 GIF, BMP and SVG; broader captions, format and layout parity are not claimed.
 [Giant Poster](/lab/giant-poster) tiles an image to measured PDF sheets with

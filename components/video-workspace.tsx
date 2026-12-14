@@ -17,6 +17,7 @@ type Output=VideoResult&{url?:string};
 export function VideoWorkspace({slug}:{slug:string}){
  const original=useRef<HTMLVideoElement>(null),processed=useRef<HTMLVideoElement>(null);
  const tool=getVideoTool(slug),spatial=isVideoTransform(slug),silent=spatial||slug==='video-trim';
+ const contactSheet=slug==='video-contact-sheet', canTrySample=silent||contactSheet;
  const guides=videoSpatialGuides.filter(g=>g.tool===slug);
  const [source,setSource]=useState<VideoSource|null>(null),[output,setOutput]=useState<Output|null>(null),[values,setValues]=useState<Record<string,string>>(()=>tool?defaultVideoValues(tool):{});
  const [sampleLoading,setSampleLoading]=useState(false);
@@ -69,21 +70,21 @@ export function VideoWorkspace({slug}:{slug:string}){
     <input ref={input} type="file" hidden accept="video/*,.mp4,.webm,.mov" onChange={e=>{void load(e.target.files?.[0]);e.target.value='';}}/>
     <button type="button" className="audio-drop" disabled={busy||sampleLoading} onClick={()=>input.current?.click()} onDragOver={e=>e.preventDefault()} onDrop={e=>{e.preventDefault();if(!sampleLoading)void load(e.dataTransfer.files[0]);}}><UploadCloud size={28} aria-hidden="true"/><strong>{source?'Choose another video':'Choose or drop a video'}</strong><span>Browser-supported video · up to 64 MiB</span></button>
     {source&&<><p className="audio-filename"><Film size={16} aria-hidden="true"/>{source.info.name}</p><video ref={original} className="video-preview" aria-label="Original video" controls playsInline preload="metadata" src={source.url}/><PlaybackControls key={'play-'+source.url} player={original} other={processed} name="Original"/><p className="audio-meta">{source.info.width} × {source.info.height} px · {source.info.duration.toFixed(3)} seconds · {(source.info.bytes/1048576).toFixed(2)} MiB</p></>}
-    <div className="audio-actions">{silent&&<button type="button" disabled={busy||sampleLoading} onClick={()=>void sample()}>{sampleLoading?'Loading sample…':'Try sample'}</button>}<button type="button" disabled={busy||sampleLoading||!source} onClick={reset}>Clear</button></div>
+    <div className="audio-actions">{canTrySample&&<button type="button" disabled={busy||sampleLoading} onClick={()=>void sample()}>{sampleLoading?'Loading sample…':'Try sample'}</button>}<button type="button" disabled={busy||sampleLoading||!source} onClick={reset}>Clear</button></div>
     {tool.fields.length>0&&<div className="audio-fields">{tool.fields.map(f=>f.choices?<label key={f.id}>{f.label}<select value={values[f.id]} disabled={busy} onChange={e=>update(f.id,e.target.value)}>{f.choices.map(angle=><option key={angle} value={angle}>{angle}°</option>)}</select></label>:<MediaField key={f.id} field={f} value={values[f.id]??''} disabled={busy} onChange={value=>update(f.id,value)}/>)}</div>}
-    <button type="button" className="audio-primary" disabled={!source||busy||sampleLoading} onClick={()=>void run()}>{busy?'Processing…':silent?'Create silent clip':'Run tool'}</button>
+    <button type="button" className="audio-primary" disabled={!source||busy||sampleLoading} onClick={()=>void run()}>{busy?'Processing…':silent?'Create silent clip':contactSheet?'Create contact sheet':'Run tool'}</button>
     {busy&&<div className="audio-actions"><button type="button" onClick={()=>{stop();setNotice('Operation cancelled.');}}>Cancel</button></div>}
     {progress&&<div className="video-progress"><progress aria-label={silent?'Clip export progress':'Frames processed'} value={progress.done} max={progress.total}/><p>{silent?'Keep this tab visible during export.':progress.done+' / '+progress.total+' frames'}</p></div>}
     {error&&<p role="alert" className="audio-error">{error}</p>}
    </section>
    <section className="audio-panel" aria-busy={busy}><h2>02 · Result</h2>
     {output?<><p role="status">{output.summary}</p>{output.kind==='video'&&output.url&&<><video ref={processed} className="video-preview" aria-label="Exported silent clip" controls playsInline preload="metadata" src={output.url}/><PlaybackControls key={'play-'+output.url} player={processed} other={original} name="Result"/></>}
-    {output.kind==='image'&&output.url&&<><BrowserImage className="video-result" src={output.url} alt="Processed video frame output"/><p className="audio-meta">{output.width} × {output.height} pixels</p></>}
+    {output.kind==='image'&&output.url&&<><BrowserImage className="video-result" src={output.url} alt={contactSheet?'Contact sheet with timestamped video thumbnails':'Processed video frame output'}/><p className="audio-meta">{output.width} × {output.height} pixels</p></>}
      <a className="audio-primary audio-download" href={output.url} download={output.filename??'pdf-studio-video-information.txt'}><Download size={18} aria-hidden="true"/> Download {output.filename?.endsWith('.gif')?'GIF':output.kind==='image'?'PNG':output.kind==='video'?'WebM':'report'}</a></>:<div className="audio-empty"><Film size={32} aria-hidden="true"/><p>Your result will appear here.</p></div>}
     {notice&&<p role="status">{notice}</p>}
    </section>
   </div>
-  <p className="audio-footnote">Files stay on your device. Decoding depends on the codecs supported by your browser. {silent?'Clips are exported in real time, muted, and limited to 0.5–20 seconds and at most 1,280 pixels on the longest edge. Keep this tab visible. Dimensions are rounded down to even numbers.':'GIF exports are silent, limited to 8 seconds, and use a reduced color palette.'} No original video is changed.</p>
+  <p className="audio-footnote">Files stay on your device. Decoding depends on the codecs supported by your browser. {silent?'Clips are exported in real time, muted, and limited to 0.5–20 seconds and at most 1,280 pixels on the longest edge. Keep this tab visible. Dimensions are rounded down to even numbers.':contactSheet?'The PNG shows evenly spaced frames from across your video, with each time printed below its thumbnail.':slug==='video-to-gif'?'GIF exports are silent, limited to 8 seconds, and use a reduced color palette.':''} No original video is changed.</p>
   {guides.length>0&&<nav className="audio-panel" aria-label="Worked video guides"><h2>Worked guides</h2><ul>{guides.map(g=><li key={g.slug}><Link href={'/media/guides/'+g.slug}>{g.title}</Link></li>)}</ul></nav>}
  </main>;
 }
