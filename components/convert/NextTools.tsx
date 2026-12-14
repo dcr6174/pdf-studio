@@ -15,6 +15,26 @@ function toolsFor(format: Format) {
   return links;
 }
 
+export async function openConverterFile(file: File, path: string, notify: (message: string) => void, mime = file.type) {
+  const native = isNativeApp();
+  const tab = native ? window : window.open('about:blank', '_blank');
+  if (!tab) {
+    notify('Allow a new tab to open this tool. Your files are still in the converter.');
+    return;
+  }
+  try {
+    if (!native) tab.opener = null;
+    const ticket = await putHandoff(file, path, mime);
+    if (tab.closed) return;
+    activateHandoff(ticket, tab.sessionStorage);
+    if (native) tab.location.assign(path);
+    else tab.location.replace(path);
+  } catch {
+    if (!native) tab.close();
+    notify('Local transfer unavailable. Open the file again in the next tool.');
+  }
+}
+
 export function NextTools({
   format,
   result,
@@ -32,25 +52,6 @@ export function NextTools({
 }) {
   const file = () => new File([result.blob], result.name, { type: result.blob.type });
   const zip = result.name.endsWith('.zip');
-  async function open(path: string) {
-    const native = isNativeApp();
-    const tab = native ? window : window.open('about:blank', '_blank');
-    if (!tab) {
-      notify('Allow a new tab to open this tool, or download the file. Your queue is still here.');
-      return;
-    }
-    try {
-      if (!native) tab.opener = null;
-      const ticket = await putHandoff(file(), path);
-      if (tab.closed) return;
-      activateHandoff(ticket, tab.sessionStorage);
-      if (native) tab.location.assign(path);
-      else tab.location.replace(path);
-    } catch {
-      if (!native) tab.close();
-      notify('Local transfer unavailable. Download the file and open it in the next tool.');
-    }
-  }
   return (
     <div className="uc-next">
       <button className="uc-link" disabled={busy} onClick={again}>
@@ -65,7 +66,7 @@ export function NextTools({
       )}
       {!zip &&
         toolsFor(format).map(([name, path]) => (
-          <button key={path} className="uc-link" disabled={busy} onClick={() => open(path)}>
+          <button key={path} className="uc-link" disabled={busy} onClick={() => void openConverterFile(file(), path, notify)}>
             {name}
             <ExternalLink size={14} />
           </button>
