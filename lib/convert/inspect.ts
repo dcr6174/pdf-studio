@@ -1,3 +1,4 @@
+import { binaryTable, isTable } from './table-formats';
 import { isCaption, type Track } from './caption-formats';
 import { detectPhoto } from './photo-formats';
 import { hint, limits, type Source } from './formats';
@@ -25,6 +26,13 @@ export async function inspect(file: File, details: Details = {}): Promise<Source
   else if (photo) type = photo;
   else if (ascii(4, 4) === 'ftyp' && !/avif|heic|mif1|heix|avis|M4A /.test(ascii(8, 4))) type = 'mp4';
   else if (ascii(0, 4) === '\x1aE\xdf\xa3' && ascii(0, 128).includes('webm')) type = 'webm';
+  else if (ext === 'xls' && ascii(0, 8) === '\xd0\xcf\x11\xe0\xa1\xb1\x1a\xe1') type = 'xls';
+  else if (
+    ext === 'dbf' &&
+    b.length >= 33 &&
+    [2, 3, 4, 48, 49, 50, 67, 99, 131, 139, 203, 245].includes(b[0])
+  )
+    type = 'dbf';
   else if (ascii(0, 3) === 'ID3' || (b[0] === 255 && (b[1] & 0xe6) === 0xe2)) type = 'mp3';
   else if (ascii(0, 4) === 'PK\x03\x04') {
     const { entries } = await readZipManifest(file);
@@ -40,15 +48,24 @@ export async function inspect(file: File, details: Details = {}): Promise<Source
     if (entries.reduce((sum, item) => sum + item.bytes, 0) > 48 * MiB)
       throw Error('This document is too large when unpacked. Split it first.');
     if (
+      ext === 'ods' &&
+      entries.some((e) => e.path === 'content.xml') &&
+      entries.some((e) => e.path === 'META-INF/manifest.xml')
+    ) {
+      if (entries.some((e) => /^(?:Scripts|Basic)\//i.test(e.path)))
+        throw Error('Choose a workbook without macros.');
+      type = 'ods';
+    } else if (
       !entries.some((e) => e.path === '[Content_Types].xml') ||
       entries.some((e) => /vbaProject\.bin$/i.test(e.path))
     )
       throw Error('Choose a DOCX or XLSX document without macros.');
-    if (entries.some((e) => e.path === 'xl/workbook.xml')) type = 'xlsx';
+    else if (entries.some((e) => e.path === 'xl/workbook.bin')) type = 'xlsb';
+    else if (entries.some((e) => e.path === 'xl/workbook.xml')) type = 'xlsx';
     else if (entries.some((e) => e.path === 'word/document.xml')) type = 'docx';
   } else if (ascii(0, 1024).includes('%PDF-')) type = 'pdf';
   else if (ext && isCaption(ext)) type = ext;
-  else if (ext === 'txt' || ext === 'json' || ext === 'csv') type = ext;
+  else if (ext === 'txt' || (ext && isTable(ext) && !binaryTable(ext))) type = ext;
   if (!type) throw Error('Unsupported file. Choose a format listed below.');
   if (file.size > limits[type] * MiB)
     throw Error('Choose a ' + type.toUpperCase() + ' file up to ' + limits[type] + ' MiB.');
@@ -59,7 +76,7 @@ export async function inspect(file: File, details: Details = {}): Promise<Source
         : b;
     details.dimensions = imageSize(header, type);
   }
-  if (isCaption(type) || type === 'txt' || type === 'csv' || type === 'json') {
+  if (isCaption(type) || type === 'txt' || (isTable(type) && !binaryTable(type))) {
     const utf16 = type === 'txt' && (ascii(0, 2) === '\xff\xfe' || ascii(0, 2) === '\xfe\xff');
     let text: string;
     try {
@@ -80,9 +97,9 @@ export async function inspect(file: File, details: Details = {}): Promise<Source
       const { parseCaptions } = await import('./captions');
       details.track = parseCaptions(text, type).summary;
     }
-    if (type === 'csv') {
+    if (type === 'csv' || type === 'tsv') {
       details.header = text.slice(0, 8192);
-      details.separator = csvHeading(details.header).delimiter;
+      details.separator = type === 'tsv' ? '\t' : csvHeading(details.header).delimiter;
     }
     if (type === 'json' && !text.trimStart().startsWith('['))
       throw Error('Choose a JSON array of flat records.');

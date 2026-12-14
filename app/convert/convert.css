@@ -1344,3 +1344,55 @@ body:has(.uc-picker[open]) {
     font-size: 12px;
   }
 }
+
+.uc .uc-columns {
+  flex: 1 0 100%;
+  min-width: 0;
+  max-width: 100%;
+  grid-column: 1/-1;
+  display: grid;
+  gap: 10px;
+  margin-top: 4px;
+  padding: 13px;
+  font-size: 13px;
+  border: var(--line);
+  border-radius: 14px;
+  background: var(--card);
+}
+.uc .uc-columns > div {
+  display: flex;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 8px;
+  align-items: center;
+}
+.uc .uc-columns > div span {
+  font-size: 12px;
+  color: var(--muted);
+}
+.uc .uc-columns ol {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(135px, 100%), 1fr));
+  padding: 0;
+  margin: 0;
+  gap: 6px;
+  list-style: none;
+}
+.uc .uc-columns li {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  border-radius: 9px;
+  padding: 7px 9px;
+  background: color-mix(in srgb, var(--accent) 8%, transparent);
+  min-width: 0;
+}
+.uc .uc-columns li span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.uc .uc-columns li small {
+  font-variant-numeric: tabular-nums;
+  color: var(--accent);
+}

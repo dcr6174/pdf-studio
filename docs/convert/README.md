@@ -13,15 +13,18 @@ node checks/verify-converter-registry.mjs
 node checks/verify-converter-registry.mjs --csv > /tmp/converter-backlog.csv
 ```
 
-Of 2,351 registered directions, 2,339 are in the 10,000-pair appendix. Another 7,661 planned pairs remain. Registry membership counts implemented operations and does not certify any platform.
+Of 2,542 registered directions, 2,532 are in the 10,000-pair appendix. Another 7,468 planned pairs remain. Registry membership counts implemented operations and does not certify any platform.
 
 | Family | Registered | In appendix |
 | --- | ---: | ---: |
-| Original converter at `fe287b2` | 29 | 20 |
+| Original converter excluding the four table directions | 25 | 18 |
 | Extended still images | 2,262 | 2,259 |
 | Captions | 60 | 60 |
+| Tables and structured records | 195 | 195 |
 
-The still-image worker supports 64 inputs and 36 outputs. Its count excludes self-conversions and the original six native conversions. WBMP, ICNS and ANI to HRZ are outside the appendix, as are nine original directions including CSV to JSON and JSON to CSV.
+The still-image worker supports 64 inputs and 36 outputs. Its count excludes self-conversions and the original six native conversions. WBMP, ICNS and ANI to HRZ are outside the appendix, as are seven original directions.
+
+Of the 2,532 matches, 2,418 have literal IDs. A further 114 match a table name to its common file extension. The registry check maps JSON, JSONL, XML and YAML to the four `-records` names, plus MD and HTML to the two `-table` names. This includes the two original CSV to JSON and JSON to CSV routes. These two routes were previously outside the literal match count. Each operation is counted once. Alternate extensions never generate an extra direction.
 
 ## Execution and checks
 
@@ -57,6 +60,16 @@ Run `python checks/verify-converter-captions.py http://127.0.0.1:5173` using the
 - Use UTF-8, up to 1 MiB, 50,000 lines and 10,000 cues. Output contains timing and plain text. Original styling, positioning and effects are discarded. Each result is parsed again to check text, cue count and timing.
 - MicroDVD defaults to 25 fps when the file supplies no rate. Select the video's frame rate before converting. TTML requires explicit timing on each paragraph. JACOsub supports the timer-resolution directive. ASS times must be below ten hours. ASS and LRC use 10 ms precision.
 - LRC keeps start times and joins lines within each lyric. Reading LRC infers each end time from the next lyric. SAMI and RealText use the next cue for missing end times. A final open cue lasts three seconds. A shift that puts a cue before the start of the video must be corrected before downloading.
+
+## Tables and structured records
+
+Run `python checks/verify-converter-tables.py http://127.0.0.1:5173` with Chromium, Playwright, openpyxl, PyYAML, python-calamine and dbfread. It runs 195 conversions from the interface, reopens the downloads, and checks leading zeros, Unicode rejection in legacy formats, formula protection, compact JSON, empty rows, invalid inputs and request markers. The XLSB test uses Calamine and the DBF test uses dbfread to catch reader-specific issues outside SheetJS.
+
+- Thirteen formats read and write a single table. These are CSV, TSV, XLSX, XLSB, ODS, FODS, DBF, DIF, SYLK, JSON, JSON Lines, XML and YAML. XLS, simple HTML tables and Markdown tables are additional inputs. No formulas or styling are exported. All exported cells are text. The source sheet selector starts at one.
+- Delimited files use unique column headings. CSV detects semicolons, commas and tabs, and lets the user change the selection. Formula-like values in CSV and TSV output are prefixed with an apostrophe. The optional empty-row filter preserves the header.
+- Records are flat objects with up to 50 fields. Missing and null values become empty strings. XML expects repeated rows containing text fields. Exported XML uses `<field name="…">` to preserve headings. HTML requires one well-formed table with unmerged text cells. Markdown requires a header separator.
+- Legacy writers require single-line ASCII text. DBF limits names to ten characters and values to 254. XLSB uses explicit column indices for compatibility. For workbooks and records, the worker reads the output and compares cell values before handing the file to the download control.
+- The table worker loads only for data conversions. SheetJS, js-yaml and xmldom use the versions pinned in the lockfile. The two parsers are now direct runtime dependencies with MIT licenses.
 
 ## Release and rollback
 

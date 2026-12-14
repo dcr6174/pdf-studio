@@ -30,12 +30,24 @@ for (const line of table.trim().split('\n').slice(1)) {
     }
 }
 assert.equal(candidates.size, 10000);
+// The interface uses familiar extensions. Match the six record/table names
+// in the appendix exactly once per operation and keep a literal count too.
+const canonical = new Map([
+  ['json', 'json-records'],
+  ['jsonl', 'jsonl-records'],
+  ['xml', 'xml-records'],
+  ['yaml', 'yaml-records'],
+  ['md', 'markdown-table'],
+  ['html', 'html-table'],
+]);
 const enabled = new Set();
+let literal = 0;
 for (const source of sources) {
   assert(limits[source] > 0 && limits[source] <= 64);
   assert(!matches(source, source));
   for (const target of destinations(source)) {
-    const id = source + '->' + target;
+    if (candidates.has(source + '->' + target)) literal++;
+    const id = (canonical.get(source) ?? source) + '->' + (canonical.get(target) ?? target);
     assert(!enabled.has(id), id);
     assert(formats[target][2].includes('/'));
     assert(explanation(source, target).trim().length);
@@ -62,5 +74,11 @@ if (process.argv.includes('--csv')) {
 } else {
   console.log(candidates.size, 'distinct planned pairs');
   console.log(enabled.size, 'registered pairs, of which', enabled.size - extras.length, 'match the matrix');
+  console.log(
+    literal,
+    'literal ID matches,',
+    enabled.size - extras.length - literal,
+    'matched by table extension',
+  );
   console.log('Existing routes outside the matrix', extras);
 }
