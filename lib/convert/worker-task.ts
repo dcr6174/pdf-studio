@@ -24,6 +24,10 @@ export function execute<T>(url: string, task: Task): Promise<T> {
     worker.onmessage = ({ data }) => {
       if (data?.jobId !== jobId || data.generation !== generation || data.version !== request.version)
         return fail('The converter version changed. Reload and retry.');
+      if (typeof data.progress === 'number') {
+        task.progress(data.progress);
+        return;
+      }
       if (data.error) return fail(data.error);
       dispose();
       resolve(data);
