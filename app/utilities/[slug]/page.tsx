@@ -50,6 +50,66 @@ export async function generateMetadata({params}:{params:Promise<{slug:string}>})
 // Resolve the selected client reference on the server. Avoid a browser-only
 // loading shell and keep the workspace and its controls in the initial HTML.
 async function workspace(slug:string, fileTool:boolean, identity:{title:string; description:string}) {
+  if (slug==='doorway-fit-planner') {
+    const {DoorwayFitWorkspace}=await import('@/components/doorway-fit-workspace');
+    return <DoorwayFitWorkspace key={slug} {...identity}/>;
+  }
+  if (slug==='lost-pet-flyer') {
+    const {LostPetFlyerWorkspace}=await import('@/components/lost-pet-flyer-workspace');
+    return <LostPetFlyerWorkspace key={slug} {...identity}/>;
+  }
+  if (slug==='split-pdf-by-size-limit') {
+    const {PdfSizeLimitWorkspace}=await import('@/components/pdf-size-limit-workspace');
+    return <PdfSizeLimitWorkspace key={slug} {...identity}/>;
+  }
+  if (slug==='pet-sitter-handoff-sheet') {
+    const {PetSitterWorkspace}=await import('@/components/pet-sitter-workspace');
+    return <PetSitterWorkspace key={slug} {...identity}/>;
+  }
+  if (slug==='chronological-photo-copies') {
+    const {ChronologicalPhotos}=await import('@/components/chronological-photo-workspace');
+    return <ChronologicalPhotos key={slug} {...identity}/>;
+  }
+  if (slug==='contact-duplicate-review') {
+    const {ContactDuplicateReview}=await import('@/components/contact-duplicate-review-workspace');
+    return <ContactDuplicateReview key={slug} {...identity}/>;
+  }
+  if (slug==='screen-uniformity-check') {
+    const {ScreenUniformity}=await import('@/components/screen-uniformity-workspace');
+    return <ScreenUniformity key={slug} {...identity}/>;
+  }
+  if (slug==='browser-support-report') {
+    const {BrowserSupportReport}=await import('@/components/browser-support-report-workspace');
+    return <BrowserSupportReport key={slug} {...identity}/>;
+  }
+  if (slug==='calendar-busy-time-snapshot') {
+    const {CalendarBusySnapshot}=await import('@/components/calendar-busy-snapshot-workspace');
+    return <CalendarBusySnapshot key={slug} {...identity}/>;
+  }
+  if (slug==='moving-box-finder') {
+    const {MovingBoxFinder}=await import('@/components/moving-box-finder-workspace');
+    return <MovingBoxFinder key={slug} {...identity}/>;
+  }
+  if (slug==='recording-timestamp-notebook') {
+    const {RecordingNotebook}=await import('@/components/recording-notebook-workspace');
+    return <RecordingNotebook key={slug} {...identity}/>;
+  }
+  if (slug==='whatsapp-text-export-reader') {
+    const {WhatsAppTextReaderWorkspace}=await import('@/components/whatsapp-text-reader-workspace');
+    return <WhatsAppTextReaderWorkspace key={slug} {...identity}/>;
+  }
+  if (slug==='invoice-payment-mapper') {
+    const {InvoicePaymentMapperWorkspace}=await import('@/components/invoice-payment-mapper-workspace');
+    return <InvoicePaymentMapperWorkspace key={slug} {...identity}/>;
+  }
+  if (slug==='screenshot-redactor') {
+    const {ScreenshotRedactorWorkspace}=await import('@/components/screenshot-redactor-workspace');
+    return <ScreenshotRedactorWorkspace key={slug} {...identity}/>;
+  }
+  if (slug==='freezer-label-maker') {
+    const {FreezerLabelsWorkspace}=await import('@/components/freezer-labels-workspace');
+    return <FreezerLabelsWorkspace key={slug} {...identity}/>;
+  }
   if (slug==='roommate-utility-split') {
     const {RoommateUtilitySplit}=await import('@/components/roommate-utility-split');
     return <RoommateUtilitySplit key={slug} {...identity}/>;

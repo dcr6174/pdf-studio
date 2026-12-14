@@ -170,7 +170,7 @@ def run(browser, folder):
                 r, g, b, a = sample.getpixel((30, 25))
                 assert r > 190 and g < 90 and b < 60 and a == 255
                 if source != "jpg":
-                    assert sample.getpixel((1, 1))[3] == (255 if target == "bmp" else 0)
+                    assert sample.getpixel((1, 1))[3] == (0 if target == "tiff" else 255)
             print("PASS", source, target)
         clear()
     assert not errors, errors

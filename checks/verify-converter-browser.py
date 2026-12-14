@@ -121,7 +121,8 @@ def run(browser, folder):
     ui.locator("input[type=search]").fill(".png")
     page.keyboard.press("Enter")
     click(".uc-format:last-child")
-    expect(ui.locator(".uc-choice[data-format]")).to_have_count(6)
+    offered = set(ui.locator(".uc-choice[data-format]").evaluate_all("els=>els.map(el=>el.dataset.format)"))
+    assert {"jpg", "webp", "pdf", "tiff", "avif"} <= offered and "png" not in offered
     pick("jpg")
     click(".uc-swap")
     expect(ui.locator(".uc-format").first).to_contain_text("JPG")
@@ -129,7 +130,8 @@ def run(browser, folder):
     click(".uc-format:last-child")
     pick("gif")
     click(".uc-format")
-    expect(ui.locator(".uc-choice[data-format]")).to_have_count(5)
+    offered = set(ui.locator(".uc-choice[data-format]").evaluate_all("els=>els.map(el=>el.dataset.format)"))
+    assert {"mp4", "webm", "jpg", "png"} <= offered and "gif" not in offered
     page.keyboard.press("Escape")
     click(".uc-sample")
     print("Search, filtered outputs, swap and target-first selection passed")
@@ -202,6 +204,46 @@ def run(browser, folder):
     print("Transparent 534 px WebP, resize, JPEG matte, restore and chained input passed")
     page.evaluate("document.documentElement.setAttribute('data-theme','light')")
     page.set_viewport_size({"width": 1024, "height": 880})
+    assert not any("magick.wasm" in r.url for r in requests)
+    click(".uc-discover")
+    find = ui.get_by_label("Find a conversion")
+    find.fill("tif to jpeg")
+    fits()
+    find.press("Enter")
+    expect(ui.locator(".uc-format").first).to_contain_text("TIFF")
+    expect(ui.locator(".uc-format").last).to_contain_text("JPG")
+    expect(ui.locator(".uc-discover")).to_have_attribute("aria-expanded", "false")
+    tiff = folder / "two-images.tif"
+    first = Image.new("RGB", (75, 63), "red")
+    first.save(tiff, save_all=True, append_images=[Image.new("RGB", (75, 63), "blue")])
+    add(tiff)
+    expect(ui.locator(".uc-actions .uc-primary")).to_be_disabled()
+    ui.locator(".uc-ack input").check()
+    submit()
+    with Image.open(io.BytesIO(save())) as im:
+        assert im.format == "JPEG" and im.size == (75, 63) and im.getpixel((1, 1))[0] > 240
+    clear()
+    page.set_viewport_size({"width": 320, "height": 740})
+    add(alpha)
+    fits()
+    select("tiff")
+    ui.get_by_label("Longest edge").select_option("512")
+    submit()
+    with Image.open(io.BytesIO(save())) as im:
+        assert im.format == "TIFF" and im.size == (512, 512)
+        assert im.convert("RGBA").getpixel((4, 4))[3] == 0
+    expect(ui.locator(".uc-preview img")).to_be_visible()
+    ui.get_by_text("Use as input", exact=True).click()
+    expect(ui.locator(".uc-row").last).to_contain_text("TIFF")
+    fits()
+    clear()
+    invalid = folder / "not-an-image.psd"
+    invalid.write_bytes(b"This is plain text")
+    add(invalid)
+    expect(ui.locator(".uc-error")).to_have_count(1)
+    clear()
+    page.set_viewport_size({"width": 1024, "height": 880})
+    print("Lazy image engine, alias search, multipage consent, alpha, resize, chaining and rejection passed")
     exif = Image.Exif()
     exif[274] = 6
     rotated = folder / "rotated.jpeg"

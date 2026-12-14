@@ -1,3 +1,5 @@
+import photoWorkerUrl from './photo.worker.ts?worker&url';
+import { usesImageCodec } from './photo-formats';
 import heicWorkerUrl from './heic.worker.ts?worker&url';
 import imageWorkerUrl from './image.worker.ts?worker&url';
 import { execute } from './worker-task';
@@ -92,17 +94,6 @@ async function photo(task: Task): Promise<Payload> {
   signal.throwIfAborted();
   progress(60);
   const { blob, width, height } = raster;
-  if (to === 'tiff') {
-    const view = new DataView(await blob.slice(0, 34).arrayBuffer());
-    if (
-      view.getUint32(0, true) !== 0x002a4949 ||
-      view.getUint32(18, true) !== width ||
-      view.getUint32(30, true) !== height ||
-      blob.size !== 206 + 4 * width * height
-    )
-      throw Error('TIFF verification failed.');
-    return { blob, note: width + ' × ' + height + ' px · RGBA · uncompressed' };
-  }
   if (to !== 'pdf') {
     const result = await bitmap(blob);
     if (result.naturalWidth !== width || result.naturalHeight !== height)
@@ -275,7 +266,7 @@ export async function convert(task: Task): Promise<Result> {
   else
     switch (formats[from][0]) {
       case 'Images':
-        payload = await photo(task);
+        payload = usesImageCodec(from, to) ? await execute<Payload>(photoWorkerUrl, task) : await photo(task);
         break;
       case 'Documents':
         payload = from === 'pdf' ? await pdfOutput(task) : await documentOutput(task);

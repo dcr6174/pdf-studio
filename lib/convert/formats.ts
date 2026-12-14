@@ -1,3 +1,15 @@
+import {
+  imageFormats,
+  photos,
+  writers,
+  basic,
+  usesImageCodec,
+  aliases,
+  keepsAlpha,
+  isStack,
+  isMono,
+  type Photo,
+} from './photo-formats.ts';
 export const formats = {
   pdf: ['Documents', 'Portable document', 'application/pdf'],
   docx: [
@@ -6,11 +18,8 @@ export const formats = {
     'application/vnd.openxmlformats-officedocument.wordprocessingml.document',
   ],
   txt: ['Documents', 'Plain text', 'text/plain'],
+  ...imageFormats,
   heic: ['Images', 'HEIC / HEIF photo', 'image/heic'],
-  jpg: ['Images', 'JPEG image', 'image/jpeg'],
-  png: ['Images', 'PNG image', 'image/png'],
-  webp: ['Images', 'WebP image', 'image/webp'],
-  gif: ['Images', 'Animated GIF', 'image/gif'],
   csv: ['Data', 'Comma-separated values', 'text/csv'],
   xlsx: ['Data', 'Excel workbook', 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'],
   json: ['Data', 'JSON records', 'application/json'],
@@ -24,16 +33,27 @@ export const formats = {
   aac: ['Audio', 'AAC audio', 'audio/aac'],
   ogg: ['Audio', 'Ogg · Vorbis', 'audio/ogg'],
   flac: ['Audio', 'FLAC audio', 'audio/flac'],
-  bmp: ['Images', '24-bit bitmap', 'image/bmp'],
-  tiff: ['Images', 'RGBA TIFF', 'image/tiff'],
   mp3: ['Audio', 'MP3 audio', 'audio/mpeg'],
   wav: ['Audio', 'Wave audio', 'audio/wav'],
 } as const;
 
 export type Format = keyof typeof formats;
+// Common directions retain the lightweight native path and the original ordering.
+const photoRoutes = Object.fromEntries(
+  photos.map((source) => {
+    const preferred: Format[] =
+      source === 'png'
+        ? ['webp', 'jpg', 'pdf']
+        : source === 'jpg'
+          ? ['png', 'webp', 'pdf']
+          : source === 'webp'
+            ? ['png', 'jpg', 'pdf']
+            : [];
+    return [source, [...preferred, ...writers.filter((t) => t !== source && !preferred.includes(t))]];
+  }),
+) as Record<Photo, Format[]>;
 const audio = ['mp3', 'wav', 'm4a', 'ogg', 'flac'] as const;
 const video = ['mp4', 'webm', 'mov', 'mkv', 'avi', 'flv', ...audio] as const;
-const still = ['gif', 'bmp', 'tiff'] as const;
 export function transcodes(to: Format) {
   return ['Video', 'Audio'].includes(formats[to][0]);
 }
@@ -41,10 +61,8 @@ export const routes = {
   pdf: ['docx', 'png', 'jpg', 'txt'],
   docx: ['pdf', 'txt'],
   txt: ['pdf'],
+  ...photoRoutes,
   heic: ['jpg', 'png', 'webp'],
-  png: ['webp', 'jpg', 'pdf', ...still],
-  jpg: ['png', 'webp', 'pdf', ...still],
-  webp: ['png', 'jpg', 'pdf', ...still],
   csv: ['xlsx', 'json'],
   xlsx: ['csv'],
   json: ['csv'],
@@ -78,9 +96,7 @@ export const limits: Record<Source, number> = {
   docx: 16,
   txt: 1,
   heic: 20,
-  jpg: 32,
-  png: 32,
-  webp: 32,
+  ...(Object.fromEntries(photos.map((p) => [p, basic(p) ? 32 : 16])) as Record<Photo, number>),
   csv: 2,
   xlsx: 8,
   json: 2,
@@ -98,15 +114,37 @@ export const limits: Record<Source, number> = {
   wav: 32,
 };
 
-export function hint(file: Pick<File, 'name' | 'type'>) {
+// The homepage shares this helper. Keep its existing file recommendations stable.
+const homeSources: readonly Source[] = [
+  'pdf',
+  'docx',
+  'txt',
+  'png',
+  'jpg',
+  'webp',
+  'csv',
+  'xlsx',
+  'json',
+  'mp4',
+  'webm',
+  'mp3',
+  'wav',
+];
+export function hint(file: Pick<File, 'name' | 'type'>, scope: 'home' | 'converter' = 'home') {
   const ext =
     file.name
       .split('.')
       .pop()
       ?.toLowerCase()
-      .replace(/^jpeg$/, 'jpg')
-      .replace(/^heif$/, 'heic') || '';
-  return isSource(ext) ? ext : sources.find((f) => formats[f][2] === file.type);
+      .replace(/^jpeg$/, 'jpg') || '';
+  if (scope === 'home') {
+    return isSource(ext) && homeSources.includes(ext)
+      ? ext
+      : homeSources.find((id) => formats[id][2] === file.type);
+  }
+  if (ext === 'heif') return 'heic';
+  const key = Object.hasOwn(aliases, ext) ? aliases[ext] : ext;
+  return isSource(key) ? key : sources.find((f) => formats[f][2] === file.type);
 }
 export type Settings = {
   start: number;
@@ -133,6 +171,7 @@ export type Settings = {
   gifWidth: number;
   gifFps: number;
   gifDuration: number;
+  singleFrame: boolean;
 };
 export const defaults: Settings = {
   start: 0,
@@ -159,6 +198,7 @@ export const defaults: Settings = {
   gifWidth: 360,
   gifFps: 8,
   gifDuration: 4,
+  singleFrame: false,
 };
 
 export function explanation(from: Source, to: Format) {
@@ -173,10 +213,23 @@ export function explanation(from: Source, to: Format) {
           'Up to 30 minutes.';
     return action + ' Local encoder · 10 MB on first use. Metadata removed.';
   }
-  if (formats[from][0] === 'Images') {
-    if (to === 'gif') return 'Single frame, up to 256 colors. Partial transparency becomes a hard edge.';
-    if (to === 'bmp') return '24-bit bitmap. Transparent pixels use the background color.';
-    if (to === 'tiff') return 'Uncompressed 8-bit RGBA with transparency. Metadata removed.';
+  if (usesImageCodec(from, to)) {
+    const tone = isMono(to)
+      ? 'Black and white. '
+      : to === 'pgm'
+        ? 'Grayscale. '
+        : to === 'gif'
+          ? 'Still image with up to 256 colors. '
+          : to === 'ico'
+            ? 'One icon up to 256 px. '
+            : '';
+    return (
+      tone +
+      (isStack(from) ? 'Only the first image or composite is exported. ' : '') +
+      (keepsAlpha(to) ? 'Transparency retained. ' : 'Transparency is replaced by the selected background. ') +
+      (to === 'psb' || to === 'psd' ? 'No editable layers. ' : '') +
+      '8-bit image, without original metadata.'
+    );
   }
   if (from === 'pdf') {
     if (to === 'docx')

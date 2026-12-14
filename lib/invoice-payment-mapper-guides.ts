@@ -1,0 +1,15 @@
+export const invoicePaymentMapperGuides=[
+ {tool:'invoice-payment-mapper',slug:'split-one-payment-across-two-invoices',title:'Split one payment across two invoices',
+  setupTitle:'Start with the split-payment example',
+  input:'The example has one INR 1,200 payment (0091) and two Lotus invoices: 0007 for INR 750 and 0008 for INR 500.',
+  expected:'Invoice 0007 is fully covered. Invoice 0008 is still open for INR 50. Payment 0091 has no amount left to allocate.',
+  steps:['Choose One payment, two invoices. Select Lotus and payment 0091. Assign 750 to invoice 0007 and choose Add allocation.','Select payment 0091 again and invoice 0008. Assign 450. Look for an open balance of INR 50, then download the XLSX review and check the two allocation rows.'],
+  interpretation:'The balance is calculated from the figures you entered. The workbook is for review and does not post to your accounts.'},
+ {tool:'invoice-payment-mapper',slug:'record-four-installments-against-one-invoice',title:'Record four installments against one invoice',
+  setupTitle:'Add an invoice and open the payment CSV',
+  sampleAsset:'/samples/invoice-payment-mapper/four-installments.csv',sampleLabel:'Download the four-payment CSV',
+  input:'Choose GBP. Add customer Cedar, invoice ID 001 and amount 200.00. The sample CSV contains four payments P-01 through P-04 at GBP 50 each.',
+  expected:'Invoice 001 is paid in full. The four payments have no unallocated balance. An XLSX reviewer can still see the leading zeros in invoice ID 001.',
+  steps:['Go to Payments, open Add rows from CSV, and choose the sample file. Check that four payments were added, then open Allocate.','Select Cedar and invoice 001. Add an allocation of 50 from each of P-01 through P-04. Download the XLSX review and check the four rows in Allocations and the open balance of GBP 0.00.'],
+  interpretation:'A single invoice can receive several payments. Customer IDs must match exactly. Changing the XLSX does not change the workspace.'},
+];

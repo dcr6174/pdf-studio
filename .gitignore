@@ -49,4 +49,5 @@
 /.*-check/
 /.*-fixtures/
 
+/public/vendor/convert/
 /public/vendor/transcode-0.12.10/

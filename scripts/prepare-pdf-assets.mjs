@@ -29,4 +29,11 @@ await mkdir(new URL('public/excalidraw/',root),{recursive:true});
 await cp(new URL('node_modules/@excalidraw/excalidraw/dist/prod/fonts',root),new URL('public/excalidraw/fonts',root),{recursive:true,filter:source=>!source.includes('/Liberation')});
 
 
+// This optional converter codec is requested only for extended image formats.
+// Include the upstream license and all bundled third-party notices with each build.
+const codec=new URL('node_modules/@imagemagick/magick-wasm/',root);
+const output=new URL('public/vendor/convert/magick-0.0.47/',root);
+await mkdir(output,{recursive:true});
+for(const name of ['NOTICE','LICENSE'])await cp(new URL(name,codec),new URL(name+'.txt',output));
+await cp(new URL('dist/x86/magick.wasm',codec),new URL('magick.wasm',output));
 await import('./prepare-transcode.mjs');

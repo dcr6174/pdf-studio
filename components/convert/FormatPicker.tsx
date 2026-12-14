@@ -14,6 +14,7 @@ import {
 } from 'lucide-react';
 import { formats, type Format, type Source } from '@/lib/convert/formats';
 
+import { aliases } from '@/lib/convert/photo-formats';
 const glyphs = { Documents: FileText, Images: Photo, Video: Film, Audio: Music, Data: Table2 };
 export function FileMark({ type, auto = false }: { type?: Format; auto?: boolean }) {
   const group = type ? formats[type][0] : undefined;
@@ -77,12 +78,14 @@ export function FormatPicker({ menu, close }: { menu: Menu; close: () => void })
   const [query, setQuery] = useState('');
   const [category, setCategory] = useState('All');
   const groups = ['All', ...new Set(menu.choices.map((f) => formats[f][0]))];
-  const q = query.trim().toLowerCase().replace(/^\./, '');
+  const term = query.trim().toLowerCase().replace(/^\./, '');
+  const q = Object.hasOwn(aliases, term) ? aliases[term] : term;
   const visible = menu.choices.filter((f) =>
     q
       ? [f, ...formats[f].slice(0, 2), intent(f, menu.from), intents[f]].join(' ').toLowerCase().includes(q)
       : category === 'All' || formats[f][0] === category,
   );
+  if (q) visible.sort((a, b) => Number(b === q) - Number(a === q));
   function pick(f?: Format) {
     menu.choose(f);
     close();

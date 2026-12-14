@@ -1,3 +1,4 @@
+import { usesImageCodec, keepsAlpha, isStack } from '@/lib/convert/photo-formats';
 import { csvHeading } from '@/lib/convert/probe';
 import { formats, transcodes, type Format, type Source, type Settings } from '@/lib/convert/formats';
 export function SettingsPanel({
@@ -16,9 +17,20 @@ export function SettingsPanel({
   if (transcodes(to)) return null;
   const group = formats[from][0];
   const photo = group === 'Images';
+  const codec = usesImageCodec(from, to);
   return (
     <div className="uc-controls">
-      {photo && (
+      {codec && isStack(from) && (
+        <label className="uc-ack">
+          <input
+            type="checkbox"
+            checked={options.singleFrame}
+            onChange={(e) => change({ singleFrame: e.target.checked })}
+          />
+          Export only the first image or composite
+        </label>
+      )}
+      {photo && to !== 'ico' && (
         <label>
           Longest edge
           <select value={options.maxEdge} onChange={(e) => change({ maxEdge: +e.target.value })}>
@@ -90,7 +102,7 @@ export function SettingsPanel({
           </select>
         </label>
       )}
-      {!photo && to === 'gif' && (
+      {to === 'gif' && group === 'Video' && (
         <>
           <label>
             Clip length
@@ -124,7 +136,7 @@ export function SettingsPanel({
           </label>
         </>
       )}
-      {(to === 'jpg' || to === 'webp') && (
+      {['jpg', 'webp', 'avif', 'jxl', 'jp2', 'j2k'].includes(to) && (
         <label>
           Quality {options.quality}%
           <input
@@ -136,7 +148,7 @@ export function SettingsPanel({
           />
         </label>
       )}
-      {photo && (to === 'jpg' || to === 'bmp') && (
+      {photo && (to === 'jpg' || (codec && !keepsAlpha(to))) && (
         <label>
           Background
           <input type="color" value={options.matte} onChange={(e) => change({ matte: e.target.value })} />
@@ -218,6 +230,14 @@ export function SettingsPanel({
             />
           </label>
         ))}
+      {codec && (
+        <small className="uc-headings">
+          Up to 12 MP · Image engine loads on demand (15 MB).{' '}
+          <a target="_blank" rel="noreferrer" href="/vendor/convert/magick-0.0.47/NOTICE.txt">
+            ImageMagick notices
+          </a>
+        </small>
+      )}
     </div>
   );
 }

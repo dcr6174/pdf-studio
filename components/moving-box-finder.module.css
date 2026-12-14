@@ -1,0 +1,38 @@
+.workspace{display:grid;gap:1rem;min-width:0;max-width:74rem;margin-inline:auto;color:var(--foreground,CanvasText)}
+.workspace :is(h1,h2,p){margin:0;overflow-wrap:anywhere}
+.intro,.toolbar,.panel,.confirm,.footer{border:1px solid color-mix(in srgb,currentColor 15%,transparent);border-radius:1.35rem;padding:clamp(.9rem,2.8vw,1.4rem);min-width:0;background:color-mix(in srgb,currentColor 3%,transparent)}
+.intro{display:grid;gap:.55rem;background:linear-gradient(135deg,color-mix(in srgb,var(--primary,#6a4ded) 18%,transparent),transparent 83%)}
+.intro>span{font-size:.72rem;font-weight:750;letter-spacing:.12em}
+.intro h1{font-size:clamp(1.8rem,3.7vw,2.9rem);line-height:1.13;letter-spacing:-.035em}
+.toolbar,.footer,.actions{display:flex;align-items:center;gap:.55rem;flex-wrap:wrap}
+.toolbar,.footer{justify-content:space-between}
+.toolbar>div:first-child{display:flex;align-items:baseline;gap:.7rem;flex-wrap:wrap}
+.toolbar>div:first-child span,.footer p,.count{font-size:.94rem}
+.footer p{max-width:50ch}
+.grid{display:grid;grid-template-columns:minmax(0,.85fr) minmax(0,1.15fr);gap:1rem;align-items:start}
+.panel,.confirm,.form,.workspace label{display:grid;gap:.65rem;min-width:0;align-content:start}
+.panel h2{font-size:1.23rem}
+.fields{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.65rem;min-width:0}
+.workspace label{gap:.35rem;font-weight:650;font-size:.92rem}
+.workspace label span{font-weight:400}
+.workspace :is(input:not([type=checkbox],[hidden]),select,textarea){display:block;width:100%;box-sizing:border-box;min-width:0;min-height:44px;padding:.55rem .65rem;font:inherit;font-size:1rem;font-weight:400;color:inherit;background:var(--background,Canvas);border:1px solid color-mix(in srgb,currentColor 28%,transparent);border-radius:.7rem}
+.workspace textarea{resize:vertical}
+.workspace .check{display:flex;align-items:center;gap:.55rem;min-height:44px;width:fit-content;cursor:pointer}
+.check input{width:1.15rem;height:1.15rem;accent-color:var(--primary,#6a4ded)}
+.workspace button,.workspace summary{font:inherit;font-weight:650;min-width:44px;min-height:44px;box-sizing:border-box;border:1px solid color-mix(in srgb,currentColor 25%,transparent);border-radius:.75rem;padding:.55rem .7rem;color:inherit;background:color-mix(in srgb,currentColor 3%,transparent);cursor:pointer}
+.workspace summary{margin-bottom:.4rem}
+.workspace button.primary{background:color-mix(in srgb,var(--primary,#6a4ded) 22%,transparent);border-color:color-mix(in srgb,var(--primary,#6a4ded) 70%,transparent)}
+.workspace button:disabled{opacity:.56;cursor:not-allowed}
+.workspace :is(button,input,select,textarea,summary):focus-visible{outline:2px solid currentColor;outline-offset:2px}
+.list{list-style:none;display:grid;gap:.65rem;padding:0;margin:0}
+.list:empty,.status:empty{display:none}
+.list li{display:grid;gap:.4rem;min-width:0;padding:.75rem;border:1px solid color-mix(in srgb,currentColor 17%,transparent);border-radius:.95rem}
+.list li p{white-space:pre-wrap}
+.rowTitle,.badges{display:flex;flex-wrap:wrap;align-items:center;gap:.42rem;overflow-wrap:anywhere}
+.rowTitle strong{font-size:1.02rem}
+.badges span{border-radius:999px;border:1px solid color-mix(in srgb,currentColor 19%,transparent);padding:.13rem .45rem;font-size:.79rem}
+.badges span:nth-child(2){background:color-mix(in srgb,var(--primary,#6a4ded) 17%,transparent)}
+.error,.confirm{border-left:3px solid currentColor;padding-left:.75rem}
+@media(max-width:720px){.grid{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:370px){.fields{grid-template-columns:minmax(0,1fr)}}
+.editorTitle{display:flex;justify-content:space-between;align-items:center;gap:.55rem;flex-wrap:wrap}
