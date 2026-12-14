@@ -1,6 +1,6 @@
 import {PDFDocument, rgb, type PDFFont, type PDFPage, type RGB} from 'pdf-lib';
 import fontkit from '@pdf-lib/fontkit';
-import {toneColors, type BusinessDoc, type DocBlock, type DocColumn, type DocRow, type DocTone} from './business-doc.ts';
+import {issuerInitials, toneColors, type BusinessDoc, type DocBlock, type DocColumn, type DocRow, type DocTone} from './business-doc.ts';
 
 /** A4 in points, drawn downwards from the top edge. */
 const W = 595;
