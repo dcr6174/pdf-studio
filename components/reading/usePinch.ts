@@ -19,6 +19,7 @@ export function usePinch(
   zoom: number,
   setZoom: (n: number) => void,
   measure: () => void,
+  enabled = true,
 ) {
   const anchor = useRef<Gesture | null>(null);
   const skipClick = useRef(0);
@@ -34,6 +35,7 @@ export function usePinch(
     measure();
   }, [view, measure, zoom]);
   useEffect(() => {
+    if (!enabled) return;
     const el = view.current!;
     const sheet = el.firstElementChild as HTMLElement;
     let gesture: Gesture | null = null;
@@ -100,11 +102,16 @@ export function usePinch(
     el.addEventListener('touchend', end);
     el.addEventListener('touchcancel', end);
     return () => {
+      if (gesture) {
+        sheet.style.removeProperty('transform');
+        sheet.style.removeProperty('transform-origin');
+      }
+      anchor.current = null;
       el.removeEventListener('touchstart', start);
       el.removeEventListener('touchmove', move);
       el.removeEventListener('touchend', end);
       el.removeEventListener('touchcancel', end);
     };
-  }, [view, setZoom]);
+  }, [view, setZoom, enabled]);
   return skipClick;
 }

@@ -878,6 +878,37 @@ body > canvas.hiddenCanvasElement {
   --bar: 0px;
   --dock: 0px;
 }
+.rr-work[data-presenting='true'] {
+  --dock: calc(66px + env(safe-area-inset-bottom));
+}
+.rr-present-controls {
+  position: absolute;
+  z-index: 6;
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  width: max-content;
+  max-width: calc(100% - 16px);
+  padding: 4px;
+  bottom: calc(6px + env(safe-area-inset-bottom));
+  left: 50%;
+  transform: translateX(-50%);
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  background: var(--panel);
+  box-shadow: var(--shadow);
+}
+.rr-present-controls span {
+  padding-inline: 4px;
+  color: var(--ink);
+  font-size: 14px;
+  font-variant-numeric: tabular-nums;
+}
+.rr .rr-present-controls .rr-icon {
+  width: 44px;
+  height: 44px;
+  flex: 0 0 44px;
+}
 .rr-scroll {
   position: absolute;
   inset: 0;
