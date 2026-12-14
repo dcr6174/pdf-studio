@@ -12,7 +12,7 @@ import {
   FileBox,
   ArrowRight,
 } from 'lucide-react';
-import { formats, type Format } from '@/lib/convert/formats';
+import { formats, type Format, type Source } from '@/lib/convert/formats';
 
 const glyphs = { Documents: FileText, Images: Photo, Video: Film, Audio: Music, Data: Table2 };
 export function FileMark({ type, auto = false }: { type?: Format; auto?: boolean }) {
@@ -30,7 +30,33 @@ export function FileMark({ type, auto = false }: { type?: Format; auto?: boolean
   );
 }
 
+const intents: Partial<Record<Format, string>> = {
+  docx: 'edit editable recover text OCR',
+  pdf: 'print save share document',
+  png: 'transparent lossless',
+  jpg: 'jpeg photo smaller compress',
+  webp: 'web compress smaller transparent',
+  txt: 'extract copy text',
+  csv: 'spreadsheet table',
+  xlsx: 'spreadsheet table',
+  json: 'data export',
+  gif: 'loop animation',
+  wav: 'uncompressed audio',
+};
+function intent(format: Format, source?: Source) {
+  if (source === 'mp4' || source === 'webm') {
+    if (format === 'pdf') return 'Storyboard with timestamps';
+    if (format === 'png') return 'Capture a video frame';
+    if (format === 'gif') return 'Animated loop';
+  }
+  if ((source === 'mp3' || source === 'wav') && format === 'png') return 'Waveform image';
+  if (source === 'pdf' && format === 'docx') return 'Editable Word document';
+  if (source === 'pdf' && format === 'txt') return 'Extract selectable text';
+  return formats[format][1];
+}
+
 export type Menu = {
+  from?: Source;
   title: string;
   choices: Format[];
   active?: Format;
@@ -45,7 +71,7 @@ export function FormatPicker({ menu, close }: { menu: Menu; close: () => void })
   const q = query.trim().toLowerCase().replace(/^\./, '');
   const visible = menu.choices.filter((f) =>
     q
-      ? [f, ...formats[f].slice(0, 2)].join(' ').toLowerCase().includes(q)
+      ? [f, ...formats[f].slice(0, 2), intent(f, menu.from), intents[f]].join(' ').toLowerCase().includes(q)
       : category === 'All' || formats[f][0] === category,
   );
   function pick(f?: Format) {
@@ -89,7 +115,7 @@ export function FormatPicker({ menu, close }: { menu: Menu; close: () => void })
           <Search size={18} />
           <input
             type="search"
-            placeholder="Search by name or extension"
+            placeholder="Search formats or tasks"
             aria-label="Search formats"
             value={query}
             onChange={(e) => setQuery(e.target.value)}
@@ -133,7 +159,7 @@ export function FormatPicker({ menu, close }: { menu: Menu; close: () => void })
               <FileMark type={f} />
               <span>
                 <strong>{f.toUpperCase()}</strong>
-                <small>{formats[f][1]}</small>
+                <small>{intent(f, menu.from)}</small>
               </span>
               {menu.active === f && <Check size={16} />}
             </button>
