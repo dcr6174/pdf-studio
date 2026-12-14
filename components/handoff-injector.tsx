@@ -1,7 +1,7 @@
 'use client';
-import {useEffect} from 'react';
+import {useEffect,useState} from 'react';
 import {usePathname} from 'next/navigation';
-import {HANDOFF_READY,handoffForPath,takeHandoff} from '@/lib/file-handoff';
+import {HANDOFF_READY,handoffForPath,takeHandoff,purgeExpiredTransfers,discardExpiredHandoff} from '@/lib/file-handoff';
 
 function accepts(input: HTMLInputElement, ticket: {extension?: string; mime?: string}) {
  if (input.disabled || input.hasAttribute('capture')) return false;
@@ -17,30 +17,45 @@ function accepts(input: HTMLInputElement, ticket: {extension?: string; mime?: st
 /** Claim the transfer once the destination has mounted its matching file picker. */
 export function HandoffInjector(){
  const pathname=usePathname()||'/';
+ return pathname==='/' ? null : <TransferListener key={pathname} pathname={pathname}/>;
+}
+
+function TransferListener({pathname}:{pathname:string}){
+ const [notice,warn]=useState('');
+ useEffect(()=>{
+  if(pathname==='/read')void purgeExpiredTransfers().catch(()=>warn('Temporary transfer storage is unavailable. Choose the file again.'));
+ },[pathname]);
  useEffect(()=>{
   let timer:number|undefined;
   const begin=()=>{
    if(timer!==undefined)window.clearInterval(timer);
    const path=window.location.pathname;
    if(path==='/')return;
+   if(discardExpiredHandoff(path)){
+    warn('This file transfer expired. Choose the file again on this page.');
+    void purgeExpiredTransfers().catch(()=>{});
+    return;
+   }
    const ticket=handoffForPath(path);
    if(!ticket)return;
-   let tries=0;
+   const failed=()=>{if(window.location.pathname===path)warn('Could not open the transferred file. Choose it again on this page.');};
    timer=window.setInterval(()=>{
-    if(++tries>50||window.location.pathname!==path||handoffForPath(path)?.id!==ticket.id){window.clearInterval(timer);return;}
+    if(window.location.pathname!==path){window.clearInterval(timer);return;}
+    if(ticket.expiresAt<=Date.now()){window.clearInterval(timer);discardExpiredHandoff(path);failed();void purgeExpiredTransfers().catch(failed);return;}
+    if(handoffForPath(path)?.id!==ticket.id){window.clearInterval(timer);return;}
     const input=[...document.querySelectorAll<HTMLInputElement>('input[type=file]')].find(input=>accepts(input,ticket));
     if(!input)return;
     window.clearInterval(timer);
     void takeHandoff(ticket).then(file=>{
-     if(!file||!input.isConnected||window.location.pathname!==path)return;
+     if(!file||!input.isConnected||window.location.pathname!==path){failed();return;}
      const dt=new DataTransfer();dt.items.add(file);input.files=dt.files;
      input.dispatchEvent(new Event('change',{bubbles:true}));
-    }).catch(()=>undefined);
+    }).catch(failed);
    },200);
   };
-  begin();
+  const first=window.setTimeout(begin,0);
   window.addEventListener(HANDOFF_READY,begin);
-  return()=>{window.clearInterval(timer);window.removeEventListener(HANDOFF_READY,begin);};
+  return()=>{window.clearTimeout(first);window.clearInterval(timer);window.removeEventListener(HANDOFF_READY,begin);};
  },[pathname]);
- return null;
+ return notice ? <div role="alert" style={{position:'fixed',bottom:20,left:16,right:16,zIndex:1000,background:'#192e2a',color:'white',padding:16,borderRadius:12}}>{notice} <button onClick={()=>warn('')}>Dismiss</button></div> : null;
 }

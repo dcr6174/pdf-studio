@@ -12,7 +12,8 @@ project = Path(__file__).resolve().parents[1]
 failed = []
 for suite in ("verify-reading-room.mjs", "verify-reader-navigation.mjs",
               "verify-reader-password.mjs", "verify-reader-queue.mjs", "verify-reading-room-browser.py",
-              "verify-reader-phase-two.py", "verify-reader-studio.py", "verify-reader-personal.py"):
+              "verify-reader-phase-two.py", "verify-reader-studio.py", "verify-reader-personal.py",
+              "verify-reader-qa.py"):
     print("Running", suite, flush=True)
     path = str(project / "checks" / suite)
     command = ["node", "--experimental-strip-types", path] if suite.endswith(".mjs") else [

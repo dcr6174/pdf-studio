@@ -21,7 +21,7 @@ const mark = z.object({
   note: z.string(),
   quote: z.string(),
   color: z.string().regex(/^#[a-f0-9]{6}$/i),
-  time: natural,
+  time: natural.max(8_640_000_000_000_000),
   kind: z.enum(['bookmark', 'note', 'highlight', 'underline', 'strikethrough', 'drawing']),
   drawing: z
     .object({
@@ -51,6 +51,7 @@ const position = z.object({
   percent: z.number().min(0).max(100),
   marks: z.array(mark),
   reflow: z.boolean(),
+  fit: z.enum(['Width', 'Page fit']).optional(),
   updated: natural,
   title: z.string().optional(),
   phone: z.boolean().optional(),

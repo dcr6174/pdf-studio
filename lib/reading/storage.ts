@@ -123,6 +123,7 @@ export function exportMarks(book: Book, record: RecordData, json: boolean) {
             m.kind +
             ' · ' +
             book.pages[m.page].label +
+            '\n\nColor: ' + m.color + ' · Created: ' + new Date(m.time).toISOString() +
             (m.quote ? '\n\n> ' + m.quote.replaceAll('\n', '\n> ') : '') +
             '\n\n' +
             m.note,

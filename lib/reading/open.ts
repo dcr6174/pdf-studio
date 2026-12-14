@@ -119,6 +119,7 @@ export async function openBook(
       if (!magic.startsWith('PK')) throw Error('Choose a valid, unencrypted ' + book.format + ' file.');
       const { archive } = await import('./archives');
       const content = await archive(file, format, urls, signal);
+      book.warning = content.warning;
       book.title = content.title || book.title;
       book.author = content.author;
       book.pages = content.pages;
@@ -141,8 +142,17 @@ export async function openBook(
       }
       if (raw.includes('\0')) throw Error('This appears to be a binary file.');
       if (['md', 'markdown', 'html', 'htm'].includes(format)) {
-        if (format.startsWith('m')) raw = (await import('marked')).marked.parse(raw, { async: false });
-        book.pages = paginate(markup(raw).filter((b) => b.kind !== 'image'));
+        if (format.startsWith('m')) {
+          book.raw = raw;
+          raw = (await import('marked')).marked.parse(raw, { async: false });
+        }
+        book.pages = paginate(
+          markup(raw).map((b) =>
+            b.kind === 'image'
+              ? { kind: 'p' as const, text: '[Image unavailable in local reading view]' }
+              : b,
+          ),
+        );
       } else book.pages = paginate(paragraphs(raw, format === 'csv' || format === 'tsv'));
     }
     signal.throwIfAborted();

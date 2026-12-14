@@ -2136,3 +2136,32 @@ body > canvas.hiddenCanvasElement {
     font-size: 23px;
   }
 }
+
+.rr-resume {max-width: 72ch; margin: 1rem auto !important; text-align: center; font-size: 14px; color: var(--muted) !important; padding-inline: 16px;}
+.rr-source pre {white-space: pre-wrap; overflow-wrap: anywhere; max-height: 52dvh; overflow: auto;}
+.rr-mark time {display: block; color: var(--muted); font-size: 12px;}
+.rr-table {overflow-x: auto; max-width: 100%; margin-block: 1em;}
+.rr-table table {border-collapse: collapse; width: 100%; font-size: .9em;}
+.rr-table :is(td,th) {padding: .4em .7em; border: 1px solid var(--line); text-align: start;}
+.rr-table th {background: var(--soft);}
+.rr .rr-prose a {text-decoration: underline; color: inherit; text-underline-offset: .16em;}
+.rr .rr-warning {background: #fff4d4; color: #452300;}
+.rr .rr-work .rr-dock input[type='range'] {height:44px; margin-block:0;}
+.rr .rr-work .rr-location .rr-page-count {display: inline; color: inherit; font-size: inherit;}
+@media (max-width: 740px) {
+  .rr .rr-work .rr-toolbar {gap:0; padding-inline: 3px;}
+  .rr .rr-work .rr-tools {gap:0;}
+  .rr .rr-work :is(.rr-toolbar,.rr-dock) .rr-icon, .rr .rr-switcher .rr-icon, .rr .rr-work .rr-selection button {
+    width: 44px; min-width: 44px; min-height: 44px;
+  }
+  .rr .rr-work .rr-dock .rr-location {min-height:44px; min-width:44px;}
+  .rr .rr-work .rr-dock input[type='range'] {min-width:44px;}
+}
+@media (max-width: 420px) {
+  .rr .rr-work .rr-dock input[type='range'] {display:none;}
+  .rr .rr-work .rr-dock .rr-location {font-size:12px;}
+}
+@media (max-width: 359px) {
+  .rr .rr-desk .rr-work .rr-dock .rr-zoom {display:none;}
+  .rr .rr-work .rr-toolbar .rr-hide-tabplus {display:none;}
+}

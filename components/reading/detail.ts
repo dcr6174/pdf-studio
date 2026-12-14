@@ -3,9 +3,9 @@ import { acquireReaderRender } from '@/lib/reader-render-queue';
 
 // Keep a low-resolution page underneath while the visible crop is rendered.
 // Even at 10x zoom, the extra bitmap is bounded by the pane, not the page.
-export function sharpen(root: HTMLDivElement, page: PDFPageProxy, scale: number) {
+export function sharpen(root: HTMLDivElement, page: PDFPageProxy, scale: number, rotation = page.rotate) {
   const scroll = root.closest<HTMLElement>('.rr-scroll')!;
-  const viewport = page.getViewport({ scale });
+  const viewport = page.getViewport({ scale, rotation });
   let timer = 0,
     stopped = false;
   let previous: HTMLCanvasElement | undefined;

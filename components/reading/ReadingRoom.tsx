@@ -77,6 +77,8 @@ function Room({
   const [opened, reportOpen] = useState(0);
   const [loading, setLoading] = useState(false),
     [message, tell] = useState('');
+  const [failure, setFailure] = useState('');
+  const persistent = !!failure && failure === message;
   const [password, setPassword] = useState<Password>(),
     [drag, setDrag] = useState(false);
   const [shelf, setShelf] = useState<Entry[]>([]),
@@ -162,10 +164,10 @@ function Room({
     }
   }
   useEffect(() => {
-    if (!message) return;
+    if (!message || persistent) return;
     const timer = setTimeout(() => tell(''), 6500);
     return () => clearTimeout(timer);
-  }, [message]);
+  }, [message, persistent]);
   const change = useCallback(
     (patch: Partial<Settings>) => {
       const next = { ...s, ...patch };
@@ -186,6 +188,7 @@ function Room({
   async function open(file: File, sample?: number, openScan = false, destination?: number) {
     cancel();
     setMenu(undefined);
+    setFailure('');
     reportOpen(0);
     setLoading(true);
     tell('');
@@ -258,10 +261,15 @@ function Room({
       setTabs(next);
       choose(book.id);
       window.scrollTo(0, 0);
-      if (['PPTX', 'XLSX', 'ODT', 'DOCX'].includes(book.format))
+      if (book.warning) tell(book.warning);
+      else if (['PPTX', 'XLSX', 'ODT', 'DOCX'].includes(book.format))
         tell('Reading view shows document content. Complex layouts and graphics may differ.');
     } catch (e) {
-      if (!signal.aborted) tell(e instanceof Error ? e.message : 'Unable to open this document.');
+      if (!signal.aborted) {
+        const reason = e instanceof Error ? e.message : 'Unable to open this document.';
+        setFailure(reason);
+        tell(reason);
+      }
     } finally {
       if (!signal.aborted) {
         setLoading(false);
@@ -301,14 +309,18 @@ function Room({
       !confirm(
         id
           ? 'Delete this copy, progress, notes and related vocabulary from this profile?'
-          : 'Erase saved books, notes, vocabulary, history and goals for this profile?',
+          : 'Erase this Reader profile’s books, progress, notes, vocabulary, history and goals? Other profiles, My files, temporary transfers and editor drafts are separate.',
       )
     )
       return;
     try {
       await forget(scope, id);
       await refresh();
-      tell('Reader data removed.');
+      tell(
+        id
+          ? 'Book and reading records removed from this profile.'
+          : 'Cleared this Reader profile’s reading records and saved books.',
+      );
     } catch {
       tell(storageMessage);
     }
@@ -458,6 +470,11 @@ function Room({
               Free and private · Files stay on your device
             </button>
           </div>
+          <p className="rr-resume">
+            {s.remember
+              ? 'Reopen the same file to resume. Only books saved to your bookshelf appear in Continue reading.'
+              : 'Session only. Export notes before closing.'}
+          </p>
           {!!shelf.length && (
             <section className="rr-section">
               <div className="rr-between">
@@ -641,6 +658,10 @@ function Room({
                   </span>
                 </>
               )}
+              <p className="rr-hint">
+                Only this Reader profile is cleared. Other profiles, My files, temporary transfers, offline
+                resources and editor drafts are separate. Export a backup first if needed.
+              </p>
               <button className="rr-soft" onClick={() => void remove()}>
                 Clear this profile’s reading data
               </button>
@@ -678,7 +699,7 @@ function Room({
           </div>
         ))}
       {message && (
-        <div className="rr-toast" role="status">
+        <div className="rr-toast" role="status" aria-live="polite">
           {message}
           <Icon label="Dismiss" action={() => tell('')}>
             <X />

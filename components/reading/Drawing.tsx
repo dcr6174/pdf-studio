@@ -77,7 +77,14 @@ export type DrawProps = {
   onInk: (mark: Mark, remove?: boolean) => void;
   editPin: (mark: Mark) => void;
 };
-export function Drawing({ page, marks, brush, onInk, editPin }: DrawProps & { page: number; marks: Mark[] }) {
+export function Drawing({
+  page,
+  marks,
+  brush,
+  onInk,
+  editPin,
+  rotation,
+}: DrawProps & { page: number; marks: Mark[]; rotation: number }) {
   const ref = useRef<HTMLCanvasElement>(null);
   const preview = useRef<Mark | null>(null);
   const pointer = useRef<number | null>(null);
@@ -104,9 +111,16 @@ export function Drawing({ page, marks, brush, onInk, editPin }: DrawProps & { pa
   });
   function point(e: PointerEvent<HTMLCanvasElement>): Point {
     const r = e.currentTarget.getBoundingClientRect();
+    const x = clamp((e.clientX - r.left) / r.width, 0, 1);
+    const y = clamp((e.clientY - r.top) / r.height, 0, 1);
     return {
-      x: clamp((e.clientX - r.left) / r.width, 0, 1),
-      y: clamp((e.clientY - r.top) / r.height, 0, 1),
+      ...(rotation === 90
+        ? { x: y, y: 1 - x }
+        : rotation === 180
+          ? { x: 1 - x, y: 1 - y }
+          : rotation === 270
+            ? { x: 1 - y, y: x }
+            : { x, y }),
       pressure: e.pointerType === 'pen' && e.pressure ? e.pressure : 0.5,
     };
   }
@@ -184,7 +198,11 @@ export function Drawing({ page, marks, brush, onInk, editPin }: DrawProps & { pa
               key={m.id}
               aria-label={'Sticky note: ' + m.note}
               title={m.note}
-              style={{ left: m.drawing!.points[0].x * 100 + '%', top: m.drawing!.points[0].y * 100 + '%' }}
+              style={{
+                pointerEvents: 'auto',
+                left: m.drawing!.points[0].x * 100 + '%',
+                top: m.drawing!.points[0].y * 100 + '%',
+              }}
               onClick={() => editPin(m)}
             />
           ))}

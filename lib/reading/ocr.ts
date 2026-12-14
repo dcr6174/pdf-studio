@@ -1,7 +1,8 @@
+import { inspectPrint, turn } from './ocr-layout';
 import type { Book } from './model';
 import { ocrWorkerOptions } from '../ocr-worker-options';
 import { cleanLight } from './scan';
-export type Line = { x: number; y: number; w: number; h: number };
+export type Line = { angle?: number; x: number; y: number; w: number; h: number };
 export type Recognition = { text: string; confidence: number; lines: Line[] };
 export async function raster(book: Book, index: number, signal: AbortSignal) {
   const canvas = document.createElement('canvas');
@@ -50,16 +51,18 @@ export async function recognizeBatch(
   signal: AbortSignal,
   report: (message: string) => void,
   save: (index: number, result: Recognition) => void,
-  options: { skip: boolean; clean: boolean; hand: boolean },
+  options: { skip: boolean; clean: boolean; hand: boolean; columns?: string },
 ) {
   if (!['eng', 'tel', 'hin', 'tam', 'kan', 'mal', 'spa', 'fra'].includes(lang))
     throw Error('Choose a supported language.');
-  const { createWorker, PSM } = await import('tesseract.js');
+  const engine = await import('tesseract.js');
+  const { createWorker, PSM } = engine.default ?? engine;
   signal.throwIfAborted();
   let label = '',
     read = 0,
     skipped = 0,
-    failed = 0;
+    failed = 0,
+    errors = 0;
   const worker = await createWorker(lang, 1, {
     ...ocrWorkerOptions,
     langPath: location.origin + '/vendor/ocr',
@@ -69,6 +72,10 @@ export async function recognizeBatch(
         report(label + ' · ' + Math.round(m.progress * 100) + '%');
     },
   });
+  if (signal.aborted) {
+    await worker.terminate().catch(() => {});
+    signal.throwIfAborted();
+  }
   let rejectStop: (err: unknown) => void = () => {};
   const stopped = new Promise<never>((_, reject) => {
     rejectStop = reject;
@@ -102,27 +109,77 @@ export async function recognizeBatch(
         canvas = await raster(book, index, signal);
         signal.throwIfAborted();
         if (options.clean) cleanLight(canvas);
-        const { data } = await Promise.race([
-          worker.recognize(canvas, {}, { blocks: true, text: true }),
-          stopped,
-        ]);
-        signal.throwIfAborted();
-        const lines: Line[] = [],
-          texts: string[] = [];
+        const readImage = async (image: HTMLCanvasElement) => {
+          const { data } = await Promise.race([
+            worker.recognize(image, {}, { blocks: true, text: true }),
+            stopped,
+          ]);
+          signal.throwIfAborted();
+          return data;
+        };
+        const layout = inspectPrint(canvas);
+        let angle = 0;
+        let data = await readImage(canvas);
+        if (layout.sideways || (!data.text.trim() && !options.hand)) {
+          for (const right of [true, false]) {
+            const rotated = turn(canvas, right);
+            try {
+              const candidate = await readImage(rotated);
+              if (candidate.text.trim() && (!data.text.trim() || candidate.confidence > data.confidence)) {
+                data = candidate;
+                angle = right ? 90 : 270;
+              }
+            } finally {
+              rotated.width = rotated.height = 0;
+            }
+          }
+        }
+        const width = angle ? canvas.height : canvas.width;
+        const height = angle ? canvas.width : canvas.height;
+        const regions: { text: string; box: Line; column: number }[] = [];
+        const split =
+          !angle && options.columns !== 'Single'
+            ? options.columns === 'Two'
+              ? layout.gutter || 0.5
+              : layout.gutter
+            : 0;
         for (const block of data.blocks ?? [])
           for (const para of block.paragraphs)
             for (const line of para.lines) {
               if (!line.text.trim()) continue;
-              const { x0, x1, y0, y1 } = line.bbox;
-              texts.push(line.text.trim());
-              lines.push({
-                x: x0 / canvas.width,
-                y: y0 / canvas.height,
-                w: (x1 - x0) / canvas.width,
-                h: (y1 - y0) / canvas.height,
-              });
+              const pieces =
+                split && line.words?.length
+                  ? [0, 1].map((col) => {
+                      const words = line.words.filter(
+                        (word) => Number((word.bbox.x0 + word.bbox.x1) / 2 >= split * width) === col,
+                      );
+                      if (!words.length) return;
+                      return {
+                        text: words.map((w) => w.text).join(' '),
+                        bbox: { ...line.bbox, x0: words[0].bbox.x0, x1: words[words.length - 1].bbox.x1 },
+                        col,
+                      };
+                    })
+                  : [{ text: line.text, bbox: line.bbox, col: 0 }];
+              for (const piece of pieces) {
+                if (!piece?.text.trim()) continue;
+                const { x0, x1, y0, y1 } = piece.bbox;
+                const x = x0 / width,
+                  y = y0 / height,
+                  w = (x1 - x0) / width,
+                  h = (y1 - y0) / height;
+                const box =
+                  angle === 90
+                    ? { x: y, y: 1 - x - w, w: h, h: w, angle }
+                    : angle === 270
+                      ? { x: 1 - y - h, y: x, w: h, h: w, angle }
+                      : { x, y, w, h };
+                regions.push({ text: piece.text.trim(), box, column: piece.col });
+              }
             }
-        const text = texts.join('\n') || data.text.trim();
+        if (split) regions.sort((a, b) => a.column - b.column || a.box.y - b.box.y);
+        const lines = regions.map((r) => r.box);
+        const text = regions.map((r) => r.text).join('\n') || data.text.trim();
         if (!text) {
           failed++;
           continue;
@@ -131,13 +188,14 @@ export async function recognizeBatch(
         save(index, { text, lines, confidence: Math.round(data.confidence) });
       } catch {
         signal.throwIfAborted();
+        errors++;
         failed++;
       } finally {
         if (canvas) canvas.width = canvas.height = 0;
       }
       await new Promise((resolve) => setTimeout(resolve, 12));
     }
-    return { read, skipped, failed };
+    return { read, skipped, failed, errors };
   } finally {
     signal.removeEventListener('abort', stop);
     if (!signal.aborted) await worker.terminate().catch(() => {});

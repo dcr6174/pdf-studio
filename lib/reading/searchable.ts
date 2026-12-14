@@ -68,9 +68,16 @@ export async function searchable(
       }
       const parts = await Promise.all(runs.map(async (r) => ({ ...r, font: await font(r.script) })));
       const unit = parts.reduce((sum, r) => sum + r.font.widthOfTextAtSize(r.s, 1), 0);
-      const size = Math.min(Math.max(1, box.h * height * 1.15), (box.w * width) / Math.max(0.1, unit));
+      const angle = box.angle ?? 0;
+      const thickness = angle ? box.w * width : box.h * height;
+      const extent = angle ? box.h * height : box.w * width;
+      const size = Math.min(Math.max(1, thickness * 1.15), extent / Math.max(0.1, unit));
       let left = box.x * width;
-      const base = (box.y + 0.9 * box.h) * height;
+      let base = (box.y + 0.9 * box.h) * height;
+      if (angle) {
+        left += (angle === 90 ? 0.9 : 0.1) * thickness;
+        base = (box.y + (angle === 90 ? box.h : 0)) * height;
+      }
       for (const part of parts) {
         const [x, y] = viewport ? viewport.convertToPdfPoint(left, base) : [left, height - base];
         page.drawText(part.s, {
@@ -79,9 +86,11 @@ export async function searchable(
           font: part.font,
           size,
           opacity: 0,
-          rotate: degrees(viewport?.rotation ?? 0),
+          rotate: degrees((viewport?.rotation ?? 0) + angle),
         });
-        left += part.font.widthOfTextAtSize(part.s, size);
+        const advance = part.font.widthOfTextAtSize(part.s, size);
+        if (angle) base += angle === 90 ? -advance : advance;
+        else left += advance;
       }
     }
   }
