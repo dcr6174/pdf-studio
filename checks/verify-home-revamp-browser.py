@@ -62,6 +62,10 @@ def verify(browser):
     expect(page.get_by_role("region", name="Browse by collection")).to_have_count(0)
     save(page, "PDF-Studio-Homepage-Desktop.png")
     expect(page.get_by_role("region", name="Convert a PDF").get_by_role("link")).to_have_count(8)
+    expect(page.locator(".desk-cards a")).to_have_count(12)
+    page.get_by_role("button", name="Show more tools", exact=True).click()
+    for path in ("/media/video-to-gif", "/planning/weighted-grade"):
+        expect(page.locator(f'.desk-cards a[href="{path}"]')).to_be_visible()
     search = page.get_by_role("searchbox", name="Search tools")
     page.get_by_role("button", name="Find a tool").click()
     expect(search).to_be_focused()
