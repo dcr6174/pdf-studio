@@ -25,6 +25,11 @@ export const formats = {
     'Word document',
     'application/vnd.openxmlformats-officedocument.wordprocessingml.document',
   ],
+  pptx: [
+    'Documents',
+    'PowerPoint slides',
+    'application/vnd.openxmlformats-officedocument.presentationml.presentation',
+  ],
   txt: ['Documents', 'Plain text', 'text/plain'],
   ...imageFormats,
   heic: ['Images', 'HEIC / HEIF photo', 'image/heic'],
@@ -67,6 +72,7 @@ export function transcodes(to: Format) {
 export const routes = {
   pdf: ['docx', 'png', 'jpg', 'txt'],
   docx: ['pdf', 'txt'],
+  pptx: ['pdf'],
   txt: ['pdf'],
   ...photoRoutes,
   heic: ['jpg', 'png', 'webp'],
@@ -101,6 +107,7 @@ export const limits: Record<Source, number> = {
   ...captionLimits,
   pdf: 64,
   docx: 16,
+  pptx: 8,
   txt: 1,
   heic: 20,
   ...(Object.fromEntries(photos.map((p) => [p, basic(p) ? 32 : 16])) as Record<Photo, number>),
@@ -284,6 +291,8 @@ export function explanation(from: Source, to: Format) {
     return 'One image per page. Multiple pages download as a ZIP.';
   }
   if (from === 'docx') return 'Text only. Pictures, styles and original page layout are omitted.';
+  if (from === 'pptx')
+    return 'One PDF page per slide. Simple blank-layout decks only: plain shapes, text and pictures. Charts, grouped or rotated objects and custom layouts are not supported. Helvetica replaces source fonts.';
   if (from === 'mp4' || from === 'webm')
     return to === 'pdf'
       ? 'Timestamped storyboard, up to 60 frames. No audio.'

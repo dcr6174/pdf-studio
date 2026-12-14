@@ -57,6 +57,10 @@ for (const source of sources) {
 }
 assert.equal(hint({ name: 'PHOTO.JPEG', type: '' }), 'jpg');
 assert.equal(matches('jpeg', 'png'), false);
+assert.deepEqual(destinations('pptx'), ['pdf']);
+assert.equal(matches('pptx', 'docx'), false);
+assert.equal(limits.pptx, 8);
+assert.match(explanation('pptx','pdf'),/blank-layout.*Charts.*not supported/);
 const home = ['pdf', 'docx', 'txt', 'png', 'jpg', 'webp', 'csv', 'xlsx', 'json', 'mp4', 'webm', 'mp3', 'wav'];
 for (const id of sources) {
   const file = { name: 'sample.' + id, type: formats[id][2] };

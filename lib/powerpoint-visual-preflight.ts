@@ -39,13 +39,15 @@ function checkDirectory(input:Uint8Array){
  throw Error('Choose a standard PPTX archive with at most 300 components.');
 }
 type Rel={type:string;path:string};
-export async function inspectVisualPptx(input:Uint8Array){
+export async function inspectVisualPptx(input:Uint8Array,signal?:AbortSignal){
+ signal?.throwIfAborted();
  const count=checkDirectory(input),zip=await JSZip.loadAsync(input,{createFolders:false});
  const entries=Object.values(zip.files);
  if(entries.length!==count)throw Error('Duplicate or ambiguous ZIP entries are unsupported.');
  const parts=new Map<string,Uint8Array>(),docs=new Map<string,Document>();
  let expanded=0;
  for(const entry of entries){
+  signal?.throwIfAborted();
   const plain=entry.name;
   if(entry.unsafeOriginalName&&entry.unsafeOriginalName!==plain||!/^[-._a-zA-Z0-9/\[\]]+$/.test(plain)||plain.split('/').some(x=>x==='..'||x==='.')||plain.startsWith('/'))throw Error('Unsafe PPTX component path.');
   if(entry.dir)continue;
@@ -58,6 +60,7 @@ export async function inspectVisualPptx(input:Uint8Array){
    let size=0;const chunks:Uint8Array[]=[];
    const stream=(entry as typeof entry&{internalStream(type:'uint8array'):Stream}).internalStream('uint8array');
    stream.on('data',bytes=>{
+    if(signal?.aborted){stream.pause();reject(signal.reason);return;}
     size+=bytes.length;expanded+=bytes.length;
     if(size>(xml?512*1024:4*MiB)||expanded>maxExpanded){stream.pause();reject(Error('This PPTX expands beyond the local processing limit. Split the deck.'));return;}
     chunks.push(bytes);

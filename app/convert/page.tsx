@@ -7,7 +7,7 @@ import './convert.css';
 export const metadata = pageMeta(
   '/convert',
   'Universal File Converter | PDF Studio',
-  'Choose input and output formats or drop files to convert images, PDFs, Word documents, data, audio and video on your device.',
+  'Choose input and output formats or drop files to convert images, PDFs, Word documents, simple PowerPoint slides, data, audio and video on your device.',
 );
 
 export default function ConvertPage() {

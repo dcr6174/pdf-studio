@@ -127,6 +127,18 @@ function textBytes(data: ArrayBuffer) {
 
 async function documentOutput({ file, from, to, signal, progress, options }: Task): Promise<Payload> {
   const data = await file.arrayBuffer();
+  signal.throwIfAborted();
+  if (from === 'pptx') {
+    const { renderVisualPptx } = await import('../powerpoint-visual');
+    const output = await renderVisualPptx(new Uint8Array(data), {
+      signal,
+      progress: (fraction) => progress(12 + 78 * fraction),
+    });
+    return {
+      blob: new Blob([new Uint8Array(output)], { type: 'application/pdf' }),
+      note: 'Original slide size. Helvetica replaces source fonts; review the PDF before sharing.',
+    };
+  }
   const { decodeTextFile, textToPDF } = await import('../text-document');
   const text =
     from === 'docx'
