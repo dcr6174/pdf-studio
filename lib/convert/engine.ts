@@ -1,3 +1,4 @@
+import heicWorkerUrl from './heic.worker.ts?worker&url';
 import imageWorkerUrl from './image.worker.ts?worker&url';
 import { execute } from './worker-task';
 import { rasterize, type Raster } from './raster';
@@ -67,7 +68,15 @@ async function bitmap(file: Blob) {
 async function photo(task: Task): Promise<Payload> {
   const { file, to, options, signal, progress } = task;
   let raster: Raster | undefined;
-  if (
+  if (task.from === 'heic') {
+    if (
+      typeof OffscreenCanvas === 'undefined' ||
+      typeof Worker === 'undefined' ||
+      typeof createImageBitmap !== 'function'
+    )
+      throw Error('HEIC needs a browser with offscreen image decoding. Update your browser and retry.');
+    raster = await execute<Raster>(heicWorkerUrl, task);
+  } else if (
     typeof OffscreenCanvas !== 'undefined' &&
     typeof createImageBitmap === 'function' &&
     typeof Worker !== 'undefined'

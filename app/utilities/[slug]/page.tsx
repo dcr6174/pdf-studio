@@ -26,6 +26,7 @@ import {isPracticalB26} from '@/lib/practical-b26';
 import {isInteractiveB25} from '@/lib/interactive-b25';
 import {SiteFrame} from '@/components/site-frame';
 import {pageMeta} from '@/lib/page-meta';
+import {workshopTools} from '@/lib/workshop-catalog';
 import {everydayTools,getEverydayTool,isConversionCategory} from '@/lib/everyday-tools';
 import {fileTools,getFileTool} from '@/lib/file-tools';
 import {isDesignB23} from '@/lib/design-b23';
@@ -44,8 +45,8 @@ function utilityDescription(title:string,description:string){
  const base=description.replace(/\.$/,'')+'. Free online '+utilityNoun(title)+' that runs in your browser, with no upload or sign-up.';
  return base.length<=160?base:description.replace(/\.$/,'')+'. Free, runs in your browser, no upload.';
 }
-export function generateStaticParams(){return [...everydayTools,...fileTools].map(t=>({slug:t.slug}));}
-export async function generateMetadata({params}:{params:Promise<{slug:string}>}){const {slug}=await params;const t=getEverydayTool(slug)??getFileTool(slug);return t?pageMeta('/utilities/'+slug,t.title+' — free online',utilityDescription(t.title,t.description)):{};}
+export function generateStaticParams(){return [...everydayTools,...fileTools,...workshopTools].map(t=>({slug:t.slug}));}
+export async function generateMetadata({params}:{params:Promise<{slug:string}>}){const {slug}=await params;const t=getEverydayTool(slug)??getFileTool(slug)??workshopTools.find(t=>t.slug===slug);return t?pageMeta('/utilities/'+slug,t.title+' — free online',utilityDescription(t.title,t.description)):{};}
 // Resolve the selected client reference on the server. Avoid a browser-only
 // loading shell and keep the workspace and its controls in the initial HTML.
 async function workspace(slug:string, fileTool:boolean, identity:{title:string; description:string}) {
@@ -248,6 +249,10 @@ async function workspace(slug:string, fileTool:boolean, identity:{title:string; 
 
 export default async function UtilityPage({params}:{params:Promise<{slug:string}>}) {
   const {slug}=await params;
+  if(workshopTools.some(t=>t.slug===slug)){
+    const {Workshop}=await import('@/components/workshop');
+    return <SiteFrame><main className="everyday-page"><Workshop key={slug} slug={slug}/></main></SiteFrame>;
+  }
   const fileTool=getFileTool(slug);
   const tool=getEverydayTool(slug)??fileTool;
   if (!tool) notFound();

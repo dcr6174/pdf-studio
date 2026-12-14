@@ -52,7 +52,9 @@ def fixtures(folder):
        "-f", "lavfi", "-i", "sine=f=838:d=45",
        "-af", "volume='if(between(t,1,1.5)+between(t,43,43.5),1,0)':eval=frame",
        "-c:v", "libx264", "-threads", "1", "-c:a", "aac", folder / "base.mp4")
-    ff("-i", folder / "base.mp4", "-c", "copy", "-metadata:s:v", "rotate=90", folder / "phone.mov")
+    ff("-display_rotation:v:0", "90", "-i", folder / "base.mp4", "-c", "copy", folder / "phone.mov")
+    tracks, _ = inspect(folder / "phone.mov")
+    assert tracks[0]["side_data_list"][0]["rotation"] == 90
     ff("-i", src("mp4"), "-c", "copy", "-an", folder / "silent.mp4")
     return src
 
@@ -121,7 +123,7 @@ def run(browser, folder):
     choose("webm")
     ui.get_by_label("Start (s)", exact=True).fill("0.5")
     ui.get_by_label("End (s)", exact=True).fill("1.5")
-    ui.get_by_label("Sound", exact=True).select_option("mute")
+    ui.get_by_role("combobox", name="Sound").select_option("mute")
     streams, length = inspect(export("webm"))
     assert [s["codec_type"] for s in streams] == ["video"] and abs(length - 1) < .15
     clear()

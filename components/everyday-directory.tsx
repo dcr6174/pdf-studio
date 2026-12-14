@@ -1,4 +1,5 @@
 'use client';
+import {workshopTools} from '@/lib/workshop-catalog';
 import {UtilityMark} from './utility-mark';
 import {useEffect,useMemo,useRef,useState} from 'react';
 import {ArrowDown,ArrowRight,Layers3,LockKeyhole,Search,X} from 'lucide-react';
@@ -30,7 +31,7 @@ import {omrSheet} from '@/lib/omr-sheet-info';
 import {csvChart} from '@/lib/csv-chart-info';
 
 const pageSize=24;
-const specialtyTools=[...classroomSheets, ...colorWorkshopTools, ...imageProofTools, qrScanner, qrGenerator, qrLabelSheet, seatingTool, omrSheet, csvChart];
+const specialtyTools=[...workshopTools,...classroomSheets, ...colorWorkshopTools, ...imageProofTools, qrScanner, qrGenerator, qrLabelSheet, seatingTool, omrSheet, csvChart];
 const metadataTools=[
  [csvFieldCompare,'spreadsheet data comparison changes diff value ID table revision'],
  [zipManifestCompare,'compare ZIP archive directory inventory paths checksum crc audit'],

@@ -45,3 +45,5 @@ Animated GIF encoding uses [gifenc](https://github.com/mattdesl/gifenc), Copyrig
 ## Local media export
 
 PDF Studio loads the single-threaded @ffmpeg/core 0.12.10 in a separate worker only when an audio or video export starts. The package is distributed under [GPL-2.0-or-later](/licenses/ffmpeg-gpl-2.txt). The JavaScript and decompressed WebAssembly are unmodified. See the [published package](https://www.npmjs.com/package/@ffmpeg/core/v/0.12.10) and [corresponding source, Dockerfile, dependency versions and build instructions](https://github.com/ffmpegwasm/ffmpeg.wasm/tree/v0.12.10).
+
+The dedicated HEIC decoder uses [heic-to 1.3.0](https://www.npmjs.com/package/heic-to/v/1.3.0), the CSP build with [libheif 1.20.2](https://github.com/strukturag/libheif/tree/v1.20.2), under [LGPL-3.0](/licenses/heic-lgpl-3.txt). Source and build scripts are available in the package. Replace the dependency and rebuild to relink the worker.

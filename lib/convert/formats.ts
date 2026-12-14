@@ -6,6 +6,7 @@ export const formats = {
     'application/vnd.openxmlformats-officedocument.wordprocessingml.document',
   ],
   txt: ['Documents', 'Plain text', 'text/plain'],
+  heic: ['Images', 'HEIC / HEIF photo', 'image/heic'],
   jpg: ['Images', 'JPEG image', 'image/jpeg'],
   png: ['Images', 'PNG image', 'image/png'],
   webp: ['Images', 'WebP image', 'image/webp'],
@@ -40,6 +41,7 @@ export const routes = {
   pdf: ['docx', 'png', 'jpg', 'txt'],
   docx: ['pdf', 'txt'],
   txt: ['pdf'],
+  heic: ['jpg', 'png', 'webp'],
   png: ['webp', 'jpg', 'pdf', ...still],
   jpg: ['png', 'webp', 'pdf', ...still],
   webp: ['png', 'jpg', 'pdf', ...still],
@@ -75,6 +77,7 @@ export const limits: Record<Source, number> = {
   pdf: 64,
   docx: 16,
   txt: 1,
+  heic: 20,
   jpg: 32,
   png: 32,
   webp: 32,
@@ -101,7 +104,8 @@ export function hint(file: Pick<File, 'name' | 'type'>) {
       .split('.')
       .pop()
       ?.toLowerCase()
-      .replace(/^jpeg$/, 'jpg') || '';
+      .replace(/^jpeg$/, 'jpg')
+      .replace(/^heif$/, 'heic') || '';
   return isSource(ext) ? ext : sources.find((f) => formats[f][2] === file.type);
 }
 export type Settings = {
@@ -158,6 +162,8 @@ export const defaults: Settings = {
 };
 
 export function explanation(from: Source, to: Format) {
+  if (from === 'heic')
+    return 'First photo only. Exports an 8-bit still without EXIF, location, HDR or depth information.';
   if (transcodes(to)) {
     const action =
       formats[to][0] === 'Video'

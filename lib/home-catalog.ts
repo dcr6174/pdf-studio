@@ -1,3 +1,4 @@
+import {workshopTools} from './workshop-catalog';
 import {localDesignTools} from './local-design-info';
 import {imageProofTools} from './image-proof-info';
 import {tools, type Tool} from './tools';
@@ -63,7 +64,8 @@ export const pdfEntries: HomeTool[] = tools.map(tool => ({
   title: tool.name, description: tool.description, collection: 'pdf', href: pdfHref(tool), pdfId: tool.id,
 }));
 const categoryTools = [
-  entry({slug:'convert',title:'Universal Converter',description:'Choose formats or drop files. Convert documents, pictures, spreadsheets, audio and video locally.'}, 'utilities', '/'),
+  ...workshopTools.map(t=>entry(t,'utilities','/utilities/')),
+  entry({slug:'convert',title:'Universal Converter',description:'Choose formats or drop files. Convert documents, HEIC photos and spreadsheets. Trim audio, resize videos and export MP3 or MP4 locally.'}, 'utilities', '/'),
   entry({slug:'read',title:'PDF Studio Reader',description:'Read PDF, EPUB, DOCX, TXT, comics and more with auto-scroll, themes, OCR and notes.'}, 'pdf', '/'),
   entry({
     slug: 'pdf-reading-order-review',

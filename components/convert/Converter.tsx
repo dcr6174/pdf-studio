@@ -64,7 +64,10 @@ const presets: [Source, Format][] = [
   ['pdf', 'docx'],
   ['jpg', 'pdf'],
   ['png', 'webp'],
+  ['webm', 'mp4'],
   ['mp4', 'gif'],
+  ['heic', 'jpg'],
+  ['wav', 'mp3'],
   ['csv', 'xlsx'],
   ['mp3', 'wav'],
 ];
