@@ -47,6 +47,22 @@ export const imageFormats = {
   mtv: ['Images', 'MTV ray tracer image', 'image/x-mtv'],
   sixel: ['Images', 'Sixel graphics', 'image/x-sixel'],
   palm: ['Images', 'Palm bitmap', 'image/x-palm'],
+  apng: ['Images', 'Animated PNG', 'image/apng'],
+  kra: ['Images', 'Krita project', 'application/x-krita'],
+  ora: ['Images', 'OpenRaster project', 'image/openraster'],
+  icns: ['Images', 'Apple icon', 'image/icns'],
+  cur: ['Images', 'Windows cursor', 'image/x-win-bitmap'],
+  ani: ['Images', 'Animated cursor', 'application/x-navi-animation'],
+  mpo: ['Images', 'Multi-picture JPEG', 'image/mpo'],
+  mng: ['Images', 'Multiple-image network graphics', 'video/x-mng'],
+  sf3: ['Images', 'SF3 image', 'image/x-sf3'],
+  tim: ['Images', 'PlayStation TIM texture', 'image/x-tim'],
+  pix: ['Images', 'Alias PIX bitmap', 'image/x-alias'],
+  cut: ['Images', 'Dr. Halo bitmap', 'image/x-dr-halo'],
+  rgf: ['Images', 'EV3 robot graphic', 'image/x-rgf'],
+  hrz: ['Images', 'SSTV radio image', 'image/x-hrz'],
+  macpaint: ['Images', 'MacPaint bitmap', 'image/x-macpaint'],
+  scr: ['Images', 'ZX Spectrum screen', 'image/x-zx-spectrum'],
   ipl: ['Images', 'IPL image', 'image/x-ipl'],
 } as const;
 
@@ -63,6 +79,8 @@ export const writers: Photo[] = [
   'bmp',
   'gif',
   'ico',
+  'cur',
+  'hrz',
   'psd',
   'jxl',
   'jp2',
@@ -93,15 +111,53 @@ export const writers: Photo[] = [
 export const usesImageCodec = (from: string, to: string) =>
   isPhoto(from) && isPhoto(to) && (!basic(from) || !basic(to));
 export const isStack = (key: string) =>
-  ['miff', 'dcx', 'psb', 'psd', 'ico', 'gif', 'tiff', 'bigtiff', 'avif', 'fits', 'jxl', 'dds'].includes(key);
+  [
+    'apng',
+    'kra',
+    'ora',
+    'icns',
+    'ani',
+    'mpo',
+    'mng',
+    'cur',
+    'miff',
+    'dcx',
+    'psb',
+    'psd',
+    'ico',
+    'gif',
+    'tiff',
+    'bigtiff',
+    'avif',
+    'fits',
+    'jxl',
+    'dds',
+  ].includes(key);
 export const keepsAlpha = (key: string) =>
-  ['png', 'webp', 'tiff', 'bigtiff', 'avif', 'qoi', 'farbfeld', 'pam', 'tga', 'jxl', 'ico'].includes(key);
+  ['png', 'webp', 'tiff', 'bigtiff', 'avif', 'qoi', 'farbfeld', 'pam', 'tga', 'jxl', 'ico', 'cur'].includes(
+    key,
+  );
 export const isMono = (key: string) => ['pbm', 'art'].includes(key);
 export const codecName = (id: Photo) =>
-  (({ jpg: 'JPEG', bigtiff: 'TIFF64' }) as Partial<Record<Photo, string>>)[id] || id.toUpperCase();
+  (
+    ({
+      jpg: 'JPEG',
+      bigtiff: 'TIFF64',
+      kra: 'PNG',
+      ora: 'PNG',
+      icns: 'PNG',
+      apng: 'PNG',
+      ani: 'ICO',
+      cur: 'ICO',
+      mpo: 'JPEG',
+      macpaint: 'MAC',
+    }) as Partial<Record<Photo, string>>
+  )[id] || id.toUpperCase();
 export const aliases: Record<string, string> = {
   jpeg: 'jpg',
   jpe: 'jpg',
+  mac: 'macpaint',
+  pntg: 'macpaint',
   tif: 'tiff',
   btf: 'bigtiff',
   tf8: 'bigtiff',
@@ -118,6 +174,52 @@ export function detectPhoto(bytes: Uint8Array, ext: string | undefined, total: n
   const ascii = (at: number, n: number) => String.fromCharCode(...bytes.subarray(at, at + n));
   const sig = ascii(0, 32);
   const view = new DataView(bytes.buffer, bytes.byteOffset, bytes.byteLength);
+  if (sig.startsWith('\x89PNG\r\n\x1a\n')) {
+    let animated = false,
+      frame = false;
+    for (let i = 8; i + 8 <= bytes.length; i += 12 + view.getUint32(i)) {
+      const tag = ascii(i + 4, 4);
+      if (tag === 'acTL') animated = true;
+      if (tag === 'fcTL') frame = true;
+      if (tag === 'IDAT') {
+        if (animated && !frame) throw Error('Choose an APNG whose first frame is the default image.');
+        if (animated) return 'apng';
+        break;
+      }
+    }
+  }
+  if (sig.startsWith('\xff\xd8\xff') && ext === 'mpo') {
+    for (let i = 2; i + 8 <= bytes.length && bytes[i] === 255; i += 2 + view.getUint16(i + 2)) {
+      if (bytes[i + 1] === 218) break;
+      if (bytes[i + 1] === 226 && ascii(i + 4, 4) === 'MPF\0') return 'mpo';
+    }
+  }
+  if (sig.startsWith('RIFF') && ascii(8, 4) === 'ACON') return 'ani';
+  if (sig.startsWith('icns') && view.getUint32(4) === total) return 'icns';
+  if (sig.startsWith('\0\0\x02\0') && view.getUint16(4, true) > 0 && ext === 'cur') return 'cur';
+  if (sig.startsWith('\x8aMNG\r\n\x1a\n')) return 'mng';
+  if (sig.startsWith('\x81SF3\0\xe0\xd0\r\n\n')) return 'sf3';
+  if (
+    ext === 'pix' &&
+    bytes.length > 10 &&
+    view.getUint16(0) > 0 &&
+    view.getUint16(2) > 0 &&
+    [8, 24].includes(view.getUint16(8))
+  )
+    return 'pix';
+  if (ext === 'tim' && view.getUint32(0, true) === 16 && view.getUint32(4, true) < 16) return 'tim';
+  if (
+    ext === 'cut' &&
+    view.getUint16(0, true) &&
+    view.getUint16(2, true) &&
+    view.getUint16(4, true) === 0 &&
+    view.getUint16(6, true) <= total - 8
+  )
+    return 'cut';
+  if (ext === 'rgf' && bytes[0] && bytes[1] && Math.ceil(bytes[0] / 8) * bytes[1] + 2 === total) return 'rgf';
+  if (ext === 'hrz' && total === 184320 && bytes.every((v) => v < 64)) return 'hrz';
+  if (ext === 'macpaint' && total > 512 && view.getUint32(0) <= 3) return 'macpaint';
+  if (ext === 'scr' && total === 6912 && !sig.startsWith('MZ')) return 'scr';
   if (ascii(4, 8) === 'ftypavif') return 'avif';
   if (sig.startsWith('GIF87a') || sig.startsWith('GIF89a')) return 'gif';
   if (sig.startsWith('II*\0') || sig.startsWith('MM\0*')) return 'tiff';

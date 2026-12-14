@@ -1,5 +1,7 @@
 import {
   AlphaAction,
+  Gravity,
+  ColorType,
   ConfigurationFiles,
   ImageMagick,
   MagickColor,
@@ -57,14 +59,24 @@ export function transcodeImage(
   input: Uint8Array,
   from: Photo,
   to: Photo,
-  options: Pick<Settings, 'matte' | 'quality' | 'maxEdge'>,
+  options: Pick<Settings, 'matte' | 'quality' | 'maxEdge' | 'iconEdge' | 'cursorPoint'>,
 ) {
   if (!writers.includes(to) || from === to) throw Error('Choose an available image output.');
   const encoded = ImageMagick.read(input, settings(from), (image) => {
     if (image.width * image.height > 12000000)
       throw Error('Use a picture up to 12 megapixels for this format.');
     image.autoOrient();
-    const limit = to === 'ico' ? 256 : options.maxEdge;
+    const limit =
+      to === 'ico' || to === 'cur'
+        ? Math.min(256, options.iconEdge || 256)
+        : to === 'hrz'
+          ? 0
+          : options.maxEdge;
+    if (to === 'hrz') {
+      image.backgroundColor = new MagickColor(options.matte);
+      image.resize(256, 240);
+      image.extent(256, 240, Gravity.Center);
+    }
     if (limit && Math.max(image.width, image.height) > limit) image.thumbnail(limit, limit);
     if (!keepsAlpha(to) && image.hasAlpha) {
       image.backgroundColor = new MagickColor(options.matte);
@@ -72,6 +84,8 @@ export function transcodeImage(
       image.hasAlpha = false;
     }
     const alpha = keepsAlpha(to) && image.hasAlpha && !image.isOpaque;
+    // A grayscale palette can produce an invalid Windows mask. Always write 32-bit icons.
+    if (to === 'cur' || to === 'ico') image.colorType = ColorType.TrueColorAlpha;
     image.strip();
     image.depth = 8;
     image.quality = options.quality;
@@ -91,5 +105,21 @@ export function transcodeImage(
     if (Math.max(width, height) > 480) image.thumbnail(480, 480);
     return image.write('PNG', (data) => new Uint8Array(data));
   });
+  if (to === 'cur') {
+    const d = new DataView(output.buffer, output.byteOffset, output.byteLength);
+    if (d.getUint16(2, true) !== 1 || d.getUint16(4, true) !== 1)
+      throw Error('The output cursor could not be verified.');
+    d.setUint16(2, 2, true);
+    d.setUint16(10, options.cursorPoint === 'center' ? Math.floor(width / 2) : 0, true);
+    d.setUint16(
+      12,
+      options.cursorPoint === 'center'
+        ? Math.floor(height / 2)
+        : options.cursorPoint === 'bottom'
+          ? height - 1
+          : 0,
+      true,
+    );
+  }
   return { output, width, height, preview };
 }

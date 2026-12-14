@@ -1,3 +1,5 @@
+import { clock, type Track } from '@/lib/convert/caption-formats';
+import { Minus, Plus, Undo2, Captions } from 'lucide-react';
 import { usesImageCodec, keepsAlpha, isStack } from '@/lib/convert/photo-formats';
 import { csvHeading } from '@/lib/convert/probe';
 import { formats, type Format, type Source, type Settings } from '@/lib/convert/formats';
@@ -7,8 +9,10 @@ export function SettingsPanel({
   options,
   change,
   header,
+  track,
 }: {
   header?: string;
+  track?: Track;
   from: Source;
   to: Format;
   options: Settings;
@@ -19,6 +23,7 @@ export function SettingsPanel({
   const codec = usesImageCodec(from, to);
   return (
     <div className="uc-controls">
+      {track && <CaptionControls track={track} options={options} change={change} />}
       {codec && isStack(from) && (
         <label className="uc-ack">
           <input
@@ -26,10 +31,39 @@ export function SettingsPanel({
             checked={options.singleFrame}
             onChange={(e) => change({ singleFrame: e.target.checked })}
           />
-          Export only the first image or composite
+          {from === 'icns'
+            ? 'Use the largest embedded PNG'
+            : from === 'kra' || from === 'ora'
+              ? 'Export the saved composite without layers'
+              : 'Export only the first image or composite'}
         </label>
       )}
-      {photo && to !== 'ico' && (
+      {(to === 'ico' || to === 'cur') && (
+        <label>
+          Maximum icon size
+          <select value={options.iconEdge} onChange={(e) => change({ iconEdge: +e.target.value })}>
+            {[16, 24, 32, 48, 64, 128, 256].map((edge) => (
+              <option value={edge} key={edge}>
+                {edge} px
+              </option>
+            ))}
+          </select>
+        </label>
+      )}
+      {to === 'cur' && (
+        <label>
+          Cursor click point
+          <select
+            value={options.cursorPoint}
+            onChange={(e) => change({ cursorPoint: e.target.value as Settings['cursorPoint'] })}
+          >
+            <option value="corner">Top left</option>
+            <option value="center">Center</option>
+            <option value="bottom">Bottom left</option>
+          </select>
+        </label>
+      )}
+      {photo && !['ico', 'cur', 'hrz'].includes(to) && (
         <label>
           Longest edge
           <select value={options.maxEdge} onChange={(e) => change({ maxEdge: +e.target.value })}>
@@ -237,6 +271,83 @@ export function SettingsPanel({
           </a>
         </small>
       )}
+    </div>
+  );
+}
+
+function CaptionControls({
+  track,
+  options,
+  change,
+}: {
+  track: Track;
+  options: Settings;
+  change: (values: Partial<Settings>) => void;
+}) {
+  const { first, count, fps, embeddedRate } = track;
+  const scale = fps && !embeddedRate ? fps / options.captionFps : 1;
+  const start = Math.round(first.start * scale) + options.offsetMs;
+  const end = Math.round(first.end * scale) + options.offsetMs;
+  const shift = (delta: number) =>
+    change({ offsetMs: Math.min(3600000, Math.max(-3600000, options.offsetMs + delta)) });
+  return (
+    <div className="uc-time">
+      <div className="uc-cue">
+        <strong>
+          <Captions size={18} /> {count.toLocaleString('en-US')} {count === 1 ? 'caption' : 'captions'}{' '}
+          <small>First cue</small>
+        </strong>
+        <span data-invalid={start < 0}>
+          {clock(start)} → {clock(end)}
+        </span>
+        <p>{first.text.slice(0, 240)}</p>
+        {start < 0 && <small role="alert">Move captions later to keep the first cue in the video.</small>}
+      </div>
+      <div className="uc-sync">
+        {fps && !embeddedRate && (
+          <label>
+            Video frame rate
+            <select value={options.captionFps} onChange={(e) => change({ captionFps: +e.target.value })}>
+              {[23.976, 24, 25, 29.97, 30, 50, 59.94, 60].map((v) => (
+                <option key={v} value={v}>
+                  {v} fps
+                </option>
+              ))}
+            </select>
+          </label>
+        )}
+        {fps && embeddedRate && <small>{fps} fps from file</small>}
+        <label>
+          Shift all captions (ms)
+          <input
+            type="number"
+            min="-3600000"
+            max="3600000"
+            step="1"
+            value={options.offsetMs}
+            onChange={(e) => change({ offsetMs: Number(e.target.value) })}
+          />
+        </label>
+        <div>
+          <button type="button" onClick={() => shift(-500)} aria-label="Move captions 0.5 seconds earlier">
+            <Minus size={14} />
+            0.5 s
+          </button>
+          <button type="button" onClick={() => shift(500)} aria-label="Move captions 0.5 seconds later">
+            <Plus size={14} />
+            0.5 s
+          </button>
+          <button
+            type="button"
+            title="Reset timing"
+            aria-label="Reset timing"
+            onClick={() => change({ offsetMs: 0 })}
+          >
+            <Undo2 size={16} />
+          </button>
+        </div>
+        <small>Negative moves text earlier. Positive delays it.</small>
+      </div>
     </div>
   );
 }

@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { ChevronDown, Search, ArrowUpRight, SlidersHorizontal } from 'lucide-react';
 import { formats, limits, sources, type Format, type Source } from '@/lib/convert/formats';
+import { captionAliases } from '@/lib/convert/caption-formats';
 import { aliases } from '@/lib/convert/photo-formats';
 import { FileMark } from './FormatPicker';
 
@@ -10,7 +11,13 @@ function normalized(text: string) {
     .toLowerCase()
     .replaceAll('.', '')
     .split(/\s+(?:to|→)\s+|\s*->\s*/)
-    .map((part) => (Object.hasOwn(aliases, part) ? aliases[part] : part));
+    .map((part) =>
+      Object.hasOwn(captionAliases, part)
+        ? captionAliases[part]
+        : Object.hasOwn(aliases, part)
+          ? aliases[part]
+          : part,
+    );
 }
 
 export function Explorer({
@@ -161,6 +168,12 @@ export function Explorer({
 }
 
 const goals: Partial<Record<Format, string>> = {
+  srt: 'Video players',
+  vtt: 'Web video',
+  sbv: 'YouTube',
+  ass: 'Subtitle editors',
+  ttml: 'Timed text',
+  lrc: 'Lyrics',
   webp: 'For the web',
   jpg: 'Easy sharing',
   png: 'Keep detail',

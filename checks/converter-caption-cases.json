@@ -1,0 +1,14 @@
+{
+ "srt":"1\r\n00:00:01,000 --> 00:00:03,000\r\nनमस्ते, café\r\n\r\n2\r\n00:00:04,000 --> 00:00:06,000\r\nతెలుగు",
+ "vtt":"WEBVTT\n\nNOTE timing fixture\n\nfirst\n00:01.000 --> 00:03.000 align:start\n<b>नमस्ते, café</b>\n\n00:04.000 --> 00:06.000\nతెలుగు",
+ "sbv":"0:00:01.000,0:00:03.000\nनमस्ते, café\n\n0:00:04.000,0:00:06.000\nతెలుగు",
+ "ttml":"<tt xmlns=\"http://www.w3.org/ns/ttml\"><body><div><p begin=\"1s\" dur=\"2s\"><span>नमस्ते, café</span></p><p begin=\"4000ms\" end=\"00:00:06.000\">తెలుగు</p></div></body></tt>",
+ "ass":"[Script Info]\nScriptType: v4.00+\n[Events]\nFormat: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text\nDialogue: 0,0:00:01.00,0:00:03.00,Default,,0,0,0,,{\\i1}नमस्ते, café\nDialogue: 0,0:00:04.00,0:00:06.00,Default,,0,0,0,,తెలుగు",
+ "microdvd":"{1}{1}25.000\n{25}{75}नमस्ते, café\n{100}{150}తెలుగు",
+ "mpl2":"[10][30]नमस्ते, café\n[40][60]తెలుగు",
+ "lrc":"[ar:Synthetic]\n[00:01.00]नमस्ते, café\n[00:04.00]తెలుగు",
+ "subviewer":"[INFORMATION]\n[TITLE]Test\n[END INFORMATION]\n[SUBTITLE]\n00:00:01.00,00:00:03.00\nनमस्ते, café\n\n00:00:04.00,00:00:06.00\nతెలుగు",
+ "sami":"<SAMI><BODY><SYNC Start=1000><P>नमस्ते, café<SYNC Start=3000><P>&nbsp;<SYNC Start=4000><P>తెలుగు<SYNC Start=6000><P>&nbsp;</BODY></SAMI>",
+ "realtext":"<window><time begin=\"0:01\" end=\"0:03\"><clear/>नमस्ते, café<time begin=\"0:04\" end=\"0:06\"><clear/>తెలుగు</window>",
+ "jacosub":"#T 30\n@30 @90 नमस्ते, café\n0:00:04.00 0:00:06.00 తెలుగు"
+}
