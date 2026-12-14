@@ -80,17 +80,36 @@ export async function readRegionTable(source:BrowserRegionDocument,pages:readonl
  return {...buildRegionTable(content,region,removeRepeatedHeader),rotated,ignoredDirection};
 }
 
-export async function regionTableSpreadsheet(rows:readonly RegionRow[],signal?:AbortSignal){
+type RegionSpreadsheetOptions={firstRowAsHeader?:boolean;numericColumns?:readonly number[]};
+
+function spreadsheetNumber(text:string){
+ const value=text.trim();
+ if(!value)return null;
+ // Reject ambiguous values and numbers Excel cannot preserve at its 15-digit precision.
+ const digits=/^-?(?:0|[1-9][0-9]{0,14})(?:\.[0-9]{1,12})?$/.test(value)
+   ?value.replace(/[-.]/g,'').replace(/^0+/,''):null;
+ if(digits===null||digits.length>15)return undefined;
+ return Number(value);
+}
+export async function regionTableSpreadsheet(rows:readonly RegionRow[],signal?:AbortSignal,options:RegionSpreadsheetOptions={}){
  if(!rows.length||rows.length>5000)throw Error('Choose 1–5,000 reviewed rows to download.');
  const {utils,write}=await import('xlsx');signal?.throwIfAborted();
  const cols=rows[0].cells.length;
  if(cols<1||cols>32||rows.some(r=>r.cells.length!==cols||!Number.isSafeInteger(r.page)||r.page<1
    ||r.cells.some(x=>typeof x!=='string'||x.length>12_000||/[\u0000-\u0008\u000b\u000c\u000e-\u001f\ud800-\udfff\ufffe\uffff]/u.test(x))))throw Error('Check the number of columns and use plain text in the selected cells.');
- const header=['Source page',...Array.from({length:cols},(_,i)=>'Column '+(i+1))];
- const sheet=utils.aoa_to_sheet([header,...rows.map(r=>[r.page,...r.cells])]);
- for(let row=0;row<rows.length;row++)for(let col=0;col<cols;col++){
-  const address=utils.encode_cell({r:row+1,c:col+1});
-  sheet[address]={t:'s',v:rows[row].cells[col]};
+ const numeric=new Set(options.numericColumns);
+ if([...numeric].some(col=>!Number.isInteger(col)||col<0||col>=cols))throw Error('Choose number columns from the reviewed table.');
+ const source=options.firstRowAsHeader?rows.slice(1):rows;
+ if(!source.length)throw Error('Keep at least one data row after the column names.');
+ const header=['Source page',...Array.from({length:cols},(_,i)=>(options.firstRowAsHeader?rows[0].cells[i].trim():'')||'Column '+(i+1))];
+ const sheet=utils.aoa_to_sheet([header,...source.map(r=>[r.page,...r.cells])]);
+ for(let row=0;row<source.length;row++)for(let col=0;col<cols;col++){
+  const address=utils.encode_cell({r:row+1,c:col+1}),text=source[row].cells[col];
+  if(!numeric.has(col)){sheet[address]={t:'s',v:text};continue;}
+  const value=spreadsheetNumber(text);
+  if(value===undefined)throw Error('Data row '+(row+1)+' (PDF page '+source[row].page+'), column '+(col+1)+' is not a safe plain number. Correct the value or leave that column as text.');
+  if(value===null)delete sheet[address];
+  else sheet[address]={t:'n',v:value};
  }
  const book=utils.book_new();utils.book_append_sheet(book,sheet,'Reviewed PDF rows');
  const bytes=new Uint8Array(write(book,{bookType:'xlsx',type:'array',compression:true}));

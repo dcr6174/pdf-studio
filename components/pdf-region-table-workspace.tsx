@@ -56,6 +56,8 @@ export function PdfRegionTableWorkspace({title,description}:{title:string;descri
  const [review,setReview]=useState<Review|null>(null);
  const [rows,setRows]=useState<Row[]>([]);
  const [pageIndex,setPageIndex]=useState(0);
+ const [firstRowAsHeader,setFirstRowAsHeader]=useState(false);
+ const [numericColumns,setNumericColumns]=useState<number[]>([]);
  const [pending,setPending]=useState('');
  const [error,setError]=useState('');
  const [previewError,setPreviewError]=useState('');
@@ -72,7 +74,7 @@ export function PdfRegionTableWorkspace({title,description}:{title:string;descri
  try{overlay=regionFrom(settings);}catch{/* Do not draw a misleading invalid selection. */}
  useEffect(()=>()=>{controller.current?.abort();void docRef.current?.stop();},[]);
  useEffect(()=>{if(review)reviewBox.current?.focus();},[review]);
- function clearResult(){setRows([]);setReview(null);setPageIndex(0);setStatus('');setError('');}
+ function clearResult(){setFirstRowAsHeader(false);setNumericColumns([]);setRows([]);setReview(null);setPageIndex(0);setStatus('');setError('');}
  function edit<K extends keyof Settings>(key:K,value:Settings[K]){setSettings(s=>({...s,[key]:value}));clearResult();}
  async function run(message:string,work:(e:Engine,signal:AbortSignal)=>Promise<void>){
   if(controller.current)return;
@@ -120,7 +122,7 @@ export function PdfRegionTableWorkspace({title,description}:{title:string;descri
  function exportTable(){
   void run('Building spreadsheet…',async(e,signal)=>{
    if(unresolved)throw Error('Confirm or exclude each flagged row first.');
-   const bytes=await e.regionTableSpreadsheet(rows.filter(r=>r.included),signal);signal.throwIfAborted();
+   const bytes=await e.regionTableSpreadsheet(rows.filter(r=>r.included),signal,{firstRowAsHeader,numericColumns});signal.throwIfAborted();
    setStatus(await downloadLocal(new Blob([bytes],{type:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'}),'reviewed-pdf-rows-pdf-studio.xlsx'));
   });
  }
@@ -140,7 +142,7 @@ export function PdfRegionTableWorkspace({title,description}:{title:string;descri
    <button type="button" disabled={disabled} onClick={()=>choose(undefined,'cross-divider')}>Try a row that needs review</button>
    {pending&&<button type="button" onClick={()=>{controller.current?.abort();setStatus('Action cancelled.');}}>Cancel</button>}
   </div>
-  <div className="rt-status"><p role="status">{pending||status}</p>{error&&<p role="alert">{error}</p>}</div>
+  <div className="rt-status"><p role="status">{pending||status}</p>{error&&!review&&<p role="alert">{error}</p>}</div>
   {ready&&<div className="rt-grid">
    <div className="rt-card"><h2>Preview the table area</h2><p>{ready.name} · {ready.pages} {ready.pages===1?'page':'pages'}</p>
     <div className="rt-actions"><button disabled={disabled} type="button" onClick={()=>choosePreview(-1)}>Previous selected page</button><button disabled={disabled} type="button" onClick={()=>choosePreview(1)}>Next selected page</button></div>
@@ -178,7 +180,17 @@ export function PdfRegionTableWorkspace({title,description}:{title:string;descri
          {row.included&&row.review&&<label className="rt-check"><input type="checkbox" checked={row.reviewed} disabled={disabled} onChange={e=>setRow(i,{reviewed:e.target.checked})}/>Confirmed</label>}</td></tr>;
      })}</tbody></table></div>}
     {maxPageIndex>0&&<div className="rt-actions"><button type="button" disabled={pageIndex===0} onClick={()=>setPageIndex(v=>v-1)}>Previous rows</button><p>Page {pageIndex+1} of {maxPageIndex+1}</p><button type="button" disabled={pageIndex>=maxPageIndex} onClick={()=>setPageIndex(v=>v+1)}>More rows</button></div>}
-    <button className="rt-primary" type="button" disabled={disabled||!included||!!unresolved} onClick={exportTable}><Download size={16} aria-hidden="true"/>Download XLSX</button>
+    {rows.length>0&&<details className="rt-export-options">
+      <summary>Spreadsheet options</summary>
+      <label className="rt-check"><input type="checkbox" checked={firstRowAsHeader} disabled={disabled} onChange={e=>{setError('');setFirstRowAsHeader(e.target.checked);}}/>Use first included row as column names</label>
+      {firstRowAsHeader&&included<2&&<p>Include at least one data row after the names.</p>}
+      <fieldset disabled={disabled}><legend>Number columns (optional)</legend>
+        <p>Keep codes, dates, and values with units as text. For quantities or prices, select the columns to convert. Use a decimal point and no currency symbols or commas.</p>
+        <div className="rt-number-columns">{rows[0].cells.map((_,col)=><label className="rt-check" key={col}><input type="checkbox" checked={numericColumns.includes(col)} onChange={e=>{const checked=e.target.checked;setError('');setNumericColumns(v=>checked?[...v,col]:v.filter(x=>x!==col));}}/>Column {col+1} as numbers</label>)}</div>
+      </fieldset>
+    </details>}
+    {error&&<p className="rt-export-error" role="alert">{error}</p>}
+    <button className="rt-primary" type="button" disabled={disabled||included<(firstRowAsHeader?2:1)||!!unresolved} onClick={exportTable}><Download size={16} aria-hidden="true"/>Download XLSX</button>
   </section>}
   <p className="rt-privacy"><ShieldCheck size={17} aria-hidden="true"/> Files stay on this device.</p>
   <p>For upright PDFs with selectable, horizontal left-to-right text. This does not run OCR or reconstruct merged cells and formatting. Use your source to verify every figure.</p>

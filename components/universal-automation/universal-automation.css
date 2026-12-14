@@ -276,9 +276,9 @@
   .ua-fact { display: block; border-radius: 16px; padding: 10px 13px; font-size: 11.5px; line-height: 1.5; }
   .ua-fact .pulse { display: inline-block; vertical-align: 1px; margin-right: 6px; }
   .ua-fact b { display: inline; }
-  .ua-grid { grid-template-columns: 1fr; gap: 16px; }
+  .ua-grid { grid-template-columns: minmax(0, 1fr); gap: 16px; }
   .ua-run { position: static; }
-  .ua-run .inner { display: none; }
+  .ua-run .inner > .ua-go { display: none; }
   .ua-drop { flex-wrap: wrap; gap: 14px; padding: 20px 16px; margin: 14px 16px 16px; }
   .ua-drop .pick { margin-left: 0; width: 100%; justify-content: center; }
   .ua-card-head { padding: 16px 16px 0; flex-wrap: wrap; }
@@ -302,3 +302,18 @@
 }
 
 .ua-note { font-size: 11.5px; color: var(--ink-3); }
+
+.ua-result > button { background: var(--dark); color: #fff; border-radius: 10px; min-height: 44px; padding: 8px 13px; display: inline-flex; gap: 6px; align-items: center; }
+.ua-result :is(h4, p), .ua-run [aria-label="Excluded files"] { overflow-wrap: anywhere; }
+.ua-run [aria-label="Excluded files"] { padding: 12px 12px 12px 28px; font-size: 12px; color: var(--ink); }
+.ua-lane button.mini { width: 100%; text-align: left; min-height: 44px; }
+.ua-lane .mini strong, .ua-lane .mini small { display: block; }
+.ua-lane .mini strong { color: #fff; font-size: 12.5px; }
+.ua-lane .mini small { color: #b6b8ac; font-size: 11px; }
+.ua-lane select.add { color: #f4f1eb; min-height: 44px; }
+.ua-lane select.add option { background: #20231c; color: #f4f1eb; }
+.ua-run .out, .ua-run .out input { min-width: 0; }
+.ua-run [aria-label="Last run"] { scroll-margin-bottom: 90px; }
+@media (max-width: 900px) {
+  .ua-toast { bottom: calc(68px + env(safe-area-inset-bottom)); max-width: calc(100vw - 28px); width: max-content; overflow-wrap: anywhere; }
+}

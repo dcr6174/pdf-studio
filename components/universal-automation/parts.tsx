@@ -1,8 +1,9 @@
 'use client';
 import {useState} from 'react';
-import {Check, X, Plus, Trash2, GripVertical, AlertTriangle, Loader2, ChevronRight} from './icons';
-import type {BranchNode, Rule, Step} from './engine';
+import {Check, X, Trash2, AlertTriangle, Loader2, ChevronRight} from './icons';
+import type {BranchNode, Op, Rule, Step} from './engine';
 import {describeRule} from './engine';
+import {OPERATIONS} from './ops';
 
 export type NodeRun = {status: 'idle' | 'running' | 'done' | 'failed' | 'skipped'; done?: number; total?: number; error?: string};
 
@@ -14,6 +15,7 @@ export function RuleEditor({rule, onSave, onClose}: {rule: Rule; onSave: (r: Rul
   const [field, setField] = useState<Rule['field']>(rule.field);
   const [cmp, setCmp] = useState<Rule['cmp']>(rule.cmp);
   const [value, setValue] = useState(String(rule.value));
+  const ready = /^\d+(?:\.\d+)?$/.test(value) && Number.isFinite(Number(value)) && (field === 'size' || Number.isInteger(Number(value)));
   return (
     <div className="ua-edit">
       <div className="row">
@@ -40,7 +42,7 @@ export function RuleEditor({rule, onSave, onClose}: {rule: Rule; onSave: (r: Rul
       </div>
       <div className="foot">
         <button type="button" onClick={onClose}>Cancel</button>
-        <button type="button" className="go" onClick={() => onSave({field, cmp, value: Number(value) || 0, action: 'run'})}>Done</button>
+        <button type="button" className="go" disabled={!ready} onClick={() => onSave({field, cmp, value: Number(value), action: 'run'})}>Done</button>
       </div>
     </div>
   );
@@ -61,8 +63,8 @@ export function StepCard({step, index, run, editing, onToggle, onRemove, onEditR
           <button type="button" className="ua-rule" onClick={onEditRule}>
             <b>IF</b> {describeRule(step.rule)} <span className="ed">{editing ? 'close' : 'edit'}</span>
           </button>
-        ) : null}
-        {editing && step.rule ? <RuleEditor rule={step.rule} onSave={onSaveRule} onClose={onCloseRule} /> : null}
+        ) : <button type="button" className="ua-rule" onClick={onEditRule}>Add rule</button>}
+        {editing ? <RuleEditor rule={step.rule ?? {field: 'pages', cmp: '>', value: 1, action: 'run'}} onSave={onSaveRule} onClose={onCloseRule} /> : null}
         {run?.status === 'failed' ? (
           <div style={{marginTop: 10, border: '1px solid #f3c9be', background: '#fdf2ef', borderRadius: 12, padding: '9px 11px'}}>
             <div style={{display: 'flex', alignItems: 'center', gap: 6, fontSize: 12, fontWeight: 600, color: '#a5351a'}}>
@@ -76,15 +78,14 @@ export function StepCard({step, index, run, editing, onToggle, onRemove, onEditR
         {run?.status === 'running' ? <Loader2 size={14} className="ua-spin" /> : null}
         <Switch on={step.enabled} onClick={onToggle} />
         <button type="button" onClick={onRemove} aria-label="Remove step"><Trash2 size={13} /></button>
-        <span style={{color: '#cfcbbc'}}><GripVertical size={14} /></span>
       </div>
     </div>
   );
 }
 
-export function BranchCard({node, index, onRemove, onAddLane, onAddStep, onToggleLaneStep}: {
+export function BranchCard({node, index, onRemove, onAddStep, onToggleLaneStep}: {
   node: BranchNode; index: number;
-  onRemove: () => void; onAddLane: () => void; onAddStep: (laneId: string) => void;
+  onRemove: () => void; onAddStep: (laneId: string, op: Op) => void;
   onToggleLaneStep: (laneId: string, stepId: string) => void;
 }) {
   return (
@@ -107,21 +108,24 @@ export function BranchCard({node, index, onRemove, onAddLane, onAddStep, onToggl
               <span className="mt">{l.match.join(', ')}</span>
             </div>
             {l.steps.map(s => (
-              <div className="mini" key={s.id} onClick={() => onToggleLaneStep(l.id, s.id)} style={{cursor: 'pointer'}}>
+              <button type="button" className="mini" key={s.id} aria-pressed={s.enabled} onClick={() => onToggleLaneStep(l.id, s.id)}>
                 <span className="ic"><ChevronRight size={13} /></span>
-                <div>
-                  <h5>{s.label}</h5>
-                  <p>{s.enabled ? s.hint : 'skipped'}</p>
-                </div>
-              </div>
+                <span className="label"><strong>{s.label}</strong><small>{s.enabled ? s.hint : 'Skipped'}</small></span>
+              </button>
             ))}
-            <button type="button" className="add" onClick={() => onAddStep(l.id)}><Plus size={11} style={{display: 'inline', verticalAlign: -1}} /> step</button>
+            <select className="add" aria-label={'Add step to ' + l.name} value="" onChange={e => {
+              const operation = OPERATIONS.find(o => o.op === e.target.value);
+              if (operation) onAddStep(l.id, operation.op);
+            }}>
+              <option value="">Add a step…</option>
+              {OPERATIONS.filter(o => o.group === 'Pages' || o.kinds.some(kind => l.match.includes(kind))).map(o =>
+                <option key={o.op} value={o.op}>{o.label}</option>)}
+            </select>
           </div>
         ))}
       </div>
       <div className="foot">
-        <button type="button" className="addbranch" onClick={onAddLane}><Plus size={11} style={{display: 'inline', verticalAlign: -1}} /> Add branch</button>
-        <span className="note">Branches run one after another on a phone</span>
+        <span className="note">Files enter at most one branch, based on their original type.</span>
       </div>
     </div>
   );
