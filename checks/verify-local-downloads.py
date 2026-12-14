@@ -1,6 +1,5 @@
 """Exercise a simulated Android bridge and report resource loads on the production build."""
 import base64
-import json
 import os
 from pathlib import Path
 import subprocess
@@ -52,7 +51,8 @@ with tempfile.TemporaryDirectory() as tmp, sync_playwright() as pw:
         assert not ui.locator('.uc-error').count(), ui.locator('.uc-row').inner_text()
         print("MP3 elapsed", round(time.monotonic()-start, 2), "s")
         ui.locator('.uc-download').first.click()
-        page.wait_for_function("window.saved.length === 1")
+        ui.get_by_text("Saved to Downloads.", exact=True).wait_for()
+        assert page.evaluate("window.saved.length") == 1
         saved = page.evaluate("window.saved[0]")
         assert saved['name'].endswith('.mp3') and 'pdf-studio' in saved['name']
         out = directory / 'received.mp3'

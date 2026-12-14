@@ -22,7 +22,15 @@ with TemporaryDirectory() as root, sync_playwright() as pw:
         original = folder / ("portrait." + source)
         photo = Image.new("RGB", (117, 203), (250, 30, 60))
         photo.paste((20, 220, 10), (0, 0, 80, 45))
-        photo.save(original, quality=95)
+        if source == "jpg":
+            exif = Image.Exif()
+            exif[274] = 6
+            for tag in (270, 271, 272, 315):
+                exif[tag] = "private-camera-marker"
+            photo.transpose(Image.Transpose.ROTATE_90).save(original, quality=95, exif=exif)
+            assert b"private-camera-marker" in original.read_bytes()
+        else:
+            photo.save(original, quality=95)
         ui.locator("input[type=file]").set_input_files(original)
         ui.locator(".uc-row").wait_for()
         for target in (["jpg", "png", "webp"] if source in ("heic","heif") else ["gif","bmp","tiff"]):
@@ -35,8 +43,14 @@ with TemporaryDirectory() as root, sync_playwright() as pw:
                 ui.locator(".uc-download").first.click()
             with Image.open(d.value.path()) as result:
                 assert result.size == (117, 203), result.size
-                # TIFF uses IFD entries for the image itself. Check only metadata fields there.
-                assert not set(result.getexif()) & {270, 271, 272, 274, 305, 306, 315, 34665, 34853}
+                # A baseline TIFF may explicitly mark the already-rotated pixels as top-left.
+                tags = result.getexif()
+                assert not set(tags) & {270, 271, 272, 305, 306, 315, 34665, 34853}, dict(tags)
+                assert b"private-camera-marker" not in Path(d.value.path()).read_bytes()
+                if target == "tiff":
+                    print("TIFF orientation, bits, compression", tags.get(274), tags.get(258), tags.get(259))
+                    assert tags.get(274, 1) == 1
+                    assert all(bits == 8 for bits in tags[258])
                 if target != "tiff":
                     assert not result.getexif()
                 assert result.format == ("JPEG" if target == "jpg" else target.upper())
