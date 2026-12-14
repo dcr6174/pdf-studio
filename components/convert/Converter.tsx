@@ -3,6 +3,8 @@ import { useCallback, useEffect, useRef, useState, useSyncExternalStore } from '
 import {
   ArrowRight,
   ArrowRightLeft,
+  ExternalLink,
+  Table2,
   ChevronDown,
   CloudUpload,
   Download,
@@ -38,7 +40,8 @@ import { usesImageCodec, isStack } from '@/lib/convert/photo-formats';
 import { Explorer, Suggestions } from './Explorer';
 import { ClipControls } from './ClipControls';
 import { Preview } from './Preview';
-import { NextTools } from './NextTools';
+import { NextTools, openConverterFile } from './NextTools';
+import { REGION_TABLE_MAX_BYTES } from '@/lib/pdf-region-table-client';
 import { inspect, type Details } from '@/lib/convert/inspect';
 import type { Result } from '@/lib/convert/engine';
 import { downloadLocal } from '@/lib/download-local';
@@ -590,6 +593,27 @@ export function Converter() {
                       choose={(target) => update(j.id, retarget(j, target))}
                       more={() => pickTo(j)}
                     />
+                  )}
+                  {j.from === 'pdf' && !j.result && j.file.size <= REGION_TABLE_MAX_BYTES && (
+                    <div className="uc-table-review">
+                      <div>
+                        <strong>Need an Excel table?</strong>
+                        <p>Choose a table area and check the rows before exporting. Scanned pages need OCR first.</p>
+                      </div>
+                      <button
+                        type="button"
+                        className="uc-link"
+                        disabled={busy}
+                        aria-label={'Review ' + j.file.name + ' for Excel'}
+                        onClick={() =>
+                          void openConverterFile(j.file, '/utilities/pdf-table-region-review', setStatus, 'application/pdf')
+                        }
+                      >
+                        <Table2 size={17} aria-hidden="true" />
+                        Review for Excel
+                        <ExternalLink size={14} aria-hidden="true" />
+                      </button>
+                    </div>
                   )}
                   {j.notice && <p>{j.notice}</p>}
                   {j.from && j.to && !j.result && (

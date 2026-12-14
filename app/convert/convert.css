@@ -926,6 +926,26 @@ body:has(.uc-picker[open]) {
 .uc .uc-next {
   margin-top: 6px;
 }
+.uc .uc-table-review {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 4px 14px;
+  border: var(--line);
+  border-radius: 14px;
+  background: var(--background);
+  padding: 10px 12px;
+  margin-block: 12px 6px;
+}
+.uc .uc-table-review > div {
+  flex: 1 1 190px;
+  min-width: 0;
+}
+.uc .uc-table-review p {
+  margin: 4px 0;
+  color: var(--muted);
+}
 .uc .uc-row > .uc-link + .uc-link {
   margin-left: 12px;
 }
