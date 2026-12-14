@@ -1,8 +1,9 @@
 import { parseReconcileCsv } from '../csv-key-reconcile';
-import { formats, type Settings, type Format } from './formats';
+import type { Work } from './raster';
+import { formats } from './formats';
 import * as xlsx from 'xlsx';
 
-type Request = { file: File; from: Format; to: Format; options: Settings };
+type Request = Work;
 const asText = async (file: File) =>
   new TextDecoder('utf-8', { fatal: true }).decode(await file.arrayBuffer());
 
@@ -33,8 +34,15 @@ export async function convertTable({ file, from, to, options }: Request) {
     }
     const book = xlsx.utils.book_new();
     xlsx.utils.book_append_sheet(book, xlsx.utils.aoa_to_sheet([headers, ...rows]), 'Data');
+    const bytes = xlsx.write(book, { type: 'array', bookType: 'xlsx' });
+    const saved = xlsx.read(bytes, { type: 'array', sheetRows: 5 });
+    const preview = xlsx.utils.sheet_to_json<string[]>(saved.Sheets.Data, { header: 1, defval: '' });
+    if (!preview.length || preview[0].length !== headers.length)
+      throw Error('Workbook verification failed. Check the column headers.');
     return {
-      blob: new Blob([xlsx.write(book, { type: 'array', bookType: 'xlsx' })], { type: formats.xlsx[2] }),
+      blob: new Blob([bytes], { type: formats.xlsx[2] }),
+      preview: preview.map((r) => r.slice(0, 8).map((c) => String(c).slice(0, 120))),
+      note: rows.length + ' records · ' + headers.length + ' columns',
     };
   }
   if (from === 'json') {
@@ -84,8 +92,15 @@ export async function convertTable({ file, from, to, options }: Request) {
 
 self.onmessage = async (e: MessageEvent<Request>) => {
   try {
-    self.postMessage(await convertTable(e.data));
+    const { jobId, generation, version } = e.data;
+    self.postMessage({ jobId, generation, version, ...(await convertTable(e.data)) });
   } catch (error) {
-    self.postMessage({ error: error instanceof Error ? error.message : 'Could not read the table.' });
+    const { jobId, generation, version } = e.data;
+    self.postMessage({
+      jobId,
+      generation,
+      version,
+      error: error instanceof Error ? error.message : 'Could not read the table.',
+    });
   }
 };

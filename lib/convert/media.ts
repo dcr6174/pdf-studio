@@ -103,13 +103,19 @@ export async function mediaOutput(task: Task) {
   try {
     if (to === 'pdf') return await storyboard(source, task);
     const seconds = options.seconds;
-    const duration = Math.min(4, source.info.duration - seconds);
+    const duration = Math.min(options.gifDuration, source.info.duration - seconds);
     if (seconds < 0 || seconds >= source.info.duration || (to === 'gif' && duration < 0.1))
       throw Error('Choose a time within this ' + source.info.duration.toFixed(2) + ' second video.');
     const result = await processVideo(
       source,
       to === 'png' ? 'video-frame-capture' : 'video-to-gif',
-      { time: String(seconds), start: String(seconds), duration: String(duration), fps: '8', width: '360' },
+      {
+        time: String(seconds),
+        start: String(seconds),
+        duration: String(duration),
+        fps: String(options.gifFps),
+        width: String(options.gifWidth),
+      },
       signal,
       (a, b) => progress(Math.round((a / b) * 98)),
     );

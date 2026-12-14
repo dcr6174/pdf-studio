@@ -1,0 +1,166 @@
+family	page	block	count	inputs	outputs
+Raster / camera / design	28	01	1599	blp,cr2,cr3,cut,dicom,ipl,jbig,jng,jnx,kra,macpaint,miff,mng,mpo,mtv,ora,otb,palm,pcd,pdn,pict,pix,pwp,ras,rgf,rla,rle,scr,sct,sf3,sgi,sixel,tim,tm2,vtf,xbm,xcf,xpm,xwd	aai,apng,art,avif,avs,bigtiff,bmp,cal,cin,cur,dcx,dds,dpx,exr,farbfeld,fax,fits,fl32,gif,hdr,heic,hrz,ico,j2k,jp2,jpg,jxl,pam,pbm,pcx,pfm,pgm,phm,png,ppm,psb,psd,qoi,tga,tiff,webp
+Raster / camera / design	28	02	1560	ai,ani,arw,bpg,crw,dcr,dng,emf,eps,erf,fff,gpr,hrz,icns,iiq,jpeg-ls,jpegxr,k25,kdc,mef,mos,mrw,nef,nrw,orf,pef,raf,raw-hasselblad-3fr,rw2,rwl,sr2,srf,srw,sti,svg,svgz,wbmp,wmf,x3f	aai,apng,art,avif,avs,bigtiff,bmp,cal,cin,cur,dcx,dds,dpx,exr,farbfeld,fax,fits,fl32,gif,hdr,heic,ico,j2k,jp2,jpg,jxl,pam,pbm,pcx,pfm,pgm,phm,png,ppm,psb,psd,qoi,tga,tiff,webp
+Raster / camera / design	28	03	41	png	aai,apng,art,avif,avs,bigtiff,bmp,cal,cin,cur,dcx,dds,dpx,exr,farbfeld,fax,fits,fl32,gif,hdr,heic,hrz,ico,j2k,jp2,jpg,jxl,pam,pbm,pcx,pdf,pfm,pgm,phm,ppm,psb,psd,qoi,tga,tiff,webp
+Raster / camera / design	28	04	41	jpg	aai,apng,art,avif,avs,bigtiff,bmp,cal,cin,cur,dcx,dds,dpx,exr,farbfeld,fax,fits,fl32,gif,hdr,heic,hrz,ico,j2k,jp2,jxl,pam,pbm,pcx,pdf,pfm,pgm,phm,png,ppm,psb,psd,qoi,tga,tiff,webp
+Raster / camera / design	28	05	41	webp	aai,apng,art,avif,avs,bigtiff,bmp,cal,cin,cur,dcx,dds,dpx,exr,farbfeld,fax,fits,fl32,gif,hdr,heic,hrz,ico,j2k,jp2,jpg,jxl,pam,pbm,pcx,pdf,pfm,pgm,phm,png,ppm,psb,psd,qoi,tga,tiff
+Raster / camera / design	28	06	40	aai	apng,art,avif,avs,bigtiff,bmp,cal,cin,cur,dcx,dds,dpx,exr,farbfeld,fax,fits,fl32,gif,hdr,heic,hrz,ico,j2k,jp2,jpg,jxl,pam,pbm,pcx,pfm,pgm,phm,png,ppm,psb,psd,qoi,tga,tiff,webp
+Raster / camera / design	28	07	40	apng	aai,art,avif,avs,bigtiff,bmp,cal,cin,cur,dcx,dds,dpx,exr,farbfeld,fax,fits,fl32,gif,hdr,heic,hrz,ico,j2k,jp2,jpg,jxl,pam,pbm,pcx,pfm,pgm,phm,png,ppm,psb,psd,qoi,tga,tiff,webp
+Raster / camera / design	29	08	40	art	aai,apng,avif,avs,bigtiff,bmp,cal,cin,cur,dcx,dds,dpx,exr,farbfeld,fax,fits,fl32,gif,hdr,heic,hrz,ico,j2k,jp2,jpg,jxl,pam,pbm,pcx,pfm,pgm,phm,png,ppm,psb,psd,qoi,tga,tiff,webp
+Raster / camera / design	29	09	40	avif	aai,apng,art,avs,bigtiff,bmp,cal,cin,cur,dcx,dds,dpx,exr,farbfeld,fax,fits,fl32,gif,hdr,heic,hrz,ico,j2k,jp2,jpg,jxl,pam,pbm,pcx,pfm,pgm,phm,png,ppm,psb,psd,qoi,tga,tiff,webp
+Raster / camera / design	29	10	40	avs	aai,apng,art,avif,bigtiff,bmp,cal,cin,cur,dcx,dds,dpx,exr,farbfeld,fax,fits,fl32,gif,hdr,heic,hrz,ico,j2k,jp2,jpg,jxl,pam,pbm,pcx,pfm,pgm,phm,png,ppm,psb,psd,qoi,tga,tiff,webp
+Raster / camera / design	29	11	40	bigtiff	aai,apng,art,avif,avs,bmp,cal,cin,cur,dcx,dds,dpx,exr,farbfeld,fax,fits,fl32,gif,hdr,heic,hrz,ico,j2k,jp2,jpg,jxl,pam,pbm,pcx,pfm,pgm,phm,png,ppm,psb,psd,qoi,tga,tiff,webp
+Raster / camera / design	29	12	40	bmp	aai,apng,art,avif,avs,bigtiff,cal,cin,cur,dcx,dds,dpx,exr,farbfeld,fax,fits,fl32,gif,hdr,heic,hrz,ico,j2k,jp2,jpg,jxl,pam,pbm,pcx,pfm,pgm,phm,png,ppm,psb,psd,qoi,tga,tiff,webp
+Raster / camera / design	29	13	40	cal	aai,apng,art,avif,avs,bigtiff,bmp,cin,cur,dcx,dds,dpx,exr,farbfeld,fax,fits,fl32,gif,hdr,heic,hrz,ico,j2k,jp2,jpg,jxl,pam,pbm,pcx,pfm,pgm,phm,png,ppm,psb,psd,qoi,tga,tiff,webp
+Raster / camera / design	29	14	40	cin	aai,apng,art,avif,avs,bigtiff,bmp,cal,cur,dcx,dds,dpx,exr,farbfeld,fax,fits,fl32,gif,hdr,heic,hrz,ico,j2k,jp2,jpg,jxl,pam,pbm,pcx,pfm,pgm,phm,png,ppm,psb,psd,qoi,tga,tiff,webp
+Raster / camera / design	29	15	40	cur	aai,apng,art,avif,avs,bigtiff,bmp,cal,cin,dcx,dds,dpx,exr,farbfeld,fax,fits,fl32,gif,hdr,heic,hrz,ico,j2k,jp2,jpg,jxl,pam,pbm,pcx,pfm,pgm,phm,png,ppm,psb,psd,qoi,tga,tiff,webp
+Raster / camera / design	29	16	40	dcx	aai,apng,art,avif,avs,bigtiff,bmp,cal,cin,cur,dds,dpx,exr,farbfeld,fax,fits,fl32,gif,hdr,heic,hrz,ico,j2k,jp2,jpg,jxl,pam,pbm,pcx,pfm,pgm,phm,png,ppm,psb,psd,qoi,tga,tiff,webp
+Raster / camera / design	30	17	40	dds	aai,apng,art,avif,avs,bigtiff,bmp,cal,cin,cur,dcx,dpx,exr,farbfeld,fax,fits,fl32,gif,hdr,heic,hrz,ico,j2k,jp2,jpg,jxl,pam,pbm,pcx,pfm,pgm,phm,png,ppm,psb,psd,qoi,tga,tiff,webp
+Raster / camera / design	30	18	40	dpx	aai,apng,art,avif,avs,bigtiff,bmp,cal,cin,cur,dcx,dds,exr,farbfeld,fax,fits,fl32,gif,hdr,heic,hrz,ico,j2k,jp2,jpg,jxl,pam,pbm,pcx,pfm,pgm,phm,png,ppm,psb,psd,qoi,tga,tiff,webp
+Raster / camera / design	30	19	40	exr	aai,apng,art,avif,avs,bigtiff,bmp,cal,cin,cur,dcx,dds,dpx,farbfeld,fax,fits,fl32,gif,hdr,heic,hrz,ico,j2k,jp2,jpg,jxl,pam,pbm,pcx,pfm,pgm,phm,png,ppm,psb,psd,qoi,tga,tiff,webp
+Raster / camera / design	30	20	40	farbfeld	aai,apng,art,avif,avs,bigtiff,bmp,cal,cin,cur,dcx,dds,dpx,exr,fax,fits,fl32,gif,hdr,heic,hrz,ico,j2k,jp2,jpg,jxl,pam,pbm,pcx,pfm,pgm,phm,png,ppm,psb,psd,qoi,tga,tiff,webp
+Raster / camera / design	30	21	40	fax	aai,apng,art,avif,avs,bigtiff,bmp,cal,cin,cur,dcx,dds,dpx,exr,farbfeld,fits,fl32,gif,hdr,heic,hrz,ico,j2k,jp2,jpg,jxl,pam,pbm,pcx,pfm,pgm,phm,png,ppm,psb,psd,qoi,tga,tiff,webp
+Raster / camera / design	30	22	40	fits	aai,apng,art,avif,avs,bigtiff,bmp,cal,cin,cur,dcx,dds,dpx,exr,farbfeld,fax,fl32,gif,hdr,heic,hrz,ico,j2k,jp2,jpg,jxl,pam,pbm,pcx,pfm,pgm,phm,png,ppm,psb,psd,qoi,tga,tiff,webp
+Raster / camera / design	30	23	40	fl32	aai,apng,art,avif,avs,bigtiff,bmp,cal,cin,cur,dcx,dds,dpx,exr,farbfeld,fax,fits,gif,hdr,heic,hrz,ico,j2k,jp2,jpg,jxl,pam,pbm,pcx,pfm,pgm,phm,png,ppm,psb,psd,qoi,tga,tiff,webp
+Raster / camera / design	30	24	40	gif	aai,apng,art,avif,avs,bigtiff,bmp,cal,cin,cur,dcx,dds,dpx,exr,farbfeld,fax,fits,fl32,hdr,heic,hrz,ico,j2k,jp2,jpg,jxl,pam,pbm,pcx,pfm,pgm,phm,png,ppm,psb,psd,qoi,tga,tiff,webp
+Raster / camera / design	30	25	40	hdr	aai,apng,art,avif,avs,bigtiff,bmp,cal,cin,cur,dcx,dds,dpx,exr,farbfeld,fax,fits,fl32,gif,heic,hrz,ico,j2k,jp2,jpg,jxl,pam,pbm,pcx,pfm,pgm,phm,png,ppm,psb,psd,qoi,tga,tiff,webp
+Raster / camera / design	31	26	40	heic	aai,apng,art,avif,avs,bigtiff,bmp,cal,cin,cur,dcx,dds,dpx,exr,farbfeld,fax,fits,fl32,gif,hdr,hrz,ico,j2k,jp2,jpg,jxl,pam,pbm,pcx,pfm,pgm,phm,png,ppm,psb,psd,qoi,tga,tiff,webp
+Raster / camera / design	31	27	40	ico	aai,apng,art,avif,avs,bigtiff,bmp,cal,cin,cur,dcx,dds,dpx,exr,farbfeld,fax,fits,fl32,gif,hdr,heic,hrz,j2k,jp2,jpg,jxl,pam,pbm,pcx,pfm,pgm,phm,png,ppm,psb,psd,qoi,tga,tiff,webp
+Raster / camera / design	31	28	40	j2k	aai,apng,art,avif,avs,bigtiff,bmp,cal,cin,cur,dcx,dds,dpx,exr,farbfeld,fax,fits,fl32,gif,hdr,heic,hrz,ico,jp2,jpg,jxl,pam,pbm,pcx,pfm,pgm,phm,png,ppm,psb,psd,qoi,tga,tiff,webp
+Raster / camera / design	31	29	40	jp2	aai,apng,art,avif,avs,bigtiff,bmp,cal,cin,cur,dcx,dds,dpx,exr,farbfeld,fax,fits,fl32,gif,hdr,heic,hrz,ico,j2k,jpg,jxl,pam,pbm,pcx,pfm,pgm,phm,png,ppm,psb,psd,qoi,tga,tiff,webp
+Raster / camera / design	31	30	40	jxl	aai,apng,art,avif,avs,bigtiff,bmp,cal,cin,cur,dcx,dds,dpx,exr,farbfeld,fax,fits,fl32,gif,hdr,heic,hrz,ico,j2k,jp2,jpg,pam,pbm,pcx,pfm,pgm,phm,png,ppm,psb,psd,qoi,tga,tiff,webp
+Raster / camera / design	31	31	40	pam	aai,apng,art,avif,avs,bigtiff,bmp,cal,cin,cur,dcx,dds,dpx,exr,farbfeld,fax,fits,fl32,gif,hdr,heic,hrz,ico,j2k,jp2,jpg,jxl,pbm,pcx,pfm,pgm,phm,png,ppm,psb,psd,qoi,tga,tiff,webp
+Raster / camera / design	31	32	40	pbm	aai,apng,art,avif,avs,bigtiff,bmp,cal,cin,cur,dcx,dds,dpx,exr,farbfeld,fax,fits,fl32,gif,hdr,heic,hrz,ico,j2k,jp2,jpg,jxl,pam,pcx,pfm,pgm,phm,png,ppm,psb,psd,qoi,tga,tiff,webp
+Raster / camera / design	31	33	40	pcx	aai,apng,art,avif,avs,bigtiff,bmp,cal,cin,cur,dcx,dds,dpx,exr,farbfeld,fax,fits,fl32,gif,hdr,heic,hrz,ico,j2k,jp2,jpg,jxl,pam,pbm,pfm,pgm,phm,png,ppm,psb,psd,qoi,tga,tiff,webp
+Raster / camera / design	31	34	40	pfm	aai,apng,art,avif,avs,bigtiff,bmp,cal,cin,cur,dcx,dds,dpx,exr,farbfeld,fax,fits,fl32,gif,hdr,heic,hrz,ico,j2k,jp2,jpg,jxl,pam,pbm,pcx,pgm,phm,png,ppm,psb,psd,qoi,tga,tiff,webp
+Raster / camera / design	32	35	40	pgm	aai,apng,art,avif,avs,bigtiff,bmp,cal,cin,cur,dcx,dds,dpx,exr,farbfeld,fax,fits,fl32,gif,hdr,heic,hrz,ico,j2k,jp2,jpg,jxl,pam,pbm,pcx,pfm,phm,png,ppm,psb,psd,qoi,tga,tiff,webp
+Raster / camera / design	32	36	40	phm	aai,apng,art,avif,avs,bigtiff,bmp,cal,cin,cur,dcx,dds,dpx,exr,farbfeld,fax,fits,fl32,gif,hdr,heic,hrz,ico,j2k,jp2,jpg,jxl,pam,pbm,pcx,pfm,pgm,png,ppm,psb,psd,qoi,tga,tiff,webp
+Raster / camera / design	32	37	40	ppm	aai,apng,art,avif,avs,bigtiff,bmp,cal,cin,cur,dcx,dds,dpx,exr,farbfeld,fax,fits,fl32,gif,hdr,heic,hrz,ico,j2k,jp2,jpg,jxl,pam,pbm,pcx,pfm,pgm,phm,png,psb,psd,qoi,tga,tiff,webp
+Raster / camera / design	32	38	40	psb	aai,apng,art,avif,avs,bigtiff,bmp,cal,cin,cur,dcx,dds,dpx,exr,farbfeld,fax,fits,fl32,gif,hdr,heic,hrz,ico,j2k,jp2,jpg,jxl,pam,pbm,pcx,pfm,pgm,phm,png,ppm,psd,qoi,tga,tiff,webp
+Raster / camera / design	32	39	40	psd	aai,apng,art,avif,avs,bigtiff,bmp,cal,cin,cur,dcx,dds,dpx,exr,farbfeld,fax,fits,fl32,gif,hdr,heic,hrz,ico,j2k,jp2,jpg,jxl,pam,pbm,pcx,pfm,pgm,phm,png,ppm,psb,qoi,tga,tiff,webp
+Raster / camera / design	32	40	40	qoi	aai,apng,art,avif,avs,bigtiff,bmp,cal,cin,cur,dcx,dds,dpx,exr,farbfeld,fax,fits,fl32,gif,hdr,heic,hrz,ico,j2k,jp2,jpg,jxl,pam,pbm,pcx,pfm,pgm,phm,png,ppm,psb,psd,tga,tiff,webp
+Raster / camera / design	32	41	40	tga	aai,apng,art,avif,avs,bigtiff,bmp,cal,cin,cur,dcx,dds,dpx,exr,farbfeld,fax,fits,fl32,gif,hdr,heic,hrz,ico,j2k,jp2,jpg,jxl,pam,pbm,pcx,pfm,pgm,phm,png,ppm,psb,psd,qoi,tiff,webp
+Raster / camera / design	32	42	40	tiff	aai,apng,art,avif,avs,bigtiff,bmp,cal,cin,cur,dcx,dds,dpx,exr,farbfeld,fax,fits,fl32,gif,hdr,heic,hrz,ico,j2k,jp2,jpg,jxl,pam,pbm,pcx,pfm,pgm,phm,png,ppm,psb,psd,qoi,tga,webp
+Raster / camera / design	32	43	36	yuv4mpeg	aai,apng,art,avif,avs,bigtiff,bmp,cal,cin,cur,dcx,dds,dpx,exr,farbfeld,fax,fits,fl32,gif,hdr,heic,hrz,ico,j2k,jp2,jpg,jxl,pam,pbm,pcx,pfm,pgm,phm,png,ppm,psb
+PDF / OCR / document snapshots	33	01	12	pdf	csv,docx,epub,html,jpg,png,pptx,svg,tiff,txt,webp,xlsx
+PDF / OCR / document snapshots	33	02	1	txt	pdf
+Tables / structured records	34	01	90	avro,fixed-width,html-table,markdown-table,sqlite,xls	arrow-ipc,csv,dbf,dif,fods,json-records,jsonl-records,ods,parquet,sylk,tsv,xlsb,xlsx,xml-records,yaml-records
+Tables / structured records	34	02	14	csv	arrow-ipc,dbf,dif,fods,json-records,jsonl-records,ods,parquet,sylk,tsv,xlsb,xlsx,xml-records,yaml-records
+Tables / structured records	34	03	14	json-records	arrow-ipc,csv,dbf,dif,fods,jsonl-records,ods,parquet,sylk,tsv,xlsb,xlsx,xml-records,yaml-records
+Tables / structured records	34	04	14	xlsx	arrow-ipc,csv,dbf,dif,fods,json-records,jsonl-records,ods,parquet,sylk,tsv,xlsb,xml-records,yaml-records
+Tables / structured records	34	05	14	arrow-ipc	csv,dbf,dif,fods,json-records,jsonl-records,ods,parquet,sylk,tsv,xlsb,xlsx,xml-records,yaml-records
+Tables / structured records	34	06	14	dbf	arrow-ipc,csv,dif,fods,json-records,jsonl-records,ods,parquet,sylk,tsv,xlsb,xlsx,xml-records,yaml-records
+Tables / structured records	34	07	14	dif	arrow-ipc,csv,dbf,fods,json-records,jsonl-records,ods,parquet,sylk,tsv,xlsb,xlsx,xml-records,yaml-records
+Tables / structured records	34	08	14	fods	arrow-ipc,csv,dbf,dif,json-records,jsonl-records,ods,parquet,sylk,tsv,xlsb,xlsx,xml-records,yaml-records
+Tables / structured records	34	09	14	jsonl-records	arrow-ipc,csv,dbf,dif,fods,json-records,ods,parquet,sylk,tsv,xlsb,xlsx,xml-records,yaml-records
+Tables / structured records	35	10	14	ods	arrow-ipc,csv,dbf,dif,fods,json-records,jsonl-records,parquet,sylk,tsv,xlsb,xlsx,xml-records,yaml-records
+Tables / structured records	35	11	14	parquet	arrow-ipc,csv,dbf,dif,fods,json-records,jsonl-records,ods,sylk,tsv,xlsb,xlsx,xml-records,yaml-records
+Tables / structured records	35	12	14	sylk	arrow-ipc,csv,dbf,dif,fods,json-records,jsonl-records,ods,parquet,tsv,xlsb,xlsx,xml-records,yaml-records
+Tables / structured records	35	13	14	tsv	arrow-ipc,csv,dbf,dif,fods,json-records,jsonl-records,ods,parquet,sylk,xlsb,xlsx,xml-records,yaml-records
+Tables / structured records	35	14	14	xlsb	arrow-ipc,csv,dbf,dif,fods,json-records,jsonl-records,ods,parquet,sylk,tsv,xlsx,xml-records,yaml-records
+Tables / structured records	35	15	14	xml-records	arrow-ipc,csv,dbf,dif,fods,json-records,jsonl-records,ods,parquet,sylk,tsv,xlsb,xlsx,yaml-records
+Tables / structured records	35	16	14	yaml-records	arrow-ipc,csv,dbf,dif,fods,json-records,jsonl-records,ods,parquet,sylk,tsv,xlsb,xlsx,xml-records
+Video to audio / frames	36	01	189	3g2,3gp,4xm,amv,asf,avi,bink,dv,flv,gxf,mkv,mov,mpeg-ps,mpeg-ts,mve,mxf,nsv,nut,ogv,rm,roq,smacker,thp,vob,webm,wtv,y4m	aiff,flac,m4a,mp3,opus,png,wav
+Video to audio / frames	36	02	24	dxa,flic,ivf,rpl	aiff,flac,m4a,mp3,opus,wav
+Video to audio / frames	36	03	8	mp4	aiff,flac,m4a,mp3,opus,pdf,png,wav
+Audio / sound	37	01	700	alaw,aptx,aptx-hd,bfstm,bonk,brstm,f32le,f64le,g7231,g729,hca,mulaw,nist-sphere,qcp,rka,rso,s16le,s24le,s32le,sbc,sd2,shorten,sndr,xa,xma	ac3,adts,aiff,alac,amr-nb,amr-wb,au,caf,dts,eac3,flac,g722,g726,gsm,ilbc,ircam,m4a,mp3,ogg-flac,ogg-vorbis,opus,sox,speex,tta,voc,wav,wavpack,wma
+Audio / sound	37	02	522	16svx,8svx,ac4,adx,afc,aifc,ape,atrac-aea,atrac-oma,dff,dsd-wsd,dsf,mlp,mpc,mpc8,ra,tak,truehd	ac3,adts,aiff,alac,amr-nb,amr-wb,au,caf,dts,eac3,flac,g722,g726,gsm,ilbc,ircam,m4a,mp3,ogg-flac,ogg-vorbis,opus,s16le,sox,speex,tta,voc,wav,wavpack,wma
+Audio / sound	37	03	28	ac3	adts,aiff,alac,amr-nb,amr-wb,au,caf,dts,eac3,flac,g722,g726,gsm,ilbc,ircam,m4a,mp3,ogg-flac,ogg-vorbis,opus,s16le,sox,speex,tta,voc,wav,wavpack,wma
+Audio / sound	37	04	28	adts	ac3,aiff,alac,amr-nb,amr-wb,au,caf,dts,eac3,flac,g722,g726,gsm,ilbc,ircam,m4a,mp3,ogg-flac,ogg-vorbis,opus,s16le,sox,speex,tta,voc,wav,wavpack,wma
+Audio / sound	37	05	28	aiff	ac3,adts,alac,amr-nb,amr-wb,au,caf,dts,eac3,flac,g722,g726,gsm,ilbc,ircam,m4a,mp3,ogg-flac,ogg-vorbis,opus,s16le,sox,speex,tta,voc,wav,wavpack,wma
+Audio / sound	37	06	28	alac	ac3,adts,aiff,amr-nb,amr-wb,au,caf,dts,eac3,flac,g722,g726,gsm,ilbc,ircam,m4a,mp3,ogg-flac,ogg-vorbis,opus,s16le,sox,speex,tta,voc,wav,wavpack,wma
+Audio / sound	37	07	28	amr-nb	ac3,adts,aiff,alac,amr-wb,au,caf,dts,eac3,flac,g722,g726,gsm,ilbc,ircam,m4a,mp3,ogg-flac,ogg-vorbis,opus,s16le,sox,speex,tta,voc,wav,wavpack,wma
+Audio / sound	38	08	28	amr-wb	ac3,adts,aiff,alac,amr-nb,au,caf,dts,eac3,flac,g722,g726,gsm,ilbc,ircam,m4a,mp3,ogg-flac,ogg-vorbis,opus,s16le,sox,speex,tta,voc,wav,wavpack,wma
+Audio / sound	38	09	28	au	ac3,adts,aiff,alac,amr-nb,amr-wb,caf,dts,eac3,flac,g722,g726,gsm,ilbc,ircam,m4a,mp3,ogg-flac,ogg-vorbis,opus,s16le,sox,speex,tta,voc,wav,wavpack,wma
+Audio / sound	38	10	28	caf	ac3,adts,aiff,alac,amr-nb,amr-wb,au,dts,eac3,flac,g722,g726,gsm,ilbc,ircam,m4a,mp3,ogg-flac,ogg-vorbis,opus,s16le,sox,speex,tta,voc,wav,wavpack,wma
+Audio / sound	38	11	28	dts	ac3,adts,aiff,alac,amr-nb,amr-wb,au,caf,eac3,flac,g722,g726,gsm,ilbc,ircam,m4a,mp3,ogg-flac,ogg-vorbis,opus,s16le,sox,speex,tta,voc,wav,wavpack,wma
+Audio / sound	38	12	28	eac3	ac3,adts,aiff,alac,amr-nb,amr-wb,au,caf,dts,flac,g722,g726,gsm,ilbc,ircam,m4a,mp3,ogg-flac,ogg-vorbis,opus,s16le,sox,speex,tta,voc,wav,wavpack,wma
+Audio / sound	38	13	28	flac	ac3,adts,aiff,alac,amr-nb,amr-wb,au,caf,dts,eac3,g722,g726,gsm,ilbc,ircam,m4a,mp3,ogg-flac,ogg-vorbis,opus,s16le,sox,speex,tta,voc,wav,wavpack,wma
+Audio / sound	38	14	28	m4a	ac3,adts,aiff,alac,amr-nb,amr-wb,au,caf,dts,eac3,flac,g722,g726,gsm,ilbc,ircam,mp3,ogg-flac,ogg-vorbis,opus,s16le,sox,speex,tta,voc,wav,wavpack,wma
+Audio / sound	38	15	28	mp3	ac3,adts,aiff,alac,amr-nb,amr-wb,au,caf,dts,eac3,flac,g722,g726,gsm,ilbc,ircam,m4a,ogg-flac,ogg-vorbis,opus,s16le,sox,speex,tta,voc,wav,wavpack,wma
+Audio / sound	38	16	28	ogg-flac	ac3,adts,aiff,alac,amr-nb,amr-wb,au,caf,dts,eac3,flac,g722,g726,gsm,ilbc,ircam,m4a,mp3,ogg-vorbis,opus,s16le,sox,speex,tta,voc,wav,wavpack,wma
+Audio / sound	39	17	28	ogg-vorbis	ac3,adts,aiff,alac,amr-nb,amr-wb,au,caf,dts,eac3,flac,g722,g726,gsm,ilbc,ircam,m4a,mp3,ogg-flac,opus,s16le,sox,speex,tta,voc,wav,wavpack,wma
+Audio / sound	39	18	28	opus	ac3,adts,aiff,alac,amr-nb,amr-wb,au,caf,dts,eac3,flac,g722,g726,gsm,ilbc,ircam,m4a,mp3,ogg-flac,ogg-vorbis,s16le,sox,speex,tta,voc,wav,wavpack,wma
+Audio / sound	39	19	28	speex	ac3,adts,aiff,alac,amr-nb,amr-wb,au,caf,dts,eac3,flac,g722,g726,gsm,ilbc,ircam,m4a,mp3,ogg-flac,ogg-vorbis,opus,s16le,sox,tta,voc,wav,wavpack,wma
+Audio / sound	39	20	28	tta	ac3,adts,aiff,alac,amr-nb,amr-wb,au,caf,dts,eac3,flac,g722,g726,gsm,ilbc,ircam,m4a,mp3,ogg-flac,ogg-vorbis,opus,s16le,sox,speex,voc,wav,wavpack,wma
+Audio / sound	39	21	28	voc	ac3,adts,aiff,alac,amr-nb,amr-wb,au,caf,dts,eac3,flac,g722,g726,gsm,ilbc,ircam,m4a,mp3,ogg-flac,ogg-vorbis,opus,s16le,sox,speex,tta,wav,wavpack,wma
+Audio / sound	39	22	28	wav	ac3,adts,aiff,alac,amr-nb,amr-wb,au,caf,dts,eac3,flac,g722,g726,gsm,ilbc,ircam,m4a,mp3,ogg-flac,ogg-vorbis,opus,s16le,sox,speex,tta,voc,wavpack,wma
+Audio / sound	39	23	28	wavpack	ac3,adts,aiff,alac,amr-nb,amr-wb,au,caf,dts,eac3,flac,g722,g726,gsm,ilbc,ircam,m4a,mp3,ogg-flac,ogg-vorbis,opus,s16le,sox,speex,tta,voc,wav,wma
+Audio / sound	39	24	28	wma	ac3,adts,aiff,alac,amr-nb,amr-wb,au,caf,dts,eac3,flac,g722,g726,gsm,ilbc,ircam,m4a,mp3,ogg-flac,ogg-vorbis,opus,s16le,sox,speex,tta,voc,wav,wavpack
+Audio / sound	39	25	27	g722	ac3,adts,aiff,alac,amr-nb,amr-wb,au,caf,dts,eac3,flac,g726,gsm,ilbc,ircam,m4a,mp3,ogg-flac,ogg-vorbis,opus,sox,speex,tta,voc,wav,wavpack,wma
+Audio / sound	40	26	27	g726	ac3,adts,aiff,alac,amr-nb,amr-wb,au,caf,dts,eac3,flac,g722,gsm,ilbc,ircam,m4a,mp3,ogg-flac,ogg-vorbis,opus,sox,speex,tta,voc,wav,wavpack,wma
+Audio / sound	40	27	27	gsm	ac3,adts,aiff,alac,amr-nb,amr-wb,au,caf,dts,eac3,flac,g722,g726,ilbc,ircam,m4a,mp3,ogg-flac,ogg-vorbis,opus,sox,speex,tta,voc,wav,wavpack,wma
+Audio / sound	40	28	27	ilbc	ac3,adts,aiff,alac,amr-nb,amr-wb,au,caf,dts,eac3,flac,g722,g726,gsm,ircam,m4a,mp3,ogg-flac,ogg-vorbis,opus,sox,speex,tta,voc,wav,wavpack,wma
+Audio / sound	40	29	27	ircam	ac3,adts,aiff,alac,amr-nb,amr-wb,au,caf,dts,eac3,flac,g722,g726,gsm,ilbc,m4a,mp3,ogg-flac,ogg-vorbis,opus,sox,speex,tta,voc,wav,wavpack,wma
+Audio / sound	40	30	27	sox	ac3,adts,aiff,alac,amr-nb,amr-wb,au,caf,dts,eac3,flac,g722,g726,gsm,ilbc,ircam,m4a,mp3,ogg-flac,ogg-vorbis,opus,speex,tta,voc,wav,wavpack,wma
+Subtitles / captions	41	01	35	jacosub,lrc,microdvd,mpl2,realtext,sami,subviewer	ass,sbv,srt,ttml,vtt
+Subtitles / captions	41	02	5	ass	lrc,sbv,srt,ttml,vtt
+Subtitles / captions	41	03	5	sbv	ass,lrc,srt,ttml,vtt
+Subtitles / captions	41	04	5	srt	ass,lrc,sbv,ttml,vtt
+Subtitles / captions	41	05	5	ttml	ass,lrc,sbv,srt,vtt
+Subtitles / captions	41	06	5	vtt	ass,lrc,sbv,srt,ttml
+Video containers / legacy video	42	01	1020	4xm,bink,cavsvideo,cctv-dhav,dirac,dpg,dxa,film-cpk,flic,h261,h263,idcin,ipmovie,mve,mvi,nsv,pmp,pva,raw-vp8,raw-vp9,rpl,siff,smacker,swf,thp,ty,vc1,vmd,vqa,wc3movie,wsa,wtv,xmv,yuv4mpeg	3g2,3gp,amv,asf,avi,dv,flv,gxf,ivf,mj2,mjpeg,mkv,mov,mp4,mpeg-ps,mpeg-ts,mxf,nut,ogv,raw-av1,raw-h264,raw-hevc,raw-mpeg1,raw-mpeg2,raw-mpeg4,rm,roq,vob,webm,y4m
+Video containers / legacy video	42	02	30	3gp	3g2,amv,asf,avi,dv,flv,gxf,h261,ivf,mj2,mjpeg,mkv,mov,mp4,mpeg-ps,mpeg-ts,mxf,nut,ogv,raw-av1,raw-h264,raw-hevc,raw-mpeg1,raw-mpeg2,raw-mpeg4,rm,roq,vob,webm,y4m
+Video containers / legacy video	42	03	30	asf	3g2,3gp,amv,avi,dv,flv,gxf,h261,ivf,mj2,mjpeg,mkv,mov,mp4,mpeg-ps,mpeg-ts,mxf,nut,ogv,raw-av1,raw-h264,raw-hevc,raw-mpeg1,raw-mpeg2,raw-mpeg4,rm,roq,vob,webm,y4m
+Video containers / legacy video	42	04	30	avi	3g2,3gp,amv,asf,dv,flv,gxf,h261,ivf,mj2,mjpeg,mkv,mov,mp4,mpeg-ps,mpeg-ts,mxf,nut,ogv,raw-av1,raw-h264,raw-hevc,raw-mpeg1,raw-mpeg2,raw-mpeg4,rm,roq,vob,webm,y4m
+Video containers / legacy video	42	05	30	flv	3g2,3gp,amv,asf,avi,dv,gxf,h261,ivf,mj2,mjpeg,mkv,mov,mp4,mpeg-ps,mpeg-ts,mxf,nut,ogv,raw-av1,raw-h264,raw-hevc,raw-mpeg1,raw-mpeg2,raw-mpeg4,rm,roq,vob,webm,y4m
+Video containers / legacy video	42	06	30	mkv	3g2,3gp,amv,asf,avi,dv,flv,gxf,h261,ivf,mj2,mjpeg,mov,mp4,mpeg-ps,mpeg-ts,mxf,nut,ogv,raw-av1,raw-h264,raw-hevc,raw-mpeg1,raw-mpeg2,raw-mpeg4,rm,roq,vob,webm,y4m
+Video containers / legacy video	42	07	30	mov	3g2,3gp,amv,asf,avi,dv,flv,gxf,h261,ivf,mj2,mjpeg,mkv,mp4,mpeg-ps,mpeg-ts,mxf,nut,ogv,raw-av1,raw-h264,raw-hevc,raw-mpeg1,raw-mpeg2,raw-mpeg4,rm,roq,vob,webm,y4m
+Video containers / legacy video	43	08	30	mp4	3g2,3gp,amv,asf,avi,dv,flv,gxf,h261,ivf,mj2,mjpeg,mkv,mov,mpeg-ps,mpeg-ts,mxf,nut,ogv,raw-av1,raw-h264,raw-hevc,raw-mpeg1,raw-mpeg2,raw-mpeg4,rm,roq,vob,webm,y4m
+Video containers / legacy video	43	09	30	mpeg-ps	3g2,3gp,amv,asf,avi,dv,flv,gxf,h261,ivf,mj2,mjpeg,mkv,mov,mp4,mpeg-ts,mxf,nut,ogv,raw-av1,raw-h264,raw-hevc,raw-mpeg1,raw-mpeg2,raw-mpeg4,rm,roq,vob,webm,y4m
+Video containers / legacy video	43	10	30	mpeg-ts	3g2,3gp,amv,asf,avi,dv,flv,gxf,h261,ivf,mj2,mjpeg,mkv,mov,mp4,mpeg-ps,mxf,nut,ogv,raw-av1,raw-h264,raw-hevc,raw-mpeg1,raw-mpeg2,raw-mpeg4,rm,roq,vob,webm,y4m
+Video containers / legacy video	43	11	30	webm	3g2,3gp,amv,asf,avi,dv,flv,gxf,h261,ivf,mj2,mjpeg,mkv,mov,mp4,mpeg-ps,mpeg-ts,mxf,nut,ogv,raw-av1,raw-h264,raw-hevc,raw-mpeg1,raw-mpeg2,raw-mpeg4,rm,roq,vob,y4m
+Video containers / legacy video	43	12	29	3g2	3gp,amv,asf,avi,dv,flv,gxf,ivf,mj2,mjpeg,mkv,mov,mp4,mpeg-ps,mpeg-ts,mxf,nut,ogv,raw-av1,raw-h264,raw-hevc,raw-mpeg1,raw-mpeg2,raw-mpeg4,rm,roq,vob,webm,y4m
+Video containers / legacy video	43	13	29	amv	3g2,3gp,asf,avi,dv,flv,gxf,ivf,mj2,mjpeg,mkv,mov,mp4,mpeg-ps,mpeg-ts,mxf,nut,ogv,raw-av1,raw-h264,raw-hevc,raw-mpeg1,raw-mpeg2,raw-mpeg4,rm,roq,vob,webm,y4m
+Video containers / legacy video	43	14	29	dv	3g2,3gp,amv,asf,avi,flv,gxf,ivf,mj2,mjpeg,mkv,mov,mp4,mpeg-ps,mpeg-ts,mxf,nut,ogv,raw-av1,raw-h264,raw-hevc,raw-mpeg1,raw-mpeg2,raw-mpeg4,rm,roq,vob,webm,y4m
+Video containers / legacy video	43	15	29	gxf	3g2,3gp,amv,asf,avi,dv,flv,ivf,mj2,mjpeg,mkv,mov,mp4,mpeg-ps,mpeg-ts,mxf,nut,ogv,raw-av1,raw-h264,raw-hevc,raw-mpeg1,raw-mpeg2,raw-mpeg4,rm,roq,vob,webm,y4m
+Video containers / legacy video	43	16	29	ivf	3g2,3gp,amv,asf,avi,dv,flv,gxf,mj2,mjpeg,mkv,mov,mp4,mpeg-ps,mpeg-ts,mxf,nut,ogv,raw-av1,raw-h264,raw-hevc,raw-mpeg1,raw-mpeg2,raw-mpeg4,rm,roq,vob,webm,y4m
+Video containers / legacy video	44	17	29	mj2	3g2,3gp,amv,asf,avi,dv,flv,gxf,ivf,mjpeg,mkv,mov,mp4,mpeg-ps,mpeg-ts,mxf,nut,ogv,raw-av1,raw-h264,raw-hevc,raw-mpeg1,raw-mpeg2,raw-mpeg4,rm,roq,vob,webm,y4m
+Video containers / legacy video	44	18	29	mjpeg	3g2,3gp,amv,asf,avi,dv,flv,gxf,ivf,mj2,mkv,mov,mp4,mpeg-ps,mpeg-ts,mxf,nut,ogv,raw-av1,raw-h264,raw-hevc,raw-mpeg1,raw-mpeg2,raw-mpeg4,rm,roq,vob,webm,y4m
+Video containers / legacy video	44	19	29	mxf	3g2,3gp,amv,asf,avi,dv,flv,gxf,ivf,mj2,mjpeg,mkv,mov,mp4,mpeg-ps,mpeg-ts,nut,ogv,raw-av1,raw-h264,raw-hevc,raw-mpeg1,raw-mpeg2,raw-mpeg4,rm,roq,vob,webm,y4m
+Video containers / legacy video	44	20	29	nut	3g2,3gp,amv,asf,avi,dv,flv,gxf,ivf,mj2,mjpeg,mkv,mov,mp4,mpeg-ps,mpeg-ts,mxf,ogv,raw-av1,raw-h264,raw-hevc,raw-mpeg1,raw-mpeg2,raw-mpeg4,rm,roq,vob,webm,y4m
+Video containers / legacy video	44	21	29	ogv	3g2,3gp,amv,asf,avi,dv,flv,gxf,ivf,mj2,mjpeg,mkv,mov,mp4,mpeg-ps,mpeg-ts,mxf,nut,raw-av1,raw-h264,raw-hevc,raw-mpeg1,raw-mpeg2,raw-mpeg4,rm,roq,vob,webm,y4m
+Video containers / legacy video	44	22	29	raw-av1	3g2,3gp,amv,asf,avi,dv,flv,gxf,ivf,mj2,mjpeg,mkv,mov,mp4,mpeg-ps,mpeg-ts,mxf,nut,ogv,raw-h264,raw-hevc,raw-mpeg1,raw-mpeg2,raw-mpeg4,rm,roq,vob,webm,y4m
+Video containers / legacy video	44	23	29	raw-h264	3g2,3gp,amv,asf,avi,dv,flv,gxf,ivf,mj2,mjpeg,mkv,mov,mp4,mpeg-ps,mpeg-ts,mxf,nut,ogv,raw-av1,raw-hevc,raw-mpeg1,raw-mpeg2,raw-mpeg4,rm,roq,vob,webm,y4m
+Video containers / legacy video	44	24	29	raw-hevc	3g2,3gp,amv,asf,avi,dv,flv,gxf,ivf,mj2,mjpeg,mkv,mov,mp4,mpeg-ps,mpeg-ts,mxf,nut,ogv,raw-av1,raw-h264,raw-mpeg1,raw-mpeg2,raw-mpeg4,rm,roq,vob,webm,y4m
+Video containers / legacy video	44	25	29	raw-mpeg1	3g2,3gp,amv,asf,avi,dv,flv,gxf,ivf,mj2,mjpeg,mkv,mov,mp4,mpeg-ps,mpeg-ts,mxf,nut,ogv,raw-av1,raw-h264,raw-hevc,raw-mpeg2,raw-mpeg4,rm,roq,vob,webm,y4m
+Video containers / legacy video	45	26	29	raw-mpeg2	3g2,3gp,amv,asf,avi,dv,flv,gxf,ivf,mj2,mjpeg,mkv,mov,mp4,mpeg-ps,mpeg-ts,mxf,nut,ogv,raw-av1,raw-h264,raw-hevc,raw-mpeg1,raw-mpeg4,rm,roq,vob,webm,y4m
+Video containers / legacy video	45	27	29	raw-mpeg4	3g2,3gp,amv,asf,avi,dv,flv,gxf,ivf,mj2,mjpeg,mkv,mov,mp4,mpeg-ps,mpeg-ts,mxf,nut,ogv,raw-av1,raw-h264,raw-hevc,raw-mpeg1,raw-mpeg2,rm,roq,vob,webm,y4m
+Video containers / legacy video	45	28	29	rm	3g2,3gp,amv,asf,avi,dv,flv,gxf,ivf,mj2,mjpeg,mkv,mov,mp4,mpeg-ps,mpeg-ts,mxf,nut,ogv,raw-av1,raw-h264,raw-hevc,raw-mpeg1,raw-mpeg2,raw-mpeg4,roq,vob,webm,y4m
+Video containers / legacy video	45	29	29	roq	3g2,3gp,amv,asf,avi,dv,flv,gxf,ivf,mj2,mjpeg,mkv,mov,mp4,mpeg-ps,mpeg-ts,mxf,nut,ogv,raw-av1,raw-h264,raw-hevc,raw-mpeg1,raw-mpeg2,raw-mpeg4,rm,vob,webm,y4m
+Video containers / legacy video	45	30	29	vob	3g2,3gp,amv,asf,avi,dv,flv,gxf,ivf,mj2,mjpeg,mkv,mov,mp4,mpeg-ps,mpeg-ts,mxf,nut,ogv,raw-av1,raw-h264,raw-hevc,raw-mpeg1,raw-mpeg2,raw-mpeg4,rm,roq,webm,y4m
+Video containers / legacy video	45	31	29	y4m	3g2,3gp,amv,asf,avi,dv,flv,gxf,ivf,mj2,mjpeg,mkv,mov,mp4,mpeg-ps,mpeg-ts,mxf,nut,ogv,raw-av1,raw-h264,raw-hevc,raw-mpeg1,raw-mpeg2,raw-mpeg4,rm,roq,vob,webm
+Structured documents / publishing	46	01	168	bits,docbook,endnotexml,ipynb,t2t,tikiwiki,twiki,vimwiki	asciidoc,docx,dokuwiki,epub,fb2,html,jats,jira,latex,man,markdown,mediawiki,muse,odt,opml,org,rst,rtf,texinfo,textile,typst
+Structured documents / publishing	46	02	44	creole,haddock	asciidoc,docbook,docx,dokuwiki,epub,fb2,html,jats,jira,latex,man,markdown,mediawiki,muse,odt,opml,org,rst,rtf,texinfo,textile,typst
+Structured documents / publishing	46	03	21	docx	asciidoc,docbook,dokuwiki,epub,fb2,html,jats,jira,latex,man,markdown,mediawiki,muse,odt,opml,org,rst,rtf,texinfo,textile,typst
+Structured documents / publishing	46	04	21	dokuwiki	asciidoc,docbook,docx,epub,fb2,html,jats,jira,latex,man,markdown,mediawiki,muse,odt,opml,org,rst,rtf,texinfo,textile,typst
+Structured documents / publishing	46	05	21	epub	asciidoc,docbook,docx,dokuwiki,fb2,html,jats,jira,latex,man,markdown,mediawiki,muse,odt,opml,org,rst,rtf,texinfo,textile,typst
+Structured documents / publishing	46	06	21	fb2	asciidoc,docbook,docx,dokuwiki,epub,html,jats,jira,latex,man,markdown,mediawiki,muse,odt,opml,org,rst,rtf,texinfo,textile,typst
+Structured documents / publishing	46	07	21	html	asciidoc,docbook,docx,dokuwiki,epub,fb2,jats,jira,latex,man,markdown,mediawiki,muse,odt,opml,org,rst,rtf,texinfo,textile,typst
+Structured documents / publishing	47	08	21	markdown	asciidoc,docbook,docx,dokuwiki,epub,fb2,html,jats,jira,latex,man,mediawiki,muse,odt,opml,org,rst,rtf,texinfo,textile,typst
+Structured documents / publishing	47	09	21	odt	asciidoc,docbook,docx,dokuwiki,epub,fb2,html,jats,jira,latex,man,markdown,mediawiki,muse,opml,org,rst,rtf,texinfo,textile,typst
+Structured documents / publishing	47	10	21	rtf	asciidoc,docbook,docx,dokuwiki,epub,fb2,html,jats,jira,latex,man,markdown,mediawiki,muse,odt,opml,org,rst,texinfo,textile,typst
+Structured documents / publishing	47	11	20	jats	asciidoc,docx,dokuwiki,epub,fb2,html,jira,latex,man,markdown,mediawiki,muse,odt,opml,org,rst,rtf,texinfo,textile,typst
+Structured documents / publishing	47	12	20	jira	asciidoc,docx,dokuwiki,epub,fb2,html,jats,latex,man,markdown,mediawiki,muse,odt,opml,org,rst,rtf,texinfo,textile,typst
+Structured documents / publishing	47	13	20	latex	asciidoc,docx,dokuwiki,epub,fb2,html,jats,jira,man,markdown,mediawiki,muse,odt,opml,org,rst,rtf,texinfo,textile,typst
+Structured documents / publishing	47	14	20	man	asciidoc,docx,dokuwiki,epub,fb2,html,jats,jira,latex,markdown,mediawiki,muse,odt,opml,org,rst,rtf,texinfo,textile,typst
+Structured documents / publishing	47	15	20	mediawiki	asciidoc,docx,dokuwiki,epub,fb2,html,jats,jira,latex,man,markdown,muse,odt,opml,org,rst,rtf,texinfo,textile,typst
+Structured documents / publishing	47	16	20	muse	asciidoc,docx,dokuwiki,epub,fb2,html,jats,jira,latex,man,markdown,mediawiki,odt,opml,org,rst,rtf,texinfo,textile,typst
+Structured documents / publishing	48	17	20	opml	asciidoc,docx,dokuwiki,epub,fb2,html,jats,jira,latex,man,markdown,mediawiki,muse,odt,org,rst,rtf,texinfo,textile,typst
+Structured documents / publishing	48	18	20	org	asciidoc,docx,dokuwiki,epub,fb2,html,jats,jira,latex,man,markdown,mediawiki,muse,odt,opml,rst,rtf,texinfo,textile,typst
+Structured documents / publishing	48	19	20	rst	asciidoc,docx,dokuwiki,epub,fb2,html,jats,jira,latex,man,markdown,mediawiki,muse,odt,opml,org,rtf,texinfo,textile,typst
+Structured documents / publishing	48	20	20	textile	asciidoc,docx,dokuwiki,epub,fb2,html,jats,jira,latex,man,markdown,mediawiki,muse,odt,opml,org,rst,rtf,texinfo,typst
+Structured documents / publishing	48	21	20	typst	asciidoc,docx,dokuwiki,epub,fb2,html,jats,jira,latex,man,markdown,mediawiki,muse,odt,opml,org,rst,rtf,texinfo,textile
+3D meshes / scenes	49	01	12	3ds,dae,fbx,glb,gltf,ply	obj,stl
+3D meshes / scenes	49	02	12	3mf,amf,iges,off,step,stl,usd,usda,usdc,usdz,vrml,x3d	obj
+3D meshes / scenes	49	03	1	obj	stl
+Archives / packages	50	01	30	7z,apk,ar,cab,cpio,deb,iso,jar,lha,rar,rpm,tar-gzip,tar-zstd,war,xar	tar,zip
+Archives / packages	50	02	6	tar-bzip2,tar-xz	tar,tar-gzip,zip
+Archives / packages	50	03	2	tar	tar-gzip,zip
+Archives / packages	50	04	2	zip	tar,tar-gzip
+Fonts	51	01	2	woff	otf,ttf
+Fonts	51	02	1	woff2	ttf
+Geospatial / track data	52	01	30	csv-geo,dxf,fgb,geojsonseq,gml,gpkg,gpx,osm,shp,topojson	geojson,kml,kmz
+Geospatial / track data	52	02	6	kmz,mapinfo-mif,mapinfo-tab	geojson,kml
+Geospatial / track data	52	03	2	geojson	kml,kmz
+Geospatial / track data	52	04	2	kml	geojson,kmz

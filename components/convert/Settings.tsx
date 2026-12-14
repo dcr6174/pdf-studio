@@ -1,10 +1,13 @@
+import { csvHeading } from '@/lib/convert/probe';
 import { formats, type Format, type Source, type Settings } from '@/lib/convert/formats';
 export function SettingsPanel({
   from,
   to,
   options,
   change,
+  header,
 }: {
+  header?: string;
   from: Source;
   to: Format;
   options: Settings;
@@ -14,6 +17,112 @@ export function SettingsPanel({
   const photo = group === 'Images';
   return (
     <div className="uc-controls">
+      {photo && (
+        <label>
+          Longest edge
+          <select value={options.maxEdge} onChange={(e) => change({ maxEdge: +e.target.value })}>
+            <option value={0}>Original size</option>
+            {[3840, 1920, 1280, 800, 512].map((n) => (
+              <option key={n} value={n}>
+                Up to {n} px
+              </option>
+            ))}
+          </select>
+        </label>
+      )}
+      {to === 'pdf' && group !== 'Video' && (
+        <label>
+          Paper size
+          <select
+            value={options.paper}
+            onChange={(e) => change({ paper: e.target.value === 'letter' ? 'letter' : 'a4' })}
+          >
+            <option value="a4">A4</option>
+            <option value="letter">US Letter</option>
+          </select>
+        </label>
+      )}
+      {photo && to === 'pdf' && (
+        <>
+          <label>
+            Orientation
+            <select
+              value={options.orientation}
+              onChange={(e) => change({ orientation: e.target.value as Settings['orientation'] })}
+            >
+              <option value="auto">Match image</option>
+              <option value="portrait">Portrait</option>
+              <option value="landscape">Landscape</option>
+            </select>
+          </label>
+          <label>
+            Margins
+            <select value={options.margin} onChange={(e) => change({ margin: +e.target.value })}>
+              <option value={0}>None</option>
+              <option value={24}>Standard · 24 pt</option>
+              <option value={48}>Wide · 48 pt</option>
+            </select>
+          </label>
+        </>
+      )}
+      {to === 'pdf' && (from === 'txt' || from === 'docx') && (
+        <label>
+          Text size
+          <select value={options.fontSize} onChange={(e) => change({ fontSize: +e.target.value })}>
+            {[9, 10, 11, 12, 14, 16, 18, 24].map((n) => (
+              <option key={n} value={n}>
+                {n} pt
+              </option>
+            ))}
+          </select>
+        </label>
+      )}
+      {from === 'pdf' && (to === 'png' || to === 'jpg') && (
+        <label>
+          Resolution
+          <select value={options.dpi} onChange={(e) => change({ dpi: +e.target.value })}>
+            {[72, 96, 144, 200, 300].map((n) => (
+              <option key={n} value={n}>
+                {n} dpi
+              </option>
+            ))}
+          </select>
+        </label>
+      )}
+      {to === 'gif' && (
+        <>
+          <label>
+            Clip length
+            <select value={options.gifDuration} onChange={(e) => change({ gifDuration: +e.target.value })}>
+              {[1, 2, 3, 4, 6, 8].map((n) => (
+                <option key={n} value={n}>
+                  {n} s
+                </option>
+              ))}
+            </select>
+          </label>
+          <label>
+            Frame rate
+            <select value={options.gifFps} onChange={(e) => change({ gifFps: +e.target.value })}>
+              {[4, 6, 8, 10, 12].map((n) => (
+                <option key={n} value={n}>
+                  {n} fps
+                </option>
+              ))}
+            </select>
+          </label>
+          <label>
+            Maximum width
+            <select value={options.gifWidth} onChange={(e) => change({ gifWidth: +e.target.value })}>
+              {[160, 240, 360, 480].map((n) => (
+                <option key={n} value={n}>
+                  {n} px
+                </option>
+              ))}
+            </select>
+          </label>
+        </>
+      )}
       {(to === 'jpg' || to === 'webp') && (
         <label>
           Quality {options.quality}%
@@ -75,6 +184,15 @@ export function SettingsPanel({
             <option value={'\t'}>Tab</option>
           </select>
         </label>
+      )}
+      {from === 'csv' && header && (
+        <small className="uc-headings">
+          Columns ·{' '}
+          {csvHeading(header, options.separator)
+            .fields.slice(0, 8)
+            .map((c) => c.slice(0, 48))
+            .join('  /  ')}
+        </small>
       )}
       {group === 'Video' &&
         (to === 'pdf' ? (

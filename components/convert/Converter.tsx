@@ -1,5 +1,5 @@
 'use client';
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useRef, useState, useSyncExternalStore } from 'react';
 import {
   ArrowRight,
   ArrowRightLeft,
@@ -7,7 +7,9 @@ import {
   CloudUpload,
   Download,
   Plus,
-  LockKeyhole,
+  Eye,
+  RotateCcw,
+  SlidersHorizontal,
   Check,
   Trash2,
   X,
@@ -20,19 +22,21 @@ import {
 } from 'lucide-react';
 import {
   defaults,
-  destinations,
+  destinations as allDestinations,
   limits,
   matches,
   sources,
-  targets,
-  routeCount,
+  targets as allTargets,
+  routeCount as registeredCount,
   explanation,
   type Format,
   type Source,
   type Settings,
   isSource,
 } from '@/lib/convert/formats';
-import { inspect } from '@/lib/convert/inspect';
+import { Preview } from './Preview';
+import { NextTools } from './NextTools';
+import { inspect, type Details } from '@/lib/convert/inspect';
 import type { Result } from '@/lib/convert/engine';
 import { downloadLocal } from '@/lib/download-local';
 import { brandDownloadName } from '@/lib/export-filename';
@@ -49,6 +53,10 @@ type Job = {
   result?: Result;
   progress?: number;
   notice?: string;
+  details?: Details;
+  queued?: boolean;
+  cancelled?: boolean;
+  previous?: { result: Result; to: Format; options: Settings };
 };
 const presets: [Source, Format][] = [
   ['pdf', 'docx'],
@@ -60,13 +68,60 @@ const presets: [Source, Format][] = [
 ];
 const size = (n: number) =>
   n < 1024 ? n + ' B' : n < 1048576 ? Math.ceil(n / 1024) + ' KB' : (n / 1048576).toFixed(1) + ' MB';
+function reconfigure(job: Job) {
+  if (!job.result || !job.to) return job;
+  return { ...job, previous: { result: job.result, to: job.to, options: job.options }, result: undefined };
+}
 function retarget(job: Job, to?: Format): Job {
   return !job.from || job.to === to
     ? job
-    : { ...job, to, error: undefined, result: undefined, progress: undefined, options: defaults };
+    : {
+        ...reconfigure(job),
+        to,
+        error: undefined,
+        progress: undefined,
+        cancelled: false,
+        options: { ...defaults, separator: job.details?.separator || ',' },
+      };
+}
+
+// Some browsers silently write PNG when asked for WebP. Probe a single, empty pixel.
+let supportsWebp: boolean | undefined;
+function webpEncoder() {
+  if (supportsWebp === undefined) {
+    const canvas = document.createElement('canvas');
+    canvas.width = canvas.height = 1;
+    try {
+      supportsWebp = canvas.toDataURL('image/webp').startsWith('data:image/webp;');
+    } catch {
+      supportsWebp = false;
+    }
+  }
+  return supportsWebp;
+}
+const subscribe = () => () => {};
+
+function BatchPreview({ result, format }: { result: Result; format: Format }) {
+  const [open, setOpen] = useState(false);
+  return (
+    <details className="uc-batch-preview" onToggle={(e) => setOpen(e.currentTarget.open)}>
+      <summary>
+        <Eye size={16} />
+        Preview
+      </summary>
+      {open && <Preview result={result} format={format} />}
+    </details>
+  );
 }
 
 export function Converter() {
+  const webp = useSyncExternalStore(subscribe, webpEncoder, () => true);
+  const destinations = useCallback(
+    (from: Source) => allDestinations(from).filter((t) => webp || t !== 'webp'),
+    [webp],
+  );
+  const targets = allTargets.filter((t) => webp || t !== 'webp');
+  const routeCount = webp ? registeredCount : sources.flatMap(destinations).length;
   const [source, setSource] = useState<Source>();
   const [target, setTarget] = useState<Format>();
   const [menu, setMenu] = useState<Menu>();
@@ -78,20 +133,24 @@ export function Converter() {
   const hero = useRef<HTMLElement>(null);
   const next = useRef(0);
   const task = useRef<AbortController | null>(null);
+  const generation = useRef(0);
+  const queue = useRef(new Map<number, AbortController>());
   const busy = !!action;
   const valid = jobs.filter((j) => j.from);
   const pending = valid.filter((j) => !j.result);
   const ready = valid.flatMap((j) => (j.result ? [j.result] : []));
+  const configured = pending.filter((j) => j.to);
+  const active = pending.length ? pending : valid;
   const loaded = !!valid.length;
-  const mixed = new Set(valid.map((j) => j.from)).size > 1;
-  const from = loaded ? (mixed ? undefined : valid[0].from) : source;
-  const to = loaded ? (valid.every((j) => j.to === valid[0].to) ? valid[0].to : undefined) : target;
+  const mixed = new Set(active.map((j) => j.from)).size > 1;
+  const from = loaded ? (mixed ? undefined : active[0].from) : source;
+  const to = loaded ? (active.every((j) => j.to === active[0].to) ? active[0].to : undefined) : target;
   const choices = loaded
-    ? targets.filter((f) => valid.every((j) => matches(j.from!, f)))
+    ? targets.filter((f) => active.every((j) => matches(j.from!, f)))
     : from
       ? destinations(from)
       : targets;
-  const reversible = !loaded && !!from && !!to && matches(to, from);
+  const reversible = !loaded && !!from && !!to && targets.includes(from) && matches(to, from);
   function update(id: number, patch: Partial<Job>) {
     setJobs((old) => old.map((j) => (j.id === id ? { ...j, ...patch } : j)));
   }
@@ -109,23 +168,29 @@ export function Converter() {
   }
   function pickTo(job?: Job) {
     setMenu({
+      from: job?.from || from,
       title: job
         ? 'Convert ' + job.from?.toUpperCase() + ' to'
-        : loaded && valid.length > 1
-          ? 'Convert all to'
+        : loaded && active.length > 1
+          ? 'Convert pending files to'
           : 'Convert to',
       choices: job ? destinations(job.from!) : choices,
       active: job ? job.to : to,
       prompt: job || loaded ? undefined : 'Clear output format',
       choose: (f) => {
         if (!job) setTarget(f);
-        setJobs((old) => old.map((j) => (!job || job.id === j.id ? retarget(j, f) : j)));
+        setJobs((old) => old.map((j) => ((job ? job.id === j.id : !j.result) ? retarget(j, f) : j)));
         setStatus('');
       },
     });
   }
   function preset(s: Source, t: Format) {
-    if (loaded || busy) return;
+    if (busy) return;
+    if (loaded) {
+      setJobs((old) => old.map((j) => (j.from === s && !j.result ? retarget(j, t) : j)));
+      hero.current?.scrollIntoView({ block: 'start' });
+      return;
+    }
     setSource(s);
     setTarget(t);
     setStatus('');
@@ -138,7 +203,7 @@ export function Converter() {
     setSource(undefined);
   }
   const add = useCallback(
-    async (files: File[], sample = false) => {
+    async (files: File[], sample = false, chain = false) => {
       if (task.current || !files.length) return;
       const controller = new AbortController();
       task.current = controller;
@@ -152,13 +217,20 @@ export function Converter() {
         for (const file of accepted) {
           const row: Job = { file, id: ++next.current, options: defaults };
           try {
-            row.from = await inspect(file);
-            if (source && row.from !== source)
+            const details: Details = {};
+            row.from = await inspect(file, details);
+            row.details = details;
+            if (details.separator) row.options = { ...defaults, separator: details.separator };
+            if (!chain && source && row.from !== source)
               row.notice = 'Detected ' + row.from.toUpperCase() + ' instead of ' + source.toUpperCase() + '.';
             const outputs = destinations(row.from);
             row.to =
-              to && outputs.includes(to) ? to : outputs.length === 1 || sample ? outputs[0] : undefined;
-            if (to && !outputs.includes(to))
+              !chain && to && outputs.includes(to)
+                ? to
+                : outputs.length === 1 || sample
+                  ? outputs[0]
+                  : undefined;
+            if (!chain && to && !outputs.includes(to))
               row.notice =
                 (row.notice ? row.notice + ' ' : '') + to.toUpperCase() + ' is unavailable for this file.';
           } catch (e) {
@@ -168,15 +240,24 @@ export function Converter() {
           additions.push(row);
         }
         setJobs((old) => [...old, ...additions]);
+        if ((chain || jobs.length) && additions.length)
+          requestAnimationFrame(() =>
+            document.getElementById('uc-job-' + additions[0].id)?.scrollIntoView({ block: 'center' }),
+          );
       } finally {
         task.current = null;
         setAction('');
       }
     },
-    [jobs.length, source, to],
+    [jobs.length, source, to, destinations],
   );
 
-  useEffect(() => () => task.current?.abort(), []);
+  useEffect(
+    () => () => {
+      task.current?.abort();
+    },
+    [],
+  );
   useEffect(() => {
     const over = (e: DragEvent) => {
       if (!e.dataTransfer?.types.includes('Files')) return;
@@ -220,44 +301,67 @@ export function Converter() {
     }
   }
 
-  async function run() {
-    if (task.current) return;
+  function stop(id: number) {
+    const row = queue.current.get(id);
+    if (!row) return;
+    row.abort();
+    update(id, { queued: false, progress: undefined, cancelled: true });
+  }
+
+  async function run(batch: Job[]) {
+    if (task.current || !batch.length) return;
     const controller = new AbortController();
-    const { signal } = controller;
+    const runId = ++generation.current;
     task.current = controller;
+    controller.signal.addEventListener('abort', () => queue.current.forEach((_, id) => stop(id)), {
+      once: true,
+    });
+    for (const job of batch) {
+      queue.current.set(job.id, new AbortController());
+      update(job.id, { queued: true, cancelled: false, error: undefined });
+    }
     setStatus('');
     setAction('Converting…');
     try {
       const { convert } = await import('@/lib/convert/engine');
-      for (const j of pending) {
-        if (!j.from || !j.to || signal.aborted) break;
-        update(j.id, { progress: 0, error: undefined });
+      for (const job of batch) {
+        const row = queue.current.get(job.id);
+        if (!row || row.signal.aborted || !job.from || !job.to) continue;
+        const { signal } = row;
+        const progress = (n: number) => {
+          if (!signal.aborted && queue.current.get(job.id) === row)
+            update(job.id, { progress: Math.min(n, 99) });
+        };
+        progress(0);
         try {
           const result = await convert({
-            file: j.file,
-            from: j.from,
-            to: j.to,
-            options: j.options,
+            jobId: job.id,
+            generation: runId,
+            file: job.file,
+            from: job.from,
+            to: job.to,
+            options: job.options,
             signal,
-            progress: (n) => update(j.id, { progress: n }),
+            progress,
           });
           signal.throwIfAborted();
-          update(j.id, { result, progress: undefined });
+          update(job.id, { result, previous: undefined, progress: undefined, queued: false });
         } catch (e) {
-          update(j.id, {
-            progress: undefined,
-            error: signal.aborted
-              ? undefined
-              : e instanceof Error
-                ? e.message
-                : 'Conversion failed. Try another file.',
-          });
+          if (!signal.aborted)
+            update(job.id, {
+              progress: undefined,
+              queued: false,
+              error: e instanceof Error ? e.message : 'Conversion failed. Check this file and retry.',
+            });
+        } finally {
+          queue.current.delete(job.id);
         }
       }
     } catch {
+      queue.current.forEach((_, id) => update(id, { queued: false, progress: undefined }));
       setStatus('Could not load the converter. Reload and try again.');
     } finally {
-      if (signal.aborted) setStatus('Stopped. Finished files are still available.');
+      queue.current.clear();
       setAction('');
       task.current = null;
     }
@@ -270,7 +374,8 @@ export function Converter() {
     setAction('Preparing download…');
     try {
       const blob =
-        result?.blob || (await (await import('@/lib/convert/engine')).zipResults(ready, controller.signal));
+        result?.blob ||
+        (await (await import('@/lib/convert/engine')).zipResults(ready, controller.signal, true));
       controller.signal.throwIfAborted();
       setStatus(await downloadLocal(blob, result?.name || brandDownloadName('Converted files.zip')));
     } catch (e) {
@@ -295,17 +400,24 @@ export function Converter() {
           e.target.value = '';
         }}
       />
-      <section className="uc-hero">
-        <div className="uc-intro">
-          <div className="uc-copy">
-            <div className="uc-eyebrow">
-              <LockKeyhole size={14} /> Private by design
-            </div>
-            <h1>
-              Universal <span>Converter</span>
-            </h1>
-            <p>Choose your formats or drop a file to get started. Everything runs on your device.</p>
-          </div>
+      <div className="uc-body">
+        <header className="uc-intro">
+          <h1>
+            Universal <span>Converter</span>
+          </h1>
+          <p>
+            {!jobs.length
+              ? 'Convert documents, images, data, video and audio on your device.'
+              : !loaded
+                ? 'Check the files below and choose a supported format.'
+                : !pending.length
+                  ? 'Preview, download or continue in another tool.'
+                  : pending.length === 1
+                    ? 'Choose an output and adjust the settings below.'
+                    : 'Choose an output for each file, or set one for the whole queue.'}
+          </p>
+        </header>
+        <section className="uc-box" aria-label="File converter">
           <div className="uc-pair">
             <button
               className="uc-format"
@@ -337,34 +449,36 @@ export function Converter() {
                 }
               }}
             >
-              <ArrowRightLeft size={20} />
+              {reversible ? <ArrowRightLeft size={20} /> : <ArrowRight size={20} />}
             </button>
             <button
               className="uc-format"
               aria-label="Choose output format"
               aria-haspopup="dialog"
-              disabled={busy || !choices.length}
+              disabled={busy || !choices.length || (loaded && !pending.length)}
               onClick={() => pickTo()}
             >
               <FileMark type={to} />
               <span>
-                <small>To</small>
+                <small>{ready.length && pending.length ? 'Pending to' : 'To'}</small>
                 <strong>{to?.toUpperCase() || (!choices.length ? 'Per file' : 'Choose')}</strong>
               </span>
-              {!!choices.length && <ChevronDown size={18} />}
+              {!!choices.length && (!loaded || !!pending.length) && <ChevronDown size={18} />}
             </button>
           </div>
-        </div>
-      </section>
-      <div className="uc-body">
-        <section className="uc-box" aria-label="File converter">
           {jobs.length === 0 ? (
             <div className="uc-drop">
-              <div className="uc-cloud">
-                <CloudUpload size={34} />
+              <div className="uc-stack" aria-hidden="true">
+                <FileMark type={from || 'jpg'} />
+                <FileMark type={to || 'pdf'} />
+                <FileMark type="xlsx" />
               </div>
               <h2>{from ? 'Drop ' + from.toUpperCase() + ' files here' : 'Drop files here'}</h2>
-              <p>{from && to ? explanation(from, to) : 'Drag and drop, paste, or browse your device.'}</p>
+              <p>
+                {from && to
+                  ? explanation(from, to)
+                  : 'Drag and drop, paste from the clipboard or browse your device.'}
+              </p>
               <button className="uc-primary" disabled={busy} onClick={() => input.current?.click()}>
                 <FilePlus2 size={20} />
                 Choose files
@@ -385,7 +499,9 @@ export function Converter() {
             <div className="uc-queue">
               <div className="uc-bar">
                 <h2>
-                  {jobs.length} file{jobs.length > 1 ? 's' : ''}
+                  {ready.length
+                    ? ready.length + ' of ' + jobs.length + ' ready'
+                    : jobs.length + ' file' + (jobs.length > 1 ? 's' : '')}
                 </h2>
                 <button
                   className="uc-link"
@@ -405,13 +521,16 @@ export function Converter() {
                 </button>
               </div>
               {jobs.map((j) => (
-                <article key={j.id} className="uc-row">
+                <article key={j.id} id={'uc-job-' + j.id} className="uc-row" data-ready={!!j.result}>
                   <div className="uc-summary">
                     <FileMark type={j.from} />
                     <div className="uc-name">
                       <strong title={j.file.name}>{j.file.name}</strong>
                       <small>
                         {j.from?.toUpperCase() || 'Unavailable'} · {size(j.file.size)}
+                        {j.details?.dimensions && (
+                          <span className="uc-dimensions">{j.details.dimensions}</span>
+                        )}
                       </small>
                     </div>
                     {j.from && (
@@ -429,35 +548,41 @@ export function Converter() {
                         </button>
                       </>
                     )}
-                    {j.result && (
+                    {j.queued && (
                       <button
-                        className="uc-download"
-                        disabled={busy}
-                        aria-label={'Download ' + j.result.name}
-                        onClick={() => save(j.result)}
+                        className="uc-icon"
+                        aria-label={'Cancel ' + j.file.name}
+                        title="Cancel this file"
+                        onClick={() => stop(j.id)}
                       >
-                        <Download size={17} />
-                        <span>Download</span>
+                        <X size={18} />
                       </button>
                     )}
-                    <button
-                      aria-label={'Remove ' + j.file.name}
-                      disabled={busy}
-                      className="uc-icon"
-                      onClick={() => {
-                        setJobs((old) => old.filter((row) => row.id !== j.id));
-                        setStatus('');
-                      }}
-                    >
-                      <X size={18} />
-                    </button>
+                    {!j.queued && (
+                      <button
+                        aria-label={'Remove ' + j.file.name}
+                        disabled={busy}
+                        className="uc-icon"
+                        onClick={() => {
+                          setJobs((old) => old.filter((row) => row.id !== j.id));
+                          setStatus('');
+                        }}
+                      >
+                        <X size={18} />
+                      </button>
+                    )}
                   </div>
                   {j.notice && <p>{j.notice}</p>}
                   {j.from && j.to && !j.result && (
                     <>
                       <p>{explanation(j.from, j.to)}</p>
                       <fieldset disabled={busy}>
+                        <legend>
+                          <SlidersHorizontal size={14} />
+                          Settings
+                        </legend>
                         <SettingsPanel
+                          header={j.details?.header}
                           from={j.from}
                           to={j.to}
                           options={j.options}
@@ -474,15 +599,77 @@ export function Converter() {
                       {j.error}
                     </p>
                   )}
-                  {j.progress !== undefined && (
-                    <progress aria-label="Conversion progress" value={j.progress || undefined} max={100} />
-                  )}
-                  {j.result && (
-                    <p role="status" className="uc-done">
-                      <Check size={16} />
-                      Ready · {j.result.name.split('.').pop()?.toUpperCase()} · {size(j.result.blob.size)}{' '}
-                      {j.result.note && ' · ' + j.result.note}
+                  {j.queued && (
+                    <p role="status">
+                      {j.progress === undefined
+                        ? 'Waiting in queue…'
+                        : j.progress >= 99
+                          ? 'Checking output…'
+                          : 'Converting…'}
+                      {j.progress !== undefined && (
+                        <progress
+                          aria-label="Conversion progress"
+                          value={j.progress || undefined}
+                          max={100}
+                        />
+                      )}
                     </p>
+                  )}
+                  {j.cancelled && <p role="status">Cancelled. Your original is still here.</p>}
+                  {j.from && j.to && (j.error || j.cancelled) && (
+                    <button disabled={busy} className="uc-link" onClick={() => run([j])}>
+                      <RotateCcw size={15} />
+                      Retry this file
+                    </button>
+                  )}
+                  {j.previous && (
+                    <button
+                      className="uc-link"
+                      disabled={busy}
+                      onClick={() =>
+                        update(j.id, {
+                          ...j.previous,
+                          previous: undefined,
+                          cancelled: false,
+                          error: undefined,
+                        })
+                      }
+                    >
+                      Restore previous result
+                    </button>
+                  )}
+                  {j.result && j.to && (
+                    <>
+                      <div className="uc-finish">
+                        <p role="status" className="uc-done">
+                          <Check size={17} />
+                          Ready · {j.result.name.split('.').pop()?.toUpperCase()} · {size(j.result.blob.size)}{' '}
+                          {j.result.note && ' · ' + j.result.note}
+                        </p>
+                        <button
+                          className="uc-download"
+                          disabled={busy}
+                          aria-label={'Download ' + j.result.name}
+                          onClick={() => save(j.result)}
+                        >
+                          <Download size={17} />
+                          Download
+                        </button>
+                      </div>
+                      {jobs.length === 1 ? (
+                        <Preview result={j.result} format={j.to} />
+                      ) : (
+                        <BatchPreview result={j.result} format={j.to} />
+                      )}
+                      <NextTools
+                        format={j.to}
+                        result={j.result}
+                        busy={busy}
+                        again={() => update(j.id, reconfigure(j))}
+                        chain={(file) => add([file], false, true)}
+                        notify={setStatus}
+                      />
+                    </>
                   )}
                 </article>
               ))}
@@ -495,22 +682,36 @@ export function Converter() {
                     </span>
                     {action === 'Converting…' && (
                       <button className="uc-select" onClick={() => task.current?.abort()}>
-                        Cancel
+                        Cancel all
                       </button>
                     )}
                   </>
                 ) : (
                   <>
-                    {pending.some((j) => !j.to) && <span>Choose an output for each file.</span>}
+                    {configured.length < pending.length && (
+                      <span>
+                        {configured.length
+                          ? 'Files without an output will wait.'
+                          : 'Choose an output to continue.'}
+                      </span>
+                    )}
                     {ready.length > 1 && (
                       <button className={pending.length ? 'uc-select' : 'uc-primary'} onClick={() => save()}>
                         <Download size={18} />
-                        Download ZIP
+                        Download ready ZIP
                       </button>
                     )}
                     {!!pending.length && (
-                      <button className="uc-primary" disabled={pending.some((j) => !j.to)} onClick={run}>
-                        {pending.length > 1 ? 'Convert all' : 'Convert'}
+                      <button
+                        className="uc-primary"
+                        disabled={!configured.length}
+                        onClick={() => run(configured)}
+                      >
+                        {pending.length > 1 && configured.length
+                          ? 'Convert ' + configured.length + (configured.length === 1 ? ' file' : ' files')
+                          : to
+                            ? 'Convert to ' + to.toUpperCase()
+                            : 'Convert'}
                         <ArrowRight size={19} />
                       </button>
                     )}
@@ -532,7 +733,7 @@ export function Converter() {
         </section>
         <div className="uc-trust">
           <ShieldCheck size={16} />
-          No uploads <i /> No sign-up <i /> Up to 12 files
+          No uploads <i /> Originals kept <i /> Up to 12 files
         </div>
         {!loaded && (
           <section className="uc-quick" aria-label="Quick conversions">
@@ -543,21 +744,24 @@ export function Converter() {
               </button>
             </div>
             <div className="uc-tiles">
-              {presets.map(([a, b]) => (
-                <button
-                  key={a}
-                  disabled={busy}
-                  aria-label={a.toUpperCase() + ' to ' + b.toUpperCase()}
-                  aria-pressed={a === from && b === to}
-                  onClick={() => preset(a, b)}
-                >
-                  <FileMark type={a} />
-                  {a.toUpperCase()} <ArrowRight size={15} /> {b.toUpperCase()}
-                </button>
-              ))}
+              {presets
+                .filter(([a, b]) => destinations(a).includes(b))
+                .map(([a, b]) => (
+                  <button
+                    key={a}
+                    disabled={busy}
+                    aria-label={a.toUpperCase() + ' to ' + b.toUpperCase()}
+                    aria-pressed={a === from && b === to}
+                    onClick={() => preset(a, b)}
+                  >
+                    <FileMark type={a} />
+                    {a.toUpperCase()} <ArrowRight size={15} /> {b.toUpperCase()}
+                  </button>
+                ))}
             </div>
           </section>
         )}
+        {!webp && <p className="uc-status">This browser can’t save WebP. Choose another output format.</p>}
         <details className="uc-catalog" open={jobs.length > valid.length || undefined}>
           <summary>
             All {routeCount} conversions and file limits <ChevronDown size={18} />
@@ -570,7 +774,11 @@ export function Converter() {
                   <small>{limits[s]} MiB</small>
                 </strong>
                 {destinations(s).map((t) => (
-                  <button key={t} disabled={busy || loaded} onClick={() => preset(s, t)}>
+                  <button
+                    key={t}
+                    disabled={busy || (loaded && !pending.some((row) => row.from === s))}
+                    onClick={() => preset(s, t)}
+                  >
                     {t.toUpperCase()}
                   </button>
                 ))}

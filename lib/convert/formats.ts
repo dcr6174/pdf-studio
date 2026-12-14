@@ -37,10 +37,15 @@ export const routes = {
 } satisfies Partial<Record<Format, Format[]>>;
 export type Source = keyof typeof routes;
 export const sources = Object.keys(routes) as Source[];
-export const targets = [...new Set<Format>(Object.values(routes).flat())];
-export const routeCount = Object.values(routes).flat().length;
+// Quarantine a pair here to remove it from both pickers and execution.
+type Pair = { [K in Source]: `${K}->${(typeof routes)[K][number]}` }[Source];
+const disabled: readonly Pair[] = [];
+
 export const isSource = (s: string): s is Source => Object.hasOwn(routes, s);
-export const destinations = (s: Source): Format[] => routes[s];
+export const destinations = (s: Source): Format[] =>
+  routes[s].filter((t) => !disabled.some((pair) => pair === s + '->' + t));
+export const targets = [...new Set<Format>(sources.flatMap(destinations))];
+export const routeCount = sources.flatMap(destinations).length;
 export const matches = (a: string, b: string) => isSource(a) && destinations(a).some((x) => x === b);
 export const limits: Record<Source, number> = {
   pdf: 64,
@@ -76,6 +81,15 @@ export type Settings = {
   interval: number;
   appearance: boolean;
   separator: string;
+  paper: 'a4' | 'letter';
+  orientation: 'auto' | 'portrait' | 'landscape';
+  margin: number;
+  dpi: number;
+  maxEdge: number;
+  fontSize: number;
+  gifWidth: number;
+  gifFps: number;
+  gifDuration: number;
 };
 export const defaults: Settings = {
   quality: 88,
@@ -86,6 +100,15 @@ export const defaults: Settings = {
   interval: 5,
   appearance: false,
   separator: ',',
+  paper: 'a4',
+  orientation: 'auto',
+  margin: 24,
+  dpi: 144,
+  maxEdge: 0,
+  fontSize: 11,
+  gifWidth: 360,
+  gifFps: 8,
+  gifDuration: 4,
 };
 
 export function explanation(from: Source, to: Format) {
@@ -100,7 +123,7 @@ export function explanation(from: Source, to: Format) {
     return to === 'pdf'
       ? 'Timestamped storyboard, up to 60 frames. No audio.'
       : to === 'gif'
-        ? 'Silent loop of up to 4 seconds from your start time.'
+        ? 'Silent loop. The clip ends at the end of your video if it is shorter.'
         : 'Save one frame at a chosen time.';
   if (from === 'mp3' || from === 'wav')
     return to === 'wav'
@@ -109,8 +132,8 @@ export function explanation(from: Source, to: Format) {
   if (from === 'csv') return 'Use unique column headers. Values are read as text to keep leading zeros.';
   if (from === 'xlsx') return 'One sheet of displayed values. Formulas and styling are omitted.';
   if (from === 'json') return 'Use a flat list of records. Nested objects and lists are unsupported.';
-  if (from === 'txt') return 'Wrap text onto A4 pages with embedded fonts.';
-  if (to === 'pdf') return 'One A4 page per file, fitted to the picture without cropping.';
+  if (from === 'txt') return 'Wrap text onto pages with embedded fonts.';
+  if (to === 'pdf') return 'Fit one image per page without cropping. Image metadata is removed.';
   if (to === 'jpg') return 'JPG replaces transparency with a solid background.';
-  return 'Keep original dimensions and transparency.';
+  return 'Preserves transparency. Image metadata is removed.';
 }
