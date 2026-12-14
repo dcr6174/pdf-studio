@@ -11,6 +11,7 @@ import {AppOpenBridge} from '@/components/app-open-bridge';
 import {SiteAd} from '@/components/site-ad';
 import {ResponsiveViewport} from '@/components/responsive-viewport';
 import type { Metadata, Viewport } from "next";
+import Script from 'next/script';
 import "./globals.css";
 import "./studio-brand.css";
 import "./studio-refresh.css";
@@ -53,8 +54,8 @@ export default function RootLayout({
 }>) {
   return (
     <html lang="en" suppressHydrationWarning>
-      <head><meta name="pdf-studio-release" content="audit-revamp-20261007"/><script dangerouslySetInnerHTML={{__html:themeBootstrapScript}}/><script dangerouslySetInnerHTML={{__html:startupGuardScript}}/><link rel="preload" href="/fonts/Outfit-Bold-subset.woff" as="font" type="font/woff" crossOrigin="anonymous"/></head>
-      <body className="antialiased"><noscript><p style={{margin:0,padding:"12px 16px",background:"#17142E",color:"#fff",font:"15px/1.5 system-ui,sans-serif"}}>PDF Studio needs JavaScript to open and edit files. Please turn it on for this site.</p></noscript><StartupReady/><ServiceWorkerRegister/><AppOpenBridge/><ButtonFeedback/><ResponsiveViewport/><script type="application/ld+json" dangerouslySetInnerHTML={{__html:JSON.stringify({"@context":"https://schema.org","@graph":[{"@type":"WebSite","@id":"https://pdf-studio.in/#website",name:"PDF Studio",url:"https://pdf-studio.in/",description:homeMetadata.description,inLanguage:"en",publisher:{"@id":"https://pdf-studio.in/#organization"}},{"@type":"Organization","@id":"https://pdf-studio.in/#organization",name:"PDF Studio",url:"https://pdf-studio.in/",logo:"https://pdf-studio.in/brand/app-512-v10.png",email:CONTACT_EMAIL,contactPoint:{"@type":"ContactPoint",contactType:"customer support",email:CONTACT_EMAIL}}]})}}/>{children}<HandoffInjector/><SiteAd/><SiteCoffeeNudge/></body>
+      <head><Script id="gtm-datalayer" strategy="beforeInteractive">{`window.dataLayer = window.dataLayer || []; function gtag(){dataLayer.push(arguments);} gtag('js', new Date());`}</Script><Script id="gtm-loader" src="https://www.googletagmanager.com/gtm.js?id=GTM-MF7Z82MD" strategy="beforeInteractive" async/><meta name="pdf-studio-release" content="audit-revamp-20261007"/><script dangerouslySetInnerHTML={{__html:themeBootstrapScript}}/><script dangerouslySetInnerHTML={{__html:startupGuardScript}}/><link rel="preload" href="/fonts/Outfit-Bold-subset.woff" as="font" type="font/woff" crossOrigin="anonymous"/></head>
+      <body className="antialiased"><noscript><iframe src="https://www.googletagmanager.com/ns.html?id=GTM-MF7Z82MD" height="0" width="0" style={{display:"none",visibility:"hidden"}} title="Google Tag Manager"/></noscript><noscript><p style={{margin:0,padding:"12px 16px",background:"#17142E",color:"#fff",font:"15px/1.5 system-ui,sans-serif"}}>PDF Studio needs JavaScript to open and edit files. Please turn it on for this site.</p></noscript><StartupReady/><ServiceWorkerRegister/><AppOpenBridge/><ButtonFeedback/><ResponsiveViewport/><script type="application/ld+json" dangerouslySetInnerHTML={{__html:JSON.stringify({"@context":"https://schema.org","@graph":[{"@type":"WebSite","@id":"https://pdf-studio.in/#website",name:"PDF Studio",url:"https://pdf-studio.in/",description:homeMetadata.description,inLanguage:"en",publisher:{"@id":"https://pdf-studio.in/#organization"}},{"@type":"Organization","@id":"https://pdf-studio.in/#organization",name:"PDF Studio",url:"https://pdf-studio.in/",logo:"https://pdf-studio.in/brand/app-512-v10.png",email:CONTACT_EMAIL,contactPoint:{"@type":"ContactPoint",contactType:"customer support",email:CONTACT_EMAIL}}]})}}/>{children}<HandoffInjector/><SiteAd/><SiteCoffeeNudge/></body>
     </html>
   );
 }
