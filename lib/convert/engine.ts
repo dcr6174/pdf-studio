@@ -139,6 +139,20 @@ async function documentOutput({ file, from, to, signal, progress, options }: Tas
       note: 'Original slide size. Helvetica replaces source fonts; review the PDF before sharing.',
     };
   }
+  if (from === 'docx' && to === 'pdf' && options.structuredWordPdf) {
+    const { renderStructuredDocx } = await import('../docx-structured-pdf');
+    progress(20);
+    const { pdf, pages, tables } = await renderStructuredDocx(
+      new Uint8Array(data),
+      options.paper === 'letter' ? 'US Letter' : 'A4',
+      signal,
+    );
+    signal.throwIfAborted();
+    return {
+      blob: new Blob([new Uint8Array(pdf)], { type: 'application/pdf' }),
+      note: `${pages} ${pages === 1 ? 'page' : 'pages'} · ${tables} ${tables === 1 ? 'table' : 'tables'} · Reflowed layout. Review before sharing.`,
+    };
+  }
   const { decodeTextFile, textToPDF } = await import('../text-document');
   const text =
     from === 'docx'

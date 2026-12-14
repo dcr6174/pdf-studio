@@ -78,6 +78,18 @@ export function SettingsPanel({
           </select>
         </label>
       )}
+      {from === 'docx' && to === 'pdf' && (
+        <label>
+          PDF layout
+          <select
+            value={options.structuredWordPdf ? 'structured' : 'text'}
+            onChange={(event) => change({ structuredWordPdf: event.target.value === 'structured' })}
+          >
+            <option value="text">Text only</option>
+            <option value="structured">Headings and tables</option>
+          </select>
+        </label>
+      )}
       {to === 'pdf' && group !== 'Video' && (
         <label>
           Paper size
@@ -113,7 +125,7 @@ export function SettingsPanel({
           </label>
         </>
       )}
-      {to === 'pdf' && (from === 'txt' || from === 'docx') && (
+      {to === 'pdf' && (from === 'txt' || (from === 'docx' && !options.structuredWordPdf)) && (
         <label>
           Text size
           <select value={options.fontSize} onChange={(e) => change({ fontSize: +e.target.value })}>
