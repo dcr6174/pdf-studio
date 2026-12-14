@@ -1,3 +1,4 @@
+import { isWorkbook } from '@/lib/convert/table-formats';
 import { clock, type Track } from '@/lib/convert/caption-formats';
 import { Minus, Plus, Undo2, Captions } from 'lucide-react';
 import { usesImageCodec, keepsAlpha, isStack } from '@/lib/convert/photo-formats';
@@ -210,7 +211,7 @@ export function SettingsPanel({
           </select>
         </label>
       )}
-      {from === 'xlsx' && (
+      {isWorkbook(from) && (
         <label>
           Sheet number
           <input
@@ -231,14 +232,30 @@ export function SettingsPanel({
           </select>
         </label>
       )}
-      {from === 'csv' && header && (
-        <small className="uc-headings">
-          Columns ·{' '}
-          {csvHeading(header, options.separator)
-            .fields.slice(0, 8)
-            .map((c) => c.slice(0, 48))
-            .join('  /  ')}
-        </small>
+      {group === 'Data' && (
+        <>
+          {to === 'json' && (
+            <label>
+              JSON layout
+              <select
+                value={options.compactRecords ? 'compact' : 'indent'}
+                onChange={(e) => change({ compactRecords: e.target.value === 'compact' })}
+              >
+                <option value="indent">Indented</option>
+                <option value="compact">Compact</option>
+              </select>
+            </label>
+          )}
+          <label className="uc-ack">
+            <input
+              type="checkbox"
+              checked={options.skipEmptyRows}
+              onChange={(e) => change({ skipEmptyRows: e.target.checked })}
+            />
+            Skip empty rows
+          </label>
+          {header && <TableHeading header={header} separator={options.separator} />}
+        </>
       )}
       {group === 'Video' &&
         (to === 'pdf' ? (
@@ -348,6 +365,30 @@ function CaptionControls({
         </div>
         <small>Negative moves text earlier. Positive delays it.</small>
       </div>
+    </div>
+  );
+}
+
+function TableHeading({ header, separator }: { header: string; separator: string }) {
+  const { fields } = csvHeading(header, separator);
+  const sep = separator === '\t' ? 'Tab' : separator === ',' ? 'Comma' : 'Semicolon';
+  return (
+    <div className="uc-columns uc-headings">
+      <div>
+        <strong>
+          {fields.length} {fields.length === 1 ? 'column' : 'columns'}
+        </strong>
+        <span>{sep} separated</span>
+      </div>
+      <ol>
+        {fields.slice(0, 6).map((field, index) => (
+          <li key={index}>
+            <small>{index + 1}</small>
+            <span>{field.slice(0, 64) || 'Missing header'}</span>
+          </li>
+        ))}
+      </ol>
+      {fields.length > 6 && <small>+ {fields.length - 6} more columns</small>}
     </div>
   );
 }

@@ -1,3 +1,4 @@
+import { tableAliases } from '@/lib/convert/table-formats';
 import { useEffect, useRef, useState } from 'react';
 import {
   Check,
@@ -72,11 +73,13 @@ export function FormatPicker({ menu, close }: { menu: Menu; close: () => void })
   const [category, setCategory] = useState('All');
   const groups = ['All', ...new Set(menu.choices.map((f) => formats[f][0]))];
   const term = query.trim().toLowerCase().replace(/^\./, '');
-  const q = Object.hasOwn(captionAliases, term)
-    ? captionAliases[term]
-    : Object.hasOwn(aliases, term)
-      ? aliases[term]
-      : term;
+  const q = Object.hasOwn(tableAliases, term)
+    ? tableAliases[term]
+    : Object.hasOwn(captionAliases, term)
+      ? captionAliases[term]
+      : Object.hasOwn(aliases, term)
+        ? aliases[term]
+        : term;
   const visible = menu.choices.filter((f) =>
     q
       ? [f, ...formats[f].slice(0, 2), intent(f, menu.from), intents[f]].join(' ').toLowerCase().includes(q)
