@@ -20,6 +20,7 @@ export function useScroll(view: RefObject<HTMLDivElement | null>, s: Settings) {
     let elapsed = 0,
       frame = 0,
       last = 0,
+      pendingMs = 0,
       remainder = 0,
       resume = 0,
       threshold = -1;
@@ -34,9 +35,20 @@ export function useScroll(view: RefObject<HTMLDivElement | null>, s: Settings) {
       : undefined;
     function step(now: number) {
       if (!el) return;
-      const delta = last ? Math.min(48, now - last) : 0;
+      if (document.hidden) {
+        pause();
+        return;
+      }
+      // Carry short frame delays forward instead of losing reading time. Discard
+      // long suspensions and never replay time spent paused at a page boundary.
+      const since = last ? now - Math.max(last, resume) : 0;
       last = now;
       if (now >= resume) {
+        // Never queue more than half a screen or two seconds of travel.
+        const limit = Math.min(2000, (el.clientHeight * 500) / Math.max(1, s.speed));
+        pendingMs = since > 2000 ? 0 : Math.min(limit, pendingMs + Math.max(0, since));
+        const delta = Math.min(250, pendingMs);
+        pendingMs -= delta;
         const old = el.scrollTop;
         elapsed += delta;
         const ease = s.ramp ? 1 - Math.pow(1 - Math.min(1, elapsed / 1250), 3) : 1;
@@ -53,6 +65,7 @@ export function useScroll(view: RefObject<HTMLDivElement | null>, s: Settings) {
             el.scrollTop = threshold;
             remainder = 0;
             elapsed = 0;
+            pendingMs = 0;
             resume = now + s.boundary * 1000;
             threshold = -1;
           } else {

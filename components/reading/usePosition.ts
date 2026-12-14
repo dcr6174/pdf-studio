@@ -11,6 +11,7 @@ export function usePosition(length: number, layout: Layout, start: RecordData, r
   const pending = useRef<Location | null>({ page: start.page, fraction: start.fraction });
   const viewport = useRef({ width: 0, height: 0 });
   const pageTop = useRef(0);
+  const pageHeight = useRef(0);
   const [jump, request] = useState(0);
   const across = layout === 'Horizontal';
   const spread = layout === 'Spread' || layout === 'Manga';
@@ -46,8 +47,14 @@ export function usePosition(length: number, layout: Layout, start: RecordData, r
     // Preserve the reading line, including any scroll input since the last frame.
     if (layout === 'Scroll') {
       const previous = children[anchor.current.page] as HTMLElement | undefined;
-      if (previous && previous.offsetTop !== pageTop.current) {
-        el.scrollTop += previous.offsetTop - pageTop.current;
+      if (
+        previous &&
+        (previous.offsetTop !== pageTop.current || previous.offsetHeight !== pageHeight.current)
+      ) {
+        el.scrollTop +=
+          previous.offsetTop -
+          pageTop.current +
+          anchor.current.fraction * (previous.offsetHeight - pageHeight.current);
       }
     }
     let lo = 0,
@@ -67,7 +74,9 @@ export function usePosition(length: number, layout: Layout, start: RecordData, r
     const bottom = el.scrollHeight - el.clientHeight - el.scrollTop < 2;
     const end = across
       ? el.scrollWidth - el.clientWidth - el.scrollLeft < 2 && bottom
-      : bottom && (layout === 'Scroll' || current + 1 >= length || (spread && current + 2 >= length));
+      : spread
+        ? current - (current % 2) + 2 >= length
+        : bottom && (layout === 'Scroll' || current + 1 >= length);
     const pct = across
       ? top / Math.max(1, el.scrollWidth - el.clientWidth)
       : layout === 'Scroll'
@@ -75,6 +84,7 @@ export function usePosition(length: number, layout: Layout, start: RecordData, r
         : (current + fraction) / length;
     anchor.current = { page: current, fraction };
     pageTop.current = node.offsetTop;
+    pageHeight.current = node.offsetHeight;
     setPage(current);
     setPercent(end ? 100 : Math.min(99, Math.round(100 * pct)));
   }, [view, layout, length, spread, across]);
@@ -88,6 +98,7 @@ export function usePosition(length: number, layout: Layout, start: RecordData, r
     reserveEnd(el);
     viewport.current = { width: el.clientWidth, height: el.clientHeight };
     pageTop.current = node.offsetTop;
+    pageHeight.current = node.offsetHeight;
     el.scrollTop = Math.max(0, node.offsetTop - 18 + node.offsetHeight * fraction);
     if (across) el.scrollLeft = Math.max(0, node.offsetLeft - 10);
     else if (pending.current) el.scrollLeft = 0;

@@ -393,6 +393,104 @@ function Compare({
     </>
   );
 }
+const glossary = new Map(
+  Object.entries({
+    abstract: 'A short summary of a research paper or report.',
+    analysis: 'A close examination of parts and how they fit together.',
+    annotation: 'A note or mark that adds information to a passage.',
+    argument: 'A claim together with the reasons offered for it.',
+    bibliography: 'A list of works used or consulted in preparing a text.',
+    chapter: 'A major section of a book.',
+    citation: 'A reference that helps the reader locate a source.',
+    conclusion: 'A judgment reached after considering the evidence.',
+    context: 'The surrounding words or circumstances that help explain meaning.',
+    contrast: 'A difference that becomes clear when two things are compared.',
+    data: 'Recorded observations or measurements.',
+    definition: 'A statement of what a word or idea means.',
+    evidence: 'Information used to support or challenge a claim.',
+    hypothesis: 'A proposed explanation that can be tested.',
+    index: 'An alphabetical guide to where subjects appear in a book.',
+    inference: 'A conclusion drawn from available information.',
+    metaphor: 'A figure of speech describing one thing in terms of another.',
+    paragraph: 'A group of sentences about a single main idea.',
+    photosynthesis:
+      'A process in which organisms such as plants use light to make sugars from water and carbon dioxide.',
+    quotation: 'Words repeated exactly from another source.',
+    reference: 'A pointer to a source of information.',
+    river: 'A natural stream of water flowing through a channel.',
+    source: 'The origin of a piece of information.',
+    summary: 'A short account of the main points.',
+    telescope: 'An instrument that collects light or other radiation from distant objects.',
+    thesis: 'The central claim that a work sets out to defend.',
+  }),
+);
+
+function Dictionary({ selection }: { selection: string }) {
+  const [word, setWord] = useState(selection.slice(0, 140));
+  const [entries, setEntries] = useState(new Map<string, string>());
+  const [message, setMessage] = useState('');
+  const key = word.trim().toLowerCase();
+  const meaning = entries.get(key) || glossary.get(key);
+  return (
+    <section className="rr-stack rr-paper">
+      <b>Offline dictionary</b>
+      <input
+        type="search"
+        aria-label="Dictionary word"
+        value={word}
+        placeholder="Look up a word"
+        maxLength={140}
+        onChange={(e) => setWord(e.target.value)}
+      />
+      <p role="status">
+        {key
+          ? meaning || 'No matching entry. Try the base form or load your own dictionary.'
+          : 'Enter a word to see its definition.'}
+      </p>
+      <details>
+        <summary>Load a local dictionary</summary>
+        <p className="rr-hint">
+          Includes {glossary.size} English study terms. Add a JSON object mapping words to definitions, up to
+          2 MB. It stays in this panel.
+        </p>
+        <input
+          type="file"
+          aria-label="Dictionary JSON"
+          accept=".json,application/json"
+          onChange={async (e) => {
+            const file = e.target.files?.[0];
+            if (!file) return;
+            e.target.value = '';
+            try {
+              if (file.size > 2_000_000) throw Error();
+              const data: unknown = JSON.parse(await file.text());
+              if (!data || typeof data !== 'object' || Array.isArray(data)) throw Error();
+              const next = new Map<string, string>();
+              for (const [term, value] of Object.entries(data)) {
+                if (
+                  !term.trim() ||
+                  term.length > 140 ||
+                  typeof value !== 'string' ||
+                  !value.trim() ||
+                  value.length > 4000
+                )
+                  throw Error();
+                next.set(term.trim().toLowerCase(), value.trim());
+              }
+              if (!next.size) throw Error();
+              setEntries(next);
+              setMessage('Loaded ' + next.size + (next.size === 1 ? ' entry.' : ' entries.'));
+            } catch {
+              setMessage('Choose a JSON object with short words and text definitions, up to 2 MB.');
+            }
+          }}
+        />
+        <p role="status">{message}</p>
+      </details>
+    </section>
+  );
+}
+
 function Vocabulary({
   selection,
   book,
@@ -686,6 +784,7 @@ export function Study({
                   </article>
                 </>
               )}
+              <Dictionary selection={quote} />
               <Vocabulary book={book} selection={quote} page={page} remember={remember} />
               {!!definitions.length && (
                 <>

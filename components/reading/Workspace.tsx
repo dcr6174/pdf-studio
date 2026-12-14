@@ -80,6 +80,7 @@ import { useAmbience } from './useAmbience';
 import { Palette, initialBrush } from './Drawing';
 import { Study } from './Study';
 import { Studio } from './Studio';
+import { printOriginal } from '@/lib/reading/print';
 import { download } from '@/lib/reading/workspace';
 import type { Line } from '@/lib/reading/ocr';
 import { Previews } from './Previews';
@@ -89,6 +90,7 @@ type Props = {
   rename: (name: string) => void;
   activePane: boolean;
   split: boolean;
+  exitSplit: () => void;
   night: boolean;
   register: (id: string, read: () => Location, move: (p: Location) => void) => () => void;
   sync?: (id: string) => void;
@@ -122,7 +124,7 @@ const colors = ['#f5c936', '#59c59c', '#ef80ac', '#7eafff'];
 const filters: Record<string, string> = {
   Gray: 'grayscale(1)',
   Sepia: 'sepia(.62)',
-  Night: 'invert(.9) hue-rotate(180deg)',
+  Night: 'brightness(.64) contrast(.95)',
   Original: 'none',
 };
 const emptyHits: Hit[] = [];
@@ -132,6 +134,74 @@ function locationSnapshot(anchor: { current: Location }) {
 function headings(rows: ReaderOutline[]): ReaderOutline[] {
   return rows.flatMap((row) => [row, ...headings(row.children)]);
 }
+function PdfScale({
+  book,
+  view,
+  page,
+  rotation,
+}: {
+  book: Book;
+  view: React.RefObject<HTMLDivElement | null>;
+  page: number;
+  rotation: number;
+}) {
+  const [scale, setScale] = useState<number>();
+  useEffect(() => {
+    let stopped = false;
+    const node = view.current?.querySelector<HTMLElement>('[data-page="' + page + '"]');
+    if (!node || !book.pdf) return;
+    let observer: ResizeObserver | undefined;
+    void book.pdf
+      .getPage(page + 1)
+      .then((pdfPage) => {
+        if (stopped) return;
+        const base = pdfPage.getViewport({ scale: 96 / 72, rotation: pdfPage.rotate + rotation });
+        observer = new ResizeObserver(() => setScale(Math.round((100 * node.clientWidth) / base.width)));
+        observer.observe(node);
+      })
+      .catch(() => {
+        if (!stopped) setScale(undefined);
+      });
+    return () => {
+      stopped = true;
+      observer?.disconnect();
+    };
+  }, [book, view, page, rotation]);
+  return scale ? <p className="rr-hint">Actual PDF scale · {scale}% at 96 CSS pixels per inch</p> : null;
+}
+
+function useReadingSession(active: boolean, visible: boolean, tell: (message: string) => void) {
+  const [reminder, setReminder] = useState('Off');
+  const [seconds, setSeconds] = useState(0);
+  const total = useRef(0);
+  const due = useRef(Infinity);
+  useEffect(() => {
+    due.current = total.current + (parseInt(reminder) || Infinity) * 60_000;
+  }, [reminder]);
+  useEffect(() => {
+    if (!active) return;
+    let last = document.hidden ? null : performance.now();
+    const tick = () => {
+      const now = performance.now();
+      if (last !== null) total.current += now - last;
+      last = document.hidden ? null : now;
+      if (visible) setSeconds(Math.floor(total.current / 1000));
+      if (!document.hidden && total.current >= due.current) {
+        tell('Time for a reading break. Look away from the screen for a moment.');
+        due.current = total.current + parseInt(reminder) * 60_000;
+      }
+    };
+    const timer = window.setInterval(tick, visible ? 1000 : 5000);
+    document.addEventListener('visibilitychange', tick);
+    return () => {
+      if (last !== null) total.current += performance.now() - last;
+      clearInterval(timer);
+      document.removeEventListener('visibilitychange', tick);
+    };
+  }, [active, visible, reminder, tell]);
+  return { reminder, setReminder, seconds };
+}
+
 export function Workspace({
   book,
   start,
@@ -144,6 +214,7 @@ export function Workspace({
   leave,
   activePane,
   split,
+  exitSplit,
   register,
   sync,
   tab,
@@ -172,7 +243,10 @@ export function Workspace({
   const [showSections, setSections] = useState(false);
   const [phone, isPhone] = useState(() => window.matchMedia('(max-width: 740px)').matches);
   const [modes, storeModes] = useState({ phone: start.phoneView, desktop: start.desktopView });
-  const [fit, setFit] = useState(tab.fit ?? 'Width');
+  const [fit, setFit] = useState(tab.fit ?? start.fit ?? 'Width');
+  const [rotation, rotate] = useState(0);
+  const [printing, setPrinting] = useState(false);
+  const [pageError, setPageError] = useState('');
   useEffect(() => {
     const media = matchMedia('(max-width: 740px)');
     function switchMode() {
@@ -189,6 +263,7 @@ export function Workspace({
   const [thumbs, showThumbs] = useState(false);
   const [trail, back] = useState<Location[]>(tab.trail ?? []);
   const [forward, ahead] = useState<Location[]>(tab.forward ?? []);
+  const session = useReadingSession(activePane, drawer === 'Reading space', tell);
   const ambience = useAmbience(s.volume, activePane, tell);
   const [marks, setMarks] = useState(start.marks),
     [past, history] = useState<Mark[][]>([]),
@@ -205,7 +280,9 @@ export function Workspace({
   const [status, setStatus] = useState(''),
     [scans, setScans] = useState<Record<number, number>>(tab.scans ?? {});
   const [recognized, setRecognized] = useState<Record<number, string>>(tab.recognized ?? {});
-  const lines = useRef<Record<number, Line[]>>(tab.lines ?? {});
+  const [lines, setLines] = useState<Record<number, Line[]>>(tab.lines ?? {});
+  const [columns, setColumns] = useState('Auto');
+  const [cancelledScan, setCancelledScan] = useState(false);
   const [clearLight, setLight] = useState(false),
     [skip, setSkip] = useState(true),
     [hand, setHand] = useState(false),
@@ -222,11 +299,21 @@ export function Workspace({
   const scan = useRef<AbortController | null>(null);
   const touch = useRef<{ x: number; y: number } | null>(null);
   const length = pages.length,
-    fixed = !!book.pdf || !!pages[0].image;
+    fixed = !!book.pdf || book.format === 'CBZ' || !!pages[0].image;
   const flow = !fixed || reflow;
-  const formatting = [zoom, reflow, fit, s.size, s.font, s.line, s.margin, s.spacing, s.width, s.align].join(
-    '-',
-  );
+  const formatting = [
+    rotation,
+    zoom,
+    reflow,
+    fit,
+    s.size,
+    s.font,
+    s.line,
+    s.margin,
+    s.spacing,
+    s.width,
+    s.align,
+  ].join('-');
   const { view, page, percent, anchor, go, measure, spread } = usePosition(length, layout, start, formatting);
   const skipClick = usePinch(view, zoom, setZoom, measure);
   const scroll = useScroll(view, s);
@@ -242,12 +329,13 @@ export function Workspace({
       layout,
       zoom,
       reflow,
+      fit,
       title: book.title,
       phone,
       phoneView: phone ? { layout, zoom } : modes.phone,
       desktopView: phone ? modes.desktop : { layout, zoom },
     }),
-    [page, percent, marks, layout, zoom, reflow, start, phone, book.title, modes],
+    [page, percent, marks, layout, zoom, reflow, fit, start, phone, book.title, modes],
   );
   const persist = useSave(book.profile, book.id, record, s.remember, anchor, tell);
   // In-memory checkpoints also work when persistence is disabled.
@@ -257,13 +345,13 @@ export function Workspace({
         start: { ...record, ...anchor.current },
         scans,
         recognized,
-        lines: lines.current,
+        lines,
         trail,
         forward,
         fit,
       });
     },
-    [tab, anchor, record, scans, recognized, trail, forward, fit],
+    [tab, anchor, record, scans, recognized, lines, trail, forward, fit],
   );
   useLayoutEffect(
     () =>
@@ -312,8 +400,11 @@ export function Workspace({
   );
   const active = speech.speaking ?? (drawer === 'Search' ? hits[match] : target);
   const left = drawer === 'Contents' || drawer === 'Search' || drawer === 'Notes & bookmarks';
-  const pageLabel = length === 1 ? '1 of 1' : page + 1 + ' of ' + length;
   const visibleStart = spread ? page - (page % 2) : page;
+  const pageLabel =
+    spread && visibleStart + 1 < length
+      ? visibleStart + 1 + '–' + (visibleStart + 2) + ' of ' + length
+      : page + 1 + ' of ' + length;
   const continuous = layout === 'Scroll' || layout === 'Horizontal';
   const visible = continuous ? pages : pages.slice(visibleStart, visibleStart + (spread ? 2 : 1));
 
@@ -381,6 +472,7 @@ export function Workspace({
       select(undefined);
       if (name !== 'Private study') studySelection(undefined);
       setDrawer(name);
+      setPageError('');
       if (name) setFocus(false);
       if (name === 'Search') setMatch(0);
       if (name !== 'Edit note') edit(undefined);
@@ -480,7 +572,10 @@ export function Workspace({
       if (e.key === 'Escape') {
         if (drawer) panel();
         else if (focus) focusMode();
-        else pauseScroll();
+        else if (split) {
+          pauseScroll();
+          exitSplit();
+        } else pauseScroll();
         return;
       }
       if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'f') {
@@ -545,7 +640,22 @@ export function Workspace({
     };
     window.addEventListener('keydown', keys);
     return () => window.removeEventListener('keydown', keys);
-  }, [drawer, focus, panel, focusMode, jump, step, length, layout, magnify, pauseScroll, view, activePane]);
+  }, [
+    drawer,
+    focus,
+    split,
+    exitSplit,
+    panel,
+    focusMode,
+    jump,
+    step,
+    length,
+    layout,
+    magnify,
+    pauseScroll,
+    view,
+    activePane,
+  ]);
 
   const commit = useCallback(
     (next: Mark[]) => {
@@ -667,6 +777,7 @@ export function Workspace({
     const controller = new AbortController();
     scan.current = controller;
     const { signal } = controller;
+    setCancelledScan(false);
     setStatus('Loading local recognition…');
     summarize('');
     try {
@@ -682,11 +793,11 @@ export function Workspace({
         setStatus,
         (index, result) => {
           if (signal.aborted) return;
-          lines.current[index] = result.lines;
+          setLines((old) => ({ ...old, [index]: result.lines }));
           setRecognized((old) => ({ ...old, [index]: result.text }));
           setScans((old) => ({ ...old, [index]: result.confidence }));
         },
-        { clean: clearLight, skip: all && skip, hand },
+        { clean: clearLight, skip: all && skip, hand, columns },
       );
       if (signal.aborted) return;
       if (all)
@@ -698,6 +809,8 @@ export function Workspace({
             stats.failed +
             ' unreadable. Check results before exporting.',
         );
+      else if (stats.errors)
+        summarize('Could not render or process this page. Try a smaller scan or reopen the document.');
       else if (!stats.read) summarize('No text found. Check the language, lighting or scan quality.');
       else {
         setReflow(true);
@@ -706,7 +819,12 @@ export function Workspace({
         tell('Page ' + (page + 1) + ' recognized. Check the text against the original.');
       }
     } catch {
-      if (!signal.aborted) summarize('Recognition failed. Check the language download and try again.');
+      if (!signal.aborted)
+        summarize(
+          navigator.onLine === false
+            ? 'Local OCR could not start offline. Connect once and prepare the selected language.'
+            : 'Local OCR could not start. Retry, check available memory and reconnect if the selected language is missing.',
+        );
     } finally {
       if (!signal.aborted) setStatus('');
     }
@@ -718,7 +836,7 @@ export function Workspace({
     setStatus('Preparing copy…');
     try {
       const { searchable } = await import('@/lib/reading/searchable');
-      await searchable(book, recognized, lines.current, task.signal, setStatus);
+      await searchable(book, recognized, lines, task.signal, setStatus);
       summarize('Searchable copy saved. The original is unchanged.');
     } catch {
       if (!task.signal.aborted)
@@ -746,7 +864,14 @@ export function Workspace({
       <Icon label="Zoom out" action={() => magnify(-10)} disabled={zoom <= 50}>
         <Minus />
       </Icon>
-      <button onClick={() => setZoom(100)} title="Reset zoom">
+      <button
+        onClick={() => {
+          setFit('Width');
+          setZoom(100);
+        }}
+        title="Reset zoom"
+      >
+        {fixed && !reflow && fit !== 'Width' ? 'Fit × ' : ''}
         {zoom}%
       </button>
       <Icon label="Zoom in" action={() => magnify(10)} disabled={zoom >= 1000}>
@@ -784,6 +909,16 @@ export function Workspace({
               setZoom(100);
             }}
           />
+          {!reflow && book.pdf && (
+            <button className="rr-soft" onClick={() => rotate((r) => (r + 90) % 360)}>
+              Rotate clockwise · {rotation}°
+            </button>
+          )}
+          {!reflow && book.pdf && <PdfScale book={book} view={view} page={page} rotation={rotation} />}
+          <p className="rr-hint">
+            Zoom is relative to {fit === 'Width' ? 'fit width' : 'page fit'}. Choose a zoom preset to return
+            to the width scale.
+          </p>
           <Toggle label="Reflow extracted text" value={reflow} set={setReflow} />
           <p className="rr-hint">
             Reflow changes the layout. Scans need OCR first. Switch off to see original pages.
@@ -794,7 +929,10 @@ export function Workspace({
         label="Zoom presets"
         choices={['75%', '100%', '150%', '200%']}
         value={zoom + '%'}
-        set={(v) => setZoom(parseInt(v))}
+        set={(v) => {
+          setFit('Width');
+          setZoom(parseInt(v));
+        }}
       />
       <Range label="Zoom" value={zoom} unit="%" min={50} max={1000} step={5} set={setZoom} />
     </>
@@ -827,7 +965,19 @@ export function Workspace({
     Appearance: (
       <>
         {layoutControls}
-        <Appearance s={s} change={change} fixed={fixed} flow={flow} />
+        <Appearance
+          s={s}
+          change={change}
+          fixed={fixed}
+          flow={flow}
+          resetView={() => {
+            setLayout('Scroll');
+            setFit('Width');
+            setZoom(100);
+            setReflow(false);
+            rotate(0);
+          }}
+        />
       </>
     ),
     'Eye comfort': <Comfort s={s} change={change} />,
@@ -913,7 +1063,7 @@ export function Workspace({
           <select value={speech.sleep} onChange={(e) => speech.setSleep(+e.target.value)}>
             {[0, 1, 5, 10, 15, 30, 45, 60, 90].map((n) => (
               <option key={n} value={n}>
-                {n ? n + ' minutes' : 'Off'}
+                {n === 1 ? '1 minute' : n ? n + ' minutes' : 'Off'}
               </option>
             ))}
           </select>
@@ -928,15 +1078,23 @@ export function Workspace({
       <>
         <form
           className="rr-jump"
+          noValidate
           onSubmit={(e) => {
             e.preventDefault();
-            jump(Number(new FormData(e.currentTarget).get('page')) - 1);
+            const value = Number(new FormData(e.currentTarget).get('page'));
+            if (!Number.isInteger(value) || value < 1 || value > length) {
+              setPageError('Enter a whole page number from 1 to ' + length + '.');
+              return;
+            }
+            jump(value - 1);
             panel();
           }}
         >
           <input
             aria-label="Page number"
             name="page"
+            aria-invalid={!!pageError}
+            onChange={() => setPageError('')}
             type="number"
             key={page}
             min="1"
@@ -947,6 +1105,7 @@ export function Workspace({
           <span>of {length}</span>
           <button className="rr-soft">Go</button>
         </form>
+        {pageError && <p role="alert">{pageError}</p>}
         <div className="rr-row rr-history">
           <button className="rr-soft" disabled={!trail.length} onClick={() => retrace(true)}>
             <ArrowLeft />
@@ -1067,7 +1226,7 @@ export function Workspace({
             setMatch(0);
           }}
         />
-        <div className="rr-row" role="status">
+        <div className="rr-row" role="status" aria-live="polite" aria-atomic="true">
           <span>
             {hits.length ? match + 1 + ' of ' : ''}
             {hits.length}
@@ -1084,6 +1243,9 @@ export function Workspace({
           <small>
             Indexed {indexed} of {length} pages
           </small>
+        )}
+        {fixed && !pages[page].text.trim() && (indexed >= length || !book.pdf) && (
+          <p className="rr-hint">No selectable text on this page. Try local OCR.</p>
         )}
         {fixed && !pages[page].text.trim() && (
           <button className="rr-soft" onClick={() => panel('Recognize text')}>
@@ -1197,12 +1359,29 @@ export function Workspace({
         {status ? (
           <>
             <p role="status">{status}</p>
-            <button className="rr-soft" onClick={cancelScan}>
+            <button
+              className="rr-soft"
+              onClick={() => {
+                cancelScan();
+                setCancelledScan(true);
+                summarize('Cancelled. Previously recognized text is unchanged.');
+              }}
+            >
               Cancel recognition
             </button>
           </>
         ) : (
           <>
+            <Options
+              label="Column order"
+              choices={['Auto', 'Single', 'Two']}
+              value={columns}
+              set={setColumns}
+            />
+            <p className="rr-hint">
+              Auto checks for sideways text and wide gutters. Use Two for side-by-side columns. Check reading
+              order before exporting.
+            </p>
             <Toggle label="Reduce shadows" value={clearLight} set={setLight} />
             <Toggle label="Separated letters & print handwriting" value={hand} set={setHand} />
             {hand && (
@@ -1225,7 +1404,13 @@ export function Workspace({
             {summary && <p role="status">{summary}</p>}
             {scans[page] !== undefined && (
               <>
-                <p>Confidence {scans[page]}%. Check names and numbers.</p>
+                <p>
+                  {cancelledScan ? 'Previous result · ' : ''}Confidence {scans[page]}%.{' '}
+                  {lines[page]?.[0]?.angle ? 'Sideways scan corrected. ' : ''}
+                  {scans[page] < 65
+                    ? 'Low confidence. Check page orientation and review every line.'
+                    : 'Check names and numbers.'}
+                </p>
                 <label>
                   Correct recognized text
                   <textarea
@@ -1365,6 +1550,7 @@ export function Workspace({
                   <b>
                     {m.drawing?.tool ?? m.kind} · Page {m.page + 1}
                   </b>
+                  <time dateTime={new Date(m.time).toISOString()}>{new Date(m.time).toLocaleString()}</time>
                   {m.quote && <q>{m.quote.slice(0, 180)}</q>}
                   {m.note}
                   {orphan && <small>Passage unavailable. For scans, run OCR again.</small>}
@@ -1409,6 +1595,14 @@ export function Workspace({
     ),
     'Edit note': draft && (
       <>
+        <label>
+          Annotation color{' '}
+          <input
+            type="color"
+            value={draft.color}
+            onChange={(e) => edit({ ...draft, color: e.target.value })}
+          />
+        </label>
         {draft.quote && <q>{draft.quote.slice(0, 240)}</q>}
         <textarea
           data-first
@@ -1420,7 +1614,9 @@ export function Workspace({
         />
         <button
           className="rr-primary"
+          disabled={draft.kind === 'note' && !draft.note.trim()}
           onClick={() => {
+            if (draft.kind === 'note' && !draft.note.trim()) return;
             commit([...marks.filter((m) => m.id !== draft.id), draft]);
             panel('Notes & bookmarks');
           }}
@@ -1431,6 +1627,20 @@ export function Workspace({
     ),
     'Reading space': (
       <>
+        <h3>
+          Reading session · {Math.floor(session.seconds / 60)} min {session.seconds % 60} s
+        </h3>
+        <label>
+          Break reminder
+          <select value={session.reminder} onChange={(e) => session.setReminder(e.target.value)}>
+            {['Off', '5 minutes', '10 minutes', '15 minutes', '30 minutes', '60 minutes'].map((option) => (
+              <option key={option}>{option}</option>
+            ))}
+          </select>
+        </label>
+        <p className="rr-hint">
+          Counts time in this active pane while the tab is visible. Reminders appear here during this session.
+        </p>
         <h3>Ambient sounds</h3>
         <Options
           label="Ambient sounds"
@@ -1509,6 +1719,42 @@ export function Workspace({
           </button>
         </form>
 
+        <button
+          className="rr-soft"
+          onClick={() => {
+            try {
+              download(book.file, book.file.name);
+            } catch {
+              tell('Download unavailable. Check browser permissions and try again.');
+            }
+          }}
+        >
+          <Download /> Download original
+        </button>
+        {book.pdf && (
+          <button
+            className="rr-soft"
+            disabled={printing}
+            onClick={async () => {
+              setPrinting(true);
+              try {
+                await printOriginal(book.pdf!);
+              } catch (e) {
+                tell(e instanceof Error ? e.message : 'Could not print this PDF.');
+              } finally {
+                setPrinting(false);
+              }
+            }}
+          >
+            {printing ? 'Preparing print preview…' : 'Print original PDF'}
+          </button>
+        )}
+        {book.raw !== undefined && (
+          <details className="rr-source">
+            <summary>View raw Markdown</summary>
+            <pre>{book.raw}</pre>
+          </details>
+        )}
         <button className="rr-primary" onClick={save} disabled={saved}>
           <LibraryBig />
           {saved ? 'Saved on this device' : 'Save to bookshelf'}
@@ -1516,7 +1762,7 @@ export function Workspace({
         <p className="rr-hint">
           {saved
             ? 'Manage saved files from My bookshelf.'
-            : 'The original file stays in memory unless you save a local copy.'}
+            : 'Reopen the same file to resume when remembering is on. Save to bookshelf to list it in Continue reading.'}
         </p>
         <Toggle
           label="Remember progress and notes"
@@ -1620,7 +1866,9 @@ export function Workspace({
             </Icon>
           )}
           <div className="rr-title">
-            <b>{book.title}</b>
+            <b role="heading" aria-level={1} title={book.file.name}>
+              {book.title}
+            </b>
             <small>
               {book.sample !== undefined ? 'Sample' : book.format} ·{' '}
               {words
@@ -1682,7 +1930,7 @@ export function Workspace({
             '--edge': s.margin + '%',
             '--align': s.align.toLowerCase(),
             '--zoom': zoom / 100,
-            '--page-ratio': pages[page].ratio ?? 1,
+            '--page-ratio': rotation % 180 ? 1 / (pages[page].ratio ?? 1) : (pages[page].ratio ?? 1),
             '--comfort':
               'brightness(' + s.brightness + '%) sepia(' + s.warmth + '%) contrast(' + s.contrast + '%)',
           } as CSSProperties
@@ -1692,6 +1940,7 @@ export function Workspace({
           ref={view}
           className="rr-scroll"
           tabIndex={0}
+          role="region"
           aria-label="Reading area"
           onScroll={measure}
           onPointerUp={() =>
@@ -1770,6 +2019,7 @@ export function Workspace({
                   book={book}
                   page={n}
                   leaf={leaf}
+                  rotation={rotation}
                   reflow={reflow}
                   marks={marks}
                   go={jump}
@@ -1802,7 +2052,9 @@ export function Workspace({
             <ChevronLeft />
           </Icon>
           <button className="rr-location" onClick={() => panel('Contents')}>
-            {pageLabel}
+            <span className="rr-page-count" aria-live="polite">
+              {pageLabel}
+            </span>
           </button>
           <input
             type="range"

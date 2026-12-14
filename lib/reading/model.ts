@@ -1,6 +1,15 @@
 import type { PDFDocumentProxy } from 'pdfjs-dist';
 
-export type Block = { kind: 'p' | 'h2' | 'pre' | 'blockquote' | 'li' | 'image'; text: string; src?: string };
+export type Inline = { start: number; end: number; href?: string; target?: number; bold?: boolean };
+export type Block = {
+  ids?: string[];
+  runs?: Inline[];
+  cells?: string[];
+  heading?: boolean;
+  kind: 'p' | 'h2' | 'pre' | 'blockquote' | 'li' | 'image';
+  text: string;
+  src?: string;
+};
 export type Leaf = {
   label: string;
   blocks: Block[];
@@ -25,6 +34,8 @@ export type Book = {
   sample?: number;
   profile?: string;
   openScan?: boolean;
+  warning?: string;
+  raw?: string;
   indexed?: number;
 };
 export type Location = { page: number; fraction: number };
@@ -59,6 +70,7 @@ export type RecordData = Location & {
   zoom: number;
   layout: Layout;
   reflow: boolean;
+  fit?: string;
   title?: string;
   phone?: boolean;
   desktopView?: { layout: Layout; zoom: number };

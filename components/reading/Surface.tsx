@@ -1,5 +1,5 @@
 import { Fragment, memo, useEffect, useRef, useState } from 'react';
-import type { Book, Hit, Leaf, Mark } from '@/lib/reading/model';
+import type { Block, Book, Hit, Leaf, Mark } from '@/lib/reading/model';
 import { safeLink } from '@/lib/page-geometry';
 import { acquireReaderRender } from '@/lib/reader-render-queue';
 import { Drawing, type DrawProps } from './Drawing';
@@ -71,10 +71,108 @@ function paint(host: HTMLElement, layer: HTMLElement, regions: Paint[], reveal: 
       if (region.active && !target) target = piece;
     }
   }
-  if (target && reveal) target.scrollIntoView({ block: 'center', inline: 'nearest', behavior: 'instant' });
+  if (target && reveal) {
+    // A match near the top must not center the preceding page in the viewport.
+    const scroll = host.closest<HTMLElement>('.rr-scroll');
+    if (!scroll) return;
+    const rect = target.getBoundingClientRect(),
+      pane = scroll.getBoundingClientRect();
+    const y = scroll.scrollTop + Math.max(box.top - 18, rect.top - pane.height * 0.38) - pane.top;
+    scroll.scrollTop = Math.max(0, y);
+    if (rect.left < pane.left || rect.right > pane.right) scroll.scrollLeft += rect.left - pane.left - 18;
+  }
+}
+
+function inlineText({ text, runs }: Block, go: (page: number) => void) {
+  if (!runs?.length) return text;
+  let at = 0;
+  const result = runs.map((run, i) => {
+    const before = text.slice(at, run.start);
+    const words = text.slice(run.start, run.end);
+    const content = run.bold ? <strong>{words}</strong> : words;
+    at = run.end;
+    const url = run.href && /^(?:https?:|mailto:)/i.test(run.href) && safeLink(run.href);
+    const target = run.target;
+    return (
+      <Fragment key={i}>
+        {before}
+        {target !== undefined ? (
+          <a
+            href={'#reader-page-' + (target + 1)}
+            onClick={(e) => {
+              e.preventDefault();
+              go(target);
+            }}
+          >
+            {content}
+          </a>
+        ) : url ? (
+          <a href={url} target="_blank" rel="noopener noreferrer">
+            {content}
+          </a>
+        ) : (
+          content
+        )}
+      </Fragment>
+    );
+  });
+  return (
+    <>
+      {result}
+      {text.slice(at)}
+    </>
+  );
+}
+
+function blocksOf(leaf: Leaf, go: (page: number) => void) {
+  const nodes = [];
+  for (let i = 0; i < leaf.blocks.length; i++) {
+    const block = leaf.blocks[i];
+    const { kind, src } = block;
+    if (i) nodes.push('\n');
+    if (block.cells) {
+      const rows = [];
+      const start = i;
+      for (; leaf.blocks[i]?.cells; i++) {
+        const row = leaf.blocks[i],
+          Cell = row.heading ? 'th' : 'td';
+        rows.push(
+          <tr key={i}>
+            {row.cells!.map((v, j) => (
+              <Cell key={j}>
+                {j ? '\t' : i > start ? '\n' : ''}
+                {v}
+              </Cell>
+            ))}
+          </tr>,
+        );
+      }
+      i--;
+      nodes.push(
+        <div className="rr-table" key={start}>
+          <table>
+            <tbody>{rows}</tbody>
+          </table>
+        </div>,
+      );
+      continue;
+    }
+    const Tag = kind === 'li' ? 'p' : kind === 'image' ? 'div' : kind;
+    nodes.push(
+      src ? (
+        <BrowserImage key={i} src={src} alt="Document illustration" />
+      ) : (
+        <Tag key={i} className={'rr-block-' + kind}>
+          {inlineText(block, go)}
+        </Tag>
+      ),
+    );
+  }
+  return nodes;
 }
 
 type Props = DrawProps & {
+  rotation: number;
   current: boolean;
   book: Book;
   leaf: Leaf;
@@ -87,6 +185,7 @@ type Props = DrawProps & {
 };
 export const Surface = memo(function Surface({
   current,
+  rotation,
   brush,
   onInk,
   editPin,
@@ -147,9 +246,10 @@ export const Surface = memo(function Surface({
         if (stale()) return;
         const p = await pdf.getPage(page + 1);
         if (stale()) return;
-        const base = p.getViewport({ scale: 1 }),
+        const angle = (p.rotate + rotation) % 360;
+        const base = p.getViewport({ scale: 1, rotation: angle }),
           scale = width / base.width;
-        const viewport = p.getViewport({ scale });
+        const viewport = p.getViewport({ scale, rotation: angle });
         if (
           !Number.isFinite(scale) ||
           !Number.isFinite(viewport.height) ||
@@ -177,7 +277,7 @@ export const Surface = memo(function Surface({
         if (stale()) return;
         error(false);
         root.replaceChildren(canvas);
-        if (dpr < 1) detach = sharpen(root, p, scale);
+        if (dpr < 1) detach = sharpen(root, p, scale, angle);
         const pdfjs = await import('pdfjs-dist');
         if (stale()) return;
         const layer = document.createElement('div');
@@ -253,7 +353,7 @@ export const Surface = memo(function Surface({
       selection?.cancel();
       root.replaceChildren();
     };
-  }, [pdf, page, visible, original, go]);
+  }, [pdf, page, visible, original, go, rotation]);
 
   const previous = useRef<Hit | undefined>(undefined);
   useEffect(() => {
@@ -305,7 +405,7 @@ export const Surface = memo(function Surface({
       data-current={current}
       aria-label={leaf.label}
       className={original ? 'rr-leaf rr-fixed' : 'rr-leaf rr-prose'}
-      style={original ? { aspectRatio: leaf.ratio } : undefined}
+      style={original ? { aspectRatio: rotation % 180 ? 1 / (leaf.ratio ?? 1) : leaf.ratio } : undefined}
     >
       {original ? (
         pdf ? (
@@ -316,19 +416,7 @@ export const Surface = memo(function Surface({
       ) : (
         <div key="prose" data-words={page} dir="auto">
           {leaf.blocks.length ? (
-            leaf.blocks.map(({ kind, text, src }, i) => {
-              const Tag = kind === 'li' ? 'p' : kind === 'image' ? 'div' : kind;
-              return (
-                <Fragment key={i}>
-                  {i > 0 ? '\n' : null}
-                  {src ? (
-                    <BrowserImage src={src} alt="Document illustration" />
-                  ) : (
-                    <Tag className={'rr-block-' + kind}>{text}</Tag>
-                  )}
-                </Fragment>
-              );
-            })
+            blocksOf(leaf, go)
           ) : (
             <>
               <p>{reading.slice(0, cut)}</p>
@@ -340,7 +428,30 @@ export const Surface = memo(function Surface({
       )}
 
       {visible && original && (brush || marks.some((m) => m.page === page && m.drawing)) && (
-        <Drawing page={page} marks={marks} brush={brush} onInk={onInk} editPin={editPin} />
+        <div
+          style={{
+            position: 'absolute',
+            inset: 0,
+            pointerEvents: 'none',
+            transform: 'rotate(' + rotation + 'deg)',
+            ...(rotation % 180 && {
+              width: (leaf.ratio ?? 1) * 100 + '%',
+              height: 100 / (leaf.ratio ?? 1) + '%',
+              top: '50%',
+              left: '50%',
+              translate: '-50% -50%',
+            }),
+          }}
+        >
+          <Drawing
+            rotation={rotation}
+            page={page}
+            marks={marks}
+            brush={brush}
+            onInk={onInk}
+            editPin={editPin}
+          />
+        </div>
       )}
       {failed && <p role="alert">This page could not be drawn. Try reading view or the next page.</p>}
       <div className="rr-ink" ref={ink} aria-hidden="true" />

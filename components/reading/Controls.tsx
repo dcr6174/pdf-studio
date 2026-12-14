@@ -50,7 +50,9 @@ export function Panel({
     const prior = document.activeElement;
     if (modal) el.showModal();
     else el.show();
-    (el.querySelector<HTMLElement>('[data-first]') ?? el.querySelector('button'))?.focus({ preventScroll: true });
+    (el.querySelector<HTMLElement>('[data-first]') ?? el.querySelector('button'))?.focus({
+      preventScroll: true,
+    });
     return () => {
       el.close();
       if (prior instanceof HTMLElement) prior.focus({ preventScroll: true });
@@ -192,12 +194,25 @@ function PersonalFont({ change }: Pick<StyleProps, 'change'>) {
 }
 
 type StyleProps = { s: Settings; change: SettingChange };
+function luminance(hex: string) {
+  const [r, g, b] = [1, 3, 5].map((i) => {
+    const n = parseInt(hex.slice(i, i + 2), 16) / 255;
+    return n <= 0.04045 ? n / 12.92 : ((n + 0.055) / 1.055) ** 2.4;
+  });
+  return 0.2126 * r + 0.7152 * g + 0.0722 * b;
+}
+function contrastRatio(a: string, b: string) {
+  const x = luminance(a),
+    y = luminance(b);
+  return (Math.max(x, y) + 0.05) / (Math.min(x, y) + 0.05);
+}
 export function Appearance({
   s,
   change,
   flow = true,
   fixed = false,
-}: { flow?: boolean; fixed?: boolean } & StyleProps) {
+  resetView,
+}: { flow?: boolean; fixed?: boolean; resetView?: () => void } & StyleProps) {
   return (
     <>
       <div className="rr-swatches">
@@ -229,6 +244,11 @@ export function Appearance({
           </label>
         </div>
       )}
+      {s.theme === 'Custom' && contrastRatio(s.paper, s.ink) < 4.5 && (
+        <button className="rr-soft rr-warning" onClick={() => change({ paper: '#ffffff', ink: '#182f29' })}>
+          Low contrast ({contrastRatio(s.paper, s.ink).toFixed(2)} to 1). Restore readable colors
+        </button>
+      )}
       {fixed && (
         <>
           <h3>Page colors</h3>
@@ -256,7 +276,14 @@ export function Appearance({
             </select>
           </label>
           <PersonalFont change={change} />
-          <Range label="Font size" min={12} max={36} unit=" px" value={s.size} set={(size) => change({ size })} />
+          <Range
+            label="Font size"
+            min={12}
+            max={36}
+            unit=" px"
+            value={s.size}
+            set={(size) => change({ size })}
+          />
           <Range
             label="Line height"
             min={1.2}
@@ -301,7 +328,8 @@ export function Appearance({
       />
       <button
         className="rr-soft"
-        onClick={() =>
+        onClick={() => {
+          resetView?.();
           change({
             theme: defaults.theme,
             paper: defaults.paper,
@@ -314,8 +342,8 @@ export function Appearance({
             align: 'Start',
             width: 820,
             pdfColors: 'Original',
-          })
-        }
+          });
+        }}
       >
         <RotateCcw />
         Reset appearance
@@ -357,7 +385,9 @@ export function Comfort({ s, change }: StyleProps) {
         set={(contrast) => change({ contrast })}
         unit="%"
       />
-      <p className="rr-hint">These controls change the reading surface. Your screen settings stay the same.</p>
+      <p className="rr-hint">
+        These controls change the reading surface. Your screen settings stay the same.
+      </p>
       <h3>Reading guide</h3>
       <Options
         label="Reading guide"

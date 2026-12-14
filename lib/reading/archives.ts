@@ -4,6 +4,7 @@ import { leaf, markup, paginate, picture } from './content';
 import { MB, pictures } from './formats';
 import type { Block, Leaf } from './model';
 
+class DamagedEntry extends Error {}
 type Stream = {
   on(event: 'data', cb: (bytes: Uint8Array) => void): Stream;
   on(event: 'error' | 'end', cb: () => void): Stream;
@@ -30,7 +31,19 @@ export async function archive(file: File, format: string, urls: string[], signal
     throw Error('This archive expands beyond the 32 MB per item or 160 MB total limit.');
   const sizes = new Map(entries.map((e) => [e.path, e.bytes]));
   const names = [...sizes.keys()];
+  const required: Record<string, string> = {
+    epub: 'META-INF/container.xml',
+    docx: 'word/document.xml',
+    odt: 'content.xml',
+    xlsx: 'xl/workbook.xml',
+    pptx: 'ppt/presentation.xml',
+  };
+  if (required[format] && !sizes.has(required[format]))
+    throw Error(
+      'Missing ' + format.toUpperCase() + ' document structure. Check the file type or choose another copy.',
+    );
   const zip = await JSZip.loadAsync(file);
+  let warning: string | undefined;
   let remaining = 160 * MB,
     xmlBudget = 24 * MB,
     cellBudget = 4000000;
@@ -50,7 +63,7 @@ export async function archive(file: File, format: string, urls: string[], signal
       );
       const fail = () => {
         stream.pause();
-        reject(Error('A compressed entry is damaged or too large.'));
+        reject(new DamagedEntry('A compressed entry is damaged or too large.'));
       };
       stream
         .on('data', (chunk) => {
@@ -89,8 +102,25 @@ export async function archive(file: File, format: string, urls: string[], signal
   const pages: Leaf[] = [];
   if (format === 'cbz') {
     for (const path of names.filter((n) => pictures.test(n) && !n.startsWith('__MACOSX/')).sort(natural)) {
-      pages.push({ ...leaf(path.split('/').at(-1)!, []), ...picture(await read(path), path, urls) });
+      let data: Uint8Array | undefined;
+      try {
+        data = await read(path);
+        pages.push({ ...leaf(path.split('/').at(-1)!, []), ...picture(data, path, urls) });
+      } catch (error) {
+        signal.throwIfAborted();
+        // Skip only a damaged stream or unsupported picture. Keep path and archive limits fatal.
+        if (!data && !(error instanceof DamagedEntry)) throw error;
+        // Keep page numbers stable without attempting to decode invalid pixels.
+        pages.push(
+          leaf('Unreadable image', [
+            { kind: 'p', text: 'Image unavailable. This page is damaged or exceeds the image limits.' },
+          ]),
+        );
+        warning = 'Some comic pages could not be decoded. Other pages are still available.';
+      }
     }
+    if (!pages.some((p) => p.image))
+      throw Error('No readable images in this CBZ. Choose a comic containing PNG, JPEG or WebP pages.');
   } else if (format === 'epub') {
     if (sizes.has('META-INF/encryption.xml'))
       throw Error('This EPUB contains encrypted resources. Choose a DRM-free, unencrypted EPUB.');
@@ -144,6 +174,8 @@ export async function archive(file: File, format: string, urls: string[], signal
       }
     }
     if (all(doc, 'itemref').length > 3000) throw Error('Choose an EPUB with fewer sections.');
+    const destinations = new Map<string, number>();
+    const chapters: { path: string; first: number; last: number }[] = [];
     for (const part of all(doc, 'itemref')) {
       const path = items.get(part.getAttribute('idref') ?? '');
       if (!path) throw Error('An EPUB chapter is missing.');
@@ -158,7 +190,31 @@ export async function archive(file: File, format: string, urls: string[], signal
         chapter[0].chapter = info?.name || blocks.find((b) => b.kind === 'h2')?.text.slice(0, 140);
         chapter[0].depth = info?.depth ?? 0;
       }
+      if (chapter.length) {
+        destinations.set(path, pages.length);
+        chapters.push({ path, first: pages.length, last: pages.length + chapter.length });
+        chapter.forEach((p, i) => {
+          for (const block of p.blocks)
+            for (const id of block.ids ?? []) destinations.set(path + '#' + id, pages.length + i);
+        });
+      }
       pages.push(...chapter);
+    }
+    for (const { path, first, last } of chapters) {
+      for (let i = first; i < last; i++)
+        for (const block of pages[i].blocks)
+          for (const run of block.runs ?? []) {
+            if (!run.href || /^[a-z][a-z0-9+.-]*:/i.test(run.href)) continue;
+            try {
+              const [file, hash] = run.href.split('#', 2);
+              const dest = file ? resolveLocal(path, file) : path;
+              run.target =
+                destinations.get(dest + '#' + decodeURIComponent(hash ?? '')) ?? destinations.get(dest);
+            } catch {
+              /* Invalid references remain text. */
+            }
+            run.href = undefined;
+          }
     }
   } else if (format === 'docx' || format === 'odt') {
     const word = format === 'docx',
@@ -173,6 +229,29 @@ export async function archive(file: File, format: string, urls: string[], signal
           targets.set(el.getAttribute('Id') ?? '', el.getAttribute('Target') ?? '');
       }
     for (const p of all(doc, '*').filter((el) => el.localName === 'p' || el.localName === 'h')) {
+      if (word && p.parentElement?.localName === 'tc') {
+        const row = p.parentElement.parentElement;
+        if (row && all(row, 'p')[0] === p) {
+          const cells = Array.from(row.children)
+            .filter((c) => c.localName === 'tc')
+            .map((c) =>
+              all(c, 'p')
+                .map((item) =>
+                  all(item, 't')
+                    .map((t) => t.textContent)
+                    .join(''),
+                )
+                .join(' '),
+            );
+          blocks.push({
+            kind: 'p',
+            cells,
+            text: cells.join('\t'),
+            heading: all(row, 'tblHeader').length > 0,
+          });
+        }
+        continue;
+      }
       const value = word
         ? all(p, 't')
             .map((t) => t.textContent)
@@ -185,7 +264,19 @@ export async function archive(file: File, format: string, urls: string[], signal
             .map((el) => attr(el, 'val'))
             .join(''),
         );
-      if (value?.trim()) blocks.push({ kind: heading ? 'h2' : 'p', text: value });
+      if (value?.trim()) {
+        const runs: NonNullable<Block['runs']> = [];
+        let start = 0;
+        if (word)
+          for (const text of all(p, 't')) {
+            const end = start + (text.textContent?.length ?? 0);
+            const bold = text.parentElement && all(text.parentElement, 'b')[0];
+            if (bold && !['0', 'false', 'off'].includes(attr(bold, 'val') ?? ''))
+              runs.push({ start, end, bold: true });
+            start = end;
+          }
+        blocks.push({ kind: heading ? 'h2' : 'p', text: value, runs });
+      }
       for (const el of all(p, word ? 'blip' : 'image')) {
         const ref = word ? targets.get(attr(el, 'embed') ?? '') : attr(el, 'href');
         const src = await image(resolveLocal(path, ref ?? ''));
@@ -234,5 +325,5 @@ export async function archive(file: File, format: string, urls: string[], signal
       pages.push(...paginate(blocks, 'Sheet ' + path.match(/\d+/)?.[0] + ' · Part'));
     }
   }
-  return { title, author, pages };
+  return { title, author, pages, warning };
 }

@@ -172,6 +172,7 @@ export function Desk({
                 tab={tab}
                 activePane={current === tab}
                 split={!!second}
+                exitSplit={() => single(current.book.id)}
                 register={register}
                 sync={linked && second ? sync : undefined}
                 night={night}

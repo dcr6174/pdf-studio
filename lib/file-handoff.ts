@@ -24,6 +24,20 @@ function open():Promise<IDBDatabase>{
  });
 }
 
+// Expiry is independent of a future upload. Sweep again on the next visit
+// because browsers may suspend timers or close every tab.
+export async function purgeExpiredTransfers(){
+ if (typeof indexedDB.databases === 'function' && !(await indexedDB.databases()).some(d=>d.name===DB))return;
+ const db=await open();
+ try {
+  await new Promise<void>((resolve,reject)=>{
+   const tx=db.transaction(STORE,'readwrite'),store=tx.objectStore(STORE);
+   tx.oncomplete=()=>resolve();tx.onabort=()=>reject(tx.error);
+   const expired=store.index('expiresAt').openKeyCursor(IDBKeyRange.upperBound(Date.now()));
+   expired.onsuccess=()=>{const row=expired.result;if(row){store.delete(row.primaryKey);row.continue();}};
+  });
+ } finally {db.close();}
+}
 export async function putHandoff(file:File,destination:string, mime=file.type):Promise<Ticket>{
  const ticket={extension:file.name.match(/\.[a-z0-9]+$/i)?.[0].toLowerCase() ?? '',mime:mime.toLowerCase(),id:crypto.randomUUID(),path:canonicalPublicPath(destination.split(/[?#]/,1)[0]),expiresAt:Date.now()+TTL};
  const db=await open();
@@ -37,6 +51,7 @@ export async function putHandoff(file:File,destination:string, mime=file.type):P
    store.add({file,expiresAt:ticket.expiresAt} satisfies Row,ticket.id);
   });
  }finally{db.close();}
+ if(typeof window!=='undefined')window.setTimeout(()=>void purgeExpiredTransfers().catch(()=>{}),TTL+100);
  return ticket;
 }
 
@@ -49,11 +64,18 @@ export function notifyHandoffReady(){
  window.dispatchEvent(new Event(HANDOFF_READY));
 }
 
-function pendingTicket():Ticket|null{
+function pendingTicket(includeExpired=false):Ticket|null{
  try{
   const ticket=JSON.parse(sessionStorage.getItem(FLAG)??'null') as Ticket|null;
-  return ticket&&typeof ticket.id==='string'&&typeof ticket.path==='string'&&ticket.expiresAt>Date.now()?ticket:null;
+  return ticket&&typeof ticket.id==='string'&&typeof ticket.path==='string'&&Number.isFinite(ticket.expiresAt)&&(includeExpired||ticket.expiresAt>Date.now())?ticket:null;
  }catch{return null;}
+}
+
+export function discardExpiredHandoff(path:string) {
+ const ticket=pendingTicket(true);
+ if(!ticket||ticket.path!==canonicalPublicPath(path)||ticket.expiresAt>Date.now())return false;
+ try {sessionStorage.removeItem(FLAG);} catch { /* Access may have been revoked. */ }
+ return true;
 }
 
 export function handoffForPath(path:string):Ticket|null{

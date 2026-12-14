@@ -84,7 +84,11 @@ The Reader accepts files through 500 MB (500 × 1,024 × 1,024 bytes) and up to 
 
 ## Privacy and offline use
 
-The page excludes ad slots and third-party network destinations. PDF.js and OCR workers, OCR language data, UI fonts and libraries are hosted on the same origin. Optional on-device AI models and translation packs are managed by the browser. The reader constructs text elements from parsed blocks. It never mounts imported HTML, styles or scripts. Following a PDF web link explicitly leaves the app.
+The Reader has no ad slots. Its policy restricts connections and scripts to the app and local resources. A hosting provider can inject an analytics script tag into served HTML. A blocked Cloudflare beacon may therefore appear in a browser console. Check the request outcome when verifying a deployment. The Reader denies inline event handlers. The framework currently uses inline script blocks for hydration, and local OCR needs WebAssembly. PDF.js and OCR workers, OCR language data, UI fonts and libraries are hosted on the same origin. Optional on-device AI models and translation packs are managed by the browser. The reader constructs text elements from parsed blocks. It never mounts imported HTML, styles or scripts. Following a PDF or EPUB web link explicitly leaves the app.
+
+Use **More → Download original** for an unchanged file. **Print original PDF** renders a separate local preview for up to 150 pages. Print larger files from the downloaded original. Annotations and corrected OCR text have separate exports.
+
+Unsaved files must be reopened to resume. Clearing a Reader profile removes that profile’s saved books and reading records. Other profiles, My Files and editor drafts have independent controls. Expired transfers are swept while the sending page is open and when the Reader is visited again.
 
 The source file stays in memory unless saved. The homepage handoff briefly uses IndexedDB with a random single-use ticket and a three-minute expiry. The Reader database separates file copies, shelf metadata and reading state keyed by SHA-256. For newly supported files over 128 MB, the identifier covers the file length and ordered SHA-256 digests of all 8 MB chunks. Progress and annotations, including selected quotes, are saved by default. Turn off **Remember progress and notes** for session-only reading. Existing entries remain until explicitly removed. IndexedDB is local browser storage, not an encrypted vault. Do not rely on it as the only copy.
 
@@ -99,3 +103,8 @@ On the production host, install PDF Studio using the browser menu when available
 5. Run `python checks/verify-reader-studio.py http://localhost:5173` with the same dependencies. This opens all 39 illustrated pages, recognizes two synthetic scans, inspects a corrected searchable PDF, replaces a web link and image, and checks the local transfer to Organize. Repeat offline preparation after deployment and confirm that all three comics open without connectivity.
 6. Run `python checks/verify-reader-all.py http://localhost:5173 --large` against a single build for all six phases. This includes the study and profile tests, backup corruption checks and all earlier Reader checks above. Device model contracts use test doubles for deterministic tests. Check actual model availability, download consent and quality separately on supported hardware.
 7. Future work includes precise EPUB CFI positions, fixed-layout EPUB, dictionary packs, broader OCR language coverage and device performance profiling. Keep each addition behind format and capability checks.
+
+
+## Reader QA regression
+
+Run `python checks/verify-reader-qa.py http://localhost:5173` against a local instance using Python Playwright, Chromium and PyMuPDF. The test creates a ten-page PDF and a two-chapter EPUB. It compares original bytes, prints the preview into a PDF, checks each printed page, follows a highlight and a chapter link, tests invalid navigation and confirms that corrupt text shows a message. The print dialog is intercepted. No physical printer is needed.
