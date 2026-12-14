@@ -28,6 +28,20 @@ function pickRelated(tool:UtilityRow):UtilityRow[]{
  const scoped=tool.slug.startsWith('print-')||('printFields' in tool&&!!tool.printFields);
  const groups=[
   ['pdf-table-region-review','pdf-searchability-check','csv-to-xlsx-literal','attachment-size-budget'],
+  ['browser-support-report','webcam-test','css-viewport-unit-calculator','color-contrast'],
+  ['split-pdf-by-size-limit','application-upload-check','pdf-searchability-check'],
+  ['doorway-fit-planner','moving-box-finder','rental-condition-photo-report'],
+  ['lost-pet-flyer','pet-sitter-handoff-sheet','contact-duplicate-review','moving-box-finder','return-warranty-desk'],
+  ['chronological-photo-copies','jpeg-exif-audit','jpeg-encoding-inspector','attachment-size-budget'],
+  ['contact-duplicate-review','vcard-sharing-copy','vcard-contacts-to-json','browser-support-report'],
+  ['screen-uniformity-check','browser-support-report','color-contrast','webcam-test'],
+ ['calendar-busy-time-snapshot','weekly-availability-overlap','return-warranty-desk','countdown-timer'],
+ ['moving-box-finder','rental-condition-photo-report','freezer-label-maker','return-warranty-desk'],
+ ['recording-timestamp-notebook','timed-caption-editor','subtitle-transcript','subtitle-timing-report'],
+ ['whatsapp-text-export-reader','text-difference','html-to-text','text-file-line-ending-audit'],
+  ['invoice-payment-mapper','invoice-aging-snapshot','csv-select-columns','billable-session-summary'],
+  ['screenshot-redactor','png-metadata-audit','file-signature','image-compare'],
+  ['freezer-label-maker','pantry-use-first-list','multi-recipe-shopping-list','recipe-scale-exact'],
   ['return-warranty-desk','days-between','event-countdown','pantry-use-first-list'],
   ['timed-caption-editor','subtitle-timing-report','subtitle-transcript','srt-to-vtt'],
   ['html-to-text','html-to-pdf','html-snippet-to-markdown','html-table-grid-to-csv'],
@@ -71,9 +85,14 @@ export async function UtilityNotes({tool}:{tool:UtilityRow}){
  let output='';
  // These action panels have their own instructions or quick samples; the generic
  // "Try sample" directions do not apply to them.
- const hasOwnExampleUi=['pdf-table-region-review','return-warranty-desk','timed-caption-editor','application-upload-check','rental-condition-photo-report','roommate-utility-split','pantry-use-first-list','dice-roller','countdown-timer','age-calculator','webcam-test','dtmf-tone-generator'].includes(tool.slug);
+ const hasOwnExampleUi=['doorway-fit-planner','lost-pet-flyer','split-pdf-by-size-limit','pet-sitter-handoff-sheet','chronological-photo-copies','contact-duplicate-review','screen-uniformity-check','browser-support-report','calendar-busy-time-snapshot','moving-box-finder','recording-timestamp-notebook','whatsapp-text-export-reader','invoice-payment-mapper','screenshot-redactor','freezer-label-maker','pdf-table-region-review','return-warranty-desk','timed-caption-editor','application-upload-check','rental-condition-photo-report','roommate-utility-split','pantry-use-first-list','dice-roller','countdown-timer','age-calculator','webcam-test','dtmf-tone-generator'].includes(tool.slug);
  if(!hasOwnExampleUi&&'label' in tool)try{output=String(await runEverydayTool(tool.slug,tool.sample)).trim();}catch{/* No example to show. */}
- const pdf=tool.slug==='html-to-pdf'?[...pdfCard('markdown-to-pdf'),...pdfCard('extract-text')]:tool.slug==='pptx-text-to-pdf'?[
+ const pdf=tool.slug==='invoice-payment-mapper'?[
+  {href:'/business/invoice',title:'Create a new invoice',description:'Fill in customer and item details and make a separate invoice PDF.'},
+ ]:tool.slug==='screenshot-redactor'?[
+  {href:'/lab/image-metadata-remover',title:'Remove image metadata',description:'Remove supported image tags without covering visible content.'},
+  ...pdfCard('redact-pdf'),
+ ]:tool.slug==='html-to-pdf'?[...pdfCard('markdown-to-pdf'),...pdfCard('extract-text')]:tool.slug==='pptx-text-to-pdf'?[
   {href:'/guides/powerpoint-to-pdf',title:'Keep the original slide appearance',description:'Export a full-layout PDF in PowerPoint, then review it in PDF Studio.'},
   ...pdfCard('pdf-to-powerpoint'),
  ]:tool.slug==='docx-structured-to-pdf'?[
