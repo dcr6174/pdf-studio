@@ -1,0 +1,36 @@
+import assert from 'node:assert/strict';
+import {parseChatArchive,readChatEntries,filterChatEntries,MAX_CHAT_BYTES} from '../lib/whatsapp-text-reader-core.ts';
+const bytes=(input)=>new TextEncoder().encode(input);
+const android=bytes('\uFEFF18/05/26, 19:04 - Messages and calls are end-to-end encrypted.\r\n18/05/26, 19:05 - అనూ: Invoice for May\r\nLine two <script>inert example</script>\r\n20/05/26, 18:22 - Dev: Amount settled\r\n');
+const result=parseChatArchive(android);
+assert.deepEqual(result.dateChoices,['DMY']);
+assert.equal(result.format,'Android-like');
+const records=readChatEntries(result);
+assert.deepEqual(records.map(x=>[x.date,x.time,x.sender,x.line]),[
+ ['2026-05-18','19:04:00',null,1],['2026-05-18','19:05:00','అనూ',2],['2026-05-20','18:22:00','Dev',4],
+]);
+assert.equal(records[1].body,'Invoice for May\nLine two <script>inert example</script>');
+assert.equal(filterChatEntries(records,{sender:null,query:'INVOICE',from:'2026-05-18',through:'2026-05-18'}).length,1);
+assert.equal(filterChatEntries(records,{sender:'Dev',query:'',from:'',through:'2026-05-19'}).length,0);
+const ios=bytes('Saved from device\n\u200e[05/06/26, 12:01:02 AM] अमन: Paid 2 units\n[05/07/26, 12:15:09 PM] Mia: Add one item\n');
+const calendar=parseChatArchive(ios);
+assert.equal(calendar.unparsedPrefix,'Saved from device');
+assert.deepEqual(calendar.dateChoices,['DMY','MDY']);
+assert.equal(calendar.ambiguous,true);
+assert.throws(()=>readChatEntries(calendar),/Choose day/);
+assert.deepEqual(readChatEntries(calendar,'MDY').map(r=>[r.date,r.time]),[['2026-05-06','00:01:02'],['2026-05-07','12:15:09']]);
+assert.deepEqual(readChatEntries(calendar,'DMY').map(r=>r.date),['2026-06-05','2026-07-05']);
+assert.throws(()=>parseChatArchive(bytes('30/02/2026, 20:00 - A: No such date')),/single valid/);
+assert.throws(()=>parseChatArchive(bytes('19/02/26, 24:00 - A: Invalid time')),/line 1/);
+assert.throws(()=>parseChatArchive(bytes('PK\u0003\u0004archive')),/not the ZIP/);
+assert.throws(()=>parseChatArchive(bytes('ordinary text file')),/No supported/);
+assert.throws(()=>parseChatArchive(Uint8Array.of(0xc3,0x28)),/UTF-8/);
+assert.throws(()=>parseChatArchive(new Uint8Array(MAX_CHAT_BYTES+1)),/8 MiB/);
+assert.throws(()=>parseChatArchive(bytes('19/04/26, 18:30 - A: '+ 'x'.repeat(32769))),/32 KiB/);
+assert.throws(()=>parseChatArchive(bytes('19/04/26, 18:30 - A: '+'🚲'.repeat(10000))),/32 KiB/);
+const load=bytes(Array.from({length:50_000},(_,i)=>'19/05/26, 19:30 - Pat: Record '+i).join('\n'));
+const start=performance.now();
+const many=readChatEntries(parseChatArchive(load));
+assert.equal(many.length,50_000);
+assert.equal(many.at(-1).body,'Record 49999');
+console.log('Both text-export styles, literal Unicode, multiline, ambiguity, date validation and limits passed. 50,000-message Node parser smoke took '+Math.round(performance.now()-start)+' ms.');

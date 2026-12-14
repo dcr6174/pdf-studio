@@ -541,6 +541,87 @@ add('return-warranty-desk','Return & Warranty Desk','Planning','Track return and
 add('timed-caption-editor','Subtitle Editor','Media','Add, edit and preview SRT captions with or without a local video, then download a revised subtitle file.','1\n00:00:00,300 --> 00:00:01,400\nWelcome',async input=>{const {readCaptionProject,makeCaptionSrt}=await import('./timed-caption-editor.ts');return makeCaptionSrt(readCaptionProject(input));},'Subtitle project');
 add('application-upload-check','Application Upload Check','Files','Check your photo, signature and supporting PDF against separate file-size, dimension and page limits.','270',async input=>{const width=Number(input);if(!/^\d+$/.test(input.trim())||!Number.isSafeInteger(width)||width<1||width>100000)throw Error('Enter a stored signature width in pixels.');const {applicationChecklist,blankApplicationRules}=await import('./application-upload-check.ts');const rules=blankApplicationRules();rules.signature.width='250';return JSON.stringify(applicationChecklist(rules,{photo:{format:'JPEG',width:400,height:500,bytes:7600},signature:{format:'PNG',width,height:100,bytes:4900},'supporting PDF':null}));},'Attachments');
 add('rental-condition-photo-report','Rental Condition Photo Report','Planning','Pair move-in and move-out photos by location, add notes, and download a private PDF report.','Kitchen counter',input=>{const locations=lines(input).map(v=>v.trim()).filter(Boolean);if(!locations.length||locations.length>8||locations.some(v=>v.length>64))throw Error('Enter one to eight location names, up to 64 characters each.');return locations.map((v,i)=>(i+1)+'. '+v+' — move-in and move-out photo slots').join('\n');},'Locations');
+add('doorway-fit-planner','Doorway Fit Planner','Planning','Check if one rectangular item orientation clears all your measured doorways. Review the tightest opening and download a checklist.','Shared fit',async input=>{
+ const {doorwaySample,planDoorwayFit}=await import('./doorway-fit-planner.ts');
+ const result=planDoorwayFit(input==='Shared fit'?doorwaySample('shared'):input==='Different openings'?doorwaySample('different'):JSON.parse(input));
+ return [result.top.state,result.top.limiting.label,String(result.top.margin/100)+' '+result.unit].join(' · ');
+},'Sample measurements');
+add('lost-pet-flyer','Lost Pet Flyer Maker','Planning','Make a one-page flyer with a pet photo, last-seen details, and only the contact you choose to print.','Photo flyer',async input=>{
+ const {flyerDetails,flyerSample}=await import('./lost-pet-flyer.ts');
+ const d=flyerDetails(input==='Photo flyer'?flyerSample('photo'):input==='Text-only flyer'?flyerSample('private-contact'):JSON.parse(input));
+ return [d.name,d.dateLabel,d.area,d.publicContact??'No contact printed'].join(' · ');
+},'Sample flyer');
+add('split-pdf-by-size-limit','Split PDF by Size Limit','Files','Make whole-page PDFs that each fit a size cap. Check the actual byte counts before downloading the ZIP.','8 KB',async input=>{
+ const {sizeLimitBytes}=await import('./pdf-size-limit-settings.ts');
+ const {sizeLimitFixture,splitPdfBySize}=await import('./pdf-size-limit.ts');
+ const [,amount,unit]=/^(\S+) (KB|MiB)$/.exec(input.trim())??[];
+ if(!amount||(unit!=='KB'&&unit!=='MiB'))throw Error('Enter a sample limit such as 8 KB.');
+ const fixture=await sizeLimitFixture('packet');
+ const report=await splitPdfBySize(fixture.bytes,sizeLimitBytes(amount,unit));
+ return report.parts.map(part=>part.start+'-'+part.end).join(', ');
+},'Sample limit');
+add('pet-sitter-handoff-sheet','Pet Sitter Handoff Sheet','Planning','Make a one-page sitter brief with each pet’s routine, per-feeding amount and the contacts you choose to include.','Two pets',async input=>{
+ const {petSheetExample,verifyPetSheet}=await import('./pet-sitter-sheet.ts');
+ const sheet=input==='Two pets'?petSheetExample('meals'):input==='Backup contact'?petSheetExample('contact'):JSON.parse(input);
+ const result=verifyPetSheet(sheet);
+ return result.pets.map(p=>p.name+': '+p.amount+' '+p.unit+' per feeding').join('\n');
+},'Sample care brief');
+add('chronological-photo-copies','Chronological Photo Copies','Files','Put JPEG copies in stored capture-time order and download them in a numbered ZIP.','Mixed photo order',async input=>{
+ const {storedCaptureDate,photoOrder}=await import('./chronological-photo-core.ts');
+ const dates=input==='Mixed photo order'?['2026:11:18 15:00:00','2026:11:18 09:04:00','2026:11:18 09:04:00']:input.split('\n');
+ if(dates.length>40)throw Error('Enter up to 40 stored capture times.');
+ return photoOrder(dates.map((raw,index)=>({index,name:'Photo '+(index+1),size:0,capture:storedCaptureDate(raw)}))).ordered.map(p=>p.target).join('\n');
+},'Photo order example');
+add('contact-duplicate-review','Contact Duplicate Review','Files','Review exact copies and shared details in a vCard export. Download a new copy without changing your contacts.','Exact-copy example',async input=>{
+ const {contactExampleExact,contactExampleShared,readContacts}=await import('./contact-duplicate-review.ts');
+ const source=input==='Exact-copy example'?contactExampleExact:input==='Shared-number example'?contactExampleShared:input;
+ const r=readContacts(new TextEncoder().encode(source));
+ return r.cards.length+' records; '+r.exact.length+(r.exact.length===1?' exact-copy group; ':' exact-copy groups; ')+r.hints.length+' shared details.';
+},'Contacts review example');
+add('screen-uniformity-check','Screen Uniformity Check','Developer','Manually compare fixed spots and uneven brightness on static screen colors.','Mid gray: left corner looks darker than the center.',async input=>{
+ const {screenObservationReport}=await import('./screen-uniformity.ts');
+ return screenObservationReport(input);
+},'Manual observation');
+add('browser-support-report','Browser Support Report','Developer','Check your screen and browser features, then share only the sections you choose.','Layout only',async input=>{
+ const {supportReportExample}=await import('./browser-support-report.ts');
+ return supportReportExample(input);
+},'Example report section');
+add('calendar-busy-time-snapshot','Calendar Busy-Time Snapshot','Planning','Share the busy times in an exported calendar without sharing event details. For stand-alone UTC events.','Share a workday',async input=>{
+ const {calendarExample}=await import('./calendar-busy-snapshot.ts');
+ return calendarExample(input);
+},'Calendar sample');
+add('moving-box-finder','Moving Box Finder','Planning','Know what’s in each box, find essentials by item, and make labels without showing what’s inside.','kettle',async input=>{
+ const {summarizeMovingSample}=await import('./moving-box-finder.ts');
+ return summarizeMovingSample(input);
+},'Find a box in the sample move');
+add('recording-timestamp-notebook','Recording Timestamp Notebook','Media','Save notes at exact times in a local audio or video recording and jump back to them.','0:03.200\tRecheck the chart\n0:06.750\tReview the last instruction',async input=>{
+ const {recordingNotebookSampleNotes}=await import('./recording-notebook.ts');
+ return recordingNotebookSampleNotes(input);
+},'Timestamped recording notes example');
+add('whatsapp-text-export-reader','WhatsApp Text Export Reader','Files','Open an exported WhatsApp text conversation, find messages by date or sender, and download just your results.','18/05/26, 19:05 - Anu: Bring the train tickets\nMeet by the east gate.',async input=>{
+ const {parseChatArchive,readChatEntries}=await import('./whatsapp-text-reader-core.ts');
+ const source=parseChatArchive(new TextEncoder().encode(input));
+ return JSON.stringify(readChatEntries(source));
+},'Chat text example');
+add('invoice-payment-mapper','Invoice Payment Mapper','Business','Assign one payment to several invoices, or several payments to one invoice. Review what is still open and download a spreadsheet.','{"currency":"INR","invoices":[{"customer":"Lotus","invoice":"0007","amount":"750"},{"customer":"Lotus","invoice":"0008","amount":"500"}],"payments":[{"customer":"Lotus","payment":"0091","amount":"1200"}],"allocations":[{"customer":"Lotus","payment":"0091","invoice":"0007","amount":"750"},{"customer":"Lotus","payment":"0091","invoice":"0008","amount":"450"}]}',async input=>{
+ if(input.length>150000)throw Error('Use a short invoice and payment mapping example.');
+ const {invoicePaymentReview}=await import('./invoice-payment-mapper-core.ts');
+ return JSON.stringify(invoicePaymentReview(JSON.parse(input)));
+},'Invoice allocation example');
+add('screenshot-redactor','Screenshot Redactor','Files','Cover private details in a still PNG with solid black boxes, then download a separate redacted copy.','5 4 1 1 4 3',async input=>{
+ const parts=input.trim().split(/ +/);
+ if(parts.length!==6||parts.some(part=>!/^\d{1,4}$/.test(part)))throw Error('Enter image width, height, left, top, right and bottom as whole pixels.');
+ const [width,height,left,top,right,bottom]=parts.map(Number);
+ const {redactionScanlines}=await import('./screenshot-redaction-core.ts');
+ return JSON.stringify({covered:redactionScanlines(width,height,[{left,top,right,bottom}]).covered});
+},'PNG box coordinates');
+add('freezer-label-maker','Freezer Label Maker','Planning','Print dated labels for freezer meals and leftovers, with multiple copies per food.','[{"name":"Tomato soup","packed":"2026-11-08","useFirst":"","note":"2 portions","copies":"4"}]',async input=>{
+ const {prepareFreezerLabels,MAX_LABEL_ROWS}=await import('./freezer-labels.ts');
+ if(input.length>9000)throw Error('Enter a list of up to 16 short label rows.');
+ const rows:unknown=JSON.parse(input);
+ if(!Array.isArray(rows)||rows.length>MAX_LABEL_ROWS||rows.some(row=>!row||typeof row!=='object'||!['name','packed','useFirst','note','copies'].every(key=>typeof row[key]==='string')))throw Error('Enter short label rows with name, packed, useFirst, note and copies.');
+ return JSON.stringify(prepareFreezerLabels(rows));
+});
 add('pantry-use-first-list','Pantry Use-First List','Planning','Track pantry stock by location and bring items with earlier use-first dates to the top.','Yogurt',async input=>{const {pantryLists,pantrySample}=await import('./pantry-use-first.ts');return JSON.stringify(pantryLists(pantrySample,'all',input));});
 add('dice-roller','Dice Roller & Coin Flip','Math','Roll tabletop dice, add a modifier, or flip a coin. See each die and the last six turns.','2 6 0',async input=>{const parts=input.trim().split(/\s+/);if(parts.length!==3)throw Error('Enter dice count, sides and modifier.');const {diceSettings}=await import('./tabletop-dice.ts');const d=diceSettings(parts[0],parts[1],parts[2]);return d.count+'d'+d.sides+' totals '+(d.count+d.modifier)+' to '+(d.count*d.sides+d.modifier)+'.';});
 add('countdown-timer','Countdown Timer','Dates & time','Set a one-off timer, pause it, add time, or hear a chime at zero.','5 0',async input=>{const parts=input.trim().split(/\s+/);if(parts.length!==2)throw Error('Enter minutes and seconds.');const c=await import('./countdown-timer.ts');return c.formatCountdown(c.countdownDuration(parts[0],parts[1]));});

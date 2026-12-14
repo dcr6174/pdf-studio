@@ -1,0 +1,33 @@
+.workspace{display:grid;gap:1rem;max-width:72rem;margin-inline:auto;min-width:0;color:var(--foreground,CanvasText)}
+.workspace :is(h1,h2,p){margin:0}
+.workspace :is(p,h1,h2,li){overflow-wrap:anywhere}
+.intro,.empty,.panel,.confirm{border:1px solid color-mix(in srgb,currentColor 16%,transparent);border-radius:1.4rem;padding:clamp(.9rem,3vw,1.5rem);min-width:0}
+.intro{display:grid;gap:.65rem;background:linear-gradient(135deg,color-mix(in srgb,var(--primary,#8c62e9) 16%,transparent),transparent 80%)}
+.intro h1{font-size:clamp(1.7rem,4vw,3rem);line-height:1.12;letter-spacing:-.035em}
+.tag{font-size:.72rem;letter-spacing:.12em;font-weight:750}
+.empty,.panel,.confirm{display:grid;gap:.85rem;align-content:start;background:color-mix(in srgb,currentColor 3%,transparent)}
+.grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:1rem;align-items:start}
+.heading,.actions{display:flex;align-items:center;flex-wrap:wrap;gap:.55rem}
+.heading{justify-content:space-between}
+.heading h2,.empty h2{font-size:1.18rem}
+.heading span,.form label span{font-weight:400;font-size:.83rem}
+.filename{font-size:.94rem}
+.workspace button:not([hidden]){font:inherit;font-weight:650;min-width:44px;min-height:44px;border:1px solid color-mix(in srgb,currentColor 25%,transparent);border-radius:.75rem;padding:.55rem .82rem;color:inherit;background:color-mix(in srgb,currentColor 4%,transparent);cursor:pointer}
+.workspace button.primary,.workspace button.capture{background:color-mix(in srgb,var(--primary,#8c62e9) 23%,transparent);border-color:color-mix(in srgb,var(--primary,#8c62e9) 72%,transparent)}
+.workspace button:disabled{opacity:.55;cursor:not-allowed}
+.workspace :is(button,input,textarea):focus-visible{outline:2px solid currentColor;outline-offset:2px}
+.workspace video,.workspace audio{display:block;width:100%;min-width:0}
+.workspace video{height:auto;max-height:21rem;background:#15141c;border-radius:.9rem}
+.form,.workspace label{display:grid;gap:.45rem;min-width:0}
+.form{gap:.65rem}
+.workspace label{font-size:.91rem;font-weight:650}
+.workspace :is(input:not([hidden]),textarea){width:100%;box-sizing:border-box;min-height:44px;font:inherit;font-size:1rem;font-weight:400;color:inherit;background:transparent;border:1px solid color-mix(in srgb,currentColor 28%,transparent);border-radius:.7rem;padding:.58rem .75rem}
+.workspace textarea{resize:vertical;line-height:1.4}
+.list{padding:0;list-style:none;display:grid;gap:.55rem;margin:0}
+.list li{display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:start;gap:.6rem;padding:.65rem;border:1px solid color-mix(in srgb,currentColor 13%,transparent);border-radius:.9rem}
+.list li p{white-space:pre-wrap;padding-block:.55rem}
+.jump{font-variant-numeric:tabular-nums}
+.status:empty{display:none}
+.error,.confirm{border-left:3px solid currentColor;padding-left:.75rem}
+.privacy{font-size:.9rem}
+@media(max-width:700px){.grid{grid-template-columns:minmax(0,1fr)}.list li{grid-template-columns:auto minmax(0,1fr)}.list li .actions{grid-column:1/-1}}

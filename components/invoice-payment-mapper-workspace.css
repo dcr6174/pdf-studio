@@ -1,0 +1,31 @@
+.ipm{width:min(1120px,calc(100% - 22px));margin:14px auto;color:var(--foreground,#1c1730);--ipm-accent:var(--primary,#5e42a2);--ipm-border:var(--border,#cdc5dc)}
+.ipm :is(input,select,button){box-sizing:border-box;font:inherit;color:inherit}
+.ipm button{min-height:44px;border:1px solid var(--ipm-border);border-radius:13px;padding:7px 12px;background:transparent;display:inline-flex;align-items:center;justify-content:center;gap:6px;font-weight:650;cursor:pointer}
+.ipm button:disabled{opacity:.6;cursor:default}.ipm :focus-visible,.ipm-file:focus-within{outline:2px solid var(--ipm-accent);outline-offset:3px}
+.ipm-header,.ipm-card{padding:clamp(13px,2.5vw,25px);border:1px solid var(--ipm-border);border-radius:22px;min-width:0}
+.ipm-header{display:flex;justify-content:space-between;gap:16px;align-items:end;background:linear-gradient(118deg,color-mix(in srgb,var(--ipm-accent) 16%,transparent),transparent 78%);margin-bottom:12px}
+.ipm-header>div{min-width:0;overflow-wrap:anywhere}.ipm-currency{flex:0 0 78px}
+.ipm h1,.ipm h2{line-height:1.17;margin:0;letter-spacing:-.03em}.ipm h1{font-size:clamp(1.65rem,4vw,2.75rem)}.ipm h2{font-size:1.19rem}
+.ipm p{line-height:1.45;margin:8px 0}.ipm p.ipm-tag{display:flex;gap:6px;align-items:center;font-size:.86rem;font-weight:700;margin:0 0 7px}
+.ipm label{display:grid;font-weight:650;gap:4px;min-width:0;font-size:.9rem}
+.ipm :is(input,select):not([type=file]){background:var(--background,transparent);border:1px solid var(--ipm-border);border-radius:10px;padding:8px;width:100%;min-height:44px;min-width:0}
+.ipm-examples,.ipm-actions,.ipm-remaining{display:flex;gap:8px;align-items:center;flex-wrap:wrap}.ipm-examples{margin:12px 0}
+.ipm-steps{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px;margin:14px 0}
+.ipm-steps button{justify-content:center;min-width:0;padding:5px 6px}.ipm-steps [aria-current=step]{background:color-mix(in srgb,var(--ipm-accent) 17%,transparent);border-color:var(--ipm-accent)}
+.ipm-steps small{background:var(--muted,transparent);font-size:.73rem;font-variant-numeric:tabular-nums}
+.ipm-grid{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr);align-items:start;gap:13px}.ipm-card{background:var(--card,transparent)}
+.ipm fieldset{border:0;min-inline-size:0;padding:0;margin:10px 0}.ipm-fields{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px;margin-bottom:12px}
+.ipm .ipm-primary{background:var(--ipm-accent);color:var(--primary-foreground,#fff);border-color:var(--ipm-accent)}
+.ipm-remaining{font-size:.85rem;margin:8px 0 12px}
+.ipm-import{border-top:1px solid var(--ipm-border);padding-top:9px;margin:12px 0}.ipm-import summary{cursor:pointer;font-weight:650;padding-block:8px}
+.ipm-file{position:relative;border:1px solid var(--ipm-border);border-radius:12px;display:inline-grid!important;align-items:center;min-height:44px;padding-inline:11px;cursor:pointer}.ipm-file input{position:absolute;opacity:0;inset:0;width:100%;cursor:pointer}
+.ipm-rows{list-style:none;display:grid;gap:7px;margin:12px 0;padding:0}.ipm-rows li{display:flex;gap:5px;align-items:center;flex-wrap:wrap;padding:7px;border:1px solid var(--ipm-border);border-radius:14px}
+.ipm-rows li div{margin-inline-end:auto;min-width:0;overflow-wrap:anywhere}.ipm-rows strong,.ipm-rows span{display:block}.ipm-rows span{font-size:.85rem}
+.ipm-error{border-inline-start:3px solid #c34f49;padding-inline-start:9px;font-weight:650}
+.ipm-review dl{display:grid;gap:9px;margin:13px 0}.ipm-review dl div{padding:9px 11px;border:1px solid var(--ipm-border);border-radius:13px}.ipm-review dt{font-size:.84rem}.ipm-review dd{margin:3px 0 0;font-size:1.18rem;font-weight:750;overflow-wrap:anywhere;font-variant-numeric:tabular-nums}
+.ipm-review .ipm-primary{width:100%}.ipm-next{margin-top:10px}.ipm-reset{margin-top:12px}
+@media(max-width:740px){.ipm-grid{grid-template-columns:minmax(0,1fr)}.ipm-header{align-items:start}}
+@media(max-width:520px){.ipm-header{flex-wrap:wrap}.ipm-currency{flex:0 1 105px}}
+@media(max-width:380px){.ipm-steps button{font-size:.9rem;gap:4px}.ipm-steps svg{display:none}}
+
+.ipm-review-link{display:inline-flex;align-items:center;min-height:44px;color:inherit;font-weight:650;padding-inline:6px;text-underline-offset:3px}.ipm-review{scroll-margin-top:100px}

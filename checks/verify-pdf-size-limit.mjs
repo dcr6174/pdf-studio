@@ -1,0 +1,54 @@
+import assert from 'node:assert/strict';
+import JSZip from 'jszip';
+import {PDFDocument,PDFName,PDFString} from 'pdf-lib';
+import {sizeLimitBytes} from '../lib/pdf-size-limit-settings.ts';
+import {sizeLimitFixture,splitPdfBySize} from '../lib/pdf-size-limit.ts';
+import {pdfSizeLimitGuides} from '../lib/pdf-size-limit-guides.ts';
+
+assert.equal(sizeLimitBytes('8','KB'),8000);
+assert.equal(sizeLimitBytes('1.000001','MiB'),1048577);
+assert.equal(sizeLimitBytes('0.001','MiB'),1048);
+assert.equal(sizeLimitBytes('48','MiB'),50331648);
+for(const value of ['','0','-2','1e3','1.2.3','0.99','500000','23x'])assert.throws(()=>sizeLimitBytes(value,'KB'));
+const source=await sizeLimitFixture('packet');
+const steps=[];
+const split=await splitPdfBySize(source.bytes,8000,(finished,total)=>steps.push([finished,total]));
+assert.deepEqual(split.parts.map(({start,end})=>[start,end]),[[1,2],[3,4],[5,5]]);
+assert.deepEqual(split.parts.map(part=>part.bytes),[6884,6889,3696]);
+assert.deepEqual(steps,[[0,5],[2,5],[4,5],[5,5]]);
+const zip=await JSZip.loadAsync(split.archive,{checkCRC32:true});
+assert.deepEqual(Object.keys(zip.files),split.parts.map(p=>p.name));
+const reopened=[];
+for(const part of split.parts){
+ const bytes=await zip.file(part.name).async('uint8array');
+ assert.equal(bytes.byteLength,part.bytes);
+ assert.ok(bytes.byteLength<=8000);
+ const doc=await PDFDocument.load(bytes);
+ assert.equal(doc.getPageCount(),part.end-part.start+1);
+ reopened.push(...doc.getPages().map(p=>[p.getWidth(),p.getHeight(),p.getRotation().angle]));
+}
+assert.deepEqual(reopened,[[595,842,0],[420,595,0],[595,842,90],[420,595,0],[595,842,0]]);
+const one=await sizeLimitFixture('large-page');
+await assert.rejects(()=>splitPdfBySize(one.bytes,4000),/Page 1 alone is [\d,]+ bytes.+4,000.+Nothing was exported/);
+const allowed=await splitPdfBySize(one.bytes,16000);
+const exact=allowed.parts[0].bytes;
+assert.equal(exact,10313);
+assert.equal((await splitPdfBySize(one.bytes,exact)).parts[0].bytes,exact);
+await assert.rejects(()=>splitPdfBySize(one.bytes,exact-1),/Nothing was exported/);
+await assert.rejects(()=>splitPdfBySize(new TextEncoder().encode('fake.pdf'),8000),/header/);
+await assert.rejects(()=>splitPdfBySize(new TextEncoder().encode('%PDF-1.7\nbroken'),8000),/could not be read|40 pages/);
+const many=await PDFDocument.create();
+for(let i=0;i<41;i++)many.addPage();
+await assert.rejects(awaitRejects(many),/1 to 40/);
+const blocked=await PDFDocument.create();
+blocked.addPage().node.set(PDFName.of('Annots'),blocked.context.obj([{Type:'Annot',Subtype:'Text',Rect:[24,24,48,48]}]));
+await assert.rejects(awaitRejects(blocked),/plain page PDFs/);
+const form=await PDFDocument.create();form.addPage();
+form.getForm().createTextField('account').addToPage(form.getPage(0));
+await assert.rejects(awaitRejects(form),/plain page PDFs/);
+const active=await PDFDocument.create();active.addPage();
+active.catalog.set(PDFName.of('OpenAction'),PDFString.of('action fixture'));
+await assert.rejects(awaitRejects(active),/plain page PDFs/);
+function awaitRejects(doc){return async()=>splitPdfBySize(await doc.save(),8000);}
+assert.equal(pdfSizeLimitGuides.length,2);
+console.log('Split PDF by Size Limit: actual output caps, CRC, exact boundary, geometry, order, and unsupported files passed.');
