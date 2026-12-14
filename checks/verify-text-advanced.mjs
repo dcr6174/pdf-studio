@@ -74,6 +74,26 @@ for(const value of ['First\nSecond','नमस्ते\nदुनिया']){
     saved=result.bytes;
     return read(saved).find(o=>o.text===text);
   }
+  // The ordinary editor wraps without enabling fit or choosing a paragraph.
+  {
+    const original=read(saved);
+    const auto=(source,value,options={})=>editText(saved,0,[original.find(o=>o.text.startsWith(source)).index],value,{fit:false,autoWrap:true,...options});
+    const label='Workshop in Room 204, followed by a short break';
+    const changed=read((await auto('Room A',label)).bytes);
+    const lines=changed.filter(o=>o.layout?.left<320&&o.layout?.baseline>610);
+    assert.equal(lines.length,2);
+    assert.equal(lines.map(o=>o.text).join(' '),label);
+    assert.ok(lines.every(o=>o.size===15));
+    assert.equal(changed.find(o=>o.text==='Maya Rao').layout.baseline,660);
+    const long='Please bring your laptop and a copy of the full workshop guide to the new meeting room before you register.';
+    const middle=await auto('Please bring',long,{size:13,color:'#000000'});
+    const body=read(middle.bytes).filter(o=>o.layout?.baseline<=610&&o.layout?.baseline>450);
+    assert.equal(body.map(o=>o.text).join(' '),[long,...original.filter(o=>/^(You can|The first)/.test(o.text)).map(o=>o.text)].join(' '));
+    assert.ok(body.length>3&&body.every(o=>o.size===13));
+    assert.equal(read(middle.bytes,1)[0].text,'Keep page two');
+    await assert.rejects(auto('Room A','This will not fit '.repeat(180)),/clear space/);
+    console.log('PASS automatic line and paragraph wrapping, original size, adjacent column and obstacle protection');
+  }
   const found=searchText(read(saved),'Contact Maya',0);
   assert.equal(found.length,1);
   assert.deepEqual(replacementParts(found[0],'Contact Maya','Call Riya').map(r=>r.value),['Riya','Call']);
