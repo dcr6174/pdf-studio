@@ -105,7 +105,7 @@
 .nt-writer .flow-title .nt-header-actions{gap:6px;flex:none}
 .nt-writer .flow-title .nt-header-actions :is(.nt-download,.wp-switch,.nt-icon){min-height:38px;height:38px;padding:0 12px;border-radius:10px}
 .nt-writer .flow-title .nt-header-actions .nt-icon{width:38px;padding:0}
-.nt-writer .flow-title .native-commandbar{display:flex;flex:0 1 auto;border:0;margin:0;padding:0;min-height:40px;gap:16px}
+.nt-writer .flow-title .native-commandbar{display:flex;flex:0 0 auto;flex-wrap:nowrap;border:0;margin:0;padding:0;min-height:40px;gap:16px}
 .nt-writer .flow-title .native-commandbar :is(button,select){min-height:34px;height:34px;border-radius:9px;font-weight:500}
 .nt-writer .flow-title .native-commandbar .native-history{padding-left:12px;border-left:1px solid var(--nt-line);gap:3px}
 .nt-writer .flow-title .native-commandbar .native-paging{gap:4px}
@@ -137,18 +137,18 @@
 .nt-writer .flow-sheet .nt-inline-frame{outline:1.5px solid var(--nt-accent);border:none;box-shadow:0 0 0 3px #6941d913;border-radius:2px}
 .nt-writer .flow-sheet textarea.nt-inline-input{white-space:pre-wrap;overflow-wrap:anywhere;scrollbar-width:thin}
 .nt-writer .flow-sheet textarea.nt-inline-input[wrap=off]{white-space:pre}
-@media(max-width:1320px){
+@media(max-width:1399px){
  .nt-writer .flow-title .nt-header-actions .wp-switch{display:none}
  .nt-writer .flow-title .native-commandbar{gap:9px}
  .nt-writer .flow-title .native-paging label{font-size:0;gap:3px}
  .nt-writer .flow-title .native-paging label span{font-size:12px}
  .nt-writer .flow-title .native-commandbar .native-history{padding-left:6px}
 }
-@media(max-width:1190px){
+@media(max-width:1239px){
  .nt-writer .flow-title .native-commandbar .wp-modes span{display:none}
  .nt-writer .flow-title .native-commandbar .nt-before{font-size:0;gap:0;padding:0 8px}
 }
-@media(max-width:1023px){
+@media(max-width:1079px){
  .native-focused.nt-writer .flow-title{padding:6px 10px;gap:4px 10px;flex-wrap:wrap}
  .nt-writer .flow-title .native-commandbar{flex-basis:100%;order:3;justify-content:space-between;gap:4px}
  .nt-writer .flow-title .native-commandbar .wp-modes span{display:inline}
