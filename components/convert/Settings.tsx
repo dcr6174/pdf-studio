@@ -373,7 +373,7 @@ function TableHeading({ header, separator }: { header: string; separator: string
   const { fields } = csvHeading(header, separator);
   const sep = separator === '\t' ? 'Tab' : separator === ',' ? 'Comma' : 'Semicolon';
   return (
-    <div className="uc-columns">
+    <div className="uc-columns uc-headings">
       <div>
         <strong>
           {fields.length} {fields.length === 1 ? 'column' : 'columns'}
