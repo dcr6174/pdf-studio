@@ -226,6 +226,9 @@
 .uc-filemark[data-type='docx'] {
   --file: #216cd3;
 }
+.uc-filemark[data-type='pptx'] {
+  --file: #bb512e;
+}
 .uc-filemark[data-type='target'] {
   --file: #2f93d9;
 }

@@ -86,10 +86,11 @@ export async function inspect(file: File, details: Details = {}): Promise<Source
       !entries.some((e) => e.path === '[Content_Types].xml') ||
       entries.some((e) => /vbaProject\.bin$/i.test(e.path))
     )
-      throw Error('Choose a DOCX or XLSX document without macros.');
+      throw Error('Choose a DOCX, XLSX or PPTX file without macros.');
     else if (entries.some((e) => e.path === 'xl/workbook.bin')) type = 'xlsb';
     else if (entries.some((e) => e.path === 'xl/workbook.xml')) type = 'xlsx';
     else if (entries.some((e) => e.path === 'word/document.xml')) type = 'docx';
+    else if (entries.some((e) => e.path === 'ppt/presentation.xml')) type = 'pptx';
   } else if (ascii(0, 1024).includes('%PDF-')) type = 'pdf';
   else if (ext && isCaption(ext)) type = ext;
   else if (ext === 'txt' || (ext && isTable(ext) && !binaryTable(ext))) type = ext;

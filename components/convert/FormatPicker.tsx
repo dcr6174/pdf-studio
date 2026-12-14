@@ -36,6 +36,7 @@ export function FileMark({ type, auto = false }: { type?: Format; auto?: boolean
 
 const intents: Partial<Record<Format, string>> = {
   docx: 'edit editable recover text OCR',
+  pptx: 'powerpoint presentation slides deck',
   pdf: 'print save share document',
   png: 'transparent lossless',
   jpg: 'jpeg photo smaller compress',
@@ -65,6 +66,7 @@ function intent(format: Format, source?: Source) {
   if ((source === 'mp3' || source === 'wav') && format === 'png') return 'Waveform image';
   if (source === 'pdf' && format === 'docx') return 'Editable Word document';
   if (source === 'pdf' && format === 'txt') return 'Extract selectable text';
+  if (source === 'pptx' && format === 'pdf') return 'Simple slides as PDF';
   return formats[format][1];
 }
 

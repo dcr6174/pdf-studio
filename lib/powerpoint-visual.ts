@@ -26,12 +26,16 @@ function rect(xfrm:Element,pageW:number,pageH:number){
  if(w<=0||h<=0||x+w>pageW+.001||top+h>pageH+.001)throw Error('Keep each shape and image entirely on its slide.');
  return {x,y:pageH-top-h,w,h};
 }
-export async function renderVisualPptx(bytes:Uint8Array){
- const {w,h,slides,imagePart}=await inspectVisualPptx(bytes),doc=await PDFDocument.create();
+export async function renderVisualPptx(bytes:Uint8Array,{signal,progress}:{signal?:AbortSignal;progress?:(fraction:number)=>void}={}){
+ signal?.throwIfAborted();
+ const {w,h,slides,imagePart}=await inspectVisualPptx(bytes,signal),doc=await PDFDocument.create();
  const regular=await doc.embedFont(StandardFonts.Helvetica),bold=await doc.embedFont(StandardFonts.HelveticaBold);
  const images=new Map<string,Awaited<ReturnType<typeof doc.embedPng>>>();
  let pixels=0,objects=0;
- for(const {slide,rels} of slides){
+ for(const [index,{slide,rels}] of slides.entries()){
+  if(signal)await new Promise<void>(resolve=>setTimeout(resolve,0));
+  signal?.throwIfAborted();
+  progress?.(index/slides.length);
   const page=doc.addPage([w,h]);
   const cs=required(child(slide,P,'cSld'));
   allow(cs,P,['bg','spTree'],'Custom slide layout objects are unsupported.');
@@ -46,6 +50,7 @@ export async function renderVisualPptx(bytes:Uint8Array){
   allow(tree,P,['nvGrpSpPr','grpSpPr','sp','pic'],'Grouped shapes, charts, tables and complex objects are unsupported.');
   if(child(tree,P,'grpSpPr')?.children.length)throw Error('Group transforms are not supported.');
   for(const node of children(tree,P).filter(e=>e.localName==='sp'||e.localName==='pic')){
+   signal?.throwIfAborted();
    if(++objects>300)throw Error('Choose a deck with no more than 300 slide objects.');
    if(node.localName==='pic'){
     allow(node,P,['nvPicPr','blipFill','spPr'],'Unsupported picture feature.');
@@ -133,7 +138,10 @@ export async function renderVisualPptx(bytes:Uint8Array){
    page.drawText(text,{x:pos.x+left,y:pos.y+pos.h-top-size,size,font,color:color(required(child(fontProps,A,'solidFill'),'Set a solid text color.'))});
   }
  }
+ progress?.(1);
+ signal?.throwIfAborted();
  const output=await doc.save();
+ signal?.throwIfAborted();
  if(output.byteLength>maxPdf)throw Error('The PDF exceeds 20 MiB. Split the source deck.');
  return output;
 }

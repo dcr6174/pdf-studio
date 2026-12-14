@@ -1,4 +1,5 @@
 'use client';
+import Link from 'next/link';
 import { useCallback, useEffect, useRef, useState, useSyncExternalStore } from 'react';
 import {
   ArrowRight,
@@ -66,6 +67,7 @@ type Job = {
 };
 const presets: [Source, Format][] = [
   ['pdf', 'docx'],
+  ['pptx', 'pdf'],
   ['jpg', 'pdf'],
   ['png', 'webp'],
   ['webm', 'mp4'],
@@ -619,14 +621,26 @@ export function Converter() {
                   {j.from && j.to && !j.result && (
                     <>
                       <p>{explanation(j.from, j.to)}</p>
-                      <fieldset disabled={busy}>
-                        <legend>
-                          <SlidersHorizontal size={14} />
-                          Settings
-                        </legend>
-                        {transcodes(j.to) && (
-                          <ClipControls
-                            file={j.file}
+                      {j.from !== 'pptx' && (
+                        <fieldset disabled={busy}>
+                          <legend>
+                            <SlidersHorizontal size={14} />
+                            Settings
+                          </legend>
+                          {transcodes(j.to) && (
+                            <ClipControls
+                              file={j.file}
+                              from={j.from}
+                              to={j.to}
+                              options={j.options}
+                              change={(changes) =>
+                                update(j.id, { options: { ...j.options, ...changes }, error: undefined })
+                              }
+                            />
+                          )}
+                          <SettingsPanel
+                            track={j.details?.track}
+                            header={j.details?.header}
                             from={j.from}
                             to={j.to}
                             options={j.options}
@@ -634,18 +648,8 @@ export function Converter() {
                               update(j.id, { options: { ...j.options, ...changes }, error: undefined })
                             }
                           />
-                        )}
-                        <SettingsPanel
-                          track={j.details?.track}
-                          header={j.details?.header}
-                          from={j.from}
-                          to={j.to}
-                          options={j.options}
-                          change={(changes) =>
-                            update(j.id, { options: { ...j.options, ...changes }, error: undefined })
-                          }
-                        />
-                      </fieldset>
+                        </fieldset>
+                      )}
                     </>
                   )}
                   {j.error && (
@@ -671,6 +675,11 @@ export function Converter() {
                         />
                       )}
                     </p>
+                  )}
+                  {j.from === 'pptx' && j.error && (
+                    <Link className="uc-link" href="/utilities/pptx-text-to-pdf" target="_blank" rel="noopener noreferrer" prefetch={false}>
+                      Try text-only PowerPoint to PDF <ExternalLink size={14} aria-hidden="true" />
+                    </Link>
                   )}
                   {j.cancelled && <p role="status">Cancelled. Your original is still here.</p>}
                   {j.from && j.to && (j.error || j.cancelled) && (
