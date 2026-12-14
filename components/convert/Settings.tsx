@@ -1,5 +1,5 @@
 import { csvHeading } from '@/lib/convert/probe';
-import { formats, type Format, type Source, type Settings } from '@/lib/convert/formats';
+import { formats, transcodes, type Format, type Source, type Settings } from '@/lib/convert/formats';
 export function SettingsPanel({
   from,
   to,
@@ -13,6 +13,7 @@ export function SettingsPanel({
   options: Settings;
   change: (values: Partial<Settings>) => void;
 }) {
+  if (transcodes(to)) return null;
   const group = formats[from][0];
   const photo = group === 'Images';
   return (
@@ -89,7 +90,7 @@ export function SettingsPanel({
           </select>
         </label>
       )}
-      {to === 'gif' && (
+      {!photo && to === 'gif' && (
         <>
           <label>
             Clip length
@@ -135,7 +136,7 @@ export function SettingsPanel({
           />
         </label>
       )}
-      {photo && to === 'jpg' && (
+      {photo && (to === 'jpg' || to === 'bmp') && (
         <label>
           Background
           <input type="color" value={options.matte} onChange={(e) => change({ matte: e.target.value })} />

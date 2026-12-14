@@ -48,3 +48,5 @@
 # Reproducible root-level regression outputs; keep checks/fixtures tracked.
 /.*-check/
 /.*-fixtures/
+
+/public/vendor/transcode-0.12.10/

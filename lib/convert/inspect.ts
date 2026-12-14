@@ -18,8 +18,20 @@ export async function inspect(file: File, details: Details = {}): Promise<Source
   else if (ascii(0, 4) === 'RIFF' && ascii(8, 4) === 'WEBP') {
     type = 'webp';
   } else if (ascii(0, 4) === 'RIFF' && ascii(8, 4) === 'WAVE') type = 'wav';
+  else if (ascii(0, 4) === 'RIFF' && ascii(8, 4) === 'AVI ') type = 'avi';
+  else if (ascii(0, 3) === 'FLV') type = 'flv';
+  else if (ascii(0, 4) === 'OggS') type = 'ogg';
+  else if (ascii(0, 4) === 'fLaC') type = 'flac';
+  else if (b[0] === 255 && (b[1] & 0xf6) === 0xf0) type = 'aac';
+  else if (ascii(4, 4) === 'ftyp' && ascii(8, 4) === 'qt  ') type = 'mov';
+  else if (
+    ascii(4, 4) === 'ftyp' &&
+    (ascii(8, 4) === 'M4A ' || (ext === 'm4a' && /isom|mp4[12]/.test(ascii(8, 4))))
+  )
+    type = 'm4a';
   else if (ascii(4, 4) === 'ftyp' && !/avif|heic|mif1|heix|avis|M4A /.test(ascii(8, 4))) type = 'mp4';
   else if (ascii(0, 4) === '\x1aE\xdf\xa3' && ascii(0, 128).includes('webm')) type = 'webm';
+  else if (ascii(0, 4) === '\x1aE\xdf\xa3' && ascii(0, 128).includes('matroska')) type = 'mkv';
   else if (ascii(0, 3) === 'ID3' || (b[0] === 255 && (b[1] & 0xe6) === 0xe2)) type = 'mp3';
   else if (ascii(0, 4) === 'PK\x03\x04') {
     const { entries } = await readZipManifest(file);

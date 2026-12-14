@@ -28,3 +28,5 @@ await cp(new URL('node_modules/@embedpdf/pdfium/LICENSE.pdfium',root),new URL('p
 await mkdir(new URL('public/excalidraw/',root),{recursive:true});
 await cp(new URL('node_modules/@excalidraw/excalidraw/dist/prod/fonts',root),new URL('public/excalidraw/fonts',root),{recursive:true,filter:source=>!source.includes('/Liberation')});
 
+
+await import('./prepare-transcode.mjs');

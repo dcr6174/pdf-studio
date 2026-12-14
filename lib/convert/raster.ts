@@ -1,3 +1,4 @@
+import * as encoders from './bitmap';
 import { checkSize } from './probe';
 import { formats, type Settings, type Format, type Source } from './formats';
 
@@ -30,12 +31,18 @@ export async function rasterize(
     const context = canvas.getContext('2d');
     if (!context) throw Error('Could not allocate a canvas. Try reducing the output size.');
     context.imageSmoothingQuality = 'high';
-    if (to === 'jpg') {
+    if (to === 'jpg' || to === 'bmp') {
       context.fillStyle = options.matte;
       context.fillRect(0, 0, width, height);
     }
     context.drawImage(image, 0, 0, width, height);
     if ('close' in image) image.close();
+    if (to === 'bmp' || to === 'tiff' || to === 'gif') {
+      if (width * height > 12000000)
+        throw Error('Choose a smaller longest edge for GIF, TIFF and BMP. The limit is 12 megapixels.');
+      const blob = encoders[to](context.getImageData(0, 0, width, height));
+      return { blob, width, height };
+    }
     const mime = to === 'pdf' ? (from === 'jpg' ? 'image/jpeg' : 'image/png') : formats[to][2];
     const quality = to === 'pdf' ? 0.97 : options.quality / 100;
     const blob =

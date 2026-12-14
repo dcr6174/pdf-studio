@@ -29,11 +29,13 @@ import {
   targets as allTargets,
   routeCount as registeredCount,
   explanation,
+  transcodes,
   type Format,
   type Source,
   type Settings,
   isSource,
 } from '@/lib/convert/formats';
+import { ClipControls } from './ClipControls';
 import { Preview } from './Preview';
 import { NextTools } from './NextTools';
 import { inspect, type Details } from '@/lib/convert/inspect';
@@ -121,7 +123,9 @@ export function Converter() {
     [webp],
   );
   const targets = allTargets.filter((t) => webp || t !== 'webp');
-  const routeCount = webp ? registeredCount : sources.flatMap(destinations).length;
+  const routeCount = webp
+    ? registeredCount
+    : sources.flatMap((s) => destinations(s).filter((t) => t !== s)).length;
   const [source, setSource] = useState<Source>();
   const [target, setTarget] = useState<Format>();
   const [menu, setMenu] = useState<Menu>();
@@ -581,6 +585,17 @@ export function Converter() {
                           <SlidersHorizontal size={14} />
                           Settings
                         </legend>
+                        {transcodes(j.to) && (
+                          <ClipControls
+                            file={j.file}
+                            from={j.from}
+                            to={j.to}
+                            options={j.options}
+                            change={(changes) =>
+                              update(j.id, { options: { ...j.options, ...changes }, error: undefined })
+                            }
+                          />
+                        )}
                         <SettingsPanel
                           header={j.details?.header}
                           from={j.from}

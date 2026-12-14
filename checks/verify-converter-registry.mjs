@@ -33,14 +33,14 @@ assert.equal(candidates.size, 10000);
 const enabled = new Set();
 for (const source of sources) {
   assert(limits[source] > 0 && limits[source] <= 64);
-  assert(!matches(source, source));
+  if (matches(source,source)) assert(['Video','Audio'].includes(formats[source][0]));
   for (const target of destinations(source)) {
     const id = source + '->' + target;
     assert(!enabled.has(id), id);
     assert(formats[target][2].includes('/'));
     assert(explanation(source, target).trim().length);
     assert(matches(source, target));
-    enabled.add(id);
+    if(source!==target) enabled.add(id);
   }
 }
 assert.equal(hint({ name: 'PHOTO.JPEG', type: '' }), 'jpg');

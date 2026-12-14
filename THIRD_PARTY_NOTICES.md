@@ -41,3 +41,7 @@ Animated GIF encoding uses [gifenc](https://github.com/mattdesl/gifenc), Copyrig
 
 - QR Code Generator uses qrcode-generator 2.0.4 (Kazuhiko Arase, MIT). See `public/licenses/qrcode-generator.txt`.
 - QR Code Scanner uses jsQR 1.4.0 (Apache-2.0). See `public/licenses/jsqr.txt`.
+
+## Local media export
+
+PDF Studio loads the single-threaded @ffmpeg/core 0.12.10 in a separate worker only when an audio or video export starts. The package is distributed under [GPL-2.0-or-later](/licenses/ffmpeg-gpl-2.txt). The JavaScript and decompressed WebAssembly are unmodified. See the [published package](https://www.npmjs.com/package/@ffmpeg/core/v/0.12.10) and [corresponding source, Dockerfile, dependency versions and build instructions](https://github.com/ffmpegwasm/ffmpeg.wasm/tree/v0.12.10).

@@ -1094,3 +1094,171 @@ body:has(.uc-picker[open]) {
     animation: none;
   }
 }
+
+/* The source and timing controls stay together even when the action bar wraps. */
+.uc-cut {
+  clear: both;
+  display: grid;
+  gap: 18px;
+  grid-template-columns: minmax(0, 1.14fr) minmax(0, 1fr);
+  align-items: start;
+}
+.uc-cutbar,
+.uc-markers,
+.uc-cutbar strong {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 7px;
+  font-size: 13px;
+}
+.uc-cutbar {
+  font-variant-numeric: tabular-nums;
+}
+.uc-monitor,
+.uc-adjust {
+  min-width: 0;
+}
+.uc-monitor {
+  padding: 12px;
+  border-radius: 14px;
+  color: #f7f9ff;
+  background: #121726;
+  box-shadow: inset 0 1px #ffffff16;
+}
+.uc-monitor .uc-cutbar {
+  padding: 2px 2px 12px;
+  color: #c7d1ed;
+}
+.uc-monitor video,
+.uc-preview video {
+  width: 100%;
+  display: block;
+  max-height: 320px;
+  object-fit: contain;
+  background: #060710;
+  border-radius: 8px;
+}
+.uc-monitor canvas {
+  width: 100%;
+  height: 84px;
+  color: #9aaefc;
+}
+.uc-monitor audio {
+  width: 100%;
+  display: block;
+  height: 44px;
+}
+.uc .uc-row .uc-monitor p {
+  color: #c7d1ed;
+  max-width: 34ch;
+  margin: 20px auto;
+  text-align: center;
+}
+.uc-scrub {
+  position: relative;
+  height: 44px;
+  display: grid;
+  align-items: center;
+}
+.uc-scrub:before,
+.uc-scrub > div {
+  content: '';
+  position: absolute;
+  height: 6px;
+  inset-inline: 0;
+  top: 19px;
+  border-radius: 8px;
+  background: #41485c;
+}
+.uc-scrub > div {
+  background: #a4bcff;
+}
+.uc-scrub input {
+  position: relative;
+  width: 100%;
+  height: 44px;
+  margin: 0;
+  background: transparent;
+  appearance: none;
+  cursor: ew-resize;
+}
+.uc-scrub input::-webkit-slider-thumb {
+  appearance: none;
+  width: 14px;
+  height: 22px;
+  border-radius: 6px;
+  background: white;
+  box-shadow: 0 0 0 3px #9aaefc44;
+}
+.uc-markers button {
+  font-size: 12px;
+  min-height: 44px;
+  flex: 1;
+  background: #ffffff0d;
+  border-radius: 10px;
+  padding: 0 6px;
+}
+.uc-markers button:nth-child(2) {
+  background: #d5dfff;
+  color: #121726;
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+.uc-markers button:hover {
+  box-shadow: inset 0 0 0 1px #a4bcff;
+}
+.uc-adjust .uc-cutbar button {
+  min-height: 44px;
+  color: var(--ink);
+}
+.uc-adjust details {
+  margin-top: 12px;
+  border-top: var(--line);
+}
+.uc-adjust summary {
+  font-size: 13px;
+  cursor: pointer;
+  padding: 13px 0;
+  color: var(--ink);
+}
+.uc .uc-adjust .uc-controls:not(:empty) {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+  margin-top: 9px;
+}
+.uc .uc-adjust label {
+  font-size: 13px;
+}
+.uc .uc-adjust .uc-controls label:only-child {
+  grid-column: 1/-1;
+}
+.uc .uc-adjust .uc-controls :is(input, select) {
+  font-size: 16px;
+  padding: 0 9px;
+}
+@media (max-width: 840px) {
+  .uc-cut {
+    grid-template-columns: 1fr;
+    gap: 6px;
+  }
+  .uc-monitor video {
+    max-height: 220px;
+  }
+}
+@media (max-width: 440px) {
+  .uc .uc-row fieldset:has(.uc-cut) {
+    padding: 10px;
+  }
+  .uc-monitor {
+    padding: 9px;
+  }
+  .uc-markers button {
+    padding: 0 2px;
+    font-size: 11px;
+  }
+  .uc .uc-adjust .uc-controls :is(input, select) {
+    padding: 0 5px;
+  }
+}

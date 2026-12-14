@@ -4,7 +4,7 @@ import { rasterize, type Raster } from './raster';
 import { checkSize } from './probe';
 import { readZipManifest } from '../zip-manifest-compare';
 import tableWorkerUrl from './data.worker.ts?worker&url';
-import { formats, matches, type Format, type Source, type Settings } from './formats';
+import { formats, matches, transcodes, type Format, type Source, type Settings } from './formats';
 import { exportFilename } from '../export-filename';
 
 export type Result = { blob: Blob; name: string; note?: string; preview?: string[][] | Blob };
@@ -83,6 +83,17 @@ async function photo(task: Task): Promise<Payload> {
   signal.throwIfAborted();
   progress(60);
   const { blob, width, height } = raster;
+  if (to === 'tiff') {
+    const view = new DataView(await blob.slice(0, 34).arrayBuffer());
+    if (
+      view.getUint32(0, true) !== 0x002a4949 ||
+      view.getUint32(18, true) !== width ||
+      view.getUint32(30, true) !== height ||
+      blob.size !== 206 + 4 * width * height
+    )
+      throw Error('TIFF verification failed.');
+    return { blob, note: width + ' × ' + height + ' px · RGBA · uncompressed' };
+  }
   if (to !== 'pdf') {
     const result = await bitmap(blob);
     if (result.naturalWidth !== width || result.naturalHeight !== height)
@@ -251,19 +262,21 @@ export async function convert(task: Task): Promise<Result> {
   signal.throwIfAborted();
   if (!matches(from, to)) throw Error('Choose another destination for this file.');
   let payload: Payload;
-  switch (formats[from][0]) {
-    case 'Images':
-      payload = await photo(task);
-      break;
-    case 'Documents':
-      payload = from === 'pdf' ? await pdfOutput(task) : await documentOutput(task);
-      break;
-    case 'Data':
-      payload = await execute<Payload>(tableWorkerUrl, task);
-      break;
-    default:
-      payload = await (await import('./media')).mediaOutput(task);
-  }
+  if (transcodes(to)) payload = await (await import('./transcode')).transcode(task);
+  else
+    switch (formats[from][0]) {
+      case 'Images':
+        payload = await photo(task);
+        break;
+      case 'Documents':
+        payload = from === 'pdf' ? await pdfOutput(task) : await documentOutput(task);
+        break;
+      case 'Data':
+        payload = await execute<Payload>(tableWorkerUrl, task);
+        break;
+      default:
+        payload = await (await import('./media')).mediaOutput(task);
+    }
   signal.throwIfAborted();
   const { blob, note, zip } = payload;
   if (!blob?.size) throw Error('No output was created. Try another file.');
