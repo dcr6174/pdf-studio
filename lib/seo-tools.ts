@@ -55,8 +55,8 @@ const curatedTools = [
     "id": "native-text",
     "title": "Edit existing PDF text",
     "heading": "Change the original text in a PDF",
-    "intro": "Choose a text object on the page, enter your replacement and preview the actual changed PDF.",
-    "detail": "Click the word you want to change. Type on the page, preview the result and choose Done. Lines grow into clear space. Choose Paragraph to wrap compatible text. Original fonts are retained when possible; supported fallback fonts and uploaded TTF/OTF fonts are embedded. Search all pages, review replacements and recover edits on this device. Scans require explicit OCR reconstruction; some clipping, transparency and font formats remain unsupported."
+    "intro": "Scroll through your PDF and click a line to edit it in place. Your document stays on this device.",
+    "detail": "Click a word and type directly on the page. Longer lines wrap automatically where space allows. Choose Write for a simpler text view. Tap another line or download the PDF to keep your edit. Original fonts are retained when possible; supported fallback fonts and uploaded TTF/OTF fonts are embedded. Search all pages, review replacements and recover edits on this device. Scans require explicit OCR reconstruction; some clipping, transparency and font formats remain unsupported."
   },
   {
     "slug": "fill-pdf-forms",

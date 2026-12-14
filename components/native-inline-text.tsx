@@ -22,6 +22,7 @@ type Props = {
   color: string;
   lineHeight: number;
   spacing: number;
+  autoWrap: boolean;
   paragraph: boolean;
   direction: 'auto' | 'ltr' | 'rtl';
   inputRef: RefObject<HTMLTextAreaElement | null>;
@@ -48,6 +49,7 @@ export function InlinePDFText({
   color,
   lineHeight,
   spacing,
+  autoWrap,
   paragraph,
   direction,
   inputRef,
@@ -72,13 +74,14 @@ export function InlinePDFText({
     top = scanBounds?.top ?? Math.min(...objects.map((o) => o.top));
   const originalWidth = scanBounds?.width ?? Math.max(...objects.map((o) => o.left + o.width)) - left,
     height = scanBounds?.height ?? Math.max(...objects.map((o) => o.top + o.height)) - top;
-  const multiline = paragraph || /[\r\n]/.test(value);
+
   const font = objects[0]?.font ?? '';
   const baseWidth = originalWidth * pageWidth,
     available = maxWidth ?? baseWidth;
+  const multiline = paragraph || /[\r\n]/.test(value) || (autoWrap && measured > available);
   const width =
     geometry.width ??
-    (multiline || (geometry.align && geometry.align !== 'left')
+    (multiline && autoWrap ? available : multiline || (geometry.align && geometry.align !== 'left')
       ? baseWidth
       : Math.min(available, Math.max(baseWidth, measured + 2)));
   const textScale = fit && !multiline && measured > width ? Math.max(0.5, width / measured) : 1;
@@ -206,7 +209,7 @@ export function InlinePDFText({
       el.setSelectionRange(start, start);
       if (hit.word) selectWord(el);
     }
-    frame.current?.scrollIntoView({ block: compact ? 'center' : 'nearest', inline: compact ? 'center' : 'nearest' });
+    frame.current?.scrollIntoView({block:'nearest',inline:'nearest'});
     // Initial pointer placement only. Re-running while typing would move the caret.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [inputRef, compact]);

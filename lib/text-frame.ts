@@ -19,7 +19,7 @@ type PagePixels = {
 
 // Work in PDF points, independent of zoom. Scan the rendered page as well as
 // text bounds so that rules, pictures and outlined letters stop expansion.
-export function planTextFrame(view: PagePixels, rows: TextObject[], options: FrameOptions, wrap: boolean) {
+export function planTextFrame(view: PagePixels, rows: TextObject[], options: FrameOptions, wrap: boolean, expandLine = false) {
   if (view.rotation || !rows.every((o) => o.layout && !o.clipped)) return;
   const { pageWidth: pw, pageHeight: ph, width: w, height: h, rgba } = view;
   const sx = w / pw,
@@ -65,7 +65,14 @@ export function planTextFrame(view: PagePixels, rows: TextObject[], options: Fra
   let limit = pw - 6;
   for (const o of others) {
     if ((o.top + o.height) * ph <= y - 1 || o.top * ph >= bottom + 1) continue;
-    if (o.left * pw >= x + 0.5) limit = Math.min(limit, o.left * pw - 2);
+    if (o.left * pw >= x + 0.5) {
+      // Leave a gutter wider than horizontalRow's word-joining threshold.
+      // Otherwise the next click can combine two independent cells.
+      const gutter = !dx && !dy && options.width === undefined && o.layout && (!options.align || options.align === 'left')
+        ? 2 + 1.8 * Math.max(o.layout.height, ...rows.map(r => r.layout!.height))
+        : 2;
+      limit = Math.min(limit, o.left * pw - gutter);
+    }
     else if ((dx || dy) && (o.left + o.width) * pw > x + 0.5)
       throw new Error('This position overlaps other text. Move the box to clear space.');
   }
@@ -84,7 +91,7 @@ export function planTextFrame(view: PagePixels, rows: TextObject[], options: Fra
     }
   }
   const capacity = Math.max(moved ? 0 : narrow, limit - x);
-  const auto = wrap || (options.align && options.align !== 'left') ? narrow : capacity;
+  const auto = (wrap && !expandLine) || (options.align && options.align !== 'left') ? narrow : capacity;
   const width = options.width ?? auto;
   if (width > capacity + 0.35 || width < 0.5 || x + width > pw + 0.5)
     throw new Error('This box overlaps nearby content or the page edge. Move it or reduce its width.');

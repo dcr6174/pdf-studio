@@ -1,6 +1,7 @@
 'use client';
 import './native-text-workspace.css';
 import './writing-page.css';
+import { ContinuousPDF, type PagePoint } from './continuous-pdf';
 import { WritingPage } from './writing-page';
 import { FileText, PenLine } from 'lucide-react';
 import { downloadLocal } from '@/lib/download-local';
@@ -90,7 +91,7 @@ export function OnlineTextEditor({
   const [editClient, setEditClient] = useState<TextWorkerClient>();
   const searchBox = useRef<HTMLInputElement>(null);
   const board = useRef<HTMLDivElement>(null);
-  const [writing, setWriting] = useState(true);
+  const [writing, setWriting] = useState(false);
   const [confirmDiscard, setConfirmDiscard] = useState(false);
   const [bytes, setBytes] = useState<Uint8Array>(),
     [page, setPage] = useState(initialPage),
@@ -150,7 +151,7 @@ export function OnlineTextEditor({
     replacement = useRef<HTMLTextAreaElement>(null),
     recoveryId = useRef(''),
     searchVersion = useRef(0),
-    deferred = useRef<{ object?: TextObject; hit?: TextClick; draft?: TextRecovery['draft'] } | undefined>(undefined),
+    deferred = useRef<{ point?: PagePoint; object?: TextObject; hit?: TextClick; draft?: TextRecovery['draft'] } | undefined>(undefined),
     scanAbort = useRef<AbortController | undefined>(undefined),
     uploadInput = useRef<HTMLInputElement>(null),
     root = useRef<HTMLElement>(null),
@@ -159,18 +160,19 @@ export function OnlineTextEditor({
       () => (selected === undefined ? [] : textSelection(objects, selected, scope)),
       [objects, selected, scope],
     ),
+    autoWrap = scope === 'line' && !fit,
     wrapLines = scope === 'paragraph' || /[\r\n]/.test(value),
     frame = useMemo(() => {
       if (!surface || !group.length) return;
       try {
-        return planTextFrame(surface, group, geometry, wrapLines);
+        return planTextFrame(surface, group, geometry, wrapLines, autoWrap);
       } catch {
         return {
           width: geometry.width ?? Math.max(...group.map((o) => o.width)) * surface.pageWidth,
           invalid: true,
         };
       }
-    }, [surface, group, geometry, wrapLines]),
+    }, [surface, group, geometry, wrapLines, autoWrap]),
     active = group.length ? group.reduce((a, b) => (a.width >= b.width ? a : b)) : undefined,
     scanRow = scan?.rows.find((r) => r.id === scanSelected),
     draftOriginal = scanRow?.originalText ?? selectionText(group, scope),
@@ -199,6 +201,7 @@ export function OnlineTextEditor({
     color: canStyle ? color : undefined,
     font: uploaded.find((f) => f.id === fontChoice),
     fontId: fontChoice !== 'auto' && !uploaded.some((f) => f.id === fontChoice) ? fontChoice : undefined,
+    autoWrap: autoWrap && !scanRow,
     paragraph: scope === 'paragraph',
     multiline: /[\r\n]/.test(value),
     direction,
@@ -424,13 +427,15 @@ export function OnlineTextEditor({
                 setFontChoice(next.draft.options.font.id);
               }
             }
+          } else if (next?.point) {
+            const {x,y,word} = next.point;
+            const target = view.objects.find(o => x>=o.left && x<=o.left+o.width && y>=o.top && y<=o.top+o.height);
+            if(target)choose(target,view.objects,'line',{object:target,word,time:Date.now(),fraction:(x-target.left)/Math.max(.00001,target.width)});
           } else if (next?.object) {
-            const target = view.objects.find(
-              (o) =>
-                o.text === next.object!.text &&
-                Math.abs(o.left - next.object!.left) < 0.01 &&
-                Math.abs(o.top - next.object!.top) < 0.01,
-            );
+            // Reflow can move the next line down without changing its text.
+            const previous=next.object;
+            const target = view.objects.filter(o=>o.text===previous.text && Math.abs(o.left-previous.left)<.01)
+              .sort((a,b)=>Math.abs(a.top-previous.top)-Math.abs(b.top-previous.top))[0];
             if (target) choose(target, view.objects, 'line', next.hit ? {...next.hit,object:target} : undefined);
             else setNotice('Your edit is saved. Choose another line to continue.');
           }
@@ -548,9 +553,7 @@ export function OnlineTextEditor({
     media.addEventListener('change', update);
     return () => media.removeEventListener('change', update);
   }, []);
-  useEffect(() => {
-    board.current?.scrollTo(0, 0);
-  }, [page]);
+
   useEffect(() => {
     const viewport = window.visualViewport,
       node = root.current;
@@ -793,9 +796,10 @@ export function OnlineTextEditor({
     });
     return run;
   }
-  async function changePage(next: number) {
-    if (busy || exporting || next < 0 || next >= count || next === page) return;
-    if (!(await apply())) return;
+  async function openSheet(next:number,point?:PagePoint) {
+    if (busy || exporting || next < 0 || next >= count || next === page) return false;
+    if (!(await apply())) return false;
+    if(point)deferred.current={point};
     setSelected(undefined);
     setScanSelected(undefined);
     setScan(undefined);
@@ -804,7 +808,9 @@ export function OnlineTextEditor({
     setPage(next);
     onPageChange?.(next);
     setNotice('');
+    return true;
   }
+  async function changePage(next:number){await openSheet(next);}
   function undo(redo = false) {
     if (busy) return;
     if (pending) {
@@ -1242,76 +1248,17 @@ export function OnlineTextEditor({
       data-writing={writeView}
       data-comparing={!!comparison}
     >
-      <header className="nt-title">
-        <div>
+      <header className="nt-title flow-title">
+        <div className="flow-name">
           <h1><Type size={20} aria-hidden="true" />Edit PDF text</h1>
           <p title={files.map(f=>f.name).join(', ')}>{files.map(f=>f.name).join(', ')}</p>
         </div>
-        <div className="nt-header-actions" inert={!!comparison}>
-          {onAdd && <button className="wp-switch" disabled={busy||dirty||pending} onClick={onAdd}>Change PDF</button>}
-          <button
-            title="Find text (Ctrl or ⌘ F)"
-            aria-label="Find in document"
-            className="nt-icon"
-            onClick={openFind}
-          >
-            <Search size={18} />
-          </button>
-          <button
-            className="nt-icon"
-            aria-label={expanded ? 'Exit fullscreen workspace' : 'Use fullscreen workspace'}
-            aria-pressed={expanded}
-            onClick={() => setExpanded((v) => !v)}
-          >
-            {expanded ? <Minimize2 size={18} /> : <Maximize2 size={18} />}
-          </button>
-          <button
-            className="nt-icon"
-            aria-label={panelOpen ? 'Hide editing controls' : 'Show editing controls'}
-            aria-expanded={panelOpen}
-            onClick={() => {
-              setPanelOpen((v) => !v);
-              setMobileActions(compact && !panelOpen);
-            }}
-          >
-            {panelOpen ? <PanelRightClose size={18} /> : <PanelRightOpen size={18} />}
-          </button>
-          <button
-            className="nt-download"
-            title="Download PDF (Ctrl or ⌘ S)"
-            disabled={busy || exporting || !!comparison || !bytes}
-            onClick={() => void exportPDF()}
-          >
-            <Download size={17} />
-            {exporting ? 'Checking…' : downloaded && !pending ? 'Download again' : 'Download PDF'}
-          </button>
-        </div>
-      </header>
-      {recovery && (
-        <div className="nt-recovery" role="status">
-          <span>A previous editing session is available.</span>
-          <button disabled={busy} onClick={() => void restore()}>
-            Restore edits
-          </button>
-          <button
-            disabled={busy}
-            onClick={() => {
-              void textRecovery('delete', recovery.key).catch(() =>
-                setRecoveryStatus('Could not remove the recovery copy.'),
-              );
-              setRecovery(undefined);
-            }}
-          >
-            Dismiss
-          </button>
-        </div>
-      )}
       <div className="native-commandbar" inert={exporting || !!comparison ? true : undefined}>
         <div className="wp-modes" role="group" aria-label="Document view">
+          <button aria-label="PDF layout" title="See text in its original position" aria-pressed={!writeView} disabled={busy}
+            onClick={()=>{setWriting(false);setMobileActions(false);}}><FileText size={16}/><span>PDF</span></button>
           <button aria-label="Writing view" title="Write without the page layout" aria-pressed={writeView} disabled={busy||!objects.length||!!scan}
             onClick={()=>{setWriting(true);setMobileActions(false);}}><PenLine size={16}/><span>Write</span></button>
-          <button aria-label="PDF layout" title="See text in its original position" aria-pressed={!writeView} disabled={busy}
-            onClick={()=>{setWriting(false);setMobileActions(false);}}><FileText size={16}/><span>PDF layout</span></button>
         </div>
         <div className="native-paging">
           <button
@@ -1396,10 +1343,69 @@ export function OnlineTextEditor({
           </select>
         </div>
       </div>
+        <div className="nt-header-actions" inert={!!comparison}>
+          {onAdd && <button className="wp-switch" disabled={busy||dirty||pending} onClick={onAdd}>Change PDF</button>}
+          <button
+            title="Find text (Ctrl or ⌘ F)"
+            aria-label="Find in document"
+            className="nt-icon"
+            onClick={openFind}
+          >
+            <Search size={18} />
+          </button>
+          <button
+            className="nt-icon"
+            aria-label={expanded ? 'Exit fullscreen workspace' : 'Use fullscreen workspace'}
+            aria-pressed={expanded}
+            onClick={() => setExpanded((v) => !v)}
+          >
+            {expanded ? <Minimize2 size={18} /> : <Maximize2 size={18} />}
+          </button>
+          <button
+            className="nt-icon"
+            aria-label={panelOpen ? 'Hide editing controls' : 'Show editing controls'}
+            aria-expanded={panelOpen}
+            onClick={() => {
+              setPanelOpen((v) => !v);
+              setMobileActions(compact && !panelOpen);
+            }}
+          >
+            {panelOpen ? <PanelRightClose size={18} /> : <PanelRightOpen size={18} />}
+          </button>
+          <button
+            className="nt-download"
+            title="Download PDF (Ctrl or ⌘ S)"
+            disabled={busy || exporting || !!comparison || !bytes}
+            onClick={() => void exportPDF()}
+          >
+            <Download size={17} />
+            {exporting ? 'Checking…' : downloaded && !pending ? 'Download again' : 'Download PDF'}
+          </button>
+        </div>
+      </header>
+      {recovery && (
+        <div className="nt-recovery" role="status">
+          <span>A previous editing session is available.</span>
+          <button disabled={busy} onClick={() => void restore()}>
+            Restore edits
+          </button>
+          <button
+            disabled={busy}
+            onClick={() => {
+              void textRecovery('delete', recovery.key).catch(() =>
+                setRecoveryStatus('Could not remove the recovery copy.'),
+              );
+              setRecovery(undefined);
+            }}
+          >
+            Dismiss
+          </button>
+        </div>
+      )}
       {formatBar || <div className="wp-guide">
         <PenLine size={15}/>
-        <span>{busy ? 'Opening page…' : writeView ? (compact ? 'Tap any text to type. Tap another line to keep the change.' : 'Click any text to type. Press Tab to edit the next line.') : 'Select text on the page to edit it.'}</span>
-        <span>{dirty ? downloaded ? 'Downloaded' : 'Edited locally' : 'On this device'}</span>
+        <span>{busy ? 'Opening page…' : writeView ? (compact ? 'Tap any text to type. Tap another line to keep the change.' : 'Click any text to type. Press Tab to edit the next line.') : compact ? 'Tap text to edit. Swipe to scroll through pages.' : 'Click text to edit in place. Long lines wrap automatically.'}</span>
+        <span title={fontStatus}>{dirty ? downloaded ? 'Downloaded' : 'Edited locally' : 'On this device'}</span>
       </div>}
       {frame && 'invalid' in frame && (
         <p className="nt-box-warning" role="status">
@@ -1444,7 +1450,6 @@ export function OnlineTextEditor({
       {error && (
         <p className="native-error" role="alert">
           {error}{' '}
-          {pending && !fit && !wrapLines && <button onClick={()=>{setFit(true);setError('');replacement.current?.focus();}}>Fit text</button>}
           {!pending && (
             <button onClick={() => (bytes ? setPreviewRetry((n) => n + 1) : setRetry((n) => n + 1))}>
               Retry
@@ -1481,26 +1486,7 @@ export function OnlineTextEditor({
         )}
         <div className="native-canvas-area">
 
-          <div className="native-canvas-hint">
-            {scan
-              ? 'Choose a recognized region'
-              : active
-                ? 'Editing ' +
-                  (scope === 'object' ? 'one text object' : scope) +
-                  ' · ' +
-                  value.length +
-                  ' characters'
-                : objects.length
-                  ? 'Click a word to edit it. Double-click to select it.'
-                  : busy
-                    ? 'Reading your PDF…'
-                    : 'No selectable text on this page'}
-            <span>
-              {active && fontChoice !== 'auto'
-                ? (editingFonts.find((f) => f[0] === fontChoice)?.[1] ?? 'Custom font')
-                : fontStatus || (dirty ? 'Edited PDF' : 'PDF preview')}
-            </span>
-          </div>
+          {scan && <div className="native-canvas-hint">Choose a recognized region</div>}
           {!busy && !objects.length && !scan && bytes && (
             <div className="nt-scan-start">
               <ScanText size={18} />
@@ -1532,12 +1518,12 @@ export function OnlineTextEditor({
                 textAlign:geometry.align,direction:direction==='auto'?undefined:direction,
                 lineHeight:lineHeight===1.25?undefined:lineHeight,
               }}/>}
+            <ContinuousPDF page={page} count={count} client={editClient} bytes={bytes} surface={surface}
+              hidden={writeView} busy={busy||exporting||!!comparison} open={openSheet} zoom={zoom}>
             <div
               hidden={writeView}
               className={`native-page ${active || scanRow ? 'nt-typing' : ''}`}
-              style={{
-                width: `${(compact && active && zoom === 1 ? Math.max(zoom, Math.min(2, 23 / (active.size ?? 12))) : zoom) * 100}%`,
-              }}
+              style={{width:'100%'}}
             >
               <canvas
                 ref={canvas}
@@ -1622,6 +1608,7 @@ export function OnlineTextEditor({
                   color={color}
                   lineHeight={lineHeight}
                   spacing={spacing}
+                  autoWrap={autoWrap&&!!frame&&!scanRow}
                   paragraph={scope === 'paragraph'}
                   direction={direction}
                   inputRef={replacement}
@@ -1641,6 +1628,7 @@ export function OnlineTextEditor({
                 </div>
               )}
             </div>
+            </ContinuousPDF>
           </div>
         </div>
         <aside
@@ -1676,13 +1664,12 @@ export function OnlineTextEditor({
                 </button>
               </p>
               <label className="nt-check">
-                <input type="checkbox" checked={fit} onChange={(e) => setFit(e.target.checked)} /> Fit text to
-                the selected area
+                <input type="checkbox" checked={fit} onChange={(e) => setFit(e.target.checked)} /> Shrink text to stay on one line
               </label>
               <p id="nt-fit-help" className="nt-help">
                 {scope === 'paragraph'
                   ? 'Wrap within the selected paragraph. Nearby content stays in place.'
-                  : 'Enter adds a new line. Done or Ctrl / ⌘ + Enter saves. Extra lines use available space without moving nearby content.'}
+                  : 'Long lines wrap automatically in clear space. Press Enter to start a new line.'}
               </p>
               <p className="nt-help">
                 {fontChoice === 'auto'
