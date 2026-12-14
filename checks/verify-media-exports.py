@@ -107,6 +107,8 @@ def run(browser, folder):
             "els=>els.every(e=>e.offsetHeight>=44 && e.offsetWidth>=44)")
         if os.getenv("SCREEN_DIR"):
             ui.locator(".uc-row").screenshot(path=os.environ["SCREEN_DIR"] + "/clip-%s.png" % width)
+    if os.getenv("SCREEN_DIR"):
+        page.screenshot(path=os.path.join(os.environ["SCREEN_DIR"], "editor-desktop.png"))
     out = export("mp4")
     streams, length = inspect(out)
     assert abs(length - 45) < .15
@@ -117,6 +119,8 @@ def run(browser, folder):
         def peak(t):
             return max(abs(x) for x in memoryview(pcm[int(t*16000):int(t*16000)+3200]).cast("h"))
         assert peak(cue + .1) > 1500 and peak(cue - .4) < 400
+    if os.getenv("SCREEN_DIR"):
+        (Path(os.environ["SCREEN_DIR"]) / "portrait.mp4").write_bytes(out.read_bytes())
     print("PASS 45 second portrait MOV → MP4 with timed audio and layout checks")
     clear()
     load(src("mp4"))
@@ -141,6 +145,60 @@ def run(browser, folder):
     export("mp3", True)
     clear()
     print("PASS mute, timed cut, silent source, recovery and corrupt input")
+    # Variable frame rate, two distinguishable tracks and a manual output size.
+    dynamic = folder / "variable.mp4"
+    ff("-f", "lavfi", "-i", "testsrc2=s=320x180:r=24:d=4",
+       "-f", "lavfi", "-i", "sine=f=440:d=4",
+       "-f", "lavfi", "-i", "sine=f=880:d=4",
+       "-map", "0:v", "-map", "1:a", "-map", "2:a",
+       "-vf", "select='if(lt(t,2),not(mod(n,2)),1)'", "-fps_mode", "vfr",
+       "-c:v", "libx264", "-threads", "1", "-c:a", "aac", dynamic)
+    load(dynamic)
+    choose("mp4")
+    ui.get_by_role("combobox", name="Resolution").select_option("-1")
+    ui.get_by_label("Longest edge (px)", exact=True).fill("160")
+    ui.get_by_role("combobox", name="Video quality").select_option("31")
+    ui.locator(".uc-adjust summary").click()
+    ui.get_by_label("Target MiB (approx.)", exact=True).fill("0.2")
+    ui.locator(".uc-actions .uc-primary").first.click()
+    ui.locator('.uc-row button[title="Cancel this file"]').click()
+    ui.get_by_role("button", name="Retry this file").click()
+    ui.locator(".uc-done").wait_for(timeout=180000)
+    with page.expect_download() as retry:
+        ui.locator(".uc-download").first.click()
+    compressed = retry.value.path()
+    streams, length = inspect(compressed)
+    assert [(s["width"], s["height"]) for s in streams if s["codec_type"] == "video"] == [(160, 90)]
+    assert sum(s["codec_type"] == "audio" for s in streams) == 1
+    assert abs(length - 4) < .2 and compressed.stat().st_size < .3 * 1048576
+    print("PASS variable-rate resize, cancellation, retry and size budget", compressed.stat().st_size)
+    choose("wav")
+    if not ui.get_by_label("Audio track", exact=True).is_visible():
+        ui.locator(".uc-adjust summary").click()
+    ui.get_by_label("Audio track", exact=True).fill("2")
+    ui.get_by_label("Start (s)", exact=True).fill("1")
+    ui.get_by_label("End (s)", exact=True).fill("2")
+    track = export("wav")
+    samples = memoryview(ff("-i", track, "-ac", "1", "-ar", "16000", "-f", "s16le", "-")).cast("h")
+    crossings = sum(a <= 0 < b for a, b in zip(samples, samples[1:]))
+    assert abs(len(samples) - 16000) < 80 and abs(crossings - 880) < 10
+    print("PASS selected track 2, trimmed 1 s", len(samples), crossings)
+    clear()
+    odd = folder / "odd.mkv"
+    ff("-f", "lavfi", "-i", "testsrc=s=161x93:r=10:d=1", "-c:v", "libx264",
+       "-pix_fmt", "yuv444p", "-threads", "1", odd)
+    load(odd)
+    choose("mp4")
+    streams, length = inspect(export("mp4"))
+    assert (streams[0]["width"], streams[0]["height"]) == (160, 92)
+    clear()
+    broken = folder / "broken.mov"
+    broken.write_bytes((folder / "phone.mov").read_bytes()[:128])
+    load(broken)
+    choose("mp4")
+    export("mp4", True)
+    clear()
+    print("PASS odd dimensions and truncated MOV")
     for source in [*video, *audio, "aac"]:
         if not matrix and source not in ["wav", "webm"]:
             continue
@@ -157,6 +215,8 @@ def run(browser, folder):
             assert abs(length - 2) < .35, length
             if source == "wav" and target == "flac":
                 assert ff("-i", src(source), "-f", "s16le", "-") == ff("-i", out, "-f", "s16le", "-")
+            if os.getenv("SCREEN_DIR") and source == "wav" and target == "mp3":
+                (Path(os.environ["SCREEN_DIR"]) / "tone.mp3").write_bytes(out.read_bytes())
             print("PASS", source, target, names, length)
         clear()
     for source in ["png", "jpg", "webp"]:

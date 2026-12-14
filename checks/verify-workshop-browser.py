@@ -61,6 +61,21 @@ with sync_playwright() as pw:
         ui.get_by_role('button', name='Clear').click()
         expect(ui.locator('.wk-result')).to_have_count(0)
         print('PASS', slug, flush=True)
+    page.set_viewport_size({'width': 1440, 'height': 960})
+    page.goto(origin + '/', wait_until='domcontentloaded', timeout=120000)
+    page.wait_for_selector('html[data-ready]', timeout=120000)
+    search = page.get_by_role("searchbox", name="Search tools")
+    page.get_by_role("button", name="Find a tool").click()
+    expect(search).to_be_focused()
+    for tool in tools:
+        search.fill(tool['title'])
+        expect(page.locator(".desk-cards a").first).to_have_attribute("href", '/utilities/' + tool['slug'])
+    search.press('Enter')
+    page.wait_for_url('**/utilities/' + tools[-1]['slug'])
+    expect(page.locator('.workshop h1')).to_have_text(tools[-1]['title'])
+    page.go_back()
+    expect(page.get_by_role("heading", name="Make more of your files.")).to_be_visible()
+    print('PASS search, keyboard navigation and back', flush=True)
     assert not errors, errors[:3]
     assert not leaked, leaked
     browser.close()

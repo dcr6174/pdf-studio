@@ -43,6 +43,8 @@ with TemporaryDirectory() as root, sync_playwright() as pw:
                 pixels = result.convert("RGB")
                 assert pixels.getpixel((20,20))[1] > 175
                 assert pixels.getpixel((100,150))[0] > 205
+            if os.getenv("SCREEN_DIR") and source == "heic" and target == "jpg":
+                (Path(os.environ["SCREEN_DIR"]) / "phone-photo.jpg").write_bytes(Path(d.value.path()).read_bytes())
             print("PASS",source,target,flush=True)
         ui.locator('[aria-label="Clear all"]').first.click()
     invalid = folder / "invalid.heic"
