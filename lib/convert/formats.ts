@@ -1,3 +1,4 @@
+import { tableFormats, tableAliases, tableLimits, tableRoutes, isTable, tableInfo } from './table-formats.ts';
 import {
   captionFormats,
   captionAliases,
@@ -27,9 +28,7 @@ export const formats = {
   txt: ['Documents', 'Plain text', 'text/plain'],
   ...imageFormats,
   ...captionFormats,
-  csv: ['Data', 'Comma-separated values', 'text/csv'],
-  xlsx: ['Data', 'Excel workbook', 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'],
-  json: ['Data', 'JSON records', 'application/json'],
+  ...tableFormats,
   mp4: ['Video', 'MP4 video', 'video/mp4'],
   webm: ['Video', 'WebM video', 'video/webm'],
   mp3: ['Audio', 'MP3 audio', 'audio/mpeg'],
@@ -57,9 +56,7 @@ export const routes = {
   txt: ['pdf'],
   ...photoRoutes,
   ...captionRoutes,
-  csv: ['xlsx', 'json'],
-  xlsx: ['csv'],
-  json: ['csv'],
+  ...tableRoutes,
   mp4: ['pdf', 'gif', 'png'],
   webm: ['pdf', 'gif', 'png'],
   mp3: ['wav', 'png'],
@@ -83,9 +80,7 @@ export const limits: Record<Source, number> = {
   docx: 16,
   txt: 1,
   ...(Object.fromEntries(photos.map((p) => [p, basic(p) ? 32 : 16])) as Record<Photo, number>),
-  csv: 2,
-  xlsx: 8,
-  json: 2,
+  ...tableLimits,
   mp4: 64,
   webm: 64,
   mp3: 8,
@@ -120,6 +115,7 @@ export function hint(file: Pick<File, 'name' | 'type'>, scope: 'home' | 'convert
       ? ext
       : homeSources.find((id) => formats[id][2] === file.type);
   }
+  if (Object.hasOwn(tableAliases, ext)) return tableAliases[ext];
   if (Object.hasOwn(captionAliases, ext)) return captionAliases[ext];
   const key = Object.hasOwn(aliases, ext) ? aliases[ext] : ext;
   return isSource(key) ? key : sources.find((f) => formats[f][2] === file.type);
@@ -146,6 +142,8 @@ export type Settings = {
   cursorPoint: 'corner' | 'center' | 'bottom';
   offsetMs: number;
   captionFps: number;
+  compactRecords: boolean;
+  skipEmptyRows: boolean;
   singleFrame: boolean;
 };
 export const defaults: Settings = {
@@ -170,6 +168,8 @@ export const defaults: Settings = {
   cursorPoint: 'corner',
   offsetMs: 0,
   captionFps: 25,
+  compactRecords: false,
+  skipEmptyRows: false,
   singleFrame: false,
 };
 
@@ -236,9 +236,7 @@ export function explanation(from: Source, to: Format) {
     return to === 'wav'
       ? '16-bit audio at 44.1 kHz. Up to 3 minutes.'
       : 'Waveform image of each channel. Up to 3 minutes.';
-  if (from === 'csv') return 'Use unique column headers. Values are read as text to keep leading zeros.';
-  if (from === 'xlsx') return 'One sheet of displayed values. Formulas and styling are omitted.';
-  if (from === 'json') return 'Use a flat list of records. Nested objects and lists are unsupported.';
+  if (isTable(from)) return tableInfo(from, to);
   if (from === 'txt') return 'Wrap text onto pages with embedded fonts.';
   if (to === 'pdf') return 'Fit one image per page without cropping. Image metadata is removed.';
   if (to === 'jpg') return 'JPG replaces transparency with a solid background.';

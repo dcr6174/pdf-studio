@@ -1,3 +1,4 @@
+import { tableAliases } from '@/lib/convert/table-formats';
 import { useState } from 'react';
 import { ChevronDown, Search, ArrowUpRight, SlidersHorizontal } from 'lucide-react';
 import { formats, limits, sources, type Format, type Source } from '@/lib/convert/formats';
@@ -12,11 +13,13 @@ function normalized(text: string) {
     .replaceAll('.', '')
     .split(/\s+(?:to|→)\s+|\s*->\s*/)
     .map((part) =>
-      Object.hasOwn(captionAliases, part)
-        ? captionAliases[part]
-        : Object.hasOwn(aliases, part)
-          ? aliases[part]
-          : part,
+      Object.hasOwn(tableAliases, part)
+        ? tableAliases[part]
+        : Object.hasOwn(captionAliases, part)
+          ? captionAliases[part]
+          : Object.hasOwn(aliases, part)
+            ? aliases[part]
+            : part,
     );
 }
 
