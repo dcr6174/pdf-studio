@@ -1,10 +1,11 @@
+import { isCaption, type Track } from './caption-formats';
 import { detectPhoto } from './photo-formats';
 import { hint, limits, type Source } from './formats';
 import { readZipManifest } from '../zip-manifest-compare';
 
 import { checkSize, imageSize, csvHeading } from './probe';
 
-export type Details = { dimensions?: string; header?: string; separator?: string };
+export type Details = { track?: Track; dimensions?: string; header?: string; separator?: string };
 const MiB = 1024 ** 2;
 export async function inspect(file: File, details: Details = {}): Promise<Source> {
   if (!file.size) throw Error('The file is empty.');
@@ -14,7 +15,8 @@ export async function inspect(file: File, details: Details = {}): Promise<Source
   const ext = hint(file, 'converter');
   const photo = detectPhoto(b, ext, file.size);
   let type: Source | undefined;
-  if (ascii(0, 8) === '\x89PNG\r\n\x1a\n') {
+  if (photo === 'apng' || photo === 'mpo') type = photo;
+  else if (ascii(0, 8) === '\x89PNG\r\n\x1a\n') {
     type = 'png';
   } else if (b[0] === 255 && b[1] === 216 && b[2] === 255) type = 'jpg';
   else if (ascii(0, 4) === 'RIFF' && ascii(8, 4) === 'WEBP') {
@@ -53,6 +55,15 @@ export async function inspect(file: File, details: Details = {}): Promise<Source
   else if (ascii(0, 3) === 'ID3' || (b[0] === 255 && (b[1] & 0xe6) === 0xe2)) type = 'mp3';
   else if (ascii(0, 4) === 'PK\x03\x04') {
     const { entries } = await readZipManifest(file);
+    if (
+      (ext === 'kra' || ext === 'ora') &&
+      entries.some((e) => e.path === (ext === 'kra' ? 'maindoc.xml' : 'stack.xml'))
+    ) {
+      if (!entries.some((e) => e.path === 'mergedimage.png'))
+        throw Error('Save the project with a merged image first.');
+      if (file.size > limits[ext] * MiB) throw Error('Choose a project up to ' + limits[ext] + ' MiB.');
+      return ext;
+    }
     if (entries.reduce((sum, item) => sum + item.bytes, 0) > 48 * MiB)
       throw Error('This document is too large when unpacked. Split it first.');
     if (
@@ -63,6 +74,7 @@ export async function inspect(file: File, details: Details = {}): Promise<Source
     if (entries.some((e) => e.path === 'xl/workbook.xml')) type = 'xlsx';
     else if (entries.some((e) => e.path === 'word/document.xml')) type = 'docx';
   } else if (ascii(0, 1024).includes('%PDF-')) type = 'pdf';
+  else if (ext && isCaption(ext)) type = ext;
   else if (ext === 'txt' || ext === 'json' || ext === 'csv') type = ext;
   if (!type) throw Error('Unsupported file. Choose a format listed below.');
   if (file.size > limits[type] * MiB)
@@ -74,7 +86,7 @@ export async function inspect(file: File, details: Details = {}): Promise<Source
         : b;
     details.dimensions = imageSize(header, type);
   }
-  if (type === 'txt' || type === 'csv' || type === 'json') {
+  if (isCaption(type) || type === 'txt' || type === 'csv' || type === 'json') {
     const utf16 = type === 'txt' && (ascii(0, 2) === '\xff\xfe' || ascii(0, 2) === '\xfe\xff');
     let text: string;
     try {
@@ -90,6 +102,11 @@ export async function inspect(file: File, details: Details = {}): Promise<Source
       [...text.slice(0, 65536)].some((c) => c < ' ' && !['\r', '\n', '\t', '\f'].includes(c))
     )
       throw Error('This file does not contain readable text. Choose a text document.');
+    if (isCaption(type)) {
+      if (file.name.toLowerCase().endsWith('.sub') && /^\s*\{\d+\}\{\d+\}/.test(text)) type = 'microdvd';
+      const { parseCaptions } = await import('./captions');
+      details.track = parseCaptions(text, type).summary;
+    }
     if (type === 'csv') {
       details.header = text.slice(0, 8192);
       details.separator = csvHeading(details.header).delimiter;

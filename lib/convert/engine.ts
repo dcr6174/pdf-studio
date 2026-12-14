@@ -271,6 +271,12 @@ export async function convert(task: Task): Promise<Result> {
       case 'Documents':
         payload = from === 'pdf' ? await pdfOutput(task) : await documentOutput(task);
         break;
+      case 'Captions': {
+        const { convertCaptions } = await import('./captions');
+        signal.throwIfAborted();
+        payload = convertCaptions(await file.text(), from, to, task.options);
+        break;
+      }
       case 'Data':
         payload = await execute<Payload>(tableWorkerUrl, task);
         break;

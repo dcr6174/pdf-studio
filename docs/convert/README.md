@@ -13,9 +13,20 @@ node checks/verify-converter-registry.mjs
 node checks/verify-converter-registry.mjs --csv > /tmp/converter-backlog.csv
 ```
 
-The baseline at `fe287b2` had 29 registered directions. The 1,592 extended image directions in #476 raised coverage to 1,621. The audio, video and HEIF work adds 87 more, bringing the total to **1,708 distinct directions**. Of those, 1,680 match the 10,000-pair appendix. The other 28 remain available. The registry deliberately excludes the 11 same-format editing paths. A registered direction describes the operation, with compatibility depending on the actual file and device.
+Of 2,438 registered directions, 2,407 are in the 10,000-pair appendix. Another 7,593 planned pairs remain. Registry membership counts implemented operations and does not certify any platform.
 
-The [comparison table](comparison.csv) covers the 131 original task descriptions separately. It uses `f899510` as the integration base and keeps the original missing and partial identifiers. E01 through E53 follow the order of previously matched tasks. Only rows with task-specific output evidence get a verified status. The integration base has 1,781 unique home catalog links. The branch adds 15 developer tools under `/utilities` for a total of 1,796. Each has direct navigation, search and an entry in the generated sitemap.
+| Family | Registered | In appendix |
+| --- | ---: | ---: |
+| Original converter at `fe287b2` | 29 | 20 |
+| Extended still images | 2,262 | 2,259 |
+| Captions | 60 | 60 |
+| Local media and HEIF additions | 87 | 68 |
+
+The still-image worker supports 64 inputs and 36 outputs. Its count excludes self-conversions and the original six native conversions. WBMP, ICNS and ANI to HRZ are outside the appendix, as are nine original directions including CSV to JSON and JSON to CSV.
+
+The registry deliberately excludes 11 same-format editing paths. A registered direction describes the operation, with compatibility depending on the file and device.
+
+The [comparison table](comparison.csv) covers the 131 original task descriptions separately. It uses `7179132` as the integration base and keeps the original missing and partial identifiers. E01 through E53 follow the order of previously matched tasks. Only rows with task-specific output evidence get a verified status. The integration base has 1,781 unique home catalog links. The branch adds 15 developer tools under `/utilities` for a total of 1,796. Each has direct navigation, search and an entry in the generated sitemap.
 
 ## Execution and checks
 
@@ -63,12 +74,23 @@ The matrix exercises six video sources against eleven destinations and six audio
 
 ## Extended still images
 
-Run `node checks/verify-converter-images.mjs` after installing the locked dependencies. Two synthetic images exercise every registered extended image direction with even and odd dimensions. The test checks output headers, dimensions, contrast and orientation on the actual encoded preview. It also covers malformed and unsupported requests. The browser suite covers lazy loading, alias search, multi-page consent, alpha, resize, download and reuse. For release checks, reopen outputs separately in native readers. The in-worker reopen uses the same library as the encoder.
+Run `node checks/verify-converter-images.mjs` after installing the locked dependencies and Python with Pillow. Set `DUMP_IMAGES` to an existing directory to keep inputs and encoded outputs for independent checks. Two synthetic images exercise every registered extended image direction with even and odd dimensions. The test checks output headers, dimensions, contrast and orientation on the actual encoded preview. It also covers malformed and unsupported requests. The browser suite covers lazy loading, alias search, multi-page consent, alpha, resize, download and reuse. For release checks, reopen outputs separately in native readers. The in-worker reopen uses the same library as the encoder.
 
 - Outputs are flattened still images at 8-bit precision. Scientific formats are intended for visual previews. Original layers, precision, animations, profiles and metadata are lost. Multi-image sources require confirmation before taking the first image or composite.
 - Extended decoding is limited to 12 megapixels, 16,384 pixels per edge and 64 MiB of encoded output. Individual readers may have lower limits. An icon is capped at 256 pixels. The worker checks dimensions and requested transparency after writing.
 - The browser build could not produce HEIC or animated PNG. CALS had cross-reader problems and some DPX exports had incorrect grayscale pixels. Those exports remain unavailable.
 - `scripts/prepare-pdf-assets.mjs` copies the pinned ImageMagick WebAssembly binary, Apache license and bundled notices to `/vendor/convert/magick-0.0.47/`. Change the versioned asset path when upgrading and renew the matrix and browser evidence.
+- For Krita and OpenRaster projects, only the saved `mergedimage.png` is unpacked. It must be intact and at most 16 MiB. ICNS selects the largest embedded PNG. ANI uses the first displayed icon. APNG takes the default image. CUT uses grayscale without an external palette.
+- CUR and ICO export one image with a selectable maximum size. CUR preserves the chosen click point. HRZ uses a padded 256 × 240 frame with 6-bit channels.
+
+## Subtitles and lyrics
+
+Run `python checks/verify-converter-captions.py http://127.0.0.1:5173` using the same Playwright setup. This verifies all 60 downloads, timestamp adjustments, multilingual text, parser failures, recovery, frame rates and the cursor output. Subtitle parsing loads on demand. No remote player or file service is required.
+
+- SRT, VTT, SBV, ASS, TTML and LRC convert to the other five formats. MicroDVD, MPL2, SubViewer, SAMI, RealText and JACOsub convert to those outputs except LRC. The converter distinguishes frame-based MicroDVD files from SubViewer files sharing the `.sub` extension.
+- Use UTF-8, up to 1 MiB, 50,000 lines and 10,000 cues. Output contains timing and plain text. Original styling, positioning and effects are discarded. Each result is parsed again to check text, cue count and timing.
+- MicroDVD defaults to 25 fps when the file supplies no rate. Select the video's frame rate before converting. TTML requires explicit timing on each paragraph. JACOsub supports the timer-resolution directive. ASS times must be below ten hours. ASS and LRC use 10 ms precision.
+- LRC keeps start times and joins lines within each lyric. Reading LRC infers each end time from the next lyric. SAMI and RealText use the next cue for missing end times. A final open cue lasts three seconds. A shift that puts a cue before the start of the video must be corrected before downloading.
 
 ## Release and rollback
 

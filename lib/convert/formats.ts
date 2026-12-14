@@ -1,4 +1,11 @@
 import {
+  captionFormats,
+  captionAliases,
+  captionLimits,
+  captionRoutes,
+  isCaption,
+} from './caption-formats.ts';
+import {
   imageFormats,
   photos,
   writers,
@@ -20,6 +27,7 @@ export const formats = {
   txt: ['Documents', 'Plain text', 'text/plain'],
   ...imageFormats,
   heic: ['Images', 'HEIC / HEIF photo', 'image/heic'],
+  ...captionFormats,
   csv: ['Data', 'Comma-separated values', 'text/csv'],
   xlsx: ['Data', 'Excel workbook', 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'],
   json: ['Data', 'JSON records', 'application/json'],
@@ -63,6 +71,7 @@ export const routes = {
   txt: ['pdf'],
   ...photoRoutes,
   heic: ['jpg', 'png', 'webp'],
+  ...captionRoutes,
   csv: ['xlsx', 'json'],
   xlsx: ['csv'],
   json: ['csv'],
@@ -92,6 +101,7 @@ export const targets = [...new Set<Format>(sources.flatMap(destinations))];
 export const routeCount = sources.flatMap((s) => destinations(s).filter((t) => t !== s)).length;
 export const matches = (a: string, b: string) => isSource(a) && destinations(a).some((x) => x === b);
 export const limits: Record<Source, number> = {
+  ...captionLimits,
   pdf: 64,
   docx: 16,
   txt: 1,
@@ -143,6 +153,7 @@ export function hint(file: Pick<File, 'name' | 'type'>, scope: 'home' | 'convert
       : homeSources.find((id) => formats[id][2] === file.type);
   }
   if (ext === 'heif') return 'heic';
+  if (Object.hasOwn(captionAliases, ext)) return captionAliases[ext];
   const key = Object.hasOwn(aliases, ext) ? aliases[ext] : ext;
   return isSource(key) ? key : sources.find((f) => formats[f][2] === file.type);
 }
@@ -171,6 +182,10 @@ export type Settings = {
   gifWidth: number;
   gifFps: number;
   gifDuration: number;
+  iconEdge: number;
+  cursorPoint: 'corner' | 'center' | 'bottom';
+  offsetMs: number;
+  captionFps: number;
   singleFrame: boolean;
 };
 export const defaults: Settings = {
@@ -198,6 +213,10 @@ export const defaults: Settings = {
   gifWidth: 360,
   gifFps: 8,
   gifDuration: 4,
+  iconEdge: 256,
+  cursorPoint: 'corner',
+  offsetMs: 0,
+  captionFps: 25,
   singleFrame: false,
 };
 
@@ -213,6 +232,21 @@ export function explanation(from: Source, to: Format) {
           'Up to 30 minutes.';
     return action + ' Local encoder · 10 MB on first use. Metadata removed.';
   }
+  if (isCaption(from)) {
+    const limits =
+      to === 'lrc'
+        ? 'Lyrics keep start times only. Lines within a caption are joined. '
+        : to === 'ass'
+          ? 'Times are rounded to 10 ms. '
+          : '';
+    const inferred =
+      from === 'lrc'
+        ? 'Each line ends at the next timestamp. The last line lasts 3 seconds. '
+        : from === 'sami' || from === 'realtext'
+          ? 'Missing end times use the next cue or 3 seconds for the last cue. '
+          : '';
+    return limits + inferred + 'Plain text and timing only. Styles, positions and effects are removed.';
+  }
   if (usesImageCodec(from, to)) {
     const tone = isMono(to)
       ? 'Black and white. '
@@ -220,15 +254,27 @@ export function explanation(from: Source, to: Format) {
         ? 'Grayscale. '
         : to === 'gif'
           ? 'Still image with up to 256 colors. '
-          : to === 'ico'
-            ? 'One icon up to 256 px. '
-            : '';
+          : to === 'hrz'
+            ? 'SSTV at 256 × 240 with 6-bit channels and padding to fit. '
+            : to === 'cur'
+              ? 'One cursor with a selectable click point. '
+              : to === 'ico'
+                ? 'One icon up to 256 px. '
+                : '';
     return (
       tone +
-      (isStack(from) ? 'Only the first image or composite is exported. ' : '') +
+      (from === 'icns'
+        ? 'Uses the largest embedded PNG. '
+        : from === 'kra' || from === 'ora'
+          ? 'Uses the saved composite without layers. '
+          : from === 'cut'
+            ? 'Uses grayscale without an external palette. '
+            : isStack(from)
+              ? 'Only the first image or composite is exported. '
+              : '') +
       (keepsAlpha(to) ? 'Transparency retained. ' : 'Transparency is replaced by the selected background. ') +
       (to === 'psb' || to === 'psd' ? 'No editable layers. ' : '') +
-      '8-bit image, without original metadata.'
+      (to === 'hrz' ? 'Original metadata removed.' : '8-bit image, without original metadata.')
     );
   }
   if (from === 'pdf') {

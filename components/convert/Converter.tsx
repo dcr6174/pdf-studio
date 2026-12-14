@@ -417,7 +417,7 @@ export function Converter() {
           </h1>
           <p>
             {!jobs.length
-              ? 'Convert documents, images, data, video and audio on your device.'
+              ? 'Convert documents, images, data, captions, video and audio on your device.'
               : !loaded
                 ? 'Check the files below and choose a supported format.'
                 : !pending.length
@@ -612,6 +612,7 @@ export function Converter() {
                           />
                         )}
                         <SettingsPanel
+                          track={j.details?.track}
                           header={j.details?.header}
                           from={j.from}
                           to={j.to}

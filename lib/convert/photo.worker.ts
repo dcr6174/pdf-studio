@@ -1,3 +1,4 @@
+import { imagePayload } from './design';
 import { setupImageCodec, transcodeImage } from './photo-codec';
 import { isPhoto, isStack } from './photo-formats';
 import { formats, matches } from './formats';
@@ -20,7 +21,12 @@ self.onmessage = async ({ data }: MessageEvent<Work>) => {
       throw Error('The image engine could not load. Reconnect and try again.');
     }
     self.postMessage({ ...id, progress: 28 });
-    const result = transcodeImage(new Uint8Array(await file.arrayBuffer()), from, to, options);
+    const result = transcodeImage(
+      await imagePayload(new Uint8Array(await file.arrayBuffer()), from),
+      from,
+      to,
+      options,
+    );
     const blob = new Blob([result.output], { type: formats[to][2] });
     const preview = new Blob([result.preview], { type: 'image/png' });
     self.postMessage({ ...id, blob, preview, note: result.width + ' × ' + result.height + ' px' });
