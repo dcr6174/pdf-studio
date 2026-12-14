@@ -3,7 +3,8 @@ import {stripImageMetadata} from './image-metadata';
 import type {ImageToolSlug} from './image-tools';
 export type Rect={x:number;y:number;width:number;height:number};
 export type RestoreStroke={x:number;y:number;radius:number};
-export type ImageSettings={width:number;height:number;fit:'contain'|'cover'|'stretch';format:'png'|'jpeg'|'webp';quality:number;amount:number;contrast:number;saturation:number;angle:number;flipX:boolean;flipY:boolean;rect:Rect;point:{x:number;y:number};background:string;text:string;detail:string;opacity:number;tiled:boolean;transparent:boolean;columns:number;mmWidth:number;mmHeight:number;dpi:number;password:string;extract:boolean;backgroundSelected?:boolean;restoreStrokes?:RestoreStroke[];fontFamily?:'system-ui'|'serif'|'monospace';signaturePadding?:number;labels?:boolean;gridRows?:number;metadataMode?:'preserve'|'reencode'};
+export type ContactSheetLabels='filenames'|'numbers'|'none';
+export type ImageSettings={width:number;height:number;fit:'contain'|'cover'|'stretch';format:'png'|'jpeg'|'webp';quality:number;amount:number;contrast:number;saturation:number;angle:number;flipX:boolean;flipY:boolean;rect:Rect;point:{x:number;y:number};background:string;text:string;detail:string;opacity:number;tiled:boolean;transparent:boolean;columns:number;mmWidth:number;mmHeight:number;dpi:number;password:string;extract:boolean;backgroundSelected?:boolean;restoreStrokes?:RestoreStroke[];fontFamily?:'system-ui'|'serif'|'monospace';signaturePadding?:number;sheetLabels?:ContactSheetLabels;gridRows?:number;metadataMode?:'preserve'|'reencode'};
 export const defaultImageSettings:ImageSettings={width:1080,height:1080,fit:'contain',format:'png',quality:90,amount:30,contrast:100,saturation:100,angle:0,flipX:false,flipY:false,rect:{x:0,y:0,width:100,height:100},point:{x:0,y:0},background:'#ffffff',text:'Made by me',detail:'Member · 001',opacity:60,tiled:false,transparent:true,columns:3,mmWidth:35,mmHeight:45,dpi:300,password:'',extract:false};
 export type ImageOutput={blob:Blob;name:string;width?:number;height?:number;note?:string};
 export function makeCanvas(width:number,height:number){
@@ -175,6 +176,55 @@ export async function imageOutputs(source:HTMLCanvasElement,file:File,slug:Image
  if(slug==='favicon-generator'){const outputs:ImageOutput[]=[],icoImages:Uint8Array[]=[],icoSizes=[16,32,48,256];for(const size of [16,32,48,180,192,256,512]){const c=makeCanvas(size,size);drawFit(context(c),source,0,0,size,size,'contain');const blob=await encodeCanvas(c);outputs.push({blob,name:'icon-'+size+'.png',width:size,height:size});if(icoSizes.includes(size))icoImages.push(new Uint8Array(await blob.arrayBuffer()));c.width=0;}outputs.push({blob:icoFile(icoImages,icoSizes),name:'favicon.ico'},{blob:new Blob([JSON.stringify({name:s.text,icons:[192,512].map(size=>({src:'icon-'+size+'.png',sizes:size+'x'+size,type:'image/png'}))},null,2)],{type:'application/manifest+json'}),name:'site.webmanifest'},{blob:new Blob(['<link rel="icon" href="favicon.ico">\n<link rel="apple-touch-icon" href="icon-180.png">\n<link rel="manifest" href="site.webmanifest">'],{type:'text/plain'}),name:'head-snippet.txt'});return outputs;}
  const canvas=renderImage(source,slug,s,logo);try{const format=['jpg-to-png','image-trim-transparent'].includes(slug)?'png':slug==='png-to-jpg'?'jpeg':slug==='image-to-webp'?'webp':s.format;const blob=await encodeCanvas(canvas,format,s.quality);const outputs:ImageOutput[]=[{blob,name:stem+'-'+slug+'.'+(format==='jpeg'?'jpg':format),width:canvas.width,height:canvas.height,note:slug==='image-metadata-remover'?'Pixels re-encoded: source EXIF, GPS and camera metadata are not copied. Color profiles and animation are not preserved.':undefined}];if(slug==='passport-photo'){const sheet=makeCanvas(Math.round(6*s.dpi),Math.round(4*s.dpi)),c=context(sheet);try{c.fillStyle=s.background;c.fillRect(0,0,sheet.width,sheet.height);const gap=Math.round(s.dpi*.1);for(let y=gap;y+canvas.height<=sheet.height;y+=canvas.height+gap)for(let x=gap;x+canvas.width<=sheet.width;x+=canvas.width+gap)c.drawImage(canvas,x,y);if(canvas.width+gap>sheet.width||canvas.height+gap>sheet.height)throw Error('This photo does not fit a 6 × 4 inch sheet. Reduce its millimeter dimensions.');outputs.push({blob:await encodeCanvas(sheet),name:stem+'-sheet-6x4.png',width:sheet.width,height:sheet.height,note:'Print at 6 × 4 inches. PNG DPI metadata is not changed; verify the authority’s current requirements.'});}finally{sheet.width=0;}}return outputs;}finally{canvas.width=0;}
 }
-export async function contactSheet(files:File[],s:ImageSettings,signal?:AbortSignal):Promise<ImageOutput>{const cols=Math.max(1,Math.min(6,Math.round(s.columns))),cell=Math.max(100,Math.min(1200,Math.round(s.width))),labelHeight=s.labels===false?0:32,rows=Math.ceil(files.length/cols),canvas=makeCanvas(cols*cell,rows*(cell+labelHeight)),ctx=context(canvas);ctx.fillStyle=s.background;ctx.fillRect(0,0,canvas.width,canvas.height);try{for(let i=0;i<files.length;i++){signal?.throwIfAborted();const source=await openImage(files[i]);try{const x=(i%cols)*cell,y=Math.floor(i/cols)*(cell+labelHeight);drawFit(ctx,source,x+8,y+8,cell-16,cell-16,'contain');if(s.labels!==false){ctx.fillStyle='#242234';ctx.font='14px system-ui';ctx.fillText(files[i].name.slice(0,45),x+8,y+cell+20,cell-16);}}finally{source.width=0;}}signal?.throwIfAborted();return{blob:await encodeCanvas(canvas),name:'contact-sheet.png',width:canvas.width,height:canvas.height};}finally{canvas.width=0;}}
+function sheetInk(background:string){
+ const match=/^#([a-f0-9]{6})$/i.exec(background);
+ if(!match)return '#000000';
+ const hex=match[1], rgb=[0,2,4].map(i=>{
+  const channel=parseInt(hex.slice(i,i+2),16)/255;
+  return channel<=.04045?channel/12.92:Math.pow((channel+.055)/1.055,2.4);
+ });
+ const lighter=.2126*rgb[0]+.7152*rgb[1]+.0722*rgb[2]+.05;
+ return lighter/.05>=1.05/lighter?'#000000':'#ffffff';
+}
+function fitSheetLabel(ctx:CanvasRenderingContext2D,text:string,max:number){
+ // Truncate rather than horizontally squeeze letters, and keep whole code points.
+ const clean=text.replace(/[\p{Cc}\p{Bidi_Control}]/gu,' ');
+ const letters=Array.from(clean);
+ if(letters.length<=80&&ctx.measureText(clean).width<=max)return clean;
+ const prefix=letters.slice(0,80);
+ while(prefix.length&&ctx.measureText(prefix.join('')+'…').width>max)prefix.pop();
+ return prefix.join('')+'…';
+}
+export async function contactSheet(files:File[],s:ImageSettings,signal?:AbortSignal):Promise<ImageOutput>{
+ const cols=Math.max(1,Math.min(6,Math.round(s.columns)));
+ const cell=Math.max(100,Math.min(1200,Math.round(s.width)));
+ const labels=s.sheetLabels??'filenames',labelHeight=labels==='none'?0:32;
+ const rows=Math.ceil(files.length/cols),canvas=makeCanvas(cols*cell,rows*(cell+labelHeight)),ctx=context(canvas);
+ const background=/^#[0-9a-f]{6}$/i.test(s.background)?s.background:'#ffffff';
+ ctx.fillStyle=background;
+ ctx.fillRect(0,0,canvas.width,canvas.height);
+ const ink=sheetInk(background);
+ ctx.font='14px system-ui';
+ try{
+  for(let i=0;i<files.length;i++){
+   signal?.throwIfAborted();
+   const source=await openImage(files[i]);
+   try{
+    signal?.throwIfAborted();
+    const x=(i%cols)*cell,y=Math.floor(i/cols)*(cell+labelHeight);
+    drawFit(ctx,source,x+8,y+8,cell-16,cell-16,'contain');
+    if(labels!=='none'){
+     const label=labels==='numbers'?'Photo '+(i+1):files[i].name;
+     ctx.fillStyle=ink;
+     ctx.fillText(fitSheetLabel(ctx,label,cell-16),x+8,y+cell+20);
+    }
+   }finally{source.width=0;}
+  }
+  signal?.throwIfAborted();
+  const blob=await encodeCanvas(canvas);
+  signal?.throwIfAborted();
+  return {blob,name:'contact-sheet.png',width:canvas.width,height:canvas.height};
+ }finally{canvas.width=0;}
+}
 export function packageImageOutputs(outputs:ImageOutput[],slug:ImageToolSlug,file:File,index:number,total:number){const folder=String(index+1).padStart(2,'0')+'-'+file.name.replace(/\.[^.]+$/,'').replace(/[\/\\:*?"<>|\u0000-\u001f]/g,'-');return outputs.map(o=>({...o,name:total>1?(slug==='favicon-generator'?folder+'/'+o.name:String(index+1).padStart(2,'0')+'-'+o.name):o.name}));}
 export async function decodeImageOutput(blob:Blob){const decoded=await decodePhoto(new File([blob],'preview.'+blob.type.split('/')[1],{type:blob.type}));try{const canvas=makeCanvas(decoded.width,decoded.height);context(canvas).drawImage(decoded.source,0,0);return canvas;}finally{decoded.close();}}

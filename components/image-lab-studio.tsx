@@ -40,6 +40,7 @@ type View = "original" | "preview" | "final" | "edit";
 type Color = { hex: string; rgb: string; alpha: number };
 const initial = (mode: ImageToolSlug): ImageSettings => ({
   ...defaultImageSettings,
+  ...(mode === "image-contact-sheet" ? { width: 400 } : {}),
   format: ["image-compressor", "png-to-jpg"].includes(mode)
     ? "jpeg"
     : mode === "image-to-webp"
@@ -266,7 +267,7 @@ export function ImageLabStudio({ mode }: { mode: ImageToolSlug }) {
     setView(area ? "edit" : "preview");
   }
   function removeFile(id: number) {
-    if (job.current) clearResults();
+    if (job.current || slug === "image-contact-sheet") clearResults();
     else {
       const keep = ready.current.filter((o) => o.fileId !== id);
       ready.current
@@ -327,7 +328,7 @@ export function ImageLabStudio({ mode }: { mode: ImageToolSlug }) {
           ...s,
           ...(!initialized.current
             ? {
-                width: slug === "image-contact-sheet" ? 400 : canvas.width,
+                ...(slug === "image-contact-sheet" ? {} : { width: canvas.width }),
                 height: canvas.height,
                 format: ["image-compressor", "png-to-jpg"].includes(slug)
                   ? "jpeg"
@@ -416,6 +417,7 @@ export function ImageLabStudio({ mode }: { mode: ImageToolSlug }) {
   useEffect(() => {
     let canceled = false,
       rendered: HTMLCanvasElement | undefined;
+    const previewJob = new AbortController();
     queueMicrotask(() => {
       if (!canceled) {
         setPreviewBusy(!!source);
@@ -436,6 +438,7 @@ export function ImageLabStudio({ mode }: { mode: ImageToolSlug }) {
             output = await contactSheet(
               files.map((x) => x.file),
               settings,
+              previewJob.signal,
             );
           else if (slug === "image-split-grid") rendered = renderImage(source, slug, settings);
           else if (
@@ -487,6 +490,7 @@ export function ImageLabStudio({ mode }: { mode: ImageToolSlug }) {
     }, 180);
     return () => {
       canceled = true;
+      previewJob.abort();
       clearTimeout(timer);
       if (rendered && rendered !== displayedPreview.current) rendered.width = 0;
     };

@@ -1629,11 +1629,11 @@ export const imageGuides: ImageGuide[] = [
     tools: ["image-contact-sheet"],
     kind: "Tool guide",
     intro:
-      "A contact sheet helps you review a set of photographs without opening each one separately. Photo Contact Sheet combines the selected files into one image, with optional filename labels. It is an overview, not a substitute for the full-resolution originals or a guarantee that small text will remain readable.",
+      "A contact sheet helps you review a set of photographs without opening each one separately. Photo Contact Sheet combines the selected files into one image, with file names, photo numbers or no captions. It is an overview, not a substitute for the full-resolution originals or a guarantee that small text will remain readable.",
     steps: [
       "Upload the photographs and add more files if needed.",
       "Use the file strip to put the images in the intended order.",
-      "Set Columns, Tile width and Background color; choose whether to show filenames.",
+      "Set Columns, Tile width and Background color. Under Captions, select File names, Photo numbers only or No captions.",
       "Inspect the complete Preview, create the sheet and check the downloaded image.",
     ],
     sections: [
@@ -1651,13 +1651,13 @@ export const imageGuides: ImageGuide[] = [
       },
       {
         title: "Prepare the shared overview deliberately",
-        text: "Choose Show filenames only when the labels help the recipient. Recheck spelling and private information in those names. Save the sheet with a useful descriptive filename and reopen it at the intended viewing size. If it is too crowded, use fewer columns, larger tiles within the limits, or split the input set into smaller sheets.",
+        text: "Choose File names only when they help the recipient. Choose Photo numbers only to preserve review order without printing the original names. This cannot hide details in the photos. Save the sheet with a useful descriptive filename and reopen it at the intended viewing size. If it is too crowded, use fewer columns, larger tiles within the limits, or split the input set into smaller sheets.",
       },
     ],
     example: {
       input: "Six photographs needing one labeled review image.",
       settings:
-        "Arrange their order, choose three columns and enable Show filenames.",
+        "Arrange their order, choose three columns and set Captions to File names.",
       expected:
         "The six images are presented in two rows. The actual sheet dimensions include the configured tile layout and any label area.",
     },

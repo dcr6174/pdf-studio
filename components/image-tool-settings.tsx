@@ -688,17 +688,23 @@ export function ImageToolSettings(p: Props) {
             {number("Columns", "columns", 1, 6)}
             {number("Tile width (px)", "width", 100, 1200)}
           </div>
-          <label className="iw-check">
-            <input
-              type="checkbox"
-              checked={s.labels !== false}
-              onChange={(e) => update({ labels: e.target.checked })}
-            />
-            Show filenames
+          <label>
+            Captions
+            <select
+              value={s.sheetLabels ?? "filenames"}
+              onChange={(e) => {
+                const mode = e.target.value;
+                if (mode === "filenames" || mode === "numbers" || mode === "none")
+                  update({ sheetLabels: mode });
+              }}
+            >
+              <option value="filenames">File names</option>
+              <option value="numbers">Photo numbers only</option>
+              <option value="none">No captions</option>
+            </select>
           </label>
           <p className="iw-hint">
-            Use the file strip to reorder photos. The preview shows the complete
-            sheet.
+            Photo numbers follow the order in the file strip and leave file names out of the exported sheet.
           </p>
         </>
       )}
