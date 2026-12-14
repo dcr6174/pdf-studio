@@ -1,6 +1,6 @@
 import {PDFDocument, rgb, type PDFFont, type PDFPage, type RGB} from 'pdf-lib';
 import fontkit from '@pdf-lib/fontkit';
-import {toneColors, type BusinessDoc, type DocBlock, type DocColumn, type DocRow, type DocTone} from './business-doc.ts';
+import {issuerInitials, toneColors, type BusinessDoc, type DocBlock, type DocColumn, type DocRow, type DocTone} from './business-doc.ts';
 
 /** A4 in points, drawn downwards from the top edge. */
 const W = 595;
@@ -24,7 +24,7 @@ function wash(color: RGB, amount: number) {
   return rgb(color.red + (1 - color.red) * amount, color.green + (1 - color.green) * amount, color.blue + (1 - color.blue) * amount);
 }
 
-export async function businessDocPDF(doc: BusinessDoc, design: {ink: string; logo?: string}, bytes: DocFontBytes) {
+export async function businessDocPDF(doc: BusinessDoc, design: {ink: string; logo?: string; initials?: boolean}, bytes: DocFontBytes) {
   const pdf = await PDFDocument.create();
   pdf.registerFontkit(fontkit);
   pdf.setTitle(doc.title + ' ' + (doc.meta[0]?.value ?? ''));
@@ -159,13 +159,14 @@ export async function businessDocPDF(doc: BusinessDoc, design: {ink: string; log
       /* a logo that cannot be embedded falls back to the initials tile */
     }
   }
-  if (!design.logo) {
+  const initials = issuerInitials(doc.issuer.name);
+  const showTile = Boolean(design.logo) || (design.initials !== false && Boolean(initials));
+  if (!design.logo && showTile) {
     roundRect(M + 14, M + 16, 44, 44, 10, white);
-    const initials = (doc.issuer.name || '·').split(/\s+/).filter(Boolean).slice(0, 2).map(word => word[0]).join('').toUpperCase() || '·';
     text(initials, M + 36, M + 28, {size: 15, weight: 'bold', color: accent, align: 'center'});
   }
-  const issuerLeft = M + 70;
-  const issuerWidth = CW - 70 - 190;
+  const issuerLeft = showTile ? M + 70 : M + 16;
+  const issuerWidth = CW - (issuerLeft - M) - 190;
   const nameLines = wrap(doc.issuer.name, issuerWidth, 14, 'bold').slice(0, 2);
   nameLines.forEach((line, index) => text(line, issuerLeft, M + 14 + index * 17, {size: 14, weight: 'bold', color: white}));
   const subTop = M + 16 + nameLines.length * 17;

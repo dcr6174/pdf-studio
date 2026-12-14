@@ -6,7 +6,7 @@ import {StudioGlyph} from '@/components/studio-glyph';
 import {BusinessDocSheet} from './business-doc-sheet';
 import {inks,readLogo} from './document-brand';
 import {downloadLocal} from '@/lib/download-local';
-import {docStrings,type BusinessDoc} from '@/lib/business-doc';
+import {docStrings,issuerInitials,type BusinessDoc} from '@/lib/business-doc';
 import {blankLine,businessDocuments,freshBusinessDraft,prepareBusinessDocument,sampleBusinessDraft,currencies,taxModes,type BusinessDraft,type BusinessLine,type BusinessSlug} from '@/lib/business-documents';
 import {blankRentReceipt,prepareRentReceipt,rentCurrencies,rentSample,type RentDraft} from '@/lib/rent-receipt';
 import {emptySalarySlip,payCurrencies,prepareSalarySlip,salarySample,type PayDraft} from '@/lib/salary-slip';
@@ -32,6 +32,7 @@ type State=
  |{kind:'salary';draft:PayDraft}
  |{kind:'expense';draft:ExpenseDraft};
 
+const previewSourceName=(state:State)=>state.kind==='business'?state.draft.sender:state.kind==='rent'?state.draft.landlord:state.kind==='salary'?state.draft.employer:state.draft.preparedBy;
 const isBusiness=(slug:BusinessToolSlug):slug is BusinessSlug=>businessDocuments.some(item=>item.slug===slug);
 
 function initialState(slug:BusinessToolSlug):State{
@@ -53,7 +54,7 @@ function build(state:State,sample:boolean):{doc:BusinessDoc;total:string|null}{
  const prepared=prepareExpenseReport(state.draft,sample);return {doc:prepared.doc,total:prepared.formattedTotal};
 }
 
-export type Design={ink:string;logo?:string};
+export type Design={ink:string;logo?:string;initials?:boolean};
 const initialDesign:Design={ink:inks.Iris};
 
 export function BusinessDocWorkspace({slug}:{slug:BusinessToolSlug}){
@@ -70,6 +71,7 @@ export function BusinessDocWorkspace({slug}:{slug:BusinessToolSlug}){
  const editor=useRef<HTMLFormElement>(null);
  const previewRef=useRef<HTMLElement>(null);
 
+ const initialsAvailable=issuerInitials(previewSourceName(state))!=='';
  const preview=useMemo(()=>{try{return build(state,sample);}catch{return null;}},[state,sample]);
  const hint=useMemo(()=>{try{build(state,sample);return '';}catch(cause){return cause instanceof Error?cause.message:'';}},[state,sample]);
 
@@ -140,7 +142,12 @@ export function BusinessDocWorkspace({slug}:{slug:BusinessToolSlug}){
        try{setDesign({...design,logo:await readLogo(file)});setNotice('');}catch{setError('Choose a readable PNG or JPEG logo up to 3 MB.');}
       }}/>
       <button type="button" className="biz-button" disabled={busy} onClick={()=>logoInput.current?.click()}>{design.logo?'Change logo':'Add logo'}</button>
-      {design.logo&&<button type="button" className="biz-button" disabled={busy} aria-label="Remove logo" onClick={()=>setDesign({ink:design.ink})}><Trash2 size={16}/></button>}
+      {design.logo&&<button type="button" className="biz-button" disabled={busy} aria-label="Remove logo" onClick={()=>setDesign({ink:design.ink,initials:design.initials})}><Trash2 size={16}/></button>}
+      <button type="button" className="biz-button biz-toggle" disabled={busy||Boolean(design.logo)||!initialsAvailable} aria-pressed={design.initials!==false}
+       title={design.logo?'A logo replaces the initials tile':!initialsAvailable?'Enter a business name with at least two words to show initials':undefined}
+       onClick={()=>setDesign({...design,initials:design.initials===false})}>
+       {design.initials!==false?<Check size={16}/>:<span className="biz-toggle-off" aria-hidden="true"/>}Show initials
+      </button>
       <div role="group" aria-label="Document accent colour">
        {Object.entries(inks).map(([name,ink])=><button type="button" key={name} aria-label={name} title={name} aria-pressed={ink===design.ink}
         style={{'--swatch':ink} as CSSProperties} disabled={busy} onClick={()=>setDesign({...design,ink})}>{ink===design.ink&&<Check size={16}/>}</button>)}
@@ -152,7 +159,7 @@ export function BusinessDocWorkspace({slug}:{slug:BusinessToolSlug}){
    <aside className="biz-maker-side" aria-label="Document preview and export">
     <section className="biz-preview" aria-labelledby="doc-preview" ref={previewRef} tabIndex={-1}>
      <div className="biz-preview-head"><h2 id="doc-preview">Live preview</h2>{preview?.total&&<strong>{preview.total}</strong>}</div>
-     {preview?<div className="doc-stage"><BusinessDocSheet doc={preview.doc} ink={design.ink} logo={design.logo}/></div>:
+     {preview?<div className="doc-stage"><BusinessDocSheet doc={preview.doc} ink={design.ink} logo={design.logo} initials={design.initials}/></div>:
       <div className="biz-preview-empty"><FileText size={27} aria-hidden="true"/><h3>Your document appears here</h3><p>{hint||'Fill in the required details or choose Try sample to see the layout.'}</p></div>}
     </section>
     <div className="biz-maker-export">
