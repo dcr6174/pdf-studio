@@ -4,7 +4,7 @@ import {resolve} from 'node:path';
 import {build} from 'vite';
 import {renderToStaticMarkup} from 'react-dom/server';
 import {createElement} from 'react';
-await build({configFile:false,logLevel:'error',resolve:{alias:{'@':resolve('.')}},build:{ssr:'app/page.tsx',outDir:'.home-check',emptyOutDir:true,rollupOptions:{output:{entryFileNames:'page.mjs'}}}});
+await build({configFile:false,publicDir:false,logLevel:'error',resolve:{alias:{'@':resolve('.')}},build:{ssr:true,outDir:'.home-check',emptyOutDir:true,rollupOptions:{input:{page:'app/page.tsx',directory:'app/sitemap/page.tsx'},output:{entryFileNames:'[name].mjs'}}}});
 const {default:Home}=await import('../.home-check/page.mjs');
 const html=renderToStaticMarkup(createElement(Home));
 assert.equal((html.match(/<h1\b/g)||[]).length,1,'exactly one H1');
@@ -12,8 +12,15 @@ assert.ok(html.replace(/<[^>]+>/g,'').includes('Make more of your files.'),'hero
 assert.ok(html.includes('Choose a file'),'universal file intake is available');
 assert.ok(!/buddy/i.test(html),'no buddy mascot on the homepage');
 assert.ok(!/arcade/i.test(html),'no games on the homepage');
-for(const href of ['/tools/merge-pdf','/tools/compress-pdf','/lab/image-resizer','/utilities/json-formatter','/media/video-to-gif','/planning/weighted-grade']) {
+// The first twelve links are server-rendered. The remainder are behind Show more tools.
+for(const href of ['/tools/edit-pdf-text','/tools/merge-pdf','/tools/compress-pdf','/convert','/tools/pdf-to-word','/read','/tools/add-text-and-images','/tools/sign-pdf','/tools/images-to-pdf','/lab/image-resizer','/tools/split-pdf','/utilities/json-formatter']) {
  assert.ok(html.includes('href="'+href+'"'),'featured tool is crawlable: '+href);
+}
+assert.ok(html.includes('Show more tools') && html.includes('href="/sitemap"'));
+const {default:Directory}=await import('../.home-check/directory.mjs');
+const directory=renderToStaticMarkup(createElement(Directory));
+for(const href of ['/media/video-to-gif','/planning/weighted-grade','/convert','/utilities/regex-tester','/utilities/json-to-go']) {
+ assert.ok(directory.includes('href="'+href+'"'),'tool is crawlable from the complete directory: '+href);
 }
 assert.ok(html.includes('href="/tools"'),'full directory is linked');
 assert.ok(html.includes('href="/guides"'),'guide hub remains linked');

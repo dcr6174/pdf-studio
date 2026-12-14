@@ -4,7 +4,7 @@ import { detectPhoto } from './photo-formats';
 import { hint, limits, type Source } from './formats';
 import { readZipManifest } from '../zip-manifest-compare';
 
-import { imageSize, csvHeading } from './probe';
+import { checkSize, imageSize, csvHeading } from './probe';
 
 export type Details = { track?: Track; dimensions?: string; header?: string; separator?: string };
 const MiB = 1024 ** 2;
@@ -24,8 +24,35 @@ export async function inspect(file: File, details: Details = {}): Promise<Source
     type = 'webp';
   } else if (ascii(0, 4) === 'RIFF' && ascii(8, 4) === 'WAVE') type = 'wav';
   else if (photo) type = photo;
+  else if (ascii(0, 4) === 'RIFF' && ascii(8, 4) === 'AVI ') type = 'avi';
+  else if (ascii(0, 3) === 'FLV') type = 'flv';
+  else if (ascii(0, 4) === 'OggS') type = 'ogg';
+  else if (ascii(0, 4) === 'fLaC') type = 'flac';
+  else if (b[0] === 255 && (b[1] & 0xf6) === 0xf0) type = 'aac';
+  else if (
+    ascii(4, 4) === 'ftyp' &&
+    /^(heic|heix|mif1)$/.test(ascii(8, 4)) &&
+    !/avif|avis/.test(ascii(8, 48))
+  ) {
+    const head = await file.slice(0, 1024 * 1024).arrayBuffer();
+    const view = new DataView(head);
+    let verified = false;
+    for (let i = 4; i + 16 <= head.byteLength; i++) {
+      if (view.getUint32(i) !== 0x69737065 || view.getUint32(i - 4) !== 20) continue;
+      checkSize(view.getUint32(i + 8), view.getUint32(i + 12));
+      verified = true;
+    }
+    if (!verified) throw Error('Missing HEIF dimensions. Choose an original, uncorrupted still image.');
+    type = 'heic';
+  } else if (ascii(4, 4) === 'ftyp' && ascii(8, 4) === 'qt  ') type = 'mov';
+  else if (
+    ascii(4, 4) === 'ftyp' &&
+    (ascii(8, 4) === 'M4A ' || (ext === 'm4a' && /isom|mp4[12]/.test(ascii(8, 4))))
+  )
+    type = 'm4a';
   else if (ascii(4, 4) === 'ftyp' && !/avif|heic|mif1|heix|avis|M4A /.test(ascii(8, 4))) type = 'mp4';
   else if (ascii(0, 4) === '\x1aE\xdf\xa3' && ascii(0, 128).includes('webm')) type = 'webm';
+  else if (ascii(0, 4) === '\x1aE\xdf\xa3' && ascii(0, 128).includes('matroska')) type = 'mkv';
   else if (ext === 'xls' && ascii(0, 8) === '\xd0\xcf\x11\xe0\xa1\xb1\x1a\xe1') type = 'xls';
   else if (
     ext === 'dbf' &&

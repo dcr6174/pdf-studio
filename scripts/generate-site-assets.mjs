@@ -162,6 +162,8 @@ pages.push({path:'/lab',content:await Promise.all(['app/lab/page.tsx','component
 pages.push({path:'/lab/image-studio',content:await Promise.all(['app/lab/image-studio/page.tsx','app/lab/image-studio/image-studio.css','lib/image-tools.ts'].map(file=>readFile(new URL(file,root),'utf8'))).then(parts=>parts.join(''))});
 pages.push({path:'/lab/creative-studio',content:(await readFile(new URL('app/lab/creative-studio/page.tsx',root),'utf8'))+(await readFile(new URL('components/creative-directory.tsx',root),'utf8'))+(await readFile(new URL('lib/lab-studios.ts',root),'utf8'))});
 pages.push({path:'/utilities',content:everydaySource+fileSource+(await readFile(new URL('app/utilities/page.tsx',root),'utf8'))});
+const {workshopTools}=await import(asModule(await readFile(new URL('lib/workshop-catalog.ts',root),'utf8')));
+pages.push(...workshopTools.map(t=>({path:'/utilities/'+t.slug,content:JSON.stringify(t)})));
 pages.push(...everydayTools.map(t=>({path:'/utilities/'+t.slug,content:JSON.stringify(t)+t.run.toString()})));
 const {csvPseudonymizerGuides}=await import(asModule(await readFile(new URL('lib/csv-pseudonymizer-guides.ts',root),'utf8')));
 const {jpegExifGuides}=await import(asModule(await readFile(new URL('lib/jpeg-exif-guides.ts',root),'utf8')));

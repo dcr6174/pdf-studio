@@ -113,9 +113,9 @@ def check_workspaces(page):
             button('Download PDF').click()
         pdf = event.value.path()
         words = subprocess.check_output(['pdftotext', str(pdf), '-'], text=True)
-        assert page.locator('.studio-document h3').inner_text() in words
+        assert page.locator('.doc-stage .doc-kind').inner_text() in words
         if slug != 'packing-slip':
-            assert page.locator('.document-summary strong').inner_text() in ' '.join(words.split()), slug
+            assert page.locator('.biz-preview-head strong').inner_text() in ' '.join(words.split()), slug
         else:
             assert 'INR' not in words
         assert 'image' in subprocess.check_output(['pdfimages', '-list', str(pdf)], text=True)

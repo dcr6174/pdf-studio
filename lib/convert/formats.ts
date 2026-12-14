@@ -27,10 +27,19 @@ export const formats = {
   ],
   txt: ['Documents', 'Plain text', 'text/plain'],
   ...imageFormats,
+  heic: ['Images', 'HEIC / HEIF photo', 'image/heic'],
   ...captionFormats,
   ...tableFormats,
   mp4: ['Video', 'MP4 video', 'video/mp4'],
   webm: ['Video', 'WebM video', 'video/webm'],
+  mov: ['Video', 'QuickTime video', 'video/quicktime'],
+  mkv: ['Video', 'Matroska video', 'video/x-matroska'],
+  avi: ['Video', 'AVI video', 'video/x-msvideo'],
+  flv: ['Video', 'Flash video', 'video/x-flv'],
+  m4a: ['Audio', 'M4A · AAC', 'audio/mp4'],
+  aac: ['Audio', 'AAC audio', 'audio/aac'],
+  ogg: ['Audio', 'Ogg · Vorbis', 'audio/ogg'],
+  flac: ['Audio', 'FLAC audio', 'audio/flac'],
   mp3: ['Audio', 'MP3 audio', 'audio/mpeg'],
   wav: ['Audio', 'Wave audio', 'audio/wav'],
 } as const;
@@ -50,17 +59,31 @@ const photoRoutes = Object.fromEntries(
     return [source, [...preferred, ...writers.filter((t) => t !== source && !preferred.includes(t))]];
   }),
 ) as Record<Photo, Format[]>;
+const audio = ['mp3', 'wav', 'm4a', 'ogg', 'flac'] as const;
+const video = ['mp4', 'webm', 'mov', 'mkv', 'avi', 'flv', ...audio] as const;
+export function transcodes(to: Format) {
+  return ['Video', 'Audio'].includes(formats[to][0]);
+}
 export const routes = {
   pdf: ['docx', 'png', 'jpg', 'txt'],
   docx: ['pdf', 'txt'],
   txt: ['pdf'],
   ...photoRoutes,
+  heic: ['jpg', 'png', 'webp'],
   ...captionRoutes,
   ...tableRoutes,
-  mp4: ['pdf', 'gif', 'png'],
-  webm: ['pdf', 'gif', 'png'],
-  mp3: ['wav', 'png'],
-  wav: ['png'],
+  mp4: ['pdf', 'gif', 'png', ...video],
+  webm: ['pdf', 'gif', 'png', ...video],
+  mov: [...video],
+  mkv: [...video],
+  avi: [...video],
+  flv: [...video],
+  mp3: ['wav', 'png', 'mp3', 'm4a', 'ogg', 'flac'],
+  wav: ['png', ...audio],
+  m4a: [...audio],
+  aac: [...audio],
+  ogg: [...audio],
+  flac: [...audio],
 } satisfies Partial<Record<Format, Format[]>>;
 export type Source = keyof typeof routes;
 export const sources = Object.keys(routes) as Source[];
@@ -72,18 +95,27 @@ export const isSource = (s: string): s is Source => Object.hasOwn(routes, s);
 export const destinations = (s: Source): Format[] =>
   routes[s].filter((t) => !disabled.some((pair) => pair === s + '->' + t));
 export const targets = [...new Set<Format>(sources.flatMap(destinations))];
-export const routeCount = sources.flatMap(destinations).length;
+export const routeCount = sources.flatMap((s) => destinations(s).filter((t) => t !== s)).length;
 export const matches = (a: string, b: string) => isSource(a) && destinations(a).some((x) => x === b);
 export const limits: Record<Source, number> = {
   ...captionLimits,
   pdf: 64,
   docx: 16,
   txt: 1,
+  heic: 20,
   ...(Object.fromEntries(photos.map((p) => [p, basic(p) ? 32 : 16])) as Record<Photo, number>),
   ...tableLimits,
   mp4: 64,
   webm: 64,
-  mp3: 8,
+  mp3: 32,
+  mov: 64,
+  mkv: 64,
+  avi: 64,
+  flv: 64,
+  m4a: 32,
+  aac: 32,
+  ogg: 32,
+  flac: 32,
   wav: 32,
 };
 
@@ -116,11 +148,19 @@ export function hint(file: Pick<File, 'name' | 'type'>, scope: 'home' | 'convert
       : homeSources.find((id) => formats[id][2] === file.type);
   }
   if (Object.hasOwn(tableAliases, ext)) return tableAliases[ext];
+  if (ext === 'heif') return 'heic';
   if (Object.hasOwn(captionAliases, ext)) return captionAliases[ext];
   const key = Object.hasOwn(aliases, ext) ? aliases[ext] : ext;
   return isSource(key) ? key : sources.find((f) => formats[f][2] === file.type);
 }
 export type Settings = {
+  start: number;
+  end: number;
+  crf: number;
+  mute: boolean;
+  bitrate: number;
+  audioTrack: number;
+  targetMiB: number;
   quality: number;
   matte: string;
   pages: string;
@@ -147,6 +187,13 @@ export type Settings = {
   singleFrame: boolean;
 };
 export const defaults: Settings = {
+  start: 0,
+  end: 0,
+  crf: 23,
+  mute: false,
+  bitrate: 160,
+  audioTrack: 1,
+  targetMiB: 0,
   quality: 88,
   matte: '#ffffff',
   pages: '',
@@ -174,6 +221,17 @@ export const defaults: Settings = {
 };
 
 export function explanation(from: Source, to: Format) {
+  if (from === 'heic')
+    return 'First photo only. Exports an 8-bit still without EXIF, location, HDR or depth information.';
+  if (transcodes(to)) {
+    const action =
+      formats[to][0] === 'Video'
+        ? 'Video with sound when present. Up to 5 minutes.'
+        : (formats[from][0] === 'Video' ? 'Extract one audio track. ' : '') +
+          (to === 'wav' ? '16-bit PCM. ' : to === 'flac' ? 'Lossless encoding. ' : 'Lossy audio. ') +
+          'Up to 30 minutes.';
+    return action + ' Local encoder · 10 MB on first use. Metadata removed.';
+  }
   if (isCaption(from)) {
     const limits =
       to === 'lrc'
@@ -232,8 +290,8 @@ export function explanation(from: Source, to: Format) {
       : to === 'gif'
         ? 'Silent loop. The clip ends at the end of your video if it is shorter.'
         : 'Save one frame at a chosen time.';
-  if (from === 'mp3' || from === 'wav')
-    return to === 'wav'
+  if (audio.includes(from as (typeof audio)[number]) || from === 'aac')
+    return (audio as readonly string[]).includes(to)
       ? '16-bit audio at 44.1 kHz. Up to 3 minutes.'
       : 'Waveform image of each channel. Up to 3 minutes.';
   if (isTable(from)) return tableInfo(from, to);

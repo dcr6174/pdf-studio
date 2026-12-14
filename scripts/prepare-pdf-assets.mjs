@@ -36,3 +36,4 @@ const output=new URL('public/vendor/convert/magick-0.0.47/',root);
 await mkdir(output,{recursive:true});
 for(const name of ['NOTICE','LICENSE'])await cp(new URL(name,codec),new URL(name+'.txt',output));
 await cp(new URL('dist/x86/magick.wasm',codec),new URL('magick.wasm',output));
+await import('./prepare-transcode.mjs');

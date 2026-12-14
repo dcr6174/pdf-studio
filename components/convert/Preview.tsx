@@ -3,8 +3,9 @@ import type { Result } from '@/lib/convert/engine';
 import type { Format } from '@/lib/convert/formats';
 
 function Media({ blob }: { blob: Blob }) {
+  const [unsupported, setUnsupported] = useState(false);
   const bind = useCallback(
-    (node: HTMLImageElement | HTMLAudioElement | null) => {
+    (node: HTMLImageElement | HTMLAudioElement | HTMLVideoElement | null) => {
       if (!node) return;
       const url = URL.createObjectURL(blob);
       node.src = url;
@@ -15,11 +16,32 @@ function Media({ blob }: { blob: Blob }) {
     },
     [blob],
   );
+  if (unsupported)
+    return <small>Preview unavailable in this browser. Download and open in a compatible app.</small>;
+  if (blob.type.startsWith('video/'))
+    return (
+      <video
+        playsInline
+        controls
+        preload="metadata"
+        onError={() => setUnsupported(true)}
+        ref={bind}
+        aria-label="Converted video"
+      />
+    );
   if (blob.type.startsWith('audio/'))
-    return <audio controls preload="metadata" ref={bind} aria-label="Converted audio" />;
+    return (
+      <audio
+        onError={() => setUnsupported(true)}
+        controls
+        preload="metadata"
+        ref={bind}
+        aria-label="Converted audio"
+      />
+    );
   // Local output must stay in this tab and cannot use a remote image optimizer.
   // eslint-disable-next-line @next/next/no-img-element
-  return <img ref={bind} alt="Converted image" loading="lazy" />;
+  return <img onError={() => setUnsupported(true)} ref={bind} alt="Converted image" loading="lazy" />;
 }
 
 function Page({ blob }: { blob: Blob }) {
@@ -124,7 +146,9 @@ export function Preview({ result, format }: { result: Result; format: Format }) 
         </>
       ) : format === 'pdf' ? (
         <Page blob={blob} />
-      ) : blob.type.startsWith('image/') || format === 'wav' ? (
+      ) : blob.type.startsWith('image/') ||
+        blob.type.startsWith('audio/') ||
+        blob.type.startsWith('video/') ? (
         <Media blob={blob} />
       ) : (
         <Excerpt blob={blob} word={format === 'docx'} />

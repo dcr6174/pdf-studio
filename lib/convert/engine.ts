@@ -1,12 +1,13 @@
 import photoWorkerUrl from './photo.worker.ts?worker&url';
 import { usesImageCodec } from './photo-formats';
+import heicWorkerUrl from './heic.worker.ts?worker&url';
 import imageWorkerUrl from './image.worker.ts?worker&url';
 import { execute } from './worker-task';
 import { rasterize, type Raster } from './raster';
 import { checkSize } from './probe';
 import { readZipManifest } from '../zip-manifest-compare';
 import tableWorkerUrl from './data.worker.ts?worker&url';
-import { formats, matches, type Format, type Source, type Settings } from './formats';
+import { formats, matches, transcodes, type Format, type Source, type Settings } from './formats';
 import { exportFilename } from '../export-filename';
 
 export type Result = { blob: Blob; name: string; note?: string; preview?: string[][] | Blob };
@@ -69,7 +70,15 @@ async function bitmap(file: Blob) {
 async function photo(task: Task): Promise<Payload> {
   const { file, to, options, signal, progress } = task;
   let raster: Raster | undefined;
-  if (
+  if (task.from === 'heic') {
+    if (
+      typeof OffscreenCanvas === 'undefined' ||
+      typeof Worker === 'undefined' ||
+      typeof createImageBitmap !== 'function'
+    )
+      throw Error('HEIC needs a browser with offscreen image decoding. Update your browser and retry.');
+    raster = await execute<Raster>(heicWorkerUrl, task);
+  } else if (
     typeof OffscreenCanvas !== 'undefined' &&
     typeof createImageBitmap === 'function' &&
     typeof Worker !== 'undefined'
@@ -253,25 +262,27 @@ export async function convert(task: Task): Promise<Result> {
   signal.throwIfAborted();
   if (!matches(from, to)) throw Error('Choose another destination for this file.');
   let payload: Payload;
-  switch (formats[from][0]) {
-    case 'Images':
-      payload = usesImageCodec(from, to) ? await execute<Payload>(photoWorkerUrl, task) : await photo(task);
-      break;
-    case 'Documents':
-      payload = from === 'pdf' ? await pdfOutput(task) : await documentOutput(task);
-      break;
-    case 'Captions': {
-      const { convertCaptions } = await import('./captions');
-      signal.throwIfAborted();
-      payload = convertCaptions(await file.text(), from, to, task.options);
-      break;
+  if (transcodes(to)) payload = await (await import('./transcode')).transcode(task);
+  else
+    switch (formats[from][0]) {
+      case 'Images':
+        payload = usesImageCodec(from, to) ? await execute<Payload>(photoWorkerUrl, task) : await photo(task);
+        break;
+      case 'Documents':
+        payload = from === 'pdf' ? await pdfOutput(task) : await documentOutput(task);
+        break;
+      case 'Captions': {
+        const { convertCaptions } = await import('./captions');
+        signal.throwIfAborted();
+        payload = convertCaptions(await file.text(), from, to, task.options);
+        break;
+      }
+      case 'Data':
+        payload = await execute<Payload>(tableWorkerUrl, task);
+        break;
+      default:
+        payload = await (await import('./media')).mediaOutput(task);
     }
-    case 'Data':
-      payload = await execute<Payload>(tableWorkerUrl, task);
-      break;
-    default:
-      payload = await (await import('./media')).mediaOutput(task);
-  }
   signal.throwIfAborted();
   const { blob, note, zip } = payload;
   if (!blob?.size) throw Error('No output was created. Try another file.');

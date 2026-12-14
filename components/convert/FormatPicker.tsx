@@ -45,9 +45,18 @@ const intents: Partial<Record<Format, string>> = {
   xlsx: 'spreadsheet table',
   json: 'data export',
   gif: 'loop animation',
-  wav: 'uncompressed audio',
+  wav: 'uncompressed audio pcm extract',
+  mp3: 'music extract audio trim',
+  m4a: 'audio aac music',
+  mp4: 'video sound compress resize trim mute',
+  webm: 'video sound compress resize trim mute',
+  heic: 'heif phone photo iphone',
+  tiff: 'tif lossless photo',
+  bmp: 'bitmap windows',
 };
 function intent(format: Format, source?: Source) {
+  if (source === format)
+    return formats[format][0] === 'Video' ? 'Trim, resize or compress' : 'Trim or re-encode';
   if (source === 'mp4' || source === 'webm') {
     if (format === 'pdf') return 'Storyboard with timestamps';
     if (format === 'png') return 'Capture a video frame';

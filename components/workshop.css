@@ -1,0 +1,268 @@
+.workshop {
+  --wk-color: var(--theme-accent, var(--primary));
+  --wk-tint: color-mix(in srgb, var(--wk-color) 6%, var(--card));
+  width: min(1120px, 100%);
+  margin: 22px auto 70px;
+  color: var(--foreground);
+  font:
+    500 15px/1.5 'DM Sans Variable',
+    sans-serif;
+}
+.workshop * {
+  box-sizing: border-box;
+  min-width: 0;
+}
+.workshop nav,
+.workshop header,
+.workshop header span,
+.wk-bar,
+.wk-tools,
+.wk-foot,
+.workshop button,
+.wk-tools label {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+}
+.workshop nav {
+  font-size: 14px;
+  color: var(--muted);
+  margin-bottom: 24px;
+}
+.workshop nav a {
+  color: inherit;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.workshop header {
+  justify-content: space-between;
+  flex-wrap: wrap;
+  margin-bottom: 22px;
+}
+.workshop header h1 {
+  font:
+    730 clamp(28px, 4vw, 43px)/1.1 'DM Sans Variable',
+    sans-serif;
+  letter-spacing: -0.04em;
+  margin: 0 0 7px;
+  overflow-wrap: anywhere;
+}
+.workshop p {
+  margin: 5px 0;
+  font-size: 15px;
+  color: var(--muted);
+}
+.workshop header span {
+  font-size: 13px;
+  gap: 6px;
+  color: var(--muted);
+}
+.wk-frame {
+  border: 1px solid var(--border);
+  background: var(--card);
+  border-radius: 22px;
+  box-shadow: 0 12px 38px #15173109;
+  overflow: clip;
+}
+.wk-tools {
+  flex-wrap: wrap;
+  background: var(--wk-tint);
+  padding: 15px 18px;
+}
+.wk-tools label,
+.wk-editor label {
+  font-size: 14px;
+  font-weight: 650;
+}
+.workshop :is(select, input, button) {
+  font: inherit;
+  color: inherit;
+  min-height: 44px;
+  border: 1px solid var(--border);
+  background: var(--card);
+  padding: 7px 11px;
+  border-radius: 10px;
+  max-width: 100%;
+}
+.workshop :is(select, input) {
+  font-size: 16px;
+}
+.workshop input.wk-flags {
+  width: 76px;
+}
+.workshop button {
+  min-width: 44px;
+  justify-content: center;
+  color: var(--foreground);
+  border-color: transparent;
+  font-weight: 650;
+  font-size: 14px;
+  cursor: pointer;
+  gap: 6px;
+  padding-inline: 9px;
+}
+.workshop button:hover:not(:disabled):not(.wk-run) {
+  background: var(--wk-tint);
+  border-color: var(--border);
+}
+.workshop button:disabled {
+  cursor: default;
+  opacity: 0.45;
+}
+.workshop :is(button, input, textarea, select, pre):focus-visible {
+  outline: 2px solid var(--wk-color);
+  outline-offset: -3px;
+}
+.wk-panels {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+.wk-panels section {
+  border-top: 1px solid var(--border);
+}
+.wk-panels section + section {
+  border-left: 1px solid var(--border);
+}
+.wk-bar,
+.wk-foot {
+  padding: 8px 14px;
+  min-height: 62px;
+  border-bottom: 1px solid var(--border);
+  gap: 5px;
+  font-size: 14px;
+}
+.wk-bar strong {
+  margin-right: auto;
+  overflow-wrap: anywhere;
+}
+.wk-foot {
+  border-bottom: 0;
+  border-top: 1px solid var(--border);
+  font-size: 13px;
+  color: var(--muted);
+}
+.wk-foot button.wk-run {
+  background: var(--wk-color);
+  color: var(--primary-foreground, #fff);
+  padding: 0 24px;
+  margin-left: auto;
+}
+.wk-editor,
+.wk-result,
+.wk-empty {
+  height: clamp(280px, 43vh, 480px);
+  display: flex;
+  overflow: hidden;
+}
+.wk-editor label {
+  display: grid;
+  gap: 10px;
+  align-self: center;
+  margin: auto;
+  max-width: 90%;
+}
+.wk-editor pre,
+.wk-editor textarea,
+.workshop .wk-result {
+  background: transparent;
+  color: var(--foreground);
+  padding: 17px 15px;
+  font:
+    14px/23px ui-monospace,
+    SFMono-Regular,
+    Consolas,
+    monospace;
+  margin: 0;
+  tab-size: 2;
+  border: 0;
+  border-radius: 0;
+  white-space: pre;
+  text-align: left;
+}
+.wk-editor textarea,
+.workshop .wk-result {
+  display: block;
+  resize: none;
+  width: 100%;
+  height: 100%;
+  overflow: auto;
+}
+.workshop .wk-result {
+  height: clamp(280px, 43vh, 480px);
+}
+.wk-editor pre {
+  min-width: 42px;
+  text-align: right;
+  user-select: none;
+  background: var(--wk-tint);
+  color: var(--muted);
+  overflow: hidden;
+}
+.wk-empty {
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  padding: 22px;
+  text-align: center;
+}
+.wk-empty svg {
+  color: var(--wk-color);
+}
+.wk-empty span {
+  max-width: 36ch;
+  color: var(--muted);
+  font-size: 14px;
+}
+.workshop .wk-error {
+  color: var(--destructive, #c13742);
+  padding: 10px 18px;
+  overflow-wrap: anywhere;
+}
+@media (max-width: 760px) {
+  .wk-panels {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .wk-panels section + section {
+    border-left: none;
+  }
+  .wk-tools label {
+    width: 100%;
+    justify-content: space-between;
+  }
+  .wk-tools label :is(input:not([type='checkbox']), select) {
+    max-width: 76%;
+  }
+  .wk-editor,
+  .workshop .wk-result {
+    height: 230px;
+  }
+  .wk-empty {
+    height: auto;
+    min-height: 160px;
+  }
+  .wk-editor textarea {
+    font-size: 16px;
+  }
+  .wk-editor pre {
+    padding-inline: 7px;
+    min-width: 32px;
+  }
+  .wk-bar,
+  .wk-foot {
+    padding: 6px 10px;
+    gap: 1px;
+  }
+  .wk-frame {
+    border-radius: 17px;
+  }
+  .wk-bar strong {
+    font-size: 13px;
+  }
+  .wk-bar button {
+    padding-inline: 5px;
+  }
+  .workshop header {
+    margin-bottom: 14px;
+  }
+}

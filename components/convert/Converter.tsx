@@ -28,6 +28,7 @@ import {
   targets as allTargets,
   routeCount as registeredCount,
   explanation,
+  transcodes,
   type Format,
   type Source,
   type Settings,
@@ -35,6 +36,7 @@ import {
 } from '@/lib/convert/formats';
 import { usesImageCodec, isStack } from '@/lib/convert/photo-formats';
 import { Explorer, Suggestions } from './Explorer';
+import { ClipControls } from './ClipControls';
 import { Preview } from './Preview';
 import { NextTools } from './NextTools';
 import { inspect, type Details } from '@/lib/convert/inspect';
@@ -63,7 +65,10 @@ const presets: [Source, Format][] = [
   ['pdf', 'docx'],
   ['jpg', 'pdf'],
   ['png', 'webp'],
+  ['webm', 'mp4'],
   ['mp4', 'gif'],
+  ['heic', 'jpg'],
+  ['wav', 'mp3'],
   ['csv', 'xlsx'],
   ['mp3', 'wav'],
 ];
@@ -122,7 +127,9 @@ export function Converter() {
     [webp],
   );
   const targets = allTargets.filter((t) => webp || t !== 'webp');
-  const routeCount = webp ? registeredCount : sources.flatMap(destinations).length;
+  const routeCount = webp
+    ? registeredCount
+    : sources.flatMap((s) => destinations(s).filter((t) => t !== s)).length;
   const [source, setSource] = useState<Source>();
   const [target, setTarget] = useState<Format>();
   const [menu, setMenu] = useState<Menu>();
@@ -593,6 +600,17 @@ export function Converter() {
                           <SlidersHorizontal size={14} />
                           Settings
                         </legend>
+                        {transcodes(j.to) && (
+                          <ClipControls
+                            file={j.file}
+                            from={j.from}
+                            to={j.to}
+                            options={j.options}
+                            change={(changes) =>
+                              update(j.id, { options: { ...j.options, ...changes }, error: undefined })
+                            }
+                          />
+                        )}
                         <SettingsPanel
                           track={j.details?.track}
                           header={j.details?.header}
