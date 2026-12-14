@@ -126,21 +126,36 @@ const {fileTools}=await import(asModule(fileSource
 const {creativeTools}=await import(asModule((await readFile(new URL('lib/lab-studios.ts',root),'utf8')).replace('"./image-tools"',JSON.stringify(imageToolsModule))));
 const {comparisons}=await import(asModule(await readFile(new URL('lib/comparisons.ts',root),'utf8')));
 GlobalFonts.registerFromPath(new URL('public/fonts/NotoSans-Regular.ttf',root).pathname,'Studio Sans');
-const logo=await loadImage(new URL('public/brand/pdf-studio-logo-v7.png',root).pathname);
+// Share cards must show the mark that is live in the site header (mark-v11), not the retired v7 gradient P.
+const logo=await loadImage(new URL('public/brand/app-512-v10.png',root).pathname);
 await mkdir(new URL('public/social/',root),{recursive:true});
-const colors={'Pages':'#5B3DF5','Edit & sign':'#ac482c','Convert':'#116e60','Privacy':'#345caa'};
-for(const page of [{slug:'home',title:'Free PDF tools',intro:'Edit, merge, compress and sign. No account needed.',group:'Pages'},...seoPages,...conversionGuides.map(g=>({...g,group:'Export guide'}))]){
- const canvas=createCanvas(1200,630),c=canvas.getContext('2d');
- c.fillStyle='#f7f8fc';c.fillRect(0,0,1200,630);c.fillStyle=colors[page.group]??'#5B3DF5';c.fillRect(0,0,18,630);
+const colors={'Pages':'#5B3DF5','Edit & sign':'#ac482c','Convert':'#116e60','Privacy':'#345caa','Images':'#116e60'};
+const wrap=(c,text,max)=>{const lines=[];let line='';for(const word of text.split(' ')){const next=line?line+' '+word:word;if(c.measureText(next).width>max&&line){lines.push(line);line=word;}else line=next;}if(line)lines.push(line);return lines;};
+const writeCard=async(page,draw)=>{const canvas=createCanvas(1200,630),c=canvas.getContext('2d');c.fillStyle='#f7f8fc';c.fillRect(0,0,1200,630);c.fillStyle=colors[page.group]??'#5B3DF5';c.fillRect(0,0,18,630);draw(c);await writeFile(new URL('public/social/'+page.slug+'.png',root),canvas.toBuffer('image/png'));};
+const drawPage=page=>c=>{
  c.drawImage(logo,68,62,72,72);c.fillStyle='#25243b';c.font='32px "Studio Sans"';c.fillText('PDF Studio',160,111);
  c.fillStyle=colors[page.group]??'#5B3DF5';c.font='24px "Studio Sans"';c.fillText(page.group+(page.group==='Export guide'?'':' · Free online'),72,202);
- c.fillStyle='#25243b';c.font='56px "Studio Sans"';
- const lines=[];let line='';for(const word of page.title.split(' ')){const next=line?line+' '+word:word;if(c.measureText(next).width>1040&&line){lines.push(line);line=word;}else line=next;}if(line)lines.push(line);
+ c.fillStyle='#25243b';
+ // Long tool titles must stay inside the two-line block above the description.
+ let size=56,lines=wrap(c,(c.font=size+'px "Studio Sans"',page.title),1040);
+ while(lines.length>2&&size>40){size-=4;lines=wrap(c,(c.font=size+'px "Studio Sans"',page.title),1040);}
  lines.forEach((line,i)=>c.fillText(line,72,288+i*74));
  c.font='25px "Studio Sans"';c.fillStyle='#55596d';
- const intro=[];line='';for(const word of page.intro.split(' ')){const next=line?line+' '+word:word;if(c.measureText(next).width>1020&&line){intro.push(line);line=word;}else line=next;}if(line)intro.push(line);intro.slice(0,2).forEach((line,i)=>c.fillText(line,72,410+i*40));
- c.fillStyle='#5B3DF5';c.font='23px "Studio Sans"';c.fillText(page.group==='Export guide'?'Export instructions · Finish your PDF in the studio':'On-device documents · No added watermark',72,557);
- await writeFile(new URL('public/social/'+page.slug+'.png',root),canvas.toBuffer('image/png'));
+ wrap(c,page.intro,1020).slice(0,2).forEach((line,i)=>c.fillText(line,72,410+i*40));
+ c.fillStyle='#5B3DF5';c.font='23px "Studio Sans"';c.fillText(page.footer??(page.group==='Export guide'?'Export instructions · Finish your PDF in the studio':'On-device documents · No added watermark'),72,557);
+};
+// The home card is also the default og:image for pages without their own artwork, so it carries the
+// site's positioning instead of a single tool's title. The PDF count comes from the live tool registry.
+const drawHome=c=>{
+ c.drawImage(logo,72,56,92,92);c.fillStyle='#25243b';c.font='40px "Studio Sans"';c.fillText('PDF Studio',190,120);
+ c.fillStyle='#5B3DF5';c.font='26px "Studio Sans"';c.fillText('FREE BROWSER TOOLS · NO SIGN-UP',72,224);
+ c.fillStyle='#25243b';c.font='bold 80px "Studio Sans"';
+ c.fillText(tools.length+' PDF tools',72,326);c.fillText('+ 1,000+ everyday tools',72,418);
+ c.fillStyle='#4a4e60';c.font='32px "Studio Sans"';c.fillText('Everything runs in your browser. Nothing is uploaded.',72,492);
+ c.fillStyle='#5B3DF5';c.font='24px "Studio Sans"';c.fillText('No account · No watermark · No install',72,566);
+};
+for(const page of [{slug:'home',group:'Pages'},...seoPages,...conversionGuides.map(g=>({...g,group:'Export guide'})),{slug:'image-studio',title:'Image tools in PDF Studio Lab',intro:'Resize, crop, compress, convert and remove backgrounds. Nothing is uploaded.',group:'Images',footer:'On-device images · No added watermark'}]){
+ await writeCard(page,page.slug==='home'?drawHome:drawPage(page));
 }
 // Persist content fingerprints: a rebuild alone never advances lastmod.
 const stateURL=new URL('scripts/site-assets-state.json',root);let old={};try{old=JSON.parse(await readFile(stateURL,'utf8'));}catch{}
@@ -659,7 +674,7 @@ entries.push(...['/read','/convert','/about','/contact','/check-it-yourself','/h
 const urls=canonicalSitemapEntries(entries,canonicalToolRoutes).map(({path,lastmod})=>`<url><loc>${base+path}</loc>${lastmod?`<lastmod>${lastmod}</lastmod>`:''}</url>`);
 await writeFile(stateURL,JSON.stringify(state,null,2)+'\n');
 await writeFile(new URL('public/sitemap.xml',root),'<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'+urls.join('\n')+'\n</urlset>\n');
-console.log(`Generated ${seoPages.length+conversionGuides.length+1} social images and ${urls.length} sitemap URLs with content-tracked lastmod.`);
+console.log(`Generated ${seoPages.length+conversionGuides.length+2} social images and ${urls.length} sitemap URLs with content-tracked lastmod.`);
 
 
 
