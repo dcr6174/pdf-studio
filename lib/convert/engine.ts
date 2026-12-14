@@ -296,7 +296,7 @@ export async function convert(task: Task): Promise<Result> {
     }
   }
   signal.throwIfAborted();
-  const ext = zip ? 'zip' : to;
+  const ext = zip ? 'zip' : to === 'sylk' ? 'slk' : to;
   const name = exportFilename('Converted', 'output.' + ext, '', file.name);
   return { blob, name, note, preview: payload.preview };
 }
