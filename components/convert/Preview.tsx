@@ -120,7 +120,7 @@ export function Preview({ result, format }: { result: Result; format: Format }) 
       ) : preview instanceof Blob ? (
         <>
           <Media blob={preview} />
-          <small>First image in ZIP</small>
+          <small>{result.name.endsWith('.zip') ? 'First image in ZIP' : 'Converted image preview'}</small>
         </>
       ) : format === 'pdf' ? (
         <Page blob={blob} />

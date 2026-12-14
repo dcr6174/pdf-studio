@@ -1,3 +1,5 @@
+import photoWorkerUrl from './photo.worker.ts?worker&url';
+import { usesImageCodec } from './photo-formats';
 import imageWorkerUrl from './image.worker.ts?worker&url';
 import { execute } from './worker-task';
 import { rasterize, type Raster } from './raster';
@@ -253,7 +255,7 @@ export async function convert(task: Task): Promise<Result> {
   let payload: Payload;
   switch (formats[from][0]) {
     case 'Images':
-      payload = await photo(task);
+      payload = usesImageCodec(from, to) ? await execute<Payload>(photoWorkerUrl, task) : await photo(task);
       break;
     case 'Documents':
       payload = from === 'pdf' ? await pdfOutput(task) : await documentOutput(task);

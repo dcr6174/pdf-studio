@@ -23,7 +23,6 @@ import {
 import {
   defaults,
   destinations as allDestinations,
-  limits,
   matches,
   sources,
   targets as allTargets,
@@ -34,6 +33,8 @@ import {
   type Settings,
   isSource,
 } from '@/lib/convert/formats';
+import { usesImageCodec, isStack } from '@/lib/convert/photo-formats';
+import { Explorer, Suggestions } from './Explorer';
 import { Preview } from './Preview';
 import { NextTools } from './NextTools';
 import { inspect, type Details } from '@/lib/convert/inspect';
@@ -139,7 +140,9 @@ export function Converter() {
   const valid = jobs.filter((j) => j.from);
   const pending = valid.filter((j) => !j.result);
   const ready = valid.flatMap((j) => (j.result ? [j.result] : []));
-  const configured = pending.filter((j) => j.to);
+  const needsConsent = (j: Job) =>
+    !!(j.from && j.to && usesImageCodec(j.from, j.to) && isStack(j.from) && !j.options.singleFrame);
+  const configured = pending.filter((j) => j.to && !needsConsent(j));
   const active = pending.length ? pending : valid;
   const loaded = !!valid.length;
   const mixed = new Set(active.map((j) => j.from)).size > 1;
@@ -572,6 +575,15 @@ export function Converter() {
                       </button>
                     )}
                   </div>
+                  {j.from && !j.to && (
+                    <Suggestions
+                      from={j.from}
+                      choices={destinations(j.from)}
+                      busy={busy}
+                      choose={(target) => update(j.id, retarget(j, target))}
+                      more={() => pickTo(j)}
+                    />
+                  )}
                   {j.notice && <p>{j.notice}</p>}
                   {j.from && j.to && !j.result && (
                     <>
@@ -690,9 +702,11 @@ export function Converter() {
                   <>
                     {configured.length < pending.length && (
                       <span>
-                        {configured.length
-                          ? 'Files without an output will wait.'
-                          : 'Choose an output to continue.'}
+                        {pending.some(needsConsent)
+                          ? 'Confirm first image export in Settings.'
+                          : configured.length
+                            ? 'Files without an output will wait.'
+                            : 'Choose an output to continue.'}
                       </span>
                     )}
                     {ready.length > 1 && (
@@ -762,30 +776,15 @@ export function Converter() {
           </section>
         )}
         {!webp && <p className="uc-status">This browser can’t save WebP. Choose another output format.</p>}
-        <details className="uc-catalog" open={jobs.length > valid.length || undefined}>
-          <summary>
-            All {routeCount} conversions and file limits <ChevronDown size={18} />
-          </summary>
-          <div>
-            {sources.map((s) => (
-              <div key={s}>
-                <strong>
-                  {s.toUpperCase()}
-                  <small>{limits[s]} MiB</small>
-                </strong>
-                {destinations(s).map((t) => (
-                  <button
-                    key={t}
-                    disabled={busy || (loaded && !pending.some((row) => row.from === s))}
-                    onClick={() => preset(s, t)}
-                  >
-                    {t.toUpperCase()}
-                  </button>
-                ))}
-              </div>
-            ))}
-          </div>
-        </details>
+        <Explorer
+          count={routeCount}
+          expanded={jobs.length > valid.length}
+          available={destinations}
+          active={from}
+          busy={busy || !!(loaded && !pending.length)}
+          pending={pending.map((j) => j.from!)}
+          select={preset}
+        />
       </div>
       {drag && (
         <div className="uc-drag">

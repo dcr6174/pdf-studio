@@ -1,3 +1,15 @@
+import {
+  imageFormats,
+  photos,
+  writers,
+  basic,
+  usesImageCodec,
+  aliases,
+  keepsAlpha,
+  isStack,
+  isMono,
+  type Photo,
+} from './photo-formats.ts';
 export const formats = {
   pdf: ['Documents', 'Portable document', 'application/pdf'],
   docx: [
@@ -6,10 +18,7 @@ export const formats = {
     'application/vnd.openxmlformats-officedocument.wordprocessingml.document',
   ],
   txt: ['Documents', 'Plain text', 'text/plain'],
-  jpg: ['Images', 'JPEG image', 'image/jpeg'],
-  png: ['Images', 'PNG image', 'image/png'],
-  webp: ['Images', 'WebP image', 'image/webp'],
-  gif: ['Images', 'Animated GIF', 'image/gif'],
+  ...imageFormats,
   csv: ['Data', 'Comma-separated values', 'text/csv'],
   xlsx: ['Data', 'Excel workbook', 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'],
   json: ['Data', 'JSON records', 'application/json'],
@@ -20,13 +29,25 @@ export const formats = {
 } as const;
 
 export type Format = keyof typeof formats;
+// Common directions retain the lightweight native path and the original ordering.
+const photoRoutes = Object.fromEntries(
+  photos.map((source) => {
+    const preferred: Format[] =
+      source === 'png'
+        ? ['webp', 'jpg', 'pdf']
+        : source === 'jpg'
+          ? ['png', 'webp', 'pdf']
+          : source === 'webp'
+            ? ['png', 'jpg', 'pdf']
+            : [];
+    return [source, [...preferred, ...writers.filter((t) => t !== source && !preferred.includes(t))]];
+  }),
+) as Record<Photo, Format[]>;
 export const routes = {
   pdf: ['docx', 'png', 'jpg', 'txt'],
   docx: ['pdf', 'txt'],
   txt: ['pdf'],
-  png: ['webp', 'jpg', 'pdf'],
-  jpg: ['png', 'webp', 'pdf'],
-  webp: ['png', 'jpg', 'pdf'],
+  ...photoRoutes,
   csv: ['xlsx', 'json'],
   xlsx: ['csv'],
   json: ['csv'],
@@ -51,9 +72,7 @@ export const limits: Record<Source, number> = {
   pdf: 64,
   docx: 16,
   txt: 1,
-  jpg: 32,
-  png: 32,
-  webp: 32,
+  ...(Object.fromEntries(photos.map((p) => [p, basic(p) ? 32 : 16])) as Record<Photo, number>),
   csv: 2,
   xlsx: 8,
   json: 2,
@@ -70,7 +89,8 @@ export function hint(file: Pick<File, 'name' | 'type'>) {
       .pop()
       ?.toLowerCase()
       .replace(/^jpeg$/, 'jpg') || '';
-  return isSource(ext) ? ext : sources.find((f) => formats[f][2] === file.type);
+  const key = Object.hasOwn(aliases, ext) ? aliases[ext] : ext;
+  return isSource(key) ? key : sources.find((f) => formats[f][2] === file.type);
 }
 export type Settings = {
   quality: number;
@@ -90,6 +110,7 @@ export type Settings = {
   gifWidth: number;
   gifFps: number;
   gifDuration: number;
+  singleFrame: boolean;
 };
 export const defaults: Settings = {
   quality: 88,
@@ -109,9 +130,28 @@ export const defaults: Settings = {
   gifWidth: 360,
   gifFps: 8,
   gifDuration: 4,
+  singleFrame: false,
 };
 
 export function explanation(from: Source, to: Format) {
+  if (usesImageCodec(from, to)) {
+    const tone = isMono(to)
+      ? 'Black and white. '
+      : to === 'pgm'
+        ? 'Grayscale. '
+        : to === 'gif'
+          ? 'Still image with up to 256 colors. '
+          : to === 'ico'
+            ? 'One icon up to 256 px. '
+            : '';
+    return (
+      tone +
+      (isStack(from) ? 'Only the first image or composite is exported. ' : '') +
+      (keepsAlpha(to) ? 'Transparency retained. ' : 'Transparency is replaced by the selected background. ') +
+      (to === 'psb' || to === 'psd' ? 'No editable layers. ' : '') +
+      '8-bit image, without original metadata.'
+    );
+  }
   if (from === 'pdf') {
     if (to === 'docx')
       return 'Editable text with local OCR for scans, or fixed page images. Check complex layouts.';
