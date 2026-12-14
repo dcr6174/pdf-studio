@@ -3,7 +3,9 @@ import io
 import math
 import os
 import struct
+import subprocess
 import sys
+import tempfile
 import wave
 from pathlib import Path
 from playwright.sync_api import expect, sync_playwright
@@ -41,10 +43,26 @@ def output(path,rate):
         return tuple(zip(*pairs))
 
 fixtures={sweep:fixture(sweep) for sweep in [False,True]}
+def compressed(src, container, *args):
+    with tempfile.TemporaryDirectory() as work:
+        dest=Path(work)/"encoded"
+        subprocess.run(["ffmpeg", "-v", "error", "-f", "wav", "-i", "pipe:0",
+                        *args, "-f", container, str(dest)], input=src, check=True, capture_output=True)
+        return dest.read_bytes()
+
+encoded=[
+    ("tone.mp3","audio/mpeg",compressed(fixtures[False],"mp3","-c:a","libmp3lame")),
+    ("tone.m4a","audio/mp4",compressed(fixtures[False],"mp4","-c:a","aac","-movflags","+faststart")),
+    ("tone.ogg","audio/ogg",compressed(fixtures[False],"ogg","-c:a","libvorbis")),
+    ("tone.opus","audio/opus",compressed(fixtures[False],"opus","-c:a","libopus")),
+]
+long_clip=subprocess.run(["ffmpeg","-v","error","-f","lavfi","-i","anullsrc=r=48000:cl=mono","-t","91",
+                          "-c:a","libmp3lame","-f","mp3","pipe:1"], check=True, capture_output=True).stdout
 with sync_playwright() as pw:
     b=pw.chromium.launch(executable_path=os.environ.get("CHROMIUM_PATH"),args=["--no-sandbox"])
     for width in (1366,360):
         page=b.new_page(viewport={"width":width,"height":820},has_touch=width==360,is_mobile=width==360,accept_downloads=True)
+        page.route("**/*",lambda route: route.continue_() if route.request.url.startswith(origin+"/") and route.request.method in ("GET","HEAD") else route.abort())
         assert page.goto(origin+"/media").ok
         page.wait_for_load_state("networkidle")
         page.get_by_role("link",name="Change Audio Tempo",exact=False).click()
@@ -90,6 +108,29 @@ with sync_playwright() as pw:
             multiplier=2**(shift/12)
             assert abs(frequency(left,2,.3)/(440*multiplier)-1)<.015
             assert abs(frequency(right,2,.3)/(660*multiplier)-1)<.015
+        for filename,mime,clip in encoded:
+            chooser.set_input_files({"name":filename,"mimeType":mime,"buffer":clip})
+            expect(page.get_by_role("button",name="Create WAV")).to_be_enabled(timeout=10000)
+            page.get_by_role("combobox",name="Pitch shift (semitones)").select_option("12")
+            expected=float(page.get_by_text(r" s original → about ",exact=False).inner_text().split()[0])
+            page.get_by_role("button",name="Create WAV").click()
+            with page.expect_download() as download:
+                page.get_by_role("link",name="Download WAV").click()
+            with wave.open(str(download.value.path()),"rb") as wav:
+                assert (wav.getnchannels(),wav.getsampwidth(),wav.getframerate())==(2,2,sr),filename
+                assert abs(wav.getnframes()/sr-expected)<.006,filename
+                assert abs(wav.getnframes()/sr-4)<.15,filename
+                left,right=zip(*struct.iter_unpack("<hh",wav.readframes(wav.getnframes())))
+            assert abs(frequency(left,2,.3)/880-1)<.02,filename
+            assert abs(frequency(right,2,.3)/1320-1)<.02,filename
+        chooser.set_input_files({"name":"too-long.mp3","mimeType":"audio/mpeg","buffer":long_clip})
+        expect(page.get_by_role("alert")).to_have_text("Choose a recording from 0.25 to 90 seconds.")
+        expect(page.get_by_role("button",name="Create WAV")).to_be_disabled()
+        expect(page.get_by_role("link",name="Download WAV")).to_have_count(0)
+        chooser.set_input_files({"name":"bad.mp3","mimeType":"audio/mpeg","buffer":b"not audio"})
+        expect(page.get_by_role("alert")).to_be_visible()
+        expect(page.get_by_role("button",name="Create WAV")).to_be_disabled()
+        expect(page.get_by_role("link",name="Download WAV")).to_have_count(0)
         chooser.set_input_files({"name":"bad.wav","mimeType":"audio/wav","buffer":b"bad"})
         expect(page.get_by_role("alert")).to_be_visible()
         expect(page.get_by_role("link",name="Download WAV")).to_have_count(0)
@@ -97,4 +138,4 @@ with sync_playwright() as pw:
         assert page.evaluate("document.documentElement.scrollWidth")<=width
         for slug in ["fit-spoken-audio-to-a-time-slot","slow-a-music-clip-without-changing-key"]:
             assert page.request.get(origin+"/media/guides/"+slug).ok
-        print(f"PASS: {width}px real WAV downloads; duration, stereo pitches, chirp and transient at four tempos; octave, fifth and unshifted pitches at unchanged duration",flush=True)
+        print(f"PASS: {width}px WAV/MP3/M4A/Ogg/Opus inputs and real WAV downloads; duration, stereo pitches, chirp and transient at four tempos; octave, fifth and unshifted pitches at unchanged duration",flush=True)

@@ -143,11 +143,13 @@ remain unverified against the reference.
   practice and manual marking, not an optical-scanner template or a grading
   tool. It is not a JellyKit inventory row or a live claim.
 
-- Pitch-preserving Audio Tempo at `/media/audio-tempo` stages a WAV-only
-  browser-local workflow. It exports mono or stereo PCM16 WAV at 0.75×–1.5×
-  without transposing the recording, for supported 16–48 kHz clips under the
-  size and duration limits. JellyKit's audio/video scope remains partial; this
-  is not a live claim or a replacement for the existing speed-and-pitch tool.
+- `/media/audio-tempo` supports browser-local tempo changes and pitch shifts
+  with WAV output. The scoped audio-input upgrade adds browser-decoded MP3,
+  M4A, and Ogg/Opus input; the 8 MiB input and PCM limits, mono/stereo, and
+  0.25–90 second duration limits still apply. WAV input remains PCM16 at
+  16–48 kHz. JellyKit also takes video and has a live adjustment preview,
+  so both ledger matches remain partial. This is a capability upgrade, not
+  a new counted tool.
 
 - The [ToolAdda Exam Seating Planner](https://tooladda.online/exam-seating-planner.html)
   maps in part to the staged browser-local Exam Seating Planner. It assigns
