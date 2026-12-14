@@ -25,6 +25,16 @@ with tempfile.TemporaryDirectory() as directory:
         try:
             for width, height in [(1366, 768), (375, 812)]:
                 page = browser.new_page(viewport={"width": width, "height": height}, accept_downloads=True)
+                attempted_writes = []
+                def local_read_only(route):
+                    request = route.request
+                    if request.method not in {"GET", "HEAD", "OPTIONS"}:
+                        attempted_writes.append((request.method, request.url))
+                    if request.url.startswith(origin + "/") and request.method in {"GET", "HEAD"}:
+                        route.continue_()
+                    else:
+                        route.abort()
+                page.route("**/*", local_read_only)
                 for slug, label, expected in [
                     ("video-information", "Download report", None),
                     ("video-frame-capture", "Download PNG", (320, 180)),
@@ -40,7 +50,8 @@ with tempfile.TemporaryDirectory() as directory:
                         page.get_by_label("Time (seconds)", exact=True).fill("0.75")
                     if slug == "video-to-gif":
                         page.get_by_label("Clip duration (seconds)", exact=True).fill("1")
-                    page.get_by_role("button", name="Run tool").click()
+                    button = "Create contact sheet" if slug == "video-contact-sheet" else "Run tool"
+                    page.get_by_role("button", name=button, exact=True).click()
                     download = page.get_by_role("link", name=label, exact=True)
                     expect(download).to_be_visible(timeout=120000)
                     with page.expect_download() as dl:
@@ -63,7 +74,20 @@ with tempfile.TemporaryDirectory() as directory:
                         report = json.loads(Path(path).read_text())
                         assert report["width"] == 320 and report["height"] == 180
                         assert abs(report["durationSeconds"] - 2) < .1
+                    if slug == "video-contact-sheet":
+                        expect(page.get_by_alt_text("Contact sheet with timestamped video thumbnails")).to_be_visible()
+                        expect(page.get_by_text("GIF exports are silent", exact=False)).to_have_count(0)
+                        page.get_by_role("button", name="Try sample", exact=True).click()
+                        expect(page.get_by_text("Color motion sample.webm", exact=True)).to_be_visible(timeout=30000)
+                        expect(download).to_have_count(0)
+                        page.get_by_role("button", name=button, exact=True).click()
+                        with page.expect_download() as example:
+                            download.click()
+                        with Image.open(example.value.path()) as sample_sheet:
+                            assert sample_sheet.format == "PNG"
+                            assert sample_sheet.width > 0 and sample_sheet.height > 0
                     assert page.evaluate("document.documentElement.scrollWidth <= window.innerWidth"), slug
+                assert not attempted_writes, attempted_writes
                 page.close()
         finally:
             browser.close()
