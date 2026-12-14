@@ -9,6 +9,7 @@ import {lineSegments,type ShapePoint} from './shape-geometry';
 import {formattedNumber,labelText} from './task-labels';
 import {workflowChoices,workflowOperations,workflowStepIssue} from './workflow-recipes';
 import {ocrWorkerOptions} from './ocr-worker-options';
+import {emptyOcrCoverage,type OcrCoverage} from './ocr-result';
 import {taskInputIssue} from './task-readiness';
 import {readFormFields,applyFormValues,flattenVisibleForm,type FormValue} from './pdf-forms';
 import {markRotation} from './mark-rotation';
@@ -128,6 +129,7 @@ export type Output = {
     warnings?:string[];
     target?:{requestedKB:number;met:boolean};
     ocrReview?:import('./ocr-review').OCRReviewPage[];
+    ocrCoverage?:OcrCoverage;
 };
 let pdfjsPromise: Promise<typeof import('pdfjs-dist')> | undefined;
 export async function pdfjs() { if (!pdfjsPromise)
@@ -533,7 +535,7 @@ async function processPDFUnchecked(id: string, files: Loaded[], items: PageItem[
     }
     if(id==='flatten'&&o.flattenMode!=='image'){const count=out.getForm().getFields().length;flattenFormSafely(out);progress(100);return result(await out.save(),`${filename}-flatten.pdf`,undefined,`${count} form fields made read-only. Selectable text and page sizes retained. Other annotations remain; choose image mode to flatten the entire appearance.`,first.size);}
     if (['jpg', 'png', 'webp', 'compress', 'flatten', 'redact', 'grayscale', 'invert', 'ocr', 'pptx'].includes(id)) {
-        const source = id==='compress'&&unchanged?first.bytes:await out.save();
+        const source = (id==='compress'||id==='ocr')&&unchanged?first.bytes:await out.save();
         const raster = await PDFDocument.create();
         const z = new JSZip();
         let ppt: InstanceType<typeof import('pptxgenjs').default> | undefined;
@@ -542,17 +544,26 @@ async function processPDFUnchecked(id: string, files: Loaded[], items: PageItem[
             ppt = new P();
             ppt.layout = 'LAYOUT_WIDE';
         }
-        let omittedGlyphs=0;const ocrReview:import('./ocr-review').OCRReviewPage[]=[];
+        let omittedGlyphs=0;const ocrReview:import('./ocr-review').OCRReviewPage[]=[],ocrCoverage=emptyOcrCoverage();
         const ocrSelected=id==='ocr'&&o.ocrRange?new Set(ranges(o.ocrRange,order.length)):undefined;
         let worker: Awaited<ReturnType<typeof import('tesseract.js').createWorker>> | undefined;
-        const compressionReader=id==='compress'?await renderer(source):undefined;
+        const sharedReader=id==='compress'||id==='ocr'?await renderer(source):undefined;
+        let interrupt!:(error:Error)=>void;
+        const interrupted=new Promise<never>((_,reject)=>{interrupt=reject;});
+        void interrupted.catch(()=>{});
+        const stopRecognition=()=>interrupt(new DOMException('Recognition cancelled.','AbortError'));
+        if(id==='ocr')signal?.addEventListener('abort',stopRecognition,{once:true});
         try {
             const font = id === 'ocr' ? await raster.embedFont(StandardFonts.Helvetica) : undefined;
             for (let i = 0; i < order.length; i++) {
                 signal?.throwIfAborted();await new Promise(resolve=>setTimeout(resolve,0));
-                if(id==='ocr'){let skip=!!ocrSelected&&!ocrSelected.has(i);if(!skip&&o.ocrSkipText!==false){const reader=await renderer(source);try{const text=await (await reader.getPage(i+1)).getTextContent();skip=text.items.some(item=>'str' in item&&item.str.trim().length>0);}finally{await reader.destroy();}}if(skip){const [copied]=await raster.copyPages(out,[i]);raster.addPage(copied);ocrReview.push(null);progress(10+Math.round((i+1)/order.length*85));continue;}}
+                if(id==='ocr'&&sharedReader){
+                    const outside=!!ocrSelected&&!ocrSelected.has(i);
+                    const existing=!outside&&o.ocrSkipText!==false&&(await (await sharedReader.getPage(i+1)).getTextContent()).items.some(item=>'str' in item&&item.str.trim().length>0);
+                    if(outside||existing){signal?.throwIfAborted();(outside?ocrCoverage.outside:ocrCoverage.existing).push(i+1);const [copied]=await raster.copyPages(out,[i]);raster.addPage(copied);ocrReview.push(null);progress(10+Math.round((i+1)/order.length*85));continue;}
+                }
                 const scale = id === 'compress' ? (o.quality === 'small' ? 150/72 : o.quality === 'balanced' ? 200/72 : 300/72) : ['jpg','png','webp'].includes(id) ? Number(o.quality) || 2 : ['flatten','redact','grayscale','invert'].includes(id)?150/72:1.5;
-                const c = compressionReader?await renderPage(source,i,scale,undefined,0,signal,compressionReader):await render(source, i, scale,undefined,0,signal);
+                const c = sharedReader?await renderPage(source,i,scale,undefined,0,signal,sharedReader):await render(source, i, scale,undefined,0,signal);
                 const ctx = c.getContext('2d')!;
                 if (id === 'redact') {
                     marks.filter(m => m.pageId === order[i].id && m.kind === 'redact').forEach(m => { ctx.fillStyle = '#000'; ctx.fillRect(m.x * c.width, m.y * c.height, m.w * c.width, m.h * c.height); });
@@ -588,14 +599,25 @@ async function processPDFUnchecked(id: string, files: Loaded[], items: PageItem[
                     const page = raster.addPage([visible.width,visible.height]);
                     page.drawImage(img, { x: 0, y: 0, width: page.getWidth(), height: page.getHeight() });
                     if (id==='ocr' && font) {
-                        if(!worker)worker = await (await import('tesseract.js')).createWorker(['eng','fra','deu','spa','ita','por'].includes(o.ocrLanguage??'eng')?(o.ocrLanguage??'eng'):'eng', 1, { ...ocrWorkerOptions,logger: m => { if (m.status === 'recognizing text')
-                        reportProgress(Math.round(m.progress * 80) + 10); } });
+                        if(!worker){
+                            const language=['eng','fra','deu','spa','ita','por'].includes(o.ocrLanguage??'eng')?(o.ocrLanguage??'eng'):'eng';
+                            const {createWorker}=await import('tesseract.js');
+                            signal?.throwIfAborted();
+                            const starting=createWorker(language,1,{
+                                ...ocrWorkerOptions,
+                                ...(['eng','spa','fra'].includes(language)?{langPath:location.origin+'/vendor/ocr'}:{}),
+                                errorHandler:()=>interrupt(new Error('Recognition could not start or finish. Check the language and try again.')),
+                                logger:event=>{if(!signal?.aborted&&event.status==='recognizing text') reportProgress(Math.round(10+(i+event.progress)*85/order.length));}
+                            });
+                            try{worker=await Promise.race([starting,interrupted]);}
+                            catch(error){void starting.then(w=>w.terminate()).catch(()=>{});throw error;}
+                        }
 
                         const review:NonNullable<import('./ocr-review').OCRReviewPage>={width:page.getWidth(),height:page.getHeight(),image:c.toDataURL('image/jpeg',.9),words:[]};ocrReview.push(review);
                         if(o.ocrPreprocess==='grayscale'||o.ocrPreprocess==='threshold'){const pixels=ctx.getImageData(0,0,c.width,c.height);for(let k=0;k<pixels.data.length;k+=4){const gray=.2126*pixels.data[k]+.7152*pixels.data[k+1]+.0722*pixels.data[k+2],v=o.ocrPreprocess==='threshold'?(gray<160?0:255):gray;pixels.data[k]=pixels.data[k+1]=pixels.data[k+2]=v;}ctx.putImageData(pixels,0,0);}
-                        const r = await worker.recognize(c, {}, { blocks: true });
+                        const r = await Promise.race([worker.recognize(c, {}, { blocks: true }),interrupted]);
                         signal?.throwIfAborted();
-                        const blocks = r.data.blocks ?? [];
+                        const blocks = r.data.blocks ?? [];let embeddedWords=0;
                         for (const b of blocks)
                             for (const par of b.paragraphs)
                                 for (const line of par.lines)
@@ -604,8 +626,10 @@ async function processPDFUnchecked(id: string, files: Loaded[], items: PageItem[
                                         const t = Array.from(word.text).filter(character=>{try{font.encodeText(character);return true;}catch{omittedGlyphs++;return false;}}).join('');
                                         if (!t)
                                             continue;
+                                        embeddedWords++;
                                         page.drawText(t, { x: word.bbox.x0 / scale, y: page.getHeight() - word.bbox.y1 / scale, size: Math.max(3, (word.bbox.y1 - word.bbox.y0) / scale), font, opacity: 0 });
                                     }
+                        (embeddedWords?ocrCoverage.added:ocrCoverage.empty).push(i+1);
                     }
                 }
                 c.width = 0;
@@ -619,10 +643,11 @@ async function processPDFUnchecked(id: string, files: Loaded[], items: PageItem[
             const bytes=await raster.save();
             const noSaving=id==='compress'&&bytes.length>=source.length;
             const warning=id==='ocr'?`OCR language: ${o.ocrLanguage??'eng'}. Recognition can be wrong; review names and numbers.${omittedGlyphs?` ${omittedGlyphs} characters could not be included in the searchable layer; visible scan retained.`:''}`:id==='compress'?(noSaving?'No size reduction: kept the source instead of the larger raster output.':`Reduced from ${source.length} to ${bytes.length} bytes. Image-based output: searchable text, links and forms are lost.`):undefined;
-            return {...result(noSaving?source:bytes, `${filename}-${id}.pdf`,undefined,warning,id==='compress'?source.length:files.reduce((total,file)=>total+file.size,0)),...(['flatten','redact','grayscale','invert'].includes(id)?{warnings:['Image-based output: selectable text, links and editable forms are removed. Inspect the result before sharing.']}:{}),...(id==='ocr'?{ocrReview}:{})};
+            return {...result(noSaving||(id==='ocr'&&!ocrCoverage.added.length&&!ocrCoverage.empty.length)?source:bytes, `${filename}-${id}.pdf`,undefined,warning,id==='compress'?source.length:files.reduce((total,file)=>total+file.size,0)),...(['flatten','redact','grayscale','invert'].includes(id)?{warnings:['Image-based output: selectable text, links and editable forms are removed. Inspect the result before sharing.']}:{}),...(id==='ocr'?{ocrReview,ocrCoverage}:{})};
         }
         finally {
-            try{await worker?.terminate();}finally{await compressionReader?.destroy();}
+            signal?.removeEventListener('abort',stopRecognition);
+            try{await worker?.terminate();}finally{await sharedReader?.destroy();}
         }
     }
     if (id === 'resize' || id === 'nup' || id === 'flip') {

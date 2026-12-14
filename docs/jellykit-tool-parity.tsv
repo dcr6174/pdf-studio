@@ -13,7 +13,7 @@ https://jellykit.site/tools/audio-converter/	media		needs-review
 https://jellykit.site/tools/audio-fade/	media		needs-review
 https://jellykit.site/tools/audio-inspector/	media	/media/audio-inspector	partially-matched-live
 https://jellykit.site/tools/audio-joiner/	media	/media/audio-joiner	live-needs-parity-review
-https://jellykit.site/tools/audio-pitch/	media		needs-review
+https://jellykit.site/tools/audio-pitch/	media	/media/audio-tempo	partially-matched-staged
 https://jellykit.site/tools/audio-spectrogram/	media	/media/wav-spectrogram	partial
 https://jellykit.site/tools/audio-speed/	media		needs-review
 https://jellykit.site/tools/audio-tempo/	media	/media/audio-tempo	partially-matched-live
@@ -174,6 +174,7 @@ https://jellykit.site/tools/grid-calculator/	developer,design,utilities		needs-r
 https://jellykit.site/tools/halftone-generator/	images	/utilities/png-halftone	partially-matched-live
 https://jellykit.site/tools/hash-generator/	developer,security		needs-review
 https://jellykit.site/tools/hashtag-formatter/	social		needs-review
+https://jellykit.site/tools/heic-to-jpg/	images	/convert	source-match
 https://jellykit.site/tools/hex-decoder/	developer		needs-review
 https://jellykit.site/tools/hex-encoder/	developer		needs-review
 https://jellykit.site/tools/hex-viewer/	developer,files		needs-review

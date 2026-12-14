@@ -62,6 +62,18 @@ with sync_playwright() as p:
    else:
     assert list(sheet.values)[2]==(1,"Notebook","=1+1")
     assert sheet["C3"].data_type=="s"
+   if index==0:
+    page.get_by_text("Spreadsheet options",exact=True).click()
+    page.get_by_role("checkbox",name="Use first included row as column names").check()
+    page.get_by_role("checkbox",name="Column 2 as numbers").check()
+    with page.expect_download() as converted:download.click()
+    typed=load_workbook(Path(converted.value.path()).open("rb"))["Reviewed PDF rows"]
+    assert list(typed.values)==[("Source page","Code","Qty"),(1,"007",4),(2,"008",3)]
+    assert typed["B2"].data_type=="s" and typed["C2"].data_type=="n"
+    assert sum(typed[f"C{i}"].value for i in (2,3))==7
+    page.get_by_role("checkbox",name="Column 1 as numbers").check()
+    download.click()
+    expect(page.get_by_role("alert")).to_contain_text("column 1 is not a safe plain number")
    page.get_by_role("textbox",name="Vertical dividers (%)").fill("110")
    expect(download).to_have_count(0)
    page.get_by_role("button",name="Read table rows").click()

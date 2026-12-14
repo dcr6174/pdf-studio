@@ -76,6 +76,20 @@ with sync_playwright() as pw:
                 else:
                     assert abs(frequency(left,2/tested_rate,.3)/440-1)<.01
                     assert abs(frequency(right,2/tested_rate,.3)/660-1)<.01
+        chooser.set_input_files({"name":"fixture.wav","mimeType":"audio/wav","buffer":fixtures[False]})
+        page.get_by_role("combobox",name="Adjustment",exact=True).select_option("pitch")
+        expect(page.get_by_role("link",name="Download WAV")).to_have_count(0)
+        for shift in (-12,0,7,12):
+            page.get_by_role("combobox",name="Pitch shift (semitones)",exact=True).select_option(str(shift))
+            page.get_by_role("button",name="Create WAV").click()
+            expect(page.get_by_role("link",name="Download WAV")).to_be_visible(timeout=20000)
+            with page.expect_download() as result:
+                page.get_by_role("link",name="Download WAV").click()
+            assert result.value.suggested_filename=="pdf-studio-pitch.wav"
+            left,right=output(result.value.path(),1)
+            multiplier=2**(shift/12)
+            assert abs(frequency(left,2,.3)/(440*multiplier)-1)<.015
+            assert abs(frequency(right,2,.3)/(660*multiplier)-1)<.015
         chooser.set_input_files({"name":"bad.wav","mimeType":"audio/wav","buffer":b"bad"})
         expect(page.get_by_role("alert")).to_be_visible()
         expect(page.get_by_role("link",name="Download WAV")).to_have_count(0)
@@ -83,4 +97,4 @@ with sync_playwright() as pw:
         assert page.evaluate("document.documentElement.scrollWidth")<=width
         for slug in ["fit-spoken-audio-to-a-time-slot","slow-a-music-clip-without-changing-key"]:
             assert page.request.get(origin+"/media/guides/"+slug).ok
-        print(f"PASS: {width}px real WAV downloads; duration, stereo pitches, chirp and transient at four tempos",flush=True)
+        print(f"PASS: {width}px real WAV downloads; duration, stereo pitches, chirp and transient at four tempos; octave, fifth and unshifted pitches at unchanged duration",flush=True)

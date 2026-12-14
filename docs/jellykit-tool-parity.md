@@ -14,6 +14,16 @@ review before marking a tool equivalent. Only verify a workflow after comparing
 file formats, input options, output and limitations, then running an example on
 desktop and mobile. No placeholders, no external forwarding pages counted as tools.
 
+## December 14 official index refresh
+
+The official [All tools index](https://jellykit.site/tools/) listed 552 unique
+`/tools/` links after normalizing paths and collapsing repeated category links.
+The previous row-level ledger had 551; all were still present. HEIC to JPG is
+the one newly observed row. The Universal Converter source registers local
+HEIC → JPEG. A source match is not full parity: compare image variants,
+orientation, output dimensions, multi-file handling and supported browsers.
+No extra paid processing or upload path is used to fill gaps.
+
 ## Other reference catalogs
 
 Use the [ToolsAdda parity ledger](toolsadda-tool-parity.tsv) alongside this JellyKit

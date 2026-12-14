@@ -5,7 +5,7 @@ export const audioTools:AudioTool[]=[
  {slug:"wav-quiet-audit",title:"WAV Pause Finder",description:"Find internal quiet passages in a mono or stereo WAV. Set a threshold and minimum duration, then export exact frame ranges.",fields:[],analysis:true},
  {slug:"wav-stereo-audit",title:"WAV Stereo & Mono Check",description:"Compare left and right correlation and the level of an averaged mono fold-down. Export a local JSON report.",fields:[],analysis:true},
  {slug:"wav-peak-audit",title:"WAV Peak & Clipping Audit",description:"Check WAV channels for sample peak, RMS and digital rail runs, with a local JSON report.",fields:[],analysis:true},
- {slug:"audio-tempo",title:"Change Audio Tempo",description:"Make a PCM16 WAV faster or slower without shifting its pitch. Preview and download the result locally.",fields:[]},
+ {slug:"audio-tempo",title:"Change Audio Tempo",description:"Change a PCM16 WAV’s tempo without shifting pitch, or transpose it without changing duration. Preview and download locally.",fields:[]},
  {slug:"audio-inspector",title:"Audio Inspector",description:"Inspect WAV and MP3 format, sample rate, channels and text tags on your device. Export a JSON report.",fields:[]},
  {slug:"audio-waveform",title:"Audio Waveform Viewer",description:"Inspect mono or stereo audio over time and export a waveform image as PNG.",fields:[]},
  {slug:"audio-joiner",title:"Join audio clips",description:"Reorder audio clips, insert silence or crossfade, then save a single WAV on your device.",fields:[]},

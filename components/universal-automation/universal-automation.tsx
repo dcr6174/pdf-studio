@@ -1,10 +1,11 @@
 'use client';
-import {useCallback, useMemo, useRef, useState} from 'react';
+import {useCallback, useEffect, useMemo, useRef, useState} from 'react';
 import Link from '@/components/browser-link';
-import {Upload, Plus, Play, Loader2, Search, Download, Check, FileText, X, Settings2} from './icons';
+import {Upload, Plus, Play, Loader2, Search, Download, Check, FileText, X} from './icons';
 import './universal-automation.css';
-import {kindOf, runPipeline, ruleHolds, type Input, type Node, type Step} from './engine';
-import {OPERATIONS, DEFAULT_NODES, step as makeStep, lane as makeLane, uid} from './ops';
+import {downloadLocal} from '@/lib/download-local';
+import {kindOf, runPipeline, ruleHolds, type Input, type Node, type Step, type PipelineIssue} from './engine';
+import {OPERATIONS, DEFAULT_NODES, step as makeStep, uid} from './ops';
 import {StepCard, BranchCard} from './parts';
 
 const mb = (n: number) => (n < 1024 * 1024 ? `${Math.max(1, Math.round(n / 1024))} KB` : `${(n / (1024 * 1024)).toFixed(1)} MB`);
@@ -17,32 +18,45 @@ export function UniversalAutomation() {
   const [query, setQuery] = useState('');
   const [editing, setEditing] = useState('');
   const [busy, setBusy] = useState(false);
-  const [result, setResult] = useState<{name: string; url: string; count: number} | null>(null);
-  const [stopBetween, setStopBetween] = useState(false);
+  const [result, setResult] = useState<{name: string; bytes: Uint8Array | null; count: number; issues: PipelineIssue[]; total: number} | null>(null);
+  const [outputName, setOutputName] = useState('pdf-studio-automation.pdf');
   const [toast, setToast] = useState('');
   const input = useRef<HTMLInputElement>(null);
+  const output = useRef<HTMLElement>(null);
+  useEffect(() => {
+    if (result && window.matchMedia('(max-width: 900px)').matches) {
+      output.current?.focus({preventScroll: true});
+      output.current?.scrollIntoView({block: 'end'});
+    }
+  }, [result]);
 
   const addFiles = useCallback(async (list: FileList | null) => {
     if (!list?.length) return;
+    const remaining = Math.max(0, 24 - files.length);
+    if (!remaining) { setToast('This batch already has 24 files.'); return; }
     const next: Input[] = [];
+    const rejected: string[] = [];
     for (const file of Array.from(list)) {
       const kind = kindOf(file.name);
+      if (!kind || !file.size || file.size > 32 * 1024 * 1024) { rejected.push(file.name); continue; }
       let pages: number | undefined;
       if (kind === 'pdf') {
         try {
           const {PDFDocument} = await import('pdf-lib');
-          const doc = await PDFDocument.load(new Uint8Array(await file.arrayBuffer()), {ignoreEncryption: true});
+          const doc = await PDFDocument.load(new Uint8Array(await file.arrayBuffer()), {});
           pages = doc.getPageCount();
         } catch { pages = undefined; }
       }
       next.push({id: uid('f'), name: file.name, kind, bytes: file.size, pages, file});
     }
-    setFiles(f => [...f, ...next]);
-  }, []);
+    setFiles(f => [...f, ...next].slice(0,24));
+    if (next.length > remaining) setToast('Only the first 24 supported files were added.');
+    else if (rejected.length) setToast('Not added: ' + rejected.join(', ') + '. Use PDF, JPG, PNG, WebP or TXT files up to 32 MB each.');
+  }, [files.length]);
 
   const steps = useMemo(() => nodes.filter((n): n is Step => n.type === 'op'), [nodes]);
   const branches = nodes.filter(n => n.type === 'branch');
-  const ruleCount = steps.filter(s => s.rule).length + 0;
+  const ruleCount = steps.filter(s => s.rule).length;
 
   const patchStep = (id: string, patch: Partial<Step>) =>
     setNodes(list => list.map(n => (n.id === id && n.type === 'op' ? {...n, ...patch} : n)));
@@ -52,7 +66,7 @@ export function UniversalAutomation() {
     if (!def) return;
     setNodes(list => {
       const next = [...list];
-      next.splice(Math.max(0, next.length - 1), 0, makeStep(def.op));
+      next.push(makeStep(def.op));
       return next;
     });
     setLibOpen(false);
@@ -61,24 +75,20 @@ export function UniversalAutomation() {
 
   const run = async () => {
     if (!files.length || busy) return;
-    setBusy(true); setResult(null);
+    setBusy(true); setResult(null); setToast('');
     try {
-      const out = await runPipeline(files, nodes, () => {});
-      if (out) {
-        const blob = new Blob([out.bytes as unknown as BlobPart], {type: 'application/pdf'});
-        setResult({name: out.name, url: URL.createObjectURL(blob), count: out.count});
-      } else {
-        setToast('Nothing came out. Check that at least one file can be read.');
-      }
+      const out = await runPipeline(files, nodes);
+      const stem = outputName.trim().replace(/\.pdf$/i, '').replace(/[^\p{L}\p{N} _.-]/gu, '_').replace(/^\.+|\.+$/g, '');
+      setResult({...out, total: files.length, name: (stem || 'pdf-studio-automation') + '.pdf'});
     } catch (error) {
       setToast(error instanceof Error ? error.message : 'The run stopped');
     } finally {
       setBusy(false);
-      setTimeout(() => setToast(''), 2600);
+
     }
   };
 
-  const skippedByRule = files.filter(f => steps.some(s => s.rule && !ruleHolds(s.rule, f))).length;
+  const skippedByRule = files.filter(f => steps.some(s => s.enabled && s.rule && !ruleHolds(s.rule, f))).length;
   const filtered = OPERATIONS.filter(o => o.label.toLowerCase().includes(query.toLowerCase()));
 
   return (
@@ -96,7 +106,7 @@ export function UniversalAutomation() {
           <span className="ua-eyebrow"><i /> One job, one run</span>
           <h1>A mixed batch in, <em>one result</em> out.</h1>
           <p className="lede">PDFs, photos and text files share one pipeline. Split the batch, run different steps on each part, and merge it back. Rules decide which file gets which treatment.</p>
-          <span className="ua-fact"><span className="pulse" /><b>Runs only when you press Run.</b> In your browser, nothing scheduled, nothing in the background.</span>
+          <span className="ua-fact"><span className="pulse" /><b>Runs only when you press Run.</b> In this tab; the pipeline is not saved automatically.</span>
         </section>
 
         <div className="ua-grid">
@@ -119,7 +129,7 @@ export function UniversalAutomation() {
                   <span className="glyph"><Upload size={20} /></span>
                   <div>
                     <h3>Drop a batch here</h3>
-                    <p>PDF, JPG, PNG or TXT. Files stay on your device.</p>
+                    <p>PDF, JPG, PNG, WebP or TXT. Up to 24 files, 32 MB each.</p>
                   </div>
                   <button type="button" className="pick" onClick={() => input.current?.click()}>Choose files</button>
                 </div>
@@ -138,14 +148,14 @@ export function UniversalAutomation() {
                   </button>
                 </div>
               )}
-              <input ref={input} type="file" multiple accept=".pdf,.jpg,.jpeg,.png,.webp,.txt" hidden onChange={e => void addFiles(e.target.files)} />
+              <input ref={input} type="file" multiple accept=".pdf,.jpg,.jpeg,.png,.webp,.txt" hidden onChange={e => {void addFiles(e.target.files); e.currentTarget.value = '';}} />
             </section>
 
             <section className="ua-card">
               <div className="ua-card-head">
                 <h2>Pipeline</h2>
                 <span className="count">{nodes.length} steps · {branches.length} branch · {ruleCount} rule</span>
-                <div className="right"><span className="ua-note"><Settings2 size={11} style={{display: 'inline', verticalAlign: -2}} /> saved on this device</span></div>
+                <div className="right"><span className="ua-note">This tab only</span></div>
               </div>
               <div className="ua-seq">
                 <div className="ua-rail">
@@ -156,11 +166,8 @@ export function UniversalAutomation() {
                         node={n}
                         index={i}
                         onRemove={() => setNodes(list => list.filter(x => x.id !== n.id))}
-                        onAddLane={() => setNodes(list => list.map(x => x.id === n.id && x.type === 'branch'
-                          ? {...x, lanes: [...x.lanes, makeLane(`Branch ${String.fromCharCode(65 + x.lanes.length)}`, [])]}
-                          : x))}
-                        onAddStep={laneId => setNodes(list => list.map(x => x.id === n.id && x.type === 'branch'
-                          ? {...x, lanes: x.lanes.map(l => l.id === laneId ? {...l, steps: [...l.steps, makeStep('img-to-pdf')]} : l)}
+                        onAddStep={(laneId, op) => setNodes(list => list.map(x => x.id === n.id && x.type === 'branch'
+                          ? {...x, lanes: x.lanes.map(l => l.id === laneId ? {...l, steps: [...l.steps, makeStep(op)]} : l)}
                           : x))}
                         onToggleLaneStep={(laneId, stepId) => setNodes(list => list.map(x => x.id === n.id && x.type === 'branch'
                           ? {...x, lanes: x.lanes.map(l => l.id === laneId ? {...l, steps: l.steps.map(s => s.id === stepId ? {...s, enabled: !s.enabled} : s)} : l)}
@@ -225,25 +232,29 @@ export function UniversalAutomation() {
                 {skippedByRule ? <div className="stat">Passed over by a rule <b>{skippedByRule}</b></div> : null}
               </div>
               <div className="out">
-                <label>Output name</label>
-                <input defaultValue="universal-result.pdf" />
+                <label htmlFor="ua-output-name">Output name</label>
+                <input id="ua-output-name" value={outputName} onChange={e => setOutputName(e.target.value)} maxLength={96} />
               </div>
               <button type="button" className="ua-go" disabled={!files.length || busy} onClick={run}>
                 {busy ? <Loader2 size={16} className="ua-spin" /> : <Play size={15} />} {busy ? 'Running' : 'Run pipeline'}
               </button>
-              <label className="stop">
-                <span className={`ua-switch ${stopBetween ? '' : 'off'}`} onClick={() => setStopBetween(v => !v)} />
-                Stop after each step
-              </label>
               {result ? (
-                <div className="ua-result" style={{marginTop: 14}}>
-                  <span className="ic"><Check size={15} /></span>
-                  <div>
-                    <h4>{result.name}</h4>
-                    <p>{result.count} of {files.length} files</p>
+                <section ref={output} tabIndex={-1} aria-label="Last run" aria-live="polite" style={{marginTop: 14}}>
+                  <div className="ua-result">
+                    <span className="ic"><Check size={15} /></span>
+                    <div>
+                      <h4>{result.count ? result.name : 'No PDF created'}</h4>
+                      <p>{result.count} of {result.total} files included</p>
+                    </div>
+                    {result.bytes && <button type="button" onClick={() => {
+                      const bytes = result.bytes;
+                      if (bytes) void downloadLocal(new Blob([bytes.slice().buffer], {type: 'application/pdf'}), result.name).catch(() => setToast('Could not download this PDF.'));
+                    }}><Download size={13} /> PDF</button>}
                   </div>
-                  <a href={result.url} download={result.name}><Download size={13} style={{display: 'inline', verticalAlign: -2}} /> PDF</a>
-                </div>
+                  {result.issues.length ? <ul aria-label="Excluded files">
+                    {result.issues.map(issue => <li key={issue.id}>{issue.name}: {issue.reason}</li>)}
+                  </ul> : null}
+                </section>
               ) : null}
               <p className="note">Nothing is uploaded. The run happens in this tab, on these files only.</p>
             </div>
@@ -260,7 +271,7 @@ export function UniversalAutomation() {
           {busy ? <Loader2 size={15} className="ua-spin" /> : <Play size={14} />} Run
         </button>
       </div>
-      {toast ? <div className="ua-toast">{toast}</div> : null}
+      {toast ? <div className="ua-toast" role="status">{toast} <button type="button" aria-label="Dismiss notice" onClick={() => setToast('')}>×</button></div> : null}
     </div>
   );
 }
