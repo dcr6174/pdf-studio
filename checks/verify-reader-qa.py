@@ -34,7 +34,7 @@ def epub():
 
 def verify(browser, origin):
     context = browser.new_context(viewport={"width": 1360, "height": 860})
-    context.add_init_script("window.print = () => { window.printRequested = true; };")
+    context.add_init_script("window.print = () => { document.documentElement.dataset.printRequested = 'true'; };")
     page = context.new_page()
     page.set_default_timeout(60000)
     page.goto(origin.rstrip("/") + "/read", wait_until="domcontentloaded")
@@ -63,7 +63,7 @@ def verify(browser, origin):
     with page.expect_popup() as opened:
         click("Print original PDF")
     preview = opened.value
-    preview.wait_for_function("window.printRequested === true", timeout=90000)
+    expect(preview.locator("html")).to_have_attribute("data-print-requested", "true", timeout=90000)
     expect(preview.locator("img")).to_have_count(10)
     assert preview.locator("img").evaluate_all("els => els.every(e => e.complete && e.naturalWidth > 0)")
     with fitz.open(stream=preview.pdf(print_background=True), filetype="pdf") as printed:
