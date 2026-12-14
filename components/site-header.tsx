@@ -67,6 +67,9 @@ export function SiteFooter({tool='PDF Studio'}:{tool?:string}) {
           <a className="footer-directory-badge" href="https://macapp.directory/apps/pdf-studio" target="_blank" rel="noopener noreferrer">
             <Image src="/badges/macapp-directory-listed.svg" alt="Listed on macapp.directory" width={208} height={54} loading="lazy"/>
           </a>
+          <a className="footer-directory-badge" href="https://builtbyindies.com/products/pdf-studio?utm_source=badge&utm_medium=embed&utm_campaign=live" target="_blank" rel="noopener noreferrer">
+            <Image src="/badges/built-by-indies.svg" alt="BuiltByIndies" width={200} height={60} loading="lazy"/>
+          </a>
         </div>
       </section>
     </div>
