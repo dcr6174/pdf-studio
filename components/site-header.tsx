@@ -20,6 +20,9 @@ export function SiteFooter({tool='PDF Studio'}:{tool?:string}) {
         </Link>
         <span className="footer-privacy"><ShieldCheck size={17} aria-hidden="true"/>Files stay on your device</span>
         <Link className="footer-map" href="/sitemap"><Network size={16} aria-hidden="true"/>Site map</Link>
+        <a className="footer-launch-badge" href="https://whatisnew.today/p/pdf-studio" target="_blank" rel="noopener noreferrer">
+          <img src="/badges/whats-new-today-pdf-studio.svg" alt="PDF Studio on What’s New Today" width={172} height={40}/>
+        </a>
       </div>
       <nav className="footer-columns" aria-label="Footer navigation">
         <FooterGroup title="Tools" icon={<LayoutGrid/>}>
