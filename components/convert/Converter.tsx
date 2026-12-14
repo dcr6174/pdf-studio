@@ -620,7 +620,7 @@ export function Converter() {
                   {j.notice && <p>{j.notice}</p>}
                   {j.from && j.to && !j.result && (
                     <>
-                      <p>{explanation(j.from, j.to)}</p>
+                      <p>{explanation(j.from, j.to, j.options)}</p>
                       {j.from !== 'pptx' && (
                         <fieldset disabled={busy}>
                           <legend>

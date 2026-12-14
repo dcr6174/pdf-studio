@@ -51,8 +51,16 @@ const headings:Record<string,number>={Title:23,Heading1:19,Heading2:16,Heading3:
 const heading=(style:string)=>Object.hasOwn(headings,style)?headings[style]:undefined;
 const empty=()=>({kind:'paragraph',runs:[],size:11,align:'left',pageBefore:false} as Paragraph);
 
-export async function renderStructuredDocx(input:Uint8Array,paper='Follow document'){
+export async function renderStructuredDocx(input:Uint8Array,paper='Follow document',signal?:AbortSignal){
+ signal?.throwIfAborted();
  const {zip,body,readPart}=await readConventionalDocx(input);
+ signal?.throwIfAborted();
+ let work=0;
+ function pause(){
+  if(!signal)return;
+  if(++work%24===0)return new Promise<void>(resolve=>setTimeout(resolve,0));
+  signal.throwIfAborted();
+ }
  if(zip.file('word/_rels/document.xml.rels')){
   const rels=await readPart('word/_rels/document.xml.rels');
   for(const rel of Array.from(rels.children)){
@@ -112,6 +120,7 @@ export async function renderStructuredDocx(input:Uint8Array,paper='Follow docume
   return result;
  }
  for(const el of kids(body)){
+  const turn=pause();if(turn){await turn;signal?.throwIfAborted();}
   if(blocks.length>600)throw Error('Choose a document with at most 600 content blocks.');
   if(el.localName==='p')blocks.push(...paragraph(el));
   if(el.localName!=='tbl')continue;
@@ -123,6 +132,7 @@ export async function renderStructuredDocx(input:Uint8Array,paper='Follow docume
   rowCount+=rows.length;
   const grid:Table={kind:'table',rows:[]};
   for(const row of rows){
+   const turn=pause();if(turn){await turn;signal?.throwIfAborted();}
    check(row,['trPr','tc'],'table row contents');
    const props=one(row,'trPr');
    check(props,['tblHeader','cantSplit','trHeight'],'table row layout, such as skipped columns');
@@ -190,6 +200,7 @@ export async function renderStructuredDocx(input:Uint8Array,paper='Follow docume
   }
  }
  for(const block of blocks){
+  const turn=pause();if(turn){await turn;signal?.throwIfAborted();}
   if(block.kind==='page'){if(!page)newPage();newPage();continue;}
   if(!page)newPage();
   if(block.kind==='paragraph'){
@@ -203,6 +214,7 @@ export async function renderStructuredDocx(input:Uint8Array,paper='Follow docume
   }
   const colW=width/block.rows[0].cells.length,padding=5,inner=colW-padding*2;
   for(const row of block.rows){
+   const turn=pause();if(turn){await turn;signal?.throwIfAborted();}
    const cells=row.cells.map(ps=>(ps.length?ps:[empty()]).flatMap(p=>wrap(p,inner).map(line=>({p,line}))));
    const rowHeight=Math.max(...cells.map(cell=>cell.reduce((total,{p})=>total+p.size*1.26,0)))+padding*2;
    if(rowHeight>h-top-bottom)throw Error('A table row is too tall to fit on one page.');
@@ -217,5 +229,8 @@ export async function renderStructuredDocx(input:Uint8Array,paper='Follow docume
   }
   y-=10;
  }
- return {pdf:await pdf.save(),pages:pdf.getPageCount(),tables:blocks.filter(b=>b.kind==='table').length};
+ signal?.throwIfAborted();
+ const output=await pdf.save();
+ signal?.throwIfAborted();
+ return {pdf:output,pages:pdf.getPageCount(),tables:blocks.filter(b=>b.kind==='table').length};
 }

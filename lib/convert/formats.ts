@@ -182,6 +182,7 @@ export type Settings = {
   dpi: number;
   maxEdge: number;
   fontSize: number;
+  structuredWordPdf?: boolean;
   gifWidth: number;
   gifFps: number;
   gifDuration: number;
@@ -227,7 +228,7 @@ export const defaults: Settings = {
   singleFrame: false,
 };
 
-export function explanation(from: Source, to: Format) {
+export function explanation(from: Source, to: Format, options?: Settings) {
   if (from === 'heic')
     return 'First photo only. Exports an 8-bit still without EXIF, location, HDR or depth information.';
   if (transcodes(to)) {
@@ -289,6 +290,11 @@ export function explanation(from: Source, to: Format) {
       return 'Editable text with local OCR for scans, or fixed page images. Check complex layouts.';
     if (to === 'txt') return 'Selectable text only. Scanned pages need OCR.';
     return 'One image per page. Multiple pages download as a ZIP.';
+  }
+  if (from === 'docx' && to === 'pdf') {
+    if (!options) return 'Export plain text or keep simple headings, tables and page breaks in a reflowed PDF.';
+    if (options.structuredWordPdf)
+      return 'Keeps simple headings, unmerged tables and explicit page breaks. Reflows Western European text; photos, links, numbered lists and headers are not supported.';
   }
   if (from === 'docx') return 'Text only. Pictures, styles and original page layout are omitted.';
   if (from === 'pptx')
