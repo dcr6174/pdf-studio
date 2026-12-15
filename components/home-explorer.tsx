@@ -14,6 +14,7 @@ import {getFavourites, toggleFavourite} from '@/lib/favourite-tools';
 import {getRecent} from '@/lib/recent-tools';
 import {HomePdfIntake} from './home-pdf-intake';
 import {HomeSpotlight} from './home-spotlight';
+import {HomeCategories} from './home-categories';
 import {HomePromotion} from './sponsor-slots';
 import {DocumentConverters} from './home-collections';
 import {getDocumentFormats} from './document-format';
@@ -69,6 +70,13 @@ export function HomeExplorer({onNavigate}: {onNavigate: (id: string) => void}) {
   const matches = useMemo(() => findHomeTools(query), [query]);
   const savedTools = useMemo(() => favourites.flatMap(id =>
     homeTools.find(tool => (tool.pdfId ?? tool.href) === id) ?? []), [favourites]);
+  // Every filter shows how much it holds, so the size of the catalogue is readable without opening it.
+  const counts = useMemo(() => {
+    const map: Record<string, number> = {featured: featuredTools.length, all: homeTools.length,
+      converters: converterTools.length, favorites: savedTools.length, recent: recent.length};
+    for (const id of collectionIds) map[id] = homeTools.filter(tool => tool.collection === id).length;
+    return map;
+  }, [savedTools.length, recent.length]);
   const items = useMemo(() => {
     if (searching) return matches;
     if (view === 'featured') return featuredTools;
@@ -156,15 +164,16 @@ export function HomeExplorer({onNavigate}: {onNavigate: (id: string) => void}) {
         <div className="desk-filters" role="group" aria-label="Filter tools">
           {quickFilters.map(([id, label, Icon]) =>
             <button key={id} type="button" data-filter={id} aria-pressed={!searching && view === id}
-              onClick={() => selectView(id,false)}><Icon size={16}/>{label}</button>)}
+              onClick={() => selectView(id,false)}><Icon size={16}/>{label}
+              {counts[id] > 0 && <span className="desk-filter-count">{counts[id].toLocaleString('en-US')}</span>}</button>)}
         </div>
         <label className="desk-catalog-filter" data-view={searching?undefined:view}>
           <SlidersHorizontal size={16}/>More <ChevronDown size={15}/>
           <select value={searching ? '' : view} onChange={e=>selectView(e.target.value as View,false)} aria-label="Browse by category">
             {searching && <option value="" disabled>Search results</option>}
-            <optgroup label="Discover"><option value="featured">Popular tools</option><option value="all">All {homeTools.length.toLocaleString('en-US')} tools</option><option value="converters">Converters</option></optgroup>
-            <optgroup label="Tool categories">{collectionIds.map(id=><option key={id} value={id}>{collections[id].label}</option>)}</optgroup>
-            <optgroup label="Your workspace"><option value="favorites">Favourites</option><option value="recent">Recent tools</option></optgroup>
+            <optgroup label="Discover"><option value="featured">Popular tools · {counts.featured}</option><option value="all">All {homeTools.length.toLocaleString('en-US')} tools</option><option value="converters">Converters · {counts.converters}</option></optgroup>
+            <optgroup label="Tool categories">{collectionIds.map(id=><option key={id} value={id}>{collections[id].label} · {counts[id]}</option>)}</optgroup>
+            <optgroup label="Your workspace"><option value="favorites">Favourites · {counts.favorites}</option><option value="recent">Recent tools · {counts.recent}</option></optgroup>
           </select>
         </label>
         </div>
@@ -187,6 +196,7 @@ export function HomeExplorer({onNavigate}: {onNavigate: (id: string) => void}) {
           view === 'favorites' ? 'Star a tool to keep it here.' : 'PDF tools you open will appear here.'}</p><button onClick={() => selectView('featured')}>Explore popular tools</button></div>}
         {items.length > limit && <button className="desk-more" type="button" onClick={() => setLimit(limit + 24)}>Show more tools <ChevronDown size={16}/></button>}
       </section>
+      {!searching && <HomeCategories onSelect={id => selectView(id as View)}/>}
       {!searching && view !== 'favorites' && (
         <section className="desk-favourites" aria-labelledby="desk-fav-title">
           <div className="desk-fav-heading">

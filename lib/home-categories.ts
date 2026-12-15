@@ -1,0 +1,64 @@
+import {collections, homeTools, type Collection, type HomeTool} from './home-catalog';
+
+/* The small picture each type shows: the shape of the result, not a description of it. */
+export type CategoryArt =
+  | {kind: 'pair'; from: string; to: string}
+  | {kind: 'code'; lines: string[]}
+  | {kind: 'figure'; value: string; label: string};
+
+export type CategoryCard = {
+  id: Collection;
+  label: string;
+  href: string;
+  count: number;
+  featured: HomeTool;
+  art: CategoryArt;
+};
+
+const arts: Record<Collection, CategoryArt> = {
+  pdf: {kind: 'pair', from: 'PDF', to: 'DOCX'},
+  image: {kind: 'pair', from: 'PNG', to: 'WEBP'},
+  utilities: {kind: 'code', lines: ['{', '  "total": 42', '}']},
+  planning: {kind: 'figure', value: '84.6%', label: 'Weighted grade'},
+  media: {kind: 'pair', from: 'MP4', to: 'GIF'},
+  creative: {kind: 'figure', value: 'A3', label: 'Poster tiles'},
+  archives: {kind: 'pair', from: 'FILES', to: 'ZIP'},
+  business: {kind: 'pair', from: 'FORM', to: 'PDF'},
+};
+
+// The tool whose result each type puts on show, found by name so a renamed tool never breaks the page.
+const showpiece: Record<Collection, string[]> = {
+  pdf: ['pdf to word'],
+  image: ['image converter', 'compressor', 'resizer'],
+  utilities: ['json formatter'],
+  planning: ['weighted grade'],
+  media: ['video to gif'],
+  creative: ['giant poster', 'poster'],
+  archives: ['create zip', 'zip'],
+  business: ['invoice'],
+};
+
+const byCollection = new Map<Collection, HomeTool[]>();
+for (const tool of homeTools) {
+  const pool = byCollection.get(tool.collection);
+  if (pool) pool.push(tool); else byCollection.set(tool.collection, [tool]);
+}
+
+export function toolsInType(id: Collection) {
+  return byCollection.get(id) ?? [];
+}
+
+function showpieceFor(id: Collection, pool: HomeTool[]) {
+  for (const needle of showpiece[id]) {
+    const hit = pool.find(tool => tool.title.toLowerCase().includes(needle));
+    if (hit) return hit;
+  }
+  return pool[0];
+}
+
+export const categoryCards: CategoryCard[] = (Object.keys(collections) as Collection[]).flatMap(id => {
+  const pool = toolsInType(id);
+  const featured = showpieceFor(id, pool);
+  if (!featured) return [];
+  return [{id, label: collections[id].label, href: collections[id].href, count: pool.length, featured, art: arts[id]}];
+});
