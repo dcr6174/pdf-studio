@@ -11,7 +11,6 @@ const checks:Check[]=[
  {key:'png-alpha-histogram',label:'PNG alpha levels (PNG)',run:async file=>(await import('./raster-workflows.ts')).pngAlphaHistogram(file)},
  {key:'jpeg-exif',label:'JPEG EXIF (JPEG)',run:async file=>(await import('./jpeg-exif-audit.ts')).auditJpegExif(file)},
  {key:'jpeg-encoding',label:'JPEG encoding (JPEG)',run:async file=>(await import('./image-declarations.ts')).jpegEncoding(file)},
- {key:'jpeg-grid-seam',label:'JPEG 8-pixel grid seams (JPEG)',run:async file=>(await import('./raster-b43-client.ts')).runRasterB43({kind:'jpeg',file})},
 ];
 
 /** Some checks answer with a report object and some with a file result; keep both readable. */

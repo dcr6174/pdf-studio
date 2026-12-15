@@ -173,7 +173,6 @@ export const retiredToolPaths = [
  '/utilities/jpeg-exif-audit',
  '/utilities/jpeg-extract-exif-thumbnail',
  '/utilities/jpeg-extract-icc-profile',
- '/utilities/jpeg-grid-seam-audit',
  '/utilities/json-array-shape-profile',
  '/utilities/json-array-to-json-lines',
  '/utilities/json-duplicate-key-audit',

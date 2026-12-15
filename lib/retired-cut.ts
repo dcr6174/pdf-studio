@@ -43,7 +43,6 @@ export const retiredRedirects: Record<string, string> = {
  '/utilities/ico-extract-png-frames': '/utilities/uncompressed-tiff-to-png',
  '/utilities/jpeg-encoding-inspector': '/utilities/image-file-check',
  '/utilities/jpeg-exif-audit': '/utilities/image-file-check',
- '/utilities/jpeg-grid-seam-audit': '/utilities/image-file-check',
  '/utilities/lrc-to-srt': '/utilities/srt-drift-correction',
  '/utilities/midi-notes-to-csv': '/media/audio-inspector',
  '/utilities/mp3-extract-cover-art': '/media/audio-inspector',
