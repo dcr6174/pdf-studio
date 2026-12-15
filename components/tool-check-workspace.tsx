@@ -16,10 +16,11 @@ export function ToolCheckWorkspace({slug,accept,dropTitle,dropNote,action='Run c
  const input=useRef<HTMLInputElement>(null);
  const [file,setFile]=useState<File|null>(null),[result,setResult]=useState<FileResult|null>(null),[busy,setBusy]=useState(false),[error,setError]=useState(''),[drag,setDrag]=useState(false),[copied,setCopied]=useState(false);
  if(!tool)return null;
+ const spec=tool;
  function pick(next:File|null){
   setError('');setResult(null);setCopied(false);
   if(!next)return;
-  if(next.size>tool.maxBytes){setError('Choose a file up to '+formatBytes(tool.maxBytes)+'.');return;}
+  if(next.size>spec.maxBytes){setError('Choose a file up to '+formatBytes(spec.maxBytes)+'.');return;}
   setFile(next);
  }
  async function run(){
@@ -30,7 +31,7 @@ export function ToolCheckWorkspace({slug,accept,dropTitle,dropNote,action='Run c
   finally{setBusy(false);}
  }
  function pickSample(){
-  const sample=tool.sample?.()[0];
+  const sample=spec.sample()[0];
   if(sample)pick(sample);
  }
  async function copy(){

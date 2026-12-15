@@ -35,6 +35,8 @@ export function PdfInspector(){
   if(file)void open(file)
  }
  const summary=sections?summarizePdfInspection(sections):''
+ const found=sections??[]
+ const grouped=groups.map(group=>({group,items:found.filter(section=>section.group===group)})).filter(entry=>entry.items.length>0)
  function download(){
   if(!sections)return
   const blob=new Blob([JSON.stringify({file:name,checks:sections},null,2)],{type:'application/json'})
@@ -74,9 +76,7 @@ export function PdfInspector(){
       <button type="button" className="secondary" onClick={download}><Download size={16}/>Download report</button>
      </div>
      {error&&<p className="native-error np-error" role="alert">{error}</p>}
-     {groups.map(group=>{
-      const inGroup=sections.filter(section=>section.group===group)
-      if(!inGroup.length)return null
+     {grouped.map(({group,items:inGroup})=>{
       const typed=group==='Text'
       return <section key={group} className="pdf-inspector-group" aria-label={group}>
        <h3>{group==='Text'?'Searchable text and reading order':group}</h3>
