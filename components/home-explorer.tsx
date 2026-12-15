@@ -22,6 +22,10 @@ import {getDocumentFormats} from './document-format';
 import './home-explorer.css';
 
 const collectionIds = Object.keys(collections) as Collection[];
+/* Each filter pill takes the colour of the family it filters, from the same palette as Browse by type. */
+const filterHues: Record<string, number> = {
+  featured: 262, pdf: 260, converters: 215, image: 148, media: 327, utilities: 24, favorites: 42,
+};
 const quickFilters = [
   ['featured','Popular', Flame], ['all','All tools',LayoutGrid], ['pdf','PDF tools',FileStack],
   ['converters','Convert',Repeat2], ['image','Images',ImageIcon], ['media','Audio & video',AudioLines],
@@ -165,6 +169,7 @@ export function HomeExplorer({onNavigate}: {onNavigate: (id: string) => void}) {
         <div className="desk-filters" role="group" aria-label="Filter tools">
           {quickFilters.map(([id, label, Icon]) =>
             <button key={id} type="button" data-filter={id} aria-pressed={!searching && view === id}
+              style={id === 'all' ? undefined : {'--chip-hue': filterHues[id]} as CSSProperties}
               onClick={() => selectView(id,false)}><Icon size={16}/>{label}
               {counts[id] > 0 && <span className="desk-filter-count">{countLabel(counts[id])}</span>}</button>)}
         </div>
