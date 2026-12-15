@@ -97,3 +97,19 @@
   .mock-foot {padding:8px 10px;font-size:.72rem}
   .mock-context {display:none}
 }
+
+/* The homepage edge comparison: same band, only the unit changes. */
+.mock-edge {margin:0 0 30px}
+.mock-edge h2 {margin:0 0 8px;font:700 1.05rem/1.2 var(--font-display);letter-spacing:-.02em;color:var(--foreground)}
+.mock-edge-lede {margin:0 0 14px;max-width:62ch;color:var(--muted);font-size:.9rem;line-height:1.55}
+.mock-edge-grid {display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.mock-edge-item {margin:0;padding:0;border:0}
+.mock-edge-item figcaption {margin-bottom:7px;color:var(--muted);font:650 .78rem/1.3 system-ui,sans-serif}
+.mock-edge-frame {padding:9px 0 11px;border:1px solid var(--border);border-radius:12px;background:var(--background)}
+.mock-edge-bar {height:11px;margin:0 var(--page-edge) 9px;border-radius:4px;background:color-mix(in srgb,var(--foreground) 10%,var(--background))}
+.mock-edge-hero {display:flex;flex-direction:column;gap:7px;height:58px;margin:0 var(--page-edge) 9px;padding:9px;border-radius:10px;background:color-mix(in srgb,var(--theme-accent,#7045dc) 12%,var(--card));border:1px solid color-mix(in srgb,var(--theme-accent,#7045dc) 18%,var(--card))}
+.mock-edge-hero b {font:700 .74rem/1.2 var(--font-display);color:var(--foreground)}
+.mock-edge-hero i {display:block;width:58%;height:9px;border-radius:5px;background:color-mix(in srgb,var(--foreground) 12%,transparent)}
+.mock-edge-cards {display:grid;grid-template-columns:repeat(4,1fr);gap:7px;margin:0 var(--page-edge)}
+.mock-edge-cards span {display:grid;place-items:center;height:34px;border-radius:8px;border:1px solid var(--border);background:var(--card);color:var(--muted);font:600 .62rem/1 system-ui,sans-serif}
+@media (max-width:640px) { .mock-edge-grid {grid-template-columns:1fr} }

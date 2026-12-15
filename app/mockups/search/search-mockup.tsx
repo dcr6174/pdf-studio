@@ -176,6 +176,21 @@ export function SearchMockup() {
           <button type="button" className="mock-launch" onClick={toggleRail}>{rail ? <PanelLeftClose size={17} aria-hidden="true"/> : <PanelLeftOpen size={17} aria-hidden="true"/>}{rail ? 'Collapse the rail' : 'Expand the rail'}</button>
           <button type="button" className="mock-launch mock-launch-mobile" onClick={() => setDrawer(true)}><Menu size={17} aria-hidden="true"/>Open the drawer</button>
         </div>
+        <section className="mock-edge" aria-labelledby="mock-edge-title">
+          <h2 id="mock-edge-title">Homepage edge: option A, 8px</h2>
+          <p className="mock-edge-lede">Today the homepage keeps an 18px frame at the sides and a 1,400px cap, so on a wide screen the content sits inside a visible margin. Option A drops the unit to 8px and lets the bands use the width. Same page, same cards, only the edge changes.</p>
+          <div className="mock-edge-grid">
+            {([['before', 'Before - 18px edge with a 1,400px cap', '18px'], ['after', 'After - A, 8px edge', '8px']] as const).map(([id, label, edge]) =>
+              <figure key={id} className="mock-edge-item">
+                <figcaption>{label}</figcaption>
+                <div className="mock-edge-frame" style={{'--page-edge': edge} as CSSProperties}>
+                  <div className="mock-edge-bar"/>
+                  <div className="mock-edge-hero"><b>Make more of your files</b><i/></div>
+                  <div className="mock-edge-cards">{['PDF', 'Image', 'Utility', 'Guide'].map(name => <span key={name}>{name}</span>)}</div>
+                </div>
+              </figure>)}
+          </div>
+        </section>
         <section className="mock-filler">
           <h2>Categories</h2>
           <div className="mock-cat-grid">{categoryCards.map(card => <a key={card.id} href={card.href} className="mock-cat">
