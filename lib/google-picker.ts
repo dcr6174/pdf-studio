@@ -17,7 +17,7 @@ const IDENTITY_SRC='https://accounts.google.com/gsi/client';
 
 type PickerDocument={id?:string;name?:string;mimeType?:string;sizeBytes?:number;isDirectory?:boolean};
 type PickerResponse={action?:string;docs?:PickerDocument[]};
-type PickerView={setIncludeFolders:(value:boolean)=>PickerView;setMimeTypes:(value:string)=>PickerView};
+type PickerView={setIncludeFolders:(value:boolean)=>PickerView};
 type PickerInstance={setVisible:(visible:boolean)=>void};
 type PickerBuilder={
   setAppId:(value:string)=>PickerBuilder;
@@ -106,7 +106,7 @@ function accessToken(api:GoogleApi):Promise<string>{
 
 function showPicker(api:GoogleApi,access:string):Promise<PickerDocument>{
   return new Promise<PickerDocument>((resolve,reject)=>{
-    const view=new api.picker.DocsView().setIncludeFolders(true).setMimeTypes('application/pdf');
+    const view=new api.picker.DocsView().setIncludeFolders(true);
     new api.picker.PickerBuilder()
       .setAppId(GOOGLE_PROJECT_NUMBER)
       .setOAuthToken(access)

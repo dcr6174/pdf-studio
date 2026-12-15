@@ -4,6 +4,8 @@ import {ArrowUpRight,FolderOpen,Link2,LoaderCircle} from 'lucide-react';
 import {Dialog,DialogContent,DialogDescription,DialogTitle} from '@/components/ui/dialog';
 import {chooseFromDropbox,dropboxChooserReady,DropboxCancelled,preloadDropbox} from '@/lib/dropbox-chooser';
 import {chooseFromGoogleDrive,googlePickerReady,GoogleCancelled,preloadGooglePicker} from '@/lib/google-picker';
+import {activateHandoff,putHandoff} from '@/lib/file-handoff';
+import {importRoute} from '@/lib/import-routing';
 import Image from './browser-image';
 import './pdf-import-options.css';
 
@@ -24,7 +26,8 @@ export function PdfImportOptions({browse,onPDF,disabled=false,compact=false}:Pro
   const [error,setError]=useState('');
   const [loading,setLoading]=useState(false);
   const [cloudBusy,setCloudBusy]=useState<Cloud|null>(null);
-  const [cloudError,setCloudError]=useState<{message:string;cloud:Cloud}|null>(null);
+  const [cloudError,setCloudError]=useState<{message:string;cloud:Cloud|null}|null>(null);
+  const [note,setNote]=useState('');
   const link=useRef<HTMLInputElement>(null);
   const trigger=useRef<HTMLButtonElement|null>(null);
   const id=useId();
@@ -52,9 +55,25 @@ export function PdfImportOptions({browse,onPDF,disabled=false,compact=false}:Pro
     setError(message);
     requestAnimationFrame(()=>link.current?.focus());
   }
+  /** A PDF stays in the tool that is already open. Anything else is handed to the
+   * tool that fits it, and a type with no tool says so instead of failing. */
+  async function accept(file:File){
+    const route=importRoute(file);
+    if(route.kind==='pdf'){onPDF(file);return;}
+    if(route.kind==='route'){
+      try{
+        const ticket=await putHandoff(file,route.path);
+        activateHandoff(ticket);
+        window.location.assign(route.path);
+      }catch{setCloudError({message:'That file could not be handed to '+route.label+'. Choose it again on that page.',cloud:null});}
+      return;
+    }
+    setCloudError({message:file.name+' is '+route.label+', and there is no tool on this site for it yet. Nothing was uploaded.',cloud:null});
+  }
   async function pickCloud(kind:Cloud,open:()=>Promise<File>,ready:()=>boolean,prepare:()=>void){
     if(disabled||cloudBusy||source)return;
     setCloudError(null);
+    setNote('');
     if(!ready()){
       prepare();
       setSource(kind);
@@ -65,7 +84,7 @@ export function PdfImportOptions({browse,onPDF,disabled=false,compact=false}:Pro
       const file=await open();
       if(!mounted.current)return;
       setCloudBusy(null);
-      onPDF(file);
+      await accept(file);
     }catch(caught){
       if(!mounted.current)return;
       setCloudBusy(null);
@@ -83,17 +102,19 @@ export function PdfImportOptions({browse,onPDF,disabled=false,compact=false}:Pro
     const value=link.current?.value.trim();
     if(!value || disabled || active.current)return;
     setError('');
+    setNote('');
     setLoading(true);
     try{
-      const worker=new Worker('/pdf-link-v1.js');
+      const worker=new Worker('/link-fetch-v2.js');
       active.current=worker;
-      timeout.current=window.setTimeout(()=>fail('The download timed out. Try again or choose a downloaded copy.'),30000);
+      timeout.current=window.setTimeout(()=>fail('The download timed out. Try again or choose a downloaded copy.'),45000);
       worker.onerror=()=>{if(active.current===worker)fail('Link import is unavailable. Choose a downloaded copy instead.');};
       worker.onmessage=({data})=>{
         if(active.current!==worker)return;
         if(data.error)return fail(data.error);
         close();
-        onPDF(data.file);
+        if(data.viaWorker)setNote('That host blocks direct browser access, so pdf-studio.in streamed the file through once. Nothing was stored.');
+        void accept(data.file);
       };
       worker.postMessage(value);
     }catch{fail('Link import is unavailable. Choose a downloaded copy instead.');}
@@ -113,30 +134,31 @@ export function PdfImportOptions({browse,onPDF,disabled=false,compact=false}:Pro
           <span>{cloudBusy===key?(key==='dropbox'?'Opening Dropbox':'Opening Drive'):key==='link'?'Paste link':providers[key].name}</span>
         </button>)}
     </div>
-    {cloudError&&<p className="pdf-import-status" role="alert">{cloudError.message} <a href={providers[cloudError.cloud].href} target="_blank" rel="noreferrer noopener">Open {providers[cloudError.cloud].name} <ArrowUpRight size={15}/></a> and download it, then choose it from Downloads.</p>}
+    {cloudError&&<p className="pdf-import-status" role="alert">{cloudError.message}{cloudError.cloud&&<> <a href={providers[cloudError.cloud].href} target="_blank" rel="noreferrer noopener">Open {providers[cloudError.cloud].name} <ArrowUpRight size={15}/></a> and download it, then choose it from Downloads.</>}</p>}
+    {note&&<p className="pdf-import-status" role="status">{note}</p>}
     <Dialog open={!!source} onOpenChange={open=>{if(!open)close();}}>
       {source&&<DialogContent className="pdf-import-dialog" style={{width:'min(440px, calc(100vw - 28px))'}}
          onCloseAutoFocus={e=>{e.preventDefault();trigger.current?.focus({preventScroll:true});}}>
-        <DialogTitle className="pdf-import-title"><SourceIcon source={source}/>{cloud?'Open from '+cloud.name:'Open a PDF link'}</DialogTitle>
+        <DialogTitle className="pdf-import-title"><SourceIcon source={source}/>{cloud?'Open from '+cloud.name:'Open a link'}</DialogTitle>
         {cloud ? <>
           <DialogDescription>Choose <strong>Browse files</strong>, then select {cloud.name} in your device’s file picker. This works with connected folders.</DialogDescription>
           <button type="button" className="pdf-import-primary" onClick={()=>{close();browse();}}><FolderOpen size={19}/>Browse files</button>
           <p>Can’t see {cloud.name}? <a href={cloud.href} target="_blank" rel="noreferrer noopener">Open {cloud.name} <ArrowUpRight size={15}/></a> and download your file. Then choose it from Downloads.</p>
         </> : <>
-          <DialogDescription>Your browser downloads the PDF directly from its host. Use a public link that allows browser access, up to 50 MB.</DialogDescription>
+          <DialogDescription>Paste a link to a file. Your browser downloads it directly from its host, and if that host blocks browser access pdf-studio.in streams it through once. Nothing is stored, up to 50 MB.</DialogDescription>
           <form onSubmit={start} aria-busy={loading}>
-            <label htmlFor={id}>Direct PDF link</label>
+            <label htmlFor={id}>File link</label>
             <input id={id} ref={link} required type="url" inputMode="url" autoComplete="off" spellCheck={false} autoCapitalize="none"
-              placeholder="https://example.com/file.pdf" readOnly={loading} aria-invalid={!!error} aria-describedby={error?id+'-error':undefined}
+              placeholder="https://example.com/report.pdf" readOnly={loading} aria-invalid={!!error} aria-describedby={error?id+'-error':undefined}
               onChange={()=>setError('')} />
             {error&&<p role="alert" id={id+'-error'}>{error}</p>}
             <button className="pdf-import-primary" disabled={loading||disabled} type="submit">
               {loading?<LoaderCircle aria-hidden="true" size={18}/>:<Link2 aria-hidden="true" size={18}/>}
-              {loading?'Downloading PDF…':'Open PDF'}
+              {loading?'Downloading…':'Open file'}
             </button>
             {loading&&<button className="pdf-import-cancel" type="button" onClick={close}>Cancel download</button>}
           </form>
-          <span className="sr-only" role="status">{loading?'Downloading PDF…':''}</span>
+          <span className="sr-only" role="status">{loading?'Downloading…':''}</span>
         </>}
       </DialogContent>}
     </Dialog>
