@@ -11,6 +11,7 @@ import {
   Thermometer, Type, Video, WandSparkles, Waves,
 } from 'lucide-react';
 import {toolIcons} from '@/lib/tool-icons';
+import {glyphMarks} from '@/lib/glyph-marks';
 import './studio-glyph.css';
 
 const symbols: [RegExp, typeof Type][] = [
@@ -101,12 +102,12 @@ export function StudioGlyph({id, category='', size=48}:{id:string; category?:str
   const [hue,Icon,letter]=presets[id] ?? [hues[hash%hues.length],toolIcons[id] ??
     symbols.find(([re])=>re.test(id))?.[1] ??
     (/^pdf|pdf$/.test(id)?FileSearch:/^(audio|media)/.test(category)?AudioLines:category==='creative'?WandSparkles:category==='image'?Image:category==='business'?ReceiptText:category==='planning'?Calculator:LetterText)];
+  const mark=glyphMarks[id];
   return <span className="studio-glyph" aria-hidden="true" data-art={id}
     style={{'--hue':hue,'--glyph-size':size+'px'} as CSSProperties}>
     <span className="art-sheet"/>
     <span className="art-face">
-      {(id==='merge'||id==='merge-pdf')?<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.3" strokeLinecap="round" strokeLinejoin="round">
-        <path d="m7 8 5-5 5 5M12 3v7c0 5-7 5-7 11m7-11c0 5 7 5 7 11"/></svg> :
+      {mark ? <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2.15} strokeLinecap="round" strokeLinejoin="round" dangerouslySetInnerHTML={{__html:mark}}/> :
         letter ? <strong>{letter}</strong> : <Icon size={25} strokeWidth={2.15}/>}
     </span>
   </span>;
