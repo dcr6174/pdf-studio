@@ -3,6 +3,10 @@
  * One line per page: delete a line to restore that page, its guides and its redirect.
  * Stage one only unlists and redirects. The 410 step is lib/permanently-removed.ts, run separately.
  */
+/** Owner has not confirmed the scope of the cut yet. False means the list below is inert:
+ * no page leaves the sitemap and no redirect fires. Flip to true only with a confirmed count. */
+export const catalogueCutEnabled = false;
+
 export const retiredToolPaths = [
  '/lab/sprite-sheet-generator',
  '/media/audio-waveform',
@@ -1440,6 +1444,7 @@ const toolSet = new Set<string>(retiredToolPaths);
 const guideSet = new Set<string>(retiredGuidePaths);
 
 export function isRetiredPath(path: string): boolean {
+ if (!catalogueCutEnabled) return false;
  const clean = path === '/' ? path : path.replace(/\/+$/, '');
  if (guideSet.has(clean) || toolSet.has(clean)) return true;
  for (const tool of retiredToolPaths) if (clean.startsWith(tool + '/guides/')) return true;

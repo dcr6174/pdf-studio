@@ -1,5 +1,5 @@
 import {legacyMetadataPaths} from './legacy-metadata-paths';
-import {retiredRedirects} from './retired-catalogue';
+import {catalogueCutEnabled,retiredRedirects} from './retired-catalogue';
 
 const recoverableMetadataPaths = new Set<string>(legacyMetadataPaths);
 
@@ -18,7 +18,7 @@ export const canonicalToolRoutes:Record<string,string>={
 export function canonicalPublicPath(path: string): string {
  let clean=path==='/'?path:path.replace(/\/+$/,'');
  // Stage-one catalogue cut: retired pages that still deserve a reader go straight to the page that does the job.
- const cut=retiredRedirects[clean];
+ const cut=catalogueCutEnabled?retiredRedirects[clean]:undefined;
  if(cut)return cut;
  // Accept encoded colons only when they match an explicitly verified address.
  const historical=clean.replace(/%3a/gi,':');
