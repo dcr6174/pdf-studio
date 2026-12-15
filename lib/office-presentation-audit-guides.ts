@@ -20,7 +20,7 @@ export const officePresentationAuditGuides=[
     "interpretation": "The backup slide is hidden and stores a wipe effect with advance on click enabled. A hidden slide does not necessarily play in a normal slideshow."
   },
   {
-    "tool": "xlsx-pane-layout-audit",
+    "tool": "excel-file-check",
     "slug": "check-frozen-labels-in-a-shared-inventory-sheet",
     "title": "Check frozen labels in a shared inventory sheet",
     "sampleAsset": "/samples/b11-check-frozen-labels-in-a-shared-inventory-sheet.xlsx",
@@ -30,7 +30,7 @@ export const officePresentationAuditGuides=[
     "interpretation": "The first sheet freezes one column and two rows. The second sheet declares a view without a pane. The report does not include sheet names or inventory values."
   },
   {
-    "tool": "xlsx-pane-layout-audit",
+    "tool": "excel-file-check",
     "slug": "distinguish-a-scroll-split-from-frozen-sheet-headings",
     "title": "Distinguish a scroll split from frozen sheet headings",
     "sampleAsset": "/samples/b11-distinguish-a-scroll-split-from-frozen-sheet-headings.xlsx",

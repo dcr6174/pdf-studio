@@ -20,7 +20,7 @@ export const officeSharingAuditGuides=[
     "interpretation": "The visible slide has a stored description. The backup slide also contains a picture, but lacks a description. The report does not judge whether a picture is decorative or whether any wording is useful."
   },
   {
-    "tool": "xlsx-defined-name-scope",
+    "tool": "excel-file-check",
     "slug": "check-workbook-and-sheet-names-before-merging-sheets",
     "title": "Check workbook and sheet names before merging sheets",
     "sampleAsset": "/samples/b10-check-workbook-and-sheet-names-before-merging-sheets.xlsx",
@@ -30,7 +30,7 @@ export const officeSharingAuditGuides=[
     "interpretation": "The same spelling appears at workbook level and on the first worksheet. Check the intended scope in Excel before copying a sheet; this report does not resolve a formula."
   },
   {
-    "tool": "xlsx-defined-name-scope",
+    "tool": "excel-file-check",
     "slug": "locate-a-hidden-defined-name-in-a-reused-workbook",
     "title": "Locate a hidden defined name in a reused workbook",
     "sampleAsset": "/samples/b10-locate-a-hidden-defined-name-in-a-reused-workbook.xlsx",

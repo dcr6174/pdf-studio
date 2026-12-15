@@ -20,7 +20,7 @@ export const officeBatch18Guides=[
     "interpretation": "One frame is explicitly linked externally and the other has no matching relationship. Check those slides before sharing; no target is opened or exported."
   },
   {
-    "tool": "xlsx-sheet-protection-audit",
+    "tool": "excel-file-check",
     "slug": "identify-sheets-with-stored-protection-switches",
     "title": "Identify sheets with stored protection switches",
     "sampleAsset": "/samples/b18-identify-sheets-with-stored-protection-switches.xlsx",
@@ -30,7 +30,7 @@ export const officeBatch18Guides=[
     "interpretation": "The first sheet stores sheet protection plus an explicit false formatRows value; the second has no protection declaration. This does not infer effective permissions."
   },
   {
-    "tool": "xlsx-sheet-protection-audit",
+    "tool": "excel-file-check",
     "slug": "distinguish-a-disabled-switch-from-an-absent-switch",
     "title": "Distinguish a disabled switch from an absent switch",
     "sampleAsset": "/samples/b18-distinguish-a-disabled-switch-from-an-absent-switch.xlsx",

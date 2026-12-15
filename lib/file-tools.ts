@@ -951,7 +951,11 @@ export const fileTools:readonly FileUtility[]=[
   return out(result,result,'text/plain;charset=utf-8','pdf-studio-slide-outline.txt');
  },{browserOnly:true,maxBytes:8*MiB,sample:()=>officeExample('pptx')})
 
- ,tool('xlsx-formula-inventory','Excel formula inventory','Find where a workbook stores formula records, including hidden worksheets. Does not reveal cell values, formula text or results.',async([file])=>{
+ ,tool('excel-file-check','Excel file check','Check one XLSX for 15 stored properties at once: formulas, merged ranges, defined names, frozen panes, conditional formats, print breaks, custom views, print margins, hidden rows and columns, data validation, sheet protection, tab colours, row heights, gridline view and error cells. Reports stored structure only, never cell values or sheet text.',async([file])=>{
+  const {excelFileCheck}=await import('./excel-file-check');
+  const result=await excelFileCheck(await bytes(file));
+  return out(result.summary,result.json+'\n','application/json','pdf-studio-excel-file-check.json');
+ },{browserOnly:true,maxBytes:16*MiB,sample:()=>auditSample('xlsx')}) ,tool('xlsx-formula-inventory','Excel formula inventory','Find where a workbook stores formula records, including hidden worksheets. Does not reveal cell values, formula text or results.',async([file])=>{
   const {spreadsheetFormulaInventory}=await import('./office-local-inspections');
   const result=await spreadsheetFormulaInventory(await bytes(file));
   return out(result,result,'application/json','pdf-studio-formula-inventory.json');

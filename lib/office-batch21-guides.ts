@@ -20,7 +20,7 @@ export const officeBatch21Guides=[
     "interpretation": "Slide 1 writes the switch on. Slide 2 has no slide-level declaration, so it remains null rather than being treated as off."
   },
   {
-    "tool": "xlsx-gridline-view-audit",
+    "tool": "excel-file-check",
     "slug": "check-a-screen-view-that-hides-gridlines-but-keeps-headings",
     "title": "Check a screen view that hides gridlines but keeps headings",
     "sampleAsset": "/samples/b21-check-a-screen-view-that-hides-gridlines-but-keeps-headings.xlsx",
@@ -30,7 +30,7 @@ export const officeBatch21Guides=[
     "interpretation": "The first worksheet view hides gridlines but explicitly keeps row and column headings. Print gridlines are not checked."
   },
   {
-    "tool": "xlsx-gridline-view-audit",
+    "tool": "excel-file-check",
     "slug": "distinguish-hidden-worksheet-headings-from-an-unset-gridline-switch",
     "title": "Distinguish hidden worksheet headings from an unset gridline switch",
     "sampleAsset": "/samples/b21-distinguish-hidden-worksheet-headings-from-an-unset-gridline-switch.xlsx",

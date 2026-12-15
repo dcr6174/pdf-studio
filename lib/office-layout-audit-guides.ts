@@ -20,7 +20,7 @@ export const officeLayoutAuditGuides=[
     "interpretation": "Those are 8 × 12 inches and a portrait 2:3 ratio. Orientation is derived from the dimensions, not from a preset name."
   },
   {
-    "tool": "xlsx-merged-range-map",
+    "tool": "excel-file-check",
     "slug": "check-spanning-headings-before-a-csv-export",
     "title": "Check spanning headings before a CSV export",
     "sampleAsset": "/samples/b09-check-spanning-headings-before-a-csv-export.xlsx",
@@ -30,7 +30,7 @@ export const officeLayoutAuditGuides=[
     "interpretation": "A one-row heading spans three columns, and A4:A5 spans two rows. Unmerge or redesign these headers in Excel before expecting one value per CSV column."
   },
   {
-    "tool": "xlsx-merged-range-map",
+    "tool": "excel-file-check",
     "slug": "find-merged-cells-on-a-hidden-working-sheet",
     "title": "Find merged cells on a hidden working sheet",
     "sampleAsset": "/samples/b09-find-merged-cells-on-a-hidden-working-sheet.xlsx",

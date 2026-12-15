@@ -20,7 +20,7 @@ export const officeSharingScopeGuides=[
     "interpretation": "A single movie declares both a video and an Office media relationship; its poster adds an image relationship. Two movie-related records do not mean two movies. Slide 2 is blank."
   },
   {
-    "tool": "xlsx-conditional-format-scope",
+    "tool": "excel-file-check",
     "slug": "check-rule-priority-before-changing-a-stock-alert",
     "title": "Check rule priority before changing a stock alert",
     "sampleAsset": "/samples/b12-check-rule-priority-before-changing-a-stock-alert.xlsx",
@@ -30,7 +30,7 @@ export const officeSharingScopeGuides=[
     "interpretation": "Both rules cover B2:B12; the first has priority 1 and stops lower-priority evaluation when true. Look in Excel for the formula, which this report omits."
   },
   {
-    "tool": "xlsx-conditional-format-scope",
+    "tool": "excel-file-check",
     "slug": "find-disjoint-formatting-ranges-on-a-hidden-template",
     "title": "Find disjoint formatting ranges on a hidden template",
     "sampleAsset": "/samples/b12-find-disjoint-formatting-ranges-on-a-hidden-template.xlsx",

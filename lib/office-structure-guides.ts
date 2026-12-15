@@ -20,7 +20,7 @@ export const officeStructureGuides=[
     "interpretation": "The imported deck has three slides but only its first two are recorded under a section. Check PowerPoint’s section controls for slide 3 instead of assuming a new slide inherited a label."
   },
   {
-    "tool": "xlsx-print-break-inventory",
+    "tool": "excel-file-check",
     "slug": "separate-row-and-column-breaks-in-an-inventory-workbook",
     "title": "Separate row and column breaks in an inventory workbook",
     "sampleAsset": "/samples/b13-separate-row-and-column-breaks-in-an-inventory-workbook.xlsx",
@@ -30,7 +30,7 @@ export const officeStructureGuides=[
     "interpretation": "The row break follows row 12 across all columns. The column break follows column C across all rows. Print scaling can alter actual pages; review a print preview before sending the workbook."
   },
   {
-    "tool": "xlsx-print-break-inventory",
+    "tool": "excel-file-check",
     "slug": "identify-a-flagged-partial-break-on-a-hidden-sheet",
     "title": "Identify a flagged partial break on a hidden sheet",
     "sampleAsset": "/samples/b13-identify-a-flagged-partial-break-on-a-hidden-sheet.xlsx",

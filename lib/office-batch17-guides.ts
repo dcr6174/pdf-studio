@@ -20,7 +20,7 @@ export const officeBatch17Guides=[
     "interpretation": "Compare a directly enabled slide with slides whose show flag is absent. True means explicitly shown; null is not the same as hidden."
   },
   {
-    "tool": "xlsx-validation-scope-audit",
+    "tool": "excel-file-check",
     "slug": "locate-two-noncontiguous-drop-down-ranges-in-a-template",
     "title": "Locate two noncontiguous drop down ranges in a template",
     "sampleAsset": "/samples/b17-locate-two-noncontiguous-drop-down-ranges-in-a-template.xlsx",
@@ -30,7 +30,7 @@ export const officeBatch17Guides=[
     "interpretation": "An intake template declares one list rule over two ranges. Both ranges belong to the same rule; no choices or cell data are exposed."
   },
   {
-    "tool": "xlsx-validation-scope-audit",
+    "tool": "excel-file-check",
     "slug": "find-the-date-and-whole-number-rules-before-reusing-a-sheet",
     "title": "Find the date and whole number rules before reusing a sheet",
     "sampleAsset": "/samples/b17-find-the-date-and-whole-number-rules-before-reusing-a-sheet.xlsx",
