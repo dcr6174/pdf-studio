@@ -1,5 +1,6 @@
 'use client';
 import {workshopTools} from '@/lib/workshop-catalog';
+import {isRetiredToolPath} from '@/lib/retired-tool-paths';
 import {UtilityMark} from './utility-mark';
 import {useEffect,useMemo,useRef,useState} from 'react';
 import {ArrowDown,ArrowRight,Layers3,LockKeyhole,Search,X} from 'lucide-react';
@@ -57,6 +58,7 @@ export function EverydayDirectory(){
  const [query,setQuery]=useState(''),[group,setGroup]=useState('All'),[unit,setUnit]=useState('All'),[page,setPage]=useState(0);
  const search=useRef<HTMLInputElement>(null),results=useRef<HTMLHeadingElement>(null),focusResults=useRef(false);
  const shown=useMemo(()=>[...searchScientificTool(query,group==='Unit conversions'?'Unit conversions':group),...searchEverydayTools(query,group==='Unit conversions'?unit:group),...specialtyTools.filter(tool=>(group==='All'||tool.category===group)&&query.trim().toLowerCase().split(/\s+/).every(word=>(tool.title+' '+tool.description).toLowerCase().includes(word))),...(['All','Design'].includes(group)?localDesignTools.filter(tool=>query.trim().toLowerCase().split(/\s+/).every(word=>(tool.title+' '+tool.description+' '+tool.keywords).toLowerCase().includes(word))):[]),...(group==='All'||group==='Files'?[...searchFileTools(query),...metadataMatches(query)]:[]),...(['All','Design'].includes(group)&&query.trim().toLowerCase().split(/\s+/).every(word=>(textFaviconTool.title+' initials monogram browser tab png ico '+textFaviconTool.description).toLowerCase().includes(word))?[textFaviconTool]:[]),...(['All','Design'].includes(group)&&query.trim().toLowerCase().split(/\s+/).every(word=>(imageCompareTool.title+' screenshot photo compare pixel difference slider diff').toLowerCase().includes(word))?[imageCompareTool]:[])]
+  .filter(tool=>!isRetiredToolPath('/utilities/'+tool.slug))
   .filter(tool=>group!=='Unit conversions'||isConversionCategory(tool.category))
   .sort((a,b)=>group==='All'&&!query.trim()?Number(isConversionCategory(a.category))-Number(isConversionCategory(b.category)):0),[query,group,unit]);
  const lastPage=Math.max(0,Math.ceil(shown.length/pageSize)-1),current=Math.min(page,lastPage);
