@@ -3,7 +3,7 @@
  * Each section is the audit the separate page ran; a section that cannot run
  * says so without stopping the others. Nothing leaves the browser.
  */
-import {readPdfResourceAudit} from './pdf-resource-audit-client';
+import {readPdfResourceAudits} from './pdf-resource-audit-client';
 import {readPdfStructure} from './pdf-structure-client';
 import {readPdfBleedInWorker} from './pdf-print-bleed-client';
 import {auditPdfSearchability,reviewPages,type CoverageRow} from './pdf-searchability';
@@ -71,11 +71,17 @@ export async function inspectPdf(file:File,onStep?:(done:number,total:number)=>v
  const total=resourceSections.length+4;
  let done=0;
  const step=()=>{done++;onStep?.(done,total);};
- // The resource worker replaces its previous run, so these stay sequential.
- for(const [kind,label,group] of resourceSections){
-  try{sections.push({key:kind,group,label,report:await readPdfResourceAudit({kind,file})});}
-  catch(error){sections.push({key:kind,group,label,error:fail(error,'This property could not be read from the file.')});}
-  step();
+ // One message, one read and one parse of the file for all seventeen audits.
+ try{
+  const {results,errors}=await readPdfResourceAudits({kinds:resourceSections.map(([kind])=>kind),file});
+  for(const [kind,label,group] of resourceSections){
+   const error=errors[kind];
+   sections.push(error?{key:kind,group,label,error}:{key:kind,group,label,report:results[kind]});
+   step();
+  }
+ }catch(error){
+  const message=fail(error,'This property could not be read from the file.');
+  for(const [kind,label,group] of resourceSections){sections.push({key:kind,group,label,error:message});step();}
  }
  try{sections.push({key:'annotations',group:'Structure',label:'Annotations',report:await readPdfStructure({kind:'annotations',file})});}
  catch(error){sections.push({key:'annotations',group:'Structure',label:'Annotations',error:fail(error,'Annotations could not be read.')});}
