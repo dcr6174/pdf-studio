@@ -2,12 +2,38 @@
 import {useRef,useState,type DragEvent} from 'react'
 import {Upload,Loader2,ClipboardCheck,Download,X} from 'lucide-react'
 import {StudioGlyph} from '@/components/studio-glyph'
-import {inspectPdf,summarizePdfInspection,type InspectorSection} from '@/lib/pdf-inspector'
+import {inspectPdf,summarizePdfInspection,PDF_INSPECTOR_CHECK_COUNT,type InspectorSection} from '@/lib/pdf-inspector'
+import type {PdfImageColorReport} from '@/lib/pdf-resource-audits'
 import './pdf-inspector.css'
 
 const MAX_BYTES=50*1024*1024
 const groups:InspectorSection['group'][]=['Structure','Print','Links','Forms','Text']
 const formatBytes=(bytes:number)=>bytes<1048576?(bytes/1024).toFixed(1)+' KB':(bytes/1048576).toFixed(1)+' MB'
+
+function ColorReport({report}:{report:PdfImageColorReport}){
+ const shown=report.images.slice(0,20)
+ return <div className="pdf-image-color-report">
+  {report.uniqueImageResources>0
+   ?<>
+    <p>{report.uniqueImageResources} distinct {report.uniqueImageResources===1?'image resource':'image resources'} across {report.pageCount} {report.pageCount===1?'page':'pages'} checked.</p>
+    <ul className="pdf-image-color-counts" aria-label="Color-space totals">
+     {report.counts.map(item=><li key={item.space}><b>{item.resources}</b> {item.space}</li>)}
+    </ul>
+    <ul className="pdf-image-color-list" aria-label="Image color declarations">
+     {shown.map(image=><li key={image.resource}>
+      <b>Image {image.resource}</b>
+      <ul>{image.declarations.map((item,i)=><li key={i}>
+       <span>{item.space}{item.baseSpace?' · base '+item.baseSpace:''}{item.components!==null?' · '+item.components+' '+(item.components===1?'component':'components'):''}</span>
+       <small>{item.pages.length===1?'Page ':'Pages '}{item.pages.slice(0,8).join(', ')}{item.pages.length>8?' +'+(item.pages.length-8)+' more':''}</small>
+      </li>)}</ul>
+     </li>)}
+    </ul>
+    {report.images.length>shown.length&&<p>Showing {shown.length} images. Download the report for all {report.images.length}.</p>}
+   </>
+   :<p>No declared image resources were found in the checked locations.</p>}
+  <p className="check-note">{report.scope}</p>
+ </div>
+}
 
 export function PdfInspector(){
  const input=useRef<HTMLInputElement>(null)
@@ -17,12 +43,12 @@ export function PdfInspector(){
  const [busy,setBusy]=useState(false)
  const [drag,setDrag]=useState(false)
  const [copied,setCopied]=useState(false)
- const [step,setStep]=useState({done:0,total:21})
+ const [step,setStep]=useState({done:0,total:PDF_INSPECTOR_CHECK_COUNT})
  const [error,setError]=useState('')
  async function open(file:File){
   setError('');setSections(undefined);setName(file.name);setSize(file.size);setCopied(false)
   if(file.size>MAX_BYTES){setError('This PDF exceeds the 50 MiB limit.');return}
-  setBusy(true);setStep({done:0,total:21})
+  setBusy(true);setStep({done:0,total:PDF_INSPECTOR_CHECK_COUNT})
   try{
    setSections(await inspectPdf(file,(done,total)=>setStep({done,total})))
   }catch(failure){
@@ -85,9 +111,11 @@ export function PdfInspector(){
           <h4>{section.label}</h4>
           {section.error?<p role="alert">{section.error}</p>:<pre className="check-report">{JSON.stringify(section.report,null,2)}</pre>}
          </div>
-        :<details key={section.key}>
+        :<details key={section.key} className={section.key==='imageColorSpaces'?'pdf-image-color-section':undefined}>
           <summary>{section.label}</summary>
-          {section.error?<p role="alert">{section.error}</p>:<pre className="check-report">{JSON.stringify(section.report,null,2)}</pre>}
+          {section.error?<p role="alert">{section.error}</p>:section.key==='imageColorSpaces'
+           ?(section.report?<ColorReport report={section.report as PdfImageColorReport}/>:<p role="alert">This check did not return a report. Choose the PDF again.</p>)
+           :<pre className="check-report">{JSON.stringify(section.report,null,2)}</pre>}
          </details>)}
       </section>
      })}

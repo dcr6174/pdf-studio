@@ -17,3 +17,9 @@
 .check-facts dd{margin:4px 0 0;color:var(--foreground);font-weight:600;overflow-wrap:anywhere}
 .check-subhead{font-family:var(--font-display);font-size:1rem;margin:6px 0 0}
 .check-warnings{margin:0;padding-left:20px;color:var(--muted);font-size:.875rem}
+
+.check-paste summary{cursor:pointer;min-height:40px;display:flex;align-items:center;font-weight:600}
+.check-paste:not([open])>:not(summary){display:none}
+.check-paste label,.check-paste textarea{display:block;width:100%}
+.check-paste textarea{min-width:0;padding:10px 12px;margin:8px 0;border:1px solid var(--border);border-radius:var(--radius-sm);background:var(--soft);color:var(--foreground);font:inherit;resize:vertical}
+.check-paste button{margin-top:8px}

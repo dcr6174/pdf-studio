@@ -79,22 +79,22 @@ export const toolCheckPages:Record<string,CheckPageCopy>={
   title:'CSV inspector',
   subtitle:'Read a CSV’s shape before you import it.',
   heading:'Check a CSV’s shape and columns',
-  intro:'One CSV upload reports the shape of the file and the profile of every column: row and column counts, delimiter and quoting, ragged rows, duplicate headers, whitespace around cells, and for each column the types, blanks and ranges actually present.',
+  intro:'Inspect one comma-delimited file for quoting, uneven rows, duplicate headings, padding and possible formulas. The column profile counts observed types, blanks, distinct values and the longest cell.',
   steps:[
-   'Choose the .csv file, or run the sample.',
+   'Choose a CSV file, paste the source, or try the sample.',
    'Run the check to see the shape and the per-column profile.',
    'Download the JSON when a loader or a colleague needs the column facts.'
   ],
-  detail:'Cell values are not printed. The report describes the file’s shape, so it will not tell you whether the data itself is correct.',
-  checks:'The shape section reports counts and delimiters. The column profile reports, per column, the observed types, blanks, distinct counts and numeric or date ranges.',
+  detail:'The normal report includes heading labels and review positions, not data-row values. The separate repair export includes the original cells from uneven rows.',
+  checks:'Read Structure for uneven rows and repeated headings, Formula review for the cells flagged for review, and Padded cell review for leading or trailing spaces.',
   related:[
    {href:'/utilities/excel-file-check',title:'Excel file check',description:'The same idea for a workbook’s stored settings.'},
    {href:'/utilities/json-file-check',title:'JSON file check',description:'Field presence and types across a JSON array.'},
    {href:'/utilities',title:'All utilities',description:'Browse the rest of the file and data tools.'}
   ],
   faq:[
-   ['Does it repair a broken CSV?','No. It reports what is wrong; repairing is a separate job.'],
-   ['How large a file can I check?','The limit is shown on the card before you choose a file.']
+   ['Does it repair a broken CSV?','It does not edit the CSV. Repair an uneven CSV can export the affected rows for manual review.'],
+   ['How large a file can I check?','The CSV parser accepts up to 180,000 characters and 5,001 records, including the header.']
   ]
  },
  'json-file-check':{
@@ -104,7 +104,7 @@ export const toolCheckPages:Record<string,CheckPageCopy>={
   heading:'Check a JSON or JSON Lines file',
   intro:'One upload reports the properties that need no setting: repeated keys inside an object, one JSON record per line, keys with leading or trailing whitespace, field presence and types across an array of objects, and plain integers outside the safe range.',
   steps:[
-   'Choose the .json or .jsonl file, or run the sample.',
+   'Choose a JSON or JSON Lines file, paste the source, or try the sample.',
    'Run the check. A single document and a line-delimited file each get the checks that apply to them.',
    'Copy the report, or download the JSON for a diff.'
   ],
@@ -171,20 +171,21 @@ export const toolCheckPages:Record<string,CheckPageCopy>={
   title:'PDF Inspector',
   subtitle:'What a PDF declares, before you send it.',
   heading:'Check a PDF’s stored properties',
-  intro:'One upload runs every stored-property check at once and groups the report as Structure, Print, Links, Forms and Text: page labels, initial view, layers, transparency groups, fonts, image sizes, markup geometry, print boxes, output intent, link actions, attachments, form widgets and searchable text.',
+  intro:'One upload runs every stored-property check at once and groups the report as Structure, Print, Links, Forms and Text: page labels, initial view, layers, transparency groups, fonts, image sizes, markup geometry, print boxes, image color spaces, output intent, link actions, attachments, form widgets and searchable text.',
   steps:[
    'Choose the PDF, up to the limit shown on the card.',
    'The checks run in one pass on this device and report as they finish.',
    'Download the JSON report when an accessibility or print review needs the numbers.'
   ],
   detail:'Each check reports what the file declares, never page text, annotation contents or attachment bytes. The report does not certify accessibility, print output or safety.',
-  checks:'Structure covers labels, view state, layers and transparency. Print covers boxes and output intent. Links and Forms cover actions and widgets. Text covers searchable text and reading order on the first 25 pages.',
+  checks:'Structure covers labels, view state, layers and transparency. Print covers boxes, declared image color spaces and output intent. Links and Forms cover actions and widgets. Text covers searchable text and reading order on the first 25 pages.',
   related:[
    {href:'/tools/pdf-reading-order-review',title:'PDF reading order review',description:'Review a page’s reading order against its tag tree.'},
    {href:'/utilities/pdf-form-structure-compare',title:'PDF form structure compare',description:'Compare the form structure of two PDFs.'},
    {href:'/guides',title:'PDF guides',description:'Worked examples for the properties this report covers.'}
   ],
   faq:[
+   ['Can this tell me how the PDF will print?','No. The image color-space report lists stored declarations, such as RGB or CMYK, including images that might not be drawn. It does not decode profiles or predict print color. The resource checks require an unlocked classic PDF up to 8 MiB.'],
    ['Does it certify accessibility?','No. It reports declared structure. A conformance claim needs a full audit.'],
    ['Why only the first 25 pages for reading order?','That is the review limit for a quick pass. The dedicated review page covers any page in detail.']
   ]
@@ -219,8 +220,8 @@ export const checkWorkspaceProps:Record<string,{accept:string;dropTitle:string;d
  'word-file-check':{accept:'.docx',dropTitle:'Choose your Word document',dropNote:'DOCX · Stays on your device'},
  'excel-file-check':{accept:'.xlsx',dropTitle:'Choose your workbook',dropNote:'XLSX · Stays on your device'},
  'powerpoint-file-check':{accept:'.pptx',dropTitle:'Choose your presentation',dropNote:'PPTX · Stays on your device'},
- 'csv-inspector':{accept:'.csv,text/csv',dropTitle:'Choose your CSV',dropNote:'CSV · Stays on your device',mode:'text'},
- 'json-file-check':{accept:'.json,.jsonl,application/json',dropTitle:'Choose your JSON file',dropNote:'JSON or JSON Lines · Stays on your device'},
+ 'csv-inspector':{accept:'.csv,.txt,text/csv,text/plain',dropTitle:'Choose your CSV',dropNote:'UTF-8 CSV · Up to 180,000 characters · Stays on your device',mode:'text'},
+ 'json-file-check':{accept:'.json,.jsonl,.ndjson,.txt,application/json,application/x-ndjson,text/plain',dropTitle:'Choose your JSON file',dropNote:'JSON or JSON Lines · Stays on your device'},
  'image-file-check':{accept:'.png,.jpg,.jpeg,image/png,image/jpeg',dropTitle:'Choose your image',dropNote:'PNG or JPEG · Stays on your device'},
  'srt-file-check':{accept:'.srt',dropTitle:'Choose your subtitles',dropNote:'SRT · Stays on your device'}
 };

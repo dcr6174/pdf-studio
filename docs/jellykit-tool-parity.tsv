@@ -311,7 +311,7 @@ https://jellykit.site/tools/pdf-attachments/	pdf	/tools/extract-pdf-attachments	
 https://jellykit.site/tools/pdf-bates/	pdf	/tools/bates-numbering	source-match
 https://jellykit.site/tools/pdf-booklet/	pdf	/tools/pdf-booklet	slug-match-needs-review
 https://jellykit.site/tools/pdf-change-password/	pdf,security		needs-review
-https://jellykit.site/tools/pdf-color-space/	pdf		needs-review
+https://jellykit.site/tools/pdf-color-space/	pdf	/tools/pdf-inspector	partially-matched-staged
 https://jellykit.site/tools/pdf-compare/	pdf	/tools/compare-pdfs	partial
 https://jellykit.site/tools/pdf-compress/	pdf	/tools/compress-pdf	source-match
 https://jellykit.site/tools/pdf-crop/	pdf	/tools/crop-margins	source-match
