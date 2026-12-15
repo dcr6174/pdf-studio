@@ -79,22 +79,22 @@ export const toolCheckPages:Record<string,CheckPageCopy>={
   title:'CSV inspector',
   subtitle:'Read a CSV’s shape before you import it.',
   heading:'Check a CSV’s shape and columns',
-  intro:'One CSV upload reports the shape of the file and the profile of every column: row and column counts, delimiter and quoting, ragged rows, duplicate headers, whitespace around cells, and for each column the types, blanks and ranges actually present.',
+  intro:'Inspect one comma-delimited file for quoting, uneven rows, duplicate headings, padding and possible formulas. The column profile counts observed types, blanks, distinct values and the longest cell.',
   steps:[
-   'Choose the .csv file, or run the sample.',
+   'Choose a CSV file, paste the source, or try the sample.',
    'Run the check to see the shape and the per-column profile.',
    'Download the JSON when a loader or a colleague needs the column facts.'
   ],
-  detail:'Cell values are not printed. The report describes the file’s shape, so it will not tell you whether the data itself is correct.',
-  checks:'The shape section reports counts and delimiters. The column profile reports, per column, the observed types, blanks, distinct counts and numeric or date ranges.',
+  detail:'The normal report includes heading labels and review positions, not data-row values. The separate repair export includes the original cells from uneven rows.',
+  checks:'Read Structure for uneven rows and repeated headings, Formula review for the cells flagged for review, and Padded cell review for leading or trailing spaces.',
   related:[
    {href:'/utilities/excel-file-check',title:'Excel file check',description:'The same idea for a workbook’s stored settings.'},
    {href:'/utilities/json-file-check',title:'JSON file check',description:'Field presence and types across a JSON array.'},
    {href:'/utilities',title:'All utilities',description:'Browse the rest of the file and data tools.'}
   ],
   faq:[
-   ['Does it repair a broken CSV?','No. It reports what is wrong; repairing is a separate job.'],
-   ['How large a file can I check?','The limit is shown on the card before you choose a file.']
+   ['Does it repair a broken CSV?','It does not edit the CSV. Repair an uneven CSV can export the affected rows for manual review.'],
+   ['How large a file can I check?','The CSV parser accepts up to 180,000 characters and 5,001 records, including the header.']
   ]
  },
  'json-file-check':{
@@ -216,11 +216,11 @@ export const toolCheckPages:Record<string,CheckPageCopy>={
 };
 
 /** The card copy each check workspace needs: what it accepts and what the dropzone says. */
-export const checkWorkspaceProps:Record<string,{accept:string;dropTitle:string;dropNote:string;action?:string}>={
+export const checkWorkspaceProps:Record<string,{accept:string;dropTitle:string;dropNote:string;action?:string;mode?:'file'|'text'}>={
  'word-file-check':{accept:'.docx',dropTitle:'Choose your Word document',dropNote:'DOCX · Stays on your device'},
  'excel-file-check':{accept:'.xlsx',dropTitle:'Choose your workbook',dropNote:'XLSX · Stays on your device'},
  'powerpoint-file-check':{accept:'.pptx',dropTitle:'Choose your presentation',dropNote:'PPTX · Stays on your device'},
- 'csv-inspector':{accept:'.csv,text/csv',dropTitle:'Choose your CSV',dropNote:'CSV · Stays on your device'},
+ 'csv-inspector':{accept:'.csv,.txt,text/csv,text/plain',dropTitle:'Choose your CSV',dropNote:'UTF-8 CSV · Up to 180,000 characters · Stays on your device',mode:'text'},
  'json-file-check':{accept:'.json,.jsonl,.ndjson,.txt,application/json,application/x-ndjson,text/plain',dropTitle:'Choose your JSON file',dropNote:'JSON or JSON Lines · Stays on your device'},
  'image-file-check':{accept:'.png,.jpg,.jpeg,image/png,image/jpeg',dropTitle:'Choose your image',dropNote:'PNG or JPEG · Stays on your device'},
  'srt-file-check':{accept:'.srt',dropTitle:'Choose your subtitles',dropNote:'SRT · Stays on your device'}
