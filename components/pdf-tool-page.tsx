@@ -147,7 +147,8 @@ export function PdfToolPage({id}:{id:string}){
       <div className="np-actions"><button type="button" className="primary np-run" disabled={busy||opening} onClick={()=>void run()}>{busy?<><Loader2 size={18} className="np-spin"/>Working… {progress>0&&progress<100?progress+'%':''}</>:def.action}</button></div>
      </section>}
     {!file&&error&&<p className="native-error np-error" role="alert">{error}</p>}
-    <section className="np-about" aria-label="About this tool">
+    <section className="np-about" aria-labelledby="np-about-title">
+     <h2 id="np-about-title">About this tool</h2>
      <p>{page.intro}</p>
      <h3>How it works</h3>
      <ol>{guide.steps.map(s=><li key={s}>{s}</li>)}</ol>

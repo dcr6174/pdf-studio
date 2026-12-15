@@ -115,6 +115,10 @@ Object.assign(toolKeywords,{
 const STOP=new Set(['pdf','pdfs','a','an','the','to','my','me','i','how','do','can','for','of','in','on','and','or','from','into','file','files','online','free','document','documents','please','want','need','make','get','under','below','than','less','more','with','without','that','this','it','is','are','be','at','by','as']);
 export const commonToolIds=['merge','compress','edit','split','sign','images'];
 export function browseTools(list:Tool[]=tools){return [...commonToolIds.flatMap(id=>list.filter(t=>t.id===id)),...groups.flatMap(group=>list.filter(t=>t.group===group&&!commonToolIds.includes(t.id)))];}
+/** Tools that are live pages but not catalog cards. Search can find them; the
+ * catalog, its guide pages and its directory stay untouched. */
+export const searchOnlyTools:Tool[]=[{id:'pdf-inspector',name:'PDF Inspector',description:'Inspect a PDF structure, fonts, images and metadata.',group:'Privacy',icon:'search',note:'Reads page size, fonts, embedded images, layers and document properties without uploading the file.'}];
+const searchable=[...tools,...searchOnlyTools];
 const popular=new Set(['merge','native-text','sign','compress','organize','images']);
 
 export function normalize(input:string){
@@ -154,7 +158,7 @@ function nearTwo(a:string,b:string){
 }
 
 type Entry={tool:Tool;order:number;name:string;nameWords:string[];phrases:string[];kwWords:string[];descWords:string[];groupWords:string[]};
-const index:Entry[]=tools.map((tool,order)=>{
+const index:Entry[]=searchable.map((tool,order)=>{
  const phrases=(toolKeywords[tool.id]??'').split(',').map(normalize).filter(Boolean);
  return {tool,order,name:normalize(tool.name),nameWords:words(tool.name),phrases,kwWords:[...new Set(phrases.flatMap(p=>p.split(' ')))],descWords:words(tool.description),groupWords:words(tool.group)};
 });
@@ -185,7 +189,8 @@ export function searchToolsDetailed(query:string,list:Tool[]=tools):SearchResult
  if(/^(?:delete|remove)(?: pdf)? pages?$/.test(q))return {tools:list.filter(t=>t.id==='organize'),mode:'all'};
  const tokens=q.split(' ').filter(t=>!STOP.has(t)&&!/^\d+$/.test(t));
  if(!tokens.length)return {tools:browseTools(list),mode:'empty'};
- const allowed=new Set(list.map(t=>t.id));
+ const pool=list===tools?searchable:list;
+ const allowed=new Set(pool.map(t=>t.id));
  const scored=index.filter(e=>allowed.has(e.tool.id)).map(e=>({e,...score(e,q,tokens)}));
  const rank=(a:typeof scored[number],b:typeof scored[number])=>b.total-a.total||a.e.order-b.e.order;
  const strict=scored.filter(s=>s.matched===tokens.length&&s.total>0).sort(rank);
