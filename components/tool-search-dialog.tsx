@@ -66,21 +66,30 @@ function scoreText(title:string,note:string,query:string){
  return {total,matched};
 }
 
+/* A tool that answers the query leads: guides and articles about a tool never sit above
+   the tool itself. Question-style queries ("how to merge pdfs") are the exception, where
+   the article is what the person is after. */
+const questionWord=/^(how|what|why|which|when|where|who|can|should|is|are|do|does|will)\b/;
 function search(query:string):Hit[]{
  const q=normalize(query).trim();
  if(!q)return [];
  const tokens=q.split(' ').filter(Boolean);
- const hits:Hit[]=[];
+ const question=questionWord.test(q);
+ const tools:Hit[]=[],others:Hit[]=[];
  for(const tool of searchToolsDetailed(query).tools.slice(0,30)){
-  hits.push({key:'tool-'+tool.id,title:tool.name,note:tool.description,href:toolHref(tool),kind:'Tool',id:tool.id,score:40});
+  const name=normalize(tool.name),words=name.split(' ').filter(Boolean);
+  const exact=name===q?90:name.startsWith(q)?70:tokens.every(token=>words.some(word=>word===token||word.startsWith(token)))?55:0;
+  tools.push({key:'tool-'+tool.id,title:tool.name,note:tool.description,href:toolHref(tool),kind:'Tool',id:tool.id,score:40+exact});
  }
  for(const [kind,list] of extras){
   for(const entry of list){
    const {total,matched}=scoreText(entry.title,entry.note,q);
-   if(matched===tokens.length&&total>0)hits.push({key:kind+'-'+entry.href+'-'+entry.title,title:entry.title,note:entry.note,href:entry.href,kind,score:total*2});
+   if(matched===tokens.length&&total>0)others.push({key:kind+'-'+entry.href+'-'+entry.title,title:entry.title,note:entry.note,href:entry.href,kind,score:total*2});
   }
  }
- return hits.sort((a,b)=>b.score-a.score);
+ tools.sort((a,b)=>b.score-a.score);
+ others.sort((a,b)=>b.score-a.score);
+ return question?[...others,...tools]:[...tools,...others];
 }
 
 const suggestions=['merge','sign a form','compress to 100kb','jpg to pdf','invoice','word counter'];
