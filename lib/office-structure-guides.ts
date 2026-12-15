@@ -1,6 +1,6 @@
 export const officeStructureGuides=[
   {
-    "tool": "pptx-section-inventory",
+    "tool": "powerpoint-file-check",
     "slug": "count-two-stored-sections-before-handing-off-a-deck",
     "title": "Count two stored sections before handing off a deck",
     "sampleAsset": "/samples/b13-count-two-stored-sections-before-handing-off-a-deck.pptx",
@@ -10,7 +10,7 @@ export const officeStructureGuides=[
     "interpretation": "Slides 1 and 2 belong to the first section; slides 3 and 4 belong to the second. The audit uses deck order, not XML file numbering, and omits section names."
   },
   {
-    "tool": "pptx-section-inventory",
+    "tool": "powerpoint-file-check",
     "slug": "spot-an-appended-slide-without-a-section",
     "title": "Spot an appended slide without a section",
     "sampleAsset": "/samples/b13-spot-an-appended-slide-without-a-section.pptx",
@@ -20,7 +20,7 @@ export const officeStructureGuides=[
     "interpretation": "The imported deck has three slides but only its first two are recorded under a section. Check PowerPoint’s section controls for slide 3 instead of assuming a new slide inherited a label."
   },
   {
-    "tool": "xlsx-print-break-inventory",
+    "tool": "excel-file-check",
     "slug": "separate-row-and-column-breaks-in-an-inventory-workbook",
     "title": "Separate row and column breaks in an inventory workbook",
     "sampleAsset": "/samples/b13-separate-row-and-column-breaks-in-an-inventory-workbook.xlsx",
@@ -30,7 +30,7 @@ export const officeStructureGuides=[
     "interpretation": "The row break follows row 12 across all columns. The column break follows column C across all rows. Print scaling can alter actual pages; review a print preview before sending the workbook."
   },
   {
-    "tool": "xlsx-print-break-inventory",
+    "tool": "excel-file-check",
     "slug": "identify-a-flagged-partial-break-on-a-hidden-sheet",
     "title": "Identify a flagged partial break on a hidden sheet",
     "sampleAsset": "/samples/b13-identify-a-flagged-partial-break-on-a-hidden-sheet.xlsx",

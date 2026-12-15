@@ -1,13 +1,33 @@
 const json=(value:unknown)=>JSON.stringify(value,null,2);
+const inspectorScope='Shows header labels, positions and counts; no data row values are printed. Rule-based audits that need a named column (date order, integer width, sequence gaps, field rules, key conflicts, header contract, range overlap) stay on their own pages.';
+const textColumn=(column:number,header:string,{blank=0,text,distinctValues,longestCell}:{blank?:number;text:number;distinctValues:number;longestCell:number})=>({
+ column,header,blank,boolean:0,integer:0,decimal:0,text,distinctValues,longestCell,paddedCells:0,formulaLikeCells:0,
+});
 export const exchangeDataGuides=[
  {tool:'csv-inspector',slug:'locate-short-and-long-records-before-reimporting-an-export',title:'Locate short and long records before reimporting an export',
   input:'asset,status,note\nA,ready,ok\nB,held\nC,ready,ok,extra',
-  expected:json({status:'invalid',headerFields:3,dataRecords:3,blankHeaderColumns:[],duplicateHeaderColumns:[],widthMismatches:2,ragged:[{record:3,fields:2},{record:4,fields:4}],omitted:0}),
-  steps:['Open the raw export and check CSV structure. The header defines a width of three fields.','Inspect records 3 and 4 in the original: one is short and the other has an extra field. Repair a copy and run the audit again before importing.'],
-  interpretation:'Record numbers include the header. They are not physical line numbers when a quoted field contains a line break. No field text is in the report.'},
+  expected:json({
+   structure:{status:'invalid',headerFields:3,dataRecords:3,blankHeaderColumns:[],duplicateHeaderColumns:[],widthMismatches:2,ragged:[{record:3,fields:2},{record:4,fields:4}],omitted:0},
+   normalizedHeaderCollisions:[],
+   columns:[
+    textColumn(1,'asset',{text:3,distinctValues:3,longestCell:1}),
+    textColumn(2,'status',{text:3,distinctValues:2,longestCell:5}),
+    textColumn(3,'note',{blank:1,text:2,distinctValues:1,longestCell:2}),
+   ],scope:inspectorScope,
+  }),
+  steps:['Open the raw export in CSV Inspector. In Structure, the header defines a width of three fields.','Inspect records 3 and 4 in the original: one is short and the other has an extra field. Repair a copy and run the audit again before importing.'],
+  interpretation:'Record numbers include the header. They are not physical line numbers when a quoted field contains a line break. The report shows header labels but no values from data rows.'},
  {tool:'csv-inspector',slug:'find-repeated-and-blank-headers-in-a-quoted-handover',title:'Find repeated and blank headers in a quoted handover',
   input:'status," ",status\nready,"note,\ncontinued",closed\nheld,"check ""blue"" bin",review',
-  expected:json({status:'invalid',headerFields:3,dataRecords:2,blankHeaderColumns:[2],duplicateHeaderColumns:[[1,3]],widthMismatches:0,ragged:[],omitted:0}),
+  expected:json({
+   structure:{status:'invalid',headerFields:3,dataRecords:2,blankHeaderColumns:[2],duplicateHeaderColumns:[[1,3]],widthMismatches:0,ragged:[],omitted:0},
+   normalizedHeaderCollisions:[{normalized:'status',columns:[1,3]}],
+   columns:[
+    textColumn(1,'status',{text:2,distinctValues:2,longestCell:5}),
+    textColumn(2,' ',{text:2,distinctValues:2,longestCell:16}),
+    textColumn(3,'status',{text:2,distinctValues:2,longestCell:6}),
+   ],scope:inspectorScope,
+  }),
   steps:['Paste the handover CSV and audit it. Use the 1-based column locations to find the blank heading and the two repeated headings.','Rename those headers at the source and keep the comma and line break in the quoted note. Check the revised CSV again.'],
   interpretation:'The multiline note is one field in one record. The escaping is well-formed, but the header still prevents a reliable named-column import.'},
  {tool:'json-merge-patch',slug:'remove-an-outdated-setting-without-losing-related-options',title:'Remove an outdated setting without losing related options',

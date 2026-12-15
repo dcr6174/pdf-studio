@@ -1,6 +1,6 @@
 export const officePreflightB15Guides=[
   {
-    "tool": "pptx-legacy-comment-count",
+    "tool": "powerpoint-file-check",
     "slug": "locate-two-legacy-comments-before-sharing-a-deck",
     "title": "Locate two legacy comments before sharing a deck",
     "sampleAsset": "/samples/b15-locate-two-legacy-comments-before-sharing-a-deck.pptx",
@@ -10,7 +10,7 @@ export const officePreflightB15Guides=[
     "interpretation": "Only slide 2 contains legacy entries. The other slides have no legacy part; the report does not tell you whether a different commenting system was used."
   },
   {
-    "tool": "pptx-legacy-comment-count",
+    "tool": "powerpoint-file-check",
     "slug": "distinguish-an-empty-comment-part-from-one-entry",
     "title": "Distinguish an empty comment part from one entry",
     "sampleAsset": "/samples/b15-distinguish-an-empty-comment-part-from-one-entry.pptx",
@@ -20,7 +20,7 @@ export const officePreflightB15Guides=[
     "interpretation": "Slide 1 has a linked legacy part with zero entries, whereas slide 2 has one saved entry. Neither comment content nor its author is exported."
   },
   {
-    "tool": "xlsx-print-margins-audit",
+    "tool": "excel-file-check",
     "slug": "compare-margins-across-two-printed-worksheets",
     "title": "Compare margins across two printed worksheets",
     "sampleAsset": "/samples/b15-compare-margins-across-two-printed-worksheets.xlsx",
@@ -30,7 +30,7 @@ export const officePreflightB15Guides=[
     "interpretation": "The first sheet stores asymmetric side margins; the second stores equal 1-inch side margins. Use the workbook print preview to judge the visual result."
   },
   {
-    "tool": "xlsx-print-margins-audit",
+    "tool": "excel-file-check",
     "slug": "tell-undeclared-margins-from-an-explicit-zero",
     "title": "Tell undeclared margins from an explicit zero",
     "sampleAsset": "/samples/b15-tell-undeclared-margins-from-an-explicit-zero.xlsx",

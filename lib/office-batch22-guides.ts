@@ -1,6 +1,6 @@
 export const officeBatch22Guides=[
   {
-    "tool": "pptx-table-merge-audit",
+    "tool": "powerpoint-file-check",
     "slug": "check-a-wide-label-before-editing-a-slide-table",
     "title": "Check a wide label before editing a slide table",
     "sampleAsset": "/samples/office-b22/wide-label.pptx",
@@ -10,7 +10,7 @@ export const officeBatch22Guides=[
     "interpretation": "The first row starts a two-column span at column 1, with one horizontal continuation. The grid still contains three columns."
   },
   {
-    "tool": "pptx-table-merge-audit",
+    "tool": "powerpoint-file-check",
     "slug": "compare-unmerged-and-rectangular-merged-slide-tables",
     "title": "Compare unmerged and rectangular merged slide tables",
     "sampleAsset": "/samples/office-b22/two-slide-table.pptx",
@@ -20,7 +20,7 @@ export const officeBatch22Guides=[
     "interpretation": "Only slide 2 has merge declarations. Its upper-left cell starts a two-row, two-column span. Continuations can store their own span records, so this is not a count of independent merged regions."
   },
   {
-    "tool": "xlsx-error-cell-audit",
+    "tool": "excel-file-check",
     "slug": "locate-saved-errors-before-sharing-a-shipment-sheet",
     "title": "Locate saved errors before sharing a shipment sheet",
     "sampleAsset": "/samples/office-b22/shipping-cells.xlsx",
@@ -30,7 +30,7 @@ export const officeBatch22Guides=[
     "interpretation": "B4 and C4 are stored as errors without formula records. The report leaves out error values, names and unrelated notes."
   },
   {
-    "tool": "xlsx-error-cell-audit",
+    "tool": "excel-file-check",
     "slug": "check-hidden-worksheet-for-saved-formula-errors",
     "title": "Check a hidden worksheet for saved formula errors",
     "sampleAsset": "/samples/office-b22/hidden-checks.xlsx",

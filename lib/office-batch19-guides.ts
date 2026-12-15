@@ -1,6 +1,6 @@
 export const officeBatch19Guides=[
   {
-    "tool": "pptx-layout-usage-audit",
+    "tool": "powerpoint-file-check",
     "slug": "find-a-slide-using-a-different-layout",
     "title": "Find a slide using a different layout",
     "sampleAsset": "/samples/b19-find-a-slide-using-a-different-layout.pptx",
@@ -10,7 +10,7 @@ export const officeBatch19Guides=[
     "interpretation": "The third slide belongs to a different layout group; the first two share one stored relationship target. These numbers are local identifiers in the report, not layout names."
   },
   {
-    "tool": "pptx-layout-usage-audit",
+    "tool": "powerpoint-file-check",
     "slug": "check-which-layouts-repeat-in-a-short-deck",
     "title": "Check which layouts repeat in a short deck",
     "sampleAsset": "/samples/b19-check-which-layouts-repeat-in-a-short-deck.pptx",
@@ -20,7 +20,7 @@ export const officeBatch19Guides=[
     "interpretation": "The first and third slides share layout group 1. The two intervening and trailing layout references do not get grouped by similar appearance."
   },
   {
-    "tool": "xlsx-sheet-tab-color-audit",
+    "tool": "excel-file-check",
     "slug": "tell-a-theme-color-from-a-fixed-tab-color",
     "title": "Tell a theme color from a fixed tab color",
     "sampleAsset": "/samples/b19-tell-a-theme-color-from-a-fixed-tab-color.xlsx",
@@ -30,7 +30,7 @@ export const officeBatch19Guides=[
     "interpretation": "The first tab points at a theme slot with a tint; the second stores an ARGB value. The report does not compute either theme colors or effective tab appearance."
   },
   {
-    "tool": "xlsx-sheet-tab-color-audit",
+    "tool": "excel-file-check",
     "slug": "find-uncolored-tabs-in-a-workbook",
     "title": "Find uncolored tabs in a workbook",
     "sampleAsset": "/samples/b19-find-uncolored-tabs-in-a-workbook.xlsx",

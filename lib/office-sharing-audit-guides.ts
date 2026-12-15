@@ -1,6 +1,6 @@
 export const officeSharingAuditGuides=[
   {
-    "tool": "pptx-picture-alt-audit",
+    "tool": "powerpoint-file-check",
     "slug": "find-undescribed-pictures-in-training-slides",
     "title": "Find undescribed pictures in training slides",
     "sampleAsset": "/samples/b10-find-undescribed-pictures-in-training-slides.pptx",
@@ -10,7 +10,7 @@ export const officeSharingAuditGuides=[
     "interpretation": "Picture 2 has only a title and a whitespace description. Look at that picture in the editor and write a useful description if the picture conveys information."
   },
   {
-    "tool": "pptx-picture-alt-audit",
+    "tool": "powerpoint-file-check",
     "slug": "find-a-missing-description-on-a-hidden-backup-slide",
     "title": "Find a missing description on a hidden backup slide",
     "sampleAsset": "/samples/b10-find-a-missing-description-on-a-hidden-backup-slide.pptx",
@@ -20,7 +20,7 @@ export const officeSharingAuditGuides=[
     "interpretation": "The visible slide has a stored description. The backup slide also contains a picture, but lacks a description. The report does not judge whether a picture is decorative or whether any wording is useful."
   },
   {
-    "tool": "xlsx-defined-name-scope",
+    "tool": "excel-file-check",
     "slug": "check-workbook-and-sheet-names-before-merging-sheets",
     "title": "Check workbook and sheet names before merging sheets",
     "sampleAsset": "/samples/b10-check-workbook-and-sheet-names-before-merging-sheets.xlsx",
@@ -30,7 +30,7 @@ export const officeSharingAuditGuides=[
     "interpretation": "The same spelling appears at workbook level and on the first worksheet. Check the intended scope in Excel before copying a sheet; this report does not resolve a formula."
   },
   {
-    "tool": "xlsx-defined-name-scope",
+    "tool": "excel-file-check",
     "slug": "locate-a-hidden-defined-name-in-a-reused-workbook",
     "title": "Locate a hidden defined name in a reused workbook",
     "sampleAsset": "/samples/b10-locate-a-hidden-defined-name-in-a-reused-workbook.xlsx",

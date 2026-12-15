@@ -126,7 +126,7 @@ https://jellykit.site/tools/emi-calculator/	utilities	/utilities/emi-calculator	
 https://jellykit.site/tools/encrypt-file/	files,security		needs-review
 https://jellykit.site/tools/encrypt-text/	text,security		needs-review
 https://jellykit.site/tools/exif-remover/	security		needs-review
-https://jellykit.site/tools/exif-viewer/	security	/utilities/jpeg-exif-audit	partially-matched-live
+https://jellykit.site/tools/exif-viewer/	security	/utilities/image-file-check	partial
 https://jellykit.site/tools/expense-report/	business	/business/expense-report	live-needs-parity-review
 https://jellykit.site/tools/exponent-calculator/	utilities		needs-review
 https://jellykit.site/tools/extract-audio/	media		needs-review

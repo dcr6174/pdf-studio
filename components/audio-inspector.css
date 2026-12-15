@@ -6,3 +6,7 @@
 .inspector-guides .audio-back{display:flex;text-decoration:underline;text-underline-offset:.2em}
 .inspector-warnings{padding-inline-start:22px;color:var(--muted)}
 @media(max-width:420px){.inspector-fields{gap:6px}.inspector-fields div{padding:8px}}
+.inspector-checks{margin:8px 0 0;padding:10px 12px;border-radius:10px;background:rgba(127,127,127,.10);font:12px/1.55 ui-monospace,SFMono-Regular,Menlo,monospace;white-space:pre-wrap;overflow-x:auto}
+.inspector-samples{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0 0}
+.inspector-sample{cursor:pointer;border:1px solid rgba(127,127,127,.35);border-radius:999px;background:transparent;color:inherit;font:inherit;font-size:13px;padding:6px 12px}
+.inspector-sample:hover{border-color:currentColor}

@@ -1,6 +1,6 @@
 export const officeLayoutAuditGuides=[
   {
-    "tool": "pptx-canvas-inspector",
+    "tool": "powerpoint-file-check",
     "slug": "measure-a-wide-training-deck-before-screen-export",
     "title": "Measure a wide training deck before screen export",
     "sampleAsset": "/samples/b09-measure-a-wide-training-deck-before-screen-export.pptx",
@@ -10,7 +10,7 @@ export const officeLayoutAuditGuides=[
     "interpretation": "Use the aspect ratio to choose a 16:9 canvas before exporting artwork. This reads the declared size; it does not check whether slide objects will crop."
   },
   {
-    "tool": "pptx-canvas-inspector",
+    "tool": "powerpoint-file-check",
     "slug": "verify-portrait-slide-canvas-for-a-display-poster",
     "title": "Verify a portrait slide canvas for a display poster",
     "sampleAsset": "/samples/b09-verify-portrait-slide-canvas-for-a-display-poster.pptx",
@@ -20,7 +20,7 @@ export const officeLayoutAuditGuides=[
     "interpretation": "Those are 8 × 12 inches and a portrait 2:3 ratio. Orientation is derived from the dimensions, not from a preset name."
   },
   {
-    "tool": "xlsx-merged-range-map",
+    "tool": "excel-file-check",
     "slug": "check-spanning-headings-before-a-csv-export",
     "title": "Check spanning headings before a CSV export",
     "sampleAsset": "/samples/b09-check-spanning-headings-before-a-csv-export.xlsx",
@@ -30,7 +30,7 @@ export const officeLayoutAuditGuides=[
     "interpretation": "A one-row heading spans three columns, and A4:A5 spans two rows. Unmerge or redesign these headers in Excel before expecting one value per CSV column."
   },
   {
-    "tool": "xlsx-merged-range-map",
+    "tool": "excel-file-check",
     "slug": "find-merged-cells-on-a-hidden-working-sheet",
     "title": "Find merged cells on a hidden working sheet",
     "sampleAsset": "/samples/b09-find-merged-cells-on-a-hidden-working-sheet.xlsx",

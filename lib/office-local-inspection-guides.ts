@@ -20,7 +20,7 @@ export const officeInspectionGuides=[
   "interpretation": "Budget café comes first even though its internal part is slide2.xml. Archive is still included and marked hidden; review that slide in PowerPoint before sharing the actual deck."
  },
  {
-  "tool": "xlsx-formula-inventory",
+  "tool": "excel-file-check",
   "slug": "locate-budget-formulas-before-overwriting-cells",
   "title": "Locate budget formulas before pasting over cells",
   "sampleAsset": "/samples/office-budget-formulas-v1.xlsx",
@@ -30,7 +30,7 @@ export const officeInspectionGuides=[
   "interpretation": "Check the Budget tab before pasting over B2 or C2. B1 contains only a value and Archive has no stored formula records. This does not validate the math."
  },
  {
-  "tool": "xlsx-formula-inventory",
+  "tool": "excel-file-check",
   "slug": "find-array-formula-anchor-on-a-hidden-sheet",
   "title": "Find an array formula anchor on a hidden worksheet",
   "sampleAsset": "/samples/office-hidden-array-formula-v1.xlsx",

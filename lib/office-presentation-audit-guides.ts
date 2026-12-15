@@ -1,6 +1,6 @@
 export const officePresentationAuditGuides=[
   {
-    "tool": "pptx-transition-map",
+    "tool": "powerpoint-file-check",
     "slug": "verify-auto-advance-for-a-kiosk-deck",
     "title": "Verify auto-advance settings for a kiosk deck",
     "sampleAsset": "/samples/b11-verify-auto-advance-for-a-kiosk-deck.pptx",
@@ -10,7 +10,7 @@ export const officePresentationAuditGuides=[
     "interpretation": "Slide 1 declares a 4,500 ms timer and advance on click off. Slide 2 has no per-slide transition declarations. This is not a timed presentation rehearsal."
   },
   {
-    "tool": "pptx-transition-map",
+    "tool": "powerpoint-file-check",
     "slug": "find-a-hidden-backup-slides-transition",
     "title": "Find a hidden backup slide’s transition",
     "sampleAsset": "/samples/b11-find-a-hidden-backup-slides-transition.pptx",
@@ -20,7 +20,7 @@ export const officePresentationAuditGuides=[
     "interpretation": "The backup slide is hidden and stores a wipe effect with advance on click enabled. A hidden slide does not necessarily play in a normal slideshow."
   },
   {
-    "tool": "xlsx-pane-layout-audit",
+    "tool": "excel-file-check",
     "slug": "check-frozen-labels-in-a-shared-inventory-sheet",
     "title": "Check frozen labels in a shared inventory sheet",
     "sampleAsset": "/samples/b11-check-frozen-labels-in-a-shared-inventory-sheet.xlsx",
@@ -30,7 +30,7 @@ export const officePresentationAuditGuides=[
     "interpretation": "The first sheet freezes one column and two rows. The second sheet declares a view without a pane. The report does not include sheet names or inventory values."
   },
   {
-    "tool": "xlsx-pane-layout-audit",
+    "tool": "excel-file-check",
     "slug": "distinguish-a-scroll-split-from-frozen-sheet-headings",
     "title": "Distinguish a scroll split from frozen sheet headings",
     "sampleAsset": "/samples/b11-distinguish-a-scroll-split-from-frozen-sheet-headings.xlsx",

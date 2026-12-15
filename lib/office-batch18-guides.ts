@@ -1,6 +1,6 @@
 export const officeBatch18Guides=[
   {
-    "tool": "pptx-embedded-chart-map",
+    "tool": "powerpoint-file-check",
     "slug": "find-chart-objects-in-a-quarterly-deck",
     "title": "Find chart objects in a quarterly deck",
     "sampleAsset": "/samples/b18-find-chart-objects-in-a-quarterly-deck.pptx",
@@ -10,7 +10,7 @@ export const officeBatch18Guides=[
     "interpretation": "Slide 2 has two internal chart references and slide 1 has none. Count the references, not the underlying workbook contents."
   },
   {
-    "tool": "pptx-embedded-chart-map",
+    "tool": "powerpoint-file-check",
     "slug": "flag-chart-links-before-sending-a-review-copy",
     "title": "Flag chart links before sending a review copy",
     "sampleAsset": "/samples/b18-flag-chart-links-before-sending-a-review-copy.pptx",
@@ -20,7 +20,7 @@ export const officeBatch18Guides=[
     "interpretation": "One frame is explicitly linked externally and the other has no matching relationship. Check those slides before sharing; no target is opened or exported."
   },
   {
-    "tool": "xlsx-sheet-protection-audit",
+    "tool": "excel-file-check",
     "slug": "identify-sheets-with-stored-protection-switches",
     "title": "Identify sheets with stored protection switches",
     "sampleAsset": "/samples/b18-identify-sheets-with-stored-protection-switches.xlsx",
@@ -30,7 +30,7 @@ export const officeBatch18Guides=[
     "interpretation": "The first sheet stores sheet protection plus an explicit false formatRows value; the second has no protection declaration. This does not infer effective permissions."
   },
   {
-    "tool": "xlsx-sheet-protection-audit",
+    "tool": "excel-file-check",
     "slug": "distinguish-a-disabled-switch-from-an-absent-switch",
     "title": "Distinguish a disabled switch from an absent switch",
     "sampleAsset": "/samples/b18-distinguish-a-disabled-switch-from-an-absent-switch.xlsx",

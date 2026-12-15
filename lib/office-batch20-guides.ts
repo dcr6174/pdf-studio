@@ -1,6 +1,6 @@
 export const officeBatch20Guides=[
   {
-    "tool": "pptx-slide-placeholder-audit",
+    "tool": "powerpoint-file-check",
     "slug": "check-title-and-content-placeholders-before-copying-a-slide",
     "title": "Check title and content placeholders before copying a slide",
     "sampleAsset": "/samples/b20-check-title-and-content-placeholders-before-copying-a-slide.pptx",
@@ -10,7 +10,7 @@ export const officeBatch20Guides=[
     "interpretation": "The title placeholder writes its type but no index. The content placeholder writes index 1 but no type. No missing value is inferred from layout."
   },
   {
-    "tool": "pptx-slide-placeholder-audit",
+    "tool": "powerpoint-file-check",
     "slug": "count-explicit-title-placeholders-across-two-slides",
     "title": "Count explicit title placeholders across two slides",
     "sampleAsset": "/samples/b20-count-explicit-title-placeholders-across-two-slides.pptx",
@@ -20,7 +20,7 @@ export const officeBatch20Guides=[
     "interpretation": "Slide 1 declares a centered title plus a subtitle indexed at 1. Slide 2 has no explicit placeholders. Text written in other shapes is not counted."
   },
   {
-    "tool": "xlsx-row-height-audit",
+    "tool": "excel-file-check",
     "slug": "compare-default-height-and-a-tall-row-in-a-report",
     "title": "Compare default height and a tall row in a report",
     "sampleAsset": "/samples/b20-compare-default-height-and-a-tall-row-in-a-report.xlsx",
@@ -30,7 +30,7 @@ export const officeBatch20Guides=[
     "interpretation": "The worksheet writes a default of 16 points and row 4 is explicitly 29.5 points, with its custom flag set. This is stored height, not rendered output."
   },
   {
-    "tool": "xlsx-row-height-audit",
+    "tool": "excel-file-check",
     "slug": "find-a-height-flag-without-an-explicit-height",
     "title": "Find a height flag without an explicit height",
     "sampleAsset": "/samples/b20-find-a-height-flag-without-an-explicit-height.xlsx",

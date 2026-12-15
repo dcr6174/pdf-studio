@@ -1,6 +1,6 @@
 export const officeBatch21Guides=[
   {
-    "tool": "pptx-master-artwork-audit",
+    "tool": "powerpoint-file-check",
     "slug": "find-a-slide-that-suppresses-master-artwork",
     "title": "Find a slide that suppresses master artwork",
     "sampleAsset": "/samples/b21-find-a-slide-that-suppresses-master-artwork.pptx",
@@ -10,7 +10,7 @@ export const officeBatch21Guides=[
     "interpretation": "Slide 1 writes the switch off. The report does not verify how the final slide looks."
   },
   {
-    "tool": "pptx-master-artwork-audit",
+    "tool": "powerpoint-file-check",
     "slug": "separate-an-explicit-master-artwork-switch-from-an-undeclared-one",
     "title": "Separate an explicit master artwork switch from an undeclared one",
     "sampleAsset": "/samples/b21-separate-an-explicit-master-artwork-switch-from-an-undeclared-one.pptx",
@@ -20,7 +20,7 @@ export const officeBatch21Guides=[
     "interpretation": "Slide 1 writes the switch on. Slide 2 has no slide-level declaration, so it remains null rather than being treated as off."
   },
   {
-    "tool": "xlsx-gridline-view-audit",
+    "tool": "excel-file-check",
     "slug": "check-a-screen-view-that-hides-gridlines-but-keeps-headings",
     "title": "Check a screen view that hides gridlines but keeps headings",
     "sampleAsset": "/samples/b21-check-a-screen-view-that-hides-gridlines-but-keeps-headings.xlsx",
@@ -30,7 +30,7 @@ export const officeBatch21Guides=[
     "interpretation": "The first worksheet view hides gridlines but explicitly keeps row and column headings. Print gridlines are not checked."
   },
   {
-    "tool": "xlsx-gridline-view-audit",
+    "tool": "excel-file-check",
     "slug": "distinguish-hidden-worksheet-headings-from-an-unset-gridline-switch",
     "title": "Distinguish hidden worksheet headings from an unset gridline switch",
     "sampleAsset": "/samples/b21-distinguish-hidden-worksheet-headings-from-an-unset-gridline-switch.xlsx",

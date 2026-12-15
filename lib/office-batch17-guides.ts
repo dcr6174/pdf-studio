@@ -1,6 +1,6 @@
 export const officeBatch17Guides=[
   {
-    "tool": "pptx-slide-visibility-audit",
+    "tool": "powerpoint-file-check",
     "slug": "find-a-hidden-backup-slide-in-a-presenter-file",
     "title": "Find a hidden backup slide in a presenter file",
     "sampleAsset": "/samples/b17-find-a-hidden-backup-slide-in-a-presenter-file.pptx",
@@ -10,7 +10,7 @@ export const officeBatch17Guides=[
     "interpretation": "Check the deck inventory before handing a presentation to a colleague. Slide 1 is explicitly hidden; slides with no saved flag remain null."
   },
   {
-    "tool": "pptx-slide-visibility-audit",
+    "tool": "powerpoint-file-check",
     "slug": "tell-an-explicitly-shown-slide-from-an-undeclared-slide",
     "title": "Tell an explicitly shown slide from an undeclared slide",
     "sampleAsset": "/samples/b17-tell-an-explicitly-shown-slide-from-an-undeclared-slide.pptx",
@@ -20,7 +20,7 @@ export const officeBatch17Guides=[
     "interpretation": "Compare a directly enabled slide with slides whose show flag is absent. True means explicitly shown; null is not the same as hidden."
   },
   {
-    "tool": "xlsx-validation-scope-audit",
+    "tool": "excel-file-check",
     "slug": "locate-two-noncontiguous-drop-down-ranges-in-a-template",
     "title": "Locate two noncontiguous drop down ranges in a template",
     "sampleAsset": "/samples/b17-locate-two-noncontiguous-drop-down-ranges-in-a-template.xlsx",
@@ -30,7 +30,7 @@ export const officeBatch17Guides=[
     "interpretation": "An intake template declares one list rule over two ranges. Both ranges belong to the same rule; no choices or cell data are exposed."
   },
   {
-    "tool": "xlsx-validation-scope-audit",
+    "tool": "excel-file-check",
     "slug": "find-the-date-and-whole-number-rules-before-reusing-a-sheet",
     "title": "Find the date and whole number rules before reusing a sheet",
     "sampleAsset": "/samples/b17-find-the-date-and-whole-number-rules-before-reusing-a-sheet.xlsx",

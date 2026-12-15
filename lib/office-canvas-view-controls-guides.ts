@@ -1,6 +1,6 @@
 export const officeCanvasViewControlsGuides=[
   {
-    "tool": "pptx-show-setup-audit",
+    "tool": "powerpoint-file-check",
     "slug": "check-a-looping-kiosk-range-before-a-lobby-handoff",
     "title": "Check a looping kiosk range before a lobby handoff",
     "sampleAsset": "/samples/b14-check-a-looping-kiosk-range-before-a-lobby-handoff.pptx",
@@ -10,7 +10,7 @@ export const officeCanvasViewControlsGuides=[
     "interpretation": "This four-slide deck asks for kiosk mode, selects slides 2–4 and enables looping and timings. Check actual playback separately; this test only reads saved setup."
   },
   {
-    "tool": "pptx-show-setup-audit",
+    "tool": "powerpoint-file-check",
     "slug": "check-a-manual-presenter-deck-with-narration-disabled",
     "title": "Check a manual presenter deck with narration disabled",
     "sampleAsset": "/samples/b14-check-a-manual-presenter-deck-with-narration-disabled.pptx",
@@ -20,7 +20,7 @@ export const officeCanvasViewControlsGuides=[
     "interpretation": "This two-slide deck selects all slides and does not use saved timings or narration. Animations are enabled. These switches do not prove presentation behavior."
   },
   {
-    "tool": "xlsx-custom-view-audit",
+    "tool": "excel-file-check",
     "slug": "tell-a-print-view-from-a-filter-view",
     "title": "Tell a print view from a filter view",
     "sampleAsset": "/samples/b14-tell-a-print-view-from-a-filter-view.xlsx",
@@ -30,7 +30,7 @@ export const officeCanvasViewControlsGuides=[
     "interpretation": "The first view records print settings but excludes hidden rows, columns and filters. The second shows the opposite. Missing switches are not treated as false."
   },
   {
-    "tool": "xlsx-custom-view-audit",
+    "tool": "excel-file-check",
     "slug": "check-for-custom-views-before-sharing-a-template",
     "title": "Check for custom views before sharing a template",
     "sampleAsset": "/samples/b14-check-for-custom-views-before-sharing-a-template.xlsx",

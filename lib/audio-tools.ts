@@ -6,7 +6,7 @@ export const audioTools:AudioTool[]=[
  {slug:"wav-stereo-audit",title:"WAV Stereo & Mono Check",description:"Compare left and right correlation and the level of an averaged mono fold-down. Export a local JSON report.",fields:[],analysis:true},
  {slug:"wav-peak-audit",title:"WAV Peak & Clipping Audit",description:"Check WAV channels for sample peak, RMS and digital rail runs, with a local JSON report.",fields:[],analysis:true},
  {slug:"audio-tempo",title:"Change Audio Tempo",description:"Adjust audio tempo or transpose pitch without changing duration. Open WAV or browser-supported MP3, M4A and Ogg/Opus, then download a WAV locally.",fields:[]},
- {slug:"audio-inspector",title:"Audio Inspector",description:"Inspect WAV and MP3 format, sample rate, channels and text tags on your device. Export a JSON report.",fields:[]},
+ {slug:"audio-inspector",title:"Audio Inspector",description:"Inspect WAV and MP3 format, sample rate, channels and text tags, plus PCM16 peak, clipping, stereo correlation, DC bias and sample bit-use checks on your device. Export a JSON report.",fields:[]},
  {slug:"audio-waveform",title:"Audio Waveform Viewer",description:"Inspect mono or stereo audio over time and export a waveform image as PNG.",fields:[]},
  {slug:"audio-joiner",title:"Join audio clips",description:"Reorder audio clips, insert silence or crossfade, then save a single WAV on your device.",fields:[]},
  {slug:'wav-spectrogram',title:'WAV spectrogram',description:'See how frequencies change through a WAV recording and save a labeled PNG.',fields:[],analysis:true},

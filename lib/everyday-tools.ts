@@ -481,7 +481,7 @@ const quoteCsv=(s:string)=>/[,"\r\n]/.test(s)?'"'+s.replace(/"/g,'""')+'"':s;
 function csvObjects(s:string){const [headers,...rows]=csvRows(s);if(headers.some(h=>!h.trim())||new Set(headers).size!==headers.length)throw Error('Use distinct nonempty column headers.');return rows.map(row=>{if(row.length!==headers.length)throw Error('Every row must match the header column count.');return Object.fromEntries(headers.map((h,i)=>[h,row[i]]));});}
 dev('csv-to-json','CSV to JSON','Convert CSV with a header row into JSON objects.','name,amount\nAlice,10\nBob,20',s=>pretty(csvObjects(s)));
 dev('json-to-csv','JSON to CSV','Convert an array of flat JSON objects to CSV.','[{"name":"Alice","amount":10},{"name":"Bob","amount":20}]',s=>{const x=json(s);if(!Array.isArray(x)||!x.length||x.some(o=>!o||typeof o!=='object'||Array.isArray(o)))throw Error('Enter a nonempty array of objects.');const rows=x as Record<string,unknown>[];const keys=[...new Set(rows.flatMap(Object.keys))];return [keys.map(quoteCsv).join(','),...rows.map(o=>keys.map(k=>{const v=Object.hasOwn(o,k)?o[k]:'';if(v!==null&&typeof v==='object')throw Error('Use flat values, not nested objects.');return quoteCsv(v==null?'':String(v));}).join(','))].join('\n');});
-dev('csv-preview','CSV inspector','Count CSV rows and columns and flag irregular rows.','name,amount\nAlice,10\nBob,20',s=>{const r=csvRows(s);return pretty({rows:r.length,columns:r[0].length,irregularRows:r.flatMap((x,i)=>x.length===r[0].length?[]:[i+1])});});
+dev('csv-preview','CSV preview','Count CSV rows and columns and flag irregular rows.','name,amount\nAlice,10\nBob,20',s=>{const r=csvRows(s);return pretty({rows:r.length,columns:r[0].length,irregularRows:r.flatMap((x,i)=>x.length===r[0].length?[]:[i+1])});});
 dev('json-keys','JSON object keys','List top-level JSON object keys.','{"name":"Studio","count":3}',s=>{const x=json(s);if(!x||typeof x!=='object'||Array.isArray(x))throw Error('Enter a JSON object.');return Object.keys(x).join('\n');});
 dev('json-string-escape','JSON string encoder','Escape plain text as a JSON string literal.','Hello "world"',s=>JSON.stringify(s));
 dev('json-string-unescape','JSON string decoder','Decode a JSON string literal.','"Hello\\nworld"',s=>{const x=json(s);if(typeof x!=='string')throw Error('Enter a JSON string literal.');return x;});
@@ -2037,10 +2037,10 @@ function csvInspector(source:string){
   structure:shape,
   normalizedHeaderCollisions:collisions,
   columns,
-  scope:'Positions and counts only; no cell value is printed. Rule-based audits that need a named column (date order, integer width, sequence gaps, field rules, key conflicts, header contract, range overlap) stay on their own pages.',
+  scope:'Shows header labels, positions and counts; no data row values are printed. Rule-based audits that need a named column (date order, integer width, sequence gaps, field rules, key conflicts, header contract, range overlap) stay on their own pages.',
  });
 }
-tableTool('csv-inspector','CSV inspector','Check one CSV for malformed quotes, mismatched record widths, blank or repeated headers, headers that collide once case and spacing are ignored, padded cells and formula-like cells, and profile every column in the same pass: type mix, blanks, distinct values, longest cell, padded cells and formula-like cells. Reports positions and counts, never cell values. Audits that need a named column stay separate.',[],'asset,status,note\nA,ready,ok\nB,held\nC,ready,ok,extra',csvInspector,'json');
+tableTool('csv-inspector','CSV inspector','Check one CSV for malformed quotes, mismatched record widths, blank or repeated headers, headers that collide once case and spacing are ignored, padded cells and formula-like cells, and profile every column in the same pass: type mix, blanks, distinct values, longest cell, padded cells and formula-like cells. Reports header labels, positions and counts, never values from data rows. Audits that need a named column stay separate.',[],'asset,status,note\nA,ready,ok\nB,held\nC,ready,ok,extra',csvInspector,'json');
 
 function csvPadTrailingFields(source:string){
  const [headers,...rows]=strictDelimited(source,',',()=>{});

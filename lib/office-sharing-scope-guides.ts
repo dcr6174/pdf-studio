@@ -1,6 +1,6 @@
 export const officeSharingScopeGuides=[
   {
-    "tool": "pptx-media-relationship-audit",
+    "tool": "powerpoint-file-check",
     "slug": "spot-a-linked-picture-on-a-hidden-backup-slide",
     "title": "Spot a linked picture on a hidden backup slide",
     "sampleAsset": "/samples/b12-spot-a-linked-picture-on-a-hidden-backup-slide.pptx",
@@ -10,7 +10,7 @@ export const officeSharingScopeGuides=[
     "interpretation": "Slide 2 is hidden but has an external picture dependency. Review it before sharing the deck offline. The report does not contact the link or test whether it works."
   },
   {
-    "tool": "pptx-media-relationship-audit",
+    "tool": "powerpoint-file-check",
     "slug": "distinguish-video-relationship-records-from-movie-counts",
     "title": "Distinguish video relationship records from movie counts",
     "sampleAsset": "/samples/b12-distinguish-video-relationship-records-from-movie-counts.pptx",
@@ -20,7 +20,7 @@ export const officeSharingScopeGuides=[
     "interpretation": "A single movie declares both a video and an Office media relationship; its poster adds an image relationship. Two movie-related records do not mean two movies. Slide 2 is blank."
   },
   {
-    "tool": "xlsx-conditional-format-scope",
+    "tool": "excel-file-check",
     "slug": "check-rule-priority-before-changing-a-stock-alert",
     "title": "Check rule priority before changing a stock alert",
     "sampleAsset": "/samples/b12-check-rule-priority-before-changing-a-stock-alert.xlsx",
@@ -30,7 +30,7 @@ export const officeSharingScopeGuides=[
     "interpretation": "Both rules cover B2:B12; the first has priority 1 and stops lower-priority evaluation when true. Look in Excel for the formula, which this report omits."
   },
   {
-    "tool": "xlsx-conditional-format-scope",
+    "tool": "excel-file-check",
     "slug": "find-disjoint-formatting-ranges-on-a-hidden-template",
     "title": "Find disjoint formatting ranges on a hidden template",
     "sampleAsset": "/samples/b12-find-disjoint-formatting-ranges-on-a-hidden-template.xlsx",

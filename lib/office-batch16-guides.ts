@@ -1,6 +1,6 @@
 export const officeBatch16Guides=[
   {
-    "tool": "pptx-picture-crop-audit",
+    "tool": "powerpoint-file-check",
     "slug": "compare-a-cropped-hero-image-with-its-uncropped-copy",
     "title": "Compare a cropped hero image with its uncropped copy",
     "sampleAsset": "/samples/b16-compare-a-cropped-hero-image-with-its-uncropped-copy.pptx",
@@ -10,7 +10,7 @@ export const officeBatch16Guides=[
     "interpretation": "Slide 1 records a 12.5% left crop and 25% bottom crop. Slide 2 has no source rectangle. The report does not compare the underlying images or their rendered size."
   },
   {
-    "tool": "pptx-picture-crop-audit",
+    "tool": "powerpoint-file-check",
     "slug": "check-a-negative-source-edge-on-a-grouped-picture",
     "title": "Check a negative source edge on a grouped picture",
     "sampleAsset": "/samples/b16-check-a-negative-source-edge-on-a-grouped-picture.pptx",
@@ -20,7 +20,7 @@ export const officeBatch16Guides=[
     "interpretation": "The picture inside the group has a signed −25% top value. The separate picture uses a 2% left crop. Negative numbers are stored offsets, not a prediction of visible pixels."
   },
   {
-    "tool": "xlsx-hidden-dimension-audit",
+    "tool": "excel-file-check",
     "slug": "spot-hidden-entry-rows-before-sharing-a-workbook",
     "title": "Spot hidden entry rows before sharing a workbook",
     "sampleAsset": "/samples/b16-spot-hidden-entry-rows-before-sharing-a-workbook.xlsx",
@@ -30,7 +30,7 @@ export const officeBatch16Guides=[
     "interpretation": "The first sheet explicitly hides rows 5 and 12, while the second hides row 8. Row 7 is visible and absent from the list. No cells are exported."
   },
   {
-    "tool": "xlsx-hidden-dimension-audit",
+    "tool": "excel-file-check",
     "slug": "find-a-hidden-group-of-helper-columns-before-handoff",
     "title": "Find a hidden group of helper columns before handoff",
     "sampleAsset": "/samples/b16-find-a-hidden-group-of-helper-columns-before-handoff.xlsx",
