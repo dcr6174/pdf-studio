@@ -445,6 +445,28 @@ export const retiredToolPaths = [
 
 /** Worked-example pages that belong to a retired tool, each checked against the tool its own page opens. */
 export const retiredGuidePaths = [
+ // Worked-example guides that no built page links to: they stay as routes but leave the sitemap.
+ '/utilities/guides/append-form-instructions-after-a-short-intro',
+ '/utilities/guides/check-a-high-numbered-caption-excerpt-without-flagging-early-ids',
+ '/utilities/guides/check-a-second-copy-cancels-to-silence',
+ '/utilities/guides/compare-amplitude-distributions-across-two-stereo-feeds',
+ '/utilities/guides/conform-captions-after-removing-two-video-retakes',
+ '/utilities/guides/convert-a-bottom-up-tga-for-web-preview',
+ '/utilities/guides/export-little-endian-mono-samples-for-an-importer',
+ '/utilities/guides/keep-dark-marks-and-drop-faint-alpha-in-one-bit-export',
+ '/utilities/guides/keep-multiline-telugu-and-english-classroom-captions',
+ '/utilities/guides/loop-a-stereo-instrument-without-losing-its-extra-chunk',
+ '/utilities/guides/move-a-miswired-dialogue-mic-to-the-right-channel',
+ '/utilities/guides/move-a-mono-voice-pcm-fixture-to-an-aiff-editor',
+ '/utilities/guides/move-a-museum-caption-track-to-plain-ttml',
+ '/utilities/guides/move-caption-rows-after-a-delayed-outro',
+ '/utilities/guides/preserve-active-stereo-audio-when-shortening-room-tone',
+ '/utilities/guides/rebuild-a-meeting-deck-without-the-hidden-decision-slide',
+ '/utilities/guides/rehearse-multiline-caption-regions-in-audacity',
+ '/utilities/guides/remove-nested-emphasis-from-a-multilingual-caption-copy',
+ '/utilities/guides/replace-explicit-speaker-labels-in-a-transcript',
+ '/utilities/guides/review-one-panelists-subtitle-cues',
+ '/utilities/guides/separate-unsupported-legacy-tags-from-balanced-underlines',
  '/utilities/guides/account-for-repeated-status-at-a-service-desk',
  '/utilities/guides/add-a-colored-perimeter-to-a-neutral-graphic',
  '/utilities/guides/add-aerial-haze-to-distant-ridges-by-depth',
