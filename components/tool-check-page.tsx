@@ -5,6 +5,7 @@ import {SiteHeader,SiteFooter} from '@/components/site-header';
 import {utilityWorkedGuides} from '@/lib/utility-worked-guides';
 import {isRetiredPath} from '@/lib/retired-catalogue';
 import '@/app/pdf-tool-page.css';
+import '@/app/tool-check.css';
 
 export type CheckRelated={href:string;title:string;description:string};
 export type CheckPageCopy={
