@@ -47,9 +47,10 @@ const showpiece: Record<Collection, string[]> = {
 /* Public counts round down to a friendly anchor with a plus: 1,362 reads 1,300+, 104 reads 100+. Never rounded up. */
 export function countLabel(value: number) {
   if (!Number.isFinite(value) || value <= 0) return '0';
-  if (value < 10) return String(value);
+  if (value >= 1000) return '1,000+';
+  if (value < 10) return value + '+';
   const step = value < 100 ? 10 : 100;
-  return (Math.floor(value / step) * step).toLocaleString('en-US') + '+';
+  return Math.floor(value / step) * step + '+';
 }
 
 const byCollection = new Map<Collection, HomeTool[]>();
