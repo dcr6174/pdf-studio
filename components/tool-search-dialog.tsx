@@ -72,9 +72,16 @@ function scoreText(title:string,note:string,query:string){
    Guides, articles and formats follow the tools for tool-style queries and only lead for
    question-style ones. */
 const questionWord=/^(how|what|why|which|when|where|who|can|should|is|are|do|does|will)\b/;
-function toolTier(tool:{id:string;name:string},q:string,tokens:string[]){
+/* Standalone tool pages that are not workspace tools: they have their own page, no id to open. */
+const standalonePages=[{id:'page-heic-to-jpg',href:'/heic-to-jpg',name:'HEIC to JPG',note:'Turn iPhone HEIC and HEIF photos into JPG files that open anywhere.'},{id:'page-heic-to-pdf',href:'/heic-to-pdf',name:'HEIC to PDF',note:'iPhone HEIC photos into one PDF, on A4, Letter or their own size.'},{id:'page-pdf-inspector',href:'/tools/pdf-inspector',name:'PDF Inspector',note:'Inspect a PDF structure, fonts, images and metadata.'}];
+const standaloneKeywords:Record<string,string>={
+ 'page-heic-to-jpg':'heic to jpg, heic to jpeg, iphone photo to jpg, heif to jpg, convert heic, open heic on windows, heic converter',
+ 'page-heic-to-pdf':'heic to pdf, iphone photo to pdf, heif to pdf, photos to pdf, scan with iphone to pdf, receipt photo pdf',
+ 'page-pdf-inspector':'inspect pdf, pdf structure, pdf fonts, pdf internals, what is inside a pdf'
+};
+function toolTier(tool:{id:string;name:string},q:string,tokens:string[],kw:Record<string,string>=toolKeywords){
  const name=normalize(tool.name),words=name.split(' ').filter(Boolean);
- const phrases=(toolKeywords[tool.id]??'').split(',').map(normalize).filter(Boolean);
+ const phrases=(kw[tool.id]??'').split(',').map(normalize).filter(Boolean);
  const kwWords=phrases.flatMap(phrase=>phrase.split(' ')).filter(Boolean);
  const every=(pool:string[])=>tokens.every(token=>pool.some(word=>word===token||(token.length>=3&&word.startsWith(token))||(token.length>=4&&near(token,word))));
  if(name===q)return 100;
@@ -99,6 +106,10 @@ function search(query:string):Hit[]{
  const alias=aliases[q];
  const pool=[...searchToolsDetailed(query).tools];
  if(alias)for(const tool of searchToolsDetailed(alias).tools.slice(0,3))if(!pool.some(item=>item.id===tool.id))pool.push(tool);
+ for(const page of standalonePages){
+  const tier=toolTier({id:page.id,name:page.name},q,tokens,standaloneKeywords);
+  if(tier)tools.push({key:'tool-'+page.id,title:page.name,note:page.note,href:page.href,kind:'Tool',id:page.id,score:tier});
+ }
  pool.slice(0,40).forEach((tool,rank)=>{
   const tier=toolTier(tool,q,tokens);
   tools.push({key:'tool-'+tool.id,title:tool.name,note:tool.description,href:toolHref(tool),kind:'Tool',id:tool.id,score:(tier||40)-rank*0.01});

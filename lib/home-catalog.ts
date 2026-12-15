@@ -144,6 +144,7 @@ export function findHomeTools(query: string) {
     ...searchFileTools(term).map(t => '/utilities/' + t.slug),
     ...findLabEntries(term).filter(t => t.kind === 'tool').map(t => canonicalPublicPath(t.href)),
     ...categoryTools.filter(t => words.every(w => (t.title + ' ' + t.description + ' ' + t.href).toLowerCase().includes(w))).map(t => t.href),
+    ...searchOnlyHome.filter(t => words.every(w => (t.title + ' ' + t.description + ' ' + t.href).toLowerCase().includes(w))).map(t => t.href),
   ]);
   const matches = [...hrefs].map(href => searchByHref.get(href)).filter((t): t is HomeTool => !!t);
   const rank = (t: HomeTool) => {
