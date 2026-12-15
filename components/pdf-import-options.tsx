@@ -15,13 +15,17 @@ const providers = {
 };
 type Source = keyof typeof providers | 'link';
 type Cloud = keyof typeof providers;
-type Props = {browse:()=>void; onPDF:(file:File)=>void; disabled?:boolean; compact?:boolean};
+type FileHandler = (file:File)=>void;
+type Props = {browse:()=>void; disabled?:boolean; compact?:boolean} & (
+  | {onFile:FileHandler; onPDF?:never}
+  | {onFile?:never; onPDF:FileHandler}
+);
 function SourceIcon({source}:{source:Source}) {
   return source==='link' ? <Link2 aria-hidden="true" size={24}/> :
     <Image src={providers[source].icon} width={26} height={26} alt=""/>;
 }
 
-export function PdfImportOptions({browse,onPDF,disabled=false,compact=false}:Props) {
+export function PdfImportOptions({browse,onPDF,onFile,disabled=false,compact=false}:Props) {
   const [source,setSource]=useState<Source|null>(null);
   const [error,setError]=useState('');
   const [loading,setLoading]=useState(false);
@@ -72,8 +76,9 @@ export function PdfImportOptions({browse,onPDF,disabled=false,compact=false}:Pro
   /** A PDF stays in the tool that is already open. Anything else is handed to the
    * tool that fits it, and a type with no tool says so instead of failing. */
   async function accept(file:File){
+    if(onFile){onFile(file);return;}
     const route=importRoute(file);
-    if(route.kind==='pdf'){onPDF(file);return;}
+    if(route.kind==='pdf'){onPDF?.(file);return;}
     if(route.kind==='route'){
       try{
         const ticket=await putHandoff(file,route.path);

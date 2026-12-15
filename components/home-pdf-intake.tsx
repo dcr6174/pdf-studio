@@ -28,6 +28,10 @@ export function HomePdfIntake({dropTarget,onNavigate,onBrowseAll,onFileSelected,
     setFile(next); setQuery(''); setError('');
     if (next) notifySelection.current();
   }, []);
+  function chooseFile(selected: File) {
+    pick(selected);
+    requestAnimationFrame(() => removeButton.current?.focus());
+  }
   useEffect(() => {
     const paste = (event: ClipboardEvent) => {
       if (event.defaultPrevented || isEditableTarget(event.target)) return;
@@ -119,7 +123,7 @@ export function HomePdfIntake({dropTarget,onNavigate,onBrowseAll,onFileSelected,
     {tool.href === '/read' ? 'Read in Studio' : tool.title}</a>;
 
   return <div className={'hx-drop' + (drag ? ' is-drag' : '') + (file ? ' has-file' : '')}>
-    <input ref={fileInput} type="file" aria-label="Choose a local file" hidden onChange={e => {if (e.target.files?.[0]) { pick(e.target.files[0]); requestAnimationFrame(() => removeButton.current?.focus()); } e.target.value='';}}/>
+    <input ref={fileInput} type="file" aria-label="Choose a local file" hidden onChange={e => {if (e.target.files?.[0]) chooseFile(e.target.files[0]); e.target.value='';}}/>
     <span className="sr-only" role="status">{file && options ? file.name + '. ' + options.actions.length + ' recommended tools.' : ''}</span>
     {file && options ? <>
       <div className="hx-file"><FileText size={23} aria-hidden="true"/><div className="hx-file-name"><b title={file.name}>{file.name}</b><span>{options.label} · {Intl.NumberFormat('en', {maximumFractionDigits: 1}).format(file.size / 1024)} KB</span></div>
@@ -137,7 +141,7 @@ export function HomePdfIntake({dropTarget,onNavigate,onBrowseAll,onFileSelected,
         <button ref={chooseButton} type="button" className="hx-choose-pdf" onClick={() => fileInput.current?.click()}><span><Upload size={21} aria-hidden="true"/>Choose a file</span></button>
         <span className="drop-hint">or drag and drop here</span>
       </div>
-      <PdfImportOptions compact browse={()=>fileInput.current?.click()} onPDF={file=>{pick(file);requestAnimationFrame(()=>removeButton.current?.focus());}}/>
+      <PdfImportOptions compact browse={()=>fileInput.current?.click()} onFile={chooseFile}/>
     </>}
   </div>;
 }
