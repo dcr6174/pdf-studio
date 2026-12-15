@@ -1,3 +1,4 @@
+import {isRetiredPath} from './retired-catalogue';
 import {htmlPdfSample} from './html-document-pdf-sample.ts';
 import {rasterB44Sample} from './raster-b44-samples.ts';
 import {rasterB43Sample} from './raster-b43-samples.ts';
@@ -1994,7 +1995,7 @@ export const fileTools:readonly FileUtility[]=[
 ];
 const index=new Map(fileTools.map(t=>[t.slug,t]));
 export function getFileTool(slug:string){return index.get(slug);}
-export function searchFileTools(query:string){const terms=query.toLowerCase().replace(/-/g,' ').trim().split(/\s+/).filter(Boolean);return fileTools.filter(t=>terms.every(term=>(t.title+' '+t.slug.replace(/-/g,' ')+' '+t.description+' '+t.category).toLowerCase().replace(/-/g,' ').includes(term)));}
+export function searchFileTools(query:string){const terms=query.toLowerCase().replace(/-/g,' ').trim().split(/\s+/).filter(Boolean);return fileTools.filter(t=>terms.every(term=>(t.title+' '+t.slug.replace(/-/g,' ')+' '+t.description+' '+t.category).toLowerCase().replace(/-/g,' ').includes(term))&&!isRetiredPath('/utilities/'+t.slug));}
 export function defaultFileValues(t:FileUtility){return Object.fromEntries((t.fields??[]).map(f=>[f.id,f.initial]));}
 export function validFileCount(t:FileUtility,count:number){return count>=t.count&&count<=(t.maxCount??t.count);}
 export function fileCountLabel(t:FileUtility){return t.maxCount?t.count+'–'+t.maxCount+' files':t.count===1?'a file':t.count===2?'two files':'three files';}

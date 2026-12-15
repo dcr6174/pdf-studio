@@ -4,6 +4,7 @@ import {imageProofTools} from './image-proof-info';
 import {tools, type Tool} from './tools';
 import {seoTools} from './seo-tools';
 import {canonicalPublicPath} from './canonical-routes';
+import {isRetiredPath} from './retired-catalogue';
 import {searchToolsDetailed} from './tool-search';
 import {filenameAudit} from './filename-collision-audit';
 import {folderInspector} from './folder-inspector';
@@ -112,7 +113,8 @@ const entries: HomeTool[] = [
 ];
 const byHref = new Map<string, HomeTool>();
 for (const tool of entries) if (!byHref.has(tool.href)) byHref.set(tool.href, tool);
-export const homeTools = [...byHref.values()];
+// Retired pages stay in the catalogue data but never appear in a generated listing.
+export const homeTools = [...byHref.values()].filter(tool => !isRetiredPath(tool.href));
 export const featuredTools = [
   '/tools/edit-pdf-text', '/tools/merge-pdf', '/tools/compress-pdf', '/convert', '/tools/pdf-to-word', '/read',
   pdfEntries.find(t=>t.pdfId==='edit')!.href, '/tools/sign-pdf','/tools/images-to-pdf','/lab/image-resizer',

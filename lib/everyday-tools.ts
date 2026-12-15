@@ -1,3 +1,4 @@
+import {isRetiredPath} from './retired-catalogue';
 import {shareComposerLinks,auditCanonicalMap,checkLocaleReturns} from './link-review-b23.ts';
 import {bentoSample,codeReport,codeSample,exportBento,exportScale,scaleSample} from "./design-b23.ts";
 export type Utility = {slug:string;title:string;category:string;description:string;sample:string;label:string;run:(input:string)=>string|Promise<string>;table?:{settings:string[];format:TableFormat};printFields?:string[]};
@@ -4250,5 +4251,5 @@ function searchText(value:string){
 const utilitySearchIndex=list.map(tool=>({tool,haystack:searchText([tool.title,tool.description,tool.slug,tool.category,tool.label].join(' '))}));
 export function searchEverydayTools(query:string,category='All'){
  const terms=searchText(query).trim().split(/\s+/).filter(Boolean);
- return utilitySearchIndex.filter(({tool,haystack})=>(category==='All'||tool.category===category)&&terms.every(term=>haystack.includes(term))).map(({tool})=>tool);
+ return utilitySearchIndex.filter(({tool,haystack})=>(category==='All'||tool.category===category)&&terms.every(term=>haystack.includes(term))&&!isRetiredPath('/utilities/'+tool.slug)).map(({tool})=>tool);
 }

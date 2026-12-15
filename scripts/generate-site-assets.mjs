@@ -31,7 +31,8 @@ const linkReviewModule=asModule(await readFile(new URL('lib/link-review-b23.ts',
 const designGeneratorModule=asModule(await readFile(new URL('lib/design-b23.ts',root),'utf8'));
 const {everydayTools}=await import(asModule(everydaySource
  .replace("'./link-review-b23.ts'",JSON.stringify(linkReviewModule))
- .replace('"./design-b23.ts"',JSON.stringify(designGeneratorModule))));
+ .replace('"./design-b23.ts"',JSON.stringify(designGeneratorModule))
+ .replace("'./retired-catalogue'",JSON.stringify(retiredModule))));
 const {designCalendarGuides}=await import(asModule(await readFile(new URL('lib/design-calendar-guides.ts',root),'utf8')));
 const {practicalUtilityGuides}=await import(asModule(await readFile(new URL('lib/practical-utility-guides.ts',root),'utf8')));
 const {localDataGuides}=await import(asModule(await readFile(new URL('lib/local-data-guides.ts',root),'utf8')));
@@ -93,6 +94,7 @@ const officeB28SamplesModule=asModule(await readFile(new URL('lib/office-b28-sam
 const rasterB28SamplesModule=asModule(await readFile(new URL('lib/raster-b28-samples.ts',root),'utf8'));
 const htmlPdfSampleModule=asModule(await readFile(new URL('lib/html-document-pdf-sample.ts',root),'utf8'));
 const {fileTools}=await import(asModule(fileSource
+ .replace("'./retired-catalogue'",JSON.stringify(retiredModule))
  .replace("'./html-document-pdf-sample.ts'",JSON.stringify(htmlPdfSampleModule))
  .replace("'./raster-b35-samples.ts'",JSON.stringify(rasterB35SamplesModule))
  .replace("'./data-b35-samples.ts'",JSON.stringify(dataB35SamplesModule))
