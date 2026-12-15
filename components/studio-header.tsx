@@ -8,6 +8,7 @@ import Image from '@/components/browser-image';
 import {ToolsMenu} from '@/components/tools-menu';
 import {AccentPicker} from '@/components/accent-picker';
 import {ThemeToggle} from '@/components/theme-toggle';
+import {InstallApp} from '@/components/install-app';
 
 import {COFFEE_URL} from '@/lib/coffee-nudge';
 import './studio-header.css';
@@ -26,6 +27,7 @@ export function StudioHeader({onNavigate,disabled=false,owner=false,onFindTool,h
      <span className="studio-directory-control"><ToolsDrawer onSelect={onNavigate} disabled={disabled} {...history}/></span>
      <div className="header-end">
        {authenticatedOwner&&<Link className="owner-header-link" href="/analytics">Owner</Link>}
+       <InstallApp header/>
        {onFindTool&&<button type="button" className="home-find-tool" aria-label="Find a tool" title="Find a tool (Ctrl / ⌘ K)" onClick={onFindTool}><Search size={20} aria-hidden="true"/></button>}
        {collection?.tool&&<WorkspaceStar tool={collection.tool}/>}
        <AccentPicker/><ThemeToggle/>

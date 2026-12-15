@@ -49,7 +49,7 @@ function instructions() {
     'Choose Install app here or use the install icon in the address bar.'];
 }
 
-export function InstallApp() {
+export function InstallApp({ header = false }: { header?: boolean }) {
   const [help, setHelp] = useState<string[] | null>(null);
   const [standalone, setStandalone] = useState(false);
   const [notice, setNotice] = useState('');
@@ -139,9 +139,10 @@ export function InstallApp() {
   }
 
   if (standalone) return null;
+  if (header && (!state?.prompt || state.installed)) return null;
   if (state?.installed) return <span className="web-install-done" role="status"><Check size={18}/>Installed</span>;
   return (
-    <div className="install-app web-install">
+    <div className={`install-app web-install${header ? ' web-install-header' : ''}`}>
       <button type="button" className="source-top" aria-label="Install PDF Studio" ref={button}
         aria-expanded={Boolean(help)} aria-controls={help ? id : undefined}
         onClick={requestInstall} disabled={state?.busy}>

@@ -26,3 +26,7 @@
  .map-intro .web-install {position:static}
  .map-intro .web-install .web-install-panel {width:100%}
 }
+
+.studio-header .web-install-header .source-top {display:inline-flex;align-items:center;justify-content:center;gap:7px;min-width:44px;min-height:44px;padding:0 12px;border:1px solid var(--border);border-radius:12px;background:var(--card);color:var(--foreground);font-size:14px;font-weight:600;cursor:pointer}
+.studio-header .web-install-header .source-top:hover {background:var(--soft)}
+@media(max-width:767px) {.studio-header .web-install-header .source-top {width:44px;height:44px;padding:0}.studio-header .web-install-header .install-button-label {display:none}}
