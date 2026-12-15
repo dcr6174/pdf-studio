@@ -19,7 +19,7 @@ import { formats, type Format, type Source } from '@/lib/convert/formats';
 import { captionAliases } from '@/lib/convert/caption-formats';
 import { aliases } from '@/lib/convert/photo-formats';
 const glyphs = { Captions, Documents: FileText, Images: Photo, Video: Film, Audio: Music, Data: Table2 };
-export function FileMark({ type, auto = false }: { type?: Format; auto?: boolean }) {
+export function FileMark({ type, auto = false, uniform = false }: { type?: Format; auto?: boolean; uniform?: boolean }) {
   const group = type ? formats[type][0] : undefined;
   const Icon = group ? glyphs[group] : auto ? ScanLine : FileBox;
   return (
@@ -28,6 +28,7 @@ export function FileMark({ type, auto = false }: { type?: Format; auto?: boolean
       className="uc-filemark"
       data-type={type || (auto ? 'auto' : 'target')}
       data-group={group}
+      data-uniform={uniform ? 'true' : undefined}
     >
       <Icon size={22} strokeWidth={1.9} />
     </span>
@@ -104,7 +105,6 @@ export function FormatPicker({ menu, close }: { menu: Menu; close: () => void })
   useEffect(() => {
     const node = dialog.current!;
     node.showModal();
-    node.querySelector('input')?.focus();
     return () => node.close();
   }, []);
   return (

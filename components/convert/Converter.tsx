@@ -597,7 +597,7 @@ export function Converter() {
             disabled={busy || loaded}
             onClick={pickFrom}
           >
-            <FileMark type={from} auto />
+            <FileMark type={from} auto uniform />
             <span>
               <small>From</small>
               <strong>{mixed ? 'Mixed' : from?.toUpperCase() || 'Auto detect'}</strong>
@@ -629,7 +629,7 @@ export function Converter() {
             disabled={busy || !choices.length || (loaded && !pending.length)}
             onClick={() => pickTo()}
           >
-            <FileMark type={to} />
+            <FileMark type={to} uniform />
             <span>
               <small>{ready.length && pending.length ? 'Pending to' : 'To'}</small>
               <strong>{to?.toUpperCase() || (!choices.length ? 'Per file' : 'Choose')}</strong>
