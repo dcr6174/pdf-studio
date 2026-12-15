@@ -35,16 +35,16 @@ export function HeicGuidePage({copy}:{copy:HeicGuideCopy}){
    </div>
    <section className="np-about">
     <p>{copy.intro}</p>
-    <h2>Step by step</h2>
+    <h3>Step by step</h3>
     <ol>{copy.steps.map(step=><li key={step}>{step}</li>)}</ol>
-    <p><Link className="np-open" href={copy.toolHref}>{copy.toolLabel} <ArrowRight size={17} aria-hidden="true"/></Link></p>
-    <h2>What to check in the result</h2>
+    <ul className="np-related"><li><Link href={copy.toolHref}>{copy.toolLabel} <ArrowRight size={15} aria-hidden="true"/></Link><span>The tool this guide walks through, open in a new view.</span></li></ul>
+    <h3>What to check in the result</h3>
     <p>{copy.check}</p>
-    <h2>What it does not do</h2>
+    <h3>What it does not do</h3>
     <p>{copy.limits}</p>
-    <h2>Frequently asked questions</h2>
+    <h3>Frequently asked questions</h3>
     {copy.faq.map(([question,answer])=><details key={question}><summary>{question}</summary><p>{answer}</p></details>)}
-    <h2>Another guide</h2>
+    <h3>Another guide</h3>
     <ul className="np-related"><li><Link href={copy.sibling.href}>{copy.sibling.title}</Link><span>The other half of the same job.</span></li></ul>
    </section>
   </main>
