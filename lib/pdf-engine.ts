@@ -1,3 +1,4 @@
+import { applyPageOrderSelection } from './pdf-page-order-selection';
 import {readLocalBytes} from './local-file-read';
 import {normalizePDFObjectNumbers} from './pdf-object-numbers';
 import {repairPageTreeCounts} from './pdf-page-tree';
@@ -81,6 +82,8 @@ export type Options = {
     resizeHeight?:string;
     resizeMode?:string;
     resizeRange?:string;
+    reversePageRange?:string;
+    duplicatePageRange?:string;
     findText?: string;
     replaceText?: string;
     range: string;
@@ -454,10 +457,14 @@ async function processPDFUnchecked(id: string, files: Loaded[], items: PageItem[
     if (!items.length && files.some(f => f.pages > 0) && id !== 'form')
         throw new Error('Keep at least one page in your document.');
     let order = items.length ? items : files.flatMap(f => Array.from({ length: f.pages }, (_, i) => ({ id: `${f.id}-${i}`, fileId: f.id, index: i, rotation: 0 })));
-    if (id === 'reverse')
-        order = [...order].reverse();
-    if (id === 'duplicate')
-        order = order.flatMap(p => [p, p]);
+    if (id === 'reverse') {
+        const range = o.reversePageRange?.trim();
+        order = range ? applyPageOrderSelection(order, ranges(range, order.length), id) : [...order].reverse();
+    }
+    if (id === 'duplicate') {
+        const range = o.duplicatePageRange?.trim();
+        order = range ? applyPageOrderSelection(order, ranges(range, order.length), id) : order.flatMap(p => [p, p]);
+    }
     if(id==='interleave'){const stacks=files.map(f=>order.filter(p=>p.fileId===f.id));order=[];for(let n=0;n<Math.max(...stacks.map(p=>p.length));n++)for(const stack of stacks)if(stack[n])order.push(stack[n]);}
     if (id === 'split'&&o.splitOutput!=='groups')
         order = ranges(o.range, order.length).map(i => order[i]);

@@ -17,7 +17,19 @@ export function TaskOptions({view,options:o,onChange,files,pages,width,height}:{
  const positions=['top-left','top-center','top-right','middle-left','middle-center','middle-right','bottom-left','bottom-center','bottom-right'];
  const fontSize=Math.max(6,Math.min(72,Number(o.labelFontSize??11))),margin=Math.max(5,Math.min(200,Number(o.labelMargin??24))),position=o.numberPosition??'bottom-center';
  const n=Number(o.start)||1,text=view==='numbers'?formattedNumber(n,o.numberFormat,pages):view==='bates'?`${o.text??''}${String(n).padStart(Number(o.batesDigits??6),'0')}${o.batesSuffix??''}`:labelText(o.text||'Header',1,pages);
- if(['remove-bookmarks','remove-links','remove-annotations','remove-attachments','clean','repair','privacy','duplicate','reverse','zip','hash'].includes(view)){
+ if(view==='reverse'||view==='duplicate'){
+  const reverse=view==='reverse';
+  const key=reverse?'reversePageRange':'duplicatePageRange';
+  return <>
+   <label className="field">
+    {reverse?'Pages to reverse':'Pages to duplicate'}
+    <input value={o[key]??''} maxLength={10000} placeholder="All pages, or 1, 3-5" onChange={e=>set(key,e.target.value)}/>
+    <small>{reverse?'Selected pages swap places in their current slots. Other pages stay put.':'Each selected page gets a copy immediately after it. Other pages are kept once.'} Leave blank for all pages.</small>
+   </label>
+   <p className="muted">{reverse?'Page numbers refer to the current workspace order. Local bookmarks and internal links follow retained pages.':'Page numbers refer to the current workspace order. Local bookmarks use the first retained copy.'}</p>
+  </>;
+ }
+ if(['remove-bookmarks','remove-links','remove-annotations','remove-attachments','clean','repair','privacy','zip','hash'].includes(view)){
   const doc=files[0]?.doc;const annotations=doc?.getPages().flatMap(p=>p.node.lookupMaybe(PDFName.of('Annots'),PDFArray)?.asArray().map(ref=>doc.context.lookup(ref)).filter((entry):entry is PDFDict=>entry instanceof PDFDict)??[])??[];
   const outlineCount=(rows:ReturnType<typeof readOutline>):number=>rows.reduce((n,row)=>n+1+outlineCount(row.children),0);
   const links=annotations.filter(a=>a.get(PDFName.of('Subtype'))?.toString()==='/Link').length;
@@ -32,8 +44,6 @@ export function TaskOptions({view,options:o,onChange,files,pages,width,height}:{
    clean:'Clears standard title, author, subject, keywords, creator and producer. XMP, attachments and visible content are not a complete sanitization target.',
    repair:'Rebuilds a PDF that is still readable. This cannot recover an unreadable or severely damaged document; inspect every page afterwards.',
    privacy:'Checks extracted text for common email, phone, PAN-like and Aadhaar-like patterns, plus standard metadata. Images and every hidden-data channel are not covered; no safe-to-share guarantee.',
-   duplicate:'Each page is copied next to itself: 1, 1, 2, 2. Local bookmarks use the first retained copy of their page.',
-   reverse:'Reverses the current workspace page order. Local bookmark and internal link destinations follow retained pages.',
    zip:'Keeps original file bytes and filenames. Duplicate names gain a numbered suffix, such as Document (2).pdf.',
    hash:'SHA-256 identifies exact file bytes. It does not prove authorship or verify a digital signature.'
   };return <p role="status" className="muted">{summary[view]}</p>;

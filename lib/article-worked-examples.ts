@@ -99,16 +99,16 @@ export const articleRevisions:Record<string,Revision>={
  },
  'how-to-reverse-the-order-of-pdf-pages':{
   summary:'Reverse a complete PDF stack and check every position, while distinguishing page order from rotation, mirroring and isolated reordering.',
-  steps:['Open Reverse pages and choose reverse-basics-input.pdf. Its order is A1, A2, A3.','Run Reverse pages. This operation reverses the entire current stack; there is no selected-page range.','Download the result and inspect all three labels: A3, A2, A1. Keep the original if you also need the forward-order copy.'],
+  steps:['Open Reverse pages and choose reverse-basics-input.pdf. Its order is A1, A2, A3.','Leave Pages to reverse blank and run Reverse pages. This reverses the entire current stack.','Download the result and inspect all three labels: A3, A2, A1. Keep the original if you also need the forward-order copy.'],
   sections:[
    {heading:'What a complete reversal means',paragraphs:['In the three-page sample, the last page becomes first, the first becomes last, and the middle page stays in the middle. Checking only A3 at the start is insufficient: read A2 and A1 too. Reversal changes reading order, not which way text faces.']},
-   {heading:'Choose a different tool for a different defect',paragraphs:['A sideways page needs Rotate PDF. A mirrored print layout needs Mirror pages. One misplaced sheet needs Organize pages. Reverse pages is appropriate only when the complete stack is backwards; it does not inspect printed page numbers to discover the intended order.']},
+   {heading:'Choose a different tool for a different defect',paragraphs:['A sideways page needs Rotate PDF. A mirrored print layout needs Mirror pages. One misplaced sheet needs Organize pages. Use a blank range when the complete stack is backwards; for a known subset enter a range. Reversal does not inspect printed page numbers to discover the intended order.']},
    {heading:'Apply the operation once',paragraphs:['Reversing the downloaded result again would restore the source order. Give the result a clear filename and compare it with the original before performing another operation. Do not repeatedly reverse in the hope that one isolated pair will become correct.']}
   ],
   check:'Three pages in the result: A3, A2, A1. Text stays upright and no label is missing.',
-  limit:'The entire current sequence is reversed. It does not rotate pages, identify fronts and backs, or insert missing sheets.',
+  limit:'A blank range reverses the entire current sequence. This does not rotate pages, identify fronts and backs, or insert missing sheets.',
   tips:['Inspect first, middle and last pages; for longer documents compare all labels.','Use a copy when the source must remain available in its original order.'],
-  faq:[{question:'Will this turn an upside-down page upright?',answer:'No. It changes sequence, not orientation. Use Rotate PDF for orientation.'},{question:'Does it reverse only the pages I mention?',answer:'No. This tool reverses the complete current stack. Use Organize for a selective reorder.'}],
+  faq:[{question:'Will this turn an upside-down page upright?',answer:'No. It changes sequence, not orientation. Use Rotate PDF for orientation.'},{question:'Does it reverse only the pages I mention?',answer:'Yes. Enter current workspace page numbers, such as 2, 4-5. Other pages stay in their positions. Leave blank to reverse all pages.'}],
   hero:{input:'A1 · A2 · A3',output:'A3 · A2 · A1'},
   workedExample:example('reverse-basics','Forward three-page stack','Reversed stack PDF','Reverse pages; no page range','A3 → A2 → A1; still three upright pages.')
  },
