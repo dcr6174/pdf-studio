@@ -1,6 +1,6 @@
 export const jpegExifGuides = [
   {
-    tool:'jpeg-exif-audit', slug:'check-jpeg-for-gps-before-sharing',
+    tool:'image-file-check', slug:'check-jpeg-for-gps-before-sharing',
     title:'Check a JPEG for GPS metadata before sharing',
     input:'A synthetic camera image with a GPS directory and a capture-time tag.',
     sampleLabel:'Download sample JPEG',
@@ -9,7 +9,7 @@ export const jpegExifGuides = [
     interpretation:'The sample reports a GPS directory and a capture-time tag. Its report omits coordinates, but the original JPEG still contains them. For a public copy, remove metadata in a separate tool and check that exported JPEG again. This result does not inspect XMP values, thumbnails, or pixel content.',
   },
   {
-    tool:'jpeg-exif-audit', slug:'check-a-jpeg-postcards-orientation-tag',
+    tool:'image-file-check', slug:'check-a-jpeg-postcards-orientation-tag',
     title:'Check whether a JPEG postcard asks the viewer to rotate it',
     input:'A synthetic postcard saved with EXIF orientation 1 and no GPS directory.',
     sampleLabel:'Download sample JPEG',

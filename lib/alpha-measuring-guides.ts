@@ -12,13 +12,13 @@ export const alphaMeasuringGuides=[
   interpretation:'A corner-only contact does not connect the filled gap to the outside. Use this edge-neighbor rule to predict which channel is left open; partially transparent pixels are not replaced.'
  },
  {
-  tool:'png-alpha-histogram',slug:'count-partly-transparent-edge-pixels-in-a-sticker-proof',title:'Count partly transparent pixels in a sticker proof',
+  tool:'image-file-check',slug:'count-partly-transparent-edge-pixels-in-a-sticker-proof',title:'Count partly transparent pixels in a sticker proof',
   input:'Open edge-alpha.png, select Count alpha values and download the JSON.',sampleAsset:'/samples/alpha-measuring/edge-alpha.png',sampleLabel:'Download the mixed-alpha edge proof',
   expected:'Eight pixels total: three transparent, three partly transparent, two opaque. The count at alpha 64 is one; the count at alpha 128 is two.',
   interpretation:'A later threshold may make the edge rougher if it removes the intermediate levels. This report only gives population counts, not pixel positions or edge quality.'
  },
  {
-  tool:'png-alpha-histogram',slug:'verify-a-solid-png-has-no-hidden-transparency',title:'Verify that a supposedly solid PNG has no transparency',
+  tool:'image-file-check',slug:'verify-a-solid-png-has-no-hidden-transparency',title:'Verify that a supposedly solid PNG has no transparency',
   input:'Open solid-alpha.png and select Count alpha values.',sampleAsset:'/samples/alpha-measuring/solid-alpha.png',sampleLabel:'Download the opaque 2 × 2 tile',
   expected:'Four pixels at alpha 255, zero transparent or partly transparent pixels. The bins array contains only the 255 entry.',
   interpretation:'The export shows a completely opaque tile; it does not say whether the source PNG used an alpha channel or how the colors would print.'

@@ -843,7 +843,11 @@ export const fileTools:readonly FileUtility[]=[
   const json=JSON.stringify(data,null,2);
   return out((data.match?'Headers match exactly.':'Headers differ.')+' Names are case- and space-sensitive. Data rows were not compared.\n'+json,json+'\n','application/json;charset=utf-8','pdf-studio-csv-header-comparison.json');
  },{count:2,maxBytes:32*MiB,sample:()=>[make('id,name,notes\n1,Sample,Example\n','reference.csv'),make('name,id,team\nSample,1,A\n','candidate.csv')]})
- ,tool('png-metadata-audit','Inspect PNG metadata','Find text, EXIF, color and animation chunks in a PNG without opening their contents.',async([f])=>{
+ ,tool('image-file-check','Image file check','Check one PNG or JPEG for the stored properties that need no setting: PNG text, EXIF, colour and animation chunks, PNG opacity levels, JPEG EXIF, JPEG scan mode and sampling, and JPEG 8-pixel grid seams. Checks that do not apply to the file say so and the rest still report.',async([file])=>{
+  const {imageFileCheck}=await import('./image-file-check');
+  const result=await imageFileCheck(file);
+  return out(result.summary,result.json+'\n','application/json','pdf-studio-image-file-check.json');
+ },{browserOnly:true,maxBytes:8*MiB,sample:()=>[pngSample()]}) ,tool('png-metadata-audit','Inspect PNG metadata','Find text, EXIF, color and animation chunks in a PNG without opening their contents.',async([f])=>{
   const {auditPngMetadata}=await import('./png-metadata-audit.ts');
   const audit=await auditPngMetadata(f);
   const json=JSON.stringify(audit,null,2);
