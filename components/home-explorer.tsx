@@ -1,8 +1,8 @@
 'use client';
 import {useCallback, useEffect, useMemo, useRef, useState, type CSSProperties, type MouseEvent} from 'react';
 import {
-  ChevronDown, BadgeCheck, Check, UsersRound, Layers3, Coffee, FileStack, ImageIcon, LayoutGrid, List, ArrowRight, Mail, Search,
-  ShieldCheck, Star, X, AudioLines, Repeat2, Wrench, Flame, Grid2X2, SlidersHorizontal,
+  BadgeCheck, Check, UsersRound, Layers3, Coffee, FileStack, ImageIcon, LayoutGrid, List, ArrowRight, Mail, Search,
+  ShieldCheck, Star, X, AudioLines, Repeat2, Wrench, Flame, Grid2X2, CalendarDays, Palette, Archive, Briefcase, Clock, ChevronDown,
 } from 'lucide-react';
 import Link from '@/components/browser-link';
 import {StudioGlyph} from './studio-glyph';
@@ -24,13 +24,17 @@ import './home-explorer.css';
 const collectionIds = Object.keys(collections) as Collection[];
 /* Each filter pill takes the colour of the family it filters, from the same palette as Browse by type. */
 const filterHues: Record<string, number> = {
-  featured: 262, pdf: 260, converters: 215, image: 148, media: 327, utilities: 24, favorites: 42,
+  featured: 262, pdf: 260, converters: 215, image: 148, media: 327, utilities: 24,
+  planning: 228, creative: 282, archives: 193, business: 355, recent: 210, favorites: 42,
 };
 const quickFilters = [
   ['featured','Popular', Flame], ['all','All tools',LayoutGrid], ['pdf','PDF tools',FileStack],
   ['converters','Convert',Repeat2], ['image','Images',ImageIcon], ['media','Audio & video',AudioLines],
-  ['utilities','Utilities',Wrench], ['favorites','Favourites',Star],
+  ['utilities','Utilities',Wrench], ['planning','Planning',CalendarDays], ['creative','Creative',Palette],
+  ['archives','Archives',Archive], ['business','Business',Briefcase],
 ] as const;
+const lastFilter = ['favorites','Favourites',Star] as const;
+const recentFilter = ['recent','Recent',Clock] as const;
 const converterTools = homeTools.filter(t => t.href === '/convert' || getDocumentFormats(t.pdfId ?? t.href.split('/').at(-1) ?? '') ||
   /-to-|converter/.test(t.href));
 const cardNotes:Record<string,string> = {
@@ -46,7 +50,10 @@ export function HomeExplorer({onNavigate}: {onNavigate: (id: string) => void}) {
   const [shortcut,setShortcut] = useState('Ctrl K');
   const [query, setQuery] = useState('');
   const [view, setView] = useState<View>('featured');
-  const [layout,setLayout] = useState<'grid'|'list'>('grid');
+  const [layout,setLayout] = useState<'grid'|'list'>(() => {
+    if (typeof window === 'undefined') return 'grid';
+    try { return localStorage.getItem('pdf-studio-layout') === 'list' ? 'list' : 'grid'; } catch { return 'grid'; }
+  });
   const [limit, setLimit] = useState(12);
   const [favourites, setFavourites] = useState<string[]>([]);
   const [recent, setRecent] = useState<string[]>([]);
@@ -66,7 +73,6 @@ export function HomeExplorer({onNavigate}: {onNavigate: (id: string) => void}) {
       setFavourites(getFavourites());
       setRecent(getRecent());
       if (/Mac|iPhone|iPad/.test(navigator.platform)) setShortcut('⌘ K');
-      try { if (localStorage.getItem('pdf-studio-layout') === 'list') setLayout('list'); } catch {}
     });
     return () => { active = false; window.removeEventListener('studio-favourites',sync); window.removeEventListener('storage',sync); };
   }, []);
@@ -167,21 +173,12 @@ export function HomeExplorer({onNavigate}: {onNavigate: (id: string) => void}) {
         </div>
         <div className="desk-discovery">
         <div className="desk-filters" role="group" aria-label="Filter tools">
-          {quickFilters.map(([id, label, Icon]) =>
+          {[...quickFilters, ...(counts.recent > 0 ? [recentFilter] : []), lastFilter].map(([id, label, Icon]) =>
             <button key={id} type="button" data-filter={id} aria-pressed={!searching && view === id}
               style={id === 'all' ? undefined : {'--chip-hue': filterHues[id]} as CSSProperties}
               onClick={() => selectView(id,false)}><Icon size={16}/>{label}
               {counts[id] > 0 && <span className="desk-filter-count">{countLabel(counts[id])}</span>}</button>)}
         </div>
-        <label className="desk-catalog-filter" data-view={searching?undefined:view}>
-          <SlidersHorizontal size={16}/>More <ChevronDown size={15}/>
-          <select value={searching ? '' : view} onChange={e=>selectView(e.target.value as View,false)} aria-label="Browse by category">
-            {searching && <option value="" disabled>Search results</option>}
-            <optgroup label="Discover"><option value="featured">Popular tools · {countLabel(counts.featured)}</option><option value="all">All {countLabel(homeTools.length)} tools</option><option value="converters">Converters · {countLabel(counts.converters)}</option></optgroup>
-            <optgroup label="Tool categories">{collectionIds.map(id=><option key={id} value={id}>{collections[id].label} · {countLabel(counts[id])}</option>)}</optgroup>
-            <optgroup label="Your workspace"><option value="favorites">Favourites · {countLabel(counts.favorites)}</option><option value="recent">Recent tools · {countLabel(counts.recent)}</option></optgroup>
-          </select>
-        </label>
         </div>
         <p className="sr-only" role="status">{searching ? matches.length + ' results. ' + (matches.length ? 'Press Enter to open ' + matches[0].title : '') : ''}</p>
         <div className="desk-cards" data-view={layout}>
