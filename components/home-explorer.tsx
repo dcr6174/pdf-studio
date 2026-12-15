@@ -118,7 +118,7 @@ export function HomeExplorer({onNavigate}: {onNavigate: (id: string) => void}) {
           <div className="desk-hero-left">
             <ul className="desk-proof" aria-label="Community and tools">
               <li><UsersRound size={16} aria-hidden="true"/><span><b>300K+</b> users</span></li>
-              <li><Layers3 size={16} aria-hidden="true"/><span><b>{homeTools.length >= 1000 ? '1,000+' : homeTools.length.toLocaleString('en-US')}</b> tools</span></li>
+              <li><Layers3 size={16} aria-hidden="true"/><span><b>{countLabel(homeTools.length)}</b> tools</span></li>
               <li><BadgeCheck size={16} aria-hidden="true"/><span><b>100%</b> Free</span></li>
             </ul>
             <div className="desk-hero-copy">
