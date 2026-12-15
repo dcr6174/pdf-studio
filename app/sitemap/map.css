@@ -44,3 +44,18 @@
 .map-guide-index p {margin:8px 0 12px;color:var(--muted);font-size:.94rem}
 .map-guide-index ul {margin:0;padding:0;list-style:none;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr));column-gap:24px;row-gap:6px}
 .map-guide-index a {font-size:.94rem;line-height:1.45}
+.explore-tool,.explore-intake,.explore-filters,.explore-intake div {display:flex;align-items:center;gap:8px}
+.explore-tool {justify-content:space-between;border-bottom:1px solid var(--border)}
+.explore-tool a {flex:1}
+.explore-tool button,.explore-intake button,.explore-intake label,.explore-filters :is(button,select) {display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:44px;min-width:44px;border-radius:12px;cursor:pointer;color:inherit}
+.explore-tool button {color:var(--muted)}
+.explore-tool button[aria-pressed=true],.explore-tool button:hover {color:var(--primary)}
+.explore-intake,.explore-filters,.explore-intake div {flex-wrap:wrap}
+.explore-intake {margin:16px 0;padding:14px;gap:12px;background:var(--studio-wash);border-radius:16px}
+.explore-intake label,.explore-intake button,.explore-filters :is(button,select) {padding:0 14px;border:1px solid var(--border);background:var(--card);font-size:14px;font-weight:600}
+.explore-intake label,.explore-filters button[aria-pressed=true] {position:relative;background:var(--primary);color:var(--primary-foreground)}
+.explore-intake label:focus-within {outline:2px solid var(--foreground);outline-offset:3px}
+.explore-intake input {position:absolute;inset:0;width:100%;opacity:0;cursor:pointer}
+.explore-intake small {color:var(--muted)}
+.explore-filters select {margin-left:auto;max-width:100%}
+@media(max-width:540px){.explore-filters select {width:100%}.explore-filters button {flex:1;padding:0 8px}}

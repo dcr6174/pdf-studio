@@ -4,6 +4,8 @@ import {Upload,Loader2,ClipboardCheck,Download,X} from 'lucide-react'
 import {StudioGlyph} from '@/components/studio-glyph'
 import {inspectPdf,summarizePdfInspection,PDF_INSPECTOR_CHECK_COUNT,type InspectorSection} from '@/lib/pdf-inspector'
 import type {PdfImageColorReport} from '@/lib/pdf-resource-audits'
+import {SizePanel} from './pdf-size-panel'
+import type {inspectPdfEncodedSizes} from '@/lib/pdf-resource-audits'
 import './pdf-inspector.css'
 
 const MAX_BYTES=50*1024*1024
@@ -38,6 +40,7 @@ function ColorReport({report}:{report:PdfImageColorReport}){
 export function PdfInspector(){
  const input=useRef<HTMLInputElement>(null)
  const [sections,setSections]=useState<InspectorSection[]>()
+ const [source,setSource]=useState<File>()
  const [name,setName]=useState('')
  const [size,setSize]=useState(0)
  const [busy,setBusy]=useState(false)
@@ -48,7 +51,7 @@ export function PdfInspector(){
  async function open(file:File){
   setError('');setSections(undefined);setName(file.name);setSize(file.size);setCopied(false)
   if(file.size>MAX_BYTES){setError('This PDF exceeds the 50 MiB limit.');return}
-  setBusy(true);setStep({done:0,total:PDF_INSPECTOR_CHECK_COUNT})
+  setSource(file);setBusy(true);setStep({done:0,total:PDF_INSPECTOR_CHECK_COUNT})
   try{
    setSections(await inspectPdf(file,(done,total)=>setStep({done,total})))
   }catch(failure){
@@ -94,7 +97,7 @@ export function PdfInspector(){
     </section>
    :<section className="np-card check-result" aria-label="Result">
      <div className="check-file-row"><StudioGlyph id="pdf-inspector" size={40}/><div className="np-file-info"><b title={name}>{name}</b><span>{formatBytes(size)}</span>
-      <button type="button" className="secondary np-clear" onClick={()=>{setSections(undefined);setName('');setSize(0);setError('')}}><X size={15}/>Choose another file</button></div></div>
+      <button type="button" className="secondary np-clear" onClick={()=>{setSource(undefined);setSections(undefined);setName('');setSize(0);setError('')}}><X size={15}/>Choose another file</button></div></div>
      <div className="check-result-head"><h2>Result</h2></div>
      <p className="pdf-inspector-summary" role="status">{summary.split('\n')[0]}</p>
      <div className="check-result-actions">
@@ -102,6 +105,7 @@ export function PdfInspector(){
       <button type="button" className="secondary" onClick={download}><Download size={16}/>Download report</button>
      </div>
      {error&&<p className="native-error np-error" role="alert">{error}</p>}
+     {source&&<SizePanel file={source} report={found.find(item=>item.key==='sizes')?.report as ReturnType<typeof inspectPdfEncodedSizes>|undefined}/>}
      {grouped.map(({group,items:inGroup})=>{
       const typed=group==='Text'
       return <section key={group} className="pdf-inspector-group" aria-label={group}>

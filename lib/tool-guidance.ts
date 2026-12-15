@@ -314,9 +314,9 @@ const additional: Record<string, [string,string,string,string]> = {
   ],
   "compare": [
     "Choose two PDFs and inspect corresponding pages side by side.",
-    "Review differences visually, including dates, numbers and missing pages.",
+    "Open Swipe comparison to overlay the pages or choose Difference. Next changed page scans matching page numbers for visual changes.",
     "Compare versions of a document.",
-    "This is a comparison workspace, not guaranteed automatic semantic or legal difference detection."
+    "Check dates, numbers and inserted pages manually. Small changes can be missed, and inserted pages can shift the remaining page pairs."
   ],
   "encrypt": [
     "Choose an opening password of at least eight characters.",
