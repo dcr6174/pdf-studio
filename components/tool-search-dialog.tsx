@@ -5,7 +5,7 @@ import {useRouter} from 'next/navigation';
 import {Search,FileText} from 'lucide-react';
 import {Dialog,DialogContent,DialogTitle,DialogDescription} from '@/components/ui/dialog';
 import {searchToolsDetailed} from '@/lib/tool-search';
-import {pdfHref,pdfEntries} from '@/lib/home-catalog';
+import {homeTools,pdfEntries} from '@/lib/home-catalog';
 import {categoryCards} from '@/lib/home-categories';
 import {everydayTools} from '@/lib/everyday-tools';
 import {seoPages} from '@/lib/seo-tools';
@@ -73,7 +73,8 @@ function search(query:string):Hit[]{
  const tokens=q.split(' ').filter(Boolean);
  const hits:Hit[]=[];
  for(const tool of searchToolsDetailed(query).tools.slice(0,30)){
-  hits.push({key:'tool-'+tool.id,title:tool.name,note:tool.description,href:pdfHref(tool),kind:'Tool',id:tool.id,score:40});
+  const entry=homeTools.find(item=>item.pdfId===tool.id)??homeTools.find(item=>item.title===tool.name);
+  if(entry)hits.push({key:'tool-'+tool.id,title:tool.name,note:tool.description,href:entry.href,kind:'Tool',id:tool.id,score:40});
  }
  for(const [kind,list] of extras){
   for(const entry of list){
