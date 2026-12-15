@@ -1,0 +1,45 @@
+/* Mockup only. Uses the site's own tokens so it reads as part of the product. */
+.mock-shell {min-height:100vh;display:flex;flex-direction:column}
+.mock-main {flex:1;width:min(920px,calc(100% - 2 * var(--page-edge, 18px)));margin:0 auto;padding:clamp(22px,3vw,44px) 0 64px}
+.mock-kicker {display:inline-flex;align-items:center;gap:8px;margin:0 0 12px;padding:6px 11px;border-radius:999px;border:1px solid var(--border);background:var(--card);color:var(--muted);font:700 .72rem/1 var(--font-display);letter-spacing:.08em;text-transform:uppercase}
+.mock-main h1 {margin:0 0 6px;font:700 clamp(1.55rem,2.6vw,2.15rem)/1.15 var(--font-display);letter-spacing:-.035em;color:var(--foreground)}
+.mock-lede {margin:0 0 20px;color:var(--muted);font-size:.98rem;line-height:1.5}
+.mock-search {position:relative;display:flex;align-items:center;gap:12px;padding:0 14px;height:58px;border-radius:16px;border:1px solid var(--border);background:var(--card);box-shadow:0 1px 2px #1616340a}
+.mock-search:focus-within {border-color:color-mix(in srgb,var(--theme-accent,#7045dc) 55%,var(--border));box-shadow:0 0 0 4px color-mix(in srgb,var(--theme-accent,#7045dc) 14%,transparent)}
+.mock-search input {flex:1;min-width:0;border:0;outline:0;background:none;color:var(--foreground);font-size:1.02rem}
+.mock-search input::placeholder {color:var(--muted)}
+.mock-search kbd {flex:none;padding:5px 8px;border-radius:7px;border:1px solid var(--border);background:var(--card);color:var(--muted);font:600 .74rem/1 system-ui,sans-serif}
+.mock-hint {margin:10px 0 0;color:var(--muted);font-size:.83rem}
+.mock-section {margin-top:26px}
+.mock-section-head {display:flex;align-items:center;gap:10px;margin-bottom:10px}
+.mock-section-head h2 {margin:0;font:700 1.02rem/1.2 var(--font-display);letter-spacing:-.02em;color:var(--foreground)}
+.mock-section-count {padding:3px 8px;border-radius:999px;background:color-mix(in srgb,var(--theme-accent,#7045dc) 10%,var(--card));color:color-mix(in srgb,var(--theme-accent,#7045dc) 70%,var(--foreground));font:700 .74rem/1.4 system-ui,sans-serif}
+.mock-seeall {margin-left:auto;display:inline-flex;align-items:center;gap:5px;border:0;background:none;color:var(--theme-accent,#7045dc);font:650 .86rem/1 system-ui,sans-serif;cursor:pointer;padding:6px 2px;border-radius:6px}
+.mock-seeall:hover {text-decoration:underline;text-underline-offset:3px}
+.mock-row {display:flex;align-items:center;gap:12px;padding:11px 13px;border-radius:12px;border:1px solid var(--border);background:var(--card);text-decoration:none;color:inherit}
+.mock-row + .mock-row {margin-top:8px}
+.mock-row:hover {border-color:color-mix(in srgb,var(--theme-accent,#7045dc) 40%,var(--border));background:color-mix(in srgb,var(--theme-accent,#7045dc) 4%,var(--card))}
+.mock-row-icon {display:grid;place-items:center;flex:none;width:34px;height:34px;border-radius:10px;background:color-mix(in srgb,var(--theme-accent,#7045dc) 11%,var(--card));color:var(--theme-accent,#7045dc)}
+.mock-row-copy {min-width:0}
+.mock-row-copy b {display:block;font:650 .95rem/1.3 system-ui,sans-serif;color:var(--foreground);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.mock-row-copy small {display:block;color:var(--muted);font-size:.82rem;line-height:1.4;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.mock-empty {margin-top:26px;padding:26px 20px;border-radius:16px;border:1px dashed var(--border);background:var(--card);text-align:center}
+.mock-empty h2 {margin:0 0 6px;font:700 1.05rem/1.3 var(--font-display);color:var(--foreground)}
+.mock-empty p {margin:0 auto 16px;max-width:46ch;color:var(--muted);font-size:.92rem;line-height:1.5}
+.mock-suggests {display:flex;flex-wrap:wrap;gap:8px;justify-content:center}
+.mock-suggests button {padding:8px 13px;border-radius:999px;border:1px solid var(--border);background:color-mix(in srgb,var(--theme-accent,#7045dc) 6%,var(--card));color:var(--foreground);font:600 .85rem/1 system-ui,sans-serif;cursor:pointer}
+.mock-suggests button:hover {border-color:color-mix(in srgb,var(--theme-accent,#7045dc) 45%,var(--border))}
+.mock-shortcuts {margin-top:26px;display:grid;grid-template-columns:repeat(auto-fill,minmax(196px,1fr));gap:12px}
+.mock-shortcut {display:flex;align-items:center;gap:11px;padding:14px;border-radius:14px;border:1px solid var(--border);background:var(--card);text-align:left;cursor:pointer;color:inherit}
+.mock-shortcut:hover {border-color:color-mix(in srgb,var(--theme-accent,#7045dc) 42%,var(--border))}
+.mock-shortcut b {display:block;font:650 .95rem/1.25 system-ui,sans-serif;color:var(--foreground)}
+.mock-shortcut small {display:block;color:var(--muted);font-size:.8rem}
+.mock-back {margin:18px 0 0;display:inline-flex;align-items:center;gap:6px;border:0;background:none;color:var(--theme-accent,#7045dc);font:650 .86rem/1 system-ui,sans-serif;cursor:pointer;padding:4px 0}
+.mock-note {margin:34px 0 0;padding-top:16px;border-top:1px solid var(--border);color:var(--muted);font-size:.8rem;line-height:1.5}
+@media (max-width:520px) {
+  .mock-search {height:52px;border-radius:14px}
+  .mock-search kbd {display:none}
+  .mock-shortcuts {grid-template-columns:1fr 1fr;gap:9px}
+  .mock-shortcut {padding:11px;gap:9px}
+  .mock-row-copy small {display:none}
+}
