@@ -4,6 +4,7 @@ import type {HomeTool} from '@/lib/home-catalog';
 import {useState, type MouseEvent} from 'react';
 import {FileText} from 'lucide-react';
 import {homeTools, pdfEntries} from '@/lib/home-catalog';
+import {isRetiredPath} from '@/lib/retired-catalogue';
 import Link from '@/components/browser-link';
 import {StudioGlyph} from './studio-glyph';
 
@@ -38,7 +39,7 @@ export function DocumentConverters({onOpen}:{onOpen:(event:MouseEvent<HTMLAnchor
           <button key={key} aria-pressed={format === key} onClick={() => setFormat(key)}><DocumentFormat format={sources[key]}/>{key}</button>)}
       </div>
     </div>
-    <div className="conversion-links" role="region" aria-label={format==='PDF'?'Convert a PDF':'Convert from '+format}>{conversions[format].map(([label, type, href, note]) =>
+    <div className="conversion-links" role="region" aria-label={format==='PDF'?'Convert a PDF':'Convert from '+format}>{conversions[format].filter(([, , href]) => !isRetiredPath(href)).map(([label, type, href, note]) =>
       <a key={href} href={href} onClick={event=>{
         const tool=homeTools.find(t=>t.href===href);
         if(tool) onOpen(event,tool);
