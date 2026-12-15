@@ -34,12 +34,20 @@ import {fileTools,runFileTool,searchFileTools} from '../lib/file-tools.ts';
 import {everydayTools} from '../lib/everyday-tools.ts';
 const make=(value,name='sample.txt')=>new File([value],name);
 const run=runFileTool;
-assert.equal(fileTools.length,405);
+const inspectorEntries=['word-file-check','image-file-check','json-file-check','srt-file-check','powerpoint-file-check','excel-file-check'];
+assert.equal(fileTools.length,405+inspectorEntries.length);
+for(const slug of inspectorEntries){
+ const tool=fileTools.find(t=>t.slug===slug);
+ assert.ok(tool?.browserOnly,slug+' is browser-local');
+ assert.ok(tool.sample().length,slug+' has a sample');
+}
 assert.equal(new Set([...fileTools,...everydayTools].map(t=>t.slug)).size,fileTools.length+everydayTools.length,'all utility routes unique');
 assert.equal(new Set([...fileTools,...everydayTools].map(t=>t.description)).size,fileTools.length+everydayTools.length,'all descriptions unique');
 const officeAssetIds=new Set(['docx-to-editable-odt','xlsx-to-editable-ods','pptx-to-editable-odp','docx-set-paragraph-alignment','xlsx-set-print-gridlines','pptx-set-slide-master-artwork','docx-set-keep-with-next','xlsx-set-screen-zoom','pptx-set-starting-slide-number','docx-set-widow-control','xlsx-set-zero-visibility','pptx-set-show-range','docx-set-section-line-numbering','xlsx-set-worksheet-gridlines','pptx-set-show-loop','docx-compare-paragraphs','xlsx-compare-rectangle-literals','pptx-set-slide-auto-advance','docx-combine-editable-bodies','xlsx-expand-merged-labels-csv','pptx-replace-presenter-notes']);
 const officeAssetFetch=globalThis.fetch;
 const browserSamples={
+ 'word-file-check':['.docx'],'excel-file-check':['.xlsx'],'powerpoint-file-check':['.pptx'],
+ 'image-file-check':['.png'],'json-file-check':['.json'],'srt-file-check':['.srt'],
  'pdf-searchability-check':['.pdf'],
  'html-to-text':['.html'],
  'html-to-pdf':['.html'],

@@ -2,35 +2,35 @@
 const json=(value:unknown)=>JSON.stringify(value,null,2);
 export const localDataGuides=[
  {
-  tool:'json-duplicate-key-audit',slug:'find-a-setting-overridden-in-json',
+  tool:'json-file-check',slug:'find-a-setting-overridden-in-json',
   title:'Find the setting overridden in a hand-edited JSON config',
   input:'{\n  "mode": "draft",\n  "mode": "final"\n}',
   expected:json({duplicateOccurrences:1,findings:[{objectPath:'',key:'mode',line:3,column:3}],omittedFindings:0}),
-  steps:['Paste the whole config, including braces. Run the checker before formatting or reading it with another importer.','Go to line 3, column 3 in the original. The empty object path means the repeated “mode” key is in the top-level object.'],
+  steps:['Save the whole config, including braces, as a JSON file. Open it in JSON file check and read Repeated keys inside an object.','Go to line 3, column 3 in the original. The empty object path means the repeated “mode” key is in the top-level object.'],
   interpretation:'Check which mode the config is meant to use, then remove the other entry in the original. A syntax check alone would not flag this repetition; some importers keep only the last value.'
  },
  {
-  tool:'json-duplicate-key-audit',slug:'check-escaped-keys-in-json-array',
+  tool:'json-file-check',slug:'check-escaped-keys-in-json-array',
   title:'Locate a repeated escaped key inside a JSON export array',
   input:'{"items":[{"id":1},{"id":2,"\\u0069d":3}],"id":4}',
   expected:json({duplicateOccurrences:1,findings:[{objectPath:'/items/1',key:'id',line:1,column:28}],omittedFindings:0}),
-  steps:['Paste the export without replacing its backslash sequences. Run the checker.','Open the second item in the items array (indexes start at zero) and compare its two id fields. Do not delete the separate top-level id.'],
+  steps:['Save the example as JSON without replacing its backslash sequences. Open it and read Repeated keys inside an object.','Open the second item in the items array (indexes start at zero) and compare its two id fields. Do not delete the separate top-level id.'],
   interpretation:'The escaped spelling decodes to the same key as id. Keys with the same name in separate objects are not repeats. The report shows key names and locations, not their values.'
  },
  {
-  tool:'json-lines-audit',slug:'find-a-broken-line-in-an-event-export',
+  tool:'json-file-check',slug:'find-a-broken-line-in-an-event-export',
   title:'Find the bad row in a local JSON Lines event export',
   input:'{"event":"open"}\n{"event":}\n{"event":"close"}\n',
-  expected:json({validRecords:2,invalidLines:1,types:{object:2,array:0,string:0,number:0,boolean:0,null:0},problems:[{line:2,issue:'Not a complete JSON value'}],omittedProblems:0}),
-  steps:['Open the UTF-8 JSON Lines file or paste these lines. Do not wrap them in an array.','Run the validator and return to physical line 2 in the source. Restore the missing value or remove the incomplete record if it is not needed.'],
+  expected:json({physicalLines:3,validRecords:2,invalidLines:1,types:{object:2,array:0,string:0,number:0,boolean:0,null:0},problems:[{line:2,issue:'Not a complete JSON value'}],omittedProblems:0}),
+  steps:['Open the UTF-8 JSON Lines file in JSON file check and read One JSON record per line. Do not wrap the lines in an array.','Run the validator and return to physical line 2 in the source. Restore the missing value or remove the incomplete record if it is not needed.'],
   interpretation:'Both intact rows are counted as JSON objects. The report locates the bad row without repeating private event data. It does not tell you whether the events are semantically correct.'
  },
  {
-  tool:'json-lines-audit',slug:'check-types-and-empty-rows-in-a-jsonl-feed',
+  tool:'json-file-check',slug:'check-types-and-empty-rows-in-a-jsonl-feed',
   title:'Check whether a JSONL feed contains scalars and blank rows',
   input:'[1,2]\n\n"ready"\nnull\n',
-  expected:json({validRecords:3,invalidLines:1,types:{object:0,array:1,string:1,number:0,boolean:0,null:1},problems:[{line:2,issue:'Blank line'}],omittedProblems:0}),
-  steps:['Keep the empty second line and the final newline when copying the fixture. Run the validator.','If your importer expects only objects, resolve the unexpected array, string and null separately; those values are not JSON Lines syntax errors.'],
+  expected:json({physicalLines:4,validRecords:3,invalidLines:1,types:{object:0,array:1,string:1,number:0,boolean:0,null:1},problems:[{line:2,issue:'Blank line'}],omittedProblems:0}),
+  steps:['Keep the empty second line and the final newline when saving the fixture. Open the file and read One JSON record per line.','If your importer expects only objects, resolve the unexpected array, string and null separately; those values are not JSON Lines syntax errors.'],
   interpretation:'The blank physical line is invalid, but the final line terminator does not create another row. A syntactically valid record can still fail the requirements of a particular importer.'
  },
  {

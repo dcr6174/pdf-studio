@@ -10,8 +10,8 @@
 type Check={key:string;label:string;run:(input:Uint8Array)=>Promise<unknown>};
 export type WordCheckSection={key:string;label:string;report?:unknown;error?:string};
 
-const inspections=()=>import('./office-local-inspections');
-const setup=()=>import('./docx-page-setup');
+const inspections=()=>import('./office-local-inspections.ts');
+const setup=()=>import('./docx-page-setup.ts');
 
 /** Page order first, then structure, then content, then review marks. */
 const checks:Check[]=[

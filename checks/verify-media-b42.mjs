@@ -1,4 +1,5 @@
 import assert from 'node:assert/strict';
+import {runFileTool} from '../lib/file-tools.ts';
 import {readFileSync} from 'node:fs';
 import {execFileSync} from 'node:child_process';
 import {setStereoWidth,wavToRawPcm} from '../lib/media-b42.ts';
@@ -35,6 +36,13 @@ assert.deepEqual(a,{cueCount:2,markCount:2,entries:[{block:1,cue:'1',line:1,colu
 const b=srtDirectionalControlAudit(asset('isolate-marks.srt').toString());
 assert.deepEqual(b.entries.map(x=>[x.cue,x.column,x.codePoint]),[['7',2,'U+2067'],['7',9,'U+2069']]);
 assert.ok(!JSON.stringify(b).includes('తెలుగు'));
+for(const [name,expected] of [['rtl-marks.srt',a],['isolate-marks.srt',b]]){
+ const input=new File([asset(name)],name);
+ const bundled=await runFileTool('srt-file-check',[input]);
+ const raw=await bundled.download.text();
+ assert.ok(!raw.includes('తెలుగు'));
+ assert.deepEqual(JSON.parse(raw).checks.find(c=>c.key==='direction-marks')?.report,expected);
+}
 assert.equal(srtDirectionalControlAudit('1\n00:00:00,000 --> 00:00:00,100\nhello').markCount,0);
 assert.throws(()=>srtDirectionalControlAudit('not subtitles'),/numeric cue/);
 assert.throws(()=>srtDirectionalControlAudit('1\n00:00:00,000 --> 00:00:00,100\n'+'\u200f'.repeat(2001)),/2,000/);

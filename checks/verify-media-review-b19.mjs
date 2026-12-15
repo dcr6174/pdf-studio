@@ -11,6 +11,10 @@ for(const c of cases){
  else {
   assert.ok(!/private-b19-media|PRIVATE_STYLES/.test(raw));
   assert.deepEqual(JSON.parse(raw),c.report);
+ if(c.tool==='srt-inline-style-audit'){
+  const bundled=await runFileTool('srt-file-check',[file(c)]);
+  assert.deepEqual(JSON.parse(await bundled.download.text()).checks.find(x=>x.key==='inline-styles')?.report,c.report);
+ }
  }
 }
 for(const i of [0,2,4]) await assert.rejects(runFileTool(cases[i].tool,[new File(['broken'],'bad')],cases[i].settings));

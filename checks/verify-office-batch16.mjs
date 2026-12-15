@@ -1,3 +1,4 @@
+import {assertConsolidatedOfficeGuide} from './office-consolidated-guide.mjs';
 import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
 import { DOMParser } from '@xmldom/xmldom';
@@ -15,13 +16,17 @@ prototype.getAttribute=function(name){return this.hasAttribute(name)?nativeAttr.
 prototype.getAttributeNS=function(ns,name){return this.hasAttributeNS(ns,name)?nativeAttrNS.call(this,ns,name):null;};
 globalThis.DOMParser=DOMParser;
 const tools={'pptx-picture-crop-audit':pptxPictureCropAudit,'xlsx-hidden-dimension-audit':xlsxHiddenDimensionAudit,'docx-explicit-page-break-audit':docxExplicitPageBreakAudit};
+const consolidated={'powerpoint-file-check':{legacy:'pptx-picture-crop-audit',section:'crops'},'excel-file-check':{legacy:'xlsx-hidden-dimension-audit',section:'hidden'},'word-file-check':{legacy:'docx-explicit-page-break-audit',section:'page-breaks'}};
 const tests=[];
 for(const g of officeBatch16Guides){
  const bytes=await readFile(new URL('../public'+g.sampleAsset,import.meta.url));
- const result=JSON.stringify(await tools[g.tool](bytes),null,2)+'\n';
+ const check=consolidated[g.tool];
+ assert.ok(check,g.slug+' routes to the appropriate inspector');
+ const result=JSON.stringify(await tools[check.legacy](bytes),null,2)+'\n';
+ await assertConsolidatedOfficeGuide(g,bytes,check.section,g.expected);
  assert.equal(result,g.expected,g.slug);
  assert.doesNotMatch(result,/PRIVATE_B16/);
- tests.push({tool:g.tool,bytes});
+ tests.push({tool:check.legacy,bytes});
 }
 for(const fn of Object.values(tools))await assert.rejects(()=>fn(new Uint8Array([34,12])));
 const cases=[

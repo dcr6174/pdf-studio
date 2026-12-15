@@ -6,7 +6,7 @@
 type Check={key:string;label:string;run:(input:Uint8Array)=>Promise<unknown>};
 export type PowerpointCheckSection={key:string;label:string;report?:unknown;error?:string};
 
-const inspections=()=>import('./office-local-inspections');
+const inspections=()=>import('./office-local-inspections.ts');
 
 const checks:Check[]=[
  {key:'canvas',label:'Slide canvas',run:async input=>(await inspections()).deckCanvasInspector(input)},

@@ -1,10 +1,15 @@
 import assert from 'node:assert/strict';
 import {dataContractGuides as guides} from '../lib/data-contract-guides.ts';
 import {runEverydayTool as run} from '../lib/everyday-tools.ts';
+import {runFileTool} from '../lib/file-tools.ts';
+import {assertJsonFileGuide} from './json-file-check-guide.mjs';
 const counts=new Map();
 for(const guide of guides){
  counts.set(guide.tool,(counts.get(guide.tool)??0)+1);
- assert.equal(await run(guide.tool,guide.input),guide.expected,guide.slug);
+ if(guide.tool==='json-file-check'){
+  await assertJsonFileGuide(guide,'strict-array-shape');
+  assert.equal(await run('json-array-shape-profile',guide.input),guide.expected,guide.slug);
+ }else assert.equal(await run(guide.tool,guide.input),guide.expected,guide.slug);
 }
 assert.deepEqual([...counts.values()],[2,2,2]);
 const contract=s=>run('csv-header-contract-audit',s).then(JSON.parse);
@@ -30,3 +35,13 @@ await assert.rejects(()=>shape('[{},[]]'),/Record 2|record 2/);
 await assert.rejects(()=>shape('[]'),/nonempty/);
 await assert.rejects(()=>shape(JSON.stringify([Object.fromEntries(Array.from({length:151},(_,i)=>[String(i),i]))])),/150/);
 console.log('Data contracts: six guide examples, Unicode and multiline CSV, signed and unsigned boundaries with exact digits, non-object and duplicate-key rejection, and bounded privacy-preserving output.');
+
+const jsonFile=async (bytes,name='bom.jsonl')=>{
+ const result=await runFileTool('json-file-check',[new File([bytes],name)]);
+ return JSON.parse(await result.download.text()).checks;
+};
+const bom=await jsonFile('\uFEFF{" id":"do-not-echo-test"}');
+assert.match(bom.find(check=>check.key==='lines')?.error,/byte order mark/);
+assert.deepEqual(bom.find(check=>check.key==='key-whitespace-positions')?.report.issues,[{object:1,key:1,side:'start'}]);
+assert.doesNotMatch(JSON.stringify(bom),/do-not-echo-test/);
+await assert.rejects(()=>jsonFile(new Uint8Array([0xc0,0xaf])),/UTF-8/);

@@ -1,3 +1,4 @@
+import {assertConsolidatedOfficeGuide} from './office-consolidated-guide.mjs';
 import assert from 'node:assert/strict';
 import {readFile} from 'node:fs/promises';
 import {DOMParser} from '@xmldom/xmldom';
@@ -18,12 +19,13 @@ assert.equal(cases.length,6);
 const examples=new Map();
 for(const c of cases){
  const g=officeB28Guides.find(x=>x.slug===c.slug);
- assert(g&&g.tool===c.tool&&g.expected===c.expected);
+ assert(g&&g.tool===(c.tool==='pptx-animated-slide-finder'?'powerpoint-file-check':c.tool)&&g.expected===c.expected);
  const file=await readFile(new URL('../public'+g.sampleAsset,import.meta.url));
  const position=Number(Object.values(c.settings)[0]??1);
  const result=await funcs[c.tool](file,position);
  const rendered=typeof result==='string'?result:JSON.stringify(result,null,2);
  assert.equal(rendered,c.expected,c.slug);
+ if(g.tool==='powerpoint-file-check')await assertConsolidatedOfficeGuide(g,file,'animations',c.expected);
  assert.doesNotMatch(rendered,/PRIVATE_B28|PRIVATE_B27|12345/);
  examples.set(c.tool,{file,position});
 }

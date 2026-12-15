@@ -701,7 +701,7 @@ export const fileTools:readonly FileUtility[]=[
  },{count:2,browserOnly:true,sample:()=>[printArtSample(),make(JSON.stringify({"image": "sprite-sheet.png", "width": 16, "height": 12, "frames": [{"key": "badge", "x": 2, "y": 3, "width": 10, "height": 7}, {"key": "gutter", "x": 0, "y": 0, "width": 2, "height": 3}]}),'atlas-frames.json')]}),
 
  tool('word-file-check','Word file check','Check one DOCX for 17 stored properties at once: page setup, sections and headers, page breaks, line numbering, paragraph borders, tab stops, lists, repeating table headers, table grids, content controls, fields, bookmarks, hyperlinks, comment anchors, tracked revisions, hidden runs and proofing language. Reports stored structure only, never document text, names or rendered pages.',async([file])=>{
-  const {wordFileCheck}=await import('./word-file-check');
+  const {wordFileCheck}=await import('./word-file-check.ts');
   const result=await wordFileCheck(await bytes(file));
   return out(result.summary,result.json+'\n','application/json','pdf-studio-word-file-check.json');
  },{browserOnly:true,maxBytes:16*MiB,sample:()=>auditSample('docx')}),
@@ -844,10 +844,32 @@ export const fileTools:readonly FileUtility[]=[
   return out((data.match?'Headers match exactly.':'Headers differ.')+' Names are case- and space-sensitive. Data rows were not compared.\n'+json,json+'\n','application/json;charset=utf-8','pdf-studio-csv-header-comparison.json');
  },{count:2,maxBytes:32*MiB,sample:()=>[make('id,name,notes\n1,Sample,Example\n','reference.csv'),make('name,id,team\nSample,1,A\n','candidate.csv')]})
  ,tool('image-file-check','Image file check','Check one PNG or JPEG for the stored properties that need no setting: PNG text, EXIF, colour and animation chunks, PNG opacity levels, JPEG EXIF, and JPEG scan mode and sampling. Checks that do not apply to the file say so and the rest still report.',async([file])=>{
-  const {imageFileCheck}=await import('./image-file-check');
+  const {imageFileCheck}=await import('./image-file-check.ts');
   const result=await imageFileCheck(file);
   return out(result.summary,result.json+'\n','application/json','pdf-studio-image-file-check.json');
- },{browserOnly:true,maxBytes:8*MiB,sample:()=>[rasterEffectSample('edge-alpha')]}) ,tool('png-metadata-audit','Inspect PNG metadata','Find text, EXIF, color and animation chunks in a PNG without opening their contents.',async([f])=>{
+ },{browserOnly:true,maxBytes:8*MiB,sample:()=>[rasterEffectSample('edge-alpha')]}) ,tool('json-file-check','JSON file check','Check one JSON or JSON Lines file for the properties that need no setting: repeated keys inside an object, one JSON record per line, keys with leading or trailing whitespace, field presence and types across an array of objects, and plain integers outside the safe range. Checks that do not apply to the file say so and the rest still report.',async([file])=>{
+  const {jsonFileCheck}=await import('./json-file-check.ts');
+  if(!file.size)throw Error('Choose a nonempty UTF-8 JSON or JSON Lines file.');
+  let source:string;
+  try{source=new TextDecoder('utf-8',{fatal:true,ignoreBOM:true}).decode(await file.arrayBuffer());}
+  catch{throw Error('Save this file as UTF-8 first.');}
+  const result=jsonFileCheck(source);
+  return out(result.summary,result.json+'\n','application/json','pdf-studio-json-file-check.json');
+ },{browserOnly:true,maxBytes:256*1024,sample:()=>[make('[{"id":1,"mode":"draft"},{"id":2,"tag":null," id":"01"},{"id":3,"big":9007199254740993}]','records.json')]}) ,tool('srt-file-check','SRT file check','Check one SRT file for the properties that need no setting: cue number repeats, descents and gaps, legacy position coordinates, unclosed or unsupported inline tags, Unicode direction marks, and uppercase speaker labels. Checks that do not apply to the file say so and the rest still report.',async([file])=>{
+  const {summarizeChecks}=await import('./check-report.ts');
+  const sections:{key:string;label:string;report?:unknown;error?:string}[]=[];
+  const run=async(key:string,label:string,fn:()=>Promise<unknown>)=>{
+   try{sections.push({key,label,report:await fn()});}
+   catch(error){sections.push({key,label,error:error instanceof Error?error.message:'This property could not be read from the file.'});}
+  };
+  await run('cue-numbers','Cue numbers: repeats, descents and gaps (SRT)',async()=>(await import('./media-correction-b14.ts')).cueNumberIntegrity(await readComparisonSrt(file,'Input')));
+  await run('positions','Legacy position coordinates on timing lines (SRT)',async()=>(await import('./media-audit-b18.ts')).auditCuePositions(await readComparisonSrt(file,'Input',true)));
+  await run('inline-styles','Unclosed or unsupported inline tags (SRT)',async()=>(await import('./media-review-b19.ts')).auditInlineStyles(await readComparisonSrt(file,'Input')));
+  await run('direction-marks','Unicode direction marks and isolates (SRT)',async()=>(await import('./srt-clip-and-copy.ts')).srtDirectionalControlAudit(await decodeEditInput(file,'SRT captions')));
+  await run('speaker-labels','Uppercase speaker labels (SRT)',async()=>(await import('./srt-speaker-inventory.ts')).inventorySrtSpeakerLabels(await readComparisonSrt(file,'Input')));
+  const summary=summarizeChecks(sections,'Cue identifiers and counts only: no caption text is printed.');
+  return out(summary,JSON.stringify({checks:sections},null,2)+'\n','application/json','pdf-studio-srt-file-check.json');
+ },{browserOnly:true,maxBytes:2*MiB,sample:()=>[make('1\n00:00:01,000 --> 00:00:02,000\n<b>Hello\n\n3\n00:00:03,000 --> 00:00:04,000\nALICE: hi \u202Aworld\n','captions.srt')]}) ,tool('png-metadata-audit','Inspect PNG metadata','Find text, EXIF, color and animation chunks in a PNG without opening their contents.',async([f])=>{
   const {auditPngMetadata}=await import('./png-metadata-audit.ts');
   const audit=await auditPngMetadata(f);
   const json=JSON.stringify(audit,null,2);
@@ -950,7 +972,7 @@ export const fileTools:readonly FileUtility[]=[
  },{browserOnly:true,maxBytes:16*MiB,sample:()=>[new File([Uint8Array.from(atob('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'),c=>c.charCodeAt(0))],'sample-shift-handover.docx')]})
 
  ,tool('powerpoint-file-check','PowerPoint file check','Check one PPTX for 15 stored properties at once: slide canvas, picture alt text, transitions, media relationships, deck sections, show setup, legacy comments, picture crops, slide visibility, embedded charts, layout usage, placeholders, master artwork, table merges and animations. Reports stored structure only, never slide text, notes or rendered slides.',async([file])=>{
-  const {powerpointFileCheck}=await import('./powerpoint-file-check');
+  const {powerpointFileCheck}=await import('./powerpoint-file-check.ts');
   const result=await powerpointFileCheck(await bytes(file));
   return out(result.summary,result.json+'\n','application/json','pdf-studio-powerpoint-file-check.json');
  },{browserOnly:true,maxBytes:16*MiB,sample:()=>presentationAuditSample('pptx')}) ,tool('pptx-slide-outline','PowerPoint slide outline','Export editable, slide-numbered text from PPTX shapes, in presentation order. Notes, tables, layout and charts are not exported.',async([file])=>{
@@ -960,7 +982,7 @@ export const fileTools:readonly FileUtility[]=[
  },{browserOnly:true,maxBytes:8*MiB,sample:()=>officeExample('pptx')})
 
  ,tool('excel-file-check','Excel file check','Check one XLSX for 15 stored properties at once: formulas, merged ranges, defined names, frozen panes, conditional formats, print breaks, custom views, print margins, hidden rows and columns, data validation, sheet protection, tab colours, row heights, gridline view and error cells. Reports stored structure only, never cell values or sheet text.',async([file])=>{
-  const {excelFileCheck}=await import('./excel-file-check');
+  const {excelFileCheck}=await import('./excel-file-check.ts');
   const result=await excelFileCheck(await bytes(file));
   return out(result.summary,result.json+'\n','application/json','pdf-studio-excel-file-check.json');
  },{browserOnly:true,maxBytes:16*MiB,sample:()=>auditSample('xlsx')}) ,tool('xlsx-formula-inventory','Excel formula inventory','Find where a workbook stores formula records, including hidden worksheets. Does not reveal cell values, formula text or results.',async([file])=>{
