@@ -2,7 +2,7 @@
 import {useEffect,useId,useRef,useState,type FormEvent} from 'react';
 import {ArrowUpRight,FolderOpen,Link2,LoaderCircle} from 'lucide-react';
 import {Dialog,DialogContent,DialogDescription,DialogTitle} from '@/components/ui/dialog';
-import {chooseFromDropbox,DropboxCancelled} from '@/lib/dropbox-chooser';
+import {chooseFromDropbox,dropboxChooserReady,DropboxCancelled,preloadDropbox} from '@/lib/dropbox-chooser';
 import Image from './browser-image';
 import './pdf-import-options.css';
 
@@ -37,7 +37,7 @@ export function PdfImportOptions({browse,onPDF,disabled=false,compact=false}:Pro
     window.clearTimeout(timeout.current);
   }
   useEffect(()=>stop,[]);
-  useEffect(()=>()=>{mounted.current=false;},[]);
+  useEffect(()=>{preloadDropbox();return()=>{mounted.current=false;};},[]);
   function close(){
     stop();
     setSource(null);
@@ -53,6 +53,11 @@ export function PdfImportOptions({browse,onPDF,disabled=false,compact=false}:Pro
   async function openDropbox(){
     if(disabled||dropboxBusy||source)return;
     setDropboxError('');
+    if(!dropboxChooserReady()){
+      preloadDropbox();
+      setDropboxError('Dropbox is still loading. Try again in a moment, or open it in a new tab:');
+      return;
+    }
     setDropboxBusy(true);
     try{
       const file=await chooseFromDropbox();
