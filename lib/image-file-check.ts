@@ -3,8 +3,10 @@
  * PNG checks run on a PNG and JPEG checks on a JPEG; the checks that do not
  * apply to the file say so and the rest still report. Nothing leaves the browser.
  */
+import {summarizeChecks,type CheckSection} from './check-report.ts';
+
 type Check={key:string;label:string;run:(file:File)=>Promise<unknown>};
-export type ImageCheckSection={key:string;label:string;report?:unknown;error?:string};
+export type ImageCheckSection=CheckSection;
 
 const checks:Check[]=[
  {key:'png-metadata',label:'PNG metadata (PNG)',run:async file=>(await import('./png-metadata-audit.ts')).auditPngMetadata(file)},
@@ -28,57 +30,8 @@ async function normalize(raw:unknown){
  try{return JSON.parse(text);}catch{return text;}
 }
 
-const scalar=(value:unknown):string=>{
- if(typeof value==='string')return value.length>200?value.slice(0,197)+'...':value;
- if(typeof value==='number'||typeof value==='boolean')return String(value);
- if(value===null)return 'null';
- if(Array.isArray(value))return value.length+(value.length===1?' item':' items');
- return '';
-};
-
-const oneLine=(record:Record<string,unknown>)=>Object.entries(record)
- .map(([key,value])=>{
-  if(Array.isArray(value))return key+'='+value.length;
-  if(value&&typeof value==='object')return key+'='+Object.entries(value as Record<string,unknown>).map(([inner,entry])=>Array.isArray(entry)?entry.length:scalar(entry)).join('/');
-  return key+'='+scalar(value);
- })
- .join(' · ');
-
-function lines(value:unknown,indent:string,depth=0):string[]{
- if(Array.isArray(value)){
-  const shown=value.slice(0,5).map(item=>item&&typeof item==='object'&&!Array.isArray(item)
-   ?indent+'- '+oneLine(item as Record<string,unknown>)
-   :indent+'- '+scalar(item));
-  if(value.length>5)shown.push(indent+'- '+(value.length-5)+' more in the JSON report');
-  return shown;
- }
- if(value&&typeof value==='object'){
-  const out:string[]=[];
-  for(const [key,entry] of Object.entries(value as Record<string,unknown>)){
-   if(Array.isArray(entry)){
-    out.push(indent+key+': '+entry.length+(entry.length===1?' item':' items'));
-    if(depth<1)out.push(...lines(entry,indent+'  ',depth+1));
-   }else if(entry&&typeof entry==='object'){
-    out.push(indent+key+':');
-    if(depth<2)out.push(...lines(entry,indent+'  ',depth+1));
-   }else out.push(indent+key+': '+scalar(entry));
-  }
-  return out;
- }
- return [indent+scalar(value)];
-}
-
 export function summarizeImageFileCheck(sections:ImageCheckSection[]){
- const done=sections.filter(section=>!section.error).length;
- const out=[done+' of '+sections.length+' checks completed on this image.',
-  'Stored properties only: no pixel colours or file contents are printed.',''];
- sections.forEach((section,index)=>{
-  out.push((index+1)+'. '+section.label);
-  if(section.error)out.push('   Could not check: '+section.error);
-  else out.push(...lines(section.report,'   '));
-  out.push('');
- });
- return out.join('\n').trimEnd()+'\n';
+ return summarizeChecks(sections,'Stored properties only: no pixel colours or file contents are printed.');
 }
 
 export async function imageFileCheck(file:File){

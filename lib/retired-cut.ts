@@ -10,6 +10,7 @@ export const retiredRedirects: Record<string, string> = {
  '/media/audio-waveform': '/media/audio-inspector',
  '/media/wav-mono': '/media/audio-inspector',
  '/media/wav-peak-audit': '/media/audio-inspector',
+ '/media/wav-stereo-audit': '/media/audio-inspector',
  '/utilities/apng-frames-to-png-zip': '/utilities/uncompressed-tiff-to-png',
  '/utilities/ass-dialogue-to-srt': '/utilities/srt-drift-correction',
  '/utilities/audio-noise-generator': '/media/audio-inspector',

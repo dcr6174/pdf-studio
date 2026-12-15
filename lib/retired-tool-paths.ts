@@ -13,6 +13,7 @@ export const retiredToolPaths = [
  '/media/audio-waveform',
  '/media/wav-mono',
  '/media/wav-peak-audit',
+ '/media/wav-stereo-audit',
  '/utilities/ad-campaign-metrics',
  '/utilities/alternate-text-block-lines',
  '/utilities/apng-frames-to-png-zip',
