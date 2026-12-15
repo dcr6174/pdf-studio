@@ -29,7 +29,7 @@ export function ToolCheckWorkspace({slug,accept,dropTitle,dropNote,action='Run c
   catch(failure){setError(failure instanceof Error&&failure.message?failure.message:'This file could not be checked.');}
   finally{setBusy(false);}
  }
- function useSample(){
+ function pickSample(){
   const sample=tool.sample?.()[0];
   if(sample)pick(sample);
  }
@@ -60,7 +60,7 @@ export function ToolCheckWorkspace({slug,accept,dropTitle,dropNote,action='Run c
      <span className="primary"><Upload size={19} aria-hidden="true"/>Choose file</span>
      <small>{dropNote}</small>
     </button>
-    <p className="check-sample-row"><button type="button" className="secondary" onClick={useSample}>Try sample</button></p>
+    <p className="check-sample-row"><button type="button" className="secondary" onClick={pickSample}>Try sample</button></p>
    </>
    :<section className="np-card" aria-label="Your file">
     <div className="check-file-row">
