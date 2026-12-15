@@ -1,0 +1,226 @@
+import type {CheckPageCopy} from '@/components/tool-check-page';
+
+/**
+ * Page copy for the stored-property check pages. The checks themselves live in the
+ * file-tool registry; this file only holds the words around them.
+ */
+export const toolCheckPages:Record<string,CheckPageCopy>={
+ 'word-file-check':{
+  slug:'word-file-check',
+  title:'Word file check',
+  subtitle:'Read what a .docx stores, not what it looks like.',
+  heading:'Check a Word document’s stored properties',
+  intro:'One DOCX upload runs every stored-property check at once: page setup, sections and headers, page breaks, line numbering, paragraph borders, tab stops, lists, repeating table headers, table grids, content controls, fields, bookmarks, hyperlinks, comment anchors, tracked revisions, hidden runs and proofing language.',
+  steps:[
+   'Choose the .docx you want to inspect, or run the sample to see what a report looks like.',
+   'Run the check. Every property is read from the package itself, on this device.',
+   'Copy the report or download the JSON when another tool or a colleague needs the numbers.'
+  ],
+  detail:'The report describes stored structure only. It never prints document text, author names, comment bodies or rendered pages, and it does not judge whether the document looks right.',
+  checks:'Each property reports the count, the positions or the settings that are actually declared in the file. A property the file does not use reports nothing rather than an error.',
+  related:[
+   {href:'/utilities/pdf-inspector',title:'PDF Inspector',description:'The same idea for a PDF: stored structure, print and link properties.'},
+   {href:'/utilities/excel-file-check',title:'Excel file check',description:'Stored properties of a workbook: sheets, names, panes and protection.'},
+   {href:'/utilities/powerpoint-file-check',title:'PowerPoint file check',description:'Slides, layouts, placeholders and media references in a deck.'}
+  ],
+  faq:[
+   ['Does the document leave my device?','No. The file is read in the browser and nothing is uploaded.'],
+   ['Will it tell me if the document looks wrong?','No. It reports what the file declares. Layout, fonts and pagination depend on the program that opens it.']
+  ]
+ },
+ 'excel-file-check':{
+  slug:'excel-file-check',
+  title:'Excel file check',
+  subtitle:'See how a workbook is built before you trust it.',
+  heading:'Check a workbook’s stored properties',
+  intro:'One XLSX upload reports the workbook structure that decides how it behaves when it opens: sheets and their state, defined names and their scope, merged ranges, panes, print breaks and margins, conditional formats, validations, protection, tab colours, row heights, gridline settings and saved errors.',
+  steps:[
+   'Choose the .xlsx file, or run the sample workbook.',
+   'Run the check to read every stored property at once.',
+   'Download the JSON when you need to compare two versions of the same workbook.'
+  ],
+  detail:'Values, formulas and cell text are not printed. The report covers stored settings only, so it cannot tell you whether a formula is correct.',
+  checks:'Each property reports what the workbook declares and where it applies: sheet names, ranges, counts and the settings that were saved.',
+  related:[
+   {href:'/utilities/csv-inspector',title:'CSV inspector',description:'Shape, headers and per-column profile for a plain CSV.'},
+   {href:'/utilities/word-file-check',title:'Word file check',description:'Stored structure of a .docx in one report.'},
+   {href:'/utilities/json-file-check',title:'JSON file check',description:'Repeated keys, key whitespace and field shapes in JSON.'}
+  ],
+  faq:[
+   ['Are my cell values read?','No. The checks report settings and positions, not cell contents.'],
+   ['Does it open macros?','No. Only the stored parts of the workbook are read, and nothing runs.']
+  ]
+ },
+ 'powerpoint-file-check':{
+  slug:'powerpoint-file-check',
+  title:'PowerPoint file check',
+  subtitle:'Inspect a deck’s structure without opening it.',
+  heading:'Check a deck’s stored properties',
+  intro:'One PPTX upload reports the parts of a deck that are easy to lose track of: slide order and visibility, sections, layouts in use, placeholders, picture descriptions, crops, table merges, media relationships, embedded charts, transitions, show setup, master artwork, legacy comments and animated slides.',
+  steps:[
+   'Choose the .pptx file, or run the sample deck.',
+   'Run the check to read every stored property at once.',
+   'Copy the report into a review thread, or download the JSON for a record.'
+  ],
+  detail:'Speaker notes, slide text and image bytes are not printed. The report describes stored structure, so it does not preview how a slide renders.',
+  checks:'Each property reports counts and the slides or layouts it applies to, so a missing description or a hidden slide is easy to find.',
+  related:[
+   {href:'/utilities/word-file-check',title:'Word file check',description:'Stored properties of a .docx, from page setup to revisions.'},
+   {href:'/utilities/excel-file-check',title:'Excel file check',description:'Sheets, names, panes and protection in a workbook.'},
+   {href:'/utilities/image-file-check',title:'Image file check',description:'PNG and JPEG metadata and encoding in one report.'}
+  ],
+  faq:[
+   ['Can it find slides with no alt text?','Yes. Picture descriptions are one of the checks, reported per slide.'],
+   ['Does it change the deck?','No. The file is read only and nothing is uploaded.']
+  ]
+ },
+ 'csv-inspector':{
+  slug:'csv-inspector',
+  title:'CSV inspector',
+  subtitle:'Read a CSV’s shape before you import it.',
+  heading:'Check a CSV’s shape and columns',
+  intro:'One CSV upload reports the shape of the file and the profile of every column: row and column counts, delimiter and quoting, ragged rows, duplicate headers, whitespace around cells, and for each column the types, blanks and ranges actually present.',
+  steps:[
+   'Choose the .csv file, or run the sample.',
+   'Run the check to see the shape and the per-column profile.',
+   'Download the JSON when a loader or a colleague needs the column facts.'
+  ],
+  detail:'Cell values are not printed. The report describes the file’s shape, so it will not tell you whether the data itself is correct.',
+  checks:'The shape section reports counts and delimiters. The column profile reports, per column, the observed types, blanks, distinct counts and numeric or date ranges.',
+  related:[
+   {href:'/utilities/excel-file-check',title:'Excel file check',description:'The same idea for a workbook’s stored settings.'},
+   {href:'/utilities/json-file-check',title:'JSON file check',description:'Field presence and types across a JSON array.'},
+   {href:'/utilities',title:'All utilities',description:'Browse the rest of the file and data tools.'}
+  ],
+  faq:[
+   ['Does it repair a broken CSV?','No. It reports what is wrong; repairing is a separate job.'],
+   ['How large a file can I check?','The limit is shown on the card before you choose a file.']
+  ]
+ },
+ 'json-file-check':{
+  slug:'json-file-check',
+  title:'JSON file check',
+  subtitle:'Catch the JSON problems a parser hides.',
+  heading:'Check a JSON or JSON Lines file',
+  intro:'One upload reports the properties that need no setting: repeated keys inside an object, one JSON record per line, keys with leading or trailing whitespace, field presence and types across an array of objects, and plain integers outside the safe range.',
+  steps:[
+   'Choose the .json or .jsonl file, or run the sample.',
+   'Run the check. A single document and a line-delimited file each get the checks that apply to them.',
+   'Copy the report, or download the JSON for a diff.'
+  ],
+  detail:'Property values are not printed, only names, counts and positions. A check that does not apply to the file says so and the rest still report.',
+  checks:'Repeated keys report their object path, line and column. The line check reports each bad line number. Field shape reports presence, missing counts and observed types per field.',
+  related:[
+   {href:'/utilities/csv-inspector',title:'CSV inspector',description:'Shape and per-column profile for a delimited file.'},
+   {href:'/utilities/srt-file-check',title:'SRT file check',description:'Cue numbers, tags and direction marks in subtitles.'},
+   {href:'/utilities',title:'All utilities',description:'Browse the rest of the file and data tools.'}
+  ],
+  faq:[
+   ['Why do only some checks report?','A single document and a line-delimited file need different checks. The ones that do not apply say so.'],
+   ['Does it print my values?','No. Names, counts and positions only.']
+  ]
+ },
+ 'image-file-check':{
+  slug:'image-file-check',
+  title:'Image file check',
+  subtitle:'What a PNG or JPEG stores beyond the pixels.',
+  heading:'Check an image’s stored properties',
+  intro:'One PNG or JPEG upload reports the properties that need no setting: PNG text, colour and animation chunks, PNG opacity levels, JPEG EXIF, and JPEG scan mode and sampling.',
+  steps:[
+   'Choose the .png or .jpg file, or run the sample.',
+   'Run the check. PNG checks report on a PNG and JPEG checks on a JPEG.',
+   'Download the JSON when you need a record of what was embedded.'
+  ],
+  detail:'Pixel colours and file contents are not printed. The report describes stored properties, so it does not judge how the image looks.',
+  checks:'Each property reports the chunks or markers present, the values they declare and where they sit in the file.',
+  related:[
+   {href:'/utilities/jpeg-grid-seam-audit',title:'JPEG grid seam audit',description:'Measure 8-pixel grid seams in a JPEG without EXIF.'},
+   {href:'/utilities/powerpoint-file-check',title:'PowerPoint file check',description:'Picture descriptions and crops across a deck.'},
+   {href:'/utilities',title:'All utilities',description:'Browse the rest of the image and file tools.'}
+  ],
+  faq:[
+   ['Does it strip metadata?','No. It reads and reports; removing metadata is a separate tool.'],
+   ['Why do the JPEG checks decline my PNG?','Each check reads the format it targets. The ones that do not apply say so.']
+  ]
+ },
+ 'srt-file-check':{
+  slug:'srt-file-check',
+  title:'SRT file check',
+  subtitle:'Catch subtitle problems before the player does.',
+  heading:'Check an SRT’s stored structure',
+  intro:'One SRT upload reports the properties that need no setting: cue number repeats, descents and gaps, legacy position coordinates, unclosed or unsupported inline tags, Unicode direction marks, and uppercase speaker labels.',
+  steps:[
+   'Choose the .srt file, or run the sample.',
+   'Run the check to read every property at once.',
+   'Copy the report into the caption review, or download the JSON.'
+  ],
+  detail:'Caption text is not printed. The report describes cue identifiers and counts, so it does not judge the translation or the timing.',
+  checks:'Cue numbers report duplicates, descents and the ranges that are missing. Tag and direction checks report the cue they occur in. The speaker inventory counts labels and lists unlabelled cues.',
+  related:[
+   {href:'/utilities/srt-drift-correction',title:'SRT drift correction',description:'Correct timing drift across a subtitle track.'},
+   {href:'/utilities/json-file-check',title:'JSON file check',description:'Shape and key problems in a JSON export.'},
+   {href:'/utilities',title:'All utilities',description:'Browse the rest of the caption and data tools.'}
+  ],
+  faq:[
+   ['Does it fix the cues?','No. It reports what is wrong; the correction tools do the editing.'],
+   ['Does it read the dialogue?','It reads structure and marks, and never prints caption text.']
+  ]
+ },
+ 'pdf-inspector':{
+  slug:'pdf-inspector',
+  title:'PDF Inspector',
+  subtitle:'What a PDF declares, before you send it.',
+  heading:'Check a PDF’s stored properties',
+  intro:'One upload runs every stored-property check at once and groups the report as Structure, Print, Links, Forms and Text: page labels, initial view, layers, transparency groups, fonts, image sizes, markup geometry, print boxes, output intent, link actions, attachments, form widgets and searchable text.',
+  steps:[
+   'Choose the PDF, up to the limit shown on the card.',
+   'The checks run in one pass on this device and report as they finish.',
+   'Download the JSON report when an accessibility or print review needs the numbers.'
+  ],
+  detail:'Each check reports what the file declares, never page text, annotation contents or attachment bytes. The report does not certify accessibility, print output or safety.',
+  checks:'Structure covers labels, view state, layers and transparency. Print covers boxes and output intent. Links and Forms cover actions and widgets. Text covers searchable text and reading order on the first 25 pages.',
+  related:[
+   {href:'/tools/pdf-reading-order-review',title:'PDF reading order review',description:'Review a page’s reading order against its tag tree.'},
+   {href:'/utilities/pdf-form-structure-compare',title:'PDF form structure compare',description:'Compare the form structure of two PDFs.'},
+   {href:'/guides',title:'PDF guides',description:'Worked examples for the properties this report covers.'}
+  ],
+  faq:[
+   ['Does it certify accessibility?','No. It reports declared structure. A conformance claim needs a full audit.'],
+   ['Why only the first 25 pages for reading order?','That is the review limit for a quick pass. The dedicated review page covers any page in detail.']
+  ]
+ },
+ 'audio-inspector':{
+  slug:'audio-inspector',
+  title:'Audio Inspector',
+  subtitle:'Format, levels and stored properties of one audio file.',
+  heading:'Check an audio file’s format and stored properties',
+  intro:'One WAV or MP3 upload reports the container and format: duration, sample rate, channels, bit depth, bitrate and text tags. A PCM16 WAV also gets the checks that need no setting: peak, RMS and clipping, stereo correlation and mono fold, DC bias per channel, and sample bit use.',
+  steps:[
+   'Choose the .wav or .mp3 file, or run one of the stereo examples.',
+   'Read the format report, then the stored-property checks underneath it.',
+   'Download the JSON report when a mix review needs the levels recorded.'
+  ],
+  detail:'Sample values, waveform and audio are not printed. The report describes measurements, not how the file sounds, and it does not play or change the audio.',
+  checks:'Peak and clipping report per channel with RMS and rail counts. Stereo reports correlation and the mono fold-down. DC bias reports the signed mean per channel. Bit use reports trailing zero bits per channel.',
+  related:[
+   {href:'/media/wav-quiet-audit',title:'WAV pause finder',description:'Find quiet passages with your own threshold and minimum length.'},
+   {href:'/media/wav-spectrogram',title:'WAV spectrogram',description:'See how frequencies change through a recording.'},
+   {href:'/media',title:'Media Studio',description:'Browse the rest of the audio and video tools.'}
+  ],
+  faq:[
+   ['Why do only some checks report?','The stored-property checks read PCM16 WAV samples. An MP3 or a float WAV still gets the format report.'],
+   ['Is this LUFS or true peak?','No. Peak and RMS are sample measurements, not broadcast loudness standards.']
+  ]
+ }
+};
+
+/** The card copy each check workspace needs: what it accepts and what the dropzone says. */
+export const checkWorkspaceProps:Record<string,{accept:string;dropTitle:string;dropNote:string;action?:string}>={
+ 'word-file-check':{accept:'.docx',dropTitle:'Choose your Word document',dropNote:'DOCX · Stays on your device'},
+ 'excel-file-check':{accept:'.xlsx',dropTitle:'Choose your workbook',dropNote:'XLSX · Stays on your device'},
+ 'powerpoint-file-check':{accept:'.pptx',dropTitle:'Choose your presentation',dropNote:'PPTX · Stays on your device'},
+ 'csv-inspector':{accept:'.csv,text/csv',dropTitle:'Choose your CSV',dropNote:'CSV · Stays on your device'},
+ 'json-file-check':{accept:'.json,.jsonl,application/json',dropTitle:'Choose your JSON file',dropNote:'JSON or JSON Lines · Stays on your device'},
+ 'image-file-check':{accept:'.png,.jpg,.jpeg,image/png,image/jpeg',dropTitle:'Choose your image',dropNote:'PNG or JPEG · Stays on your device'},
+ 'srt-file-check':{accept:'.srt',dropTitle:'Choose your subtitles',dropNote:'SRT · Stays on your device'}
+};

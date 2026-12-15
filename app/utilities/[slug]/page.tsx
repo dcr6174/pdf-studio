@@ -29,6 +29,7 @@ import {pageMeta} from '@/lib/page-meta';
 import {workshopTools} from '@/lib/workshop-catalog';
 import {everydayTools,getEverydayTool,isConversionCategory,tailUtilitySlugs} from '@/lib/everyday-tools';
 import {fileTools,getFileTool} from '@/lib/file-tools';
+import {toolCheckPages,checkWorkspaceProps} from '@/lib/tool-check-pages';
 import {isDesignB23} from '@/lib/design-b23';
 import {isRasterGenerator} from '@/lib/raster-generator-b23';
 import {isEducationB24} from '@/lib/education-b24';
@@ -263,6 +264,12 @@ async function workspace(slug:string, fileTool:boolean, identity:{title:string; 
   if (isDataB28(slug)) {
     const {DataB28Workspace} = await import('@/components/data-b28-workspace');
     return <DataB28Workspace key={slug} slug={slug} {...identity}/>;
+  }
+  const checkCopy = toolCheckPages[slug];
+  if (checkCopy) {
+    const {ToolCheckPage} = await import('@/components/tool-check-page');
+    const {ToolCheckWorkspace} = await import('@/components/tool-check-workspace');
+    return <ToolCheckPage key={slug} copy={checkCopy}><ToolCheckWorkspace slug={slug} {...checkWorkspaceProps[slug]}/></ToolCheckPage>;
   }
   if (fileTool) {
     const {FileUtilityWorkspace} = await import('@/components/file-utility-workspace');

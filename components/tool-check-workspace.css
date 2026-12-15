@@ -1,0 +1,19 @@
+/* Check pages reuse the standalone tool page classes; these rules cover the parts
+   that are specific to a single file in and one report out. */
+.check-workspace{display:flex;flex-direction:column;gap:20px}
+.check-sample-row{margin:0;text-align:center}
+.check-file-row{display:flex;gap:16px;align-items:center}
+.check-file-row .np-file-info{flex:1}
+.check-result{gap:14px}
+.check-result-head{display:flex;align-items:center;gap:10px;color:var(--foreground)}
+.check-result-head h2{font-family:var(--font-display);font-size:1.15rem;margin:0}
+.check-report{margin:0;padding:14px 16px;border:1px solid var(--border);border-radius:var(--radius-sm);background:var(--soft);color:var(--foreground);font:12.5px/1.6 ui-monospace,SFMono-Regular,Menlo,monospace;white-space:pre-wrap;overflow-x:auto;max-height:460px}
+.check-result-actions{display:flex;flex-wrap:wrap;gap:10px}
+.check-note{margin:0;color:var(--muted);font-size:.8125rem}
+@media(max-width:640px){.check-result-actions .secondary{flex:1;justify-content:center}}
+.check-facts{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin:0}
+.check-facts>div{padding:10px 12px;border:1px solid var(--border);border-radius:var(--radius-sm);background:var(--card)}
+.check-facts dt{color:var(--muted);font-size:.75rem;text-transform:uppercase;letter-spacing:.04em}
+.check-facts dd{margin:4px 0 0;color:var(--foreground);font-weight:600;overflow-wrap:anywhere}
+.check-subhead{font-family:var(--font-display);font-size:1rem;margin:6px 0 0}
+.check-warnings{margin:0;padding-left:20px;color:var(--muted);font-size:.875rem}

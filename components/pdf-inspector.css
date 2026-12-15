@@ -1,15 +1,10 @@
-.pdf-inspector { display: grid; gap: .85rem; }
-.pdf-inspector label { font-weight: 600; }
-.pdf-inspector input[type="file"] { min-block-size: 44px; inline-size: 100%; font: inherit; }
-.pdf-inspector input[type="file"]::file-selector-button { min-block-size: 44px; font: inherit; margin-inline-end: .6rem; }
-.pdf-inspector-file { font-weight: 600; overflow-wrap: anywhere; }
-.pdf-inspector-actions button { min-block-size: 44px; padding-inline: 1rem; font: inherit; }
-.pdf-inspector-group { border: 1px solid currentColor; border-radius: 1rem; padding: 1rem; }
-.pdf-inspector-group h2 { margin-block: 0 .6rem; font-size: 1.05rem; }
-.pdf-inspector details { border-block-start: 1px solid color-mix(in srgb, currentColor 25%, transparent); padding-block: .35rem; }
-.pdf-inspector details:first-of-type { border-block-start: 0; }
-.pdf-inspector summary { cursor: pointer; min-block-size: 40px; display: flex; align-items: center; }
-.pdf-inspector pre { max-block-size: 22rem; overflow: auto; font-size: .82rem; margin: .4rem 0 0; }
-.pdf-inspector-typed { margin-block: .5rem; }
-.pdf-inspector-typed h3 { margin-block: .4rem; font-size: .95rem; }
-.pdf-inspector-note { font-size: .85rem; opacity: .8; }
+/* The grouped report sits inside the shared result card, so it only needs the
+   dividers and the disclosure rows; spacing and type come from the card. */
+.pdf-inspector-status{display:flex;align-items:center;gap:8px;margin:0;color:var(--muted)}
+.pdf-inspector-summary{margin:0;font-weight:600;color:var(--foreground)}
+.pdf-inspector-group{border-top:1px solid var(--border);padding-top:14px;margin-top:4px}
+.pdf-inspector-group h3{font-family:var(--font-display);font-size:1.05rem;margin:0 0 8px}
+.pdf-inspector details{border-top:1px solid var(--border);padding:6px 0}
+.pdf-inspector details:first-of-type{border-top:0}
+.pdf-inspector summary{cursor:pointer;min-height:40px;display:flex;align-items:center;font-weight:600;color:var(--foreground)}
+.pdf-inspector-typed h4{margin:8px 0 4px;font-size:.95rem}
