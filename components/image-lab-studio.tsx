@@ -2,6 +2,7 @@
 import {StudioGlyph} from './studio-glyph';
 import {shelf} from '@/lib/shelf';
 import {brandDownloadName} from '@/lib/export-filename';
+import {fitBatchCropRatio} from '@/lib/batch-crop-ratio';
 import { useCallback, useEffect, useRef, useState } from "react";
 import {
   Upload,
@@ -127,7 +128,7 @@ export function ImageLabStudio({ mode }: { mode: ImageToolSlug }) {
     [color, setColor] = useState<Color | null>(null),
     [capacity, setCapacity] = useState(0),
     [scope, setScope] = useState<"all" | "active">("all"),
-    [history, setHistory] = useState<ImageSettings[]>([]),
+    [history, setHistory] = useState<{settings:ImageSettings;ratio:number}[]>([]),
     [dragOver, setDragOver] = useState(false),
     [logoVersion, setLogoVersion] = useState(0),
     [logoCanvas, setLogoCanvas] = useState<HTMLCanvasElement | null>(null),
@@ -184,11 +185,11 @@ export function ImageLabStudio({ mode }: { mode: ImageToolSlug }) {
   const update = useCallback(
     (patch: Partial<ImageSettings>) => {
       if (!gesture.current)
-        setHistory((h) => [...h.slice(-29), current.current]);
+        setHistory((h) => [...h.slice(-29), {settings:current.current,ratio}]);
       clearResults();
       setSettings((s) => ({ ...s, ...patch }));
     },
-    [clearResults],
+    [clearResults, ratio],
   );
   function browse(append = false) {
     appendInput.current = append;
@@ -196,12 +197,12 @@ export function ImageLabStudio({ mode }: { mode: ImageToolSlug }) {
   }
   function beginGesture() {
     if (!gesture.current) {
-      setHistory((h) => [...h.slice(-29), current.current]);
+      setHistory((h) => [...h.slice(-29), {settings:current.current,ratio}]);
       gesture.current = true;
     }
   }
   function reset() {
-    setHistory((h) => [...h.slice(-29), settings]);
+    setHistory((h) => [...h.slice(-29), {settings,ratio}]);
     clearResults();
     setRatio(0);
     setRestore(false);
@@ -222,7 +223,8 @@ export function ImageLabStudio({ mode }: { mode: ImageToolSlug }) {
     const previous = history.at(-1);
     if (!previous) return;
     clearResults();
-    setSettings(previous);
+    setSettings(previous.settings);
+    if (slug === "image-crop") setRatio(previous.ratio);
     setHistory((h) => h.slice(0, -1));
   }
   function choose(list: File[], append = false) {
@@ -400,6 +402,9 @@ export function ImageLabStudio({ mode }: { mode: ImageToolSlug }) {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [selected?.id]);
   function effective(s: ImageSettings, canvas: HTMLCanvasElement) {
+    if (slug === "image-crop" && (ratio === 4/5 || (files.length > 1 && scope === "all" && ratio))) {
+      return { ...s, rect: fitBatchCropRatio(clampRect(s.rect, canvas.width, canvas.height), ratio) };
+    }
     if (noUpscale && ["image-resizer", "svg-to-image"].includes(slug)) {
       const scale = Math.min(
         1,
@@ -495,7 +500,7 @@ export function ImageLabStudio({ mode }: { mode: ImageToolSlug }) {
       if (rendered && rendered !== displayedPreview.current) rendered.width = 0;
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [source, settings, files, previewIndex, logoVersion, noUpscale, restore]);
+  }, [source, settings, files, previewIndex, logoVersion, noUpscale, restore, ratio, scope]);
   useEffect(() => {
     let canceled = false,
       decoded: HTMLCanvasElement | undefined;
@@ -817,7 +822,13 @@ export function ImageLabStudio({ mode }: { mode: ImageToolSlug }) {
         if (patch.rect && area) setView("edit");
       }}
       ratio={ratio}
-      setRatio={setRatio}
+      setRatio={(next) => {
+        if (slug === "image-crop" && next === 0 && ratio !== 0) {
+          setHistory((h) => [...h.slice(-29), {settings:current.current,ratio}]);
+          clearResults();
+        }
+        setRatio(next);
+      }}
       aspect={aspect}
       setAspect={setAspect}
       percent={source ? Math.round((settings.width / source.width) * 100) : 100}
