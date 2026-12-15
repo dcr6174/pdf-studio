@@ -55,7 +55,7 @@ import {csvPseudonymizerGuides} from '../lib/csv-pseudonymizer-guides.ts';
 import {indiaSalaryTax2026,everydayTools, everydayCategories, runEverydayTool, searchEverydayTools} from '../lib/everyday-tools.ts';
 import {catalogueCutEnabled,retiredToolPaths} from '../lib/retired-catalogue.ts';
 import {PDF_TOOL_COUNT} from '../lib/tools.ts';
-assert.equal(everydayTools.length,1035,'registered utility inventory');
+assert.equal(everydayTools.length,2049,'registered utility inventory');
 assert.equal(new Set(everydayTools.map(t=>t.slug)).size,everydayTools.length,'unique utility routes');
 assert.equal(new Set(everydayTools.map(t=>t.description)).size,everydayTools.length,'distinct utility descriptions');
 assert.ok(PDF_TOOL_COUNT+everydayTools.length>=600,'combined PDF and utility catalogue reaches 600');
@@ -394,6 +394,49 @@ assert.equal(await run('css-box-shadow','0 4 16 0 #222222'),'0px 4px 16px 0px #2
 await assert.rejects(()=>run('css-box-shadow','0 4 -1 0 #fff'));
 
 console.log('PASS: '+everydayTools.length+' utility samples, '+PDF_TOOL_COUNT+' PDF tools, '+(everydayTools.length+PDF_TOOL_COUNT)+' combined, plus focused regression checks.');
+
+// Measurement coverage added 2026-12-15: reference factors from the SI brochure and US customary definitions.
+assert.equal(await run('miles-to-km','1'),'1.609344');
+assert.equal(await run('kg-to-lbs','1'),'2.20462262185');
+assert.equal(await run('nanometres-to-millimetres','1000000'),'1');
+assert.equal(await run('light-years-to-kilometres','1'),'9460730472580.8');
+assert.equal(await run('carats-to-grams','5'),'1');
+assert.equal(await run('long-tons-to-kilograms','1'),'1016.0469088');
+assert.equal(await run('square-miles-to-acres','1'),'640');
+assert.equal(await run('cubic-feet-to-litres','1'),'28.316846592');
+assert.equal(await run('imperial-gallons-to-litres','1'),'4.54609');
+assert.equal(await run('us-tablespoons-to-us-teaspoons','1'),'3');
+assert.equal(await run('terabytes-to-gb','1'),'1000');
+assert.equal(await run('tebibytes-to-gib','1'),'1024');
+assert.equal(await run('feet-per-minute-to-metres-per-second','60'),'0.3048');
+assert.equal(await run('millimetres-of-mercury-to-pascals','1'),'133.322387415');
+assert.equal(await run('inches-of-mercury-to-millimetres-of-mercury','1'),'25.4');
+assert.equal(await run('british-thermal-units-to-joules','1'),'1055.05585262');
+assert.equal(await run('therms-to-british-thermal-units','1'),'100000');
+assert.equal(await run('btu-per-hour-to-watts','1'),'0.293071070172');
+assert.equal(await run('metric-horsepower-to-watts','1'),'735.49875');
+assert.equal(await run('arcseconds-to-degrees','3600'),'1');
+assert.equal(await run('milliradians-to-radians','1000'),'1');
+assert.equal(await run('rpm-to-hz','60'),'1');
+assert.equal(await run('megabytes-per-second-to-megabits-per-second','1'),'8');
+assert.equal(await run('gigabits-per-second-to-megabytes-per-second','8'),'1000');
+assert.equal(await run('newton-metres-to-pound-force-feet','1'),'0.737562149277');
+assert.equal(await run('lux-to-foot-candles','10.763910416709722'),'1');
+assert.equal(await run('miles-per-us-gallon-to-litres-per-100-kilometres','30'),'7.84054646667');
+assert.equal(await run('litres-per-100-kilometres-to-kilometres-per-litre','5'),'20');
+assert.equal(await run('kilometres-per-litre-to-miles-per-imperial-gallon','1'),'2.82480912277');
+await assert.rejects(()=>run('litres-per-100-kilometres-to-miles-per-us-gallon','0'),/above zero/);
+// Time-zone pairs added 2026-12-15: offsets and daylight-saving switches come from the runtime's IANA data.
+assert.match(await run('ist-to-est','2026-01-15 09:00'),/Wed 14 Jan 2026 22:30 EST \(UTC-05:00\)[\s\S]*10 hours 30 minutes ahead/);
+assert.match(await run('ist-to-est','2026-07-15 09:00'),/Tue 14 Jul 2026 23:30 EDT \(UTC-04:00\)[\s\S]*9 hours 30 minutes ahead/);
+assert.match(await run('gmt-to-ist','2026-06-01 12:00'),/^Mon 1 Jun 2026 12:00 BST = Mon 1 Jun 2026 16:30 IST \(UTC\+05:30\)/);
+assert.match(await run('cet-to-ist','2026-01-15 12:00'),/16:30 IST \(UTC\+05:30\)/);
+assert.match(await run('est-to-pst','2026-03-08 02:30'),/03:30 EDT[\s\S]*skips that clock reading/);
+assert.match(await run('aest-to-ist','2026-12-15 09:00'),/09:00 AEDT = Tue 15 Dec 2026 03:30 IST/);
+assert.match(await run('sgt-to-utc','2026-12-15 23:45'),/15:45 UTC \(UTC\+00:00\)/);
+await assert.rejects(()=>run('ist-to-est','2026-02-30 09:00'),/does not exist/);
+await assert.rejects(()=>run('ist-to-est','9 am'),/2026-12-15 09:00/);
+
 
 assert.equal(await run('fd-calculator','100000 0 12 4'),'100000');
 assert.ok(Math.abs(Number(await run('fd-calculator','100000 8 12 4'))-108243.216)<0.0001);
