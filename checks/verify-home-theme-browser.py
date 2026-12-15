@@ -40,7 +40,7 @@ STATE = """() => {
     heading: cs(accent, fg),
     action: cs(button, bg),
     drop: cs('.desk-hero', bg),
-    sponsors: cs('.studio-sponsors', bg),
+    sponsorIcon: cs('.sponsor-invite>svg', bg),
     search: cs('.desk-search', bg),
     faq: cs('.home-faq', bg),
     footer: cs('.pdf-site-footer', bg),
@@ -53,7 +53,9 @@ STATE = """() => {
     .filter(el => el.getBoundingClientRect().width > 0)
     .map(el => el.getBoundingClientRect().height);
   return {colors, footer: {
-     height: footerRect.height,
+     // Measure the navigation separately from the wrapping directory badges.
+     height: footer.querySelector('.footer-bottom').getBoundingClientRect().bottom - footerRect.top,
+     badges: footer.querySelectorAll('.footer-featured a').length,
      aligned: Math.abs(footerRect.left - deskRect.left) <= 1 && Math.abs(footerRect.right - deskRect.right) <= 1,
      controls: footer.querySelectorAll('a,button').length,
      collapsed: footer.querySelectorAll('details:not([open])').length,
@@ -81,6 +83,7 @@ def test(browser, width):
     )
     page.route("**/*", lambda route: route.continue_() if route.request.url.startswith(ORIGIN.rstrip("/") + "/") else route.abort())
     page.goto(ORIGIN, wait_until="domcontentloaded")
+    page.get_by_role("button", name="Close welcome").click()
     page.locator(".hx-choose-pdf").wait_for()
     expect(page.locator("html")).to_have_attribute("data-accent", "#7045dc", timeout=20000)
     palette = page.get_by_role("button", name="Color themes")
@@ -106,7 +109,7 @@ def test(browser, width):
             assert not data["overflow"], (width, mode, name)
             footer = data["footer"]
             assert footer["aligned"] and footer["rounded"], (width, mode, name, footer)
-            assert footer["controls"] == 22 and footer["collapsed"] == (4 if is_phone else 0) and footer["targetMin"] >= 44, (width, mode, name, footer)
+            assert footer["badges"] == 3 and footer["controls"] == 22 + footer["badges"] and footer["collapsed"] == (4 if is_phone else 0) and footer["targetMin"] >= 44, (width, mode, name, footer)
             assert footer["height"] < (445 if is_phone else 360), (width, mode, name, footer)
             for role, ratio in data["contrast"].items():
                 assert ratio >= 4.5, (width, mode, name, role, ratio)

@@ -57,13 +57,16 @@ for(const tool of ['create','markdown','create-form']){
 console.log('PASS: 10 viewport breakpoint checks, narrow-phone width budget, optional sorting and single action controls, and main-page writing inputs for all 3 creation tools. CSS/SSR checks; physical browser geometry and touch are not simulated.');
 
 
-// Only the active campaign renders above the sticky home navigation.
-const bar=await readFile('components/sponsor-slots.tsx','utf8');
+// The header starts the homepage. Keep the in-page sponsor above both highlights.
+const promotion=await readFile('components/sponsor-slots.tsx','utf8');
 const sponsorCSS=postcss.parse(await readFile('components/sponsor-slots.css','utf8'));
 const studioPage=await readFile('app/page.tsx','utf8');
-assert.match(studioPage, /view==='home'&&<SponsorSlots\/>(?:})<StudioHeader/);
-assert.match(bar,/href="https:\/\/speakflew.com\/"/);
-assert.match(bar,/aria-label="Dismiss sponsor"/);
-assert.match(sponsorCSS.toString(),/\.studio-sponsors\s*\{\s*width:100%/);
+const explorer=await readFile('components/home-explorer.tsx','utf8');
+assert.doesNotMatch(studioPage, /SponsorSlots/);
+assert.match(explorer, /<HomePromotion\/>\s*<HomeSpotlight[^\n]+\s*<section className="desk-library"/);
+assert.match(promotion,/href="https:\/\/speakflew.com\/"/);
+assert.doesNotMatch(promotion,/studio-sponsors|Dismiss sponsor/);
 assert.doesNotMatch(sponsorCSS.toString(),/position:\s*(fixed|sticky)/);
-console.log('PASS: full-width SpeakFlew promotion above the home header, with a separate dismiss control.');
+const spotlightCSS=postcss.parse(await readFile('components/home-spotlight.css','utf8'));
+assert.match(spotlightCSS.toString(), /prefers-reduced-motion:no-preference/);
+console.log('PASS: homepage promotion, featured tools and tool library in order below navigation.');

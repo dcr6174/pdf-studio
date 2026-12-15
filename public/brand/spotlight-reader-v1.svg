@@ -1,0 +1,68 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="-2 -1 230 168" font-family="Arial,sans-serif">
+  <defs>
+    <linearGradient id="ribbon" x2="0.5" y2="1">
+      <stop offset="0.0" stop-color="#ff94d6"/>
+      <stop offset="0.5" stop-color="#ff3b87"/>
+      <stop offset="1.0" stop-color="#e41555"/>
+    </linearGradient>
+    <linearGradient id="pages" x2="1" y2="0.1">
+      <stop offset="0.0" stop-color="#f9f8ff"/>
+      <stop offset="0.5" stop-color="#fff"/>
+      <stop offset="1.0" stop-color="#b6b2ee"/>
+    </linearGradient>
+    <linearGradient id="pagesR" x2="1" y2="0.1">
+      <stop offset="0.0" stop-color="#bab5f3"/>
+      <stop offset="0.5" stop-color="#fff"/>
+      <stop offset="1.0" stop-color="#f7f6ff"/>
+    </linearGradient>
+    <linearGradient id="bookCover" x2="0.5" y2="1">
+      <stop offset="0.0" stop-color="#ad82ff"/>
+      <stop offset="0.5" stop-color="#7135e1"/>
+      <stop offset="1.0" stop-color="#4f15bd"/>
+    </linearGradient>
+    <filter id="blur" x="-45%" y="-55%" width="190%" height="220%" color-interpolation-filters="sRGB">
+      <feGaussianBlur stdDeviation="5"/>
+    </filter>
+    <filter id="soft" x="-45%" y="-55%" width="190%" height="220%" color-interpolation-filters="sRGB">
+      <feGaussianBlur stdDeviation="2.7"/>
+    </filter>
+  </defs>
+  <g transform="translate(5 8) scale(1)" transform-origin="110 76">
+    <ellipse cx="111" cy="134" rx="80" ry="12" fill="#321083" opacity=".24" filter="url(#blur)"/>
+    <path d="M15 30Q62 7 109 32Q157 7 204 30Q210 32 209 40L206 124Q205 132 197 130Q154 111 115 135Q108 140 101 135Q61 112 20 130Q11 133 11 123L9 40Q9 33 15 30Z" fill="#441892" transform="translate(0 4)"/>
+    <path d="M15 30Q62 7 109 32Q157 7 204 30Q210 32 209 40L206 124Q205 132 197 130Q154 111 115 135Q108 140 101 135Q61 112 20 130Q11 133 11 123L9 40Q9 33 15 30Z" fill="url(#bookCover)" stroke="#cfabff" stroke-width="1.4"/>
+    <path d="M23 22Q66 1 109 32L109 125Q68 94 23 116Q20 118 20 113L19 28Q19 24 23 22Z" fill="#ebeaff" transform="translate(-4.2 10.2) " stroke="#cdc7ee" stroke-width=".7"/>
+    <path d="M23 22Q66 1 109 32L109 125Q68 94 23 116Q20 118 20 113L19 28Q19 24 23 22Z" fill="#ebeaff" transform="translate(4.2 10.2) translate(218 0) scale(-1 1)" stroke="#cdc7ee" stroke-width=".7"/>
+    <path d="M23 22Q66 1 109 32L109 125Q68 94 23 116Q20 118 20 113L19 28Q19 24 23 22Z" fill="#d4d5f9" transform="translate(-2.8 6.8) " stroke="#cdc7ee" stroke-width=".7"/>
+    <path d="M23 22Q66 1 109 32L109 125Q68 94 23 116Q20 118 20 113L19 28Q19 24 23 22Z" fill="#d4d5f9" transform="translate(2.8 6.8) translate(218 0) scale(-1 1)" stroke="#cdc7ee" stroke-width=".7"/>
+    <path d="M23 22Q66 1 109 32L109 125Q68 94 23 116Q20 118 20 113L19 28Q19 24 23 22Z" fill="#ebeaff" transform="translate(-1.4 3.4) " stroke="#cdc7ee" stroke-width=".7"/>
+    <path d="M23 22Q66 1 109 32L109 125Q68 94 23 116Q20 118 20 113L19 28Q19 24 23 22Z" fill="#ebeaff" transform="translate(1.4 3.4) translate(218 0) scale(-1 1)" stroke="#cdc7ee" stroke-width=".7"/>
+    <path d="M23 22Q66 1 109 32L109 125Q68 94 23 116Q20 118 20 113L19 28Q19 24 23 22Z" fill="url(#pages)" transform="translate(0.0 0.0) " stroke="#cdc7ee" stroke-width=".7"/>
+    <path d="M23 22Q66 1 109 32L109 125Q68 94 23 116Q20 118 20 113L19 28Q19 24 23 22Z" fill="url(#pagesR)" transform="translate(0.0 0.0) translate(218 0) scale(-1 1)" stroke="#cdc7ee" stroke-width=".7"/>
+    <path d="M36 39 Q65 30 93 43" transform="" stroke="#9a70f0" fill="none" stroke-width="4" stroke-linecap="round"/>
+    <path d="M36 49 Q65 40 93 53" transform="" stroke="#c3c1e5" fill="none" stroke-width="3.2" stroke-linecap="round"/>
+    <path d="M36 59Q67 49 92 63" stroke="#ffe393" fill="none" stroke-width="9"/>
+    <path d="M36 59 Q65 50 93 63" transform="" stroke="#c3c1e5" fill="none" stroke-width="3.2" stroke-linecap="round"/>
+    <path d="M36 69 Q65 60 93 73" transform="" stroke="#c3c1e5" fill="none" stroke-width="3.2" stroke-linecap="round"/>
+    <path d="M36 79 Q65 70 93 83" transform="" stroke="#c3c1e5" fill="none" stroke-width="3.2" stroke-linecap="round"/>
+    <path d="M36 89 Q65 80 72 86" transform="" stroke="#c3c1e5" fill="none" stroke-width="3.2" stroke-linecap="round"/>
+    <path d="M36 39 Q65 30 93 43" transform="translate(218 0) scale(-1 1)" stroke="#acb6ec" fill="none" stroke-width="4" stroke-linecap="round"/>
+    <path d="M36 49 Q65 40 93 53" transform="translate(218 0) scale(-1 1)" stroke="#acb6ec" fill="none" stroke-width="3.2" stroke-linecap="round"/>
+    <path d="M36 59 Q65 50 93 63" transform="translate(218 0) scale(-1 1)" stroke="#acb6ec" fill="none" stroke-width="3.2" stroke-linecap="round"/>
+    <path d="M36 69 Q65 60 93 73" transform="translate(218 0) scale(-1 1)" stroke="#7484de" fill="none" stroke-width="3.2" stroke-linecap="round"/>
+    <path d="M36 79 Q65 70 93 83" transform="translate(218 0) scale(-1 1)" stroke="#acb6ec" fill="none" stroke-width="3.2" stroke-linecap="round"/>
+    <path d="M36 89 Q65 80 72 86" transform="translate(218 0) scale(-1 1)" stroke="#acb6ec" fill="none" stroke-width="3.2" stroke-linecap="round"/>
+    <path d="M155 17L176 18L176 81L165 73L155 80Z" fill="#772349" opacity=".21" filter="url(#soft)"/>
+    <path d="M151 15Q159 11 172 15L172 76L161 68L151 76Z" fill="url(#ribbon)"/>
+    <path d="M151 17Q159 13 172 17" stroke="#ffa0c1" stroke-width="2" fill="none"/>
+    <g transform="translate(16 4) scale(0.7727)">
+      <path d="M0 -11 Q2 -2 10 0 Q2 2 0 11 Q-2 2 -10 0 Q-2 -2 0 -11" fill="#ffd261"/>
+    </g>
+    <g transform="translate(199 2) scale(0.5455)">
+      <path d="M0 -11 Q2 -2 10 0 Q2 2 0 11 Q-2 2 -10 0 Q-2 -2 0 -11" fill="#a693ff"/>
+    </g>
+    <g transform="translate(210 105) scale(1.0909)">
+      <path d="M0 -11 Q2 -2 10 0 Q2 2 0 11 Q-2 2 -10 0 Q-2 -2 0 -11" fill="#ffca50"/>
+    </g>
+  </g>
+</svg>

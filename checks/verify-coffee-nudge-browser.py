@@ -31,6 +31,7 @@ with sync_playwright() as p:
     phone=browser.new_page(viewport={"width":320,"height":640},is_mobile=True,has_touch=True)
     phone.add_init_script(f"sessionStorage.setItem({started!r},String(Date.now()-900100))")
     phone.goto(origin);phone.wait_for_load_state("networkidle")
+    phone.get_by_role("button", name="Close welcome").click()
     mobile=phone.get_by_role("complementary",name="Support PDF Studio")
     expect(mobile).to_be_visible()
     box=mobile.bounding_box()

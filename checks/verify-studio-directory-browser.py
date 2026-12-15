@@ -9,6 +9,7 @@ with sync_playwright() as pw:
         page=browser.new_page(viewport={'width':width,'height':390 if width==844 else 860},is_mobile=width<=844,has_touch=width<=844,reduced_motion='reduce')
         page.set_default_timeout(14000)
         page.goto(url, wait_until='load')
+        page.get_by_role("button", name="Close welcome").click()
         count=int(page.locator('#desk-results').get_attribute('data-catalog-size'))
         page.evaluate('async()=>{await document.fonts.ready;window.scrollTo(0,650);await new Promise(requestAnimationFrame)}')
         assert page.evaluate('scrollY > 300')
