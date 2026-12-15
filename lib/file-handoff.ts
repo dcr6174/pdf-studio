@@ -6,7 +6,7 @@ import {canonicalPublicPath} from './canonical-routes';
 const DB='pdf-studio-handoff', STORE='f', FLAG='pdf-studio.handoff', TTL=3*60*1000;
 export const HANDOFF_READY='pdf-studio:handoff-ready';
 type Ticket={id:string;path:string;expiresAt:number;extension?:string;mime?:string};
-type Row={file:File;expiresAt:number};
+type Row={file:File;additional?:File[];expiresAt:number};
 
 function open():Promise<IDBDatabase>{
  return new Promise((resolve,reject)=>{
@@ -38,7 +38,7 @@ export async function purgeExpiredTransfers(){
   });
  } finally {db.close();}
 }
-export async function putHandoff(file:File,destination:string, mime=file.type):Promise<Ticket>{
+export async function putHandoff(file:File,destination:string, mime=file.type, additional:File[]=[]):Promise<Ticket>{
  const ticket={extension:file.name.match(/\.[a-z0-9]+$/i)?.[0].toLowerCase() ?? '',mime:mime.toLowerCase(),id:crypto.randomUUID(),path:canonicalPublicPath(destination.split(/[?#]/,1)[0]),expiresAt:Date.now()+TTL};
  const db=await open();
  try{
@@ -48,7 +48,7 @@ export async function putHandoff(file:File,destination:string, mime=file.type):P
    tx.onabort=()=>reject(tx.error);
    const expired=store.index('expiresAt').openKeyCursor(IDBKeyRange.upperBound(Date.now()));
    expired.onsuccess=()=>{const cursor=expired.result;if(cursor){store.delete(cursor.primaryKey);cursor.continue();}};
-   store.add({file,expiresAt:ticket.expiresAt} satisfies Row,ticket.id);
+   store.add({file,additional,expiresAt:ticket.expiresAt} satisfies Row,ticket.id);
   });
  }finally{db.close();}
  if(typeof window!=='undefined')window.setTimeout(()=>void purgeExpiredTransfers().catch(()=>{}),TTL+100);
@@ -84,6 +84,10 @@ export function handoffForPath(path:string):Ticket|null{
 }
 
 export async function takeHandoff(ticket:Ticket):Promise<File|null>{
+ return (await takeHandoffFiles(ticket))?.[0] ?? null;
+}
+
+export async function takeHandoffFiles(ticket:Ticket):Promise<File[]|null>{
  if(pendingTicket()?.id!==ticket.id)return null;
  const db=await open();
  try{
@@ -96,6 +100,6 @@ export async function takeHandoff(ticket:Ticket):Promise<File|null>{
   });
   if(pendingTicket()?.id!==ticket.id)return null;
   sessionStorage.removeItem(FLAG);
-  return row&&row.expiresAt>Date.now()?row.file:null;
+  return row&&row.expiresAt>Date.now()?[row.file,...(row.additional??[])]:null;
  }finally{db.close();}
 }

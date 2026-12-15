@@ -1,7 +1,7 @@
 'use client';
 import {useEffect,useState} from 'react';
 import {usePathname} from 'next/navigation';
-import {HANDOFF_READY,handoffForPath,takeHandoff,purgeExpiredTransfers,discardExpiredHandoff} from '@/lib/file-handoff';
+import {HANDOFF_READY,handoffForPath,takeHandoffFiles,purgeExpiredTransfers,discardExpiredHandoff} from '@/lib/file-handoff';
 
 function accepts(input: HTMLInputElement, ticket: {extension?: string; mime?: string}) {
  if (input.disabled || input.hasAttribute('capture')) return false;
@@ -46,9 +46,9 @@ function TransferListener({pathname}:{pathname:string}){
     const input=[...document.querySelectorAll<HTMLInputElement>('input[type=file]')].find(input=>accepts(input,ticket));
     if(!input)return;
     window.clearInterval(timer);
-    void takeHandoff(ticket).then(file=>{
-     if(!file||!input.isConnected||window.location.pathname!==path){failed();return;}
-     const dt=new DataTransfer();dt.items.add(file);input.files=dt.files;
+    void takeHandoffFiles(ticket).then(files=>{
+     if(!files||(files.length>1&&!input.multiple)||!input.isConnected||window.location.pathname!==path){failed();return;}
+     const dt=new DataTransfer();for(const file of files)dt.items.add(file);input.files=dt.files;
      input.dispatchEvent(new Event('change',{bubbles:true}));
     }).catch(failed);
    },200);
