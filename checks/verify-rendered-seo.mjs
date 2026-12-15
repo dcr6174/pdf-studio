@@ -114,6 +114,16 @@ try{
   }
   assert.deepEqual([...groups.values()].filter(paths=>paths.length>1),[],'no duplicate '+key+' among sitemap pages');
  }
+ for(const [slug,terms] of [
+  ['image-file-check',/PNG metadata and transparency or JPEG EXIF/],
+  ['json-file-check',/duplicate JSON keys, invalid JSON Lines/],
+  ['srt-file-check',/missing cue numbers, unclosed tags/],
+ ]){
+  const row=rows.find(row=>row.path==='/utilities/'+slug);
+  assert(row,slug+' is in the rendered sitemap');
+  assert.match(row.description,terms,slug+' describes the actual file checks');
+  assert.ok(row.description.length<=160,slug+' search description is concise');
+ }
  const orphans=rows.filter(row=>row.path!=='/'&&!incoming.has(row.path)).map(row=>row.path);
  assert.deepEqual(orphans,[],'every sitemap page has an incoming HTML anchor');
  for(const row of rows.filter(row=>row.path.startsWith('/blog/'))){

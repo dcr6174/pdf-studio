@@ -113,7 +113,14 @@ function searchTitle(path:string,title:string){
  return {absolute};
 }
 
+const searchDescriptions:Readonly<Record<string,string>>={
+ "/utilities/image-file-check":"Inspect PNG metadata and transparency or JPEG EXIF and encoding. Open one image and download a report without uploading your file.",
+ "/utilities/json-file-check":"Find duplicate JSON keys, invalid JSON Lines, and missing fields or unexpected types. Check pasted text or a file without uploading it.",
+ "/utilities/srt-file-check":"Find missing cue numbers, unclosed tags, direction marks and speaker labels in an SRT file. Review and save a report on your device.",
+};
+
 function searchDescription(path:string,title:string,description:string){
+ if(Object.hasOwn(searchDescriptions,path))return searchDescriptions[path];
  const subject=title.replace(/ \| PDF Studio(?: Lab)?$/,'').replace(/ — free online$/,'');
  if(description.length<60){
   if(path.includes('/guides/'))return subject+'. '+description;
