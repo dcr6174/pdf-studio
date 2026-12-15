@@ -52,3 +52,20 @@
 @media(max-width:360px){
  .navigation-drawer .mobile-drawer-install .source-top {font-size:.83rem}
 }
+
+/* Keyboard-open behaviour: the sheet is sized by the visual viewport, so the on-screen
+   keyboard resizes it instead of pushing it down the page. The field keeps room above
+   the keyboard and the body stays the only thing that scrolls. */
+.navigation-drawer[data-slot=dialog-content] {
+  top: var(--app-vv-top, 0px) !important;
+  bottom: auto !important;
+  height: var(--app-vv-h, 100dvh) !important;
+  max-height: var(--app-vv-h, 100dvh) !important;
+}
+.navigation-drawer .navigation-drawer-search {position:sticky;top:0;z-index:2;background:var(--card);scroll-margin-block:16px}
+.navigation-drawer .navigation-drawer-search input {scroll-margin-block:16px}
+.navigation-drawer .navigation-drawer-body {scroll-padding-block:12px 24px}
+@media (max-height:560px) {
+  .navigation-drawer .drawer-support {display:none}
+  .navigation-drawer .navigation-drawer-body {padding-bottom:24px}
+}

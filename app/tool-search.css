@@ -36,3 +36,12 @@ body:has(.tool-search-panel[data-state="open"]) [data-slot="dialog-overlay"]{
 .tool-search-suggests{display:flex;flex-wrap:wrap;gap:7px;justify-content:center;margin-top:10px}
 .tool-search-suggests button{color:#7155d8;padding:7px 11px;border-radius:999px;border:1px solid #e2d9f7;font-size:12px}
 @media(max-width:600px){.tool-search-keys{display:none}}
+
+/* Same treatment for the palette: size to the visual viewport so a keyboard resizes it
+   rather than moving it, and keep the field clear of the keys. */
+.tool-search-panel[data-slot="dialog-content"] {
+  top: max(12px, calc(var(--app-vv-top, 0px) + 8px)) !important;
+  max-height: min(720px, calc(var(--app-vv-h, 100dvh) - 28px)) !important;
+}
+.tool-search-input input {scroll-margin-block:16px}
+.tool-search-results {scroll-padding-block:8px 20px}
