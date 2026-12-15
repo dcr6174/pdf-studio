@@ -8,7 +8,7 @@ export const guideUrl = (locale: Locale, id: Guide) => base + pathFor(locale, id
 export const cardUrl = (locale: Locale, id: Guide) =>
   id !== 'merge'
     ? base + '/blog/editions/' + id + '-' + locale + '-v1.jpg'
-    : base + '/blog/merge-guide/' + locale + (locale === 'te' ? '-v2.jpg' : '-v1.jpg');
+    : base + '/blog/merge-guide/' + locale + (locale === 'te' ? '-v3.jpg' : '-v1.jpg');
 
 export function guideMeta({ locale, id, copy, published, revised }: Edition): Metadata {
   const url = guideUrl(locale, id);

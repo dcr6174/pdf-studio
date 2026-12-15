@@ -29,7 +29,7 @@ export function StudioHeader({onNavigate,disabled=false,owner=false,onFindTool,h
      <div className="header-end">
        {authenticatedOwner&&<Link className="owner-header-link" href="/analytics">Owner</Link>}
        <InstallApp header/>
-       <button type="button" className="home-find-tool" aria-label="Find a tool" title="Find a tool (Ctrl / ⌘ K)" disabled={disabled} onClick={onFindTool??(()=>directoryTrigger.current?.click())}><Search size={20} aria-hidden="true"/></button>
+       <button type="button" className="home-find-tool" aria-label="Search tools" title="Search tools (Ctrl / ⌘ K)" disabled={disabled} onClick={onFindTool??(()=>directoryTrigger.current?.click())}><Search size={20} aria-hidden="true"/><span className="find-tool-label">Search</span></button>
        {collection?.tool&&<WorkspaceStar tool={collection.tool}/>}
        <AccentPicker/><ThemeToggle/>
        <a className="studio-coffee" href={COFFEE_URL} target="_blank" rel="noopener noreferrer"

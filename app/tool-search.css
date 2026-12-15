@@ -45,3 +45,22 @@ body:has(.tool-search-panel[data-state="open"]) [data-slot="dialog-overlay"]{
 }
 .tool-search-input input {scroll-margin-block:16px}
 .tool-search-results {scroll-padding-block:8px 20px}
+
+/* Phone: the palette takes the screen, the field stays pinned at the top under the
+   keyboard and the results scroll beneath it. */
+.tool-search-close {display:none;place-items:center;flex:none;width:44px;height:44px;margin-inline-start:4px;border:0;border-radius:10px;background:none;color:inherit;cursor:pointer}
+.tool-search-close:hover {background:color-mix(in srgb,currentColor 10%,transparent)}
+@media(max-width:600px) {
+  .tool-search-panel[data-slot="dialog-content"] {
+    top: var(--app-vv-top, 0px) !important;
+    left: 0 !important; right: 0 !important; margin-inline: 0 !important;
+    width: 100% !important; max-width: none !important;
+    height: var(--app-vv-h, 100dvh) !important;
+    max-height: var(--app-vv-h, 100dvh) !important;
+    border-radius: 0 !important; border: 0 !important;
+  }
+  .tool-search-input {position:sticky;top:0;z-index:2;background:inherit;padding-right:8px}
+  .tool-search-esc {display:none}
+  .tool-search-close {display:grid}
+  .tool-search-results {padding-bottom:max(12px, env(safe-area-inset-bottom))}
+}
