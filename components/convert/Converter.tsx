@@ -6,6 +6,7 @@ import {
   ArrowRightLeft,
   ExternalLink,
   Table2,
+  Printer,
   ChevronDown,
   CloudUpload,
   Download,
@@ -31,6 +32,7 @@ import {
   targets as allTargets,
   routeCount as registeredCount,
   explanation,
+  formats,
   transcodes,
   type Format,
   type Source,
@@ -42,6 +44,7 @@ import { Explorer, Suggestions } from './Explorer';
 import { ClipControls } from './ClipControls';
 import { Preview } from './Preview';
 import { NextTools, openConverterFile } from './NextTools';
+import { SPREADSHEET_PRINT_MAX_BYTES } from '@/lib/spreadsheet-print-sheets';
 import { REGION_TABLE_MAX_BYTES } from '@/lib/pdf-region-table-client';
 import { inspect, type Details } from '@/lib/convert/inspect';
 import type { Result } from '@/lib/convert/engine';
@@ -613,6 +616,37 @@ export function Converter() {
                       >
                         <Table2 size={17} aria-hidden="true" />
                         Review for Excel
+                        <ExternalLink size={14} aria-hidden="true" />
+                      </button>
+                    </div>
+                  )}
+                  {(j.from === 'xlsx' || j.from === 'xls' || j.from === 'csv') &&
+                    !j.result && j.file.size <= SPREADSHEET_PRINT_MAX_BYTES && (
+                    <div className="uc-table-review">
+                      <div>
+                        <strong>Need a printable PDF?</strong>
+                        <p>Pick sheets and print searchable tables. Original styles and charts aren’t kept.</p>
+                      </div>
+                      <button
+                        type="button"
+                        className="uc-link"
+                        disabled={busy}
+                        aria-label={'Open ' + j.file.name + ' for spreadsheet printing'}
+                        onClick={() => {
+                          const ext = j.from;
+                          if (ext !== 'xlsx' && ext !== 'xls' && ext !== 'csv') return;
+                          const name = j.file.name.toLowerCase().endsWith('.' + ext)
+                            ? j.file.name
+                            : (j.file.name.replace(/\.[^.]+$/, '') || 'spreadsheet') + '.' + ext;
+                          const file = new File([j.file], name, {
+                            type: formats[ext][2],
+                            lastModified: j.file.lastModified,
+                          });
+                          void openConverterFile(file, '/tools/spreadsheet-to-pdf', setStatus);
+                        }}
+                      >
+                        <Printer size={17} aria-hidden="true" />
+                        Print as PDF
                         <ExternalLink size={14} aria-hidden="true" />
                       </button>
                     </div>
