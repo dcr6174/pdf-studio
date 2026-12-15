@@ -1,17 +1,17 @@
 import {PDFDocument,rgb,type PDFPage} from 'pdf-lib';
 import fontkit from '@pdf-lib/fontkit';
+import {SPREADSHEET_PRINT_MAX_BYTES,spreadsheetPrintChoices} from './spreadsheet-print-sheets';
 
 export type PrintSheet={name:string;firstRow:number;columns:string[];rows:string[][]};
 const maxRows=1200,maxColumns=30,maxCells=30000,maxText=160000;
-const maxInputBytes=16*1024*1024;
 const ink=rgb(.12,.17,.24),muted=rgb(.31,.36,.44),rule=rgb(.78,.81,.87),heading=rgb(.9,.93,.98),stripe=rgb(.974,.981,.994);
 const [pw,ph]=[841.89,595.28],margin=34,numberWidth=33,body=9,lineHeight=12,pad=5,bands=6,maxPages=180;
 
 export async function spreadsheetPrintSheets(bytes:Uint8Array,selected?:string[]){
- if(bytes.length>maxInputBytes)throw Error('Choose a spreadsheet no larger than 16 MiB.');
+ if(bytes.length>SPREADSHEET_PRINT_MAX_BYTES)throw Error('Choose a spreadsheet no larger than 16 MiB.');
  const x=await import('xlsx');
  const workbook=x.read(bytes,{raw:true,cellText:true,sheetRows:maxRows+1});
- const names=selected??workbook.SheetNames;
+ const names=selected??spreadsheetPrintChoices(workbook).filter(sheet=>!sheet.hidden).map(sheet=>sheet.name);
  if(!names.length||new Set(names).size!==names.length||names.some(name=>!workbook.SheetNames.includes(name)))throw Error('Choose at least one valid spreadsheet sheet.');
  if(names.length>20)throw Error('Choose at most 20 sheets at a time.');
  let requestedCells=0,textChars=0,formulasWithoutValues=0;
