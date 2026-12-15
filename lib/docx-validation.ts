@@ -27,7 +27,8 @@ export async function validateDocx(bytes: Uint8Array): Promise<void> {
   if (count === 0xffff || directoryLength === 0xffffffff || directoryOffset === 0xffffffff) fail();
   const start = directoryOffset;
   const end = start + directoryLength;
-  if (!Number.isSafeInteger(end) || start < 4 || end > bytes.length - tailLength + eocd || end - start < count * 46) fail();
+  const eocdOffset = bytes.length - tailLength + eocd;
+  if (!Number.isSafeInteger(end) || start < 4 || end !== eocdOffset || end - start < count * 46) fail();
   const directory = new DataView(bytes.buffer, bytes.byteOffset + start, directoryLength);
   const decoder = new TextDecoder('utf-8');
   let position = 0;
