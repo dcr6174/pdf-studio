@@ -1,34 +1,102 @@
+/* A format is drawn as a small file object: a page with a folded corner and a colour badge,
+   the same language the converter cards use on /convert. */
 .document-format {
   --format-bg: #e9e7f5;
   --format-ink: #413464;
+  position: relative;
   display: inline-flex;
-  flex-direction: column;
   align-items: center;
   justify-content: center;
-  gap: 3px;
-  min-width: 48px;
-  min-height: 48px;
-  padding: 5px;
-  border: 1px solid color-mix(in srgb, var(--format-ink) 15%, var(--format-bg));
-  border-radius: 10px;
-  background: var(--format-bg);
+  width: 44px;
+  height: 52px;
+  padding: 0 0 6px;
+  border: 0;
+  border-radius: 7px;
+  background: linear-gradient(158deg, #ffffff 0%, #ffffff 58%, color-mix(in srgb, var(--format-bg) 62%, #ffffff) 100%);
   color: var(--format-ink);
-  font: 800 .63rem/1 system-ui, sans-serif;
+  font: 800 .6rem/1 system-ui, sans-serif;
   letter-spacing: .04em;
+  transform: rotate(-3deg);
+  box-shadow:
+    0 1px 0 #ffffff inset,
+    0 0 0 1px color-mix(in srgb, var(--format-ink) 12%, transparent),
+    0 7px 12px -8px color-mix(in srgb, var(--format-ink) 60%, transparent);
 }
-.document-format[data-format=PDF] { --format-bg: #ffe1dd; --format-ink: #8d241b; }
-.document-format[data-format=DOCX] { --format-bg: #dceaff; --format-ink: #16458f; }
-.document-format:is([data-format=XLSX], [data-format=CSV]) { --format-bg: #d6f1df; --format-ink: #135634; }
-.document-format:is([data-format=PPTX], [data-format=HTML]) { --format-bg: #ffe7c9; --format-ink: #8a370b; }
-.document-format:is([data-format=JPG], [data-format=PNG], [data-format=Images]) { --format-bg: #f2e2ff; --format-ink: #65318c; }
-.document-format:is([data-format=EPUB], [data-format=JSON]) { --format-bg: #d8f3ef; --format-ink: #155850; }
-.document-format-pair { display: inline-flex; width: max-content; align-items: center; gap: 6px; flex-shrink: 0; }
-.document-format-pair > svg { flex: none; }
-.tool-heading > .document-format-pair, .everyday-workspace-head .document-format-pair { margin-bottom: 8px; }
-.menu-tool-icon:has(.document-format), .tool-glyph:has(.document-format) { width: auto; height: auto; background: transparent; border: 0; }
+.document-format::after {
+  content: '';
+  position: absolute;
+  top: 0;
+  right: 0;
+  width: 13px;
+  height: 13px;
+  border-bottom-left-radius: 4px;
+  background: linear-gradient(225deg, #ffffff 47%, color-mix(in srgb, var(--format-ink) 16%, #ffffff) 49%);
+}
+.document-format > svg { width: 19px; height: 19px; opacity: .9 }
+.document-format > strong {
+  display: grid;
+  place-items: center;
+  background: none;
+  box-shadow: none;
+  color: var(--format-ink);
+  font: 800 15px/1 system-ui;
+  letter-spacing: 0;
+  height: auto;
+  width: auto;
+}
+/* The badge carries the format name, sitting on the page's lower edge like the converter cards. */
+.document-format > span {
+  position: absolute;
+  left: -5px;
+  bottom: 5px;
+  padding: 2.5px 5px;
+  border-radius: 4px;
+  background: var(--format-ink);
+  color: #ffffff;
+  font: 800 8.5px/1 system-ui, sans-serif;
+  letter-spacing: .07em;
+  box-shadow: 0 2px 4px -1px color-mix(in srgb, var(--format-ink) 55%, transparent);
+}
+.document-format[data-format=PDF] { --format-bg: #ffe1dd; --format-ink: #c22a20; }
+.document-format[data-format=DOCX] { --format-bg: #dceaff; --format-ink: #1c56b5; }
+.document-format:is([data-format=XLSX], [data-format=CSV]) { --format-bg: #d6f1df; --format-ink: #147b45; }
+.document-format:is([data-format=PPTX], [data-format=HTML]) { --format-bg: #ffe7c9; --format-ink: #c2510c; }
+.document-format:is([data-format=JPG], [data-format=PNG], [data-format=Images]) { --format-bg: #f2e2ff; --format-ink: #7d3fae; }
+.document-format:is([data-format=EPUB], [data-format=JSON]) { --format-bg: #d8f3ef; --format-ink: #16766b; }
+
+/* Two separate objects with a round arrow between them, not one tile with two labels. */
+.document-format-pair { display: inline-flex; width: max-content; align-items: center; gap: 7px; flex-shrink: 0 }
+.document-format-pair > .document-format:last-child { transform: rotate(3deg) }
+.document-format-pair > svg {
+  flex: none;
+  width: 19px;
+  height: 19px;
+  padding: 3px;
+  border-radius: 50%;
+  background: var(--card, #fff);
+  color: var(--desk-brand, #5b3bd0);
+  box-shadow: 0 2px 6px -2px #29116d59, 0 0 0 1px color-mix(in srgb, var(--desk-brand, #5b3bd0) 16%, transparent);
+  box-sizing: content-box;
+}
+[data-theme=dark] .document-format {
+  background: linear-gradient(158deg, #1e2733 0%, #1a222d 58%, color-mix(in srgb, var(--format-ink) 24%, #1a222d) 100%);
+  box-shadow: 0 1px 0 #ffffff14 inset, 0 0 0 1px #ffffff1a, 0 8px 14px -10px #000a;
+}
+[data-theme=dark] .document-format::after { background: linear-gradient(225deg, #26303d 47%, #ffffff1f 49%) }
+[data-theme=dark] .document-format-pair > svg { background: #222b37; color: #cfc4ff }
+
+.tool-heading > .document-format-pair, .everyday-workspace-head .document-format-pair { margin-bottom: 8px }
+.menu-tool-icon:has(.document-format), .tool-glyph:has(.document-format) { width: auto; height: auto; background: transparent; border: 0 }
 .utility-mark { display:inline-flex; flex-direction:column; align-items:center; justify-content:center; gap:2px; width:46px; height:46px; border-radius:12px 12px 12px 3px; }
 .utility-mark small { font:750 9px/1.1 system-ui,sans-serif; letter-spacing:.05em; }
-.document-format strong {display:grid;place-items:center;background:var(--format-ink);color:white;font:800 15px/1 system-ui;letter-spacing:0;border-radius:4px;height:22px;width:22px;box-shadow:4px -3px 0 color-mix(in srgb,var(--format-ink) 42%,transparent)}
-.format-picks .document-format {padding:2px;min-width:26px;min-height:26px;border:0;border-radius:5px}
-.format-picks .document-format>span {display:none}
-.format-picks .document-format strong {height:20px;width:20px;box-shadow:2px -2px 0 color-mix(in srgb,var(--format-ink) 36%,transparent)}
+
+/* The starting-format tabs keep a compact chip rather than a full page object. */
+.format-picks .document-format {
+  width: 26px; height: 26px; padding: 0; border-radius: 6px; transform: none;
+  box-shadow: 0 0 0 1px color-mix(in srgb, var(--format-ink) 14%, transparent);
+  background: var(--format-bg);
+}
+.format-picks .document-format::after { display: none }
+.format-picks .document-format > svg { width: 15px; height: 15px }
+.format-picks .document-format > strong { font-size: 11px }
+.format-picks .document-format > span { display: none }

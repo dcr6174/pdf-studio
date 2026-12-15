@@ -12,7 +12,7 @@ const LOAD_TIMEOUT=15000;
 const MAX_BYTES=50*1024*1024;
 
 type Choice={name?:string;link?:string;bytes?:number;isDir?:boolean};
-type Chooser={choose:(options:{linkType:'direct';multiselect:false;extensions:string[];sizeLimit:number;success:(files:Choice[])=>void;cancel:()=>void})=>void};
+type Chooser={choose:(options:{linkType:'direct';multiselect:false;sizeLimit:number;success:(files:Choice[])=>void;cancel:()=>void})=>void};
 type DropboxWindow=Window&{Dropbox?:Chooser};
 
 /** The visitor closed the Chooser without picking a file. Not an error. */
@@ -82,7 +82,6 @@ function pick(chooser:Chooser):Promise<File>{
       chooser.choose({
         linkType:'direct',
         multiselect:false,
-        extensions:['.pdf'],
         sizeLimit:MAX_BYTES,
         success:files=>{
           const first=files&&files[0];
