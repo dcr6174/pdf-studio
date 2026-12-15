@@ -5,8 +5,10 @@ import {Search} from 'lucide-react';
 import Link from './browser-link';
 import {audioTools} from '@/lib/audio-tools';
 import {videoTools} from '@/lib/video-tools';
+import {isRetiredToolPath} from '@/lib/retired-tool-paths';
 
-const sections=[{name:'Video & GIF',tools:videoTools},{name:'Audio',tools:audioTools}];
+const live=<T extends {slug:string}>(tools:readonly T[])=>tools.filter(tool=>!isRetiredToolPath('/media/'+tool.slug));
+const sections=[{name:'Video & GIF',tools:live(videoTools)},{name:'Audio',tools:live(audioTools)}];
 export function MediaDirectory(){
   const [query,setQuery]=useState('');
   const [group,setGroup]=useState('All');

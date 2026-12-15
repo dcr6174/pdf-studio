@@ -8,6 +8,7 @@ import {colorWorkshopTools} from '@/lib/color-workshop-info';
 import {utilityWorkedGuides} from '@/lib/utility-worked-guides';
 import {getFileTool} from '@/lib/file-tools';
 import {getEverydayTool} from '@/lib/everyday-tools';
+import {isRetiredToolPath} from '@/lib/retired-tool-paths';
 import {pageMeta} from '@/lib/page-meta';
 import {notFound} from 'next/navigation';
 import '@/components/design-calendar-guide.css';
@@ -30,7 +31,7 @@ export default async function EverydayGuide({params}:{params:Promise<{slug:strin
   <header className="lesson-head"><StudioGlyph id={tool.slug} category="utilities" size={46}/>
   <p className="design-guide-kicker">Worked example</p><h1>{g.title}</h1>
   <p>{tool.description}</p>
-  <Link className="lesson-start" href={'/utilities/'+tool.slug}>Open {tool.title} <ArrowRight aria-hidden="true" size={17}/></Link></header>
+  {isRetiredToolPath('/utilities/'+tool.slug)?<p className="lesson-start">This tool has been retired.</p>:<Link className="lesson-start" href={'/utilities/'+tool.slug}>Open {tool.title} <ArrowRight aria-hidden="true" size={17}/></Link>}</header>
   <section className="lesson-body">
   <h2>{setupTitle??('input2' in g?'Save the first CSV file':('minimum' in g||'offset' in g)?'Save this sample as an SRT file':'sampleAsset' in g?'Get the sample file':'Enter these values')}</h2>{setupTitle?<p>{g.input}</p>:<GuideSample label="Sample input" text={g.input}/>}
   {'sampleAsset' in g&&typeof g.sampleAsset==='string'&&<p><a className="design-guide-link" href={g.sampleAsset} download>{'sampleLabel' in g&&typeof g.sampleLabel==='string'?g.sampleLabel:'Download sample'}</a></p>}
