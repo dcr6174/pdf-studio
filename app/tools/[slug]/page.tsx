@@ -1,3 +1,4 @@
+import {socialCard} from '@/lib/social-card';
 import Link from '@/components/browser-link';
 import {CreativePdfWorkspace} from '@/components/creative-pdf-workspace';
 import {LabVisualStudio} from '@/components/lab-visual-studio';
@@ -26,7 +27,7 @@ const compressTargets:Record<string,string>={'compress-pdf-to-50kb':'50','compre
 export function generateStaticParams(){return [...seoPages,...conversionGuides].map(t=>({slug:t.slug}));}
 export async function generateMetadata({params}:{params:Promise<{slug:string}>}):Promise<Metadata>{
  const {slug}=await params, t=[...seoPages,...conversionGuides].find(t=>t.slug===slug);if(!t)return {};
- const image={url:'/social/'+t.slug+'.png',width:1200,height:630,alt:t.title+' — PDF Studio'};
+ const image={url:socialCard(t.slug),width:1200,height:630,alt:t.title+' — PDF Studio'};
  const meta=toolMeta[slug]??{title:t.title+('id' in t?' — Free Online':''),description:t.intro};
  return {title:{absolute:fullTitle(meta.title)},description:meta.description,alternates:{canonical:'/tools/'+t.slug},twitter:{card:'summary_large_image',images:[image.url],title:fullTitle(meta.title),description:meta.description},openGraph:{images:[image],title:fullTitle(meta.title),description:meta.description,url:'https://pdf-studio.in/tools/'+t.slug}};
 }

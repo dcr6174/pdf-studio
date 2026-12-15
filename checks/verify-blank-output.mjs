@@ -15,7 +15,7 @@ await build({configFile:false,logLevel:'error',build:{ssr:'lib/pdf-engine.ts',ou
 const {processPDF}=await import('../.blank-check/engine.mjs');
 const oldFetch=globalThis.fetch;globalThis.fetch=async url=>{assert.equal(String(url),'/fonts/NotoSans-Regular.ttf');return new Response(fs.readFileSync(new URL('../public/fonts/NotoSans-Regular.ttf',import.meta.url)));};
 try{
- const image=fs.readFileSync(new URL('../public/brand/pdf-studio-logo-v5.png',import.meta.url));
+ const image=fs.readFileSync(new URL('../public/brand/app-512-v10.png',import.meta.url));
  const photo={id:'photo',name:'photo.png',bytes:new Uint8Array(image),size:image.length,pages:1,image:'data:image/png;base64,'+image.toString('base64')};
  const photoPages=[{id:'photo-page',fileId:'photo',index:0,rotation:0}];
  const options={range:'',text:'',title:'',author:'',subject:'',password:'',quality:'compact',angle:'90',margin:'20',start:'1',columns:'2',fields:{}};

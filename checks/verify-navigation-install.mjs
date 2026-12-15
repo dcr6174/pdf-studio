@@ -1,9 +1,26 @@
 import assert from 'node:assert/strict';import {readFile} from 'node:fs/promises';import {resolve} from 'node:path';import {build} from 'vite';import {createElement} from 'react';import {renderToStaticMarkup} from 'react-dom/server';
 await build({configFile:false,logLevel:'error',resolve:{alias:{'@':resolve('.')}},build:{ssr:true,outDir:'.nav-check',emptyOutDir:true,rollupOptions:{input:{policy:'lib/install-state.ts',menu:'components/tools-menu.tsx'},output:{entryFileNames:'[name].mjs'}}}});
-const {isStudioInstalled,rememberedInstall,rememberInstall,INSTALL_KEY}=await import('../.nav-check/policy.mjs');
+const {isStudioInstalled}=await import('../.nav-check/policy.mjs');
 const origin='https://pdf-studio.in';assert.equal(isStudioInstalled([{platform:'webapp',url:origin+'/manifest.webmanifest'}],origin),true);assert.equal(isStudioInstalled([{platform:'webapp',id:origin+'/'}],origin),true);assert.equal(isStudioInstalled([{platform:'webapp',url:'/manifest.webmanifest'}],origin),true);for(const apps of [[],[{platform:'play',id:'other'}],[{platform:'webapp',url:'https://other.test/manifest.webmanifest'}],[{platform:'webapp',url:'/different.webmanifest'}],[{platform:'webapp'}]])assert.equal(isStudioInstalled(apps,origin),false);
-const data=new Map(),storage={getItem:k=>data.get(k)??null,setItem:(k,v)=>data.set(k,v),removeItem:k=>data.delete(k)};assert.equal(rememberedInstall(storage),false);rememberInstall(storage,true);assert.equal(data.get(INSTALL_KEY),'yes');assert.equal(rememberedInstall(storage),true);rememberInstall(storage,false);assert.equal(rememberedInstall(storage),false);const blocked={getItem(){throw Error('blocked');},setItem(){throw Error('blocked');},removeItem(){throw Error('blocked');}};assert.equal(rememberedInstall(blocked),false);assert.doesNotThrow(()=>rememberInstall(blocked,true));
-const {ToolsMenu}=await import('../.nav-check/menu.mjs');const html=renderToStaticMarkup(createElement(ToolsMenu,{onSelect:()=>{}}));assert.ok(html.includes('aria-expanded="false"')&&html.includes('hidden=""'));assert.equal((html.match(/href="\/tools\//g)||[]).length,61);assert.equal((html.match(/class="menu-tool-icon"/g)||[]).length,61,'every menu tool has an icon');assert.equal(new Set([...html.matchAll(/href="\/tools\/([^"]+)"/g)].map(m=>m[1])).size,61);for(const category of ['Pages','Edit &amp; sign','Convert','Privacy'])assert.ok(html.includes('<h3>'+category+'</h3>'));assert.ok(html.includes('aria-controls="all-tools-panel"'));const disabled=renderToStaticMarkup(createElement(ToolsMenu,{onSelect:()=>{},disabled:true}));assert.equal((disabled.match(/aria-disabled="true"/g)||[]).length,61);
+const {ToolsMenu}=await import('../.nav-check/menu.mjs');
+const html=renderToStaticMarkup(createElement(ToolsMenu,{onSelect:()=>{}}));
+assert(html.includes('aria-expanded="false"') && html.includes('aria-controls="all-tools-panel"'));
+assert(!html.includes('id="all-tools-panel"'),'closed menu defers its links until opened');
 const manifest=JSON.parse(await readFile('public/manifest.webmanifest','utf8'));assert.equal(manifest.id,'/');assert.equal(manifest.related_applications[0].id,origin+'/');assert.equal(manifest.prefer_related_applications,false);for(const icon of manifest.icons){const bytes=await readFile('public'+icon.src);assert.equal(bytes.subarray(0,8).toString('hex'),'89504e470d0a1a0a');const size=Number(icon.sizes.split('x')[0]);assert.equal(bytes.readUInt32BE(16),size);assert.equal(bytes.readUInt32BE(20),size);}assert.ok(manifest.icons.some(x=>x.purpose==='maskable'));
-for(const path of ['app/page.tsx','app/layout.tsx','app/analytics/dashboard.tsx','scripts/generate-site-assets.mjs','components/site-header.tsx','README.md']){const source=await readFile(path,'utf8');assert.ok(source.includes('pdf-studio-logo-v5')||source.includes('pdf-studio-lockup-v5'),path);assert.ok(!source.includes('pdf-studio-logo-v4'),path+' old logo');assert.ok(!source.includes('pdf-studio-mark.png'),path+' stale logo');}
-console.log('PASS: 61 unique grouped tool links, disclosure semantics, busy-state links, installed-app identity matching, remembered install/reset, blocked storage, manifest self-relationship, correct PNG dimensions and unified brand references. Browser hover/touch/event integration not verified here.');
+assert.equal(manifest.start_url,'/');
+assert.equal(manifest.scope,'/');
+assert.equal(manifest.display,'standalone');
+assert.deepEqual(manifest.related_applications.map(app=>app.platform),['webapp']);
+for(const size of ['192x192','512x512'])assert(manifest.icons.some(icon=>icon.sizes===size&&icon.purpose==='any'));
+const header=await readFile('components/studio-header.tsx','utf8');
+for(const name of ['pdf-studio-lockup-light-v9.svg','pdf-studio-lockup-v9.svg']){
+ assert(header.includes('/brand/'+name));
+ assert((await readFile('public/brand/'+name,'utf8')).includes('PDF Studio'));
+}
+const layout=await readFile('app/layout.tsx','utf8');
+assert(layout.includes('manifest: "/manifest.webmanifest"'));
+assert(layout.includes('<head><script id="studio-install"'));
+for(const file of ['app/sitemap/page.tsx','components/tools-drawer.tsx']){
+ assert((await readFile(file,'utf8')).includes('<InstallApp'),file);
+}
+console.log('PASS menu disclosure, web app identity, launch settings, icons, brand and installation entry points.');

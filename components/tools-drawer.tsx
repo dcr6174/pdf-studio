@@ -124,6 +124,12 @@ export function ToolsDrawer({
         viewportPositioned
         id="studio-sitemap"
         className="navigation-drawer"
+        onEscapeKeyDown={event => {
+          // Let the nested instructions close first and restore focus to Install.
+          if (event.target instanceof Element && event.target.closest('.web-install-panel')) {
+            event.preventDefault();
+          }
+        }}
         style={{
           position: 'fixed',
           top: 0,
@@ -357,7 +363,7 @@ export function ToolsDrawer({
         </nav>
         <section className="drawer-support">
           <div className="mobile-drawer-install">
-            <InstallApp allowManual />
+            <InstallApp />
           </div>
           <Link
             className="drawer-donate"

@@ -19,7 +19,11 @@ const worker=await unstable_dev('dist/server/index.js',{
 let count=0, bytes=0;
 async function render(path){
   // A new, ephemeral Worker with no cookies, credentials or form data.
-  const r=await worker.fetch(path,{redirect:'manual',headers:{Accept:'text/html'}});
+  // Render in vinext's non-streaming metadata mode. The same stored HTML serves
+  // browsers and link crawlers, which may only inspect the initial head.
+  const r=await worker.fetch(path,{redirect:'manual',headers:{
+    Accept:'text/html','User-Agent':'PDFStudioSnapshot/1.0 (compatible; Twitterbot/1.0)'
+  }});
   if(r.status!==200||!r.headers.get('content-type')?.startsWith('text/html')||
     r.headers.has('set-cookie')||/private|no-store/.test(r.headers.get('cache-control')??'')||
     /noindex/.test(r.headers.get('x-robots-tag')??''))throw Error('Unsafe public response '+path+' '+r.status);
@@ -27,6 +31,11 @@ async function render(path){
   if(!html.includes('</html>')||!html.includes('href="https://pdf-studio.in'+path+'"')||
     !html.includes('<h1')||html.includes('<!--$!-->')||/https?:\/\/(?:localhost|127\.0\.0\.1):\d+/.test(html))
     throw Error('Incomplete or noncanonical public HTML '+path);
+  const head=html.slice(0,html.indexOf('</head>'));
+  const card=head.match(/<meta property="og:image" content="([^"]+)"/)?.[1];
+  if(!card || !head.includes('<meta name="twitter:image" content="'+card+'"') ||
+    !head.includes('rel="manifest"') || !head.includes('id="studio-install"'))
+    throw Error('Missing share or web install metadata in the head of '+path);
   const file=root+path+'.bin';
   await mkdir(dirname(file),{recursive:true});
   await writeFile(file,html);

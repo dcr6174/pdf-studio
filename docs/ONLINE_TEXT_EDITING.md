@@ -28,7 +28,7 @@ node checks/platform-worker.mjs work/text-review python checks/platform-typing.p
 node checks/platform-worker.mjs work/text-review python checks/platform-editor.py
 ```
 
-The first check builds a synthetic document and verifies cursor placement, paragraph selection, mixed-style search, the original font sizes in the download, reading order and unchanged neighbouring pages. The others cover mobile and desktop widths, a simulated Android download bridge, zoom, draft recovery after overflow, history and batch replacement. Physical keyboards and touch keyboards should also be checked on real devices.
+The first check builds a synthetic document and verifies cursor placement, paragraph selection, mixed-style search, the original font sizes in the download, reading order and unchanged neighbouring pages. The others cover mobile and desktop widths, browser downloads, zoom, draft recovery after overflow, history and batch replacement. Physical keyboards and touch keyboards should also be checked on real devices.
 
 ## Dependencies
 

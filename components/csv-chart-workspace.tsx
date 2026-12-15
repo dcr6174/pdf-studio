@@ -1,7 +1,6 @@
 'use client';
 
 import {useRef, useState, useSyncExternalStore} from 'react';
-import {nativeSaveToDownloads} from '@/lib/app-bridge';
 import {
   MAX_CSV_BYTES, MAX_ROWS, SAMPLE_CSV, readCsv, buildChart, chartSvg, fmt, modes,
   type Dataset, type Mode,
@@ -66,7 +65,6 @@ export function CsvChartWorkspace(){
     if(!svg)return;
     const blob=new Blob([svg],{type:'image/svg+xml;charset=utf-8'});
     const filename='pdf-studio-csv-chart.svg';
-    if(await nativeSaveToDownloads(blob,filename))return;
     const url=URL.createObjectURL(blob);
     const link=Object.assign(document.createElement('a'),{href:url,download:filename});
     link.click();

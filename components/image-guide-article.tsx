@@ -1,3 +1,4 @@
+import {socialCard} from '@/lib/social-card';
 import Link from "@/components/browser-link";
 import {SiteHeader,SiteFooter} from "@/components/site-header";
 import {
@@ -69,7 +70,7 @@ export function ImageGuideArticle({ guide: g }: { guide: ImageGuide }) {
       name: "PDF Studio",
       url: "https://pdf-studio.in",
     },
-    image: "https://pdf-studio.in/social/image-studio.png",
+    image: "https://pdf-studio.in" + socialCard("image-studio"),
   };
   const breadcrumbs = {
     "@context": "https://schema.org",

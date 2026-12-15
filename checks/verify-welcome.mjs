@@ -46,8 +46,8 @@ const welcome=await readFile('components/welcome.tsx','utf8'),now=await readFile
 assert.ok(!/setInterval/.test(now),'aligned timeout rather than drifting interval');
 assert.ok(now.includes('msToNextTick'));
 assert.ok(welcome.includes('{draft&&'),'resume block only renders with a recoverable draft');
-assert.ok(page.includes('recoverableDraft(savedDraft)'));
-assert.ok(page.includes("view!=='home'||!recoverable"),'old banner is not shown twice on the home page');
-assert.ok(page.includes('<ReadyNote'));assert.ok(page.includes('id="download-result" className="primary" onClick={()=>download(output.blob,output.name)}'),'Download remains the primary action');
+assert.ok(page.includes('draftFiles:savedDraft?.files.map(f=>f.name)') && page.includes('onRestoreDraft:()=>void restoreDraft()'));
+assert.ok(page.includes("savedDraft&&!busy&&!loading&&view!=='home'"),'old banner is not shown twice on the home page');
+assert.ok(page.includes('<ResultCard'));assert.ok(page.includes('onDownload={()=>download(output.blob,output.name)}'),'Download remains the primary action');
 assert.ok(!/setInterval/.test(buddy),'Buddy does not run a timer loop');
 console.log('PASS: parts of the day, greeting, theme-over-time lighting, second-aligned clock with seconds, one steady daily line, resume only for recoverable drafts, no drifting intervals, Download stays primary.');

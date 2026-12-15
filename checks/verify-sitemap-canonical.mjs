@@ -1,3 +1,4 @@
+import {isRetiredPath,retiredToolPaths} from '../lib/retired-catalogue.ts';
 import assert from 'node:assert/strict';
 import {canonicalSitemapEntries} from '../scripts/canonical-sitemap.mjs';
 const aliases={'pdf-editor':'edit-pdf','jpg-to-pdf':'images-to-pdf'};
@@ -32,13 +33,14 @@ assert(assembly.startsWith('const entries=pages.map'));
 const AsyncFunction = Object.getPrototypeOf(async function(){}).constructor;
 let xml;
 await new AsyncFunction('pages','createHash','state','old','today','base','imageTools','creativeTools','canonicalToolRoutes','canonicalSitemapEntries','writeFile','stateURL','root','seoPages','conversionGuides','console','isRetiredPath','retiredToolPaths',assembly)(
- [{path:'/tools/sketch-over-pdf',content:'sketch'}],createHash,{}, {}, '2026-10-12','https://pdf-studio.in',
+ [{path:'/tools/sketch-over-pdf',content:'sketch'},{path:'/utilities/audio-noise-generator',content:'retired'}],createHash,{}, {}, '2026-10-12','https://pdf-studio.in',
  [{slug:'image-crop'},{slug:'image-size-reducer'},{slug:'retired-demo'}],[{slug:'word-cloud'}],aliases,canonicalSitemapEntries,
- async(path,body)=>{if(String(path).endsWith('/sitemap.xml'))xml=body;},'state.json',new URL('../',import.meta.url),[],[],{log(){}},path=>path==='/lab/retired-demo',['/lab/retired-demo']
+ async(path,body)=>{if(String(path).endsWith('/sitemap.xml'))xml=body;},'state.json',new URL('../',import.meta.url),[],[],{log(){}},path=>path==='/lab/retired-demo'||isRetiredPath(path),[...retiredToolPaths,'/lab/retired-demo']
 );
 const locations=[...xml.matchAll(/<loc>([^<]+)<\/loc>/g)].map(m=>m[1]);
 assert(!locations.includes('https://pdf-studio.in/lab/retired-demo'));
 assert(locations.includes('https://pdf-studio.in/faq'));
+assert(!locations.includes('https://pdf-studio.in/utilities/audio-noise-generator'));
 assert(locations.includes('https://pdf-studio.in/lab/image-crop'));
 assert(locations.includes('https://pdf-studio.in/lab/word-cloud'));
 assert(locations.includes('https://pdf-studio.in/lab/image-size-reducer'));

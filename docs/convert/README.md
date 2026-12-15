@@ -47,7 +47,7 @@ The [comparison table](comparison.csv) covers the 131 original task descriptions
 
 Run `python checks/verify-converter-browser.py http://127.0.0.1:5173` with the site running and generated assets present. It uses synthetic data, Playwright Chromium, Pillow, PyMuPDF, openpyxl and ffmpeg. Set `CHROMIUM_PATH` for an existing executable. It also tests an interrupted worker, partial downloads, duplicate names, retry, responsive layouts and request markers.
 
-A batch runs one conversion at a time. Successful rows remain available after other failures. A batch ZIP has a manifest of successfully saved entries. Multi-page image ZIPs contain the images in page order. New transfers use the existing destination-specific, short-lived ticket. Downloads use the existing Android save bridge. The optional image codec is a versioned local asset loaded by a dedicated worker when a user starts a conversion that needs it. The six common image paths stay on the native engine.
+A batch runs one conversion at a time. Successful rows remain available after other failures. A batch ZIP has a manifest of successfully saved entries. Multi-page image ZIPs contain the images in page order. New transfers use the existing destination-specific, short-lived ticket. Downloads go through the browser. The optional image codec is a versioned local asset loaded by a dedicated worker when a user starts a conversion that needs it. The six common image paths stay on the native engine.
 
 ## Local audio, video and photo exports
 
@@ -73,7 +73,7 @@ python3 checks/verify-local-downloads.py "$BASE_URL"
 python3 checks/verify-non-pdf-workspaces-browser.py "$BASE_URL"
 ```
 
-The matrix exercises six video sources against eleven destinations and six audio sources against five destinations. Independent FFmpeg and Pillow reads check the saved downloads. The bridge test uses a simulated Capacitor receiver. It cannot certify storage permissions on a physical Android device. See THIRD_PARTY_NOTICES.md for FFmpeg and HEIF source and license details. The developer workspaces use yaml 2.9.1 (ISC), smol-toml 1.9.1 (BSD-3-Clause) and sql-formatter 15.10.0 (MIT). Roll back this release by reverting the merge commit and rebuilding, preserving the image engine in #476. There is no data migration.
+The matrix exercises six video sources against eleven destinations and six audio sources against five destinations. Independent FFmpeg and Pillow reads check the saved downloads. The mobile download test reopens the actual downloaded bytes. See THIRD_PARTY_NOTICES.md for FFmpeg and HEIF source and license details. The developer workspaces use yaml 2.9.1 (ISC), smol-toml 1.9.1 (BSD-3-Clause) and sql-formatter 15.10.0 (MIT). Roll back this release by reverting the merge commit and rebuilding, preserving the image engine in #476. There is no data migration.
 
 ## Extended still images
 
@@ -109,4 +109,4 @@ Run `python checks/verify-converter-tables.py http://127.0.0.1:5173` with Chromi
 
 To quarantine a direction add its typed key to `disabled` in `lib/convert/formats.ts`, run the registry check and test the remaining routes. Revert the converter change for a full rollback. Keep the candidate data out of client imports and public conversion counts.
 
-Treat physical Android and iOS, Safari, Firefox, native save and low-memory behavior as separate qualification work. The browser suite uses VP9 video fixtures. It does not establish support for every phone codec. Require representative valid, difficult and rejected inputs, output validation, platform evidence, and a license review before enabling a new codec family.
+Treat physical Android and iOS, Safari, Firefox, browser downloads and low-memory behavior as separate qualification work. The browser suite uses VP9 video fixtures. It does not establish support for every phone codec. Require representative valid, difficult and rejected inputs, output validation, platform evidence, and a license review before enabling a new codec family.

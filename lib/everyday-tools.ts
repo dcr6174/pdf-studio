@@ -1,4 +1,4 @@
-import {isRetiredPath} from './retired-catalogue';
+import {isRetiredPath} from './retired-catalogue.ts';
 import {shareComposerLinks,auditCanonicalMap,checkLocaleReturns} from './link-review-b23.ts';
 import {bentoSample,codeReport,codeSample,exportBento,exportScale,scaleSample} from "./design-b23.ts";
 export type Utility = {slug:string;title:string;category:string;description:string;sample:string;label:string;run:(input:string)=>string|Promise<string>;table?:{settings:string[];format:TableFormat};printFields?:string[]};

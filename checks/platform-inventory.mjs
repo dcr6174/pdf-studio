@@ -58,7 +58,7 @@ for(const f of files){
  ts.forEachChild(n,walk);
  }
  walk(ast);
- parts[f]={imports:distinct(imports),elements:distinct(nodes),actions,labels:distinct(labels),states:distinct(states),conditions:distinct(conditions),icons:distinct(icons),colors:matches(/#[0-9a-f]{3,8}\b/gi),platform:matches(/\b(isNativeApp|Capacitor|Android|isMobile|mobileWorkspace|isTouch|matchMedia|visualViewport|isStandalone|process\.env\.\w+)\b/g)};
+ parts[f]={imports:distinct(imports),elements:distinct(nodes),actions,labels:distinct(labels),states:distinct(states),conditions:distinct(conditions),icons:distinct(icons),colors:matches(/#[0-9a-f]{3,8}\b/gi),platform:matches(/\b(isMobile|mobileWorkspace|isTouch|matchMedia|visualViewport|isStandalone|process\.env\.\w+)\b/g)};
 }
 write('components',parts);write('styles',css);
 const routeOf=path=>pages.find(p=>new RegExp('^'+pattern(p).replace(/\[\w+\]/g,'[^/]+')+'$').test(path));

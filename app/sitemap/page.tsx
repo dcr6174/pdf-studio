@@ -1,3 +1,4 @@
+import {InstallApp} from '@/components/install-app';
 import {mailtoLink} from '@/lib/contact';
 import Link from '@/components/browser-link';
 import {SiteFrame} from '@/components/site-frame';
@@ -18,7 +19,7 @@ export default function SiteMap(){
    tools:homeTools.filter(t=>t.collection===key).map(({title,href})=>({title,href})).sort((a,b)=>a.title.localeCompare(b.title,'en'))}));
  return <SiteFrame><main className="studio-map">
   <nav aria-label="Breadcrumb"><Link href="/">PDF Studio</Link> / Site map</nav>
-  <h1>Site map</h1>
+  <div className="map-intro"><h1>Site map</h1><InstallApp/></div>
   <p>Browse {homeTools.length.toLocaleString('en-US')} tools by category or search by name and file type.</p>
   <MapDirectory groups={groups}/>
   <div className="map-support">{links.map(([label,...list])=><section key={label}><h2>{label}</h2>{list.map(([name,href])=><a key={href} href={href}>{name}</a>)}</section>)}</div>

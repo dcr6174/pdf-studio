@@ -1,4 +1,5 @@
 'use client';
+import {socialCard} from '@/lib/social-card';
 import {PdfImportOptions} from '@/components/pdf-import-options';
 import {StudioGlyph} from '@/components/studio-glyph';
 import {ResultPreview} from '@/components/result-preview';
@@ -38,7 +39,6 @@ import {TaskProgress} from '@/components/task-progress';
 import {paintProgress} from '@/lib/paint-progress';
 import { Checkbox } from '@/components/ui/checkbox';
 import { Toaster, toast } from 'sonner';
-import { isNativeApp, nativeSaveToDownloads } from '@/lib/app-bridge';
 import { DndContext, closestCenter, KeyboardSensor, useSensor, useSensors, DragEndEvent } from '@dnd-kit/core';
 import { SortableContext, useSortable, arrayMove, sortableKeyboardCoordinates, rectSortingStrategy } from '@dnd-kit/sortable';
 import { CSS } from '@dnd-kit/utilities';
@@ -271,7 +271,7 @@ function App({initialTool='home',initialHeading,initialOptions,initialActionLabe
       if(initialMetadataRoute.current===undefined){initialMetadataRoute.current=location.pathname+location.hash;return;}
       const page=seoPages.find(t=>'/tools/'+t.slug===location.pathname&&t.id===view)??seoTools.find(t=>t.id===view);
       const meta=page?(toolMeta[page.slug]??{title:page.title+' — Free Online',description:page.intro}):{title:view==='shelf'?'My files | PDF Studio':homeMetadata.title,description:view==='shelf'?'Files you explicitly save on this device.':homeMetadata.description};
-      syncNavigationMetadata({title:page?fullTitle(meta.title):meta.title,description:meta.description,url:'https://pdf-studio.in'+(page?'/tools/'+page.slug:'/'),image:'https://pdf-studio.in/social/'+(page?page.slug:'home')+'.png'});
+      syncNavigationMetadata({title:page?fullTitle(meta.title):meta.title,description:meta.description,url:'https://pdf-studio.in'+(page?'/tools/'+page.slug:'/'),image:'https://pdf-studio.in'+socialCard(page?.slug)});
     },[view]);
     async function saveCurrentDraft(){try{const snapshot=draftContext({files,pages,marks},view,options);await draft('save',snapshot);setSavedDraft(snapshot);toast.success('Draft saved on this device. Save again after further edits.');}catch{toast.error('Could not save the draft. Download your file instead.');}}
     async function restoreDraft(confirmed=false){if(!savedDraft)return;if(files.length&&!confirmed){setRestoreOpen(true);return;}setLoading(true);try{const restored:Loaded[]=[];for(const f of savedDraft.files){if(f.image||!f.pages)restored.push(f);else restored.push({...await loadFile(new File([f.bytes.slice().buffer as ArrayBuffer],f.name)),id:f.id});}workspace.replace({...savedDraft,files:restored},'Draft restored');const target=savedDraft.tool&&tools.some(t=>t.id===savedDraft.tool)?savedDraft.tool:view==='home'||view==='shelf'?'organize':view;if(target==='form')formValuesFile.current=restored[0]?.id??'';const recovered={...defaults,...savedDraft.options,password:'',passwordConfirm:''};setOptions(recovered);toolOptions.current[target]=recovered;setView(target);lastTool.current=target;syncLocation(target);setRawOutput(undefined);setError('');setUploadIssue(undefined);setActivePage(savedDraft.pages[0]?.id??'');toast.success('Saved draft restored');}catch{setError('Could not restore this draft. Your saved copy has been kept.');}finally{setLoading(false);}}
@@ -405,7 +405,7 @@ function App({initialTool='home',initialHeading,initialOptions,initialActionLabe
       }catch(e){if(controller.signal.aborted){toast('Processing stopped. Your original document is retained.');}else{trackActivity('process_error',view);const issue=uploadFeedback(e);if(issue.reload){setUploadIssue(issue);setError(issue.message);}else setError(e instanceof Error?e.message:'The operation could not be completed. Your document is retained.');}}
       finally{cancel.current=undefined;setBusy(false);}
     }
-    function download(blob: Blob, name: string) { trackActivity('download', tool?.id ?? null); if (isNativeApp()) { const saveName = brandDownloadName(name); void nativeSaveToDownloads(blob, saveName).then(ok => { if (ok) toast.success('Saved to Downloads: ' + saveName); else toast.error('Could not save the file. Please try again.'); }); return; } if (savedUrl.current)
+    function download(blob: Blob, name: string) { trackActivity('download', tool?.id ?? null); if (savedUrl.current)
         URL.revokeObjectURL(savedUrl.current); const url = URL.createObjectURL(blob); savedUrl.current = url; const a = document.createElement('a'); a.href = url; a.download = brandDownloadName(name); a.hidden=true; document.body.appendChild(a); a.click(); a.remove(); }
     async function save(blob: Blob, name: string) { try {
         await shelf('save', { id: crypto.randomUUID(), name, blob, date: Date.now() });

@@ -1,8 +1,5 @@
-import {nativeSaveToDownloads} from './app-bridge';
-
-/** A browser can confirm dispatch only. Android can also confirm the write. */
+/** A browser can confirm dispatch only. */
 export async function downloadLocal(blob: Blob, name: string) {
-  if (await nativeSaveToDownloads(blob, name)) return 'Saved to Downloads.';
   const url = URL.createObjectURL(blob);
   try {
     const a = document.createElement('a');
