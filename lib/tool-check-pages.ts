@@ -20,6 +20,7 @@ export const toolCheckPages:Record<string,CheckPageCopy>={
   checks:'The result is a baseline JPEG with the same pixel dimensions as the decoded photo, with the camera rotation applied so a portrait shot stays portrait. Colour is converted to sRGB, which is what browsers and printers expect.',
   related:[
    {href:'/heic-to-pdf',title:'HEIC to PDF',description:'The same photos as a multi-page PDF, on A4, Letter or their own size.'},
+   {href:'/guides/heic-to-jpg',title:'Guide: iPhone HEIC to JPG',description:'Step by step, with the quality setting and batch order to check.'},
    {href:'/convert',title:'Universal Converter',description:'HEIC, images, documents and spreadsheets in one place.'},
    {href:'/lab/image-compressor',title:'Image compressor',description:'Make the JPGs smaller before sending them.'}
   ],
@@ -44,6 +45,7 @@ export const toolCheckPages:Record<string,CheckPageCopy>={
   checks:'The PDF opens in any reader, has one page per photo in the order you added them, and the page count and sizes are reported next to the download. Scanned text is an image, so it is not selectable: run OCR on the PDF if you need searchable text.',
   related:[
    {href:'/heic-to-jpg',title:'HEIC to JPG',description:'One JPG per photo, with a quality control.'},
+   {href:'/guides/heic-to-pdf',title:'Guide: iPhone photos to PDF',description:'Paper size, page order and the checks before you send it.'},
    {href:'/tools/ocr-pdf',title:'OCR a PDF',description:'Make the text in a photographed page selectable.'},
    {href:'/tools/merge-pdf',title:'Merge PDFs',description:'Combine this PDF with pages you already have.'}
   ],
