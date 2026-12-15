@@ -14,6 +14,14 @@ import {auditWavBitUse} from './media-b43.ts';
 export type AudioCheckSection=CheckSection;
 const checkLimit=16*1024*1024;
 
+/** Report figures read as measurements, not floating-point noise. */
+const round=(value:unknown):unknown=>{
+ if(typeof value==='number')return Number.isInteger(value)?value:Math.round(value*1000)/1000;
+ if(Array.isArray(value))return value.map(round);
+ if(value&&typeof value==='object')return Object.fromEntries(Object.entries(value as Record<string,unknown>).map(([key,entry])=>[key,round(entry)]));
+ return value;
+};
+
 export function audioFileCheck(bytes:ArrayBuffer){
  let decoded:WavAudio|undefined;
  const pcm=()=>{
@@ -29,7 +37,7 @@ export function audioFileCheck(bytes:ArrayBuffer){
   {key:'bit-use',label:'Sample bit use (integer PCM WAV)',run:()=>auditWavBitUse(bytes)},
  ];
  const sections:AudioCheckSection[]=checks.map(check=>{
-  try{return {key:check.key,label:check.label,report:check.run()};}
+  try{return {key:check.key,label:check.label,report:round(check.run())};}
   catch(error){return {key:check.key,label:check.label,error:error instanceof Error?error.message:'This property could not be read from the file.'};}
  });
  return {sections,summary:summarizeChecks(sections,'Stored properties only: no sample values, waveform or audio are printed.')};
