@@ -7,10 +7,14 @@ import {loadArticles} from '../scripts/article-data.mjs';
 const moduleURL=text=>'data:text/javascript;base64,'+Buffer.from(ts.transpileModule(text,{compilerOptions:{module:ts.ModuleKind.ESNext,target:ts.ScriptTarget.ES2022}}).outputText).toString('base64');
 const toolsURL=moduleURL(fs.readFileSync('lib/tools.ts','utf8'));
 const legacyMetadataURL=moduleURL(fs.readFileSync('lib/legacy-metadata-paths.ts','utf8'));
-const retiredCatalogueURL=moduleURL(fs.readFileSync('lib/retired-catalogue.ts','utf8'));
+const cutURL=moduleURL(fs.readFileSync('lib/retired-cut.ts','utf8'));
+const toolPathsURL=moduleURL(fs.readFileSync('lib/retired-tool-paths.ts','utf8').replace("'./retired-cut.ts'",JSON.stringify(cutURL)));
+const retiredCatalogueURL=moduleURL(fs.readFileSync('lib/retired-catalogue.ts','utf8')
+ .replace("'./retired-cut.ts'",JSON.stringify(cutURL))
+ .replace("'./retired-tool-paths.ts'",JSON.stringify(toolPathsURL)));
 const {isRetiredPath}=await import(retiredCatalogueURL);
 const canonicalURL=moduleURL(fs.readFileSync('lib/canonical-routes.ts','utf8').replace("'./legacy-metadata-paths'",JSON.stringify(legacyMetadataURL))
- .replace("'./retired-catalogue.ts'",JSON.stringify(retiredCatalogueURL)));
+ .replace("'./retired-cut.ts'",JSON.stringify(cutURL)));
 const {seoPages}=await import(moduleURL(fs.readFileSync('lib/seo-tools.ts','utf8').replace("'./tools'",JSON.stringify(toolsURL)).replace("'./canonical-routes'",JSON.stringify(canonicalURL))));
 const articles=await loadArticles();
 const xml=new DOMParser().parseFromString(fs.readFileSync('public/sitemap.xml','utf8'),'application/xml');

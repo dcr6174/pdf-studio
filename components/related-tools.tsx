@@ -3,7 +3,7 @@ import {tools,PDF_TOOL_COUNT} from '@/lib/tools';
 import {seoTools} from '@/lib/seo-tools';
 import {imageTools} from '@/lib/image-tools';
 import {articles,type Article} from '@/lib/articles';
-import {isRetiredPath} from '@/lib/retired-catalogue';
+import {isRetiredToolPath} from '@/lib/retired-tool-paths';
 
 const spread=(s:string)=>{let h=0;for(const c of s)h=(h*31+c.charCodeAt(0))>>>0;return h;};
 
@@ -25,10 +25,10 @@ export function RelatedTools({article:a}:{article:Pick<Article,'slug'|'tool'|'to
  const group=tools.find(t=>t.id===a.toolId)?.group;
  const guided=new Set(articles.map(b=>b.tool));
  const picks=group?seoTools
-  .filter(t=>t.group===group&&t.slug!==a.tool&&t.id!==a.toolId&&!t.slug.startsWith('compress-pdf-to-')&&!isRetiredPath('/tools/'+t.slug))
+  .filter(t=>t.group===group&&t.slug!==a.tool&&t.id!==a.toolId&&!t.slug.startsWith('compress-pdf-to-')&&!isRetiredToolPath('/tools/'+t.slug))
   .map(t=>({t,k:(guided.has(t.slug)?1:0)*1e10+spread(a.slug+t.slug)}))
   .sort((x,y)=>x.k-y.k).slice(0,4).map(x=>x.t):[];
- const lab=(labByTool[a.tool]||[]).map(s=>imageTools.find(t=>t.slug===s)).filter((t):t is NonNullable<typeof t>=>!!t&&!isRetiredPath('/lab/'+t.slug));
+ const lab=(labByTool[a.tool]||[]).map(s=>imageTools.find(t=>t.slug===s)).filter((t):t is NonNullable<typeof t>=>!!t&&!isRetiredToolPath('/lab/'+t.slug));
  if(!picks.length&&!lab.length)return null;
  return <section aria-labelledby="related-tools"><h2 id="related-tools">Related tools</h2>
   {picks.length>0&&<ul className="guide-related">{picks.map(t=><li key={t.slug}><Link href={'/tools/'+t.slug}>{t.title}</Link>: {t.heading}</li>)}</ul>}
