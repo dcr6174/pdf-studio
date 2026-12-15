@@ -11,7 +11,7 @@ const toolsModule=asModule(source);
 const legacyMetadataModule=asModule(await readFile(new URL('lib/legacy-metadata-paths.ts',root),'utf8'));
 const retiredModule=asModule(await readFile(new URL('lib/retired-catalogue.ts',root),'utf8'));
 const canonicalSource=await readFile(new URL('lib/canonical-routes.ts',root),'utf8');
-const canonicalModule=asModule(canonicalSource.replace("'./legacy-metadata-paths'",JSON.stringify(legacyMetadataModule)).replace("'./retired-catalogue'",JSON.stringify(retiredModule)));
+const canonicalModule=asModule(canonicalSource.replace("'./legacy-metadata-paths'",JSON.stringify(legacyMetadataModule)).replace("'./retired-catalogue.ts'",JSON.stringify(retiredModule)));
 const seoSource=await readFile(new URL('lib/seo-tools.ts',root),'utf8');
 const {tools}=await import(toolsModule);
 const {canonicalToolRoutes}=await import(canonicalModule);
@@ -35,7 +35,7 @@ const designGeneratorModule=asModule(await readFile(new URL('lib/design-b23.ts',
 const {everydayTools}=await import(asModule(everydaySource
  .replace("'./link-review-b23.ts'",JSON.stringify(linkReviewModule))
  .replace('"./design-b23.ts"',JSON.stringify(designGeneratorModule))
- .replace("'./retired-catalogue'",JSON.stringify(retiredModule))));
+ .replace("'./retired-catalogue.ts'",JSON.stringify(retiredModule))));
 const {designCalendarGuides}=await import(asModule(await readFile(new URL('lib/design-calendar-guides.ts',root),'utf8')));
 const {practicalUtilityGuides}=await import(asModule(await readFile(new URL('lib/practical-utility-guides.ts',root),'utf8')));
 const {localDataGuides}=await import(asModule(await readFile(new URL('lib/local-data-guides.ts',root),'utf8')));
@@ -97,7 +97,7 @@ const officeB28SamplesModule=asModule(await readFile(new URL('lib/office-b28-sam
 const rasterB28SamplesModule=asModule(await readFile(new URL('lib/raster-b28-samples.ts',root),'utf8'));
 const htmlPdfSampleModule=asModule(await readFile(new URL('lib/html-document-pdf-sample.ts',root),'utf8'));
 const {fileTools}=await import(asModule(fileSource
- .replace("'./retired-catalogue'",JSON.stringify(retiredModule))
+ .replace("'./retired-catalogue.ts'",JSON.stringify(retiredModule))
  .replace("'./html-document-pdf-sample.ts'",JSON.stringify(htmlPdfSampleModule))
  .replace("'./raster-b35-samples.ts'",JSON.stringify(rasterB35SamplesModule))
  .replace("'./data-b35-samples.ts'",JSON.stringify(dataB35SamplesModule))

@@ -10,7 +10,7 @@ const legacyMetadataURL=moduleURL(fs.readFileSync('lib/legacy-metadata-paths.ts'
 const retiredCatalogueURL=moduleURL(fs.readFileSync('lib/retired-catalogue.ts','utf8'));
 const {isRetiredPath}=await import(retiredCatalogueURL);
 const canonicalURL=moduleURL(fs.readFileSync('lib/canonical-routes.ts','utf8').replace("'./legacy-metadata-paths'",JSON.stringify(legacyMetadataURL))
- .replace("'./retired-catalogue'",JSON.stringify(retiredCatalogueURL)));
+ .replace("'./retired-catalogue.ts'",JSON.stringify(retiredCatalogueURL)));
 const {seoPages}=await import(moduleURL(fs.readFileSync('lib/seo-tools.ts','utf8').replace("'./tools'",JSON.stringify(toolsURL)).replace("'./canonical-routes'",JSON.stringify(canonicalURL))));
 const articles=await loadArticles();
 const xml=new DOMParser().parseFromString(fs.readFileSync('public/sitemap.xml','utf8'),'application/xml');

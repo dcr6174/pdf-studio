@@ -4,7 +4,7 @@ import {imageProofTools} from './image-proof-info';
 import {tools, type Tool} from './tools';
 import {seoTools} from './seo-tools';
 import {canonicalPublicPath} from './canonical-routes';
-import {isRetiredPath} from './retired-catalogue';
+import {isRetiredPath} from './retired-catalogue.ts';
 import {searchToolsDetailed} from './tool-search';
 import {filenameAudit} from './filename-collision-audit';
 import {folderInspector} from './folder-inspector';

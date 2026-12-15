@@ -1,5 +1,5 @@
 import {legacyMetadataPaths} from './legacy-metadata-paths';
-import {catalogueCutEnabled,retiredRedirects} from './retired-catalogue';
+import {catalogueCutEnabled,retiredRedirects} from './retired-catalogue.ts';
 
 const recoverableMetadataPaths = new Set<string>(legacyMetadataPaths);
 

@@ -1,4 +1,4 @@
-import {isRetiredPath} from './retired-catalogue';
+import {isRetiredPath} from './retired-catalogue.ts';
 import {htmlPdfSample} from './html-document-pdf-sample.ts';
 import {rasterB44Sample} from './raster-b44-samples.ts';
 import {rasterB43Sample} from './raster-b43-samples.ts';
