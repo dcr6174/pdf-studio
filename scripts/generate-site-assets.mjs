@@ -1,4 +1,4 @@
-import {readFile,writeFile,mkdir} from 'node:fs/promises';
+import {readFile,writeFile} from 'node:fs/promises';
 import {createHash} from 'node:crypto';
 import ts from 'typescript';
 import {canonicalSitemapEntries} from './canonical-sitemap.mjs';
@@ -9,8 +9,8 @@ const source=await readFile(new URL('lib/tools.ts',root),'utf8');
 const asModule=text=>'data:text/javascript;base64,'+Buffer.from(ts.transpileModule(text,{compilerOptions:{module:ts.ModuleKind.ESNext,target:ts.ScriptTarget.ES2022}}).outputText).toString('base64');
 const toolsModule=asModule(source);
 const legacyMetadataModule=asModule(await readFile(new URL('lib/legacy-metadata-paths.ts',root),'utf8'));
-const canonicalSource=await readFile(new URL('lib/canonical-routes.ts',root),'utf8');
 const retiredModule=asModule(await readFile(new URL('lib/retired-catalogue.ts',root),'utf8'));
+const canonicalSource=await readFile(new URL('lib/canonical-routes.ts',root),'utf8');
 const canonicalModule=asModule(canonicalSource.replace("'./legacy-metadata-paths'",JSON.stringify(legacyMetadataModule)).replace("'./retired-catalogue'",JSON.stringify(retiredModule)));
 const seoSource=await readFile(new URL('lib/seo-tools.ts',root),'utf8');
 const {tools}=await import(toolsModule);
