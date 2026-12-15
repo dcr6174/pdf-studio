@@ -1,7 +1,8 @@
 'use client';
 import type {CSSProperties, ReactNode} from 'react';
 import {ArrowRight} from 'lucide-react';
-import {categoryCards, countLabel, type Collection} from '@/lib/home-categories';
+import {categoryCards, countLabel} from '@/lib/home-categories';
+import type {Collection} from '@/lib/home-catalog';
 import './home-categories.css';
 
 /* A small picture of what each family produces, drawn in that family's own colour. */
