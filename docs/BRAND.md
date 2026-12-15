@@ -1,11 +1,11 @@
-> Superseded on 4 October 2026 by [BRAND-V5.md](BRAND-V5.md) (Page Buddy). Kept for history.
+# PDF Studio brand and link previews
 
-# PDF Studio
+Use the current P. mark in `public/brand/pdf-studio-mark-v11.svg`. The v9 lockups contain the approved wordmark paths. Use the light variant on light surfaces. Keep the path data unchanged. The web manifest and touch icons use the v10 PNGs. The root favicons mirror the v10 SVG and v11 ICO.
 
-The refreshed identity uses a folded ribbon S mark with violet, coral and turquoise facets. A quiet white working canvas, violet controls, coral editing accents and teal conversion accents organize the interface. Existing saved drafts, local files and theme choices retain their original storage keys so the rename does not erase user data.
+## Generating share images
 
-Logo asset: `public/brand/pdf-studio-mark.png`. Generated with the built-in image-generation tool, then copied unmodified into the project. Transparent raster artwork; a production vector master is not included.
+Run `npm run generate:cards` for the home, tool and guide images. Development and production builds generate them automatically. The output in `public/social/` is disposable. Commit the generator and its inputs.
 
-Prompt: Create one polished original app logo mark for PDF Studio, a friendly professional open-source PDF workspace. No text or letters. A bold abstract folded ribbon / page-corner motif suggesting a flowing S, thick rounded angular geometry with generous clean negative space, violet and vivid coral main facets with a small turquoise facet. Modern flat vector-like logo, only three solid colors, extremely crisp edges, recognizable at 32 pixels, perfectly centered square composition, mark fills 85% of canvas. Transparent background. No tile or background circle, no shadows, no gradients, no mockup, no typography, no stacked-page Layers icon.
-
-The generated artwork has subtle color variation. It is used as the app mark and favicon; functional tool icons remain Lucide icons. No competitor assets are used.
+- Keep titles and branding above the bottom 150 pixels so a link caption can overlay the image.
+- Update `lib/social-card.ts` and the legacy path in `public/_redirects` together when changing artwork. Give revised brand files new names. Existing image URLs can remain cached.
+- Check the rendered tags and image dimensions on the homepage, a PDF tool and a guide.

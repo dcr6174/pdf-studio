@@ -36,7 +36,7 @@ with sync_playwright() as pw,log.open('a') as stream:
                     link=p.get_by_role('link',name='Download WAV',exact=True).first
                 else:
                     png=slug in ['png-to-jpg','image-secret-message','image-solid-background','image-background-remover']
-                    p.locator('input[type=file]').first.set_input_files('public/brand/pdf-studio-logo-v5.png' if png else 'public/test-fixtures/scan.jpg')
+                    p.locator('input[type=file]').first.set_input_files('public/brand/app-512-v10.png' if png else 'public/test-fixtures/scan.jpg')
                     if slug=='image-background-remover':p.locator('canvas:visible').first.click(position={'x':10,'y':10})
                     settings=slug in ('image-secret-message','image-pad-canvas')
                     if settings and w<600:p.locator('button.iw-settings-launch').click()

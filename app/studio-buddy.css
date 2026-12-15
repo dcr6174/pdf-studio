@@ -129,15 +129,6 @@ html.theme-fade :where(img,canvas,video,.large-thumb,.thumb-shell)::before{trans
 .daily-line[data-ready="true"]{opacity:1}
 @media (prefers-reduced-motion:reduce){.welcome,.daily-line{transition:none}}
 
-/* ---- Export celebration: Buddy smiles once; Download stays the strongest action - */
-.success-icon.buddy-success{position:relative;width:56px;height:56px;background:none;border-radius:0;flex:none;animation:ready-pop .45s cubic-bezier(.22,1,.36,1) both}
-.success-icon.buddy-success img{width:52px;height:52px}
-.buddy-success .spark{position:absolute;width:6px;height:6px;border-radius:50%;opacity:0;pointer-events:none;animation:ready-spark .9s ease-out .15s both}
-.buddy-success .spark-a{left:-4px;top:4px;background:var(--cat-1)}
-.buddy-success .spark-b{right:-6px;top:0;background:var(--cat-2);animation-delay:.25s}
-.buddy-success .spark-c{right:2px;bottom:-4px;background:var(--cat-0);animation-delay:.35s}
-@keyframes ready-pop{from{opacity:0;transform:scale(.7)}to{opacity:1;transform:none}}
-@keyframes ready-spark{0%{opacity:0;transform:translateY(6px) scale(.6)}35%{opacity:1}100%{opacity:0;transform:translateY(-12px) scale(1)}}
 .output-panel h3{font-size:1.1rem;font-weight:700;font-family:var(--font-display)}
 /* keep Buddy and the message first; among the buttons, Download comes first and is the biggest */
 .output-panel>.success-icon{order:-3}
@@ -145,7 +136,6 @@ html.theme-fade :where(img,canvas,video,.large-thumb,.thumb-shell)::before{trans
 .output-panel .primary{order:-1;flex:2 1 220px;min-height:52px;font-size:1.05rem}
 .output-panel .secondary{flex:1 1 140px;background:transparent;border-color:var(--border);color:var(--muted);font-weight:600}
 .output-panel .secondary:hover:not(:disabled){color:var(--foreground);border-color:var(--border-strong)}
-@media (prefers-reduced-motion:reduce){.success-icon.buddy-success,.buddy-success .spark{animation:none!important}.buddy-success .spark{display:none}}
 
 /* ---- Reactions you can actually see: stars when it goes dark, sun rays when it goes light ---- */
 .bh-stars,.bh-rays{pointer-events:none}

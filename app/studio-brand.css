@@ -280,8 +280,6 @@ html.theme-fade,html.theme-fade *,html.theme-fade *::before,html.theme-fade *::a
 .camera-row button{display:inline-flex;align-items:center;gap:8px;min-height:48px;padding:0 22px}
 .camera-row small{color:var(--muted);font-size:.85rem}
 .buddy-state{display:block;width:96px;height:96px}
-.success-icon.buddy-success{width:56px;height:56px;background:none;border-radius:0;flex:none}
-.success-icon.buddy-success img{width:52px;height:52px}
 .error-panel .buddy-oops{flex:none;width:40px;height:40px}
 /* Static-page header on phones: logo + theme on row 1, links on row 2 */
 @media(max-width:767px){

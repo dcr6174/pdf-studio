@@ -71,13 +71,13 @@ npm run build:public
 npm run start
 ```
 
-`npm run build` is an alias for `build:public`. The build prepares runtime assets, regenerates synthetic tool fixtures, brand-option previews, social images and the sitemap, then builds with `vite.public.config.ts`. The Worker output is in `dist/server/`, including its generated `wrangler.json`. `start` runs that output with Wrangler; build first.
+`npm run build` is an alias for `build:public`. The build prepares runtime assets, regenerates synthetic tool fixtures, social images and the sitemap, then builds with `vite.public.config.ts`. The Worker output is in `dist/server/`, including its generated `wrangler.json`. `start` runs that output with Wrangler; build first.
 
 To regenerate individual public assets:
 
 ```sh
 npm run generate:test-fixtures
-npm run generate:brand-options
+npm run generate:cards
 npm run generate:site-assets
 ```
 
@@ -138,7 +138,7 @@ GitHub is connected to Cloudflare Builds with `main` as the production branch. A
 | `docs/` | Current operating guides and dated research/validation records |
 | `examples/`, `desktop/` | Retained examples and future desktop planning; not the public app entry |
 
-The Page Buddy v5 assets are in `public/brand/`. Follow [docs/BRAND-V5.md](docs/BRAND-V5.md) and keep license notices with fonts/assets.
+Follow the [brand and social preview guide](docs/BRAND.md) and keep license notices with fonts and assets.
 
 ## Known limits
 

@@ -1,3 +1,4 @@
+import {socialCard} from '@/lib/social-card';
 import {LabQuickGuide} from '@/components/lab-quick-guide';
 import {SpriteSheetStudio} from '@/components/sprite-sheet-studio';
 import {GIFFrameStudio} from '@/components/gif-frame-studio';
@@ -26,7 +27,7 @@ import {labMeta,fullTitle} from '@/lib/seo-meta';
 import {pageMeta} from '@/lib/page-meta';
 import '../../creative/creative.css';
 export function generateStaticParams(){return [...new Set([...labTools,...experiments,...utilityTools,...printableTools,...funTools,...imageTools].map(t=>t.slug))].map(slug=>({slug}));}
-export async function generateMetadata({params}:{params:Promise<{slug:string}>}){const {slug}=await params;const tool=[...labTools,...experiments,...utilityTools,...printableTools,...funTools,...imageTools].find(t=>t.slug===slug);if(!tool)return {};if(imageTools.some(t=>t.slug===slug)){const title=fullTitle(tool.title+' — free online'),description=tool.description,meta=pageMeta('/lab/'+slug,title,description),image={url:'/social/image-studio.png',width:1200,height:630,alt:tool.title+' in PDF Studio Lab'};return {...meta,title:{absolute:title},openGraph:{...meta.openGraph,images:[image]},twitter:{card:'summary_large_image',title,description,images:[image.url]}};}const m=labMeta[slug]??{title:tool.title+' — free online',description:tool.description};return {...pageMeta('/lab/'+slug,fullTitle(m.title),m.description),title:{absolute:fullTitle(m.title)}};}
+export async function generateMetadata({params}:{params:Promise<{slug:string}>}){const {slug}=await params;const tool=[...labTools,...experiments,...utilityTools,...printableTools,...funTools,...imageTools].find(t=>t.slug===slug);if(!tool)return {};if(imageTools.some(t=>t.slug===slug)){const title=fullTitle(tool.title+' — free online'),description=tool.description,meta=pageMeta('/lab/'+slug,title,description),image={url:socialCard('image-studio'),width:1200,height:630,alt:tool.title+' in PDF Studio Lab'};return {...meta,title:{absolute:title},openGraph:{...meta.openGraph,images:[image]},twitter:{card:'summary_large_image',title,description,images:[image.url]}};}const m=labMeta[slug]??{title:tool.title+' — free online',description:tool.description};return {...pageMeta('/lab/'+slug,fullTitle(m.title),m.description),title:{absolute:fullTitle(m.title)}};}
 export default async function CreativeTool({params}:{params:Promise<{slug:string}>}){
  const {slug}=await params;
  const content=<CreativeContent slug={slug}/>;

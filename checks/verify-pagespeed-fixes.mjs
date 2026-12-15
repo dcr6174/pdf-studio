@@ -11,6 +11,6 @@ for(const selector of [':root','[data-theme=dark]']){
  console.log(`${selector}: category text/count contrast ${ratio(color('foreground'),color('card')).toFixed(2)}:1; hover ${ratio(color('foreground'),color('soft')).toFixed(2)}:1; selected uses inverse colours.`);
 }
 assert.ok(css.includes('.home-toolbox .filters .count{font-size:.78rem;opacity:1;color:inherit}'));
-for(const file of ['app/page.tsx','components/site-header.tsx'])assert.ok(read(file).includes('src="/brand/pdf-studio-logo-v5.svg" alt="" width="22" height="22" loading="lazy"'));
-const svg=read('public/brand/pdf-studio-logo-v5.svg');assert.ok(!/<image|href=/i.test(svg));assert.ok(Buffer.byteLength(svg)<3000);
+assert.ok(read('components/site-header.tsx').includes('src="/brand/pdf-studio-mark-v11.svg" alt="" width={30} height={30} loading="lazy"'));
+const svg=read('public/brand/pdf-studio-mark-v11.svg');assert.ok(!/<image|href=/i.test(svg));assert.ok(Buffer.byteLength(svg)<3000);
 console.log('PASS: category contrast and small vector footer logo. These are source checks, not a new Lighthouse measurement.');

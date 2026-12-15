@@ -64,7 +64,7 @@ with sync_playwright() as pw:
         page.get_by_label('Discount (%)').fill('10')
         page.get_by_label('Amount paid').fill('100')
         expect(page.locator('.invoice-paper dl')).to_contain_text('INR 298.25')
-        page.locator('input[type=file]').first.set_input_files('public/brand/pdf-studio-logo-v2.png')
+        page.locator('input[type=file]').first.set_input_files('public/brand/app-512-v10.png')
         expect(page.get_by_role('button',name='Change logo')).to_be_enabled()
         page.get_by_role('button',name='Pine',exact=True).click()
         page.get_by_role('button',name='Duplicate item 2').click()

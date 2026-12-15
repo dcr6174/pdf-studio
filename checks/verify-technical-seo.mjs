@@ -1,3 +1,4 @@
+import {socialCard} from '../lib/social-card.ts';
 import assert from 'node:assert/strict';
 import {readFile} from 'node:fs/promises';
 import {resolve} from 'node:path';
@@ -82,7 +83,7 @@ assert(renderToStaticMarkup(createElement(seo.Link,{href:'https://example.org/to
 
 const descriptions=new Set(),titles=new Set();
 for(const page of seo.seoPages){
- const meta=seo.guideMeta(page.slug,page.title,page.intro,'/social/'+page.slug+'.png');
+ const meta=seo.guideMeta(page.slug,page.title,page.intro,socialCard(page.slug));
  assert.equal(meta.alternates.canonical,'/guides/'+page.slug);
  assert.equal(meta.openGraph.url,'https://pdf-studio.in/guides/'+page.slug);
  assert.equal(meta.twitter.title,meta.title.absolute);

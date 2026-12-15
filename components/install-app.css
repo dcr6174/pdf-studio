@@ -1,0 +1,28 @@
+.map-intro {display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
+.web-install {position:relative}
+.web-install-done,.web-install .source-top,.web-install .web-install-now {
+  display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:44px;
+  border-radius:12px;padding:0 16px;font-size:.9rem;font-weight:650;white-space:nowrap
+}
+.map-intro .web-install .source-top,.web-install .web-install-now {background:var(--primary);color:var(--primary-foreground,white);cursor:pointer}
+.web-install .install-button-label {display:inline}
+.web-install .web-install-notice {display:block;font-size:.8rem;line-height:1.35;margin-top:6px;max-width:16rem}
+.web-install .install-help.web-install-panel {position:absolute;z-index:70;right:0;top:calc(100% + 10px);box-sizing:border-box;
+  width:min(355px,calc(100vw - 40px));max-height:min(430px,62dvh);overflow:auto;overscroll-behavior:contain;
+  padding:14px 18px 18px;white-space:normal;line-height:1.45;font-size:.92rem;
+  border:1px solid var(--border);border-radius:18px;background:var(--card);color:var(--foreground);text-align:left;
+  box-shadow:0 12px 36px #15103320}
+.web-install .web-install-heading {display:flex;align-items:center;justify-content:space-between;gap:10px}
+.web-install .web-install-heading strong {font:700 1.1rem var(--font-display,sans-serif)}
+.web-install .web-install-heading button {width:44px;height:44px;display:grid;place-items:center;border-radius:12px;color:var(--foreground);cursor:pointer;margin-right:-8px}
+.web-install .web-install-heading button:hover {background:var(--soft)}
+.web-install .web-install-panel ol {list-style:decimal;margin:4px 0 12px;padding-left:20px}
+.web-install .web-install-panel li {margin:6px 0;padding-left:4px}
+.web-install .web-install-panel p {font-size:.8rem;line-height:1.5;margin:0;color:var(--muted)}
+.web-install .web-install-panel .web-install-now {width:100%;color:var(--primary-foreground,white)}
+.navigation-drawer .mobile-drawer-install .web-install .web-install-panel {inset:auto 0 calc(100% + 4px);width:100%;max-height:min(420px,57dvh)}
+@media(max-width:480px) {
+ .map-intro {position:relative}
+ .map-intro .web-install {position:static}
+ .map-intro .web-install .web-install-panel {width:100%}
+}

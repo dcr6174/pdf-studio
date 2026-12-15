@@ -8,13 +8,18 @@ const moduleURL=text=>'data:text/javascript;base64,'+Buffer.from(ts.transpileMod
 const toolsURL=moduleURL(fs.readFileSync('lib/tools.ts','utf8'));
 const legacyMetadataURL=moduleURL(fs.readFileSync('lib/legacy-metadata-paths.ts','utf8'));
 const retiredCatalogueURL=moduleURL(fs.readFileSync('lib/retired-catalogue.ts','utf8'));
+const {isRetiredPath}=await import(retiredCatalogueURL);
 const canonicalURL=moduleURL(fs.readFileSync('lib/canonical-routes.ts','utf8').replace("'./legacy-metadata-paths'",JSON.stringify(legacyMetadataURL))
  .replace("'./retired-catalogue'",JSON.stringify(retiredCatalogueURL)));
 const {seoPages}=await import(moduleURL(fs.readFileSync('lib/seo-tools.ts','utf8').replace("'./tools'",JSON.stringify(toolsURL)).replace("'./canonical-routes'",JSON.stringify(canonicalURL))));
 const articles=await loadArticles();
 const xml=new DOMParser().parseFromString(fs.readFileSync('public/sitemap.xml','utf8'),'application/xml');
 const urls=Array.from(xml.getElementsByTagName('loc')).map(n=>n.textContent);assert.equal(new Set(urls).size,urls.length);
-for(const page of seoPages){assert.ok(urls.includes('https://pdf-studio.in/tools/'+page.slug),page.slug);assert.ok(urls.includes('https://pdf-studio.in/guides/'+page.slug),'guide '+page.slug);}
+for(const page of seoPages)for(const section of ['tools','guides']){
+ const path='/'+section+'/'+page.slug;
+ assert.equal(urls.includes('https://pdf-studio.in'+path),!isRetiredPath(path),path);
+}
+for(const url of urls)assert(!isRetiredPath(new URL(url).pathname),url);
 assert.ok(urls.includes('https://pdf-studio.in/tools/add-text-and-images'));
 const blog=urls.filter(url=>url.startsWith('https://pdf-studio.in/blog/')).sort();assert.deepEqual(blog,articles.map(a=>'https://pdf-studio.in/blog/'+a.slug).sort());
-console.log(`PASS: ${urls.length} unique URLs, ${seoPages.length} tool/guide pairs, editor route and only registered published articles. Blog sources unchanged.`);
+console.log(`PASS: ${urls.length} unique URLs, ${seoPages.length} tool/guide pairs checked against publication status, editor route and only registered published articles. Blog sources unchanged.`);

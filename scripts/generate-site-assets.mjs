@@ -3,14 +3,14 @@ import {createHash} from 'node:crypto';
 import ts from 'typescript';
 import {canonicalSitemapEntries} from './canonical-sitemap.mjs';
 import {loadArticles} from './article-data.mjs';
-import {createCanvas,loadImage,GlobalFonts} from '@napi-rs/canvas';
+import {generateSocialCards} from './generate-social-cards.mjs';
 const root=new URL('../',import.meta.url);
 const source=await readFile(new URL('lib/tools.ts',root),'utf8');
 const asModule=text=>'data:text/javascript;base64,'+Buffer.from(ts.transpileModule(text,{compilerOptions:{module:ts.ModuleKind.ESNext,target:ts.ScriptTarget.ES2022}}).outputText).toString('base64');
 const toolsModule=asModule(source);
 const legacyMetadataModule=asModule(await readFile(new URL('lib/legacy-metadata-paths.ts',root),'utf8'));
-const retiredModule=asModule(await readFile(new URL('lib/retired-catalogue.ts',root),'utf8'));
 const canonicalSource=await readFile(new URL('lib/canonical-routes.ts',root),'utf8');
+const retiredModule=asModule(await readFile(new URL('lib/retired-catalogue.ts',root),'utf8'));
 const canonicalModule=asModule(canonicalSource.replace("'./legacy-metadata-paths'",JSON.stringify(legacyMetadataModule)).replace("'./retired-catalogue'",JSON.stringify(retiredModule)));
 const seoSource=await readFile(new URL('lib/seo-tools.ts',root),'utf8');
 const {tools}=await import(toolsModule);
@@ -19,6 +19,9 @@ const {isRetiredPath,retiredToolPaths}=await import(retiredModule);
 const {toolGuidance}=await import(asModule(await readFile(new URL('lib/tool-guidance.ts',root),'utf8')));
 const {seoPages}=await import(asModule(seoSource.replace("'./tools'",JSON.stringify(toolsModule)).replace("'./canonical-routes'",JSON.stringify(canonicalModule))));
 const {conversionGuides}=await import(asModule(await readFile(new URL('lib/conversion-guides.ts',root),'utf8')));
+const {socialCard}=await import(asModule(await readFile(new URL('lib/social-card.ts',root),'utf8')));
+await generateSocialCards({seoPages,conversionGuides,socialCard});
+if(process.argv.includes('--cards-only'))process.exit(0);
 const {searchGuidance}=await import(asModule(await readFile(new URL('lib/search-guidance.ts',root),'utf8')));
 const articles=await loadArticles();
 const {imageGuides}=await import(asModule(await readFile(new URL('lib/image-guides.ts',root),'utf8')));
@@ -129,38 +132,6 @@ const {fileTools}=await import(asModule(fileSource
  .replace("'./raster-b28-samples.ts'",JSON.stringify(rasterB28SamplesModule))));
 const {creativeTools}=await import(asModule((await readFile(new URL('lib/lab-studios.ts',root),'utf8')).replace('"./image-tools"',JSON.stringify(imageToolsModule))));
 const {comparisons}=await import(asModule(await readFile(new URL('lib/comparisons.ts',root),'utf8')));
-GlobalFonts.registerFromPath(new URL('public/fonts/NotoSans-Regular.ttf',root).pathname,'Studio Sans');
-// Share cards must show the mark that is live in the site header (mark-v11), not the retired v7 gradient P.
-const logo=await loadImage(new URL('public/brand/app-512-v10.png',root).pathname);
-await mkdir(new URL('public/social/',root),{recursive:true});
-const colors={'Pages':'#5B3DF5','Edit & sign':'#ac482c','Convert':'#116e60','Privacy':'#345caa','Images':'#116e60'};
-const wrap=(c,text,max)=>{const lines=[];let line='';for(const word of text.split(' ')){const next=line?line+' '+word:word;if(c.measureText(next).width>max&&line){lines.push(line);line=word;}else line=next;}if(line)lines.push(line);return lines;};
-const writeCard=async(page,draw)=>{const canvas=createCanvas(1200,630),c=canvas.getContext('2d');c.fillStyle='#f7f8fc';c.fillRect(0,0,1200,630);c.fillStyle=colors[page.group]??'#5B3DF5';c.fillRect(0,0,18,630);draw(c);await writeFile(new URL('public/social/'+page.slug+'.png',root),canvas.toBuffer('image/png'));};
-const drawPage=page=>c=>{
- c.drawImage(logo,68,62,72,72);c.fillStyle='#25243b';c.font='32px "Studio Sans"';c.fillText('PDF Studio',160,111);
- c.fillStyle=colors[page.group]??'#5B3DF5';c.font='24px "Studio Sans"';c.fillText(page.group+(page.group==='Export guide'?'':' · Free online'),72,202);
- c.fillStyle='#25243b';
- // Long tool titles must stay inside the two-line block above the description.
- let size=56,lines=wrap(c,(c.font=size+'px "Studio Sans"',page.title),1040);
- while(lines.length>2&&size>40){size-=4;lines=wrap(c,(c.font=size+'px "Studio Sans"',page.title),1040);}
- lines.forEach((line,i)=>c.fillText(line,72,288+i*74));
- c.font='25px "Studio Sans"';c.fillStyle='#55596d';
- wrap(c,page.intro,1020).slice(0,2).forEach((line,i)=>c.fillText(line,72,410+i*40));
- c.fillStyle='#5B3DF5';c.font='23px "Studio Sans"';c.fillText(page.footer??(page.group==='Export guide'?'Export instructions · Finish your PDF in the studio':'On-device documents · No added watermark'),72,557);
-};
-// The home card is also the default og:image for pages without their own artwork, so it carries the
-// site's positioning instead of a single tool's title. The PDF count comes from the live tool registry.
-const drawHome=c=>{
- c.drawImage(logo,72,56,92,92);c.fillStyle='#25243b';c.font='40px "Studio Sans"';c.fillText('PDF Studio',190,120);
- c.fillStyle='#5B3DF5';c.font='26px "Studio Sans"';c.fillText('FREE BROWSER TOOLS · NO SIGN-UP',72,224);
- c.fillStyle='#25243b';c.font='bold 80px "Studio Sans"';
- c.fillText(tools.length+' PDF tools',72,326);c.fillText('+ 1,000+ everyday tools',72,418);
- c.fillStyle='#4a4e60';c.font='32px "Studio Sans"';c.fillText('Everything runs in your browser. Nothing is uploaded.',72,492);
- c.fillStyle='#5B3DF5';c.font='24px "Studio Sans"';c.fillText('No account · No watermark · No install',72,566);
-};
-for(const page of [{slug:'home',group:'Pages'},...seoPages,...conversionGuides.map(g=>({...g,group:'Export guide'})),{slug:'image-studio',title:'Image tools in PDF Studio Lab',intro:'Resize, crop, compress, convert and remove backgrounds. Nothing is uploaded.',group:'Images',footer:'On-device images · No added watermark'}]){
- await writeCard(page,page.slug==='home'?drawHome:drawPage(page));
-}
 // Persist content fingerprints: a rebuild alone never advances lastmod.
 const stateURL=new URL('scripts/site-assets-state.json',root);let old={};try{old=JSON.parse(await readFile(stateURL,'utf8'));}catch{}
 const state={},today=new Date().toISOString().slice(0,10),base='https://pdf-studio.in';

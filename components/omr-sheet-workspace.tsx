@@ -1,6 +1,5 @@
 'use client';
 import {useState,useSyncExternalStore} from 'react';
-import {nativeSaveToDownloads} from '@/lib/app-bridge';
 import {buildOmr,exportOmrPdf,OMR_DEFAULT,OMR_PAPERS,OMR_SAMPLE,type OmrConfig} from '@/lib/omr-sheet';
 
 const subscribe=()=>()=>{};
@@ -26,7 +25,6 @@ export function OmrSheetWorkspace(){
       const data=await exportOmrPdf(sheet);
       const blob=new Blob([new Uint8Array(data)],{type:'application/pdf'});
       const filename='pdf-studio-omr-practice-sheet.pdf';
-      if(await nativeSaveToDownloads(blob,filename))return;
       const url=URL.createObjectURL(blob);
       const link=Object.assign(document.createElement('a'),{href:url,download:filename});
       link.click();

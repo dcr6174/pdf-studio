@@ -1,3 +1,4 @@
+import {socialCard} from '@/lib/social-card';
 import {creativeTools} from '@/lib/handwriting';
 import {HandwritingHelp} from '@/components/handwriting-help';
 import {canonicalToolRoutes} from '@/lib/canonical-routes';
@@ -20,7 +21,7 @@ import {articles} from '@/lib/articles';
 export function generateStaticParams(){return [...seoPages,...conversionGuides,...creativeTools.filter(c=>!seoPages.some(p=>p.slug===c.slug))].map(t=>({slug:t.slug}));}
 export async function generateMetadata({params}:{params:Promise<{slug:string}>}):Promise<Metadata>{
  const {slug}=await params, creative=creativeTools.find(c=>c.slug===slug);if(creative)return guideMeta(slug,creative.title,creative.description);const t=[...seoPages,...conversionGuides].find(t=>t.slug===slug);if(!t)return {};
- return guideMeta(t.slug,t.title,t.intro,'/social/'+t.slug+'.png');
+ return guideMeta(t.slug,t.title,t.intro,socialCard(t.slug));
 }
 export default async function ToolGuidePage({params}:{params:Promise<{slug:string}>}){
  const {slug}=await params;if(canonicalToolRoutes[slug])redirect('/guides/'+canonicalToolRoutes[slug]);const creative=creativeTools.find(c=>c.slug===slug);if(creative)return <div className="tool-guide-page"><SiteHeader/><main className="tool-instructions"><nav aria-label="Breadcrumb"><Link href="/guides">All guides</Link></nav><h1>{creative.title}: guide</h1><p>{creative.description}</p><HandwritingHelp mode={creative.slug}/><Link className="primary" href={(slug==='pdf-to-handwriting'?'/tools/':'/lab/')+slug}>Open {creative.title}</Link></main><SiteFooter/></div>;const conversion=conversionGuides.find(g=>g.slug===slug);if(conversion)return <ConversionGuide guide={conversion}/>;const t=seoPages.find(t=>t.slug===slug);if(!t)notFound();

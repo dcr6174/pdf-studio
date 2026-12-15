@@ -1,5 +1,4 @@
-"""Exercise a simulated Android bridge and report resource loads on the production build."""
-import base64
+"""Exercise mobile browser downloads and report resource loads on the production build."""
 import os
 from pathlib import Path
 import subprocess
@@ -22,10 +21,6 @@ with tempfile.TemporaryDirectory() as tmp, sync_playwright() as pw:
     requests, errors = [], []
     page.on('pageerror', lambda exc: errors.append(str(exc)))
     page.on('request', lambda req: requests.append((req.url, req.method)))
-    page.add_init_script("""window.saved = [];
-      window.Capacitor = { isNativePlatform: () => true, Plugins: {
-        NativeFiles: { saveToDownloads: async ({name, data}) => window.saved.push({name, data}) }
-      }};""")
     for index in range(2):
         requests.clear()
         start = time.monotonic()
@@ -50,17 +45,18 @@ with tempfile.TemporaryDirectory() as tmp, sync_playwright() as pw:
         ui.locator('.uc-done, .uc-error').first.wait_for(timeout=120000)
         assert not ui.locator('.uc-error').count(), ui.locator('.uc-row').inner_text()
         print("MP3 elapsed", round(time.monotonic()-start, 2), "s")
-        ui.locator('.uc-download').first.click()
-        ui.get_by_text("Saved to Downloads.", exact=True).wait_for()
-        assert page.evaluate("window.saved.length") == 1
-        saved = page.evaluate("window.saved[0]")
-        assert saved['name'].endswith('.mp3') and 'pdf-studio' in saved['name']
+        with page.expect_download() as event:
+            ui.locator('.uc-download').first.click()
+        download = event.value
+        assert download.suggested_filename.endswith('.mp3')
+        assert 'pdf-studio' in download.suggested_filename
         out = directory / 'received.mp3'
-        out.write_bytes(base64.b64decode(saved['data'], validate=True))
+        download.save_as(out)
+        assert download.failure() is None
         samples = subprocess.check_output(['ffmpeg', '-v', 'error', '-xerror', '-i', out, '-ac', '1',
                                            '-ar', '8000', '-f', 's16le', '-'])
         assert abs(len(samples)-32000) < 1000 and any(samples)
         assert all(marker not in url and method == "GET" for url, method in requests)
         assert not errors, errors
-        print("PASS native save test double", out.stat().st_size, "bytes")
+        print("PASS downloaded and decoded MP3", out.stat().st_size, "bytes")
     browser.close()

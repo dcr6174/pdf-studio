@@ -22,7 +22,7 @@ The additional paths use the family tests above. A successful HTTP response or l
 
 The built Worker returned HTTP 200 for all 3,254 sitemap URLs and three other pages. The other responses were 246 permanent redirects, one temporary redirect, 38 retired addresses and the restricted owner page. Every internal link target collected from the HTML resolved to a route or an existing build asset.
 
-The 16-template browser pass included 320, 360, 390, 430, 768, 844 landscape, 1024, 1280, 1440 and 1920 pixel widths. No page had horizontal overflow. The axe scan of ten representative pages at 390 and 1440 pixels returned no violations. These are emulated browser checks. The six-page text editing fixture passed at all ten sizes, including one simulated Android save.
+The 16-template browser pass included 320, 360, 390, 430, 768, 844 landscape, 1024, 1280, 1440 and 1920 pixel widths. No page had horizontal overflow. The axe scan of ten representative pages at 390 and 1440 pixels returned no violations. These are emulated browser checks. The six-page text editing fixture passed at all ten sizes.
 
 ## Reproduction
 

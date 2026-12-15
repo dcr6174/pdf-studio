@@ -1,6 +1,5 @@
 'use client';
 import {useState,useSyncExternalStore} from 'react';
-import {nativeSaveToDownloads} from '@/lib/app-bridge';
 import {buildSeatingPlan,seatingCsv,SAMPLE_IDS,SAMPLE_ROOMS,type Plan} from '@/lib/exam-seating';
 
 const subscribe=()=>()=>{};
@@ -17,7 +16,6 @@ export function ExamSeatingWorkspace(){
    try{
      const file=new Blob([seatingCsv(plan)],{type:'text/csv;charset=utf-8'});
      const name='pdf-studio-exam-seating.csv';
-     if(await nativeSaveToDownloads(file,name))return;
      const url=URL.createObjectURL(file);
      const link=Object.assign(document.createElement('a'),{href:url,download:name});
      link.click();

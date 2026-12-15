@@ -1,6 +1,5 @@
 'use client';
 import {useState,useSyncExternalStore} from 'react';
-import {nativeSaveToDownloads} from '@/lib/app-bridge';
 import {buildClassroom,classroomDefaults,exportClassroom,type ClassroomKind,type SheetOptions} from '@/lib/classroom-sheets';
 
 const subscribe=()=>()=>{};
@@ -25,7 +24,6 @@ export function ClassroomWorkspace({kind}:{kind:ClassroomKind}){
       const bytes=await exportClassroom(sheet,target);
       const file=new Blob([new Uint8Array(bytes)],{type:'application/pdf'});
       const filename='pdf-studio-'+kind+'-'+(target==='primary'?(kind==='rubric'?'rubric':'worksheet'):(kind==='dictation'?'reader':'answer-key'))+'.pdf';
-      if(await nativeSaveToDownloads(file,filename))return;
       const url=URL.createObjectURL(file);
       Object.assign(document.createElement('a'),{href:url,download:filename}).click();
       setTimeout(()=>URL.revokeObjectURL(url),60_000);

@@ -22,7 +22,6 @@ Select text to highlight, underline or comment. Use **Notes & bookmarks** to ren
 - Reading space also provides Rain, Waves and Fire sounds synthesized locally on demand. Audio stops on tab close and pauses when hidden. Time left uses the selected words per minute and approximate progress through readable text. Scans without text and text with few word separators can give incomplete estimates.
 - Under **Appearance**, System follows OS changes and Scheduled switches between Paper at 7 am and Dark at 7 pm in device time. Scheduled nights also apply the Night PDF filter. **Eye comfort** has independent Daylight, Evening and Bedtime presets.
 
-The Android shell’s default PDF reader destination is `/read`. The dedicated editing and signing actions still open their respective tools. The browser PWA does not register as a universal Android share target.
 
 ## Phase 2 reading and annotation tools
 

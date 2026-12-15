@@ -1,3 +1,4 @@
+import {socialCard} from '@/lib/social-card';
 import type { Metadata } from "next";
 import Link from "@/components/browser-link";
 import {SiteHeader,SiteFooter} from "@/components/site-header";
@@ -17,7 +18,7 @@ export const metadata: Metadata = {
     ...meta.openGraph,
     images: [
       {
-        url: "/social/image-studio.png",
+        url: socialCard("image-studio"),
         width: 1200,
         height: 630,
         alt: "Image Studio guides",
@@ -28,7 +29,7 @@ export const metadata: Metadata = {
     card: "summary_large_image",
     title,
     description,
-    images: ["/social/image-studio.png"],
+    images: [socialCard("image-studio")],
   },
 };
 export default function ImageGuideIndex() {

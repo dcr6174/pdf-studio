@@ -51,3 +51,6 @@
 
 /public/vendor/convert/
 /public/vendor/transcode-0.12.10/
+
+# Rendered for dev and production from the versioned share-card template.
+/public/social/

@@ -1,7 +1,6 @@
 'use client';
 
 import {useState, useSyncExternalStore} from 'react';
-import {nativeSaveToDownloads} from '@/lib/app-bridge';
 import {QR_MARGIN, qrPath} from '@/lib/qr-generate';
 import {
   exportQrLabelSheet, makeQrLabelSheet, qrLabelCaption, qrLabelLayouts,
@@ -34,7 +33,6 @@ export function QrLabelSheetWorkspace() {
       const data = await exportQrLabelSheet(sheet);
       const blob = new Blob([new Uint8Array(data)], {type: 'application/pdf'});
       const filename = 'pdf-studio-qr-labels.pdf';
-      if (await nativeSaveToDownloads(blob, filename)) return;
       const url = URL.createObjectURL(blob);
       const link = Object.assign(document.createElement('a'), {href: url, download: filename});
       link.click();

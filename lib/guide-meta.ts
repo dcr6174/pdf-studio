@@ -1,9 +1,10 @@
+import {socialCard} from './social-card';
 import type {Metadata} from 'next';
 import {pageMeta} from './page-meta';
 import {fullTitle} from './seo-meta';
 
 /** Instructions have a different search intent from the interactive tool. */
-export function guideMeta(slug:string,title:string,detail:string,imagePath='/social/home.png'):Metadata{
+export function guideMeta(slug:string,title:string,detail:string,imagePath=socialCard()):Metadata{
  const description=(title+': step-by-step instructions, settings and download checks. '+detail).replace(/\s+/g,' ').trim();
  const summary=description.length<=160?description:description.slice(0,157).replace(/\s+\S*$/,'')+'…';
  const heading=fullTitle(title+' guide');

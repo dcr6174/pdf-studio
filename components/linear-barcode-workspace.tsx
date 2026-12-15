@@ -1,6 +1,5 @@
 'use client';
 import {useState} from 'react';
-import {nativeSaveToDownloads} from '@/lib/app-bridge';
 import {formats,HEIGHT,linearBarcodePng,linearBarcodeSvg,makeBarcode,MODULES,type BarcodeFormat} from '@/lib/linear-barcode';
 
 export function LinearBarcodeWorkspace(){
@@ -19,7 +18,6 @@ export function LinearBarcodeWorkspace(){
   try{
    const blob=kind==='svg'?new Blob([linearBarcodeSvg(result)],{type:'image/svg+xml;charset=utf-8'}):await linearBarcodePng(result);
    const name='pdf-studio-'+format+'-barcode.'+kind;
-   if(await nativeSaveToDownloads(blob,name))return;
    const url=URL.createObjectURL(blob);
    Object.assign(document.createElement('a'),{href:url,download:name}).click();
    setTimeout(()=>URL.revokeObjectURL(url),60_000);

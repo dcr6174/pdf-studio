@@ -32,9 +32,9 @@ https://tooladda.online/chemistry-tools/molecular-structure-viewer.html		needs-r
 https://tooladda.online/chemistry-tools/periodic-table.html		needs-review
 https://tooladda.online/coin-flip.html		needs-review
 https://tooladda.online/compare-pdfs.html	/tools/compare-pdfs	slug-match-needs-review
-https://tooladda.online/cron-expression-generator.html	/utilities/cron-expression-preview	partially-matched-staged
+https://tooladda.online/cron-expression-generator.html		needs-review
 https://tooladda.online/css-to-tailwind.html		needs-review
-https://tooladda.online/css-tools/bento-grid-generator.html	/utilities/css-bento-grid	partially-matched-staged
+https://tooladda.online/css-tools/bento-grid-generator.html		needs-review
 https://tooladda.online/css-tools/css-flexbox-grid-playground.html		needs-review
 https://tooladda.online/css-tools/css-glassmorphism-ui-builder.html		needs-review
 https://tooladda.online/css-tools/css-neumorphic-element-designer.html		needs-review
@@ -48,7 +48,7 @@ https://tooladda.online/cyber-tools/id-card-sheet-generator.html		needs-review
 https://tooladda.online/cyber-tools/luxembourg-invoice-generator.html		needs-review
 https://tooladda.online/developer-tools/htaccess-generator.html		needs-review
 https://tooladda.online/developer-tools/json-formatter.html	/utilities/json-formatter	slug-match-needs-review
-https://tooladda.online/developer-tools/json-to-typescript.html	/utilities/json-to-typescript	partially-matched-live
+https://tooladda.online/developer-tools/json-to-typescript.html		needs-review
 https://tooladda.online/developer-tools/json-to-yaml.html		needs-review
 https://tooladda.online/developer-tools/markdown-live-previewer.html		needs-review
 https://tooladda.online/developer-tools/markdown-to-notion.html		needs-review
@@ -100,7 +100,7 @@ https://tooladda.online/minesweeper.html		needs-review
 https://tooladda.online/omr-sheet-generator.html	/utilities/omr-sheet-maker	partially-matched-live
 https://tooladda.online/online-notepad.html		needs-review
 https://tooladda.online/online-teleprompter.html	/utilities/local-teleprompter	partially-matched-live
-https://tooladda.online/paper-generator.html	/utilities/music-manuscript-pdf	partially-matched-live
+https://tooladda.online/paper-generator.html		needs-review
 https://tooladda.online/passport-photo-maker.html	/lab/passport-photo	partially-matched-live
 https://tooladda.online/password-generator.html	/utilities/password-generator	slug-match-needs-review
 https://tooladda.online/password-strength-checker.html		needs-review
@@ -198,7 +198,7 @@ https://toolsadda.com/confidence-interval-calculator		needs-review
 https://toolsadda.com/cpm-calculator		needs-review
 https://toolsadda.com/credit-card-generator		needs-review
 https://toolsadda.com/credit-card-validator		needs-review
-https://toolsadda.com/cron-expression-generator	/utilities/cron-expression-preview	partially-matched-staged
+https://toolsadda.com/cron-expression-generator		needs-review
 https://toolsadda.com/css-beautifier		needs-review
 https://toolsadda.com/css-minifier		needs-review
 https://toolsadda.com/csv-to-json	/utilities/csv-to-json	slug-match-needs-review
@@ -256,10 +256,10 @@ https://toolsadda.com/html-screenshot		needs-review
 https://toolsadda.com/html-to-markdown		needs-review
 https://toolsadda.com/html-to-pdf	/utilities/html-to-pdf	partially-matched-staged
 https://toolsadda.com/html-to-pdf-pro		needs-review
-https://toolsadda.com/html-to-text	/utilities/html-to-text	partially-matched-staged
+https://toolsadda.com/html-to-text		needs-review
 https://toolsadda.com/http-status-code-checker		needs-review
 https://toolsadda.com/ico-converter		needs-review
-https://toolsadda.com/ico-to-png	/utilities/ico-extract-png-frames	partially-matched-staged
+https://toolsadda.com/ico-to-png		needs-review
 https://toolsadda.com/illuminance-converter		needs-review
 https://toolsadda.com/image-color-picker	/lab/image-color-picker	slug-match-needs-review
 https://toolsadda.com/image-compressor	/lab/image-compressor	slug-match-needs-review
@@ -289,18 +289,18 @@ https://toolsadda.com/json-to-text		needs-review
 https://toolsadda.com/json-to-tsv		needs-review
 https://toolsadda.com/json-to-xml		needs-review
 https://toolsadda.com/json-to-yaml		needs-review
-https://toolsadda.com/json-validator	/utilities/json-validator	slug-match-needs-review
+https://toolsadda.com/json-validator		needs-review
 https://toolsadda.com/json-viewer		needs-review
 https://toolsadda.com/jwt-decoder	/utilities/jwt-decoder	slug-match-needs-review
 https://toolsadda.com/keyword-density-checker		needs-review
-https://toolsadda.com/keyword-permutation-generator	/utilities/keyword-phrase-mixer	partially-matched-live
+https://toolsadda.com/keyword-permutation-generator		needs-review
 https://toolsadda.com/keywords-suggestion-tool		needs-review
 https://toolsadda.com/length-converter		needs-review
 https://toolsadda.com/loan-calculator		needs-review
 https://toolsadda.com/lorem-ipsum-generator		needs-review
 https://toolsadda.com/lumpsum-calculator		needs-review
 https://toolsadda.com/margin-calculator		needs-review
-https://toolsadda.com/markdown-screenshot	/utilities/markdown-to-png	partially-matched-live
+https://toolsadda.com/markdown-screenshot		needs-review
 https://toolsadda.com/markdown-to-html		needs-review
 https://toolsadda.com/markdown-to-pdf	/tools/markdown-to-pdf	slug-match-needs-review
 https://toolsadda.com/md5-generator		needs-review
@@ -316,7 +316,7 @@ https://toolsadda.com/octal-to-binary	/utilities/octal-to-binary	slug-match-need
 https://toolsadda.com/octal-to-decimal	/utilities/octal-to-decimal	slug-match-needs-review
 https://toolsadda.com/octal-to-hex		needs-review
 https://toolsadda.com/octal-to-text		needs-review
-https://toolsadda.com/odt-to-pdf	/utilities/odt-text-to-pdf	partially-matched-live
+https://toolsadda.com/odt-to-pdf		needs-review
 https://toolsadda.com/office-to-pdf		needs-review
 https://toolsadda.com/og-image-checker		needs-review
 https://toolsadda.com/open-graph-checker		needs-review
@@ -354,7 +354,7 @@ https://toolsadda.com/read-pdf-metadata		needs-review
 https://toolsadda.com/readability-checker		needs-review
 https://toolsadda.com/redirect-checker		needs-review
 https://toolsadda.com/remove-duplicate-lines	/utilities/remove-duplicate-lines	slug-match-needs-review
-https://toolsadda.com/remove-line-breaks	/utilities/unwrap-prose-paragraphs	partially-matched-staged
+https://toolsadda.com/remove-line-breaks		needs-review
 https://toolsadda.com/report		needs-review
 https://toolsadda.com/rgb-to-hex	/utilities/rgb-to-hex	slug-match-needs-review
 https://toolsadda.com/robots-meta-tag-generator		needs-review
@@ -371,7 +371,7 @@ https://toolsadda.com/server-status-checker		needs-review
 https://toolsadda.com/sha256-generator		needs-review
 https://toolsadda.com/simple-image-resizer		needs-review
 https://toolsadda.com/sip-calculator	/utilities/sip-calculator	slug-match-needs-review
-https://toolsadda.com/social-sharing-link-generator	/utilities/share-composer-link-maker	partially-matched-staged
+https://toolsadda.com/social-sharing-link-generator		needs-review
 https://toolsadda.com/speed-converter		needs-review
 https://toolsadda.com/split-pdf	/tools/split-pdf	slug-match-needs-review
 https://toolsadda.com/sql-formatter		needs-review
@@ -426,8 +426,8 @@ https://toolsadda.com/what-is-my-user-agent		needs-review
 https://toolsadda.com/whois-domain-lookup		needs-review
 https://toolsadda.com/word-counter	/utilities/word-counter	slug-match-needs-review
 https://toolsadda.com/word-to-html		needs-review
-https://toolsadda.com/word-to-number-converter	/utilities/english-words-to-number	partially-matched-staged
-https://toolsadda.com/word-to-odt	/utilities/docx-to-editable-odt	partially-matched-staged
+https://toolsadda.com/word-to-number-converter		needs-review
+https://toolsadda.com/word-to-odt		needs-review
 https://toolsadda.com/word-to-pdf	/tools/word-to-pdf	slug-match-needs-review
 https://toolsadda.com/wordpress-theme-detector		needs-review
 https://toolsadda.com/xml-sitemap-generator	/utilities/xml-sitemap-generator	slug-match-needs-review
@@ -440,7 +440,7 @@ https://toolsadda.com/youtube-channel-search		needs-review
 https://toolsadda.com/youtube-channel-statistics		needs-review
 https://toolsadda.com/youtube-description-extractor		needs-review
 https://toolsadda.com/youtube-description-generator		needs-review
-https://toolsadda.com/youtube-embed-code-generator	/utilities/youtube-embed-snippet	partially-matched-staged
+https://toolsadda.com/youtube-embed-code-generator		needs-review
 https://toolsadda.com/youtube-hashtag-extractor		needs-review
 https://toolsadda.com/youtube-hashtag-generator		needs-review
 https://toolsadda.com/youtube-money-calculator		needs-review

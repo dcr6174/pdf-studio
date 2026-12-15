@@ -1,3 +1,4 @@
+import {socialCard} from '@/lib/social-card';
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { imageGuides } from "@/lib/image-guides";
@@ -19,7 +20,7 @@ export async function generateMetadata({
     desc = (g.description + " Free and private, in your browser.").length <= 160 ? g.description + " Free and private, in your browser." : g.description,
     meta = pageMeta("/lab/guides/" + slug, title, desc),
     image = {
-      url: "/social/image-studio.png",
+      url: socialCard("image-studio"),
       width: 1200,
       height: 630,
       alt: "Image Studio practical guides",

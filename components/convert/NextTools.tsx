@@ -1,6 +1,5 @@
 import { ExternalLink, Plus, RotateCcw } from 'lucide-react';
 import { activateHandoff, putHandoff } from '@/lib/file-handoff';
-import { isNativeApp } from '@/lib/app-bridge';
 import { isSource, limits, type Format } from '@/lib/convert/formats';
 import type { Result } from '@/lib/convert/engine';
 import { readerExtensions } from '@/lib/reading/formats';
@@ -16,21 +15,19 @@ function toolsFor(format: Format) {
 }
 
 export async function openConverterFile(file: File, path: string, notify: (message: string) => void, mime = file.type) {
-  const native = isNativeApp();
-  const tab = native ? window : window.open('about:blank', '_blank');
+  const tab = window.open('about:blank', '_blank');
   if (!tab) {
     notify('Allow a new tab to open this tool. Your files are still in the converter.');
     return;
   }
   try {
-    if (!native) tab.opener = null;
+    tab.opener = null;
     const ticket = await putHandoff(file, path, mime);
     if (tab.closed) return;
     activateHandoff(ticket, tab.sessionStorage);
-    if (native) tab.location.assign(path);
-    else tab.location.replace(path);
+    tab.location.replace(path);
   } catch {
-    if (!native) tab.close();
+    tab.close();
     notify('Local transfer unavailable. Open the file again in the next tool.');
   }
 }

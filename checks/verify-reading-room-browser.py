@@ -1,5 +1,4 @@
 """Run with Python Playwright and Chromium. Pass a server origin, or start npm run dev."""
-import base64
 import json
 import os
 import sys
@@ -228,7 +227,7 @@ def run(browser):
 
 
 
-def touch_and_open_with(browser):
+def touch_reader(browser):
     context = browser.new_context(has_touch=True, viewport={"width": 390, "height": 840})
     page = context.new_page()
     page.set_default_timeout(60000)
@@ -268,29 +267,13 @@ def touch_and_open_with(browser):
     expect(page.locator(".rr-location")).to_have_text("3 of 120")
     context.close()
 
-    # Model a one-shot PDF from the Capacitor plugin without needing a physical phone.
-    context = browser.new_context()
-    encoded = base64.b64encode((fixtures / "reader.pdf").read_bytes()).decode()
-    context.add_init_script("""let claimed = false
-        window.Capacitor = {isNativePlatform: () => true, Plugins: {NativeFiles: {
-          getPendingOpen: async () => {
-            if (claimed) return {}
-            claimed = true
-            return {hasFile:true, name:'incoming.pdf', dest:'reader', data:""" +
-        json.dumps(encoded) + "}}}}}")
-    page = context.new_page()
-    page.goto(origin + "/tools/pdf-reader", wait_until="domcontentloaded", timeout=90000)
-    expect(page.locator(".rr-location")).to_have_text("1 of 120")
-    assert urlsplit(page.url).path == "/read"
-    assert page.evaluate("sessionStorage.getItem('pdf-studio.handoff')") is None
-    context.close()
 
 with sync_playwright() as pw:
     browser = pw.chromium.launch(executable_path=os.getenv("CHROMIUM_PATH"),
                                  args=["--no-sandbox", "--disable-gpu", "--disable-dev-shm-usage"])
     try:
         run(browser)
-        touch_and_open_with(browser)
+        touch_reader(browser)
     finally:
         browser.close()
 print("PASS: Reader, reflow, history, previews, split view, gestures, handoff, playback, exports and privacy.")
