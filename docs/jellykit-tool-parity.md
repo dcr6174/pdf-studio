@@ -95,6 +95,18 @@ scope differences. Neither status means `verified-live` against the reference.
   exports a PNG or ZIP with CSS/JSON positions. Other input/animation options
   have not been verified against the reference.
 
+## PDF Inspector image color declarations
+
+[JellyKit’s reference](https://jellykit.site/tools/pdf-color-space/) describes
+image color spaces and annotation types. PDF Studio already had annotation and
+image-dimension reports. The additional **Image color spaces** check in
+[PDF Inspector](https://pdf-studio.in/tools/pdf-inspector) is staged, not counted
+as a new tool. It shows stored RGB, CMYK and gray declarations plus supported
+calibrated, indexed, ICC-component and spot declarations. It distinguishes
+absent declarations and unresolved spaces rather than guessing. Classic
+unlocked PDF ≤8 MiB only; no pixels, inline images, ICC payload or printed
+color is inspected.
+
 ## Existing PDF workflows to test
 
 December 10 audit: the TSV now maps 19 reference jobs to existing PDF Studio

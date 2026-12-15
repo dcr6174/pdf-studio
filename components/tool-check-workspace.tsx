@@ -9,24 +9,28 @@ const formatBytes=(bytes:number)=>bytes<1024?bytes+' bytes':bytes<1048576?(bytes
 
 /**
  * One file in, one report out, in the same two cards as the standalone PDF tools.
- * Every check on these pages needs no setting, so the card carries no fields.
+ * Checks are setting-free. The JSON checker also accepts pasted source.
  */
 export function ToolCheckWorkspace({slug,accept,dropTitle,dropNote,action='Run check'}:{slug:string;accept:string;dropTitle:string;dropNote:string;action?:string}){
  const tool=getFileTool(slug);
  const input=useRef<HTMLInputElement>(null);
+ const jsonPaste=slug==='json-file-check';
+ const [pastedJson,setPastedJson]=useState('');
  const [file,setFile]=useState<File|null>(null),[result,setResult]=useState<FileResult|null>(null),[busy,setBusy]=useState(false),[error,setError]=useState(''),[drag,setDrag]=useState(false),[copied,setCopied]=useState(false);
  if(!tool)return null;
  const spec=tool;
  function pick(next:File|null){
   setError('');setResult(null);setCopied(false);
   if(!next)return;
+  if(jsonPaste)setPastedJson('');
   if(next.size>spec.maxBytes){setError('Choose a file up to '+formatBytes(spec.maxBytes)+'.');return;}
   setFile(next);
  }
- async function run(){
-  if(!file)return;
+ async function run(next:File|null=file){
+  if(!next||busy)return;
   setBusy(true);setError('');
-  try{setResult(await runFileTool(slug,[file],{}));}
+  if(jsonPaste){setResult(null);setCopied(false);}
+  try{setResult(await runFileTool(slug,[next],{}));}
   catch(failure){setError(failure instanceof Error&&failure.message?failure.message:'This file could not be checked.');}
   finally{setBusy(false);}
  }
@@ -47,6 +51,7 @@ export function ToolCheckWorkspace({slug,accept,dropTitle,dropNote,action='Run c
  }
  function drop(event:DragEvent<HTMLButtonElement>){
   event.preventDefault();setDrag(false);
+  if(jsonPaste&&busy)return;
   const next=event.dataTransfer.files?.[0];
   if(next)pick(next);
  }
@@ -54,14 +59,22 @@ export function ToolCheckWorkspace({slug,accept,dropTitle,dropNote,action='Run c
   <input ref={input} type="file" accept={accept} aria-label={dropTitle} hidden onChange={event=>{const next=event.currentTarget.files?.[0]??null;event.currentTarget.value='';pick(next);}}/>
   {!file
    ?<>
-    <button type="button" className={'dropzone tool-drop np-drop'+(drag?' is-drag':'')} onClick={()=>input.current?.click()} onDragOver={event=>{event.preventDefault();setDrag(true);}} onDragLeave={()=>setDrag(false)} onDrop={drop}>
+    <button type="button" className={'dropzone tool-drop np-drop'+(drag?' is-drag':'')} disabled={jsonPaste&&busy} onClick={()=>input.current?.click()} onDragOver={event=>{event.preventDefault();setDrag(true);}} onDragLeave={()=>setDrag(false)} onDrop={drop}>
      <StudioGlyph id={slug} size={76}/>
      <h2>{dropTitle}</h2>
      <p>Drag and drop here, or choose from your device.</p>
      <span className="primary"><Upload size={19} aria-hidden="true"/>Choose file</span>
      <small>{dropNote}</small>
     </button>
-    <p className="check-sample-row"><button type="button" className="secondary" onClick={pickSample}>Try sample</button></p>
+    <p className="check-sample-row"><button type="button" className="secondary" disabled={jsonPaste&&busy} onClick={pickSample}>Try sample</button></p>
+    {jsonPaste&&<details className="np-card check-paste">
+     <summary>Or paste JSON or JSON Lines</summary>
+     <label htmlFor="json-check-paste">JSON or JSON Lines source</label>
+     <textarea id="json-check-paste" aria-describedby="json-check-paste-note" rows={5} spellCheck={false} autoComplete="off" maxLength={spec.maxBytes} disabled={busy} value={pastedJson} onChange={event=>{setPastedJson(event.currentTarget.value);setResult(null);setError('');setCopied(false);}}/>
+     <p id="json-check-paste-note" className="check-note">Up to 256 KiB of UTF-8 text. Pasted data stays on this device.</p>
+     <button type="button" className="secondary" disabled={busy||!pastedJson.trim()} onClick={()=>void run(new File([pastedJson],'Pasted data.json',{type:'application/json'}))}>{busy?'Checking…':'Check pasted data'}</button>
+    </details>}
+    {jsonPaste&&error&&<p className="native-error np-error" role="alert">{error}</p>}
    </>
    :<section className="np-card" aria-label="Your file">
     <div className="check-file-row">

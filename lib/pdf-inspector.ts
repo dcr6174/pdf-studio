@@ -13,7 +13,7 @@ export type InspectorGroup='Structure'|'Print'|'Links'|'Forms'|'Text';
 export type InspectorSection={key:string;group:InspectorGroup;label:string;report?:unknown;error?:string};
 export type ReadingOrderSummary={pages:number;reviewed:number;treeMissing:number;inverted:number;unlinked:number;detail:{page:number;inversion:boolean;unlinked:number}[]};
 
-type ResourceKind='tabOrder'|'printPresets'|'presentationTiming'|'fonts'|'sizes'|'labels'|'layers'|'intents'|'attachments'|'artwork'|'widgets'|'thumbnails'|'imageDimensions'|'markupGeometry'|'initialView'|'transparencyGroups'|'linkActionTypes';
+type ResourceKind='tabOrder'|'printPresets'|'presentationTiming'|'fonts'|'sizes'|'labels'|'layers'|'intents'|'attachments'|'artwork'|'widgets'|'thumbnails'|'imageDimensions'|'imageColorSpaces'|'markupGeometry'|'initialView'|'transparencyGroups'|'linkActionTypes';
 
 const resourceSections:[ResourceKind,string,InspectorGroup][]=[
  ['labels','Page labels and numbering','Structure'],
@@ -29,11 +29,14 @@ const resourceSections:[ResourceKind,string,InspectorGroup][]=[
  ['tabOrder','Tab order','Structure'],
  ['printPresets','Print presets','Print'],
  ['intents','Output intent','Print'],
+ ['imageColorSpaces','Image color spaces','Print'],
  ['linkActionTypes','Link action types','Links'],
  ['attachments','Attachment locations','Links'],
  ['widgets','Widget appearances','Forms'],
  ['presentationTiming','Presentation timing','Print'],
 ];
+
+export const PDF_INSPECTOR_CHECK_COUNT=resourceSections.length+4;
 
 const fail=(error:unknown,fallback:string)=>error instanceof Error&&error.message?error.message:fallback;
 
@@ -68,10 +71,10 @@ async function readOrder(file:File,cap=25):Promise<{summary:ReadingOrderSummary|
 
 export async function inspectPdf(file:File,onStep?:(done:number,total:number)=>void){
  const sections:InspectorSection[]=[];
- const total=resourceSections.length+4;
+ const total=PDF_INSPECTOR_CHECK_COUNT;
  let done=0;
  const step=()=>{done++;onStep?.(done,total);};
- // One message, one read and one parse of the file for all seventeen audits.
+ // One message, one read and one parse of the file for all stored-resource audits.
  try{
   const {results,errors}=await readPdfResourceAudits({kinds:resourceSections.map(([kind])=>kind),file});
   for(const [kind,label,group] of resourceSections){

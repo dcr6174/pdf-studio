@@ -104,7 +104,7 @@ export const toolCheckPages:Record<string,CheckPageCopy>={
   heading:'Check a JSON or JSON Lines file',
   intro:'One upload reports the properties that need no setting: repeated keys inside an object, one JSON record per line, keys with leading or trailing whitespace, field presence and types across an array of objects, and plain integers outside the safe range.',
   steps:[
-   'Choose the .json or .jsonl file, or run the sample.',
+   'Choose a JSON or JSON Lines file, paste the source, or try the sample.',
    'Run the check. A single document and a line-delimited file each get the checks that apply to them.',
    'Copy the report, or download the JSON for a diff.'
   ],
@@ -171,20 +171,21 @@ export const toolCheckPages:Record<string,CheckPageCopy>={
   title:'PDF Inspector',
   subtitle:'What a PDF declares, before you send it.',
   heading:'Check a PDF’s stored properties',
-  intro:'One upload runs every stored-property check at once and groups the report as Structure, Print, Links, Forms and Text: page labels, initial view, layers, transparency groups, fonts, image sizes, markup geometry, print boxes, output intent, link actions, attachments, form widgets and searchable text.',
+  intro:'One upload runs every stored-property check at once and groups the report as Structure, Print, Links, Forms and Text: page labels, initial view, layers, transparency groups, fonts, image sizes, markup geometry, print boxes, image color spaces, output intent, link actions, attachments, form widgets and searchable text.',
   steps:[
    'Choose the PDF, up to the limit shown on the card.',
    'The checks run in one pass on this device and report as they finish.',
    'Download the JSON report when an accessibility or print review needs the numbers.'
   ],
   detail:'Each check reports what the file declares, never page text, annotation contents or attachment bytes. The report does not certify accessibility, print output or safety.',
-  checks:'Structure covers labels, view state, layers and transparency. Print covers boxes and output intent. Links and Forms cover actions and widgets. Text covers searchable text and reading order on the first 25 pages.',
+  checks:'Structure covers labels, view state, layers and transparency. Print covers boxes, declared image color spaces and output intent. Links and Forms cover actions and widgets. Text covers searchable text and reading order on the first 25 pages.',
   related:[
    {href:'/tools/pdf-reading-order-review',title:'PDF reading order review',description:'Review a page’s reading order against its tag tree.'},
    {href:'/utilities/pdf-form-structure-compare',title:'PDF form structure compare',description:'Compare the form structure of two PDFs.'},
    {href:'/guides',title:'PDF guides',description:'Worked examples for the properties this report covers.'}
   ],
   faq:[
+   ['Can this tell me how the PDF will print?','No. The image color-space report lists stored declarations, such as RGB or CMYK, including images that might not be drawn. It does not decode profiles or predict print color. The resource checks require an unlocked classic PDF up to 8 MiB.'],
    ['Does it certify accessibility?','No. It reports declared structure. A conformance claim needs a full audit.'],
    ['Why only the first 25 pages for reading order?','That is the review limit for a quick pass. The dedicated review page covers any page in detail.']
   ]
@@ -220,7 +221,7 @@ export const checkWorkspaceProps:Record<string,{accept:string;dropTitle:string;d
  'excel-file-check':{accept:'.xlsx',dropTitle:'Choose your workbook',dropNote:'XLSX · Stays on your device'},
  'powerpoint-file-check':{accept:'.pptx',dropTitle:'Choose your presentation',dropNote:'PPTX · Stays on your device'},
  'csv-inspector':{accept:'.csv,text/csv',dropTitle:'Choose your CSV',dropNote:'CSV · Stays on your device'},
- 'json-file-check':{accept:'.json,.jsonl,application/json',dropTitle:'Choose your JSON file',dropNote:'JSON or JSON Lines · Stays on your device'},
+ 'json-file-check':{accept:'.json,.jsonl,.ndjson,.txt,application/json,application/x-ndjson,text/plain',dropTitle:'Choose your JSON file',dropNote:'JSON or JSON Lines · Stays on your device'},
  'image-file-check':{accept:'.png,.jpg,.jpeg,image/png,image/jpeg',dropTitle:'Choose your image',dropNote:'PNG or JPEG · Stays on your device'},
  'srt-file-check':{accept:'.srt',dropTitle:'Choose your subtitles',dropNote:'SRT · Stays on your device'}
 };

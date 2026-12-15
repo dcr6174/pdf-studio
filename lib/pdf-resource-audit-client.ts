@@ -1,5 +1,5 @@
 import resourceWorkerUrl from './pdf-resource-audit.worker.ts?worker&url';
-import type {inspectPdfEncodedSizes,inspectPdfFontResources,inspectPdfViewerLabels,inspectPdfLayerDefaults,inspectPdfOutputIntents,inspectPdfAttachmentLocations,inspectPdfArtworkBounds,inspectPdfWidgetAppearances,inspectPdfPageThumbnails,inspectPdfPageImageDimensions,inspectPdfTextMarkupGeometry,inspectPdfInitialView,inspectPdfPageTransparencyGroups,inspectPdfLinkActionTypes,inspectPdfTabOrder,inspectPdfPrintPresets,inspectPdfPresentationTiming} from './pdf-resource-audits';
+import type {inspectPdfEncodedSizes,inspectPdfFontResources,inspectPdfViewerLabels,inspectPdfLayerDefaults,inspectPdfOutputIntents,inspectPdfAttachmentLocations,inspectPdfArtworkBounds,inspectPdfWidgetAppearances,inspectPdfPageThumbnails,inspectPdfPageImageDimensions,inspectPdfImageColorSpaces,inspectPdfTextMarkupGeometry,inspectPdfInitialView,inspectPdfPageTransparencyGroups,inspectPdfLinkActionTypes,inspectPdfTabOrder,inspectPdfPrintPresets,inspectPdfPresentationTiming} from './pdf-resource-audits';
 
 type Reports={
  tabOrder:ReturnType<typeof inspectPdfTabOrder>;
@@ -15,6 +15,7 @@ type Reports={
  widgets:ReturnType<typeof inspectPdfWidgetAppearances>;
  thumbnails:ReturnType<typeof inspectPdfPageThumbnails>;
  imageDimensions:ReturnType<typeof inspectPdfPageImageDimensions>;
+ imageColorSpaces:ReturnType<typeof inspectPdfImageColorSpaces>;
  markupGeometry:ReturnType<typeof inspectPdfTextMarkupGeometry>;
  initialView:ReturnType<typeof inspectPdfInitialView>;
  transparencyGroups:ReturnType<typeof inspectPdfPageTransparencyGroups>;

@@ -32,3 +32,4 @@ const newer=await PDFDocument.create();newer.addPage();
 const awaitedDocument=await newer.save({useObjectStreams:true});
 assert.throws(()=>fonts(awaitedDocument),/Cross-reference streams/);
 console.log("PASS: two PDF resource tools, four independently generated guide fixtures, exact shared/embedded bytes, privacy and malformed/scope checks.");
+await import('./verify-pdf-image-color-spaces.mjs');

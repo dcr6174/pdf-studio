@@ -607,6 +607,118 @@ export function inspectPdfPageImageDimensions(bytes:Uint8Array){
  }
  return {pageCount:pages.length,uniqueImageResources:images.size,images:[...images.values()],scope:'Direct page image XObject declarations, including inherited page resources. No names, drawn placements, DPI, pixels, inline images or nested form images. A resource may be declared but not drawn.'};
 }
+type ImageSpace='Device RGB'|'Device CMYK'|'Device gray'|'Calibrated RGB'|'Calibrated gray'|'Lab'|'ICC profile'|'Indexed palette'|'Spot color'|'DeviceN'|'Image mask'|'Not declared'|'Unresolved';
+type ColorDeclaration={space:ImageSpace;components:number|null;baseSpace?:ImageSpace};
+type ImageColorRow={resource:number;pages:number[];declarations:(ColorDeclaration&{pages:number[]})[]};
+export type PdfImageColorReport={pageCount:number;uniqueImageResources:number;counts:{space:ImageSpace;resources:number}[];images:ImageColorRow[];scope:string};
+const imageDeviceSpaces:Readonly<Record<string,ColorDeclaration>>={
+ DeviceRGB:{space:'Device RGB',components:3},
+ DeviceCMYK:{space:'Device CMYK',components:4},
+ DeviceGray:{space:'Device gray',components:1},
+};
+const unresolvedColor=():ColorDeclaration=>({space:'Unresolved',components:null});
+
+/** Reads bounded PDF image declarations without decoding pixels, streams or profiles. */
+export function inspectPdfImageColorSpaces(bytes:Uint8Array):PdfImageColorReport{
+ const book=readIndexed(bytes),pages=reviewPages(book);
+ const images=new Map<PDFRef,{resource:number;pages:Set<number>;declarations:Map<string,ColorDeclaration&{pages:number[]}>}>();
+ const soft=(o:PDFObject|undefined)=>o instanceof PDFRef?book.byRef.get(o)?.object:o;
+ const number=(o:PDFObject|undefined)=>{const v=soft(o);return v instanceof PDFNumber?v.asNumber():NaN;};
+ const intBetween=(n:number,min:number,max:number)=>Number.isInteger(n)&&n>=min&&n<=max;
+ let references=0;
+
+ function classify(raw:PDFObject|undefined,aliases:PDFDict|undefined,depth=0):ColorDeclaration{
+  if(depth>10)return unresolvedColor();
+  if(raw===undefined||raw===PDFNull)return {space:'Not declared',components:null};
+  const value=soft(raw);
+  if(value instanceof PDFName){
+   const name=value.decodeText();
+   if(Object.hasOwn(imageDeviceSpaces,name))return imageDeviceSpaces[name];
+   const next=aliases?.get(value);
+   return next===undefined?unresolvedColor():classify(next,aliases,depth+1);
+  }
+  if(!(value instanceof PDFArray)||value.size()<2)return unresolvedColor();
+  const kind=named(soft(value.get(0))),argument=value.get(1);
+  const params=soft(argument);
+  switch(kind){
+   case 'CalRGB':
+   case 'CalGray':
+   case 'Lab':
+    if(value.size()!==2||!(params instanceof PDFDict))return unresolvedColor();
+    if(kind==='CalRGB')return {space:'Calibrated RGB',components:3};
+    if(kind==='CalGray')return {space:'Calibrated gray',components:1};
+    return {space:'Lab',components:3};
+   case 'ICCBased':{
+    if(value.size()!==2||!(argument instanceof PDFRef)||book.byRef.get(argument)?.stream===undefined||!(params instanceof PDFDict))return unresolvedColor();
+    const n=number(params.get(key('N')));
+    return [1,3,4].includes(n)?{space:'ICC profile',components:n}:unresolvedColor();
+   }
+   case 'Indexed':{
+    if(value.size()!==4||!intBetween(number(value.get(2)),0,255))return unresolvedColor();
+    const tableRef=value.get(3),table=soft(tableRef);
+    if(!(table instanceof PDFString)&&!(table instanceof PDFHexString)&&!(tableRef instanceof PDFRef&&book.byRef.get(tableRef)?.stream!==undefined))return unresolvedColor();
+    const base=classify(argument,aliases,depth+1).space;
+    return base==='Unresolved'||base==='Not declared'||base==='Indexed palette'||base==='Spot color'||base==='DeviceN'?unresolvedColor():{space:'Indexed palette',components:1,baseSpace:base};
+   }
+   case 'Separation':
+    return value.size()===4&&params instanceof PDFName?{space:'Spot color',components:1}:unresolvedColor();
+   case 'DeviceN':{
+    if((value.size()!==4&&value.size()!==5)||!(params instanceof PDFArray)||!intBetween(params.size(),1,32))return unresolvedColor();
+    return params.asArray().every(part=>soft(part) instanceof PDFName)?{space:'DeviceN',components:params.size()}:unresolvedColor();
+   }
+   default:return unresolvedColor();
+  }
+ }
+
+ function walk(resources:PDFObject|undefined,page:number,seen:Set<PDFDict>,depth:number){
+  if(resources===undefined||resources===PDFNull)return;
+  const dict=soft(resources);
+  if(!(dict instanceof PDFDict))throw rootError('image color resources');
+  if(depth>20)throw Error('Image color resources are nested more than 20 levels deep.');
+  if(seen.has(dict))return;
+  seen.add(dict);
+  const rawAliases=soft(dict.get(key('ColorSpace'))),aliases=rawAliases instanceof PDFDict?rawAliases:undefined;
+  const rawObjects=dict.get(key('XObject')),objects=soft(rawObjects);
+  if(rawObjects===undefined||rawObjects===PDFNull)return;
+  if(!(objects instanceof PDFDict))throw rootError('image color XObject dictionary');
+  for(const [,ref] of objects.entries()){
+   if(++references>12000)throw Error('Use at most 12,000 image and form resource references.');
+   const entry=ref instanceof PDFRef?book.byRef.get(ref):undefined;
+   if(!(ref instanceof PDFRef)||!entry||!(entry.object instanceof PDFDict)||entry.stream===undefined)throw rootError('image color XObject stream');
+   const subtype=named(soft(entry.object.get(key('Subtype'))));
+   if(subtype==='Form'){
+    const inner=entry.object.get(key('Resources'));
+    if(inner!==undefined&&inner!==PDFNull)walk(inner,page,seen,depth+1);
+    continue;
+   }
+   if(subtype!=='Image')continue;
+   let row=images.get(ref);
+   if(!row){
+    if(images.size>=500)throw Error('Use at most 500 distinct image resources for color inspection.');
+    row={resource:images.size+1,pages:new Set(),declarations:new Map()};
+    images.set(ref,row);
+   }
+   row.pages.add(page);
+   const mask=soft(entry.object.get(key('ImageMask')));
+   const declaration:ColorDeclaration=mask===PDFBool.True?{space:'Image mask',components:null}:classify(entry.object.get(key('ColorSpace')),aliases);
+   const id=JSON.stringify(declaration);
+   let variant=row.declarations.get(id);
+   if(!variant){variant={...declaration,pages:[]};row.declarations.set(id,variant);}
+   if(variant.pages.at(-1)!==page)variant.pages.push(page);
+  }
+ }
+
+ pages.forEach(({resources},i)=>walk(resources,i+1,new Set(),0));
+ const counts=new Map<ImageSpace,number>();
+ const rows=[...images.values()].map(({resource,pages,declarations})=>{
+  const variants=[...declarations.values()];
+  for(const space of new Set(variants.map(item=>item.space)))counts.set(space,(counts.get(space)??0)+1);
+  return {resource,pages:[...pages],declarations:variants};
+ });
+ return {pageCount:pages.length,uniqueImageResources:rows.length,counts:[...counts].map(([space,resources])=>({space,resources})),images:rows,
+  scope:'Stored image declarations in page resources and nested forms with explicit resources. One image may have different declarations on different pages. Does not decode pixels or ICC profiles, check output intents, evaluate default substitutions, inspect inline images or predict printed color. Declared images may never be drawn. Classic PDF up to 8 MiB.'};
+}
+
 export function inspectPdfTextMarkupGeometry(bytes:Uint8Array){
  const book=readIndexed(bytes),pages=reviewPages(book),annotations=reviewPageAnnotations(book,pages);
  const kinds=['Highlight','Underline','StrikeOut','Squiggly'];
