@@ -50,22 +50,6 @@ function near(a:string,b:string){
  }
  return true;
 }
-function nearTwo(a:string,b:string){
- if(near(a,b))return true;
- if(Math.abs(a.length-b.length)>2)return false;
- let edits=0;
- const rows=b.length+1;
- let prev=Array.from({length:rows},(_,i)=>i),cur=new Array<number>(rows);
- for(let i=1;i<=a.length;i++){
-  cur[0]=i;
-  for(let j=1;j<=b.length;j++){
-   cur[j]=Math.min(prev[j]+1,cur[j-1]+1,prev[j-1]+(a[i-1]===b[j-1]?0:1));
-  }
-  const swap=prev;prev=cur;cur=swap;
- }
- edits=prev[b.length];
- return edits<=2;
-}
 function scoreText(title:string,note:string,query:string){
  const tokens=query.split(' ').filter(Boolean);
  const words=normalize(title+' '+note).split(' ').filter(Boolean);
@@ -76,7 +60,6 @@ function scoreText(title:string,note:string,query:string){
    if(word===token){best=12;break;}
    if(token.length>=2&&word.startsWith(token))best=Math.max(best,7);
    else if(token.length>=4&&near(token,word))best=Math.max(best,4);
-   else if(token.length>=7&&nearTwo(token,word))best=Math.max(best,2);
   }
   if(best){matched++;total+=best;}
  }
