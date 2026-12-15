@@ -9,7 +9,7 @@ import {articles} from '@/lib/articles';
 import './mockup.css';
 
 type Item = {title: string; href: string; note: string};
-type Section = {id: string; label: string; icon: typeof FileStack; items: Item[]; words: string[]};
+type Section = {id: string; label: string; icon: typeof FileStack; items: Item[]; words: string[][]};
 
 const text = (value: unknown) => (typeof value === 'string' ? value : '');
 const pdf = (id: string) => pdfEntries.find(item => item.pdfId === id)?.href ?? '/convert';
@@ -32,11 +32,11 @@ const guideItems: Item[] = (seoPages as unknown as Record<string, unknown>[]).ma
 }).filter(item => item.title && item.href !== '/');
 
 const sections: Section[] = [
-  {id: 'tools', label: 'Tools', icon: FileStack, items: homeTools.map(tool => ({title: tool.title, href: tool.href, note: tool.description}))},
+  {id: 'tools', label: 'Tools', icon: FileStack, items: homeTools.map(tool => ({title: tool.title, href: tool.href, note: tool.description ?? ''}))},
   {id: 'guides', label: 'Guides', icon: BookOpen, items: guideItems},
-  {id: 'blog', label: 'Blog', icon: Newspaper, items: articles.map(article => ({title: article.title, href: '/blog/' + article.slug, note: article.summary}))},
+  {id: 'blog', label: 'Blog', icon: Newspaper, items: articles.map(article => ({title: article.title, href: '/blog/' + article.slug, note: article.summary ?? ''}))},
   {id: 'formats', label: 'Formats', icon: FileType2, items: formats},
-  {id: 'utilities', label: 'Utilities', icon: Wrench, items: everydayTools.map(utility => ({title: utility.title, href: '/utilities/' + utility.slug, note: utility.description}))},
+  {id: 'utilities', label: 'Utilities', icon: Wrench, items: everydayTools.map(utility => ({title: utility.title, href: '/utilities/' + utility.slug, note: utility.description ?? ''}))},
 ].map(section => ({
   ...section,
   words: section.items.map(item => normalize(item.title + ' ' + item.note).split(' ').filter(Boolean)),
