@@ -1,8 +1,6 @@
 export const groups = ['All tools','Pages','Edit & sign','Convert','Privacy','My files'];
 export type Tool = {id:string;name:string;description:string;group:string;icon:string;note?:string};
 export const tools:Tool[] = [
-['heic-to-jpg','HEIC to JPG','Turn iPhone HEIC and HEIF photos into JPG files that open anywhere.','Convert','image','Decodes HEIC in the browser; camera rotation is applied and each file reports its own result.'],
-['heic-to-pdf','HEIC to PDF','iPhone HEIC photos into one PDF, on A4, Letter or their own size.','Convert','image','One page per photo, full resolution inside the margins. Pages are photographs, so text is not selectable.'],
 ['pdf-to-handwriting','PDF to handwriting','Turn selectable PDF text into handwritten-style notes.','Convert','pen','Extracts and reflows selectable text onto new paper. Images, tables and original layout are not preserved. Scans need OCR first.'],
 ['workflow','PDF Workflow Automation','Run a reviewed sequence and download one result.','Pages','layers','Choose a preset or arrange supported steps in your own sequence. Originals remain in the workspace.'],
 ['split-chapters','Split by chapters','Split at supported top-level bookmark destinations.','Pages','scissors','Requires usable outline entries. Inspect resulting chapter boundaries.'],
