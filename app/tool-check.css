@@ -1,0 +1,5 @@
+/* The check pages sit inside the utilities collection layout, whose .content rule is
+   wider than the standalone tool page. Pin the column so the hero, the dropzone and
+   the cards line up with /tools/merge-pdf at every width. */
+.np-shell main.content.np-main{max-width:820px;margin-inline:auto;padding:24px 16px 48px}
+@media(max-width:640px){.np-shell main.content.np-main{padding:16px 12px 40px}}

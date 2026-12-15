@@ -3,6 +3,7 @@ import {StudioGlyph} from '@/components/studio-glyph';
 import Link from '@/components/browser-link';
 import {SiteHeader,SiteFooter} from '@/components/site-header';
 import '@/app/pdf-tool-page.css';
+import '@/app/tool-check.css';
 
 export type CheckRelated={href:string;title:string;description:string};
 export type CheckPageCopy={
