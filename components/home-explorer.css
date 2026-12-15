@@ -145,10 +145,10 @@ html body .studio-shell.home-shell > .content {width:100%;max-width:none;margin:
 .desk-star {position:absolute;right:8px;top:9px;display:grid;place-items:center;border-radius:50%;width:44px;height:44px;color:var(--muted-2);border:0;background:none}
 .desk-star svg {width:19px;height:19px;stroke-width:1.8}
 .desk-star[aria-pressed=true] svg {color:#dc8903;fill:#ffcb44}
-.desk-cards[data-view=list] {grid-template-columns:1fr;gap:9px}
-.desk-cards[data-view=list] .desk-card>a {display:grid;grid-template-columns:auto minmax(150px,30%) 1fr;align-items:center;gap:18px;padding:14px 66px 14px 18px}
-.desk-cards[data-view=list] h3 {margin:0}
-.desk-cards[data-view=list] .desk-star {top:calc(50% - 22px)}
+.desk-cards[data-view=list],html[data-desk-layout=list] .desk-cards {grid-template-columns:1fr;gap:9px}
+.desk-cards[data-view=list] .desk-card>a,html[data-desk-layout=list] .desk-cards .desk-card>a {display:grid;grid-template-columns:auto minmax(150px,30%) 1fr;align-items:center;gap:18px;padding:14px 66px 14px 18px}
+.desk-cards[data-view=list] h3,html[data-desk-layout=list] .desk-cards h3 {margin:0}
+.desk-cards[data-view=list] .desk-star,html[data-desk-layout=list] .desk-cards .desk-star {top:calc(50% - 22px)}
 .desk-more {display:flex;margin:22px auto 0;min-height:46px}
 .desk-empty {text-align:center;padding:38px 0;color:var(--desk-muted)}
 .desk-empty svg {margin:auto}
@@ -226,9 +226,9 @@ html body .studio-shell.home-shell > .content {width:100%;max-width:none;margin:
   .desk-star svg {width:17px;height:17px}
   .home-shell .desk-card h3 {font-size:1.04rem;margin:10px 0 3px}
   .home-shell .desk-card p,.conversion-copy small {font-size:.875rem;line-height:1.42}
-  .desk-cards[data-view=list] .desk-card>a {grid-template-columns:auto 1fr;gap:2px 12px;padding:14px 42px 14px 12px}
-  .desk-cards[data-view=list] .studio-glyph {grid-row:span 2}
-  .home-shell .desk-cards[data-view=list] h3 {margin:0}
+  .desk-cards[data-view=list] .desk-card>a,html[data-desk-layout=list] .desk-cards .desk-card>a {grid-template-columns:auto 1fr;gap:2px 12px;padding:14px 42px 14px 12px}
+  .desk-cards[data-view=list] .studio-glyph,html[data-desk-layout=list] .desk-cards .studio-glyph {grid-row:span 2}
+  .home-shell .desk-cards[data-view=list] h3,html[data-desk-layout=list] .home-shell .desk-cards h3 {margin:0}
   .desk-converters,.desk-more-tools {padding-top:30px}
   .conversion-intro>svg {display:none}
   .format-picks {gap:5px}

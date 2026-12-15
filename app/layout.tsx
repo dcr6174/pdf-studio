@@ -7,6 +7,7 @@ import {HandoffInjector} from '@/components/handoff-injector';
 import {CONTACT_EMAIL} from '@/lib/contact';
 import {themeBootstrapScript} from '@/lib/theme-policy';
 import {startupGuardScript} from '@/lib/startup-guard';
+import {deskLayoutScript} from '@/lib/desk-layout';
 import {StartupReady} from '@/components/startup-ready';
 import {ServiceWorkerRegister} from '@/components/sw-register';
 import {SiteAd} from '@/components/site-ad';
@@ -75,7 +76,7 @@ export default function RootLayout({
 }>) {
   return (
     <html lang="en" suppressHydrationWarning>
-      <head><script id="studio-install" dangerouslySetInnerHTML={{__html:installBootstrap}}/><Script id="gtm-datalayer" strategy="beforeInteractive">{`window.dataLayer = window.dataLayer || []; function gtag(){dataLayer.push(arguments);} gtag('js', new Date());`}</Script><Script id="gtm-loader" strategy="beforeInteractive">{tagManagerLoader}</Script><meta name="pdf-studio-release" content="audit-revamp-20261007"/><script dangerouslySetInnerHTML={{__html:themeBootstrapScript}}/><script dangerouslySetInnerHTML={{__html:startupGuardScript}}/><link rel="preload" href="/fonts/Outfit-Bold-subset.woff" as="font" type="font/woff" crossOrigin="anonymous"/></head>
+      <head><script id="studio-install" dangerouslySetInnerHTML={{__html:installBootstrap}}/><Script id="gtm-datalayer" strategy="beforeInteractive">{`window.dataLayer = window.dataLayer || []; function gtag(){dataLayer.push(arguments);} gtag('js', new Date());`}</Script><Script id="gtm-loader" strategy="beforeInteractive">{tagManagerLoader}</Script><meta name="pdf-studio-release" content="audit-revamp-20261007"/><script dangerouslySetInnerHTML={{__html:themeBootstrapScript}}/><script dangerouslySetInnerHTML={{__html:deskLayoutScript}}/><script dangerouslySetInnerHTML={{__html:startupGuardScript}}/><link rel="preload" href="/fonts/Outfit-Bold-subset.woff" as="font" type="font/woff" crossOrigin="anonymous"/></head>
       <body className="antialiased"><noscript><iframe src="https://www.googletagmanager.com/ns.html?id=GTM-MF7Z82MD" height="0" width="0" style={{display:"none",visibility:"hidden"}} title="Google Tag Manager"/></noscript><noscript><p style={{margin:0,padding:"12px 16px",background:"#17142E",color:"#fff",font:"15px/1.5 system-ui,sans-serif"}}>PDF Studio needs JavaScript to open and edit files. Please turn it on for this site.</p></noscript><StartupReady/><ServiceWorkerRegister/><ButtonFeedback/><ResponsiveViewport/><script type="application/ld+json" dangerouslySetInnerHTML={{__html:JSON.stringify({"@context":"https://schema.org","@graph":[{"@type":"WebSite","@id":"https://pdf-studio.in/#website",name:"PDF Studio",url:"https://pdf-studio.in/",description:homeMetadata.description,inLanguage:"en",publisher:{"@id":"https://pdf-studio.in/#organization"}},{"@type":"Organization","@id":"https://pdf-studio.in/#organization",name:"PDF Studio",url:"https://pdf-studio.in/",logo:"https://pdf-studio.in/brand/app-512-v10.png",email:CONTACT_EMAIL,contactPoint:{"@type":"ContactPoint",contactType:"customer support",email:CONTACT_EMAIL}}]})}}/>{children}<HandoffInjector/><SiteAd/><SiteCoffeeNudge/><Script id="clarity-loader" strategy="afterInteractive">{clarityLoader}</Script></body>
     </html>
   );
