@@ -1,10 +1,11 @@
 'use client';
 import '@/app/tool-search.css';
 import {useRef,useState} from 'react';
+import {useRouter} from 'next/navigation';
 import {Search,FileText} from 'lucide-react';
 import {Dialog,DialogContent,DialogTitle,DialogDescription} from '@/components/ui/dialog';
 import {searchToolsDetailed} from '@/lib/tool-search';
-import {homeTools,pdfEntries} from '@/lib/home-catalog';
+import {pdfHref as toolHref,pdfEntries} from '@/lib/home-catalog';
 import {categoryCards} from '@/lib/home-categories';
 import {everydayTools} from '@/lib/everyday-tools';
 import {seoPages} from '@/lib/seo-tools';
@@ -72,8 +73,7 @@ function search(query:string):Hit[]{
  const tokens=q.split(' ').filter(Boolean);
  const hits:Hit[]=[];
  for(const tool of searchToolsDetailed(query).tools.slice(0,30)){
-  const entry=homeTools.find(item=>item.pdfId===tool.id)??homeTools.find(item=>item.title===tool.name);
-  if(entry)hits.push({key:'tool-'+tool.id,title:tool.name,note:tool.description,href:entry.href,kind:'Tool',id:tool.id,score:40});
+  hits.push({key:'tool-'+tool.id,title:tool.name,note:tool.description,href:toolHref(tool),kind:'Tool',id:tool.id,score:40});
  }
  for(const [kind,list] of extras){
   for(const entry of list){
@@ -90,10 +90,11 @@ export function ToolSearchDialog({open,onOpenChange,onSelect}:{open:boolean;onOp
  const [query,setQuery]=useState(''),[active,setActive]=useState(0);
  const previousFocus=useRef<HTMLElement|null>(null);
  const input=useRef<HTMLInputElement>(null),rows=useRef<(HTMLButtonElement|null)[]>([]);
+ const router=useRouter();
  const results=search(query);
  const searching=query.trim().length>0;
  const counts=['Tool','Category','Guide','Blog','Format'].map(kind=>({kind,count:results.filter(hit=>hit.kind===kind).length})).filter(entry=>entry.count>0);
- const choose=(hit:Hit)=>{if(hit.kind==='Tool'&&hit.id){onSelect(hit.id);onOpenChange(false);return;}onOpenChange(false);window.location.href=hit.href;};
+ const choose=(hit:Hit)=>{onOpenChange(false);if(hit.kind==='Tool'&&hit.id){onSelect(hit.id);return;}router.push(hit.href);};
  return <Dialog open={open} onOpenChange={onOpenChange}><DialogContent viewportPositioned className="tool-search-panel" style={{position:'fixed',top:'max(12px, 8dvh)',left:0,right:0,bottom:'auto',marginInline:'auto',transform:'none',translate:'none',width:'min(660px, calc(100vw - 24px))',maxWidth:'660px',maxHeight:'min(720px, 84dvh)'}} onCloseAutoFocus={e=>{e.preventDefault();if(previousFocus.current?.isConnected)previousFocus.current.focus();}} onOpenAutoFocus={e=>{e.preventDefault();previousFocus.current=document.activeElement as HTMLElement;setQuery('');setActive(0);input.current?.focus();}}>
  <DialogTitle className="sr-only">Search the whole site</DialogTitle><DialogDescription className="sr-only">Tools, categories, formats, guides and articles in one list. Arrow keys select; Enter opens.</DialogDescription>
  <div className="tool-search-input"><Search size={23} aria-hidden="true"/><input ref={input} value={query} placeholder="Search tools, categories, formats, guides and articles…" aria-label="Search the whole site" role="combobox" aria-autocomplete="list" aria-expanded={true} aria-controls="tool-search-results" aria-activedescendant={results[active]?results[active].key:undefined} autoComplete="off" spellCheck={false} onChange={e=>{setQuery(e.target.value);setActive(0);}} onKeyDown={e=>{if(e.nativeEvent.isComposing)return;if(['ArrowDown','ArrowUp'].includes(e.key)&&results.length){e.preventDefault();const next=(active+(e.key==='ArrowDown'?1:-1)+results.length)%results.length;setActive(next);rows.current[next]?.scrollIntoView({block:'nearest'});}if(e.key==='Enter'&&results[active]){e.preventDefault();choose(results[active]);}}}/><kbd className="tool-search-esc">Esc</kbd></div>
