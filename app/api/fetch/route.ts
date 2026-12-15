@@ -74,7 +74,7 @@ export async function GET(request:Request){
   let response:Response|undefined;
   for(let hop=0;hop<=MAX_REDIRECTS;hop+=1){
     try{
-      response=await fetch(url.toString(),{method:'GET',redirect:'manual',signal:AbortSignal.timeout(TIMEOUT_MS),headers:{Accept:'*/*','User-Agent':'pdf-studio.in link import'}});
+      response=await fetch(url.toString(),{method:'GET',redirect:'manual',signal:AbortSignal.timeout(TIMEOUT_MS),headers:{Accept:'*/*','Accept-Language':'en','User-Agent':'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36'}});
     }catch{return refuse('That host did not answer in time. Download the file and open it from your device.',504);}
     if(response.status>=300&&response.status<400){
       const next=checked(response.headers.get('location'));
@@ -84,7 +84,8 @@ export async function GET(request:Request){
     }
     break;
   }
-  if(!response||response.status<200||response.status>=300)return refuse('That link did not return a file.',502);
+  if(!response)return refuse('That link did not answer.',502);
+  if(response.status<200||response.status>=300)return refuse('That host refused the request ('+response.status+'). Download the file and open it from your device.',502);
 
   const length=Number(response.headers.get('content-length'));
   if(Number.isFinite(length)&&length>LIMIT)return refuse('That file is larger than 50 MB.',413);
