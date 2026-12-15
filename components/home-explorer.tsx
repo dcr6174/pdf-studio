@@ -197,8 +197,7 @@ export function HomeExplorer({onNavigate}: {onNavigate: (id: string) => void}) {
           view === 'favorites' ? 'Star a tool to keep it here.' : 'PDF tools you open will appear here.'}</p><button onClick={() => selectView('featured')}>Explore popular tools</button></div>}
         {items.length > limit && <button className="desk-more" type="button" onClick={() => setLimit(limit + 24)}>Show more tools <ChevronDown size={16}/></button>}
       </section>
-      {!searching && <HomeCategories onSelect={id => selectView(id as View)}/>}
-      {!searching && view !== 'favorites' && (
+      {!searching && view !== 'favorites' && savedTools.length > 0 && (
         <section className="desk-favourites" aria-labelledby="desk-fav-title">
           <div className="desk-fav-heading">
             <Star size={24} aria-hidden="true"/><h2 id="desk-fav-title">Favourite tools</h2>
@@ -213,9 +212,10 @@ export function HomeExplorer({onNavigate}: {onNavigate: (id: string) => void}) {
                 <span>{tool.title}</span>
               </a>
             ))}
-          </div> : <p>Star a tool to keep it here on this device.</p>}
+          </div>}
         </section>
       )}
+      {!searching && <HomeCategories onSelect={id => selectView(id as View)}/>}
       {!searching && <DocumentConverters onOpen={follow}/>}
 
 

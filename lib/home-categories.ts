@@ -8,11 +8,17 @@ export type CategoryArt =
 
 export type CategoryCard = {
   id: Collection;
+  hue: number;
   label: string;
   href: string;
   count: number;
   featured: HomeTool;
   art: CategoryArt;
+};
+
+/* One hue per family, taken from the tool-icon palette so the band and the grid agree. */
+const hues: Record<Collection, number> = {
+  pdf: 260, image: 148, utilities: 24, planning: 228, media: 327, creative: 282, archives: 193, business: 355,
 };
 
 const arts: Record<Collection, CategoryArt> = {
@@ -68,5 +74,5 @@ export const categoryCards: CategoryCard[] = (Object.keys(collections) as Collec
   const pool = toolsInType(id);
   const featured = showpieceFor(id, pool);
   if (!featured) return [];
-  return [{id, label: collections[id].label, href: collections[id].href, count: pool.length, featured, art: arts[id]}];
+  return [{id, hue: hues[id], label: collections[id].label, href: collections[id].href, count: pool.length, featured, art: arts[id]}];
 });
