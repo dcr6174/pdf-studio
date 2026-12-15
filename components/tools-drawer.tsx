@@ -2,7 +2,7 @@
 import { InstallApp } from '@/components/install-app';
 import Link from '@/components/browser-link';
 import {CollectionContext} from './collection-context';
-import { useContext, lazy, Suspense, useEffect, useState, useSyncExternalStore } from 'react';
+import { useContext, lazy, Suspense, useEffect, useState, useSyncExternalStore, type Ref } from 'react';
 import {
   LayoutGrid,
   Menu,
@@ -62,7 +62,8 @@ export function ToolsDrawer({
   onResume,
   onRestoreDraft,
   onOpenSaved,
-}: { onSelect?: (id: string) => void; disabled?: boolean } & NavigationHistory) {
+  triggerRef,
+}: { triggerRef?: Ref<HTMLButtonElement>; onSelect?: (id: string) => void; disabled?: boolean } & NavigationHistory) {
   const [open, setOpen] = useState(false),
     [query, setQuery] = useState('');
   const collection=useContext(CollectionContext);
@@ -106,15 +107,16 @@ export function ToolsDrawer({
     <Dialog modal={true} open={open} onOpenChange={(value) => (value ? setOpen(true) : close())}>
       <DialogTrigger asChild>
         <button
+          ref={triggerRef}
           className="navigation-drawer-trigger"
           aria-label={open ? 'Close studio navigation' : 'Open studio navigation'}
-          title={collection?'Search tools, favourites and files':undefined}
+          title="Browse and search all tools"
           aria-expanded={open}
           aria-controls="studio-sitemap"
         >
-          {collection?<Search size={20} aria-hidden="true"/>:<Menu size={21} />}
+          <Menu size={21} aria-hidden="true" />
           <span className="drawer-trigger-label">
-            {collection?<><Search size={17} aria-hidden="true"/>Search tools</>:<><LayoutGrid size={17} aria-hidden="true" />All tools</>}
+            <LayoutGrid size={17} aria-hidden="true" />All tools
           </span>
         </button>
       </DialogTrigger>

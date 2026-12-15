@@ -9,3 +9,11 @@
 @media(max-width:900px){.guide-cards,.guides-popular-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.guides-resources{grid-template-columns:1fr}}
 @media(max-width:600px){.guides-main{padding:32px 16px 40px}.guides-hero{margin-bottom:32px}.guide-cards,.guides-popular-grid{grid-template-columns:1fr}.guide-card{padding:16px}.guide-filters{gap:6px}.guide-filters button{padding:10px 13px}.guides-popular{margin-bottom:36px}}
 @media(prefers-reduced-motion:reduce){.guide-card{transition:none}}
+
+html body .guides-main>.guides-hero{padding:clamp(18px,2.2vw,30px) clamp(16px,3vw,40px);margin-bottom:20px}
+.guides-main>.guides-hero>p{margin-inline:auto}
+.guide-directory-title{display:flex;align-items:center;flex-wrap:wrap;gap:6px 10px}
+.guide-directory-count{display:inline-flex;align-items:center;min-height:26px;padding-inline:9px;background:var(--soft);color:var(--muted);border-radius:999px;font-size:.8rem;font-weight:650;white-space:nowrap}
+.guide-directory .guide-filters{margin-bottom:16px}
+.guides-page .guides-main{padding-top:clamp(20px,2.5vw,34px)}
+.guide-directory-title>h2{margin:0}

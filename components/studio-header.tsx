@@ -1,7 +1,7 @@
 'use client';
 import {CollectionContext} from './collection-context';
 import {WorkspaceStar} from './workspace-star';
-import {useContext,useEffect,useState} from 'react';
+import {useContext,useEffect,useRef,useState} from 'react';
 import {Search,Coffee} from 'lucide-react';
 import Link from '@/components/browser-link';
 import Image from '@/components/browser-image';
@@ -15,6 +15,7 @@ import './studio-header.css';
 import {ToolsDrawer,type NavigationHistory} from '@/components/tools-drawer';
 export function StudioHeader({onNavigate,disabled=false,owner=false,onFindTool,history}:{onNavigate?:(id:string)=>void;disabled?:boolean;shelf?:boolean;owner?:boolean;onFindTool?:()=>void;history?:NavigationHistory}){
  const collection=useContext(CollectionContext);
+ const directoryTrigger=useRef<HTMLButtonElement>(null);
  const [path,setPath]=useState('');
  useEffect(()=>{const sync=()=>setPath(location.pathname);sync();window.addEventListener('popstate',sync);return()=>window.removeEventListener('popstate',sync);},[]);
  const [authenticatedOwner,setAuthenticatedOwner]=useState(owner);
@@ -24,11 +25,11 @@ export function StudioHeader({onNavigate,disabled=false,owner=false,onFindTool,h
  return <header className="studio-header studio-shared">
    <div className="studio-brand-row">
      <div className="studio-wordmark"><Link aria-label="PDF Studio home" aria-current={onFindTool?'page':undefined} href="/" onClick={home}>{wordmark}</Link></div>
-     <span className="studio-directory-control"><ToolsDrawer onSelect={onNavigate} disabled={disabled} {...history}/></span>
+     <span className="studio-directory-control"><ToolsDrawer triggerRef={directoryTrigger} onSelect={onNavigate} disabled={disabled} {...history}/></span>
      <div className="header-end">
        {authenticatedOwner&&<Link className="owner-header-link" href="/analytics">Owner</Link>}
        <InstallApp header/>
-       {onFindTool&&<button type="button" className="home-find-tool" aria-label="Find a tool" title="Find a tool (Ctrl / ⌘ K)" onClick={onFindTool}><Search size={20} aria-hidden="true"/></button>}
+       <button type="button" className="home-find-tool" aria-label="Find a tool" title="Find a tool (Ctrl / ⌘ K)" disabled={disabled} onClick={onFindTool??(()=>directoryTrigger.current?.click())}><Search size={20} aria-hidden="true"/></button>
        {collection?.tool&&<WorkspaceStar tool={collection.tool}/>}
        <AccentPicker/><ThemeToggle/>
        <a className="studio-coffee" href={COFFEE_URL} target="_blank" rel="noopener noreferrer"

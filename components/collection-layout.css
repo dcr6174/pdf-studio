@@ -19,9 +19,6 @@
   background:var(--card);color:var(--foreground);border:1px solid var(--border);
 }
 .collection-layout .workspace-star:is(:hover,[aria-pressed=true]){background:var(--ws-tint);color:var(--primary);border-color:var(--ws-line)}
-.collection-layout .studio-directory-control .drawer-trigger-label {
-  background:var(--soft);border-radius:12px;padding:0 14px;min-height:42px;gap:10px;
-}
 .navigation-drawer .drawer-quick-links a[aria-current]{background:var(--blue-soft);color:var(--primary)}
 .collection-layout .site-footer{margin-top:clamp(24px,4vw,56px)}
 .collection-layout .site-footer .footer-columns a{min-height:36px}
