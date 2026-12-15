@@ -40,7 +40,7 @@ export const officeInspectionGuides=[
   "interpretation": "The report counts the formula anchor at B1 once, not every covered cell. Unhide Calculations in a spreadsheet editor if you need to inspect the array or its outputs."
  },
  {
-  "tool": "docx-revision-audit",
+  "tool": "word-file-check",
   "slug": "spot-unaccepted-word-edits-before-sharing",
   "title": "Spot an unaccepted insertion and deletion before sharing a Word file",
   "sampleAsset": "/samples/office-shipment-revisions-v1.docx",
@@ -50,7 +50,7 @@ export const officeInspectionGuides=[
   "interpretation": "Two markers appear in the first body block. Open the original in Word and use Review → Track Changes to accept or reject them. Rejecting or accepting is not done by this audit."
  },
  {
-  "tool": "docx-revision-audit",
+  "tool": "word-file-check",
   "slug": "check-for-format-only-word-revisions",
   "title": "Check whether a Word draft still stores a tracked formatting change",
   "sampleAsset": "/samples/office-agenda-properties-v1.docx",

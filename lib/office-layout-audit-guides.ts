@@ -40,7 +40,7 @@ export const officeLayoutAuditGuides=[
     "interpretation": "The visible Summary has no merged ranges. Template hides a three-row, four-column block. Audit hidden layout sheets before reusing the workbook template."
   },
   {
-    "tool": "docx-bookmark-map",
+    "tool": "word-file-check",
     "slug": "find-where-a-word-review-bookmark-spans-two-paragraphs",
     "title": "Find where a Word review bookmark spans two paragraphs",
     "sampleAsset": "/samples/b09-find-where-a-word-review-bookmark-spans-two-paragraphs.docx",
@@ -50,7 +50,7 @@ export const officeLayoutAuditGuides=[
     "interpretation": "JumpIntro is confined to one block, while ReviewNotes spans two. Use Word to inspect or edit the selection; the report has no page numbers or document text."
   },
   {
-    "tool": "docx-bookmark-map",
+    "tool": "word-file-check",
     "slug": "audit-an-unclosed-bookmark-in-a-word-template",
     "title": "Audit an unclosed bookmark in a Word template",
     "sampleAsset": "/samples/b09-audit-an-unclosed-bookmark-in-a-word-template.docx",

@@ -20,7 +20,7 @@ export const officeInteroperabilityGuides=[
   "interpretation": "The visible opening slide has no notes. The hidden slide does. The slide deck itself has not been changed; remove text in your presentation editor if needed."
  },
  {
-  "tool": "docx-hyperlink-inventory",
+  "tool": "word-file-check",
   "slug": "compare-two-word-links-with-identical-labels",
   "title": "Compare two destinations with identical visible link text",
   "sampleAsset": "/samples/office-redirect-review-v1.docx",
@@ -30,7 +30,7 @@ export const officeInteroperabilityGuides=[
   "interpretation": "The two instances of Supplier portal go to different stored addresses. No destination was opened or verified."
  },
  {
-  "tool": "docx-hyperlink-inventory",
+  "tool": "word-file-check",
   "slug": "distinguish-word-bookmarks-from-unresolved-links",
   "title": "Separate an internal bookmark from an unresolved link",
   "sampleAsset": "/samples/office-bookmark-links-v1.docx",

@@ -15,6 +15,7 @@ import {glyphMarks} from '@/lib/glyph-marks';
 import './studio-glyph.css';
 
 const symbols: [RegExp, typeof Type][] = [
+  [/^(word|excel|powerpoint|pdf|image|audio|json|subtitle)-file-check/, FileType2],
   [/^docx/, FileType2], [/^(xlsx|xls-)/, FileSpreadsheet], [/^pptx/, Presentation],
   [/^(srt|vtt)|subtitle|caption/, Captions], [/^wav-.*(mixer|stereo|mono|gain|channel)/, FileMusic],
   [/easing|^css-/, SquareCode], [/png-.*(grid|mask|tile|stripe|sheet)/, LayoutGrid], [/jpeg|webp|svg-|^png-/, FileImage],

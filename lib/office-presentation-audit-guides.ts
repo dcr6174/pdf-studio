@@ -40,7 +40,7 @@ export const officePresentationAuditGuides=[
     "interpretation": "Sheet 1 declares a horizontal scroll split in twips. It is not a request to freeze 1,350 columns. The top-right pane is active."
   },
   {
-    "tool": "docx-list-instance-audit",
+    "tool": "word-file-check",
     "slug": "see-which-paragraphs-share-a-numbered-word-list",
     "title": "See which paragraphs share a numbered Word list",
     "sampleAsset": "/samples/b11-see-which-paragraphs-share-a-numbered-word-list.docx",
@@ -50,7 +50,7 @@ export const officePresentationAuditGuides=[
     "interpretation": "Three paragraphs share instance 1, with one nested at level 1. A separate instance is declared for the last paragraph. The report does not reproduce the numbering labels."
   },
   {
-    "tool": "docx-list-instance-audit",
+    "tool": "word-file-check",
     "slug": "spot-a-missing-list-instance-in-an-imported-word-file",
     "title": "Spot a missing list instance in an imported Word file",
     "sampleAsset": "/samples/b11-spot-a-missing-list-instance-in-an-imported-word-file.docx",

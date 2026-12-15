@@ -40,7 +40,7 @@ export const officeBatch16Guides=[
     "interpretation": "The ranges identify B and D–F on sheet 1. Sheet 2 has no explicit hidden dimensions. Both column endpoints are included."
   },
   {
-    "tool": "docx-explicit-page-break-audit",
+    "tool": "word-file-check",
     "slug": "trace-two-inserted-page-breaks-in-a-word-draft",
     "title": "Trace two inserted page breaks in a Word draft",
     "sampleAsset": "/samples/b16-trace-two-inserted-page-breaks-in-a-word-draft.docx",
@@ -50,7 +50,7 @@ export const officeBatch16Guides=[
     "interpretation": "Only paragraph 1 has two retained manual page breaks. The ordinary line break in paragraph 2 and the page break inside deleted text in paragraph 3 are excluded."
   },
   {
-    "tool": "docx-explicit-page-break-audit",
+    "tool": "word-file-check",
     "slug": "tell-a-page-break-before-switch-from-an-inline-break",
     "title": "Tell a page-break-before switch from an inline break",
     "sampleAsset": "/samples/b16-tell-a-page-break-before-switch-from-an-inline-break.docx",

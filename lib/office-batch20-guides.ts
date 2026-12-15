@@ -40,7 +40,7 @@ export const officeBatch20Guides=[
     "interpretation": "Row 3 explicitly turns custom height off without writing a height; row 7 writes 18 points with the flag on. The two declarations are not the same."
   },
   {
-    "tool": "docx-direct-hidden-run-audit",
+    "tool": "word-file-check",
     "slug": "find-direct-hidden-runs-in-a-draft-before-sharing",
     "title": "Find direct hidden runs in a draft before sharing",
     "sampleAsset": "/samples/b20-find-direct-hidden-runs-in-a-draft-before-sharing.docx",
@@ -50,7 +50,7 @@ export const officeBatch20Guides=[
     "interpretation": "Paragraph 1 writes two on switches on separate direct runs; paragraph 2 has no declarations. The report exports counts, not the hidden draft text."
   },
   {
-    "tool": "docx-direct-hidden-run-audit",
+    "tool": "word-file-check",
     "slug": "distinguish-a-hidden-switch-from-an-explicit-off-switch",
     "title": "Distinguish a hidden switch from an explicit off switch",
     "sampleAsset": "/samples/b20-distinguish-a-hidden-switch-from-an-explicit-off-switch.docx",

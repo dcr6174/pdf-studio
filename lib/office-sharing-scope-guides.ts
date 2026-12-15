@@ -40,7 +40,7 @@ export const officeSharingScopeGuides=[
     "interpretation": "The visible summary has no stored groups. A formula rule on hidden sheet 2 covers D3:D8 and F3:F8, skipping column E. The separate color scale covers G3:G8."
   },
   {
-    "tool": "docx-table-header-audit",
+    "tool": "word-file-check",
     "slug": "verify-two-leading-headers-in-a-word-price-table",
     "title": "Verify two leading headers in a Word price table",
     "sampleAsset": "/samples/b12-verify-two-leading-headers-in-a-word-price-table.docx",
@@ -50,7 +50,7 @@ export const officeSharingScopeGuides=[
     "interpretation": "Table 1 declares two consecutive headers from its first row; table 2 has none. Check actual page breaks in Word Print Preview after editing."
   },
   {
-    "tool": "docx-table-header-audit",
+    "tool": "word-file-check",
     "slug": "find-late-header-flags-left-in-a-copied-word-table",
     "title": "Find late header flags left in a copied Word table",
     "sampleAsset": "/samples/b12-find-late-header-flags-left-in-a-copied-word-table.docx",

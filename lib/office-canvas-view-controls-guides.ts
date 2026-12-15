@@ -40,7 +40,7 @@ export const officeCanvasViewControlsGuides=[
     "interpretation": "No workbook-level legacy custom view is stored. This does not rule out normal worksheet display settings or newer saved view types."
   },
   {
-    "tool": "docx-content-control-audit",
+    "tool": "word-file-check",
     "slug": "find-locked-and-bound-fields-in-an-intake-template",
     "title": "Find locked and bound fields in an intake template",
     "sampleAsset": "/samples/b14-find-locked-and-bound-fields-in-an-intake-template.docx",
@@ -50,7 +50,7 @@ export const officeCanvasViewControlsGuides=[
     "interpretation": "The first is a text control with a stored lock and a binding declaration. Neither its contents nor the binding target appears in the output. The date control has neither."
   },
   {
-    "tool": "docx-content-control-audit",
+    "tool": "word-file-check",
     "slug": "distinguish-a-group-from-its-nested-editable-control",
     "title": "Distinguish a group from its nested editable control",
     "sampleAsset": "/samples/b14-distinguish-a-group-from-its-nested-editable-control.docx",

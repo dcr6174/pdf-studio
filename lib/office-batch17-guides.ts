@@ -40,7 +40,7 @@ export const officeBatch17Guides=[
     "interpretation": "A review workbook shows date and whole-number checks in separate cells. Use the report to locate those cells without copying any allowed values."
   },
   {
-    "tool": "docx-direct-tab-stop-audit",
+    "tool": "word-file-check",
     "slug": "find-dot-leaders-in-a-manually-aligned-word-section",
     "title": "Find dot leaders in a manually aligned word section",
     "sampleAsset": "/samples/b17-find-dot-leaders-in-a-manually-aligned-word-section.docx",
@@ -50,7 +50,7 @@ export const officeBatch17Guides=[
     "interpretation": "A hand-built listing sets a right-aligned stop at 1,440 twips (one inch), with dots. Direct formatting entries are reported without the paragraph text."
   },
   {
-    "tool": "docx-direct-tab-stop-audit",
+    "tool": "word-file-check",
     "slug": "spot-a-cleared-tab-and-a-decimal-stop-in-a-word-template",
     "title": "Spot a cleared tab and a decimal stop in a word template",
     "sampleAsset": "/samples/b17-spot-a-cleared-tab-and-a-decimal-stop-in-a-word-template.docx",
