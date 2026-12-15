@@ -80,6 +80,160 @@ const presets: [Source, Format][] = [
   ['csv', 'xlsx'],
   ['mp3', 'wav'],
 ];
+
+const SWAP_ICON = (
+  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
+    <path d="M19 7H7.7" />
+    <path d="M11.5 3.5 7.3 7 11.5 10.5" />
+    <path d="M5 17h11.3" />
+    <path d="M12.5 13.5 16.7 17 12.5 20.5" />
+  </svg>
+);
+const STAR_ICON = (
+  <svg width="13" height="13" viewBox="0 0 24 24" fill="currentColor">
+    <path d="M12 2c.4 4.4 2.2 6.6 7 7-4.8.4-6.6 2.6-7 7-.4-4.4-2.2-6.6-7-7 4.8-.4 6.6-2.6 7-7z" />
+  </svg>
+);
+type ArtKind = 'doc' | 'word' | 'slides' | 'image' | 'video' | 'audio' | 'sheet';
+function artKind(format: Format): ArtKind {
+  const group = formats[format]?.[0];
+  if (format === 'docx' || format === 'txt') return 'word';
+  if (format === 'pptx') return 'slides';
+  if (group === 'Images') return 'image';
+  if (group === 'Video') return 'video';
+  if (group === 'Audio') return 'audio';
+  if (group === 'Data') return 'sheet';
+  return 'doc';
+}
+const WAVE = [10, 18, 22, 13, 20, 11, 19, 15, 9];
+const presetBlurb: Partial<Record<string, string>> = {
+  'pdf-docx': 'Editable Word document',
+  'pptx-pdf': 'Slides that open anywhere',
+  'jpg-pdf': 'Photos into one document',
+  'png-webp': 'Smaller, same quality',
+  'webm-mp4': 'Plays on every device',
+  'mp4-gif': 'Looping clips for chat',
+  'heic-jpg': 'iPhone photos, anywhere',
+  'wav-mp3': 'Compact audio',
+  'csv-xlsx': 'Spreadsheet with formulas',
+  'mp3-wav': 'Editable audio',
+};
+
+function ArtBody({ kind }: { kind: ArtKind }) {
+  if (kind === 'word')
+    return (
+      <>
+        <i className="uc-bar" />
+        <i className="uc-wbox">W</i>
+        <i className="uc-ln" style={{ left: 8, top: 27, width: 52 }} />
+        <i className="uc-ln" style={{ left: 8, top: 37, width: 44 }} />
+        <i className="uc-ln" style={{ left: 8, top: 47, width: 54 }} />
+        <i className="uc-ln" style={{ left: 8, top: 76, width: 38 }} />
+        <i className="uc-ln" style={{ left: 8, top: 86, width: 50 }} />
+      </>
+    );
+  if (kind === 'slides')
+    return (
+      <>
+        <i className="uc-slide">
+          <i className="uc-sbar" />
+          <i className="uc-sln" />
+        </i>
+        <i className="uc-cap" style={{ bottom: 34, width: 46 }} />
+        <i className="uc-cap" style={{ bottom: 22, width: 32 }} />
+      </>
+    );
+  if (kind === 'image')
+    return (
+      <>
+        <i className="uc-pic">
+          <i className="uc-sun" />
+          <i className="uc-hill" />
+          <i className="uc-hill b" />
+        </i>
+        <i className="uc-cap" style={{ bottom: 34, width: 48 }} />
+        <i className="uc-cap" style={{ bottom: 22, width: 30 }} />
+      </>
+    );
+  if (kind === 'video')
+    return (
+      <>
+        <i className="uc-frame">
+          <i className="uc-play" />
+        </i>
+        <i className="uc-tl">
+          <i />
+        </i>
+        <i className="uc-cap" style={{ bottom: 12, width: 38 }} />
+      </>
+    );
+  if (kind === 'audio')
+    return (
+      <>
+        <i className="uc-wave">
+          {WAVE.map((h, i) => (
+            <i key={i} style={{ height: h }} />
+          ))}
+        </i>
+        <i className="uc-cap" style={{ bottom: 14, width: 40 }} />
+      </>
+    );
+  if (kind === 'sheet')
+    return (
+      <>
+        <i className="uc-grid" />
+        <i className="uc-cap" style={{ bottom: 14, width: 36 }} />
+      </>
+    );
+  return (
+    <>
+      <i className="uc-fold" />
+      <i className="uc-ln" style={{ left: 10, top: 28, width: 42 }} />
+      <i className="uc-ln" style={{ left: 10, top: 38, width: 52 }} />
+      <i className="uc-ln" style={{ left: 10, top: 48, width: 34 }} />
+      <i className="uc-ln" style={{ left: 10, top: 74, width: 46 }} />
+      <i className="uc-ln" style={{ left: 10, top: 84, width: 30 }} />
+    </>
+  );
+}
+function ArtPair({ from, to }: { from: Format; to: Format }) {
+  const fromGroup = formats[from]?.[0];
+  const toGroup = formats[to]?.[0];
+  return (
+    <span className="uc-art" aria-hidden="true">
+      <span className="uc-art-glow" data-type={from} data-group={fromGroup} />
+      <span className="uc-art-glow to" data-type={to} data-group={toGroup} />
+      <span className="uc-art-in">
+        <span className="uc-pg l" data-type={from} data-group={fromGroup}>
+          <span className="uc-bd">
+            <ArtBody kind={artKind(from)} />
+          </span>
+        </span>
+        <span className="uc-pg r" data-type={to} data-group={toGroup}>
+          <span className="uc-bd">
+            <ArtBody kind={artKind(to)} />
+          </span>
+        </span>
+        <span className="uc-bdg l" data-type={from} data-group={fromGroup}>
+          {from.toUpperCase()}
+        </span>
+        <span className="uc-bdg r" data-type={to} data-group={toGroup}>
+          {to.toUpperCase()}
+        </span>
+        <span className="uc-swap" data-type={to} data-group={toGroup}>
+          {SWAP_ICON}
+        </span>
+        <span className="uc-sp a" data-type={from} data-group={fromGroup}>
+          {STAR_ICON}
+        </span>
+        <span className="uc-sp b">{STAR_ICON}</span>
+        <span className="uc-sp c" data-type={to} data-group={toGroup}>
+          {STAR_ICON}
+        </span>
+      </span>
+    </span>
+  );
+}
 const size = (n: number) =>
   n < 1024 ? n + ' B' : n < 1048576 ? Math.ceil(n / 1024) + ' KB' : (n / 1048576).toFixed(1) + ' MB';
 function reconfigure(job: Job) {
@@ -855,9 +1009,21 @@ export function Converter() {
                     aria-label={a.toUpperCase() + ' to ' + b.toUpperCase()}
                     aria-pressed={a === from && b === to}
                     onClick={() => preset(a, b)}
+                    onPointerMove={(e) => {
+                      const box = e.currentTarget.getBoundingClientRect();
+                      e.currentTarget.style.setProperty('--mx', String(((e.clientX - box.left) / box.width - 0.5) * 2));
+                      e.currentTarget.style.setProperty('--my', String(((e.clientY - box.top) / box.height - 0.5) * 2));
+                    }}
+                    onPointerLeave={(e) => {
+                      e.currentTarget.style.removeProperty('--mx');
+                      e.currentTarget.style.removeProperty('--my');
+                    }}
                   >
-                    <FileMark type={a} />
-                    {a.toUpperCase()} <ArrowRight size={15} /> {b.toUpperCase()}
+                    <ArtPair from={a} to={b} />
+                    <span className="uc-tile-title">
+                      {a.toUpperCase()} to {b.toUpperCase()}
+                    </span>
+                    <span className="uc-tile-desc">{presetBlurb[a + '-' + b] ?? formats[b][1]}</span>
                   </button>
                 ))}
             </div>
