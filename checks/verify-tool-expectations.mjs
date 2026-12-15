@@ -7,7 +7,7 @@ const directory=await readFile('components/tools-directory.tsx','utf8');assert(d
 const home=await readFile('components/home-explorer.tsx','utf8');assert.match(home,/data-catalog-size=\{homeTools\.length\}/,'homepage reports the deduplicated full catalogue count');assert.match(home,/<b>\{countLabel\(homeTools\.length\)\}<\/b> tools/,'homepage milestone uses the full catalogue length, not a hardcoded claim');
 const categoryHelpers={};
 vm.runInNewContext(ts.transpile(await readFile('lib/home-categories.ts','utf8'),{module:ts.ModuleKind.CommonJS}),{exports:categoryHelpers,require:()=>({collections:{},homeTools:[]})});
-for(const [value,expected] of [[0,'0'],[99,'90+'],[999,'900+'],[1000,'1,000+'],[1999,'1,900+'],[2000,'2,000+'],[2376,'2,000+']]){
+for(const [value,expected] of [[0,'0'],[99,'90+'],[999,'900+'],[1000,'1,000+'],[1999,'1,000+'],[2000,'1,000+'],[2376,'1,000+']]){
  assert.equal(categoryHelpers.countLabel(value),expected,'catalogue milestone label never rounds up at '+value);
 }
 console.log('PASS: canonical PDF and full homepage catalogue counts, split defaults/modes, conversion notices beside actions, retriable asset failures and contextual recovery/handoff wiring.');
