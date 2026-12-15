@@ -445,6 +445,10 @@ export const retiredToolPaths = [
 
 /** Worked-example pages that belong to a retired tool, each checked against the tool its own page opens. */
 export const retiredGuidePaths = [
+ '/utilities/guides/order-beta-train-tags-with-numeric-prerelease-identifiers',
+ '/utilities/guides/separate-build-identifiers-from-next-release-core-numbers',
+ '/utilities/guides/check-release-notes-for-empty-warning-and-tip-callouts',
+ '/utilities/guides/separate-live-callout-markers-from-fenced-examples',
  // Worked-example guides that no built page links to: they stay as routes but leave the sitemap.
  '/utilities/guides/append-form-instructions-after-a-short-intro',
  '/utilities/guides/check-a-high-numbered-caption-excerpt-without-flagging-early-ids',

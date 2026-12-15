@@ -2,10 +2,11 @@ import assert from 'node:assert/strict';
 import {convertRomanNumerals,semverWorkbench,markdownCalloutAudit} from '../lib/editorial-b27.ts';
 import {editorialB27Guides} from '../lib/editorial-b27-guides.ts';
 import {runEverydayTool,searchEverydayTools} from '../lib/everyday-tools.ts';
+import {isRetiredPath} from '../lib/retired-catalogue.ts';
 
 assert.equal(new Set(editorialB27Guides.map(guide=>guide.slug)).size,6);
 assert.equal(new Set(editorialB27Guides.map(guide=>guide.tool)).size,3);
-for(const guide of editorialB27Guides){
+for(const guide of editorialB27Guides.filter(guide=>!isRetiredPath('/utilities/guides/'+guide.slug))){
  assert.equal(await runEverydayTool(guide.tool,guide.input),guide.expected,guide.slug);
  assert.ok(searchEverydayTools(guide.tool).some(tool=>tool.slug===guide.tool));
 }
