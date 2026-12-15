@@ -2003,6 +2003,44 @@ function csvColumnTypeProfile(source:string){
  return pretty({dataRecords:rows.length,columns:headers.map((header,i)=>({header,...counts[i]}))});
 }
 tableTool('csv-column-type-profile','CSV Column Type Profile','Count blank, boolean, integer, decimal and text-looking cells for each column. Classifies trimmed spellings without changing the CSV or exposing cell values. Leading-zero IDs are treated as text; dates are not inferred.',[],'id,active,total\n002,true,1.5\n003,false,8\n,maybe,3e-2',csvColumnTypeProfile,'json');
+// One CSV, the settings-free structure checks and a profile of every column.
+// The rule-driven audits (date order, integer width, sequence gaps, field rules, key conflicts,
+// header contract, range overlap) stay separate: they read their column from their own input.
+function csvInspector(source:string){
+ const shape=JSON.parse(csvShapeAudit(source)) as Record<string,unknown>;
+ let rows:string[][];
+ try{rows=strictDelimited(source,',',()=>{});}catch{return pretty({structure:shape});}
+ const [headers,...data]=rows;
+ const normalize=(header:string)=>header.normalize('NFKC').trim().replace(/\s+/gu,' ').toLowerCase();
+ const seen=new Map<string,number[]>();
+ headers.forEach((header,index)=>{const key=normalize(header);seen.set(key,[...(seen.get(key)??[]),index+1]);});
+ const collisions=[...seen].filter(([,positions])=>positions.length>1).map(([key,positions])=>({normalized:key,columns:positions}));
+ const columns=headers.map((header,index)=>{
+  const cells=data.map(row=>row[index]??'');
+  const counts={blank:0,boolean:0,integer:0,decimal:0,text:0};
+  let padded=0,formulaLike=0,longest=0;
+  const distinct=new Set<string>();
+  for(const cell of cells){
+   const value=cell.trim();
+   if(!value)counts.blank++;
+   else if(/^(?:true|false)$/i.test(value))counts.boolean++;
+   else if(/^[+-]?(?:0|[1-9]\d*)$/u.test(value))counts.integer++;
+   else if(/^[+-]?(?:0|[1-9]\d*)(?:\.\d+(?:[eE][+-]?\d+)?|[eE][+-]?\d+)$/u.test(value))counts.decimal++;
+   else counts.text++;
+   if(value){distinct.add(value);padded+=cell!==value?1:0;}
+   if(/^[=+\-@]/.test(value)||/^[\t\r]/.test(cell))formulaLike++;
+   longest=Math.max(longest,Array.from(value).length);
+  }
+  return {column:index+1,header,blank:counts.blank,boolean:counts.boolean,integer:counts.integer,decimal:counts.decimal,text:counts.text,distinctValues:distinct.size,longestCell:longest,paddedCells:padded,formulaLikeCells:formulaLike};
+ });
+ return pretty({
+  structure:shape,
+  normalizedHeaderCollisions:collisions,
+  columns,
+  scope:'Positions and counts only; no cell value is printed. Rule-based audits that need a named column (date order, integer width, sequence gaps, field rules, key conflicts, header contract, range overlap) stay on their own pages.',
+ });
+}
+tableTool('csv-inspector','CSV inspector','Check one CSV for malformed quotes, mismatched record widths, blank or repeated headers, headers that collide once case and spacing are ignored, padded cells and formula-like cells, and profile every column in the same pass: type mix, blanks, distinct values, longest cell, padded cells and formula-like cells. Reports positions and counts, never cell values. Audits that need a named column stay separate.',[],'asset,status,note\nA,ready,ok\nB,held\nC,ready,ok,extra',csvInspector,'json');
 
 function csvPadTrailingFields(source:string){
  const [headers,...rows]=strictDelimited(source,',',()=>{});
