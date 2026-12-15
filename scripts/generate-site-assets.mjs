@@ -14,6 +14,7 @@ const canonicalModule=asModule(canonicalSource.replace("'./legacy-metadata-paths
 const seoSource=await readFile(new URL('lib/seo-tools.ts',root),'utf8');
 const {tools}=await import(toolsModule);
 const {canonicalToolRoutes}=await import(canonicalModule);
+const {isRetiredPath}=await import(asModule(await readFile(new URL('lib/retired-catalogue.ts',root),'utf8')));
 const {toolGuidance}=await import(asModule(await readFile(new URL('lib/tool-guidance.ts',root),'utf8')));
 const {seoPages}=await import(asModule(seoSource.replace("'./tools'",JSON.stringify(toolsModule)).replace("'./canonical-routes'",JSON.stringify(canonicalModule))));
 const {conversionGuides}=await import(asModule(await readFile(new URL('lib/conversion-guides.ts',root),'utf8')));
@@ -671,7 +672,7 @@ for(const guide of ['tagged-two-column','no-tags-or-text']) pages.push({path:rea
 const entries=pages.map(page=>{const hash=createHash('sha256').update(page.content).digest('hex');state[page.path]={hash,lastmod:old[page.path]?.hash===hash?old[page.path].lastmod:today};return {path:page.path,lastmod:state[page.path].lastmod};});
 entries.push(...[...imageTools,...creativeTools].map(t=>({path:'/lab/'+t.slug})));
 entries.push(...['/read','/convert','/about','/contact','/check-it-yourself','/help','/terms','/faq','/sitemap'].map(path=>({path})));
-const urls=canonicalSitemapEntries(entries,canonicalToolRoutes).map(({path,lastmod})=>`<url><loc>${base+path}</loc>${lastmod?`<lastmod>${lastmod}</lastmod>`:''}</url>`);
+const urls=canonicalSitemapEntries(entries.filter(entry=>!isRetiredPath(entry.path)),canonicalToolRoutes).map(({path,lastmod})=>`<url><loc>${base+path}</loc>${lastmod?`<lastmod>${lastmod}</lastmod>`:''}</url>`);
 await writeFile(stateURL,JSON.stringify(state,null,2)+'\n');
 await writeFile(new URL('public/sitemap.xml',root),'<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'+urls.join('\n')+'\n</urlset>\n');
 console.log(`Generated ${seoPages.length+conversionGuides.length+2} social images and ${urls.length} sitemap URLs with content-tracked lastmod.`);
