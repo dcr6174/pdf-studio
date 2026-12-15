@@ -50,10 +50,7 @@ export function HomeExplorer({onNavigate}: {onNavigate: (id: string) => void}) {
   const [shortcut,setShortcut] = useState('Ctrl K');
   const [query, setQuery] = useState('');
   const [view, setView] = useState<View>('featured');
-  const [layout,setLayout] = useState<'grid'|'list'>(() => {
-    if (typeof window === 'undefined') return 'grid';
-    try { return localStorage.getItem('pdf-studio-layout') === 'list' ? 'list' : 'grid'; } catch { return 'grid'; }
-  });
+  const [layout,setLayout] = useState<'grid'|'list'>('grid');
   const [limit, setLimit] = useState(12);
   const [favourites, setFavourites] = useState<string[]>([]);
   const [recent, setRecent] = useState<string[]>([]);
@@ -72,6 +69,7 @@ export function HomeExplorer({onNavigate}: {onNavigate: (id: string) => void}) {
       if (!active) return;
       setFavourites(getFavourites());
       setRecent(getRecent());
+      try { if (localStorage.getItem('pdf-studio-layout') === 'list') setLayout('list'); } catch {}
       if (/Mac|iPhone|iPad/.test(navigator.platform)) setShortcut('⌘ K');
     });
     return () => { active = false; window.removeEventListener('studio-favourites',sync); window.removeEventListener('storage',sync); };
@@ -168,7 +166,7 @@ export function HomeExplorer({onNavigate}: {onNavigate: (id: string) => void}) {
         </div>
         <div className="desk-views" role="group" aria-label="Tool layout">
           {([['grid',Grid2X2],['list',List]] as const).map(([mode,Icon])=><button key={mode} type="button" aria-label={mode==='grid'?'Grid view':'List view'}
-            aria-pressed={layout===mode} onClick={()=>{setLayout(mode);try{localStorage.setItem('pdf-studio-layout',mode);}catch{}}}><Icon size={18}/></button>)}
+            aria-pressed={layout===mode} onClick={()=>{setLayout(mode);document.documentElement.removeAttribute('data-desk-layout');try{localStorage.setItem('pdf-studio-layout',mode);}catch{}}}><Icon size={18}/></button>)}
         </div>
         </div>
         <div className="desk-discovery">

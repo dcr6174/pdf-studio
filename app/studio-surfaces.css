@@ -1,4 +1,5 @@
-:root {--page-edge:max(clamp(18px,5.5vw,100px),calc((100% - 1220px)/2))}
+/* The one page edge: 18px minimum, content capped at 1,400px and centred. Every section reads this. */
+:root {--page-edge:max(18px,calc((100% - 1400px)/2))}
 @media(max-width:680px){:root{--page-edge:clamp(15px,4vw,24px)}}
 html body header.studio-header.studio-shared {
   display:flex;align-items:center;background:var(--card);border-bottom:1px solid var(--border);

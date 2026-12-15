@@ -1,0 +1,36 @@
+.file-view-switch{display:inline-flex;gap:2px;padding:2px;border:1px solid var(--border);border-radius:10px;background:var(--card);flex:none}
+.file-view-switch button{display:inline-flex;align-items:center;justify-content:center;width:34px;height:34px;border:0;border-radius:8px;background:none;color:var(--muted);cursor:pointer}
+.file-view-switch button:hover{color:var(--foreground)}
+html:not([data-file-view=list]) .file-view-switch button[aria-label="Card view"],html[data-file-view=list] .file-view-switch button[aria-label="List view"]{background:var(--soft);color:var(--foreground)}
+
+/* List view: one compact row per file with the same reorder, remove and edit controls. */
+html[data-file-view=list] [data-tool=merge] .merge-document-grid{grid-template-columns:1fr!important;gap:8px!important}
+html[data-file-view=list] [data-tool=merge] .merge-document-card{display:grid!important;grid-template-columns:56px minmax(0,1fr) auto!important;grid-template-areas:"cover details tools" "cover actions actions"!important;align-items:center!important;gap:2px 12px!important;padding:10px 12px!important;border-radius:12px!important}
+html[data-file-view=list] [data-tool=merge] .merge-cover{grid-area:cover!important;width:56px!important;height:64px!important;max-height:none!important;margin:0!important;padding:4px!important;border-radius:8px!important}
+html[data-file-view=list] [data-tool=merge] .merge-file-info{grid-area:details!important}
+html[data-file-view=list] [data-tool=merge] .merge-card-top{grid-area:tools!important;margin:0!important;gap:2px!important}
+html[data-file-view=list] [data-tool=merge] .merge-card-actions{grid-area:actions!important;margin:0!important;padding:0!important;border:0!important;justify-content:flex-start!important}
+html[data-file-view=list] [data-tool=merge] .merge-card-actions button:last-child{margin-left:0!important}
+html[data-file-view=list] [data-tool=merge] .merge-inline-pages{grid-column:1/-1!important}
+
+/* Keep Add and the switch in one row instead of floating Add over the switch. */
+@media(min-width:1100px){
+ .studio-shell[data-tool=merge] .merge-file-controls:has(.file-view-switch) .merge-add-control{position:static!important;inset:auto!important;min-height:50px}
+}
+@media(max-width:1099px){
+ .studio-shell[data-tool=merge] .merge-file-controls>.file-view-switch{display:none}
+}
+html[data-file-view=list] [data-tool=merge] .merge-document-card.is-zoomed{grid-template-areas:"cover cover cover" "details details tools" "actions actions actions"!important}
+html[data-file-view=list] [data-tool=merge] .merge-document-card.is-zoomed .merge-cover{width:100%!important;height:180px!important}
+
+/* The Merge canvas normally names column two. The one-track list should not
+   create an implicit second column or leave an unused track on its left. */
+@media(min-width:1100px){
+ html[data-file-view=list] .studio-shell[data-tool=merge] .task-workspace>.task-canvas{grid-column:1/-1;padding-inline-start:24px}
+}
+html:not([data-file-view=list]) .file-view-switch button[aria-label="Card view"],
+html[data-file-view=list] .file-view-switch button[aria-label="List view"]{background:var(--blue-soft)!important;color:var(--primary)!important;box-shadow:inset 0 0 0 1px currentColor!important}
+@media(max-width:699px){
+ html[data-file-view=list] [data-tool=merge] .merge-document-card:not(.is-zoomed){grid-template-columns:minmax(0,1fr) auto!important;grid-template-areas:"details tools" "actions actions"!important}
+ html[data-file-view=list] [data-tool=merge] .merge-document-card:not(.is-zoomed) .merge-cover{display:none}
+}
