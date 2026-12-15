@@ -146,5 +146,5 @@ export function jsonFileCheck(source:string){
   try{return {key:check.key,label:check.label,report:check.run()};}
   catch(error){return {key:check.key,label:check.label,error:error instanceof Error?error.message:'This property could not be read from the file.'};}
  });
- return {sections,summary:summarizeChecks(sections,'Names and counts only: no property values or file contents are printed.')};
+ return {sections,summary:summarizeChecks(sections,'Names and counts only: no property values or file contents are printed.'),json:JSON.stringify({checks:sections},null,2)};
 }
