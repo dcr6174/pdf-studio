@@ -148,7 +148,7 @@ export function PdfToolPage({id}:{id:string}){
      </section>}
     {!file&&error&&<p className="native-error np-error" role="alert">{error}</p>}
     <section className="np-about" aria-labelledby="np-about-title">
-     <h2 id="np-about-title">{page.heading}</h2>
+     <h2 id="np-about-title">About this tool</h2>
      <p>{page.intro}</p>
      <h3>How it works</h3>
      <ol>{guide.steps.map(s=><li key={s}>{s}</li>)}</ol>

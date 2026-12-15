@@ -114,6 +114,11 @@ const entries: HomeTool[] = [
 const byHref = new Map<string, HomeTool>();
 for (const tool of entries) if (!byHref.has(tool.href)) byHref.set(tool.href, tool);
 // Retired pages stay in the catalogue data but never appear in a generated listing.
+/** Live pages that are not catalogue cards. The homepage search can find them;
+ * every generated listing stays exactly as it is. */
+const searchOnlyHome: HomeTool[] = [{href: '/tools/pdf-inspector', title: 'PDF Inspector', description: 'Inspect a PDF structure, fonts, images and metadata.', collection: 'pdf'}];
+const searchByHref = new Map(byHref);
+for (const tool of searchOnlyHome) if (!searchByHref.has(tool.href)) searchByHref.set(tool.href, tool);
 export const homeTools = [...byHref.values()].filter(tool => !isRetiredToolPath(tool.href));
 const featuredHrefs = [
   '/tools/edit-pdf-text', '/tools/merge-pdf', '/tools/compress-pdf', '/convert', '/tools/pdf-to-word', '/read',
@@ -136,7 +141,7 @@ export function findHomeTools(query: string) {
     ...findLabEntries(term).filter(t => t.kind === 'tool').map(t => canonicalPublicPath(t.href)),
     ...categoryTools.filter(t => words.every(w => (t.title + ' ' + t.description + ' ' + t.href).toLowerCase().includes(w))).map(t => t.href),
   ]);
-  const matches = [...hrefs].map(href => byHref.get(href)).filter((t): t is HomeTool => !!t);
+  const matches = [...hrefs].map(href => searchByHref.get(href)).filter((t): t is HomeTool => !!t);
   const rank = (t: HomeTool) => {
     const title = t.title.toLowerCase();
     if (title === term || t.href.endsWith('/' + term)) return 0;

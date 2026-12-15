@@ -2,7 +2,7 @@
 import {useCallback, useEffect, useMemo, useRef, useState, type CSSProperties, type MouseEvent} from 'react';
 import {
   BadgeCheck, Check, UsersRound, Layers3, Coffee, FileStack, ImageIcon, LayoutGrid, List, ArrowRight, Mail, Search,
-  ShieldCheck, Star, X, AudioLines, Repeat2, Wrench, Flame, Grid2X2, CalendarDays, Palette, Archive, Briefcase, Clock, ChevronDown,
+  ShieldCheck, Star, X, AudioLines, Repeat2, Wrench, Flame, Grid2X2, CalendarDays, Palette, Archive, Briefcase, ChevronDown,
   SlidersHorizontal,
 } from 'lucide-react';
 import Link from '@/components/browser-link';
@@ -39,7 +39,6 @@ const moreFilters = [
   ['archives','Archives',Archive], ['business','Business',Briefcase],
 ] as const;
 const lastFilter = ['favorites','Favourites',Star] as const;
-const recentFilter = ['recent','Recent',Clock] as const;
 const converterTools = homeTools.filter(t => t.href === '/convert' || getDocumentFormats(t.pdfId ?? t.href.split('/').at(-1) ?? '') ||
   /-to-|converter/.test(t.href));
 const cardNotes:Record<string,string> = {

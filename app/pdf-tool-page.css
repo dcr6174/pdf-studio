@@ -54,3 +54,6 @@
 .np-field [aria-invalid=true]{border-color:var(--destructive,#b4233b)!important;outline-color:var(--destructive,#b4233b)}
 .np-fieldset:disabled{opacity:.65}
 .np-required-hint{color:var(--muted)}
+/* The hero is centred, so the upload card must sit on the same axis. A card that
+   is narrower than the column was pinned to the left edge and read as lopsided. */
+.np-main .tool-drop{max-width:780px;margin-inline:auto}

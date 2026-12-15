@@ -124,7 +124,10 @@ try{
   assert.match(row.description,terms,slug+' describes the actual file checks');
   assert.ok(row.description.length<=160,slug+' search description is concise');
  }
- const orphans=rows.filter(row=>row.path!=='/'&&!incoming.has(row.path)).map(row=>row.path);
+ // Design mockups are deliberate exceptions: noindex, absent from the sitemap, no menu
+ // entry. They stay reachable by direct URL and never count as orphans.
+ const unlinkedExceptions=new Set(['/mockups/search']);
+ const orphans=rows.filter(row=>row.path!=='/'&&!unlinkedExceptions.has(row.path)&&!incoming.has(row.path)).map(row=>row.path);
  assert.deepEqual(orphans,[],'every sitemap page has an incoming HTML anchor');
  for(const row of rows.filter(row=>row.path.startsWith('/blog/'))){
   const types=row.structured.flatMap(value=>value['@graph']||[value]).map(value=>value['@type']);
