@@ -1,5 +1,5 @@
 'use client';
-import {useCallback, useEffect, useMemo, useRef, useState, type MouseEvent} from 'react';
+import {useCallback, useEffect, useMemo, useRef, useState, type CSSProperties, type MouseEvent} from 'react';
 import {
   ChevronDown, BadgeCheck, Check, UsersRound, Layers3, Coffee, FileStack, ImageIcon, LayoutGrid, List, ArrowRight, Mail, Search,
   ShieldCheck, Star, X, AudioLines, Repeat2, Wrench, Flame, Grid2X2, SlidersHorizontal,

@@ -78,19 +78,9 @@
     box-shadow:0 2px 6px #0007,0 26px 38px -20px hsl(var(--family-hue) 70% 50% / .8),inset 0 1px 0 #ffffff29;
   }
 }
-@media(min-width:901px) {
-  /* With counts on every chip the strip no longer fits one row; wrap it instead of hiding categories behind a scroll. */
-  .desk-filters {flex-wrap:wrap;overflow:visible;row-gap:7px}
-  .desk-discovery {align-items:flex-start}
-}
-@media(max-width:900px) {
-  /* Below that the strip scrolls; fade the edge so a chip is never left half-cut behind the More menu. */
-  .desk-filters {
-    padding-right:20px;
-    -webkit-mask-image:linear-gradient(to right,#000 calc(100% - 18px),transparent);
-    mask-image:linear-gradient(to right,#000 calc(100% - 18px),transparent);
-  }
-}
+/* With a count on every pill the row never fits one line, and a clipped pill is worse than a second row. */
+.desk-discovery.desk-discovery {align-items:flex-start}
+.desk-discovery .desk-filters {flex-wrap:wrap;overflow:visible;row-gap:7px}
 @media(max-width:1070px) {
   .desk-type-grid {grid-template-columns:repeat(3,minmax(0,1fr));gap:13px}
 }
@@ -107,5 +97,8 @@
   .desk-type-art {height:64px;border-radius:11px}
   .desk-type-art svg {width:min(86%,74px)}
   .desk-type-tool {display:none}
-  .desk-filters button {padding:0 11px}
+  /* Phones: drop the pill icons so eight coloured pills pack into three rows instead of five. */
+  .desk-filters {gap:6px}
+  .desk-filters button {padding:0 10px;gap:6px;font-size:.84rem}
+  .desk-filters button>svg {display:none}
 }
