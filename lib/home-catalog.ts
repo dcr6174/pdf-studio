@@ -116,7 +116,11 @@ for (const tool of entries) if (!byHref.has(tool.href)) byHref.set(tool.href, to
 // Retired pages stay in the catalogue data but never appear in a generated listing.
 /** Live pages that are not catalogue cards. The homepage search can find them;
  * every generated listing stays exactly as it is. */
-const searchOnlyHome: HomeTool[] = [{href: '/tools/pdf-inspector', title: 'PDF Inspector', description: 'Inspect a PDF structure, fonts, images and metadata.', collection: 'pdf'}];
+const searchOnlyHome: HomeTool[] = [
+ {href: '/tools/pdf-inspector', title: 'PDF Inspector', description: 'Inspect a PDF structure, fonts, images and metadata.', collection: 'pdf'},
+ {href: '/heic-to-jpg', title: 'HEIC to JPG', description: 'Turn iPhone HEIC and HEIF photos into JPG files that open anywhere.', collection: 'image'},
+ {href: '/heic-to-pdf', title: 'HEIC to PDF', description: 'iPhone HEIC photos into one PDF, on A4, Letter or their own size.', collection: 'image'},
+];
 const searchByHref = new Map(byHref);
 for (const tool of searchOnlyHome) if (!searchByHref.has(tool.href)) searchByHref.set(tool.href, tool);
 export const homeTools = [...byHref.values()].filter(tool => !isRetiredToolPath(tool.href));

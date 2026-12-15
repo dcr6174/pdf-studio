@@ -5,6 +5,54 @@ import type {CheckPageCopy} from '@/components/tool-check-page';
  * file-tool registry; this file only holds the words around them.
  */
 export const toolCheckPages:Record<string,CheckPageCopy>={
+ 'heic-to-jpg':{
+  slug:'heic-to-jpg',
+  title:'HEIC to JPG',
+  subtitle:'Turn iPhone photos into JPGs that open anywhere.',
+  heading:'Convert HEIC and HEIF photos to JPG',
+  intro:'iPhone and iPad cameras save photos as HEIC: a HEIF container with HEVC-coded images. Plenty of websites, older Windows machines and some Android galleries will not open them. This converts them to ordinary JPG in your browser, one photo or a whole batch, with the rotation the camera recorded kept in place.',
+  steps:[
+   'Choose the .heic or .heif files, or drop a folder of them. Batch conversion works the same way.',
+   'Set the JPEG quality. 90% is visually identical to the original for photographs and roughly a third of the size.',
+   'Convert, then download each JPG. Nothing is uploaded and no account is needed.'
+  ],
+  detail:'The HEIF decoder runs on this device. A file that is not really HEIC is reported by name instead of failing silently, and a mixed batch keeps going so one bad photo does not stop the rest.',
+  checks:'The result is a baseline JPEG with the same pixel dimensions as the decoded photo, with the camera rotation applied so a portrait shot stays portrait. Colour is converted to sRGB, which is what browsers and printers expect.',
+  related:[
+   {href:'/heic-to-pdf',title:'HEIC to PDF',description:'The same photos as a multi-page PDF, on A4, Letter or their own size.'},
+   {href:'/convert',title:'Universal Converter',description:'HEIC, images, documents and spreadsheets in one place.'},
+   {href:'/lab/image-compressor',title:'Image compressor',description:'Make the JPGs smaller before sending them.'}
+  ],
+  faq:[
+   ['Do my photos get uploaded?','No. The HEIC decoder and the JPEG encoder both run in this browser tab.'],
+   ['What quality should I choose?','90% for photos you keep, 75% to 80% for email and chat where size matters more than detail.'],
+   ['Why did one file fail?','It was not a real HEIC, or it is an HDR or burst variant this decoder cannot read. The row names the file; the rest still convert.']
+  ]
+ },
+ 'heic-to-pdf':{
+  slug:'heic-to-pdf',
+  title:'HEIC to PDF',
+  subtitle:'iPhone photos into one PDF, ready to send.',
+  heading:'Convert HEIC photos into a PDF',
+  intro:'Turn the HEIC photos from an iPhone into a single PDF: a receipt, a signed page, a set of documents photographed at a desk. Choose the paper size and whether the pages follow each photo shape or stay upright. The photos never leave the device.',
+  steps:[
+   'Choose the .heic or .heif photos. Their order in the list is the page order.',
+   'Pick A4, US Letter, or Fit the photo so the page matches the image exactly.',
+   'Convert, then download one PDF with one page per photo.'
+  ],
+  detail:'Each page carries the photo at full resolution, centred and scaled to fit inside the margins of the chosen paper, so nothing is cropped. Rotation recorded by the camera is applied before the page is built.',
+  checks:'The PDF opens in any reader, has one page per photo in the order you added them, and the page count and sizes are reported next to the download. Scanned text is an image, so it is not selectable: run OCR on the PDF if you need searchable text.',
+  related:[
+   {href:'/heic-to-jpg',title:'HEIC to JPG',description:'One JPG per photo, with a quality control.'},
+   {href:'/tools/ocr-pdf',title:'OCR a PDF',description:'Make the text in a photographed page selectable.'},
+   {href:'/tools/merge-pdf',title:'Merge PDFs',description:'Combine this PDF with pages you already have.'}
+  ],
+  faq:[
+   ['How many photos can I convert at once?','A batch is limited by this device memory, not by an upload limit. A few dozen phone photos convert comfortably on a laptop or a recent phone.'],
+   ['Will the PDF be searchable?','No. Each page is a photo. Use OCR after converting if you need selectable text.'],
+   ['Does the order matter?','Yes. Pages follow the order of the files in the list, so add them in the order you want them.']
+  ]
+ },
  'word-file-check':{
   slug:'word-file-check',
   title:'Word file check',
