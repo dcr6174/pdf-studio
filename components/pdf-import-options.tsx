@@ -2,6 +2,7 @@
 import {useEffect,useId,useRef,useState,type FormEvent} from 'react';
 import {ArrowUpRight,FolderOpen,Link2,LoaderCircle} from 'lucide-react';
 import {Dialog,DialogContent,DialogDescription,DialogTitle} from '@/components/ui/dialog';
+import {chooseFromDropbox,DropboxCancelled} from '@/lib/dropbox-chooser';
 import Image from './browser-image';
 import './pdf-import-options.css';
 
@@ -20,11 +21,14 @@ export function PdfImportOptions({browse,onPDF,disabled=false,compact=false}:Pro
   const [source,setSource]=useState<Source|null>(null);
   const [error,setError]=useState('');
   const [loading,setLoading]=useState(false);
+  const [dropboxBusy,setDropboxBusy]=useState(false);
+  const [dropboxError,setDropboxError]=useState('');
   const link=useRef<HTMLInputElement>(null);
   const trigger=useRef<HTMLButtonElement|null>(null);
   const id=useId();
   const active=useRef<Worker|null>(null);
   const timeout=useRef<number|undefined>(undefined);
+  const mounted=useRef(true);
   const cloud=source && source!=='link' ? providers[source] : null;
 
   function stop(){
@@ -33,6 +37,7 @@ export function PdfImportOptions({browse,onPDF,disabled=false,compact=false}:Pro
     window.clearTimeout(timeout.current);
   }
   useEffect(()=>stop,[]);
+  useEffect(()=>()=>{mounted.current=false;},[]);
   function close(){
     stop();
     setSource(null);
@@ -44,6 +49,22 @@ export function PdfImportOptions({browse,onPDF,disabled=false,compact=false}:Pro
     setLoading(false);
     setError(message);
     requestAnimationFrame(()=>link.current?.focus());
+  }
+  async function openDropbox(){
+    if(disabled||dropboxBusy||source)return;
+    setDropboxError('');
+    setDropboxBusy(true);
+    try{
+      const file=await chooseFromDropbox();
+      if(!mounted.current)return;
+      setDropboxBusy(false);
+      onPDF(file);
+    }catch(caught){
+      if(!mounted.current)return;
+      setDropboxBusy(false);
+      if(caught instanceof DropboxCancelled)return;
+      setDropboxError(caught instanceof Error?caught.message:'Dropbox did not return a file.');
+    }
   }
   function start(event:FormEvent) {
     event.preventDefault();
@@ -70,11 +91,14 @@ export function PdfImportOptions({browse,onPDF,disabled=false,compact=false}:Pro
     {!compact&&<div className="pdf-import-divider">or open from</div>}
     <div className="pdf-import-choices">
       {(['drive','dropbox','link'] as const).map(key=>
-        <button key={key} type="button" aria-haspopup="dialog" disabled={disabled} onClick={e=>{trigger.current=e.currentTarget;setSource(key);}}>
-          <SourceIcon source={key}/>
-          <span>{key==='link'?'Paste link':providers[key].name}</span>
+        <button key={key} type="button" aria-haspopup={key==='dropbox'?undefined:'dialog'} disabled={disabled||(key==='dropbox'&&dropboxBusy)}
+          aria-busy={key==='dropbox'&&dropboxBusy||undefined}
+          onClick={e=>{if(key==='dropbox'){void openDropbox();return;}trigger.current=e.currentTarget;setSource(key);}}>
+          {key==='dropbox'&&dropboxBusy?<LoaderCircle aria-hidden="true" className="pdf-import-spin" size={24}/>:<SourceIcon source={key}/>}
+          <span>{key==='dropbox'&&dropboxBusy?'Opening Dropbox':key==='link'?'Paste link':providers[key].name}</span>
         </button>)}
     </div>
+    {dropboxError&&<p className="pdf-import-status" role="alert">{dropboxError} <a href={providers.dropbox.href} target="_blank" rel="noreferrer noopener">Open Dropbox <ArrowUpRight size={15}/></a> and download it, then choose it from Downloads.</p>}
     <Dialog open={!!source} onOpenChange={open=>{if(!open)close();}}>
       {source&&<DialogContent className="pdf-import-dialog" style={{width:'min(440px, calc(100vw - 28px))'}}
          onCloseAutoFocus={e=>{e.preventDefault();trigger.current?.focus({preventScroll:true});}}>
