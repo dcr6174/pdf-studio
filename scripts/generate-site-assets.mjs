@@ -35,8 +35,10 @@ const everydaySource=await readFile(new URL('lib/everyday-tools.ts',root),'utf8'
 // Resolve the two standalone registry modules before loading the registry as a data URL.
 // Keep asset generation compatible with Node 22.13, where .ts imports are not enabled by default.
 const linkReviewModule=asModule(await readFile(new URL('lib/link-review-b23.ts',root),'utf8'));
+const timezoneModule=asModule(await readFile(new URL('lib/timezones-b45.ts',root),'utf8'));
 const designGeneratorModule=asModule(await readFile(new URL('lib/design-b23.ts',root),'utf8'));
-const {everydayTools}=await import(asModule(everydaySource
+const {everydayTools,tailUtilitySlugs}=await import(asModule(everydaySource
+ .replace("'./timezones-b45.ts'",JSON.stringify(timezoneModule))
  .replace("'./link-review-b23.ts'",JSON.stringify(linkReviewModule))
  .replace('"./design-b23.ts"',JSON.stringify(designGeneratorModule))
  .replace("'./retired-tool-paths.ts'",JSON.stringify(toolPathsModule))));
@@ -158,7 +160,9 @@ pages.push({path:'/lab/creative-studio',content:(await readFile(new URL('app/lab
 pages.push({path:'/utilities',content:everydaySource+fileSource+(await readFile(new URL('app/utilities/page.tsx',root),'utf8'))});
 const {workshopTools}=await import(asModule(await readFile(new URL('lib/workshop-catalog.ts',root),'utf8')));
 pages.push(...workshopTools.map(t=>({path:'/utilities/'+t.slug,content:JSON.stringify(t)})));
-pages.push(...everydayTools.map(t=>({path:'/utilities/'+t.slug,content:JSON.stringify(t)+t.run.toString()})));
+// Generated family tools stay out of the sitemap for now: the build keeps the exact
+// prerender set it has today while the pages render live from the same registry.
+pages.push(...everydayTools.filter(t=>!tailUtilitySlugs.has(t.slug)).map(t=>({path:'/utilities/'+t.slug,content:JSON.stringify(t)+t.run.toString()})));
 const {csvPseudonymizerGuides}=await import(asModule(await readFile(new URL('lib/csv-pseudonymizer-guides.ts',root),'utf8')));
 const {jpegExifGuides}=await import(asModule(await readFile(new URL('lib/jpeg-exif-guides.ts',root),'utf8')));
 const {colorWorkshopTools,colorWorkshopGuides}=await import(asModule(await readFile(new URL('lib/color-workshop-info.ts',root),'utf8')));

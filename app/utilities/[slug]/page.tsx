@@ -27,7 +27,7 @@ import {isInteractiveB25} from '@/lib/interactive-b25';
 import {SiteFrame} from '@/components/site-frame';
 import {pageMeta} from '@/lib/page-meta';
 import {workshopTools} from '@/lib/workshop-catalog';
-import {everydayTools,getEverydayTool,isConversionCategory} from '@/lib/everyday-tools';
+import {everydayTools,getEverydayTool,isConversionCategory,tailUtilitySlugs} from '@/lib/everyday-tools';
 import {fileTools,getFileTool} from '@/lib/file-tools';
 import {isDesignB23} from '@/lib/design-b23';
 import {isRasterGenerator} from '@/lib/raster-generator-b23';
@@ -45,7 +45,9 @@ function utilityDescription(title:string,description:string){
  const base=description.replace(/\.$/,'')+'. Free online '+utilityNoun(title)+' that runs in your browser, with no upload or sign-up.';
  return base.length<=160?base:description.replace(/\.$/,'')+'. Free, runs in your browser, no upload.';
 }
-export function generateStaticParams(){return [...everydayTools,...fileTools,...workshopTools].map(t=>({slug:t.slug}));}
+// Generated family tools are served live from the same registry; prerendering every
+// one of them is what makes the build grow with the catalogue.
+export function generateStaticParams(){return [...everydayTools,...fileTools,...workshopTools].filter(t=>!tailUtilitySlugs.has(t.slug)).map(t=>({slug:t.slug}));}
 export async function generateMetadata({params}:{params:Promise<{slug:string}>}){const {slug}=await params;const t=getEverydayTool(slug)??getFileTool(slug)??workshopTools.find(t=>t.slug===slug);return t?pageMeta('/utilities/'+slug,t.title+' — free online',utilityDescription(t.title,t.description)):{};}
 // Resolve the selected client reference on the server. Avoid a browser-only
 // loading shell and keep the workspace and its controls in the initial HTML.

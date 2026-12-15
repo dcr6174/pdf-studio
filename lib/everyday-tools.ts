@@ -1,9 +1,10 @@
 import {isRetiredToolPath} from './retired-tool-paths.ts';
+import {timezoneToolsB45} from './timezones-b45.ts';
 import {shareComposerLinks,auditCanonicalMap,checkLocaleReturns} from './link-review-b23.ts';
 import {bentoSample,codeReport,codeSample,exportBento,exportScale,scaleSample} from "./design-b23.ts";
-export type Utility = {slug:string;title:string;category:string;description:string;sample:string;label:string;run:(input:string)=>string|Promise<string>;table?:{settings:string[];format:TableFormat};printFields?:string[]};
+export type Utility = {slug:string;title:string;category:string;description:string;sample:string;label:string;run:(input:string)=>string|Promise<string>;table?:{settings:string[];format:TableFormat};printFields?:string[];head?:boolean};
 const list:Utility[]=[];
-function add(slug:string,title:string,category:string,description:string,sample:string,run:Utility['run'],label='Input'){list.push({slug,title,category,description,sample,label,run});}
+function add(slug:string,title:string,category:string,description:string,sample:string,run:Utility['run'],label='Input',head=true){list.push({slug,title,category,description,sample,label,run,head});}
 const lines=(s:string)=>s.replace(/\r\n?/g,'\n').split('\n');
 const words=(s:string)=>s.match(/[\p{L}\p{M}\p{N}]+(?:['’][\p{L}\p{M}]+)*/gu)??[];
 const chars=(s:string)=>Array.from(s);
@@ -635,22 +636,38 @@ add('seconds-to-duration','Seconds to duration','Dates & time','Convert nonnegat
 add('duration-to-seconds','Duration to seconds','Dates & time','Enter days, hours, minutes, seconds as nonnegative whole numbers.','1 1 1 1',s=>{const v=nums(s,4);if(v.some(n=>!Number.isSafeInteger(n)||n<0))throw Error('Enter four nonnegative whole numbers.');return fmt(v[0]*86400+v[1]*3600+v[2]*60+v[3]);});
 
 // Each direction is a usable, preconfigured converter; all share one tested conversion engine.
-type Unit = readonly [id:string,label:string,baseFactor:number];
+type Unit = readonly [id:string,label:string,baseFactor:number,fresh?:boolean];
 type Family = {category:string;units:readonly Unit[]};
 const families:Family[]=[
- {category:'Length',units:[['millimetres','Millimetres',.001],['centimetres','Centimetres',.01],['metres','Metres',1],['kilometres','Kilometres',1000],['inches','Inches',.0254],['feet','Feet',.3048],['yards','Yards',.9144],['miles','Miles',1609.344],['nautical-miles','Nautical miles',1852]]},
- {category:'Mass',units:[['milligrams','Milligrams',.000001],['grams','Grams',.001],['kilograms','Kilograms',1],['tonnes','Metric tonnes',1000],['ounces','Ounces (avoirdupois)',.028349523125],['pounds','Pounds (avoirdupois)',.45359237],['stone','Stone',6.35029318]]},
- {category:'Area',units:[['square-centimetres','Square centimetres',.0001],['square-metres','Square metres',1],['square-kilometres','Square kilometres',1e6],['square-inches','Square inches',.00064516],['square-feet','Square feet',.09290304],['square-yards','Square yards',.83612736],['acres','Acres',4046.8564224],['hectares','Hectares',10000]]},
- {category:'Volume',units:[['millilitres','Millilitres',.001],['litres','Litres',1],['cubic-metres','Cubic metres',1000],['us-fluid-ounces','US fluid ounces',.0295735295625],['us-cups','US customary cups',.2365882365],['us-pints','US liquid pints',.473176473],['us-quarts','US liquid quarts',.946352946],['us-gallons','US liquid gallons',3.785411784]]},
+ {category:'Length',units:[['nanometres','Nanometres',1e-9,true],['micrometres','Micrometres',1e-6,true],['millimetres','Millimetres',.001],['centimetres','Centimetres',.01],['metres','Metres',1],['kilometres','Kilometres',1000],['inches','Inches',.0254],['feet','Feet',.3048],['yards','Yards',.9144],['miles','Miles',1609.344],['nautical-miles','Nautical miles',1852],['astronomical-units','Astronomical units',1.495978707e11,true],['light-years','Light-years',9.4607304725808e15,true]]},
+ {category:'Mass',units:[['micrograms','Micrograms',1e-9,true],['milligrams','Milligrams',.000001],['grams','Grams',.001],['carats','Carats',.0002,true],['grains','Grains',.00006479891,true],['kilograms','Kilograms',1],['tonnes','Metric tonnes',1000],['ounces','Ounces (avoirdupois)',.028349523125],['pounds','Pounds (avoirdupois)',.45359237],['stone','Stone',6.35029318],['short-tons','US short tons',907.18474,true],['long-tons','Long tons',1016.0469088,true]]},
+ {category:'Area',units:[['square-millimetres','Square millimetres',.000001,true],['square-centimetres','Square centimetres',.0001],['square-metres','Square metres',1],['square-kilometres','Square kilometres',1e6],['square-inches','Square inches',.00064516],['square-feet','Square feet',.09290304],['square-yards','Square yards',.83612736],['square-miles','Square miles',2589988.110336,true],['acres','Acres',4046.8564224],['hectares','Hectares',10000]]},
+ {category:'Volume',units:[['millilitres','Millilitres',.001],['cubic-centimetres','Cubic centimetres',.001,true],['us-teaspoons','US teaspoons',.00492892159375,true],['us-tablespoons','US tablespoons',.01478676478125,true],['cubic-inches','Cubic inches',.016387064,true],['litres','Litres',1],['us-fluid-ounces','US fluid ounces',.0295735295625],['us-cups','US customary cups',.2365882365],['us-pints','US liquid pints',.473176473],['imperial-pints','Imperial pints',.56826125,true],['us-quarts','US liquid quarts',.946352946],['us-gallons','US liquid gallons',3.785411784],['imperial-gallons','Imperial gallons',4.54609,true],['cubic-feet','Cubic feet',28.316846592,true],['oil-barrels','Oil barrels',158.987294928,true],['cubic-metres','Cubic metres',1000]]},
  {category:'Time units',units:[['milliseconds','Milliseconds',.001],['seconds','Seconds',1],['minutes','Minutes',60],['hours','Hours',3600],['days','Days',86400],['weeks','Weeks',604800]]},
- {category:'Digital storage',units:[['bits','Bits',.125],['bytes','Bytes',1],['kb','Kilobytes (KB)',1000],['mb','Megabytes (MB)',1e6],['gb','Gigabytes (GB)',1e9],['kib','Kibibytes (KiB)',1024],['mib','Mebibytes (MiB)',1048576],['gib','Gibibytes (GiB)',1073741824]]},
- {category:'Speed',units:[['metres-per-second','Metres per second',1],['kilometres-per-hour','Kilometres per hour',1/3.6],['miles-per-hour','Miles per hour',.44704],['feet-per-second','Feet per second',.3048],['knots','Knots',1852/3600]]},
- {category:'Pressure',units:[['pascals','Pascals',1],['kilopascals','Kilopascals',1000],['bar','Bar',100000],['psi','Pounds per square inch (psi)',6894.757293168],['atmospheres','Standard atmospheres',101325],['torr','Torr',101325/760]]},
- {category:'Energy',units:[['joules','Joules',1],['kilojoules','Kilojoules',1000],['watt-hours','Watt-hours',3600],['kilowatt-hours','Kilowatt-hours',3600000],['kilocalories','Thermochemical kilocalories',4184]]},
- {category:'Power',units:[['watts','Watts',1],['kilowatts','Kilowatts',1000],['megawatts','Megawatts',1e6],['mechanical-horsepower','Mechanical horsepower',745.6998715822702]]},
- {category:'Angles',units:[['degrees','Degrees',Math.PI/180],['radians','Radians',1],['gradians','Gradians',Math.PI/200],['turns','Turns',2*Math.PI]]},
- {category:'Frequency',units:[['hz','Hertz',1],['khz','Kilohertz',1000],['mhz','Megahertz',1e6],['ghz','Gigahertz',1e9]]},
+ {category:'Digital storage',units:[['bits','Bits',.125],['bytes','Bytes',1],['kb','Kilobytes (KB)',1000],['kib','Kibibytes (KiB)',1024],['mb','Megabytes (MB)',1e6],['mib','Mebibytes (MiB)',1048576],['gb','Gigabytes (GB)',1e9],['gib','Gibibytes (GiB)',1073741824],['terabytes','Terabytes (TB)',1e12,true],['tebibytes','Tebibytes (TiB)',1099511627776,true],['petabytes','Petabytes (PB)',1e15,true]]},
+ {category:'Speed',units:[['metres-per-second','Metres per second',1],['feet-per-minute','Feet per minute',.00508,true],['feet-per-second','Feet per second',.3048],['kilometres-per-hour','Kilometres per hour',1/3.6],['miles-per-hour','Miles per hour',.44704],['knots','Knots',1852/3600],['kilometres-per-second','Kilometres per second',1000,true]]},
+ {category:'Pressure',units:[['pascals','Pascals',1],['kilopascals','Kilopascals',1000],['millimetres-of-mercury','Millimetres of mercury (mmHg)',133.322387415,true],['torr','Torr',101325/760],['inches-of-mercury','Inches of mercury (inHg)',3386.389,true],['bar','Bar',100000],['psi','Pounds per square inch (psi)',6894.757293168],['atmospheres','Standard atmospheres',101325]]},
+ {category:'Energy',units:[['joules','Joules',1],['foot-pounds','Foot-pounds',1.3558179483314004,true],['kilojoules','Kilojoules',1000],['british-thermal-units','British thermal units (BTU)',1055.05585262,true],['kilocalories','Thermochemical kilocalories',4184],['watt-hours','Watt-hours',3600],['kilowatt-hours','Kilowatt-hours',3600000],['therms','Therms',105505585.262,true]]},
+ {category:'Power',units:[['watts','Watts',1],['btu-per-hour','BTU per hour',0.2930710701722222,true],['kilowatts','Kilowatts',1000],['metric-horsepower','Metric horsepower',735.49875,true],['mechanical-horsepower','Mechanical horsepower',745.6998715822702],['megawatts','Megawatts',1e6]]},
+ {category:'Angles',units:[['arcseconds','Arcseconds',Math.PI/648000,true],['arcminutes','Arcminutes',Math.PI/10800,true],['degrees','Degrees',Math.PI/180],['gradians','Gradians',Math.PI/200],['milliradians','Milliradians',.001,true],['radians','Radians',1],['turns','Turns',2*Math.PI]]},
+ {category:'Frequency',units:[['rpm','Revolutions per minute (rpm)',1/60,true],['hz','Hertz',1],['khz','Kilohertz',1000],['mhz','Megahertz',1e6],['ghz','Gigahertz',1e9]]},
+ {category:'Data rate',units:[['bits-per-second','Bits per second (bit/s)',1,true],['kilobits-per-second','Kilobits per second (kbit/s)',1000,true],['megabits-per-second','Megabits per second (Mbit/s)',1e6,true],['gigabits-per-second','Gigabits per second (Gbit/s)',1e9,true],['bytes-per-second','Bytes per second (B/s)',8,true],['kilobytes-per-second','Kilobytes per second (kB/s)',8000,true],['megabytes-per-second','Megabytes per second (MB/s)',8e6,true],['gigabytes-per-second','Gigabytes per second (GB/s)',8e9,true]]},
+ {category:'Torque',units:[['newton-metres','Newton-metres',1,true],['kilogram-force-metres','Kilogram-force metres',9.80665,true],['pound-force-feet','Pound-force feet',1.3558179483314004,true],['pound-force-inches','Pound-force inches',.1129848290276167,true]]},
+ {category:'Illuminance',units:[['lux','Lux',1,true],['foot-candles','Foot-candles',10.763910416709722,true],['phot','Phot',10000,true]]},
 ];
+// Fuel economy mixes direct and inverse units, so it converts through kilometres per litre instead of a single factor.
+type FuelUnit = readonly [id:string,label:string,toKmPerLitre:(n:number)=>number,fromKmPerLitre:(n:number)=>number];
+const fuelUnits:FuelUnit[]=[
+ ['miles-per-us-gallon','Miles per US gallon (mpg)',n=>n*1.609344/3.785411784,n=>n*3.785411784/1.609344],
+ ['miles-per-imperial-gallon','Miles per imperial gallon (mpg)',n=>n*1.609344/4.54609,n=>n*4.54609/1.609344],
+ ['litres-per-100-kilometres','Litres per 100 kilometres (L/100 km)',n=>100/n,n=>100/n],
+ ['kilometres-per-litre','Kilometres per litre (km/L)',n=>n,n=>n],
+];
+for(const from of fuelUnits)for(const to of fuelUnits){
+ if(from[0]===to[0])continue;
+ add(from[0]+'-to-'+to[0],from[1]+' to '+to[1].toLowerCase(),'Fuel economy','Convert '+from[1].toLowerCase()+' to '+to[1].toLowerCase()+'.','30',s=>{const value=nums(s,1)[0];if(!(value>0))throw Error('Enter a fuel economy above zero.');return fmt(to[3](from[2](value)));},from[1],false);
+}
+for(const tool of timezoneToolsB45) add(tool.slug,tool.title,tool.category,tool.description,tool.sample,tool.run,tool.label,false);
 // Retain existing public slugs for their equivalent directions, rather than count aliases twice.
 const earlier:Record<string,string>={
  'kilometres-to-miles':'km-to-miles','miles-to-kilometres':'miles-to-km',
@@ -665,7 +682,7 @@ for(const family of families)for(const from of family.units)for(const to of fami
  if(from[0]===to[0])continue;
  const slug=from[0]+'-to-'+to[0],existing=list.find(t=>t.slug===(earlier[slug]??slug));
  if(existing){existing.category=family.category;continue;}
- add(slug,from[1]+' to '+to[1].toLowerCase(),family.category,'Convert '+from[1].toLowerCase()+' to '+to[1].toLowerCase()+'.','10',s=>fmt(nums(s,1)[0]*from[2]/to[2]),from[1]);
+ add(slug,from[1]+' to '+to[1].toLowerCase(),family.category,'Convert '+from[1].toLowerCase()+' to '+to[1].toLowerCase()+'.','10',s=>fmt(nums(s,1)[0]*from[2]/to[2]),from[1],!(from[3]||to[3]));
 }
 for(const t of list)if(t.category==='Converters')t.category='Temperature';
 add('fahrenheit-to-kelvin','Fahrenheit to kelvin','Temperature','Convert °F to K.','77',s=>fmt(nonnegative((nums(s,1)[0]-32)*5/9+273.15)),'Fahrenheit');
@@ -4220,6 +4237,8 @@ add('css-keyframe-timeline','CSS Keyframe Timeline Builder','Design','Build scop
 add('coordinate-polygon-measurements','Coordinate Polygon Measurements','Math','Measure an ordered simple polygon using integer coordinates. Area and centroid are exact; perimeter is approximate.','0,0\n6,0\n0,3',async raw=>JSON.stringify((await import('./practical-b32.ts')).polygonB32(raw),null,2));
 add('translucent-text-contrast','Translucent Text Contrast Preview','Design','Composite a translucent sRGB foreground onto opaque backgrounds and compare the resulting pair contrast. Not a page compliance verdict.','#00000055 #ffffff',async raw=>{const [fg,a,b]=raw.trim().split(/\s+/);return JSON.stringify((await import('./practical-b32.ts')).contrastB32(fg,a,b??''),null,2);});
 export const everydayTools:readonly Utility[]=list;
+/** Tools added by generated families: listed and linked everywhere, but rendered live instead of prerendered. */
+export const tailUtilitySlugs:ReadonlySet<string>=new Set(list.filter(tool=>tool.head===false).map(tool=>tool.slug));
 add('csv-promote-record-to-header','CSV Promote Record to Header','Data & spreadsheets','Strip a CSV report preamble and make an explicitly chosen logical record its header. Preserves field contents and rejects mismatched data widths.',JSON.stringify(['Stock snapshot\nGenerated,fictional\nCode,Quantity,Notes\n0012,7,"blue, tall"\n','3']),async raw=>{const v=JSON.parse(raw);if(!Array.isArray(v)||v.length!==2||v.some(x=>typeof x!=='string'))throw Error('Enter CSV and a header record number.');return (await import('./data-b33.ts')).promoteCsvHeader(v[0],v[1]).output;});
 add('markdown-heading-inventory-csv','Markdown Heading Inventory CSV','Text','Export simple Markdown headings with their level, source line and parent lines. Skips fenced examples, standalone comments and initial front matter.','# Handbook\nIntro\n## Set up\n### Access, credentials\n## Publish\n',async raw=>(await import('./data-b33.ts')).inventoryMarkdownHeadings(raw).output);
 add('csv-weighted-mean-by-group','CSV Weighted Mean by Group','Data & spreadsheets','Compute a weighted mean for each CSV group with exact decimal arithmetic. Zero-weight groups keep a blank mean.',JSON.stringify(['Team,Score,Tickets\nCity,70,1\nCity,100,3\nRemote,80,0\nRemote,90,0\n','Team','Score','Tickets']),async raw=>{const v=JSON.parse(raw);if(!Array.isArray(v)||v.length!==4||v.some(x=>typeof x!=='string'))throw Error('Enter CSV and three exact header names.');return (await import('./data-b33.ts')).weightedByGroup(v[0],v[1],v[2],v[3]).output;});
@@ -4240,7 +4259,7 @@ add('fifo-service-desk-timeline','FIFO Service Desk Timeline','Planning','Sketch
 
 export const everydayCategories=[...new Set(list.map(t=>t.category))];
 const utilityBySlug=new Map(list.map(tool=>[tool.slug,tool]));
-const conversionCategories=new Set([...families.map(family=>family.category),'Temperature']);
+const conversionCategories=new Set([...families.map(family=>family.category),'Temperature','Fuel economy']);
 export function isConversionCategory(category:string){return conversionCategories.has(category);}
 export function getEverydayTool(slug:string){return utilityBySlug.get(slug);}
 export async function runEverydayTool(slug:string,input:string){const tool=getEverydayTool(slug);if(!tool)throw Error('Unknown utility.');if(input.length>200000)throw Error('Use up to 200,000 input characters.');return await tool.run(input);}
