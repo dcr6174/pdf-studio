@@ -12935,7 +12935,7 @@ const articleDrafts:Article[]=
     "evidence": {
       "id": "html",
       "input": "/examples/verified-tools/html-input.pdf",
-      "output": "/examples/verified-tools/html-result.html",
+      "output": "/examples/verified-tools/html-result",
       "date": "2026-10-09",
       "environment": "Node 24.19.0 · engine revision 65388e2 · PDF.js 4.10.38 · pdf-lib 1.17.1 / Poppler",
       "check": "Extracted content contains the source Alpha text.",
@@ -13035,7 +13035,7 @@ const articleDrafts:Article[]=
     "evidence": {
       "id": "html",
       "input": "/examples/verified-tools/html-input.pdf",
-      "output": "/examples/verified-tools/html-result.html",
+      "output": "/examples/verified-tools/html-result",
       "date": "2026-10-09",
       "environment": "Node 24.19.0 · engine revision 65388e2 · PDF.js 4.10.38 · pdf-lib 1.17.1 / Poppler",
       "check": "Extracted content contains the source Alpha text.",
@@ -13135,7 +13135,7 @@ const articleDrafts:Article[]=
     "evidence": {
       "id": "html",
       "input": "/examples/verified-tools/html-input.pdf",
-      "output": "/examples/verified-tools/html-result.html",
+      "output": "/examples/verified-tools/html-result",
       "date": "2026-10-09",
       "environment": "Node 24.19.0 · engine revision 65388e2 · PDF.js 4.10.38 · pdf-lib 1.17.1 / Poppler",
       "check": "Extracted content contains the source Alpha text.",
