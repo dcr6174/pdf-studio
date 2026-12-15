@@ -12,6 +12,9 @@ html body header.studio-header.studio-shared .header-end :is(button.theme-toggle
   border-radius:50%;color:var(--foreground);padding:0;
 }
 html body header.studio-header.studio-shared .header-end :is(button.theme-toggle,.home-find-tool):hover {background:var(--soft)}
+html body header.studio-header.studio-shared .header-end button.home-find-tool {display:inline-flex;align-items:center;justify-content:center;gap:7px;min-width:44px;padding-inline:9px;border-radius:999px;width:auto}
+html body header.studio-header.studio-shared .header-end button.home-find-tool .find-tool-label {font:650 .88rem/1 system-ui,sans-serif;white-space:nowrap}
+@media(max-width:520px) { html body header.studio-header.studio-shared .header-end button.home-find-tool .find-tool-label {display:none} }
 header.studio-header .header-end .studio-coffee {
  display:grid;place-items:center;flex:none;width:44px;height:44px;
  color:#8a4605;border-radius:50%;background:radial-gradient(circle,#fff0c8 58%,transparent 60%);
@@ -47,7 +50,7 @@ header.studio-header .header-end .studio-coffee:hover{box-shadow:inset 0 0 0 1px
   .studio-header .drawer-trigger-label {display:none}
 }
 @media(max-width:620px) {
-  html body header.studio-header.studio-shared .header-end .home-find-tool {display:none}
+  html body header.studio-header.studio-shared .header-end .home-find-tool {display:inline-flex;flex:none}
   html body header.studio-header.studio-shared .studio-wordmark {flex:0 1 130px;min-width:0}
   html body header.studio-header.studio-shared img.wordmark-lockup {max-width:100%;width:130px}
 }
@@ -195,7 +198,7 @@ html body .iw-root .iw-tool-list a>span:nth-child(2) {flex:1}
   html body .lab-image-hub .image-hub-visual {display:none}
   html body :is(.everyday-card,.audio-card,.planning-card,.biz-card,.archive-directory>a,.guide-cards .guide-card,.image-hub-tool,.creative-tool-grid>a) {padding:16px}
   html body .iw-root .iw-picker-trigger .studio-glyph {display:none}
-  html body header.studio-header.studio-shared .header-end button.home-find-tool {display:none}
+  html body header.studio-header.studio-shared .header-end button.home-find-tool {display:inline-flex;flex:none;min-width:44px}
   html body header.studio-header.studio-shared .studio-brand-row>.header-end {gap:0}
 }
 @media(max-width:360px) {
