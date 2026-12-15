@@ -1,8 +1,7 @@
 'use client';
-import { useRef, useState, useEffect } from 'react';
+import { useState, useEffect } from 'react';
 import {
   Search,
-  X,
   ChevronDown,
   FileStack,
   Images,
@@ -18,6 +17,7 @@ import type { Collection } from '@/lib/home-catalog';
 import { getRecent, addRecent } from '@/lib/recent-tools';
 import { getFavourites, toggleFavourite } from '@/lib/favourite-tools';
 import { FileSuggestions } from './file-suggestions';
+import { ToolSearchDialog } from '@/components/tool-search-dialog';
 
 const aliases: Record<string, string> = {
   '/tools/compress-pdf': 'make a pdf smaller reduce shrink file size',
@@ -78,8 +78,7 @@ function ToolIndex({ tools, saved, save }: { tools: Entry[]; saved: string[]; sa
 }
 
 export function MapDirectory({ groups }: { groups: Group[] }) {
-  const [query, setQuery] = useState('');
-  const field = useRef<HTMLInputElement>(null);
+  const [palette, setPalette] = useState(false);
   const [filter, setFilter] = useState('all');
   const [saved, setSaved] = useState<string[]>([]);
   const [recent, setRecent] = useState<string[]>([]);
@@ -97,7 +96,7 @@ export function MapDirectory({ groups }: { groups: Group[] }) {
     };
   }, []);
   const ids = filter === 'saved' ? saved : filter === 'recent' ? recent : null;
-  const terms = query.trim().toLowerCase().split(/\s+/).filter(Boolean);
+  const terms: string[] = [];
   const matches = groups
     .filter((g) => ids || filter === 'all' || filter === g.key)
     .map((g) => ({
@@ -120,29 +119,12 @@ export function MapDirectory({ groups }: { groups: Group[] }) {
   const total = matches.reduce((n, g) => n + g.tools.length, 0);
   return (
     <>
-      <div className="map-search">
+      {/* One search across the site: this opens the same palette the header opens. */}
+      <button type="button" className="map-search" onClick={() => setPalette(true)} aria-label="Search tools, guides, articles and formats">
         <Search size={20} aria-hidden="true" />
-        <input
-          ref={field}
-          type="search"
-          aria-label="Search site map"
-          placeholder="Search tools or try “make PDF smaller”"
-          value={query}
-          onChange={(e) => setQuery(e.target.value)}
-        />
-        {query && (
-          <button
-            type="button"
-            aria-label="Clear search"
-            onClick={() => {
-              setQuery('');
-              field.current?.focus();
-            }}
-          >
-            <X size={17} />
-          </button>
-        )}
-      </div>
+        <span className="map-search-placeholder">Search tools or try “make PDF smaller”</span>
+      </button>
+      <ToolSearchDialog open={palette} onOpenChange={setPalette} />
       <div className="explore-filters">
         {Object.entries({ all: 'All tools', saved: 'Favourites', recent: 'Recent' }).map(([id, label]) => (
           <button key={id} aria-pressed={filter === id} onClick={() => setFilter(id)}>
@@ -200,7 +182,7 @@ export function MapDirectory({ groups }: { groups: Group[] }) {
               <ToolIndex
                 saved={saved}
                 save={(id) => setSaved(toggleFavourite(id))}
-                key={query}
+                key="map"
                 tools={g.tools}
               />
             </details>

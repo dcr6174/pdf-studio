@@ -116,14 +116,14 @@ function search(query:string):Hit[]{
 
 const suggestions=['merge','sign a form','compress to 100kb','jpg to pdf','invoice','word counter'];
 
-export function ToolSearchDialog({open,onOpenChange,onSelect}:{open:boolean;onOpenChange:(open:boolean)=>void;onSelect:(id:string)=>void}){
+export function ToolSearchDialog({open,onOpenChange,onSelect}:{open:boolean;onOpenChange:(open:boolean)=>void;onSelect?:(id:string)=>void}){
  const [query,setQuery]=useState(''),[active,setActive]=useState(0);
  const previousFocus=useRef<HTMLElement|null>(null);
  const input=useRef<HTMLInputElement>(null),rows=useRef<(HTMLButtonElement|null)[]>([]);
  const results=search(query);
  const searching=query.trim().length>0;
  const counts=['Tool','Category','Guide','Blog','Format'].map(kind=>({kind,count:results.filter(hit=>hit.kind===kind).length})).filter(entry=>entry.count>0);
- const choose=(hit:Hit)=>{onOpenChange(false);if(hit.kind==='Tool'&&hit.id){onSelect(hit.id);return;}location.assign(hit.href);};
+ const choose=(hit:Hit)=>{onOpenChange(false);if(hit.kind==='Tool'&&hit.id&&onSelect){onSelect(hit.id);return;}location.assign(hit.href);};
  return <Dialog open={open} onOpenChange={onOpenChange}><DialogContent viewportPositioned className="tool-search-panel" style={{position:'fixed',top:'max(12px, 8dvh)',left:0,right:0,bottom:'auto',marginInline:'auto',transform:'none',translate:'none',width:'min(660px, calc(100vw - 24px))',maxWidth:'660px',maxHeight:'min(720px, 84dvh)'}} onCloseAutoFocus={e=>{e.preventDefault();if(previousFocus.current?.isConnected)previousFocus.current.focus();}} onOpenAutoFocus={e=>{e.preventDefault();previousFocus.current=document.activeElement as HTMLElement;setQuery('');setActive(0);input.current?.focus();}}>
  <DialogTitle className="sr-only">Search the whole site</DialogTitle><DialogDescription className="sr-only">Tools, categories, formats, guides and articles in one list. Arrow keys select; Enter opens.</DialogDescription>
  <div className="tool-search-input"><Search size={23} aria-hidden="true"/><input ref={input} value={query} placeholder="Search tools, categories, formats, guides and articles…" aria-label="Search the whole site" role="combobox" aria-autocomplete="list" aria-expanded={true} aria-controls="tool-search-results" aria-activedescendant={results[active]?results[active].key:undefined} autoComplete="off" spellCheck={false} onChange={e=>{setQuery(e.target.value);setActive(0);}} onKeyDown={e=>{if(e.nativeEvent.isComposing)return;if(['ArrowDown','ArrowUp'].includes(e.key)&&results.length){e.preventDefault();const next=(active+(e.key==='ArrowDown'?1:-1)+results.length)%results.length;setActive(next);rows.current[next]?.scrollIntoView({block:'nearest'});}if(e.key==='Enter'&&results[active]){e.preventDefault();choose(results[active]);}}}/><kbd className="tool-search-esc">Esc</kbd><button type="button" className="tool-search-close" aria-label="Close search" onClick={()=>onOpenChange(false)}><X size={20} aria-hidden="true"/></button></div>

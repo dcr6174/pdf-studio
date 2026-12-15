@@ -59,3 +59,7 @@
 .explore-intake small {color:var(--muted)}
 .explore-filters select {margin-left:auto;max-width:100%}
 @media(max-width:540px){.explore-filters select {width:100%}.explore-filters button {flex:1;padding:0 8px}}
+
+/* The map search is a button that opens the palette, so it reads like a field. */
+.map-search {width:100%;text-align:left;cursor:pointer;font:inherit;color:var(--muted);min-height:52px;gap:10px}
+.map-search-placeholder {overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:1rem}
