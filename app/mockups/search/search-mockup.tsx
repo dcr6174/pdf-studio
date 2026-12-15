@@ -1,7 +1,7 @@
 'use client';
 import {useEffect, useMemo, useRef, useState, type CSSProperties} from 'react';
-import {CornerDownLeft, Search} from 'lucide-react';
-import {SiteFooter, SiteHeader} from '@/components/site-header';
+import {ArrowRight, CornerDownLeft, FileStack, Menu, PanelLeftClose, PanelLeftOpen, Search, X} from 'lucide-react';
+import {SiteFooter} from '@/components/site-header';
 import {homeTools, pdfEntries} from '@/lib/home-catalog';
 import {categoryCards} from '@/lib/home-categories';
 import {everydayTools} from '@/lib/everyday-tools';
@@ -10,7 +10,7 @@ import {articles} from '@/lib/articles';
 import './mockup.css';
 
 type Kind = 'Tool' | 'Category' | 'Guide' | 'Blog' | 'Format';
-type Hit = {title: string; href: string; note: string; kind: Kind; words: string[]; score?: number};
+type Hit = {title: string; href: string; note: string; kind: Kind; words: string[]};
 const kinds: Kind[] = ['Tool', 'Category', 'Guide', 'Blog', 'Format'];
 const hue: Record<Kind, number> = {Tool: 260, Category: 24, Guide: 228, Blog: 327, Format: 148};
 
@@ -20,7 +20,6 @@ const pdf = (id: string) => pdfEntries.find(item => item.pdfId === id)?.href ?? 
 function normalize(value: string) {
   return value.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-z0-9 ]+/g, ' ');
 }
-/* One letter of slack, the tolerance the live tool search already uses. */
 function near(a: string, b: string) {
   if (a === b) return true;
   if (Math.abs(a.length - b.length) > 1) return false;
@@ -35,7 +34,7 @@ function near(a: string, b: string) {
   return true;
 }
 
-const formats: {title: string; href: string; note: string}[] = [
+const formats = [
   {title: 'PDF to Word', href: pdf('word'), note: 'Editable DOCX from a PDF'},
   {title: 'PDF to Excel', href: pdf('xlsx'), note: 'Tables into a spreadsheet'},
   {title: 'PDF to PowerPoint', href: pdf('pptx'), note: 'Pages rebuilt as slides'},
@@ -85,13 +84,22 @@ function rank(query: string): Hit[] {
   });
   const strict = scored.filter(entry => entry.matched === tokens.length && entry.total > 0).sort((a, b) => b.total - a.total);
   const loose = strict.length ? strict : scored.filter(entry => entry.matched > 0).sort((a, b) => b.matched - a.matched || b.total - a.total);
-  return loose.map(entry => ({...entry.hit, score: entry.total}));
+  return loose.map(entry => entry.hit);
 }
 
 const suggestions = ['merge', 'sign a form', 'compress to 100kb', 'jpg to pdf', 'invoice', 'word counter'];
+const railGroups = [
+  {id: 'pdf', label: 'PDF tools', items: ['Merge PDF', 'Split PDF', 'Compress PDF', 'Organize pages', 'Sign PDF', 'Edit text']},
+  {id: 'image', label: 'Image tools', items: ['Image resizer', 'Image compressor', 'Crop image']},
+  {id: 'utilities', label: 'Utilities', items: ['Word counter', 'JSON formatter', 'SIP calculator']},
+  {id: 'planning', label: 'Planning', items: ['Weighted grade', 'Study planner']},
+];
+const railKey = 'pdf-studio-rail';
 
 export function SearchMockup() {
-  const [open, setOpen] = useState(true);
+  const [rail, setRail] = useState(true);
+  const [drawer, setDrawer] = useState(false);
+  const [palette, setPalette] = useState(true);
   const [query, setQuery] = useState('');
   const [active, setActive] = useState(0);
   const input = useRef<HTMLInputElement>(null);
@@ -100,37 +108,86 @@ export function SearchMockup() {
   const shown = results.slice(0, 60);
   const empty = !query.trim();
 
+  useEffect(() => { try { if (localStorage.getItem(railKey) === 'closed') setRail(false); } catch { /* storage may be blocked */ } }, []);
+  const toggleRail = () => setRail(value => {
+    const next = !value;
+    try { localStorage.setItem(railKey, next ? 'open' : 'closed'); } catch { /* ignore */ }
+    return next;
+  });
+
   useEffect(() => {
     const onKey = (event: KeyboardEvent) => {
-      if ((event.metaKey || event.ctrlKey) && event.key.toLowerCase() === 'k') { event.preventDefault(); setOpen(true); return; }
-      if (!open) return;
-      if (event.key === 'Escape') { event.preventDefault(); if (query) setQuery(''); else setOpen(false); }
+      if ((event.metaKey || event.ctrlKey) && event.key.toLowerCase() === 'k') { event.preventDefault(); setPalette(true); return; }
+      if (!palette) return;
+      if (event.key === 'Escape') { event.preventDefault(); if (query) setQuery(''); else setPalette(false); }
       if (event.key === 'ArrowDown') { event.preventDefault(); setActive(value => Math.min(value + 1, Math.max(shown.length - 1, 0))); }
       if (event.key === 'ArrowUp') { event.preventDefault(); setActive(value => Math.max(value - 1, 0)); }
       if (event.key === 'Enter' && shown[active]) { event.preventDefault(); window.location.href = shown[active].href; }
     };
     window.addEventListener('keydown', onKey);
     return () => window.removeEventListener('keydown', onKey);
-  }, [open, query, shown, active]);
-
-  useEffect(() => { if (open) input.current?.focus(); }, [open]);
+  }, [palette, query, shown, active]);
+  useEffect(() => { if (palette) input.current?.focus(); }, [palette]);
   useEffect(() => { setActive(0); }, [query]);
-  useEffect(() => {
-    const row = list.current?.querySelector('[data-active=true]');
-    row?.scrollIntoView({block: 'nearest'});
-  }, [active]);
+  useEffect(() => { list.current?.querySelector('[data-active=true]')?.scrollIntoView({block: 'nearest'}); }, [active]);
 
-  return <div className="studio-shell mock-shell">
-    <SiteHeader/>
-    <main className="mock-main">
-      <p className="mock-kicker">Mockup</p>
-      <h1>Search everything</h1>
-      <p className="mock-lede">One box over tools, categories, formats, guides and articles. This page is the mockup: the palette opens over it, exactly as it would on any page of the site.</p>
-      <button type="button" className="mock-launch" onClick={() => setOpen(true)}><Search size={17} aria-hidden="true"/>Open search <kbd>Ctrl K</kbd></button>
-    </main>
+  return <div className={`mock-shell${rail ? ' rail-open' : ' rail-closed'}${drawer ? ' drawer-open' : ''}`}>
+    <header className="mock-header">
+      <button type="button" className="mock-icon-btn mock-burger" aria-label="Open the menu" aria-expanded={rail || drawer}
+        onClick={() => { if (window.matchMedia('(max-width:900px)').matches) setDrawer(value => !value); else toggleRail(); }}>
+        <Menu size={20} aria-hidden="true"/>
+      </button>
+      <a className="mock-logo" href="/"><span aria-hidden="true">P.</span> pdf studio</a>
+      <nav className="mock-nav" aria-label="Sections">
+        <a href="/tools">All tools</a><a href="/pdf">PDF tools</a><a href="/images">Image tools</a><a href="/utilities">Utilities</a><a href="/guides">Guides</a>
+      </nav>
+      <div className="mock-header-right">
+        <button type="button" className="mock-search-trigger" onClick={() => setPalette(true)}><Search size={16} aria-hidden="true"/>Search<kbd>Ctrl K</kbd></button>
+      </div>
+    </header>
+
+    <div className="mock-body">
+      <aside className="mock-rail" aria-label="Tool menu">
+        <div className="mock-rail-head">
+          <button type="button" className="mock-icon-btn" aria-label={rail ? 'Collapse the menu' : 'Expand the menu'} onClick={toggleRail}>
+            {rail ? <PanelLeftClose size={18} aria-hidden="true"/> : <PanelLeftOpen size={18} aria-hidden="true"/>}
+          </button>
+          {rail && <span>All tools</span>}
+          <button type="button" className="mock-icon-btn mock-rail-close" aria-label="Close the menu" onClick={() => setDrawer(false)}><X size={18} aria-hidden="true"/></button>
+        </div>
+        <div className="mock-rail-scroll">
+          {categoryCards.map(card => <a key={card.id} className="mock-rail-cat" href={card.href} title={card.label}>
+            <FileStack size={17} aria-hidden="true"/>{rail && <><span>{card.label}</span><small>{card.count.toLocaleString('en-US')}</small></>}
+          </a>)}
+          {rail && railGroups.map(group => <div key={group.id} className="mock-rail-group">
+            <p>{group.label}</p>
+            {group.items.map(item => <a key={item} href="/tools">{item}</a>)}
+          </div>)}
+        </div>
+      </aside>
+      {drawer && <button type="button" className="mock-scrim" aria-label="Close the menu" onClick={() => setDrawer(false)}/>}
+
+      <main className="mock-main">
+        <p className="mock-kicker">Mockup</p>
+        <h1>Header, menu rail and one search box</h1>
+        <p className="mock-lede">The hamburger sits first in the bar, the rail opens beside the page instead of over it and remembers its width, and Ctrl K opens the search palette over everything. The rail collapses to icons with the button in its header.</p>
+        <div className="mock-actions">
+          <button type="button" className="mock-launch" onClick={() => setPalette(true)}><Search size={17} aria-hidden="true"/>Open search <kbd>Ctrl K</kbd></button>
+          <button type="button" className="mock-launch" onClick={toggleRail}>{rail ? <PanelLeftClose size={17} aria-hidden="true"/> : <PanelLeftOpen size={17} aria-hidden="true"/>}{rail ? 'Collapse the rail' : 'Expand the rail'}</button>
+          <button type="button" className="mock-launch mock-launch-mobile" onClick={() => setDrawer(true)}><Menu size={17} aria-hidden="true"/>Open the drawer</button>
+        </div>
+        <section className="mock-filler">
+          <h2>Categories</h2>
+          <div className="mock-cat-grid">{categoryCards.map(card => <a key={card.id} href={card.href} className="mock-cat">
+            <b>{card.label}</b><small>{card.count.toLocaleString('en-US')} tools</small><ArrowRight size={15} aria-hidden="true"/>
+          </a>)}</div>
+        </section>
+      </main>
+    </div>
+
     <SiteFooter/>
 
-    {open && <div className="mock-overlay" onClick={event => { if (event.target === event.currentTarget) setOpen(false); }}>
+    {palette && <div className="mock-overlay" onClick={event => { if (event.target === event.currentTarget) setPalette(false); }}>
       <div className="mock-palette" role="dialog" aria-modal="true" aria-label="Search the whole site">
         <div className="mock-field">
           <Search size={19} aria-hidden="true"/>
@@ -139,9 +196,8 @@ export function SearchMockup() {
             onChange={event => setQuery(event.target.value)}/>
           <kbd className="mock-esc">Esc</kbd>
         </div>
-
         <div className="mock-results" ref={list} role="listbox" aria-label="Results">
-          {empty && <div className="mock-group">
+          {empty && <div>
             <p className="mock-group-label">Shortcuts</p>
             {index.filter(hit => hit.kind === 'Category').slice(0, 8).map((hit, i) => <button key={hit.href} type="button" className="mock-row" data-active={i === active}
               role="option" aria-selected={i === active} onMouseEnter={() => setActive(i)} onClick={() => { window.location.href = hit.href; }}>
@@ -149,21 +205,18 @@ export function SearchMockup() {
               <span className="mock-chip" style={{'--chip-hue': hue[hit.kind]} as CSSProperties}>{hit.kind}</span>
             </button>)}
           </div>}
-
           {!empty && !shown.length && <div className="mock-nothing">
             <b>No matches for “{query.trim()}”</b>
             <p>Every word has to match. Try a shorter phrase or one of these:</p>
             <div className="mock-suggests">{suggestions.map(suggestion =>
               <button key={suggestion} type="button" onClick={() => setQuery(suggestion)}>{suggestion}</button>)}</div>
           </div>}
-
-          {!empty && shown.length > 0 && shown.map((hit, i) => <button key={hit.kind + hit.href + hit.title} type="button" className="mock-row" data-active={i === active}
+          {!empty && shown.map((hit, i) => <button key={hit.kind + hit.href + hit.title} type="button" className="mock-row" data-active={i === active}
             role="option" aria-selected={i === active} onMouseEnter={() => setActive(i)} onClick={() => { window.location.href = hit.href; }}>
             <span className="mock-row-copy"><b>{hit.title}</b>{hit.note && <small>{hit.note}</small>}</span>
             <span className="mock-chip" style={{'--chip-hue': hue[hit.kind]} as CSSProperties}>{hit.kind}</span>
           </button>)}
         </div>
-
         <div className="mock-foot">
           <span className="mock-keys"><kbd>↑</kbd><kbd>↓</kbd> navigate <kbd><CornerDownLeft size={11} aria-hidden="true"/></kbd> open <kbd>esc</kbd> close</span>
           <span className="mock-context">{empty ? counts.map(entry => entry.count.toLocaleString('en-US') + ' ' + entry.kind.toLowerCase() + 's').join(' · ') : shown.length.toLocaleString('en-US') + ' of ' + results.length.toLocaleString('en-US') + ' matches'}</span>
