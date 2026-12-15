@@ -1924,7 +1924,7 @@ body:has(.uc-picker[open]) {
 .uc .uc-tiles button:is(:enabled:hover, [aria-pressed='true']) .uc-bdg.r {
   transform: rotate(5deg) translateY(-2px);
 }
-.uc .uc-swap {
+.uc .uc-art .uc-swap {
   position: absolute;
   left: 50%;
   top: 57%;
@@ -1943,7 +1943,7 @@ body:has(.uc-picker[open]) {
     inset 0 -2px 4px -1px rgba(13, 7, 32, .28);
   transition: transform 260ms cubic-bezier(.2, .7, .3, 1);
 }
-.uc .uc-swap svg {
+.uc .uc-art .uc-swap svg {
   width: 24px;
   height: 24px;
 }

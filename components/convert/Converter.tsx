@@ -589,55 +589,55 @@ export function Converter() {
                     : 'Choose an output for each file, or set one for the whole queue.'}
           </p>
         </header>
-        <section className="uc-box" aria-label="File converter">
-          <div className="uc-pair">
-            <button
-              className="uc-format"
-              aria-label="Choose input format"
-              aria-haspopup="dialog"
-              disabled={busy || loaded}
-              onClick={pickFrom}
-            >
-              <FileMark type={from} auto />
-              <span>
-                <small>From</small>
-                <strong>{mixed ? 'Mixed' : from?.toUpperCase() || 'Auto detect'}</strong>
-              </span>
-              {!loaded && <ChevronDown size={18} />}
-            </button>
-            <button
-              className="uc-swap"
-              aria-label="Swap formats"
-              title={
-                reversible
-                  ? 'Reverse this conversion'
-                  : 'Swap is available for two-way formats before adding files'
+        <div className="uc-pair">
+          <button
+            className="uc-format"
+            aria-label="Choose input format"
+            aria-haspopup="dialog"
+            disabled={busy || loaded}
+            onClick={pickFrom}
+          >
+            <FileMark type={from} auto />
+            <span>
+              <small>From</small>
+              <strong>{mixed ? 'Mixed' : from?.toUpperCase() || 'Auto detect'}</strong>
+            </span>
+            {!loaded && <ChevronDown size={18} />}
+          </button>
+          <button
+            className="uc-swap"
+            aria-label="Swap formats"
+            title={
+              reversible
+                ? 'Reverse this conversion'
+                : 'Swap is available for two-way formats before adding files'
+            }
+            disabled={!reversible}
+            onClick={() => {
+              if (to && isSource(to)) {
+                setSource(to);
+                setTarget(from);
               }
-              disabled={!reversible}
-              onClick={() => {
-                if (to && isSource(to)) {
-                  setSource(to);
-                  setTarget(from);
-                }
-              }}
-            >
-              {reversible ? <ArrowRightLeft size={20} /> : <ArrowRight size={20} />}
-            </button>
-            <button
-              className="uc-format"
-              aria-label="Choose output format"
-              aria-haspopup="dialog"
-              disabled={busy || !choices.length || (loaded && !pending.length)}
-              onClick={() => pickTo()}
-            >
-              <FileMark type={to} />
-              <span>
-                <small>{ready.length && pending.length ? 'Pending to' : 'To'}</small>
-                <strong>{to?.toUpperCase() || (!choices.length ? 'Per file' : 'Choose')}</strong>
-              </span>
-              {!!choices.length && (!loaded || !!pending.length) && <ChevronDown size={18} />}
-            </button>
-          </div>
+            }}
+          >
+            {reversible ? <ArrowRightLeft size={20} /> : <ArrowRight size={20} />}
+          </button>
+          <button
+            className="uc-format"
+            aria-label="Choose output format"
+            aria-haspopup="dialog"
+            disabled={busy || !choices.length || (loaded && !pending.length)}
+            onClick={() => pickTo()}
+          >
+            <FileMark type={to} />
+            <span>
+              <small>{ready.length && pending.length ? 'Pending to' : 'To'}</small>
+              <strong>{to?.toUpperCase() || (!choices.length ? 'Per file' : 'Choose')}</strong>
+            </span>
+            {!!choices.length && (!loaded || !!pending.length) && <ChevronDown size={18} />}
+          </button>
+        </div>
+        <section className="uc-box" aria-label="File converter">
           {jobs.length === 0 ? (
             <div className="uc-drop">
               <div className="uc-stack" aria-hidden="true">
