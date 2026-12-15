@@ -656,7 +656,11 @@ const isRetiredGuideEntry=entry=>{
  const match=/"tool"\s*:\s*"([a-z0-9-]+)"/.exec(entry.content||'');
  return !!match&&retiredToolSlugs.has(match[1]);
 };
-const urls=canonicalSitemapEntries(entries.filter(entry=>!isRetiredPath(entry.path)&&!isRetiredGuideEntry(entry)),canonicalToolRoutes).map(({path,lastmod})=>`<url><loc>${base+path}</loc>${lastmod?`<lastmod>${lastmod}</lastmod>`:''}</url>`);
+const finalEntries=canonicalSitemapEntries(entries.filter(entry=>!isRetiredPath(entry.path)&&!isRetiredGuideEntry(entry)),canonicalToolRoutes);
+// The prerender manifest is the subset of sitemap pages that ship as static HTML.
+// Pages outside it stay in the sitemap and are rendered live by the same Worker.
+await writeFile(new URL('public/prerender-paths.json',root),JSON.stringify(finalEntries.map(({path})=>path))+`\n`);
+const urls=finalEntries.map(({path,lastmod})=>`<url><loc>${base+path}</loc>${lastmod?`<lastmod>${lastmod}</lastmod>`:''}</url>`);
 await writeFile(stateURL,JSON.stringify(state,null,2)+'\n');
 await writeFile(new URL('public/sitemap.xml',root),'<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'+urls.join('\n')+'\n</urlset>\n');
 console.log(`Generated ${seoPages.length+conversionGuides.length+2} social images and ${urls.length} sitemap URLs with content-tracked lastmod.`);

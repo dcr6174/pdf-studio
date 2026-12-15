@@ -10,12 +10,31 @@ const destination='dist/client/_pages';
 const sitemap=await readFile('dist/client/sitemap.xml','utf8');
 const paths=Array.from(sitemap.matchAll(/<loc>https:\/\/pdf-studio\.in(\/[^<]*)<\/loc>/g),m=>m[1]).filter(path=>path!=='/');
 if(!paths.length||paths.some(path=>!/^([/][a-z0-9-]+)+$/.test(path)))throw Error('Invalid public path inventory');
+// Snapshot only the pages the build already ships as HTML. Everything else is served
+// live by the same Worker from the same registry, so the sitemap and the tool count
+// can grow without making every deploy prerender the whole catalogue.
+let snapshot=paths;
+try{
+  const manifest=JSON.parse(await readFile('dist/client/prerender-paths.json','utf8'));
+  if(!Array.isArray(manifest)||!manifest.length||manifest.some(path=>typeof path!=='string'||!/^([/][a-z0-9-]+)+$/.test(path)))
+    throw Error('Invalid prerender manifest');
+  const allowed=new Set(manifest),known=new Set(paths);
+  const unknown=manifest.filter(path=>!known.has(path));
+  if(unknown.length)throw Error('Prerender manifest lists a path outside the sitemap: '+unknown[0]);
+  snapshot=paths.filter(path=>allowed.has(path));
+}catch(error){
+  if(error?.code!=='ENOENT')throw error; // No manifest: snapshot every sitemap page, as before.
+}
 await rm(destination,{recursive:true,force:true});
 await rm(root,{recursive:true,force:true});
-const worker=await unstable_dev('dist/server/index.js',{
+const boot=()=>unstable_dev('dist/server/index.js',{
   config:'dist/server/wrangler.json',local:true,persist:false,port:0,logLevel:'error',
   experimental:{disableExperimentalWarning:true,watch:false,testMode:true,forceLocal:true}
 });
+// Recycle the render worker periodically: its module and response caches grow with
+// every page, and a single long-lived worker is what pushes the build out of memory.
+const batch=400;
+let worker=await boot();
 let count=0, bytes=0;
 async function render(path){
   // A new, ephemeral Worker with no cookies, credentials or form data.
@@ -43,7 +62,11 @@ async function render(path){
   if(++count%500===0)console.log('Prepared '+count+' pages');
 }
 try{
-  for(let i=0;i<paths.length;i+=8)await Promise.all(paths.slice(i,i+8).map(render));
-  console.log('Prepared '+count+' anonymous sitemap pages ('+Math.round(bytes/1024/1024)+' MiB).');
+  for(let start=0;start<snapshot.length;start+=batch){
+    const slice=snapshot.slice(start,start+batch);
+    for(let i=0;i<slice.length;i+=8)await Promise.all(slice.slice(i,i+8).map(render));
+    if(start+batch<snapshot.length){await worker.stop();worker=await boot();}
+  }
+  console.log('Prepared '+count+' anonymous pages from '+snapshot.length+' snapshot paths ('+Math.round(bytes/1024/1024)+' MiB); '+paths.length+' sitemap URLs stay live.');
 }finally{await worker.stop();}
 await rename(root,destination);
