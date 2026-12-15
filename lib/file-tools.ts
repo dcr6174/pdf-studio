@@ -852,7 +852,21 @@ export const fileTools:readonly FileUtility[]=[
   const {readDataB43}=await import('./data-b43.ts');
   const result=jsonFileCheck(await readDataB43(file));
   return out(result.summary,result.json+'\n','application/json','pdf-studio-json-file-check.json');
- },{browserOnly:true,maxBytes:256*1024,sample:()=>[make('[{"id":1,"mode":"draft"},{"id":2,"tag":null," id":"01"},{"id":3,"big":9007199254740993}]','records.json')]}) ,tool('png-metadata-audit','Inspect PNG metadata','Find text, EXIF, color and animation chunks in a PNG without opening their contents.',async([f])=>{
+ },{browserOnly:true,maxBytes:256*1024,sample:()=>[make('[{"id":1,"mode":"draft"},{"id":2,"tag":null," id":"01"},{"id":3,"big":9007199254740993}]','records.json')]}) ,tool('srt-file-check','SRT file check','Check one SRT file for the properties that need no setting: cue number repeats, descents and gaps, legacy position coordinates, unclosed or unsupported inline tags, Unicode direction marks, and uppercase speaker labels. Checks that do not apply to the file say so and the rest still report.',async([file])=>{
+  const {summarizeChecks}=await import('./check-report.ts');
+  const sections:{key:string;label:string;report?:unknown;error?:string}[]=[];
+  const run=async(key:string,label:string,fn:()=>Promise<unknown>)=>{
+   try{sections.push({key,label,report:await fn()});}
+   catch(error){sections.push({key,label,error:error instanceof Error?error.message:'This property could not be read from the file.'});}
+  };
+  await run('cue-numbers','Cue numbers: repeats, descents and gaps (SRT)',async()=>(await import('./media-correction-b14.ts')).cueNumberIntegrity(await readComparisonSrt(file,'Input')));
+  await run('positions','Legacy position coordinates on timing lines (SRT)',async()=>(await import('./media-audit-b18.ts')).auditCuePositions(await readComparisonSrt(file,'Input',true)));
+  await run('inline-styles','Unclosed or unsupported inline tags (SRT)',async()=>(await import('./media-review-b19.ts')).auditInlineStyles(await readComparisonSrt(file,'Input')));
+  await run('direction-marks','Unicode direction marks and isolates (SRT)',async()=>(await import('./srt-clip-and-copy.ts')).srtDirectionalControlAudit(await decodeEditInput(file,'SRT captions')));
+  await run('speaker-labels','Uppercase speaker labels (SRT)',async()=>(await import('./srt-speaker-inventory.ts')).inventorySrtSpeakerLabels(await readComparisonSrt(file,'Input')));
+  const summary=summarizeChecks(sections,'Cue identifiers and counts only: no caption text is printed.');
+  return out(summary,JSON.stringify({checks:sections},null,2)+'\n','application/json','pdf-studio-srt-file-check.json');
+ },{browserOnly:true,maxBytes:2*MiB,sample:()=>[make('1\n00:00:01,000 --> 00:00:02,000\n<b>Hello\n\n3\n00:00:03,000 --> 00:00:04,000\nALICE: hi \u202Aworld\n','captions.srt')]}) ,tool('png-metadata-audit','Inspect PNG metadata','Find text, EXIF, color and animation chunks in a PNG without opening their contents.',async([f])=>{
   const {auditPngMetadata}=await import('./png-metadata-audit.ts');
   const audit=await auditPngMetadata(f);
   const json=JSON.stringify(audit,null,2);
