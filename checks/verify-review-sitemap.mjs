@@ -7,7 +7,9 @@ import {loadArticles} from '../scripts/article-data.mjs';
 const moduleURL=text=>'data:text/javascript;base64,'+Buffer.from(ts.transpileModule(text,{compilerOptions:{module:ts.ModuleKind.ESNext,target:ts.ScriptTarget.ES2022}}).outputText).toString('base64');
 const toolsURL=moduleURL(fs.readFileSync('lib/tools.ts','utf8'));
 const legacyMetadataURL=moduleURL(fs.readFileSync('lib/legacy-metadata-paths.ts','utf8'));
-const canonicalURL=moduleURL(fs.readFileSync('lib/canonical-routes.ts','utf8').replace("'./legacy-metadata-paths'",JSON.stringify(legacyMetadataURL)));
+const retiredCatalogueURL=moduleURL(fs.readFileSync('lib/retired-catalogue.ts','utf8'));
+const canonicalURL=moduleURL(fs.readFileSync('lib/canonical-routes.ts','utf8').replace("'./legacy-metadata-paths'",JSON.stringify(legacyMetadataURL))
+ .replace("'./retired-catalogue'",JSON.stringify(retiredCatalogueURL)));
 const {seoPages}=await import(moduleURL(fs.readFileSync('lib/seo-tools.ts','utf8').replace("'./tools'",JSON.stringify(toolsURL)).replace("'./canonical-routes'",JSON.stringify(canonicalURL))));
 const articles=await loadArticles();
 const xml=new DOMParser().parseFromString(fs.readFileSync('public/sitemap.xml','utf8'),'application/xml');

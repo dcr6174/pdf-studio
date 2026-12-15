@@ -36,6 +36,7 @@ def verify(browser):
     for page, filename in [(a, "compress.pdf"), (b, "add-blank-pages.pdf")]:
         with page.expect_response("**/api/analytics/access"):
             page.goto(ORIGIN)
+        page.get_by_role("button", name="Close welcome").click()
         with page.expect_file_chooser() as picker:
             page.get_by_role("button", name="Choose a file", exact=True).click()
         picker.value.set_files(FIXTURES / filename)

@@ -11,6 +11,7 @@ with sync_playwright() as p:
     for width in (320,390):
         page=browser.new_page(viewport={"width":width,"height":780},is_mobile=True,has_touch=True,accept_downloads=True)
         page.goto(origin);page.wait_for_load_state("networkidle")
+        page.get_by_role("button", name="Close welcome").click()
         expect(page.locator(".bottom-nav")).to_have_count(0)
         expect(page.get_by_role("combobox",name="Browse by category")).to_be_visible()
         nav=page.get_by_role("button",name="Open studio navigation")

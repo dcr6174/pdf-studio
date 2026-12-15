@@ -9,12 +9,14 @@ const source=await readFile(new URL('lib/tools.ts',root),'utf8');
 const asModule=text=>'data:text/javascript;base64,'+Buffer.from(ts.transpileModule(text,{compilerOptions:{module:ts.ModuleKind.ESNext,target:ts.ScriptTarget.ES2022}}).outputText).toString('base64');
 const toolsModule=asModule(source);
 const legacyMetadataModule=asModule(await readFile(new URL('lib/legacy-metadata-paths.ts',root),'utf8'));
+const retiredCatalogueModule=asModule(await readFile(new URL('lib/retired-catalogue.ts',root),'utf8'));
 const canonicalSource=await readFile(new URL('lib/canonical-routes.ts',root),'utf8');
-const canonicalModule=asModule(canonicalSource.replace("'./legacy-metadata-paths'",JSON.stringify(legacyMetadataModule)));
+const canonicalModule=asModule(canonicalSource.replace("'./legacy-metadata-paths'",JSON.stringify(legacyMetadataModule))
+ .replace("'./retired-catalogue'",JSON.stringify(retiredCatalogueModule)));
 const seoSource=await readFile(new URL('lib/seo-tools.ts',root),'utf8');
 const {tools}=await import(toolsModule);
 const {canonicalToolRoutes}=await import(canonicalModule);
-const {isRetiredPath,retiredToolPaths}=await import(asModule(await readFile(new URL('lib/retired-catalogue.ts',root),'utf8')));
+const {isRetiredPath,retiredToolPaths}=await import(retiredCatalogueModule);
 const {toolGuidance}=await import(asModule(await readFile(new URL('lib/tool-guidance.ts',root),'utf8')));
 const {seoPages}=await import(asModule(seoSource.replace("'./tools'",JSON.stringify(toolsModule)).replace("'./canonical-routes'",JSON.stringify(canonicalModule))));
 const {conversionGuides}=await import(asModule(await readFile(new URL('lib/conversion-guides.ts',root),'utf8')));
