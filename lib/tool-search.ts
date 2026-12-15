@@ -8,6 +8,8 @@ import {tools,groups,type Tool} from './tools';
  * (never list something a tool cannot do).
  */
 export const toolKeywords:Record<string,string>={
+ 'heic-to-jpg':'heic to jpg, heic to jpeg, iphone photo to jpg, heif to jpg, convert heic, open heic on windows, heic converter',
+ 'heic-to-pdf':'heic to pdf, iphone photo to pdf, heif to pdf, photos to pdf, scan with iphone to pdf, receipt photo pdf',
  'pdf-to-handwriting':'pdf to handwriting, handwritten pdf, notebook, rewrite pdf as handwriting',
  reader:'reader, read pdf, view document, reading focus, find text',
  workflow:'workflow, recipes, pipeline, sequence, chain operations',
