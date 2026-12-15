@@ -94,7 +94,12 @@ function search(query:string):Hit[]{
  const tokens=q.split(' ').filter(Boolean);
  const question=questionWord.test(q);
  const tools:Hit[]=[],others:Hit[]=[];
- searchToolsDetailed(query).tools.slice(0,40).forEach((tool,rank)=>{
+ /* A bare format word should still reach the tool that handles it. */
+ const aliases:Record<string,string>={heic:'image converter',heif:'image converter',avif:'image converter',webp:'webp converter',svg:'svg'};
+ const alias=aliases[q];
+ const pool=[...searchToolsDetailed(query).tools];
+ if(alias)for(const tool of searchToolsDetailed(alias).tools.slice(0,3))if(!pool.some(item=>item.id===tool.id))pool.push(tool);
+ pool.slice(0,40).forEach((tool,rank)=>{
   const tier=toolTier(tool,q,tokens);
   tools.push({key:'tool-'+tool.id,title:tool.name,note:tool.description,href:toolHref(tool),kind:'Tool',id:tool.id,score:(tier||40)-rank*0.01});
  });
