@@ -1,4 +1,5 @@
 /* Counts sit quietly beside a filter name; the selected pill keeps them legible on brand. */
+.desk-filters {gap:7px}
 .desk-filters button .desk-filter-count {
   font-size:.78em;font-weight:600;color:var(--desk-muted);font-variant-numeric:tabular-nums;
   letter-spacing:0;margin-left:-1px;
