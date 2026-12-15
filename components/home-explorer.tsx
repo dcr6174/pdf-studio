@@ -3,6 +3,7 @@ import {useCallback, useEffect, useMemo, useRef, useState, type CSSProperties, t
 import {
   BadgeCheck, Check, UsersRound, Layers3, Coffee, FileStack, ImageIcon, LayoutGrid, List, ArrowRight, Mail, Search,
   ShieldCheck, Star, X, AudioLines, Repeat2, Wrench, Flame, Grid2X2, CalendarDays, Palette, Archive, Briefcase, Clock, ChevronDown,
+  SlidersHorizontal,
 } from 'lucide-react';
 import Link from '@/components/browser-link';
 import {StudioGlyph} from './studio-glyph';
@@ -30,7 +31,11 @@ const filterHues: Record<string, number> = {
 const quickFilters = [
   ['featured','Popular', Flame], ['all','All tools',LayoutGrid], ['pdf','PDF tools',FileStack],
   ['converters','Convert',Repeat2], ['image','Images',ImageIcon], ['media','Audio & video',AudioLines],
-  ['utilities','Utilities',Wrench], ['planning','Planning',CalendarDays], ['creative','Creative',Palette],
+  ['utilities','Utilities',Wrench],
+] as const;
+/* The four quieter families live behind More, so the row stays two lines instead of five. */
+const moreFilters = [
+  ['planning','Planning',CalendarDays], ['creative','Creative',Palette],
   ['archives','Archives',Archive], ['business','Business',Briefcase],
 ] as const;
 const lastFilter = ['favorites','Favourites',Star] as const;
@@ -171,11 +176,21 @@ export function HomeExplorer({onNavigate}: {onNavigate: (id: string) => void}) {
         </div>
         <div className="desk-discovery">
         <div className="desk-filters" role="group" aria-label="Filter tools">
-          {[...quickFilters, ...(counts.recent > 0 ? [recentFilter] : []), lastFilter].map(([id, label, Icon]) =>
+          {[...quickFilters, lastFilter].map(([id, label, Icon]) =>
             <button key={id} type="button" data-filter={id} aria-pressed={!searching && view === id}
               style={id === 'all' ? undefined : {'--chip-hue': filterHues[id]} as CSSProperties}
               onClick={() => selectView(id,false)}><Icon size={16}/>{label}
               {counts[id] > 0 && <span className="desk-filter-count">{countLabel(counts[id])}</span>}</button>)}
+          <label className="desk-catalog-filter" data-active={moreFilters.some(([id]) => id === view) ? 'true' : undefined}>
+            <SlidersHorizontal size={16}/>{moreFilters.find(([id]) => id === view)?.[1] ?? 'More'} <ChevronDown size={15}/>
+            <select value={searching ? '' : view} onChange={e => selectView(e.target.value as View, false)} aria-label="More tool categories">
+              {searching && <option value="" disabled>Search results</option>}
+              <optgroup label="Tool categories">{moreFilters.map(([id, label]) =>
+                <option key={id} value={id}>{label} · {countLabel(counts[id])}</option>)}</optgroup>
+              <optgroup label="Your workspace"><option value="recent">Recent tools · {countLabel(counts.recent)}</option>
+                <option value="favorites">Favourites · {countLabel(counts.favorites)}</option></optgroup>
+            </select>
+          </label>
         </div>
         </div>
         <p className="sr-only" role="status">{searching ? matches.length + ' results. ' + (matches.length ? 'Press Enter to open ' + matches[0].title : '') : ''}</p>

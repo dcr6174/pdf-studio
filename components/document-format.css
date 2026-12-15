@@ -78,11 +78,13 @@
   box-shadow: 0 2px 6px -2px #29116d59, 0 0 0 1px color-mix(in srgb, var(--desk-brand, #5b3bd0) 16%, transparent);
   box-sizing: content-box;
 }
+/* Dark mode keeps the paper light: the format colours are drawn for a white page,
+   and on a dark card a dark page made every logo unreadable. The chip carries them. */
 [data-theme=dark] .document-format {
-  background: linear-gradient(158deg, #1e2733 0%, #1a222d 58%, color-mix(in srgb, var(--format-ink) 24%, #1a222d) 100%);
-  box-shadow: 0 1px 0 #ffffff14 inset, 0 0 0 1px #ffffff1a, 0 8px 14px -10px #000a;
+  background: linear-gradient(158deg, #ffffff 0%, #ffffff 58%, color-mix(in srgb, var(--format-bg) 62%, #ffffff) 100%);
+  box-shadow: 0 1px 0 #ffffff inset, 0 0 0 1px color-mix(in srgb, var(--format-ink) 18%, transparent), 0 8px 14px -10px #000a;
 }
-[data-theme=dark] .document-format::after { background: linear-gradient(225deg, #26303d 47%, #ffffff1f 49%) }
+[data-theme=dark] .document-format::after { background: linear-gradient(225deg, #ffffff 47%, color-mix(in srgb, var(--format-ink) 16%, #ffffff) 49%) }
 [data-theme=dark] .document-format-pair > svg { background: #222b37; color: #cfc4ff }
 
 .tool-heading > .document-format-pair, .everyday-workspace-head .document-format-pair { margin-bottom: 8px }

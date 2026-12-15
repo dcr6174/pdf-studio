@@ -44,10 +44,10 @@ const showpiece: Record<Collection, string[]> = {
   business: ['invoice'],
 };
 
-/* Public counts round down to a friendly anchor with a plus: 2,376 reads 2,000+, 104 reads 100+. Never rounded up. */
+/* Public counts round down to a friendly anchor with a plus: 2,376 reads 1,000+, 104 reads 100+. Never rounded up. */
 export function countLabel(value: number) {
   if (!Number.isFinite(value) || value <= 0) return '0';
-  if (value >= 2000) return '2,000+';
+  if (value >= 1000) return '1,000+';
   if (value < 10) return value + '+';
   const step = value < 100 ? 10 : 100;
   return (Math.floor(value / step) * step).toLocaleString('en-US') + '+';
