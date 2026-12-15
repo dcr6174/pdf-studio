@@ -4,12 +4,17 @@ import {getEverydayTool,runEverydayTool as run} from '../lib/everyday-tools.ts';
 const f='fixed-width-record-audit',j='json-pointer-type-audit',c='csv-cell-edge-whitespace-audit';
 assert.equal(guides.length,6);
 for(const tool of [f,j,c]){
- assert.equal(guides.filter(g=>g.tool===tool).length,2);
+ assert.equal(guides.filter(g=>g.tool===(tool===c?'csv-inspector':tool)).length,2);
  assert.ok(await run(tool,getEverydayTool(tool).sample));
  await assert.rejects(()=>run(tool,''));
  await assert.rejects(()=>run(tool,'x'.repeat(200001)),/200,000/);
 }
-for(const guide of guides)assert.equal(await run(guide.tool,guide.input),guide.expected,guide.slug);
+for(const g of guides){
+ if(g.tool==='csv-inspector'){
+  assert.deepEqual(JSON.parse(await run(g.tool,g.input)).paddedCellReview,JSON.parse(g.expected),g.slug);
+  assert.equal(await run('csv-cell-edge-whitespace-audit',g.input),g.expected,g.slug);
+ }else assert.equal(await run(g.tool,g.input),g.expected,g.slug);
+}
 assert.deepEqual(JSON.parse(await run(f,'1\nA\r\n\r\nB\r\n')).issues,[{record:2,issue:'Short',columns:0}]);
 assert.equal(JSON.parse(await run(f,'1\nxxy\n'.repeat(101))).issues.length,100);
 await assert.rejects(()=>run(f,'301\nx'),/whole widths/);

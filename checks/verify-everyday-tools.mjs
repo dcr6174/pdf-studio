@@ -50,12 +50,13 @@ import {textScheduleGuides} from '../lib/text-schedule-guides.ts';
 import assert from 'node:assert/strict';
 import "./verify-structured-exports.mjs";
 import ts from 'typescript';
+import {assertJsonFileGuide} from './json-file-check-guide.mjs';
 import {localDataGuides} from '../lib/local-data-guides.ts';
 import {csvPseudonymizerGuides} from '../lib/csv-pseudonymizer-guides.ts';
 import {indiaSalaryTax2026,everydayTools, everydayCategories, runEverydayTool, searchEverydayTools} from '../lib/everyday-tools.ts';
 import {catalogueCutEnabled,retiredToolPaths} from '../lib/retired-catalogue.ts';
 import {PDF_TOOL_COUNT} from '../lib/tools.ts';
-assert.equal(everydayTools.length,2049,'registered utility inventory');
+assert.equal(everydayTools.length,2050,'registered utility inventory includes CSV Inspector and retained engines');
 assert.equal(new Set(everydayTools.map(t=>t.slug)).size,everydayTools.length,'unique utility routes');
 assert.equal(new Set(everydayTools.map(t=>t.description)).size,everydayTools.length,'distinct utility descriptions');
 assert.ok(PDF_TOOL_COUNT+everydayTools.length>=600,'combined PDF and utility catalogue reaches 600');
@@ -189,7 +190,14 @@ await assert.rejects(()=>run('css-text-shadow-stack',Array(9).fill('0 1 3 #00000
 }
 
 {
- for(const guide of localDataGuides)assert.equal(await run(guide.tool,guide.input),guide.expected,guide.slug);
+ for(const guide of localDataGuides){
+  if(guide.tool==='json-file-check'){
+   const lines=guide.slug==='find-a-broken-line-in-an-event-export'||guide.slug==='check-types-and-empty-rows-in-a-jsonl-feed';
+   await assertJsonFileGuide(guide,lines?'lines':'duplicate-keys');
+   const legacy=JSON.parse(await run(lines?'json-lines-audit':'json-duplicate-key-audit',guide.input));
+   assert.deepEqual(lines?{physicalLines:guide.input.trimEnd().split('\n').length,...legacy}:legacy,JSON.parse(guide.expected),guide.slug);
+  }else assert.equal(await run(guide.tool,guide.input),guide.expected,guide.slug);
+ }
  const duplicate=input=>run('json-duplicate-key-audit',input).then(JSON.parse);
  const jsonLines=input=>run('json-lines-audit',input).then(JSON.parse);
  const chapter=input=>run('webvtt-chapter-maker',input);

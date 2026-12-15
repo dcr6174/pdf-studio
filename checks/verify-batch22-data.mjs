@@ -1,16 +1,24 @@
 import assert from 'node:assert/strict';
 import {batch22DataGuides as guides} from '../lib/batch22-data-guides.ts';
-import {getEverydayTool,runEverydayTool as run} from '../lib/everyday-tools.ts';
+import {getEverydayTool,quarantineCsvWidthMismatches,runEverydayTool as run} from '../lib/everyday-tools.ts';
 const q='csv-width-mismatch-quarantine', d='csv-date-column-to-iso', j='json-selected-path-masker';
 assert.equal(guides.length,6);
 for(const tool of [q,d,j]){
- assert.equal(guides.filter(g=>g.tool===tool).length,2);
+ assert.equal(guides.filter(g=>g.tool===(tool===q?'csv-inspector':tool)).length,2);
  const {sample}=getEverydayTool(tool);
  assert.ok(await run(tool,sample));
  await assert.rejects(()=>run(tool,''));
  await assert.rejects(()=>run(tool,'x'.repeat(200001)),/200,000/);
 }
-for(const g of guides)assert.equal(await run(g.tool,g.input),g.expected,g.slug);
+for(const g of guides){
+ if(g.tool==='csv-inspector'){
+  assert.equal(quarantineCsvWidthMismatches(g.input),g.expected,g.slug);
+  const normal=JSON.parse(await run(g.tool,g.input));
+  assert.deepEqual(normal.structure.ragged.map(row=>row.record),JSON.parse(g.expected).mismatches.map(row=>row.record));
+  assert.ok(!Object.hasOwn(normal,'mismatches'),'default inspection does not return raw cells');
+  assert.equal(await run('csv-width-mismatch-quarantine',g.input),g.expected,g.slug);
+ }else assert.equal(await run(g.tool,g.input),g.expected,g.slug);
+}
 assert.deepEqual(JSON.parse(await run(q,'\uFEFFid,tag\r\n"001",""\r\n002\r\n003,"ok",')),{
  expectedFields:2,rowsScanned:3,mismatches:[{record:3,fields:['002']},{record:4,fields:['003','ok','']}],
 });

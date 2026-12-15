@@ -1,7 +1,13 @@
 import assert from 'node:assert/strict';
 import {batch19DataGuides as guides} from '../lib/batch19-data-guides.ts';
 import {runEverydayTool as run} from '../lib/everyday-tools.ts';
-for (const guide of guides) assert.equal(await run(guide.tool,guide.input),guide.expected,guide.slug);
+import {assertJsonFileGuide} from './json-file-check-guide.mjs';
+for(const guide of guides){
+ if(guide.tool==='json-file-check'){
+  await assertJsonFileGuide(guide,'key-whitespace-positions');
+  assert.equal(await run('json-key-whitespace-audit',guide.input),guide.expected,guide.slug);
+ }else assert.equal(await run(guide.tool,guide.input),guide.expected,guide.slug);
+}
 const rank='csv-decimal-rank-column', runs='csv-consecutive-run-summary', audit='json-key-whitespace-audit';
 assert.equal(await run(rank,'v\nLowest first\nv\n-0\n+0\n-1\n-1.00\n2'), 'v,dense_rank\r\n-0,2\r\n+0,2\r\n-1,1\r\n-1.00,1\r\n2,3');
 await assert.rejects(()=>run(rank,'x\nwrong\nx,y\n1,2'),/Highest first/);

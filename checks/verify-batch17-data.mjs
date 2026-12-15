@@ -2,7 +2,12 @@ import assert from 'node:assert/strict';
 import {batch17DataGuides as guides} from '../lib/batch17-data-guides.ts';
 import {runEverydayTool as run} from '../lib/everyday-tools.ts';
 assert.equal(guides.length,6);
-for(const g of guides)assert.equal(await run(g.tool,g.input),g.expected,g.slug);
+for(const g of guides){
+ if(g.tool==='csv-inspector'){
+  assert.deepEqual(JSON.parse(await run(g.tool,g.input)).normalizedHeaderReview,JSON.parse(g.expected),g.slug);
+  assert.equal(await run('csv-normalized-header-collisions',g.input),g.expected,g.slug);
+ }else assert.equal(await run(g.tool,g.input),g.expected,g.slug);
+}
 const audit='csv-normalized-header-collisions', ranges='csv-group-decimal-extrema', bytes='ndjson-record-byte-budget';
 assert.deepEqual(JSON.parse(await run(audit,'"a,b"," A,b "\r\nx,y')), {columns:2,blankColumns:[],collisionColumns:[[1,2]]});
 await assert.rejects(()=>run(audit,'a,b\n1,2,3'));

@@ -10,8 +10,8 @@
 type Check={key:string;label:string;run:(input:Uint8Array)=>Promise<unknown>};
 export type WordCheckSection={key:string;label:string;report?:unknown;error?:string};
 
-const inspections=()=>import('./office-local-inspections');
-const setup=()=>import('./docx-page-setup');
+const inspections=()=>import('./office-local-inspections.ts');
+const setup=()=>import('./docx-page-setup.ts');
 
 /** Page order first, then structure, then content, then review marks. */
 const checks:Check[]=[
@@ -53,7 +53,7 @@ const scalar=(value:unknown):string=>{
 const oneLine=(record:Record<string,unknown>)=>Object.entries(record)
  .map(([key,value])=>{
   if(Array.isArray(value))return key+'='+value.length;
-  if(value&&typeof value==='object')return key+'='+Object.entries(value as Record<string,unknown>).map(([inner,entry])=>Array.isArray(entry)?entry.length:scalar(entry)).join('/');
+  if(value&&typeof value==='object')return key+'='+Object.values(value as Record<string,unknown>).map(entry=>Array.isArray(entry)?entry.length:scalar(entry)).join('/');
   return key+'='+scalar(value);
  })
  .join(' · ');

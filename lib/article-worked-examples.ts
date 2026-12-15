@@ -173,7 +173,7 @@ const seo:Record<string,Seo>={
  'bates-numbering-for-a-review-pack':{title:'Bates Numbering a PDF Review Pack',summary:'Stamp every page with a prefix and a padded running number, such as CASE-000101, so reviewers can cite an exact page.'},
  'crop-white-borders':{title:'Crop White Borders Off PDF Pages',summary:'Trim the white edges around scanned or exported pages and preview the kept area first. Set each margin by hand for a consistent result.'},
  'fit-a-document-to-a4':{title:'Resize a PDF to A4: Fit or Fill Mixed Page Sizes',summary:'Bring Letter, legal and odd-sized pages onto A4 sheets. Choose fit or fill on purpose and check the printed result.'},
- 'print-more-pages-per-sheet':{title:'Print 2, 4, 6 or 9 PDF Pages Per Sheet',summary:'Make compact handouts and save paper. Pick how many pages go on each sheet and see the output page count before you print.'},
+ 'print-more-pages-per-sheet':{title:'Print 2, 4, 6, 9 or 16 PDF Pages Per Sheet',summary:'Make compact handouts and save paper. Pick how many pages go on each sheet and see the output page count before you print.'},
  'why-a-pdf-spreadsheet-needs-review':{title:'PDF to Spreadsheet: Why You Must Check the Rows',summary:'Extracting a PDF table gives text lines, not a perfect table. Learn what to check in the columns before you trust the numbers.'},
  'protect-a-pdf-with-a-password':{title:'How to Password-Protect a PDF Before Sharing',summary:'Add an opening password to a PDF in your browser. Choose a strong passphrase, confirm it and store it safely, because it cannot be recovered.'},
  'remove-a-known-pdf-password':{title:'Remove a PDF Password You Already Know',summary:'Make an unlocked copy of a PDF you can open, so you can edit, merge or print it. You need the current password.'},

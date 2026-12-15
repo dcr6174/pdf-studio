@@ -4,6 +4,7 @@
  * Nothing leaves the browser.
  */
 import {summarizeChecks,type CheckSection} from './check-report.ts';
+import {jsonArrayShapeProfile,jsonKeyWhitespaceAudit} from './everyday-tools.ts';
 import {unsafeIntegerLiterals} from './data-b43.ts';
 
 export type JsonCheckSection=CheckSection;
@@ -135,12 +136,15 @@ function unsafeIntegers(source:string){
 }
 
 export function jsonFileCheck(source:string){
+ const document=source.replace(/^\uFEFF/,'');
  const checks:{key:string;label:string;run:()=>unknown}[]=[
-  {key:'duplicate-keys',label:'Repeated keys inside an object (JSON)',run:()=>duplicateKeys(source)},
+  {key:'duplicate-keys',label:'Repeated keys inside an object (JSON)',run:()=>duplicateKeys(document)},
   {key:'lines',label:'One JSON record per line (JSON Lines)',run:()=>jsonLines(source)},
-  {key:'key-whitespace',label:'Keys with leading or trailing whitespace (JSON)',run:()=>keyWhitespace(source)},
-  {key:'array-shape',label:'Field presence and types across an array of objects (JSON)',run:()=>arrayShape(source)},
-  {key:'unsafe-integers',label:'Plain integers outside the safe range (JSON)',run:()=>unsafeIntegers(source)},
+  {key:'key-whitespace',label:'Keys with leading or trailing whitespace (JSON)',run:()=>keyWhitespace(document)},
+  {key:'array-shape',label:'Field presence and types across an array of objects (JSON)',run:()=>arrayShape(document)},
+  {key:'key-whitespace-positions',label:'Key whitespace by position, without key names (JSON)',run:()=>JSON.parse(jsonKeyWhitespaceAudit(document))},
+  {key:'strict-array-shape',label:'Exact field presence and type counts; requires all records to be objects (JSON)',run:()=>JSON.parse(jsonArrayShapeProfile(document))},
+  {key:'unsafe-integers',label:'Plain integers outside the safe range (JSON)',run:()=>unsafeIntegers(document)},
  ];
  const sections:JsonCheckSection[]=checks.map(check=>{
   try{return {key:check.key,label:check.label,report:check.run()};}

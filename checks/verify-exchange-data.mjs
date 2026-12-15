@@ -8,6 +8,11 @@ for(const guide of exchangeDataGuides){
 }
 assert.deepEqual([...totals.values()],[2,2,2]);
 const shape=s=>run('csv-shape-audit',s).then(JSON.parse);
+const preview=JSON.parse(await run('csv-preview','Item,Count\nA,2\nB'));
+assert.deepEqual(preview,{rows:3,columns:2,irregularRows:[3]},'the original quick preview keeps its output');
+const headerOnly=JSON.parse(await run('csv-inspector','Item,Count\nPRIVATE-ROW-MARKER,2'));
+assert.equal(headerOnly.columns[0].header,'Item');
+assert.ok(!JSON.stringify(headerOnly).includes('PRIVATE-ROW-MARKER'),'the inspector displays headers, not data values');
 const patch=(target,patch)=>run('json-merge-patch',JSON.stringify({target,patch})).then(JSON.parse);
 const clause=s=>run('sqlite-in-clause-maker',s);
 assert.equal((await shape('\uFEFFid,name\r\n001,"A, B"\r\n')).status,'valid');

@@ -481,7 +481,7 @@ const quoteCsv=(s:string)=>/[,"\r\n]/.test(s)?'"'+s.replace(/"/g,'""')+'"':s;
 function csvObjects(s:string){const [headers,...rows]=csvRows(s);if(headers.some(h=>!h.trim())||new Set(headers).size!==headers.length)throw Error('Use distinct nonempty column headers.');return rows.map(row=>{if(row.length!==headers.length)throw Error('Every row must match the header column count.');return Object.fromEntries(headers.map((h,i)=>[h,row[i]]));});}
 dev('csv-to-json','CSV to JSON','Convert CSV with a header row into JSON objects.','name,amount\nAlice,10\nBob,20',s=>pretty(csvObjects(s)));
 dev('json-to-csv','JSON to CSV','Convert an array of flat JSON objects to CSV.','[{"name":"Alice","amount":10},{"name":"Bob","amount":20}]',s=>{const x=json(s);if(!Array.isArray(x)||!x.length||x.some(o=>!o||typeof o!=='object'||Array.isArray(o)))throw Error('Enter a nonempty array of objects.');const rows=x as Record<string,unknown>[];const keys=[...new Set(rows.flatMap(Object.keys))];return [keys.map(quoteCsv).join(','),...rows.map(o=>keys.map(k=>{const v=Object.hasOwn(o,k)?o[k]:'';if(v!==null&&typeof v==='object')throw Error('Use flat values, not nested objects.');return quoteCsv(v==null?'':String(v));}).join(','))].join('\n');});
-dev('csv-preview','CSV inspector','Count CSV rows and columns and flag irregular rows.','name,amount\nAlice,10\nBob,20',s=>{const r=csvRows(s);return pretty({rows:r.length,columns:r[0].length,irregularRows:r.flatMap((x,i)=>x.length===r[0].length?[]:[i+1])});});
+dev('csv-preview','CSV preview','Count CSV rows and columns and flag irregular rows.','name,amount\nAlice,10\nBob,20',s=>{const r=csvRows(s);return pretty({rows:r.length,columns:r[0].length,irregularRows:r.flatMap((x,i)=>x.length===r[0].length?[]:[i+1])});});
 dev('json-keys','JSON object keys','List top-level JSON object keys.','{"name":"Studio","count":3}',s=>{const x=json(s);if(!x||typeof x!=='object'||Array.isArray(x))throw Error('Enter a JSON object.');return Object.keys(x).join('\n');});
 dev('json-string-escape','JSON string encoder','Escape plain text as a JSON string literal.','Hello "world"',s=>JSON.stringify(s));
 dev('json-string-unescape','JSON string decoder','Decode a JSON string literal.','"Hello\\nworld"',s=>{const x=json(s);if(typeof x!=='string')throw Error('Enter a JSON string literal.');return x;});
@@ -1835,23 +1835,28 @@ list.push({
  }
 });
 
-tableTool('csv-spreadsheet-formula-audit','CSV Spreadsheet Formula Audit','Find cells that may be interpreted as formulas or begin with control spacing when read by spreadsheet software. Reports positions, not values. Does not modify cells, predict every spreadsheet setting or guarantee a safe import.',[],'item,note\nBox,=1+1\nTape,plain',source=>{
- const rows=strictDelimited(source,',');
+function csvFormulaReason(value:string){
+ if(!value)return null;
+ const prefix=value.match(/^[\s\u200B-\u200D\u2060]*/u)?.[0]??'';
+ const rest=value.slice(prefix.length).trimEnd();
+ const symbol=rest[0]?.normalize('NFKC')??'';
+ return /[\t\r\n]/u.test(prefix)?'leading-control-spacing':
+  /^[=+@-]$/u.test(symbol)&&!/^[-+]\d+(?:\.\d+)?$/u.test(rest)?'possible-formula-prefix':null;
+}
+function csvFormulaReview(rows:string[][]){
  let flagged=0;
  const findings:{record:number;column:number;reason:string}[]=[];
+ const dataColumns:number[]=[];
  for(const [ri,row] of rows.entries())for(const [ci,val] of row.entries()){
-  if(!val)continue;
-  const prefix=val.match(/^[\s\u200B-\u200D\u2060]*/u)?.[0]??'';
-  const rest=val.slice(prefix.length).trimEnd();
-  const symbol=rest[0]?.normalize('NFKC')??'';
-  const reason=/[\t\r\n]/u.test(prefix)?'leading-control-spacing':
-   /^[=+@-]$/u.test(symbol)&&!/^[-+]\d+(?:\.\d+)?$/u.test(rest)?'possible-formula-prefix':null;
+  const reason=csvFormulaReason(val);
   if(!reason)continue;
   flagged++;
+  if(ri>0)dataColumns[ci]=(dataColumns[ci]??0)+1;
   if(findings.length<250)findings.push({record:ri+1,column:ci+1,reason});
  }
- return pretty({records:rows.length,flagged,findings,omitted:flagged-findings.length});
-},'json');
+ return {report:{records:rows.length,flagged,findings,omitted:flagged-findings.length},dataColumns};
+}
+tableTool('csv-spreadsheet-formula-audit','CSV Spreadsheet Formula Audit','Find cells that may be interpreted as formulas or begin with control spacing when read by spreadsheet software. Reports positions, not values. Does not modify cells, predict every spreadsheet setting or guarantee a safe import.',[],'item,note\nBox,=1+1\nTape,plain',source=>pretty(csvFormulaReview(strictDelimited(source,',')).report),'json');
 
 list.push({slug:'json-array-to-json-lines',title:'JSON Array to JSON Lines',category:'Data & spreadsheets',
  description:'Reframe a nonempty JSON array as one complete JSON value per line, in order. Keeps number token spelling and nested values, rejects ambiguous duplicate object keys, and writes UTF-8 LF lines. Check whether your destination requires objects only.',
@@ -1935,15 +1940,18 @@ list.push({slug:'ndjson-scalar-filter',title:'JSON Lines Scalar Filter',category
  run:filterNdjsonScalar,table:{settings:['Top-level field name','Exact JSON scalar'],format:'jsonl'}});
 
 // Batch 17: source-order data preflight. Reports do not echo source rows.
-function csvCommonHeaderCollision(source:string){
- const [headers]=strictDelimited(source,',');
+function csvHeaderCollisionReview(headers:string[]){
  const names=new Map<string,number[]>(),blank:number[]=[];
  for(const [i,h] of headers.entries()){
   const key=h.normalize('NFKC').trim().toLowerCase();
   if(!key){blank.push(i+1);continue;}
   const positions=names.get(key)??[];positions.push(i+1);names.set(key,positions);
  }
- return pretty({columns:headers.length,blankColumns:blank,collisionColumns:[...names.values()].filter(x=>x.length>1)});
+ return {columns:headers.length,blankColumns:blank,collisionColumns:[...names.values()].filter(x=>x.length>1)};
+}
+function csvCommonHeaderCollision(source:string){
+ const [headers]=strictDelimited(source,',');
+ return pretty(csvHeaderCollisionReview(headers));
 }
 tableTool('csv-normalized-header-collisions','CSV Normalized Header Collisions','Find headings that collapse to the same name after Unicode NFKC normalization, trimming outer whitespace and lowercasing. Reports column numbers, not header names. Compares this stated rule only; does not rename fields or predict every importer.',[],'Product, product ,code\nA,B,001',csvCommonHeaderCollision,'json');
 
@@ -2015,10 +2023,11 @@ function csvInspector(source:string){
  const seen=new Map<string,number[]>();
  headers.forEach((header,index)=>{const key=normalize(header);seen.set(key,[...(seen.get(key)??[]),index+1]);});
  const collisions=[...seen].filter(([,positions])=>positions.length>1).map(([key,positions])=>({normalized:key,columns:positions}));
+ const formula=csvFormulaReview(rows);
  const columns=headers.map((header,index)=>{
   const cells=data.map(row=>row[index]??'');
   const counts={blank:0,boolean:0,integer:0,decimal:0,text:0};
-  let padded=0,formulaLike=0,longest=0;
+  let padded=0,longest=0;
   const distinct=new Set<string>();
   for(const cell of cells){
    const value=cell.trim();
@@ -2028,19 +2037,21 @@ function csvInspector(source:string){
    else if(/^[+-]?(?:0|[1-9]\d*)(?:\.\d+(?:[eE][+-]?\d+)?|[eE][+-]?\d+)$/u.test(value))counts.decimal++;
    else counts.text++;
    if(value){distinct.add(value);padded+=cell!==value?1:0;}
-   if(/^[=+\-@]/.test(value)||/^[\t\r]/.test(cell))formulaLike++;
    longest=Math.max(longest,Array.from(value).length);
   }
-  return {column:index+1,header,blank:counts.blank,boolean:counts.boolean,integer:counts.integer,decimal:counts.decimal,text:counts.text,distinctValues:distinct.size,longestCell:longest,paddedCells:padded,formulaLikeCells:formulaLike};
+  return {column:index+1,header,blank:counts.blank,boolean:counts.boolean,integer:counts.integer,decimal:counts.decimal,text:counts.text,distinctValues:distinct.size,longestCell:longest,paddedCells:padded,formulaLikeCells:formula.dataColumns[index]??0};
  });
  return pretty({
   structure:shape,
   normalizedHeaderCollisions:collisions,
   columns,
-  scope:'Positions and counts only; no cell value is printed. Rule-based audits that need a named column (date order, integer width, sequence gaps, field rules, key conflicts, header contract, range overlap) stay on their own pages.',
+  formulaReview:formula.report,
+  normalizedHeaderReview:csvHeaderCollisionReview(headers),
+  paddedCellReview:csvEdgeWhitespaceReview(data),
+  scope:'Shows header labels, positions and counts; no data row values are printed. Rule-based audits that need a named column (date order, integer width, sequence gaps, field rules, key conflicts, header contract, range overlap) stay on their own pages.',
  });
 }
-tableTool('csv-inspector','CSV inspector','Check one CSV for malformed quotes, mismatched record widths, blank or repeated headers, headers that collide once case and spacing are ignored, padded cells and formula-like cells, and profile every column in the same pass: type mix, blanks, distinct values, longest cell, padded cells and formula-like cells. Reports positions and counts, never cell values. Audits that need a named column stay separate.',[],'asset,status,note\nA,ready,ok\nB,held\nC,ready,ok,extra',csvInspector,'json');
+tableTool('csv-inspector','CSV inspector','Check one CSV for malformed quotes, mismatched record widths, blank or repeated headers, headers that collide once case and spacing are ignored, padded cells and formula-like cells, and profile every column in the same pass: type mix, blanks, distinct values, longest cell, padded cells and formula-like cells. Formula review lists up to 250 cell positions without showing their contents. Reports header labels, positions and counts, never values from data rows. Audits that need a named column stay separate.',[],'asset,status,note\nA,ready,ok\nB,held\nC,ready,ok,extra',csvInspector,'json');
 
 function csvPadTrailingFields(source:string){
  const [headers,...rows]=strictDelimited(source,',',()=>{});
@@ -2592,7 +2603,7 @@ function previewJsonPatch(source:string){
 }
 add('json-patch-preview','JSON Patch Preview','Developer','Preview up to 100 RFC 6902 operations in order (add, remove, replace, move, copy and test). Paste a JSON object with target and patch fields. Any invalid operation stops the preview; removing the whole document is not supported. No files or APIs are changed.','{"target":{"colors":["red","blue"]},"patch":[{"op":"test","path":"/colors/0","value":"red"},{"op":"add","path":"/colors/-","value":"green"}]}',previewJsonPatch,'JSON object containing target and patch');
 
-function jsonArrayShapeProfile(source:string){
+export function jsonArrayShapeProfile(source:string){
  const root=inspectJsonTree(source);
  if(root.kind!=='array'||!root.next.size)throw Error('Enter a nonempty JSON array of objects.');
  const fields=new Map<string,{present:number;types:Record<string,number>}>();
@@ -3567,7 +3578,7 @@ function csvConsecutiveRunSummary(source:string){
 }
 tableTool('csv-consecutive-run-summary','CSV Consecutive Run Summary','Group adjacent CSV records that share exactly the same selected cell. Reports each run’s inclusive data-record boundaries and length without exposing cell values. Blank and space-only values remain different; separated matches stay separate.',['Run column header'],'status\nid,status\n01,ready\n02,ready\n03,held\n04,ready',csvConsecutiveRunSummary,'json');
 
-function jsonKeyWhitespaceAudit(source:string){
+export function jsonKeyWhitespaceAudit(source:string){
  const root=inspectJsonTree(source);
  if(root.kind!=='object'&&root.kind!=='array')throw Error('Enter one JSON object or array.');
  let objects=0,keys=0;
@@ -3869,7 +3880,7 @@ list.push({slug:'json-zip-arrays',title:'JSON Zip Arrays',category:'Data & sprea
 
 // These preflight tools have deliberately different outputs: isolate malformed
 // records, rewrite one explicit date column, or replace selected JSON subtrees.
-function quarantineCsvWidthMismatches(source:string){
+export function quarantineCsvWidthMismatches(source:string){
  const [headers,...rows]=strictDelimited(source,',',()=>{});
  if(headers.some(h=>!h.trim())||new Set(headers).size!==headers.length)throw Error('Use distinct nonblank headers.');
  if(!rows.length)throw Error('Add at least one data record.');
@@ -4062,9 +4073,7 @@ list.push({slug:'json-pointer-type-audit',title:'JSON Path Type Audit',category:
  label:'Source JSON',sample:'[["/items/0/sku","string"],["/active","boolean"]]\n{"items":[{"sku":"0001"}],"active":null}',
  run:jsonPointerTypeAudit,table:{settings:['Path and type pairs as JSON'],format:'json'}});
 
-function csvCellEdgeWhitespaceAudit(source:string){
- const [, ...rows]=strictDelimited(source,',');
- if(!rows.length)throw Error('Add at least one data record after the header.');
+function csvEdgeWhitespaceReview(rows:string[][]){
  const issues:{record:number;column:number;leading:boolean;trailing:boolean}[]=[];
  let totalIssues=0;
  for(const [i,row] of rows.entries())for(const [j,cell] of row.entries()){
@@ -4073,7 +4082,12 @@ function csvCellEdgeWhitespaceAudit(source:string){
   totalIssues++;
   if(issues.length<100)issues.push({record:i+2,column:j+1,leading,trailing});
  }
- return pretty({rowsScanned:rows.length,totalIssues,issues,omitted:totalIssues-issues.length});
+ return {rowsScanned:rows.length,totalIssues,issues,omitted:totalIssues-issues.length};
+}
+function csvCellEdgeWhitespaceAudit(source:string){
+ const [, ...rows]=strictDelimited(source,',');
+ if(!rows.length)throw Error('Add at least one data record after the header.');
+ return pretty(csvEdgeWhitespaceReview(rows));
 }
 tableTool('csv-cell-edge-whitespace-audit','CSV Cell Edge Whitespace Audit','Find data cells with spaces, tabs or nonbreaking spaces at the start or end, without rewriting the CSV. Empty cells and unpadded cells do not count. Reports one-based record and column positions (header is record 1), never field values or header names. Quoted line breaks do not add records.',[],'id,label\n001," blue"\n002,"green "',
  csvCellEdgeWhitespaceAudit,'json');

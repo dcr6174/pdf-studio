@@ -23,11 +23,11 @@ export const dataContractGuides=[
  {tool:'json-file-check',slug:'separate-absent-and-null-feedback-fields',title:'Separate absent and null feedback fields',
   input:'[{"id":1,"rating":null},{"id":2,"rating":4},{"id":3}]',
   expected:json({records:3,fields:[{field:'id',present:3,missing:0,types:{number:3}},{field:'rating',present:2,missing:1,types:{null:1,number:1}}]}),
-  steps:['Paste the export as a JSON array and profile its record fields. Check rating, rather than scanning raw feedback records by eye.','Separate the one explicit null from the one missing field before defining a field-presence metric. Only one rating is a number.'],
+  steps:['Save the JSON array, open it in JSON file check and read Exact field presence and type counts. Check rating, rather than scanning raw feedback records by eye.','Separate the one explicit null from the one missing field before defining a field-presence metric. Only one rating is a number.'],
   interpretation:'Presence and type answer different questions. Null exists as a value; an omitted key is absent.'},
  {tool:'json-file-check',slug:'measure-field-type-drift-across-import-versions',title:'Measure field type drift across import versions',
   input:'[{"labels":["a"],"config":{"nested":1}},{"labels":"a","config":{}},{"labels":[]}]',
   expected:json({records:3,fields:[{field:'labels',present:3,missing:0,types:{array:2,string:1}},{field:'config',present:2,missing:1,types:{object:2}}]}),
-  steps:['Combine representative records into one top-level array, then profile record fields. Look at labels to see whether old and new outputs agree on the same type.','Check where config is present. An empty object still counts as object; inspect nested configuration separately if the import depends on it.'],
+  steps:['Combine representative records into one top-level array, open it in JSON file check and read Exact field presence and type counts. Look at labels to see whether old and new outputs agree on the same type.','Check where config is present. An empty object still counts as object; inspect nested configuration separately if the import depends on it.'],
   interpretation:'The tool counts observations, not allowed types. It neither repairs the scalar labels value nor reports nested field names.'},
 ];

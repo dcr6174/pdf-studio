@@ -25,6 +25,8 @@ for(const name of ['numbered-copy.srt','numbered-excerpt.srt']){
  const raw=await out.download.text();
  assert.ok(!raw.includes('Private read-through'));
  const report=JSON.parse(raw);
+ const bundled=await runFileTool('srt-file-check',[local(name)]);
+ assert.deepEqual(JSON.parse(await bundled.download.text()).checks.find(c=>c.key==='cue-numbers')?.report,report);
  assert.equal(report.cueCount,3);
  if(name==='numbered-copy.srt'){
   assert.deepEqual(report.duplicates,[{id:'1',rows:[1,3]}]);

@@ -6,7 +6,7 @@
 type Check={key:string;label:string;run:(input:Uint8Array)=>Promise<unknown>};
 export type ExcelCheckSection={key:string;label:string;report?:unknown;error?:string};
 
-const inspections=()=>import('./office-local-inspections');
+const inspections=()=>import('./office-local-inspections.ts');
 
 const checks:Check[]=[
  {key:'formulas',label:'Stored formulas',run:async input=>(await inspections()).spreadsheetFormulaInventory(input)},
@@ -44,7 +44,7 @@ const scalar=(value:unknown):string=>{
 const oneLine=(record:Record<string,unknown>)=>Object.entries(record)
  .map(([key,value])=>{
   if(Array.isArray(value))return key+'='+value.length;
-  if(value&&typeof value==='object')return key+'='+Object.entries(value as Record<string,unknown>).map(([inner,entry])=>Array.isArray(entry)?entry.length:scalar(entry)).join('/');
+  if(value&&typeof value==='object')return key+'='+Object.values(value as Record<string,unknown>).map(entry=>Array.isArray(entry)?entry.length:scalar(entry)).join('/');
   return key+'='+scalar(value);
  })
  .join(' · ');

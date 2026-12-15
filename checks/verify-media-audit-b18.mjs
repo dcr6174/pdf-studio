@@ -15,6 +15,10 @@ for(const c of cases){
   return {channel,minimumInclusive:start,maximumInclusive:start+width-1,count:counts.find(r=>r[0]===channel&&r[1]===index)?.[2]??0};
  })};
  assert.deepEqual(report,expected);
+ if(c.tool==='srt-position-settings-audit'){
+  const bundled=await runFileTool('srt-file-check',[file(c)]);
+  assert.deepEqual(JSON.parse(await bundled.download.text()).checks.find(x=>x.key==='positions')?.report,expected);
+ }
 }
 for(const i of [0,2,4])await assert.rejects(runFileTool(cases[i].tool,[new File(['broken'],'bad')],cases[i].settings));
 await assert.rejects(runFileTool(cases[2].tool,[file(cases[2])],{minimum:'600',maximum:'500'}),/milliseconds/);

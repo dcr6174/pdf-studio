@@ -28,12 +28,17 @@ const interview=await json(await run(speaker,['interview-labels.srt']));
 assert.deepEqual(interview,{cueCount:3,labels:[{label:'HOST',cues:2,lines:2,firstCue:'1'},{label:'GUEST',cues:1,lines:1,firstCue:'2'}],unlabelledCueIds:['3'],multipleLabelCueIds:['2']});
 const workshop=await json(await run(speaker,['workshop-labels.srt']));
 assert.deepEqual(workshop,{cueCount:3,labels:[{label:'ÉDITRICE',cues:1,lines:2,firstCue:'5'},{label:'INTERPRÈTE',cues:1,lines:1,firstCue:'8'}],unlabelledCueIds:['12'],multipleLabelCueIds:[]});
+for(const [name,expected] of [['interview-labels.srt',interview],['workshop-labels.srt',workshop]]){
+ const consolidated=await json(await run('srt-file-check',[name]));
+ assert.deepEqual(consolidated.checks.find(c=>c.key==='speaker-labels')?.report,expected);
+ assert.equal(wavDeliveryCaptionGuides.find(g=>g.sampleAsset.endsWith('/'+name))?.tool,'srt-file-check');
+}
 await assert.rejects(()=>run(compare,['mono-8k.wav','stereo-48k.wav']),/same sample rate/);
 await assert.rejects(()=>run(resample,['mono-8k.wav'],{rate:'1234'}),/valid output sample rate/);
 await assert.rejects(()=>runFileTool(speaker,[new File(['1\n00:00:07,000 --> 00:00:04,000\nHOST: invalid'],'bad.srt')]),/valid numbered UTF-8 SRT/);
 await assert.rejects(()=>runFileTool(speaker,[new File(['1\n00:00:02,000 --> 00:00:04,000\nHOST: hello\n\n1\n00:00:04,000 --> 00:00:05,000\nHOST: again'],'bad.srt')]),/unique SRT cue/);
 for(const slug of [resample,compare,speaker]){
- assert.equal(wavDeliveryCaptionGuides.filter(g=>g.tool===slug).length,2);
+ assert.equal(wavDeliveryCaptionGuides.filter(g=>g.tool===(slug===speaker?'srt-file-check':slug)).length,2);
  assert.ok((await runFileTool(slug,getFileTool(slug).sample())).download.size);
 }
 console.log('PASS: six exact media-delivery guide fixtures, WAV PCM and speaker-label reports, invalid cases, and Try sample.');
