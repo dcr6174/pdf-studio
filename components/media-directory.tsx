@@ -7,7 +7,7 @@ import {audioTools} from '@/lib/audio-tools';
 import {videoTools} from '@/lib/video-tools';
 import {isRetiredToolPath} from '@/lib/retired-tool-paths';
 
-const live=(tools:readonly {slug:string}[])=>tools.filter(tool=>!isRetiredToolPath('/media/'+tool.slug));
+const live=<T extends {slug:string}>(tools:readonly T[])=>tools.filter(tool=>!isRetiredToolPath('/media/'+tool.slug));
 const sections=[{name:'Video & GIF',tools:live(videoTools)},{name:'Audio',tools:live(audioTools)}];
 export function MediaDirectory(){
   const [query,setQuery]=useState('');
