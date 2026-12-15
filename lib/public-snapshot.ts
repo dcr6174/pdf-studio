@@ -15,6 +15,7 @@ export async function publicSnapshot(request:Request, assets?:Pick<Fetcher,'fetc
     return new Response(asset.body,{headers:{
       'Content-Type':'text/html; charset=utf-8',
       'X-Edge-Cache':'SNAPSHOT',
+      'Cache-Control':'public, max-age=0, s-maxage=60',
       'Link':'</fonts/Outfit-Bold-subset.woff>; rel=preload; as="font"; crossorigin="anonymous"; type="font/woff"',
       'Vary':'RSC, Next-Router-State-Tree, Next-Router-Prefetch, Next-Router-Segment-Prefetch, Next-Url, X-Vinext-Interception-Context, X-Vinext-Mounted-Slots, X-Vinext-Rsc-Render-Mode',
     }});
