@@ -1,3 +1,4 @@
+import {guidePath, languages, locales, pathFor} from '../lib/merge-guide/routes';
 import {publicSnapshot} from '../lib/public-snapshot';
 import {canonicalPublicRedirect} from '../lib/canonical-routes';
 import {permanentlyRemovedResponse} from '../lib/permanently-removed';
@@ -8,7 +9,16 @@ import handler from 'vinext/server/fetch-handler';
 import { publicOwnerBoundary } from '../lib/public-owner';
 import {edgeCachedHtml} from '../lib/public-edge-cache';
 
-export default {
+// The root layout is English. Set the document language on just the four translated
+// article responses, including the HTML used to generate their static snapshots.
+const guideLanguages=new Map(locales.filter(id=>id!=='en').map(id=>[pathFor(id),languages[id].tag]));
+function articleLanguage(response:Response,path:string){
+  const lang=path.endsWith(guidePath)&&guideLanguages.get(path);
+  if(!lang||response.status!==200||!response.headers.get('content-type')?.startsWith('text/html'))return response;
+  return new HTMLRewriter().on('html',{element(el){el.setAttribute('lang',lang);}}).transform(response);
+}
+
+const publicWorker = {
   async fetch(request: Request, env: Cloudflare.Env, ctx: ExecutionContext) {
     const removed=permanentlyRemovedResponse(request);
     if(removed)return withSecurityHeaders(removed,new URL(request.url).pathname);
@@ -26,7 +36,8 @@ export default {
       headers.set('X-Robots-Tag','noindex, follow');
       return withSecurityHeaders(new Response(response.body,{status:response.status,statusText:response.statusText,headers}),new URL(request.url).pathname);
     }
-    return withSecurityHeaders(await publicPageCache(request,response),new URL(request.url).pathname);
+    const path=new URL(request.url).pathname;
+    return withSecurityHeaders(await publicPageCache(request,articleLanguage(response,path)),path);
     });
   },
   async scheduled(_event: ScheduledEvent, env: Cloudflare.Env) {
@@ -39,3 +50,5 @@ export default {
     await purgeAudience(env.DB);
   },
 };
+
+export default publicWorker;
