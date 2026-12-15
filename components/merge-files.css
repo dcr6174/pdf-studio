@@ -166,15 +166,3 @@
 [data-tool=merge] .merge-cover .thumb-shell{width:100%;height:100%;min-height:0;display:flex;align-items:flex-start;justify-content:center}
 [data-tool=merge] .merge-cover .thumb-shell img,[data-tool=merge] .merge-cover img{width:100%!important;height:100%!important;max-width:100%;max-height:100%;object-fit:contain;object-position:top center}
 [data-tool=merge] .merge-cover .thumb-loading{width:100%;max-height:100%;min-height:0}
-
-/* File cards use the width they have: from 700px up the grid fits as many columns
-   as the space allows and the cards stretch to fill the row, so two files do not
-   leave a hole to their right. Phone layouts keep their compact rows. */
-@media(min-width:700px){[data-tool=merge] .merge-document-grid{grid-template-columns:repeat(auto-fit,minmax(170px,1fr))}}
-/* The merge action sits under the sidebar controls instead of being pushed to the
-   bottom of the fixed rail, so it stays close to the files being merged. */
-@media(min-width:1100px){[data-tool=merge] .action-bar>.primary{margin-top:0}}
-/* Keep the workspace full width now the grid sizes to its content, and let the
-   merge action sit under the sidebar controls instead of at the rail bottom. */
-[data-tool=merge] .task-canvas{width:100%}
-@media(min-width:1100px){[data-tool=merge] .action-bar .tool-action-settings{flex-grow:0;flex-basis:auto}[data-tool=merge] .action-bar .tool-action-bottom{margin-top:16px}}
