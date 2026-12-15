@@ -1,5 +1,10 @@
 /* Counts sit quietly beside a filter name; the selected pill keeps them legible on brand. */
 .desk-filters {gap:7px}
+@media(min-width:681px) {
+  /* With counts on every chip the strip no longer fits one row; wrap it instead of hiding categories behind a scroll. */
+  .desk-filters {flex-wrap:wrap;overflow:visible;row-gap:7px}
+  .desk-discovery {align-items:flex-start}
+}
 .desk-filters button .desk-filter-count {
   font-size:.78em;font-weight:600;color:var(--desk-muted);font-variant-numeric:tabular-nums;
   letter-spacing:0;margin-left:-1px;
