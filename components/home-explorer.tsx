@@ -205,14 +205,14 @@ export function HomeExplorer({onNavigate}: {onNavigate: (id: string) => void}) {
               Manage<ArrowRight size={17} aria-hidden="true"/>
             </button>}
           </div>
-          <div className="desk-shortcuts">
+          {savedTools.length ? <div className="desk-shortcuts">
             {savedTools.slice(0,4).map(tool => (
               <a key={tool.href} href={tool.href} onClick={e=>follow(e,tool)}>
                 <StudioGlyph id={tool.pdfId ?? tool.href.split('/').at(-1)!} category={tool.collection} size={38}/>
                 <span>{tool.title}</span>
               </a>
             ))}
-          </div>
+          </div> : null}
         </section>
       )}
       {!searching && <HomeCategories onSelect={id => selectView(id as View)}/>}
