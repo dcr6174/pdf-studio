@@ -700,6 +700,11 @@ export const fileTools:readonly FileUtility[]=[
    return extractAtlas(files);
  },{count:2,browserOnly:true,sample:()=>[printArtSample(),make(JSON.stringify({"image": "sprite-sheet.png", "width": 16, "height": 12, "frames": [{"key": "badge", "x": 2, "y": 3, "width": 10, "height": 7}, {"key": "gutter", "x": 0, "y": 0, "width": 2, "height": 3}]}),'atlas-frames.json')]}),
 
+ tool('word-file-check','Word file check','Check one DOCX for 17 stored properties at once: page setup, sections and headers, page breaks, line numbering, paragraph borders, tab stops, lists, repeating table headers, table grids, content controls, fields, bookmarks, hyperlinks, comment anchors, tracked revisions, hidden runs and proofing language. Reports stored structure only, never document text, names or rendered pages.',async([file])=>{
+  const {wordFileCheck}=await import('./word-file-check');
+  const result=await wordFileCheck(await bytes(file));
+  return out(result.summary,result.json+'\n','application/json','pdf-studio-word-file-check.json');
+ },{browserOnly:true,maxBytes:16*MiB,sample:()=>auditSample('docx')}),
  tool('docx-page-setup-audit','Word page setup audit','Check the paper size, orientation, margins, columns and explicit break markers stored in a DOCX. Does not reflow or render the document.',async([file])=>{
   const {auditDocxPageSetup,summarizeDocxPageSetup}=await import('./docx-page-setup');
   const audit=await auditDocxPageSetup(await bytes(file));

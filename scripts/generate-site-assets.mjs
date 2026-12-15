@@ -646,6 +646,8 @@ const poGuideSource=await readFile(new URL('app/business/guides/[slug]/page.tsx'
 pages.push(...purchaseOrderGuides.map(guide=>({path:'/business/guides/'+guide.slug,content:JSON.stringify(guide)+poGuideSource})));
 pages.push(...businessDocuments.map(t=>({path:'/business/'+t.slug,content:JSON.stringify(t)+businessSource+businessWorkspace})));
 pages.push({path:'/utilities/premium-scientific-calculator',content:(await readFile(new URL('lib/scientific-calculator.ts',root),'utf8'))+(await readFile(new URL('components/scientific-calculator.tsx',root),'utf8'))+(await readFile(new URL('app/utilities/premium-scientific-calculator/page.tsx',root),'utf8'))});
+const inspectorRoute='/tools/pdf-inspector';
+pages.push({path:inspectorRoute,content:(await Promise.all(['app'+inspectorRoute+'/page.tsx','components/pdf-inspector.tsx','lib/pdf-inspector.ts'].map(path=>readFile(new URL(path,root),'utf8')))).join('\n')});
 const readingOrderRoute='/tools/pdf-reading-order-review';
 const readingOrderSource=await Promise.all(['app'+readingOrderRoute+'/page.tsx','components/pdf-reading-order-review.tsx','lib/pdf-reading-order.mjs'].map(path=>readFile(new URL(path,root),'utf8')));
 pages.push({path:readingOrderRoute,content:readingOrderSource.join('\n')});

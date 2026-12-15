@@ -40,7 +40,7 @@ export const officeBatch19Guides=[
     "interpretation": "The first worksheet stores no tab color. The second declares an indexed source; the third explicitly declares automatic color. Missing is not equivalent to automatic."
   },
   {
-    "tool": "docx-paragraph-border-audit",
+    "tool": "word-file-check",
     "slug": "check-line-weight-and-spacing-on-a-callout",
     "title": "Check line weight and spacing on a callout",
     "sampleAsset": "/samples/b19-check-line-weight-and-spacing-on-a-callout.docx",
@@ -50,7 +50,7 @@ export const officeBatch19Guides=[
     "interpretation": "Paragraph 2 declares a top double border of 12 eighth-points (1.5 pt) and a bottom single border of 8 eighth-points (1 pt) with different spacing. The report does not draw them."
   },
   {
-    "tool": "docx-paragraph-border-audit",
+    "tool": "word-file-check",
     "slug": "distinguish-a-cleared-border-from-no-setting",
     "title": "Distinguish a cleared border from no setting",
     "sampleAsset": "/samples/b19-distinguish-a-cleared-border-from-no-setting.docx",

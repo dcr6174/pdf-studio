@@ -40,7 +40,7 @@ export const officeSharingAuditGuides=[
     "interpretation": "HiddenAnchor is a hidden name associated with the second worksheet. The defined name’s hidden flag is separate from the visibility of the worksheet itself."
   },
   {
-    "tool": "docx-field-type-map",
+    "tool": "word-file-check",
     "slug": "find-mail-merge-placeholders-without-reading-customer-values",
     "title": "Find mail-merge placeholders without reading customer values",
     "sampleAsset": "/samples/b10-find-mail-merge-placeholders-without-reading-customer-values.docx",
@@ -50,7 +50,7 @@ export const officeSharingAuditGuides=[
     "interpretation": "The report distinguishes merge placeholders from document properties and does not show the fields’ arguments or the example customer string."
   },
   {
-    "tool": "docx-field-type-map",
+    "tool": "word-file-check",
     "slug": "spot-linked-fields-beside-a-page-number-field",
     "title": "Spot linked fields beside a page-number field",
     "sampleAsset": "/samples/b10-spot-linked-fields-beside-a-page-number-field.docx",

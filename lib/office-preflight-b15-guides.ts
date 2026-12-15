@@ -40,7 +40,7 @@ export const officePreflightB15Guides=[
     "interpretation": "Sheet 1 has no stored margin element. Sheet 2 explicitly stores a 0-inch left margin; the tool does not substitute a printer or spreadsheet default."
   },
   {
-    "tool": "docx-proofing-language-audit",
+    "tool": "word-file-check",
     "slug": "check-direct-script-language-tags-in-a-multilingual-note",
     "title": "Check direct script language tags in a multilingual note",
     "sampleAsset": "/samples/b15-check-direct-script-language-tags-in-a-multilingual-note.docx",
@@ -50,7 +50,7 @@ export const officePreflightB15Guides=[
     "interpretation": "Both Latin language tags normalize to en-gb. Japanese and Arabic are counted in their separate script columns; the third run has no direct declaration."
   },
   {
-    "tool": "docx-proofing-language-audit",
+    "tool": "word-file-check",
     "slug": "audit-no-proof-switches-without-counting-deleted-text",
     "title": "Audit no-proof switches without counting deleted text",
     "sampleAsset": "/samples/b15-audit-no-proof-switches-without-counting-deleted-text.docx",

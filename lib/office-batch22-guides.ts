@@ -40,7 +40,7 @@ export const officeBatch22Guides=[
     "interpretation": "The visible sheet has no saved errors. On the very hidden sheet, D9 has a formula record and E9 does not. Neither cell is recalculated, and the error values are not shown."
   },
   {
-    "tool": "docx-comment-anchor-audit",
+    "tool": "word-file-check",
     "slug": "check-if-a-word-review-anchor-stays-in-one-paragraph",
     "title": "Check if a Word review anchor stays in one paragraph",
     "sampleAsset": "/samples/office-b22/section-review.docx",
@@ -50,7 +50,7 @@ export const officeBatch22Guides=[
     "interpretation": "All three stored markers are in paragraph 1. The report identifies the marker group without opening comments or showing comment contents."
   },
   {
-    "tool": "docx-comment-anchor-audit",
+    "tool": "word-file-check",
     "slug": "separate-a-cross-paragraph-word-review-from-a-local-note",
     "title": "Separate a cross-paragraph Word review from a local note",
     "sampleAsset": "/samples/office-b22/handoff-review.docx",

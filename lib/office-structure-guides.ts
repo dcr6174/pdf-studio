@@ -40,7 +40,7 @@ export const officeStructureGuides=[
     "interpretation": "The second sheet stores a pivot-flagged break after row 24 across columns B through E. It is not marked manual; the report does not infer why the break is present or whether it prints."
   },
   {
-    "tool": "docx-section-header-footer-map",
+    "tool": "word-file-check",
     "slug": "find-a-previous-section-header-in-a-word-report",
     "title": "Find a previous-section header in a Word report",
     "sampleAsset": "/samples/b13-find-a-previous-section-header-in-a-word-report.docx",
@@ -50,7 +50,7 @@ export const officeStructureGuides=[
     "interpretation": "Section 1 has a default header. Section 2 has no new default header reference, so section 1 is its candidate source. Section 2 declares a new default footer. Verify actual pages and Link to Previous in Word."
   },
   {
-    "tool": "docx-section-header-footer-map",
+    "tool": "word-file-check",
     "slug": "tell-a-new-default-header-from-a-carried-cover-reference",
     "title": "Tell a new default header from a carried cover reference",
     "sampleAsset": "/samples/b13-tell-a-new-default-header-from-a-carried-cover-reference.docx",

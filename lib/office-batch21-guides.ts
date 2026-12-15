@@ -40,7 +40,7 @@ export const officeBatch21Guides=[
     "interpretation": "Gridlines are null because their switch is absent. Row and column headings are explicitly off."
   },
   {
-    "tool": "docx-line-numbering-audit",
+    "tool": "word-file-check",
     "slug": "check-every-fifth-line-in-a-continuously-numbered-section",
     "title": "Check every fifth line in a continuously numbered section",
     "sampleAsset": "/samples/b21-check-every-fifth-line-in-a-continuously-numbered-section.docx",
@@ -50,7 +50,7 @@ export const officeBatch21Guides=[
     "interpretation": "The only main-body section stores an increment of 5, start of 1, distance of 240 twips and a continuous restart rule. It does not count rendered lines."
   },
   {
-    "tool": "docx-line-numbering-audit",
+    "tool": "word-file-check",
     "slug": "find-a-restarted-chapter-before-an-unconfigured-appendix",
     "title": "Find a restarted chapter before an unconfigured appendix",
     "sampleAsset": "/samples/b21-find-a-restarted-chapter-before-an-unconfigured-appendix.docx",

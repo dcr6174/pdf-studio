@@ -1,11 +1,11 @@
 const json=(value:unknown)=>JSON.stringify(value,null,2);
 export const exchangeDataGuides=[
- {tool:'csv-shape-audit',slug:'locate-short-and-long-records-before-reimporting-an-export',title:'Locate short and long records before reimporting an export',
+ {tool:'csv-inspector',slug:'locate-short-and-long-records-before-reimporting-an-export',title:'Locate short and long records before reimporting an export',
   input:'asset,status,note\nA,ready,ok\nB,held\nC,ready,ok,extra',
   expected:json({status:'invalid',headerFields:3,dataRecords:3,blankHeaderColumns:[],duplicateHeaderColumns:[],widthMismatches:2,ragged:[{record:3,fields:2},{record:4,fields:4}],omitted:0}),
   steps:['Open the raw export and check CSV structure. The header defines a width of three fields.','Inspect records 3 and 4 in the original: one is short and the other has an extra field. Repair a copy and run the audit again before importing.'],
   interpretation:'Record numbers include the header. They are not physical line numbers when a quoted field contains a line break. No field text is in the report.'},
- {tool:'csv-shape-audit',slug:'find-repeated-and-blank-headers-in-a-quoted-handover',title:'Find repeated and blank headers in a quoted handover',
+ {tool:'csv-inspector',slug:'find-repeated-and-blank-headers-in-a-quoted-handover',title:'Find repeated and blank headers in a quoted handover',
   input:'status," ",status\nready,"note,\ncontinued",closed\nheld,"check ""blue"" bin",review',
   expected:json({status:'invalid',headerFields:3,dataRecords:2,blankHeaderColumns:[2],duplicateHeaderColumns:[[1,3]],widthMismatches:0,ragged:[],omitted:0}),
   steps:['Paste the handover CSV and audit it. Use the 1-based column locations to find the blank heading and the two repeated headings.','Rename those headers at the source and keep the comma and line break in the quoted note. Check the revised CSV again.'],

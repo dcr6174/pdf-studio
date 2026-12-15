@@ -40,7 +40,7 @@ export const officeBatch18Guides=[
     "interpretation": "The first sheet stores sheet false and sort true. The second has a declaration but no stored switches; a missing value is not false."
   },
   {
-    "tool": "docx-table-grid-audit",
+    "tool": "word-file-check",
     "slug": "check-a-merged-cell-against-a-declared-grid",
     "title": "Check a merged cell against a declared grid",
     "sampleAsset": "/samples/b18-check-a-merged-cell-against-a-declared-grid.docx",
@@ -50,7 +50,7 @@ export const officeBatch18Guides=[
     "interpretation": "A merged cell covers two grid units and the second cell covers one. The three widths are declarations in twips, not rendered positions."
   },
   {
-    "tool": "docx-table-grid-audit",
+    "tool": "word-file-check",
     "slug": "review-grid-units-before-and-after-a-short-row",
     "title": "Review grid units before and after a short row",
     "sampleAsset": "/samples/b18-review-grid-units-before-and-after-a-short-row.docx",

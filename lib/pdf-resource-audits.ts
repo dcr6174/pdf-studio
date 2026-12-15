@@ -28,7 +28,11 @@ function parseBody(bytes:Uint8Array,context:PDFContext,step:()=>void){
  const object=parser.parseObject();
  return {object,after:bridge.bytes.offset()};
 }
+/** One parse per file: the combined inspector runs every audit on the same bytes. */
+const bookCache=new WeakMap<Uint8Array,Book>();
 function readIndexed(bytes:Uint8Array):Book{
+ const cached=bookCache.get(bytes);
+ if(cached)return cached;
  if(bytes.length<50||bytes.length>pdfResourceMaxBytes||!/^%PDF-[12]\.\d/.test(decode(bytes.subarray(0,10))))throw Error('Choose a PDF up to 8 MiB with a valid PDF header.');
  const tail=decode(bytes.subarray(Math.max(0,bytes.length-512)));
  const final=tail.match(/(?:^|[\r\n])startxref[ \t]*[\r\n][ \t\r\n]*(\d{1,8})[ \t\r\n]+%%EOF[ \t\r\n\f\0]*$/);
@@ -107,7 +111,9 @@ function readIndexed(bytes:Uint8Array):Book{
  }
  const rootRef=trailer.get(key('Root')),root=rootRef instanceof PDFRef?byRef.get(rootRef)?.object:undefined;
  if(!(root instanceof PDFDict)||root.get(key('Type'))!==key('Catalog'))throw invalid();
- return {fileBytes:bytes.length,entries:pending,byRef,root};
+ const book={fileBytes:bytes.length,entries:pending,byRef,root};
+ bookCache.set(bytes,book);
+ return book;
 }
 const resolved=(book:Book,value:PDFObject|undefined)=>{
  if(!(value instanceof PDFRef))return value;
