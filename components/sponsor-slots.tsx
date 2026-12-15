@@ -1,7 +1,7 @@
 'use client';
 import {ArrowRight, ArrowUpRight, Megaphone} from 'lucide-react';
 import Image from './browser-image';
-import {mailtoLink} from '@/lib/contact';
+import {partnersMailtoLink} from '@/lib/contact';
 import './sponsor-slots.css';
 
 /** The in-page promotion stays in the document flow and has no dismiss action. */
@@ -18,7 +18,7 @@ export function HomePromotion() {
       <span className="speakflew-art" aria-hidden="true"/>
       <span className="speakflew-try">Try now <ArrowRight size={18} aria-hidden="true"/></span>
     </a>
-    <a className="sponsor-invite" href={mailtoLink('sponsorship')}>
+    <a className="sponsor-invite" href={partnersMailtoLink()}>
       <Megaphone size={20} aria-hidden="true"/>
       <strong>Sponsor your product here</strong>
       <span>Reach 300K+ PDF Studio users.</span>

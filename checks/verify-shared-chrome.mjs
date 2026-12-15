@@ -12,7 +12,7 @@ function verify(html,name){
  assert(/class="studio-brand-row(?: |")/.test(html),name+' brand and theme share a row');
  const footer=html.split('class="site-footer pdf-site-footer"')[1].split('</footer>')[0];
  assert.equal((footer.match(/class="footer-group"/g)||[]).length,4,name+' four navigation groups');
- assert(footer.includes('href="/contact"') && footer.includes('mailto:pdf.studio.in@gmail.com?subject=PDF%20Studio%3A%20sponsorship'),name+' distinct contact and sponsorship links');
+ assert(footer.includes('href="/contact"') && footer.includes('mailto:contact@pdf-studio.in') && footer.includes('href="/contact#sponsorship"'),name+' general contact address and sponsorship section link');
  const last=footer.slice(footer.lastIndexOf('<a '));
  assert(last.includes('class="footer-donate"') && last.includes('lucide-heart') && last.includes('Donate') && !last.includes('<button'),name+' Donate is the final footer action');
  assert(html.includes('Privacy settings')&&html.includes('Report issue'),name+' shared footer actions');

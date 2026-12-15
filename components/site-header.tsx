@@ -5,7 +5,7 @@ import Link from '@/components/browser-link';
 import Image from '@/components/browser-image';
 import {FooterActions, FooterGroup} from '@/components/footer-actions';
 import {COFFEE_URL} from '@/lib/coffee-nudge';
-import {mailtoLink} from '@/lib/contact';
+import {CONTACT_EMAIL} from '@/lib/contact';
 import './site-footer.css';
 
 export function SiteHeader(){return <><StudioHeader/><WorkspaceActions/></>;}
@@ -44,7 +44,7 @@ export function SiteFooter({tool='PDF Studio'}:{tool?:string}) {
           <Link href="/about">About</Link>
           <Link href="/blog">Blog</Link>
           <Link href="/contact">Contact</Link>
-          <a href={mailtoLink('sponsorship')}>Sponsorship</a>
+          <a href="/contact#sponsorship">Sponsorship</a>
         </FooterGroup>
       </nav>
       <div className="footer-bottom">
@@ -52,6 +52,7 @@ export function SiteFooter({tool='PDF Studio'}:{tool?:string}) {
         <div className="footer-legal">
           <Link href="/terms">Terms</Link>
           <Link href="/privacy">Privacy</Link>
+          <a href={'mailto:'+CONTACT_EMAIL}>{CONTACT_EMAIL}</a>
           <FooterActions tool={tool} compact action="preferences"/>
         </div>
         <a className="footer-donate" href={COFFEE_URL} target="_blank" rel="noopener noreferrer">

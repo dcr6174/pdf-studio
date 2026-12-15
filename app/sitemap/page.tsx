@@ -1,5 +1,5 @@
 import {InstallApp} from '@/components/install-app';
-import {mailtoLink} from '@/lib/contact';
+import {partnersMailtoLink} from '@/lib/contact';
 import Link from '@/components/browser-link';
 import {SiteFrame} from '@/components/site-frame';
 import {pageMeta} from '@/lib/page-meta';
@@ -10,7 +10,7 @@ import './map.css';
 export const metadata=pageMeta('/sitemap','Site map and complete tool directory','Explore the PDF Studio catalogue by category and find guides, help, privacy and contact information.');
 const links=[
  ['Learn',['Guides','/guides'],['Image guides','/lab/guides'],['Blog','/blog'],['Privacy check','/check-it-yourself']],
- ['Get help',['Help centre','/help'],['FAQ','/faq'],['Contact','/contact'],['Sponsorship',mailtoLink('sponsorship')]],
+ ['Get help',['Help centre','/help'],['FAQ','/faq'],['Contact','/contact'],['Sponsorship',partnersMailtoLink()]],
  ['PDF Studio',['About','/about'],['My files','/#shelf'],['Privacy','/privacy'],['Terms','/terms']]
 ] as const;
 

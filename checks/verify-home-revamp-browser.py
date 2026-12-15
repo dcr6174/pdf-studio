@@ -70,7 +70,8 @@ def verify(browser):
     expect(support.get_by_role("link", name="Buy me a coffee")).to_have_attribute("href", "https://buymeacoffee.com/dcr6174")
     expect(support.get_by_role("link")).to_have_count(2)
     contact = support.get_by_role("link", name="Contact me", exact=True)
-    expect(contact).to_have_attribute("href", "mailto:pdf.studio.in@gmail.com")
+    expect(contact).to_have_attribute("href", "mailto:contact@pdf-studio.in")
+
     expect(contact.locator("svg.lucide-mail")).to_be_visible()
     expect(support).not_to_contain_text("@")
     expect(page.locator(".desk-hero + .desk-support + .home-promotion")).to_have_count(1)
@@ -186,9 +187,8 @@ def verify(browser):
         lower = page.locator('.home-promotion')
         expect(lower.locator('[data-sponsor-slot="2"]')).to_have_attribute('href', 'https://speakflew.com/')
         mailto = lower.locator('.sponsor-invite').get_attribute('href')
-        expect(page.locator('.footer-items a[href^="mailto:"]')).to_have_attribute('href', mailto)
         draft = urlsplit(mailto)
-        assert draft.scheme == 'mailto' and draft.path == 'pdf.studio.in@gmail.com'
+        assert draft.scheme == 'mailto' and draft.path == 'partners@pdf-studio.in'
         assert parse_qs(draft.query)['subject'] == ['PDF Studio: sponsorship enquiry']
         assert page.locator('.desk-proof').evaluate("""ul=>new Set([...ul.children].map(item=>{
           const s=getComputedStyle(item), b=getComputedStyle(item.querySelector('b'));
