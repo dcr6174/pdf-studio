@@ -220,17 +220,11 @@ html body .studio-shell.home-shell > .content {width:100%;max-width:none;margin:
   .conversion-links {grid-template-columns:1fr}
   .format-picks button {font-size:.81rem;padding:0 9px}
 }
-/* Keep complete labels visible at each breakpoint. Every category is also in More. */
-@media(max-width:1250px){.desk-filters button[data-filter=favorites]{display:none}}
-@media(max-width:1100px){.desk-filters button[data-filter=all]{display:none}}
-@media(max-width:955px){.desk-filters button[data-filter=media]{display:none}}
-@media(max-width:810px){.desk-filters button[data-filter=utilities]{display:none}}
-@media(max-width:670px){.desk-filters button[data-filter=converters]{display:none}}
+/* Every category keeps its chip: the strip wraps on wide screens and scrolls with a soft edge below that. */
 @media(max-width:450px){
  .desk-filters button,.desk-catalog-filter {padding-inline:9px;gap:5px}
  .desk-filters button[data-filter=pdf] svg,.desk-filters button[data-filter=image] svg {display:none}
 }
-@media(max-width:385px){.desk-filters button[data-filter=image]{display:none}}
 @media(max-width:365px){
  .drop-hint {display:none}
  .desk-filters button,.desk-catalog-filter {padding-inline:8px}

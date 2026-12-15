@@ -1,9 +1,17 @@
 /* Counts sit quietly beside a filter name; the selected pill keeps them legible on brand. */
 .desk-filters {gap:7px}
-@media(min-width:681px) {
+@media(min-width:901px) {
   /* With counts on every chip the strip no longer fits one row; wrap it instead of hiding categories behind a scroll. */
   .desk-filters {flex-wrap:wrap;overflow:visible;row-gap:7px}
   .desk-discovery {align-items:flex-start}
+}
+@media(max-width:900px) {
+  /* Below that the strip scrolls; fade the edge so a chip is never left half-cut behind the More menu. */
+  .desk-filters {
+    padding-right:20px;
+    -webkit-mask-image:linear-gradient(to right,#000 calc(100% - 18px),transparent);
+    mask-image:linear-gradient(to right,#000 calc(100% - 18px),transparent);
+  }
 }
 .desk-filters button .desk-filter-count {
   font-size:.78em;font-weight:600;color:var(--desk-muted);font-variant-numeric:tabular-nums;
