@@ -265,12 +265,6 @@ async function workspace(slug:string, fileTool:boolean, identity:{title:string; 
     const {DataB28Workspace} = await import('@/components/data-b28-workspace');
     return <DataB28Workspace key={slug} slug={slug} {...identity}/>;
   }
-  const checkCopy = toolCheckPages[slug];
-  if (checkCopy) {
-    const {ToolCheckPage} = await import('@/components/tool-check-page');
-    const {ToolCheckWorkspace} = await import('@/components/tool-check-workspace');
-    return <ToolCheckPage key={slug} copy={checkCopy}><ToolCheckWorkspace slug={slug} {...checkWorkspaceProps[slug]}/></ToolCheckPage>;
-  }
   if (fileTool) {
     const {FileUtilityWorkspace} = await import('@/components/file-utility-workspace');
     return <FileUtilityWorkspace key={slug} slug={slug}/>;
@@ -318,6 +312,12 @@ async function workspace(slug:string, fileTool:boolean, identity:{title:string; 
 
 export default async function UtilityPage({params}:{params:Promise<{slug:string}>}) {
   const {slug}=await params;
+  const checkCopy=toolCheckPages[slug];
+  if (checkCopy) {
+    const {ToolCheckPage}=await import('@/components/tool-check-page');
+    const {ToolCheckWorkspace}=await import('@/components/tool-check-workspace');
+    return <ToolCheckPage copy={checkCopy}><ToolCheckWorkspace slug={slug} {...checkWorkspaceProps[slug]}/></ToolCheckPage>;
+  }
   if(workshopTools.some(t=>t.slug===slug)){
     const {Workshop}=await import('@/components/workshop');
     return <SiteFrame><main className="everyday-page"><Workshop key={slug} slug={slug}/></main></SiteFrame>;
