@@ -65,4 +65,9 @@
 .pdf-import-dialog p svg {display:inline;vertical-align:middle}
 .pdf-import-dialog [data-slot=dialog-close] {width:44px;height:44px;top:9px;right:9px;display:grid;place-items:center}
 .pdf-import-dialog :focus-visible,.pdf-import button:focus-visible {outline:3px solid var(--ring);outline-offset:2px}
-@media (prefers-reduced-motion:reduce) {.pdf-import .pdf-import-choices button {transition:none}}
+.pdf-import .pdf-import-choices button svg.pdf-import-spin {animation:pdf-import-spin 1s linear infinite}
+@keyframes pdf-import-spin {to {transform:rotate(360deg)}}
+.pdf-import .pdf-import-status {margin:10px 0 0;font-size:.86rem;line-height:1.5;color:color-mix(in srgb,var(--foreground) 82%,transparent)}
+.pdf-import .pdf-import-status a {color:inherit;font-weight:650;text-decoration:underline;text-underline-offset:3px;white-space:nowrap}
+.pdf-import .pdf-import-status svg {display:inline;vertical-align:-2px}
+@media (prefers-reduced-motion:reduce) {.pdf-import .pdf-import-choices button {transition:none}.pdf-import .pdf-import-choices button svg.pdf-import-spin {animation:none}}

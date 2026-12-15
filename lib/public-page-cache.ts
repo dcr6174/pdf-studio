@@ -27,6 +27,6 @@ export function storableHtml(response:Response){
 
 export async function publicPageCache(request:Request,response:Response){
  if(!cacheablePublicRequest(request)||!storableHtml(response))return response;
- const headers=new Headers(response.headers);headers.set('Cache-Control','public, max-age=0, s-maxage=60, stale-while-revalidate=120');
+ const headers=new Headers(response.headers);headers.set('Cache-Control','public, max-age=0, s-maxage=60');
  return new Response(response.body,{status:response.status,statusText:response.statusText,headers});
 }

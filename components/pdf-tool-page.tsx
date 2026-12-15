@@ -155,9 +155,9 @@ export function PdfToolPage({id}:{id:string}){
      <p>{page.detail}</p>
      <h3>When to use this tool</h3><p>{guide.useCase}</p>
      <h3>Check the result</h3><p>{guide.checks}</p>
+     {related.length>0&&<><h3>Related tools</h3><ul className="np-related">{related.map(r=>{const p=seoPages.find(x=>x.id===r.id);return <li key={r.id}><Link href={'/tools/'+(p?.slug??r.id)}>{r.name}</Link><span>{r.description}</span></li>;})}</ul></>}
      <h3>Frequently asked questions</h3>
      {faq.map(([q,a])=><details key={q}><summary>{q}</summary><p>{a}</p></details>)}
-     {related.length>0&&<><h3>Related tools</h3><ul className="np-related">{related.map(r=>{const p=seoPages.find(x=>x.id===r.id);return <li key={r.id}><Link href={'/tools/'+(p?.slug??r.id)}>{r.name}</Link><span>{r.description}</span></li>;})}</ul></>}
     </section>
    </div>
    {screen}

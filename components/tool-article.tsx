@@ -16,7 +16,8 @@ export function ToolArticle({article:a}:{article:Article}){
   <nav aria-label="Breadcrumb"><Link href="/">PDF Studio</Link> / <Link href="/blog">Blog</Link> / {a.category}</nav>
   <article>
    <header>
-    <p className="guide-byline">{a.category} · {a.intent||'Practical guide'} · By PDF Studio<br/>Updated <time dateTime={updated}>{new Date(updated+'T12:00:00Z').toLocaleDateString('en-GB',{day:'numeric',month:'long',year:'numeric',timeZone:'UTC'})}</time></p>
+    <section id="questions"><h2>Questions</h2><div className="guide-faq">{a.faq?.map((f,i)=><details key={i}><summary>{f.question}</summary><p>{f.answer}</p></details>)}</div><Link className="guide-cta" href={'/tools/'+a.tool}>{a.cta||'Try the tool →'}</Link></section>
+   <p className="guide-byline">{a.category} · {a.intent||'Practical guide'} · By PDF Studio<br/>Updated <time dateTime={updated}>{new Date(updated+'T12:00:00Z').toLocaleDateString('en-GB',{day:'numeric',month:'long',year:'numeric',timeZone:'UTC'})}</time></p>
     <h1>{a.title}</h1><p className="blog-intro">{a.summary}</p>
     <Link className="guide-cta" href={'/tools/'+a.tool}>{a.cta||'Open the tool →'}</Link>
    </header>
@@ -43,7 +44,7 @@ export function ToolArticle({article:a}:{article:Article}){
    {a.workedExample&&<Link className="guide-cta" href={'/tools/'+a.tool}>{a.cta||'Try the tool →'}</Link>}
    <section id="checks"><h2>Check the result</h2><p>{a.check}</p><aside className="guide-limit"><strong>Know the limits</strong><p>{a.limit}</p></aside><p>Keep the original. When this task produces a file, reopen the download in the application where you will use it and inspect the affected pages. An illustration explains the operation; it is not a recorded processing test.</p></section>
    <section><h2>Practical tips</h2><ul className="guide-tips">{a.tips?.map((t,i)=><li key={i}>{t}</li>)}</ul></section>
-   <section id="questions"><h2>Questions</h2><div className="guide-faq">{a.faq?.map((f,i)=><details key={i}><summary>{f.question}</summary><p>{f.answer}</p></details>)}</div><Link className="guide-cta" href={'/tools/'+a.tool}>{a.cta||'Try the tool →'}</Link></section>
+   
    <RelatedTools article={a}/>
    {related.length>0&&<section><h2>More about this tool</h2><ul className="guide-related">{related.map(b=><li key={b.slug}><Link href={'/blog/'+b.slug}>{b.title}</Link></li>)}</ul></section>}
    <p className="guide-byline">Guides and examples stay here; the action page stays focused on your document. <Link href="/privacy">Privacy and local storage →</Link></p>
