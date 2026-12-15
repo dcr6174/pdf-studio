@@ -274,9 +274,13 @@ export function ImageToolSettings(p: Props) {
               <option value="1">Square · 1:1</option>
               <option value={4 / 3}>Landscape · 4:3</option>
               <option value={16 / 9}>Widescreen · 16:9</option>
+              {slug === "image-crop" && <option value={4 / 5}>Social portrait · 4:5</option>}
               <option value={3 / 4}>Portrait · 3:4</option>
             </select>
           </label>
+          {slug === "image-crop" && p.batch && p.scope === "all" && p.ratio > 0 && (
+            <p className="iw-hint">Each crop keeps this shape, even when the original images have different proportions. Preview the framing before downloading.</p>
+          )}
           {["image-blur", "image-pixelate"].includes(slug) && (
             <button
               className="iw-secondary"

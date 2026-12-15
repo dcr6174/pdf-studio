@@ -374,7 +374,7 @@ export const imageGuides: ImageGuide[] = [
       },
       {
         title: "Do not confuse a crop with a resize",
-        text: "Cropping changes which source pixels remain; resizing changes their output dimensions. A crop of 200 × 120 pixels is still 200 × 120 before any separate resize. For a profile photo, crop the composition first, then resize if the destination requires a different pixel count. Inspect mixed-aspect batches individually.",
+        text: "Cropping changes which source pixels remain; resizing changes their output dimensions. A crop of 200 × 120 pixels is still 200 × 120 before any separate resize. For a profile photo, crop the composition first, then resize if the destination requires a different pixel count. For a batch, choose a fixed ratio and apply settings to all images to keep the same shape. A wide and a tall image can still export at different pixel sizes. Preview their framing individually.",
       },
     ],
     example: {
