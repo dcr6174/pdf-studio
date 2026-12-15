@@ -1,3 +1,4 @@
+import {verifyEditions} from './verify-guide-editions.mjs';
 import assert from 'node:assert/strict';
 import {readFile} from 'node:fs/promises';
 import {unstable_dev} from 'wrangler';
@@ -85,6 +86,7 @@ try{
 
  const sitemap=await readFile('public/sitemap.xml','utf8');
  const urls=[...sitemap.matchAll(/<loc>([^<]+)<\/loc>/g)].map(m=>decode(m[1]));
+ await verifyEditions(worker,urls,origin,parse,attrs);
  const rows=[],incoming=new Set();
  let next=0;
  await Promise.all(Array.from({length:4},async()=>{

@@ -1,4 +1,4 @@
-import {guidePath, languages, locales, pathFor} from '../lib/merge-guide/routes';
+import {guideIds, languages, locales, pathFor} from '../lib/merge-guide/routes';
 import {publicSnapshot} from '../lib/public-snapshot';
 import {canonicalPublicRedirect} from '../lib/canonical-routes';
 import {permanentlyRemovedResponse} from '../lib/permanently-removed';
@@ -9,11 +9,11 @@ import handler from 'vinext/server/fetch-handler';
 import { publicOwnerBoundary } from '../lib/public-owner';
 import {edgeCachedHtml} from '../lib/public-edge-cache';
 
-// The root layout is English. Set the document language on just the four translated
+// The root layout is English. Set the document language on just registered translated
 // article responses, including the HTML used to generate their static snapshots.
-const guideLanguages=new Map(locales.filter(id=>id!=='en').map(id=>[pathFor(id),languages[id].tag]));
+const guideLanguages=new Map(guideIds.flatMap(guide=>locales.filter(id=>id!=='en').map(id=>[pathFor(id,guide),languages[id].tag] as const)));
 function articleLanguage(response:Response,path:string){
-  const lang=path.endsWith(guidePath)&&guideLanguages.get(path);
+  const lang=guideLanguages.get(path);
   if(!lang||response.status!==200||!response.headers.get('content-type')?.startsWith('text/html'))return response;
   return new HTMLRewriter().on('html',{element(el){el.setAttribute('lang',lang);}}).transform(response);
 }

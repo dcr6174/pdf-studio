@@ -14,15 +14,14 @@ import {
 import Link from '@/components/browser-link';
 import Image from '@/components/browser-image';
 import { ArticleBuddy } from '@/components/buddy-tool-story';
-import { base, cardUrl, guideUrl, published, revised } from '@/lib/merge-guide/meta';
-import { languages, type Locale } from '@/lib/merge-guide/routes';
-import type { GuideCopy } from '@/lib/merge-guide/copy';
-import { Contents, HeaderTools, Practice, SequencePlayer } from './controls';
+import { base, cardUrl, guideUrl } from '@/lib/merge-guide/meta';
+import { languages } from '@/lib/merge-guide/routes';
+import type { Edition } from '@/lib/merge-guide/publish';
+import { Contents, HeaderTools, Practice, SequencePlayer, KnowledgeCheck } from './controls';
 import './guide.css';
 
-const related = ['arrange-pdf-files-and-pages-before-merging', 'fix-pdf-merge-order-forms-and-missing-pages'];
-export function MergeGuide({ locale, copy: g }: { locale: Locale; copy: GuideCopy }) {
-  const url = guideUrl(locale),
+export function PublishedGuide({ locale, copy: g, lesson, id, tool, links, published, revised }: Edition) {
+  const url = guideUrl(locale, id),
     tag = languages[locale].tag;
   const schema = {
     '@context': 'https://schema.org',
@@ -37,7 +36,7 @@ export function MergeGuide({ locale, copy: g }: { locale: Locale; copy: GuideCop
         keywords: g.tags,
         mainEntityOfPage: url,
         url,
-        image: cardUrl(locale),
+        image: cardUrl(locale, id),
         author: { '@type': 'Organization', name: 'PDF Studio', url: base + '/about' },
       },
       {
@@ -53,7 +52,7 @@ export function MergeGuide({ locale, copy: g }: { locale: Locale; copy: GuideCop
   const other = g.otherLanguage && <small lang={tag}> · {g.otherLanguage}</small>;
   const action = (label: string) => (
     <div className="mg-cta">
-      <Link className="mg-primary" href="/tools/merge-pdf" hrefLang="en">
+      <Link className="mg-primary" href={'/tools/' + tool} hrefLang="en">
         {label}
         <ArrowRight size={19} />
       </Link>
@@ -80,7 +79,7 @@ export function MergeGuide({ locale, copy: g }: { locale: Locale; copy: GuideCop
               {g.header.learn}
             </Link>
           </div>
-          <HeaderTools locale={locale} labels={g.header} />
+          <HeaderTools guide={id} locale={locale} labels={g.header} />
         </div>
       </header>
       <main className="mg-wrap">
@@ -104,7 +103,7 @@ export function MergeGuide({ locale, copy: g }: { locale: Locale; copy: GuideCop
               <p>{g.summary}</p>
               {action(g.action)}
             </div>
-            <SequencePlayer labels={g.diagram} hero />
+            <SequencePlayer labels={g.diagram} flow={lesson?.pages} hero />
           </header>
           <div className="mg-byline">
             <div>
@@ -135,67 +134,128 @@ export function MergeGuide({ locale, copy: g }: { locale: Locale; copy: GuideCop
                     </li>
                   ))}
                 </ol>
-                <div id="details">
-                  {g.details.map(([heading, ...paras]) => (
-                    <div key={heading}>
-                      <h3>{heading}</h3>
-                      {paras.map((p) => (
-                        <p key={p}>{p}</p>
-                      ))}
-                    </div>
-                  ))}
-                </div>
-              </section>
-              <section id="proof">
-                <h2>{g.example}</h2>
-                <p className="mg-engine">
-                  <ShieldCheck size={18} />
-                  {g.engine}
-                </p>
-                <p>{g.explanation}</p>
-                <div className="mg-files">
-                  <p>{g.samples}</p>
-                  <div>
-                    {['A', 'B'].map((letter, i) => (
-                      <a
-                        key={letter}
-                        data-source={letter}
-                        href={'/blog/alternate-and-mix/source-' + letter + '.pdf'}
-                        download={'pdf-studio-source-' + letter + '.pdf'}
-                      >
-                        <FileText size={24} />
-                        <div>
-                          <strong>PDF {letter}</strong>
-                          <small>
-                            {i ? g.diagram.inputB : g.diagram.inputA} · {g.download}
-                          </small>
-                        </div>
-                        <Download size={18} />
-                      </a>
+                {'details' in g && (
+                  <div id="details">
+                    {g.details.map(([heading, ...paras]) => (
+                      <div key={heading}>
+                        <h3>{heading}</h3>
+                        {paras.map((p) => (
+                          <p key={p}>{p}</p>
+                        ))}
+                      </div>
                     ))}
                   </div>
-                  <a
-                    href="/blog/merge-pdf/engine-checked-output.pdf"
-                    target="_blank"
-                    rel="noopener noreferrer"
-                  >
-                    {g.outputLink}
-                    <ArrowUpRight size={18} />
-                  </a>
-                </div>
-                <div className="mg-buddy">
-                  <ArticleBuddy pose={1} />
-                  <div>
-                    <h3>{g.story}</h3>
-                    <p>{g.storyBody}</p>
-                  </div>
-                </div>
-                <SequencePlayer labels={g.diagram} />
-                {action(g.trySample)}
+                )}
               </section>
-              <Practice labels={g.practice} />
+              <section id="proof">
+                <h2 id={lesson ? 'example' : undefined}>{g.example}</h2>
+                {'engine' in g && (
+                  <>
+                    <p className="mg-engine">
+                      <ShieldCheck size={18} />
+                      {g.engine}
+                    </p>
+                    <p>{g.explanation}</p>
+                    <div className="mg-files">
+                      <p>{g.samples}</p>
+                      <div>
+                        {['A', 'B'].map((letter, i) => (
+                          <a
+                            key={letter}
+                            data-source={letter}
+                            href={'/blog/alternate-and-mix/source-' + letter + '.pdf'}
+                            download={'pdf-studio-source-' + letter + '.pdf'}
+                          >
+                            <FileText size={24} />
+                            <div>
+                              <strong>PDF {letter}</strong>
+                              <small>
+                                {i ? g.diagram.inputB : g.diagram.inputA} · {g.download}
+                              </small>
+                            </div>
+                            <Download size={18} />
+                          </a>
+                        ))}
+                      </div>
+                      <a
+                        href="/blog/merge-pdf/engine-checked-output.pdf"
+                        target="_blank"
+                        rel="noopener noreferrer"
+                      >
+                        {g.outputLink}
+                        <ArrowUpRight size={18} />
+                      </a>
+                    </div>
+                    <div className="mg-buddy">
+                      <ArticleBuddy pose={1} />
+                      <div>
+                        <h3>{g.story}</h3>
+                        <p>{g.storyBody}</p>
+                      </div>
+                    </div>
+                    <SequencePlayer labels={g.diagram} />
+                    {action(g.trySample)}
+                  </>
+                )}
+                {lesson && (
+                  <>
+                    <div
+                      id={id === 'split' ? 'worked-example' : lesson.result ? 'tested-example' : undefined}
+                    >
+                      <p>{lesson.explanation}</p>
+                      <div className="mg-files">
+                        <p>{lesson.labels.sample}</p>
+                        <div>
+                          {lesson.files.map((file, i) => (
+                            <a key={file} href={file} data-source={i ? 'B' : 'A'} download>
+                              <FileText size={24} />
+                              <div>
+                                <strong>{file.split('/').pop()}</strong>
+                                <small>{lesson.labels.download}</small>
+                              </div>
+                              <Download size={18} />
+                            </a>
+                          ))}
+                          {lesson.result && (
+                            <a href={lesson.result} data-source="B" download>
+                              <FileText size={24} />
+                              <div>
+                                <strong>{lesson.labels.result}</strong>
+                                <small>{lesson.result.split('/').pop()}</small>
+                              </div>
+                              <Download size={18} />
+                            </a>
+                          )}
+                        </div>
+                      </div>
+                    </div>
+                    <div className="mg-buddy" id="buddy-story">
+                      <ArticleBuddy pose={1} />
+                      <div>
+                        <h3>{lesson.story[0]}</h3>
+                        <p>{lesson.story[1]}</p>
+                      </div>
+                    </div>
+                    <SequencePlayer labels={g.diagram} flow={lesson.pages} />
+                    {action(g.action)}
+                  </>
+                )}
+              </section>
+              {'practice' in g && <Practice labels={g.practice} />}
+              {lesson && (
+                <KnowledgeCheck
+                  title={g.header.outline[2]}
+                  question={lesson.question}
+                  choices={lesson.choices}
+                  answer={lesson.answer}
+                  reason={lesson.reason}
+                  correct={lesson.labels.correct}
+                  retry={lesson.labels.retry}
+                  reset={lesson.labels.reset}
+                />
+              )}
               <section id="check">
-                <h2>{g.checkTitle}</h2>
+                <h2 id="checks">{g.checkTitle}</h2>
                 <p>{g.check}</p>
                 <aside>
                   <Info size={21} />
@@ -231,11 +291,11 @@ export function MergeGuide({ locale, copy: g }: { locale: Locale; copy: GuideCop
               </section>
               <section id="more">
                 <h2>{g.more}</h2>
-                {related.map((slug, i) => (
-                  <Link href={'/blog/' + slug} key={slug} hrefLang="en">
+                {links.map(({ href, title, lang }) => (
+                  <Link href={href} key={href} hrefLang={languages[lang].tag}>
                     <span>
-                      {g.related[i]}
-                      {other}
+                      {title}
+                      {lang !== locale && other}
                     </span>
                     <ArrowUpRight size={18} />
                   </Link>

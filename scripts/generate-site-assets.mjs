@@ -653,14 +653,19 @@ const readingOrderSource=await Promise.all(['app'+readingOrderRoute+'/page.tsx',
 pages.push({path:readingOrderRoute,content:readingOrderSource.join('\n')});
 const readingOrderGuides=await readFile(new URL('app'+readingOrderRoute+'/guides/[guide]/page.tsx',root),'utf8');
 for(const guide of ['tagged-two-column','no-tags-or-text']) pages.push({path:readingOrderRoute+'/guides/'+guide,content:readingOrderGuides});
-// Track only the translated editions of this article. Keep the English URL in the article registry.
-const mergeGuide=await import(asModule(await readFile(new URL('lib/merge-guide/routes.ts',root),'utf8')));
-const sharedGuide=(await Promise.all(['components/merge-guide/article.tsx','components/merge-guide/controls.tsx'].map(file=>readFile(new URL(file,root),'utf8')))).join('\n');
-for(const locale of mergeGuide.locales){
- const path=mergeGuide.pathFor(locale);
- const content=sharedGuide+await readFile(new URL('lib/merge-guide/'+locale+'.ts',root),'utf8');
- if(locale==='en')pages.find(page=>page.path===path).content+=content;
- else pages.push({path,content});
+// The English directory already owns the canonical slugs. Each registered
+// translation gets its own entry and its own content fingerprint.
+const guides=await import(asModule(await readFile(new URL('lib/merge-guide/routes.ts',root),'utf8')));
+const sharedGuide=(await Promise.all(['components/merge-guide/article.tsx','components/merge-guide/controls.tsx','lib/merge-guide/publish.ts','lib/merge-guide/routes.ts'].map(file=>readFile(new URL(file,root),'utf8')))).join('\n');
+for(const locale of guides.locales){
+ const pilot=await readFile(new URL('lib/merge-guide/'+locale+'.ts',root),'utf8');
+ const book=await import(asModule(await readFile(new URL('lib/merge-guide/lessons/'+locale+'.ts',root),'utf8')));
+ for(const id of guides.guideIds){
+  const path=guides.pathFor(locale,id);
+  const content=sharedGuide+(id==='merge'?pilot:JSON.stringify([book.labels,book.lessons[id]]));
+  if(locale==='en')pages.find(page=>page.path===path).content+=content;
+  else pages.push({path,content});
+ }
 }
 const entries=pages.map(page=>{const hash=createHash('sha256').update(page.content).digest('hex');state[page.path]={hash,lastmod:old[page.path]?.hash===hash?old[page.path].lastmod:today};return {path:page.path,lastmod:state[page.path].lastmod};});
 entries.push(...[...imageTools,...creativeTools].map(t=>({path:'/lab/'+t.slug})));
