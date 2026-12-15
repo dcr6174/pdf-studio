@@ -1,3 +1,4 @@
+'use client';
 import {BookOpen, Building2, Heart, LayoutGrid, LifeBuoy, Network, ShieldCheck} from 'lucide-react';
 import {WorkspaceActions} from './workspace-actions';
 import {StudioHeader} from '@/components/studio-header';
@@ -7,10 +8,12 @@ import {FooterActions, FooterGroup} from '@/components/footer-actions';
 import {COFFEE_URL} from '@/lib/coffee-nudge';
 import {CONTACT_EMAIL} from '@/lib/contact';
 import './site-footer.css';
+import {usePathname} from 'next/navigation';
+import {isActionRoute} from '@/lib/action-routes';
 
 export function SiteHeader(){return <><StudioHeader/><WorkspaceActions/></>;}
 
-export function SiteFooter({tool='PDF Studio'}:{tool?:string}) {
+function SiteFooterFull({tool='PDF Studio'}:{tool?:string}) {
   return <footer className="site-footer pdf-site-footer">
     <div className="footer-inner">
       <div className="footer-intro">
@@ -73,6 +76,29 @@ export function SiteFooter({tool='PDF Studio'}:{tool?:string}) {
           </a>
         </div>
       </section>
+    </div>
+  </footer>;
+}
+
+
+/** The full footer is for content pages; action pages get one thin row. */
+export function SiteFooter({tool='PDF Studio'}:{tool?:string}){
+  const pathname=usePathname()||'/';
+  return isActionRoute(pathname)?<SiteFooterThin/>:<SiteFooterFull tool={tool}/>;
+}
+
+export function SiteFooterThin(){
+  return <footer className="site-footer site-footer-thin">
+    <div className="footer-thin-inner">
+      <Link href="/" className="footer-brand" aria-label="PDF Studio home">
+        <Image src="/brand/pdf-studio-mark-v11.svg" alt="" width={24} height={24} loading="lazy"/>
+        <span>PDF Studio</span>
+      </Link>
+      <nav className="footer-thin-links" aria-label="Footer">
+        <Link href="/privacy">Privacy</Link>
+        <Link href="/terms">Terms</Link>
+        <Link href="/contact">Contact</Link>
+      </nav>
     </div>
   </footer>;
 }
