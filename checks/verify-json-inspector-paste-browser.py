@@ -64,6 +64,9 @@ with sync_playwright() as pw:
         page.get_by_text('Or paste JSON or JSON Lines', exact=True).click()
         expect(box).to_have_value('')
         expect(export).to_have_count(0)
+        page.get_by_text(re.compile(r'^Worked guides \([0-9]+\)$')).click()
+        guides = page.get_by_role('list', name='Worked guides for this checker')
+        expect(guides.get_by_role('link', name='Find the bad row in a local JSON Lines event export')).to_be_visible()
         assert not data_requests, data_requests
         assert page.evaluate('document.documentElement.scrollWidth <= innerWidth + 1')
         print(f'PASS {width}px: optional JSON paste, byte cap, download, file picker, no stale data or uploads.', flush=True)

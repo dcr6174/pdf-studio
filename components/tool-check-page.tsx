@@ -2,6 +2,8 @@ import type {ReactNode} from 'react';
 import {StudioGlyph} from '@/components/studio-glyph';
 import Link from '@/components/browser-link';
 import {SiteHeader,SiteFooter} from '@/components/site-header';
+import {utilityWorkedGuides} from '@/lib/utility-worked-guides';
+import {isRetiredPath} from '@/lib/retired-catalogue';
 import '@/app/pdf-tool-page.css';
 
 export type CheckRelated={href:string;title:string;description:string};
@@ -23,6 +25,9 @@ export type CheckPageCopy={
  * and type scale as the standalone PDF tools, so a check page reads as one of them.
  */
 export function ToolCheckPage({copy,children}:{copy:CheckPageCopy;children:ReactNode}){
+ const guides=utilityWorkedGuides
+  .filter(guide=>guide.tool===copy.slug&&!isRetiredPath('/utilities/guides/'+guide.slug))
+  .map(guide=>({href:'/utilities/guides/'+guide.slug,title:guide.title}));
  return <div className="studio-shell np-shell">
   <SiteHeader/>
   <main className="content np-main">
@@ -41,6 +46,10 @@ export function ToolCheckPage({copy,children}:{copy:CheckPageCopy;children:React
     <p>{copy.checks}</p>
     {copy.related.length>0&&<><h3>Related tools</h3>
      <ul className="np-related">{copy.related.map(item=><li key={item.href}><Link href={item.href}>{item.title}</Link><span>{item.description}</span></li>)}</ul></>}
+    {guides.length>0&&<details>
+     <summary>Worked guides ({guides.length})</summary>
+     <ul className="np-related" aria-label="Worked guides for this checker">{guides.map(guide=><li key={guide.href}><Link href={guide.href}>{guide.title}</Link></li>)}</ul>
+    </details>}
     {copy.faq.length>0&&<><h3>Frequently asked questions</h3>
      {copy.faq.map(([question,answer])=><details key={question}><summary>{question}</summary><p>{answer}</p></details>)}</>}
    </section>
