@@ -847,7 +847,7 @@ export const fileTools:readonly FileUtility[]=[
   const {imageFileCheck}=await import('./image-file-check');
   const result=await imageFileCheck(file);
   return out(result.summary,result.json+'\n','application/json','pdf-studio-image-file-check.json');
- },{browserOnly:true,maxBytes:8*MiB,sample:()=>[pngSample()]}) ,tool('png-metadata-audit','Inspect PNG metadata','Find text, EXIF, color and animation chunks in a PNG without opening their contents.',async([f])=>{
+ },{browserOnly:true,maxBytes:8*MiB,sample:()=>[rasterEffectSample('edge-alpha')]}) ,tool('png-metadata-audit','Inspect PNG metadata','Find text, EXIF, color and animation chunks in a PNG without opening their contents.',async([f])=>{
   const {auditPngMetadata}=await import('./png-metadata-audit.ts');
   const audit=await auditPngMetadata(f);
   const json=JSON.stringify(audit,null,2);
