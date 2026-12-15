@@ -95,6 +95,7 @@ Object.assign(toolKeywords,{
  'extract-pdf-links':'get links, list urls, extract urls, all hyperlinks, link list, find links in pdf',
  'extract-pdf-bookmarks':'export bookmarks, table of contents text, outline to text, toc to json, list chapters',
  'pdf-word-counter':'word count, count words, how many words, character count, reading time, page count words',
+ 'pdf-inspector':'inspector, pdf inspector, inspect pdf, check pdf, analyse pdf, analyze pdf, pdf structure, document inspector, fonts, images, layers, file internals, examine pdf',
  'pdf-document-info':'pdf info, document properties, pdf details, file info, who made this pdf, creator producer, pdf version',
  'pdf-to-markdown':'pdf to markdown, pdf to md, markdown, headings to markdown, convert pdf to md',
  'pdf-to-json':'pdf to json, json export, structured text, text as json, data export',
@@ -134,6 +135,24 @@ function near(a:string,b:string){
  return la>lb?a.slice(i+1)===b.slice(i):b.slice(i+1)===a.slice(i);
 }
 
+/** Bounded edit distance of at most two, counting one neighbour swap, for long words. */
+function nearTwo(a:string,b:string){
+ if(Math.abs(a.length-b.length)>2)return false;
+ const m=a.length,n=b.length;let prev2:number[]|null=null,prev:number[]=[];
+ for(let j=0;j<=n;j++)prev[j]=j;
+ for(let i=1;i<=m;i++){
+  const cur:number[]=[i];
+  for(let j=1;j<=n;j++){
+   const cost=a[i-1]===b[j-1]?0:1;
+   let v=Math.min(prev[j]+1,cur[j-1]+1,prev[j-1]+cost);
+   if(prev2&&i>1&&j>1&&a[i-1]===b[j-2]&&a[i-2]===b[j-1])v=Math.min(v,prev2[j-2]+1);
+   cur[j]=v;
+  }
+  prev2=prev;prev=cur;
+ }
+ return prev[n]<=2;
+}
+
 type Entry={tool:Tool;order:number;name:string;nameWords:string[];phrases:string[];kwWords:string[];descWords:string[];groupWords:string[]};
 const index:Entry[]=tools.map((tool,order)=>{
  const phrases=(toolKeywords[tool.id]??'').split(',').map(normalize).filter(Boolean);
@@ -149,8 +168,8 @@ function score(e:Entry,q:string,tokens:string[]){
  for(const p of e.phrases){if(p===q){total+=30;break;}if(p.includes(q))total+=10;}
  for(const t of tokens){
   let best=0;
-  for(const w of e.nameWords){if(w===t)best=Math.max(best,10);else if(w.startsWith(t))best=Math.max(best,7);else if(t.length>=4&&near(t,w))best=Math.max(best,3);}
-  for(const w of e.kwWords){if(w===t)best=Math.max(best,6);else if(w.startsWith(t)&&t.length>=3)best=Math.max(best,4);else if(t.length>=4&&near(t,w))best=Math.max(best,2);}
+  for(const w of e.nameWords){if(w===t)best=Math.max(best,10);else if(w.startsWith(t))best=Math.max(best,7);else if(t.length>=4&&near(t,w))best=Math.max(best,3);else if(t.length>=7&&nearTwo(t,w))best=Math.max(best,2);}
+  for(const w of e.kwWords){if(w===t)best=Math.max(best,6);else if(w.startsWith(t)&&t.length>=3)best=Math.max(best,4);else if(t.length>=4&&near(t,w))best=Math.max(best,2);else if(t.length>=7&&nearTwo(t,w))best=Math.max(best,1);}
   if(!best&&e.descWords.some(w=>w===t||(t.length>=4&&w.startsWith(t))))best=2;
   if(!best&&e.groupWords.includes(t))best=1;
   if(best){matched++;total+=best;}
