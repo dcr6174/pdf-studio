@@ -13,7 +13,7 @@ import {
   RotateCcw,
   Sun,
 } from 'lucide-react';
-import { languages, locales, pathFor, sections, type Locale } from '@/lib/merge-guide/routes';
+import { languages, locales, pathFor, sections, type Locale, type Guide } from '@/lib/merge-guide/routes';
 import type { GuideCopy } from '@/lib/merge-guide/copy';
 
 const languageKey = 'pdf-studio.merge-guide.language';
@@ -44,7 +44,15 @@ function LanguageName({ id }: { id: Locale }) {
   );
 }
 
-export function HeaderTools({ locale, labels }: { locale: Locale; labels: GuideCopy['header'] }) {
+export function HeaderTools({
+  locale,
+  labels,
+  guide,
+}: {
+  guide: Guide;
+  locale: Locale;
+  labels: GuideCopy['header'];
+}) {
   const box = useRef<HTMLDetailsElement>(null);
   const [saved, setSaved] = useState<string | null>(null);
   const [dark, setDark] = useState(false);
@@ -119,7 +127,7 @@ export function HeaderTools({ locale, labels }: { locale: Locale; labels: GuideC
           {locales.map((id) => (
             <a
               key={id}
-              href={pathFor(id) + fragment}
+              href={pathFor(id, guide) + fragment}
               hrefLang={languages[id].tag}
               aria-current={id === locale ? 'page' : undefined}
               onClick={(event) => {
@@ -185,8 +193,8 @@ export function Contents({ labels }: { labels: GuideCopy['header'] }) {
 export function PageSequence({ pages = ['A1', 'A2', 'A3', 'B1', 'B2'] }: { pages?: string[] }) {
   return (
     <div className="mg-sequence" dir="ltr">
-      {pages.map((page) => (
-        <span key={page} data-source={page[0]}>
+      {pages.map((page, index) => (
+        <span key={page + index} data-source={page[0]}>
           {page}
         </span>
       ))}
@@ -194,7 +202,15 @@ export function PageSequence({ pages = ['A1', 'A2', 'A3', 'B1', 'B2'] }: { pages
   );
 }
 
-export function SequencePlayer({ labels, hero = false }: { labels: GuideCopy['diagram']; hero?: boolean }) {
+export function SequencePlayer({
+  labels,
+  hero = false,
+  flow,
+}: {
+  flow?: string[];
+  labels: GuideCopy['diagram'];
+  hero?: boolean;
+}) {
   const [playing, setPlaying] = useState(true),
     [run, setRun] = useState(0),
     [hidden, setHidden] = useState(false);
@@ -220,17 +236,26 @@ export function SequencePlayer({ labels, hero = false }: { labels: GuideCopy['di
       aria-label={labels.description}
     >
       {hero && (
-        <div className="mg-inputs" aria-hidden="true">
+        <div className="mg-inputs" data-flow={flow ? 'true' : undefined} aria-hidden="true">
           {['A', 'B'].map((letter, i) => (
             <div key={letter}>
               <div className="mg-stack" data-source={letter}>
                 <span />
                 <span />
                 <b>
-                  PDF <i>{letter}</i>
+                  {flow ? (
+                    <>
+                      {(i ? labels.inputB : labels.inputA).split(' ')[0]}
+                      <i>{(i ? labels.inputB : labels.inputA).split(' ').slice(1).join('')}</i>
+                    </>
+                  ) : (
+                    <>
+                      PDF <i>{letter}</i>
+                    </>
+                  )}
                 </b>
               </div>
-              <small>{i ? labels.inputB : labels.inputA}</small>
+              {!flow && <small>{i ? labels.inputB : labels.inputA}</small>}
             </div>
           ))}
         </div>
@@ -246,7 +271,7 @@ export function SequencePlayer({ labels, hero = false }: { labels: GuideCopy['di
         </svg>
       )}
       <div key={run} className="mg-output">
-        <PageSequence />
+        <PageSequence pages={flow} />
         {hero && <strong>{labels.output}</strong>}
       </div>
       <figcaption>
@@ -349,6 +374,49 @@ export function Practice({ labels }: { labels: GuideCopy['practice'] }) {
       </div>
       <p role="status" data-pass={checked && firstA}>
         {checked ? (firstA ? labels.correct : labels.retry) : ''}
+      </p>
+    </section>
+  );
+}
+
+type CheckProps = Pick<
+  import('@/lib/merge-guide/lessons/types').Lesson,
+  'question' | 'choices' | 'answer' | 'reason'
+> &
+  Pick<import('@/lib/merge-guide/lessons/types').Labels, 'correct' | 'retry' | 'reset'> & { title: string };
+
+export function KnowledgeCheck({
+  title,
+  question,
+  choices,
+  answer,
+  reason,
+  correct,
+  retry,
+  reset,
+}: CheckProps) {
+  const [selected, select] = useState<number | null>(null);
+  const pass = selected === answer;
+  return (
+    <section id="practice" className="mg-practice">
+      <h2>{title}</h2>
+      <p id="mg-question">{question}</p>
+      <div className="mg-choices" role="group" aria-labelledby="mg-question">
+        {choices.map((choice, i) => (
+          <button type="button" key={choice} onClick={() => select(i)} aria-pressed={selected === i}>
+            <span aria-hidden="true">{String.fromCharCode(65 + i)}</span>
+            {choice}
+          </button>
+        ))}
+      </div>
+      <div className="mg-actions">
+        <button type="button" onClick={() => select(null)}>
+          <RotateCcw size={16} />
+          {reset}
+        </button>
+      </div>
+      <p role="status" data-pass={pass}>
+        {selected !== null && (pass ? correct + ' ' + reason : retry)}
       </p>
     </section>
   );

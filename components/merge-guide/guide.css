@@ -1,4 +1,4 @@
-/* Dedicated article styles. Nothing here applies outside the merge tutorial. */
+/* Dedicated article styles. Shared by the registered multilingual guides. */
 .mg {
   --paper: #fafbf9;
   --surface: #fff;
@@ -1152,4 +1152,66 @@ html[data-theme='dark'] .mg {
     background: none;
     color: #111;
   }
+}
+
+.mg .mg-inputs[data-flow] {
+  position: relative;
+}
+.mg .mg-inputs[data-flow]::after {
+  content: '→';
+  position: absolute;
+  top: 22%;
+  left: 50%;
+  transform: translateX(-50%);
+  font: 28px system-ui;
+  color: #95efdc;
+}
+.mg .mg-inputs[data-flow] i:empty {
+  display: none;
+}
+.mg .mg-inputs[data-flow] i {
+  font-size: 22px;
+}
+.mg .mg-files a > div {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.mg .mg-files > div a:only-child {
+  grid-column: 1 / -1;
+}
+.mg .mg-choices {
+  display: grid;
+  gap: 10px;
+  margin-block: 20px;
+}
+.mg .mg-choices button {
+  display: flex;
+  gap: 14px;
+  align-items: center;
+  text-align: start;
+  font-weight: 550;
+  padding: 14px 16px;
+  line-height: 1.6;
+  background: var(--wash);
+  color: var(--ink);
+  border: 2px solid transparent;
+  border-radius: 14px;
+}
+.mg .mg-choices button span {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  background: var(--lilac);
+  color: var(--indigo);
+  border-radius: 9px;
+}
+.mg .mg-choices button[aria-pressed='true'] {
+  color: var(--accent);
+  border-color: currentColor;
+  background: var(--tint);
+}
+.mg :is(#checks, #example, #tested-example, #worked-example, #buddy-story) {
+  scroll-margin-top: 100px;
 }

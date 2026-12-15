@@ -1,6 +1,6 @@
 // Restrict the cache to public route families, including nested guides. Static
 // assets, .rsc requests, the XML sitemap and owner/API routes never match.
-const publicPage = /^\/(?:$|(?:tools|lab|blog|guides|utilities|planning|media|business|archives)(?:\/[a-z0-9-]+)*|(?:zh-cn|zh-tw|hi|te)\/blog\/how-to-merge-pdf-files|compare\/[a-z0-9-]+|read|convert|sitemap|help|about|privacy|terms|faq|contact|check-it-yourself)$/;
+const publicPage = /^\/(?:$|(?:tools|lab|blog|guides|utilities|planning|media|business|archives)(?:\/[a-z0-9-]+)*|(?:zh-cn|zh-tw|hi|te)\/blog\/[a-z0-9-]+|compare\/[a-z0-9-]+|read|convert|sitemap|help|about|privacy|terms|faq|contact|check-it-yourself)$/;
 const bypassHeaders = [
  'cookie','authorization','range','rsc','next-action','next-url','next-router-state-tree',
  'next-router-prefetch','next-router-segment-prefetch','x-vinext-interception-context',

@@ -43,13 +43,13 @@ def metadata(page, locale):
     assert meta('og:url') == primary
     assert meta('og:title') == meta('twitter:title') == page.title()
     assert meta('og:description') == meta('twitter:description') == meta('description')
-    card_version = 'v2' if locale == 'te' else 'v1'
+    card_version = 'v3' if locale == 'te' else 'v1'
     assert meta('og:image') == meta('twitter:image') == SITE + f'/blog/merge-guide/{locale}-{card_version}.jpg'
     names = ['English', '简体中文 (Simplified Chinese)', '繁體中文 (Traditional Chinese)', 'हिन्दी (Hindi)', 'తెలుగు (Telugu)']
     expect(page.locator('.mg-switch a .mg-language-name')).to_have_text(names)
     expect(page.locator('.mg-switch summary .mg-language-name')).to_have_text(names[LANGUAGES.index(locale)])
     if locale == 'te':
-        expect(page.locator('h1')).to_have_text('PDF ఫైళ్లను కలపాలా? ఇలా చేయండి')
+        expect(page.locator('h1')).to_have_text('PDF ఫైళ్లు ఒకటిగా కావాలా? ఇలా మెర్జ్ చేయండి')
         expect(page.locator('#details')).to_contain_text('Make fields read-only')
         assert page.evaluate('''async () => {
             await document.fonts.ready;

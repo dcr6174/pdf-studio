@@ -6,24 +6,26 @@ import {StoryArticle} from '@/components/story-article';
 import {notFound} from 'next/navigation';
 import {pageMeta} from '@/lib/page-meta';
 import {articles} from '@/lib/articles';
-import {guidePath} from '@/lib/merge-guide/routes';
-import {english} from '@/lib/merge-guide/en';
+import {findGuide} from '@/lib/merge-guide/routes';
+import {edition} from '@/lib/merge-guide/publish';
 import {guideMeta} from '@/lib/merge-guide/meta';
 import '../blog.css';
 export function generateStaticParams(){return articles.map(a=>({slug:a.slug}));}
 export async function generateMetadata({params}:{params:Promise<{slug:string}>}){
  const {slug}=await params,a=articles.find(a=>a.slug===slug);
  if(!a)return {};
- if('/blog/'+slug===guidePath)return guideMeta('en',english(a));
+ const guide=findGuide(slug);
+ if(guide)return guideMeta(edition('en',guide));
  const meta=pageMeta('/blog/'+slug,a.title,a.summary);
  return {...meta,openGraph:{...meta.openGraph,type:'article' as const,publishedTime:a.published,modifiedTime:a.updated??a.published,authors:['https://pdf-studio.in/about']}};
 }
 export default async function Article({params}:{params:Promise<{slug:string}>}){
  const {slug}=await params,a=articles.find(a=>a.slug===slug);
  if(!a)notFound();
- if('/blog/'+slug===guidePath){
-  const {MergeGuide}=await import('@/components/merge-guide/article');
-  return <MergeGuide locale="en" copy={english(a)}/>;
+ const guide=findGuide(slug);
+ if(guide){
+  const {PublishedGuide}=await import('@/components/merge-guide/article');
+  return <PublishedGuide {...edition("en",guide)}/>;
  }
  const Content=a.kind==='story'?StoryArticle:a.toolId==='merge'?MergeArticle:a.slug==='how-to-alternate-and-mix'?InterleaveArticle:['combine-front-and-back-pdf-scans','fix-alternating-pdf-page-order'].includes(a.slug)?InterleaveCompanionArticle:ToolArticle;
  const breadcrumbs={'@context':'https://schema.org','@type':'BreadcrumbList',itemListElement:[
