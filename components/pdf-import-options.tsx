@@ -42,7 +42,21 @@ export function PdfImportOptions({browse,onPDF,disabled=false,compact=false}:Pro
     window.clearTimeout(timeout.current);
   }
   useEffect(()=>stop,[]);
-  useEffect(()=>{preloadDropbox();preloadGooglePicker();return()=>{mounted.current=false;};},[]);
+  useEffect(()=>{
+    // The cloud SDKs (Google Picker and Dropbox Chooser, about 200 KB) are only
+    // needed once someone reaches for a cloud source, so warm them after the page
+    // has settled instead of on the critical path. Reaching for the buttons warms
+    // them earlier, and the click path is unchanged.
+    const warm=()=>{preloadDropbox();preloadGooglePicker();};
+    const idleWindow=window as Window&{requestIdleCallback?:(callback:()=>void,options?:{timeout:number})=>number;cancelIdleCallback?:(handle:number)=>void};
+    const handle=idleWindow.requestIdleCallback?idleWindow.requestIdleCallback(warm,{timeout:2500}):undefined;
+    const timer=handle===undefined?window.setTimeout(warm,2500):undefined;
+    return()=>{
+      mounted.current=false;
+      if(handle!==undefined)idleWindow.cancelIdleCallback?.(handle);
+      if(timer!==undefined)window.clearTimeout(timer);
+    };
+  },[]);
   function close(){
     stop();
     setSource(null);
@@ -91,6 +105,10 @@ export function PdfImportOptions({browse,onPDF,disabled=false,compact=false}:Pro
       setCloudError({message:caught instanceof Error?caught.message:'That cloud did not return a file.',cloud:kind});
     }
   }
+  function warmCloud(kind:Source){
+    if(kind==='dropbox')preloadDropbox();
+    else if(kind==='drive')preloadGooglePicker();
+  }
   function openCloud(kind:Cloud){
     return kind==='dropbox'
       ? pickCloud('dropbox',chooseFromDropbox,dropboxChooserReady,preloadDropbox)
@@ -124,7 +142,7 @@ export function PdfImportOptions({browse,onPDF,disabled=false,compact=false}:Pro
     <div className="pdf-import-choices">
       {(['drive','dropbox','link'] as const).map(key=>
         <button key={key} type="button" aria-haspopup={key==='link'?'dialog':undefined} disabled={disabled||cloudBusy===key}
-          aria-busy={cloudBusy===key||undefined}
+          aria-busy={cloudBusy===key||undefined} onPointerEnter={()=>warmCloud(key)} onFocus={()=>warmCloud(key)}
           onClick={e=>{
             if(key==='link'){trigger.current=e.currentTarget;setSource('link');return;}
             void openCloud(key);

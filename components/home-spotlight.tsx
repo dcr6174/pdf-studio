@@ -73,7 +73,7 @@ export function HomeSpotlight({follow, explore, welcome}: Props) {
           <p>Read, edit and convert files without leaving your browser.</p>
           <span><ShieldCheck aria-hidden="true"/>Files stay on your device</span>
           <span><Zap aria-hidden="true"/>Free to use. No sign-up.</span>
-          <Image className="welcome-folder" src="/brand/file-folder-v1.webp" alt="" width={1120} height={747}/>
+          <Image className="welcome-folder" src="/brand/file-folder-v1.webp" srcSet="/brand/file-folder-v1-280.webp 280w, /brand/file-folder-v1-440.webp 440w, /brand/file-folder-v1-560.webp 560w, /brand/file-folder-v1-900.webp 900w, /brand/file-folder-v1.webp 1120w" sizes="(max-width:680px) 40vw, 420px" alt="" width={1120} height={747}/>
         </div>
         <div className="welcome-tools">
           <span className="welcome-kicker"><Sparkles size={17} aria-hidden="true"/> Quick start</span>

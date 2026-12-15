@@ -1,7 +1,9 @@
+# Brand and font files carry a version in the name (v1, v9, v11), so a year of
+# immutable caching is safe: a new file gets a new name and a fresh URL.
 /fonts/*
-  Cache-Control: public, max-age=604800
+  Cache-Control: public, max-age=31536000, immutable
 /brand/*
-  Cache-Control: public, max-age=604800
+  Cache-Control: public, max-age=31536000, immutable
 
 /_next/static/*
   Cache-Control: public, max-age=31536000, immutable
