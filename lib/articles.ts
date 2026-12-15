@@ -1,5 +1,5 @@
 import {reviseArticle,type WorkedExample} from './article-worked-examples';
-export type Article={kind?:'story';href?:string;series?:{name:string;part:number;nextTitle?:string;nextHook?:string};workedExample?:WorkedExample;slug:string;title:string;category:string;tool:string;summary:string;steps:string[];check:string;limit:string;toolId?:string;toolNumber?:number;cta?:string;sections?:{heading:string;paragraphs:string[]}[];tips?:string[];faq?:{question:string;answer:string}[];intent?:string;published?:string;updated?:string;tags?:string[];evidence?:{inputs?:{href:string;label:string}[];id:string;input:string;output:string;date:string;environment:string;check:string;scope:string;options:Record<string,unknown>;preview?:{input:string;output:string}};hero?:{input:string;output:string}};
+export type Article={kind?:'story';series?:{name:string;part:number;nextTitle?:string;nextHook?:string};workedExample?:WorkedExample;slug:string;title:string;category:string;tool:string;summary:string;steps:string[];check:string;limit:string;toolId?:string;toolNumber?:number;cta?:string;sections?:{heading:string;paragraphs:string[]}[];tips?:string[];faq?:{question:string;answer:string}[];intent?:string;published?:string;updated?:string;tags?:string[];evidence?:{inputs?:{href:string;label:string}[];id:string;input:string;output:string;date:string;environment:string;check:string;scope:string;options:Record<string,unknown>;preview?:{input:string;output:string}};hero?:{input:string;output:string}};
 const articleDrafts:Article[]=
 [
   {
@@ -19250,88 +19250,6 @@ const articleDrafts:Article[]=
         "images to pdf",
         "compress",
         "merge"
-    ]
-}
-,
-{
-    "kind": "story",
-    "slug": "iphone-heic-photos-jpg-or-pdf",
-    "href": "/heic-to-pdf",
-    "title": "iPhone photos are HEIC: how to get a JPG or a PDF",
-    "summary": "Why an iPhone photo will not open on some computers, what HEIC actually is, and the two things most people need from one: a JPG to send, or a PDF to file. Both happen in the browser.",
-    "category": "Convert",
-    "tool": "heic-to-pdf",
-    "toolId": "heic-to-pdf",
-    "cta": "Turn iPhone photos into a PDF →",
-    "published": "2026-12-15",
-    "updated": "2026-12-15",
-    "tags": ["heic", "heif", "iphone", "jpg", "photos to pdf"],
-    "steps": [
-        "Open HEIC to PDF, choose the photos in the order you want the pages, then pick A4, US Letter or Fit the photo.",
-        "Convert, check the page count matches the number of photos, and open the first and last page.",
-        "Need one JPG per photo instead? Use HEIC to JPG and leave the quality at 90%."
-    ],
-    "check": "A portrait photo comes out portrait, the page count equals the number of photos that converted, and the file opens in the reader or gallery you normally use.",
-    "limit": "The PDF pages are photographs, so their text is not selectable. The JPG loses depth data, Live Photo video and the original metadata. Neither tool repairs a damaged photo.",
-    "sections": [
-        {
-            "heading": "What HEIC actually is",
-            "paragraphs": [
-                "HEIC is not a new kind of picture. It is a file that holds a picture: a HEIF container, and inside it an image compressed with HEVC, the same family of compression used for 4K video. Apple made it the default for the iPhone camera years ago because a HEIC file is usually smaller than a JPG of the same scene at the same quality, which matters when a phone stores thousands of them.",
-                "The catch is the word container. A JPG is one format that everything has read for thirty years. A HEIC needs a decoder that understands both the container and HEVC. Windows will open one once the HEIF Image Extensions are installed, and plenty of machines, upload forms and older Android galleries simply will not.",
-                "> The photo is fine. The wrapper is the problem.",
-                "So the job is not editing the picture. It is re-wrapping it in something the other side can read: a JPG, or a PDF."
-            ]
-        },
-        {
-            "heading": "When a JPG is the right answer",
-            "paragraphs": [
-                "A JPG is what you want when a person or a website needs to look at one photo: a profile picture upload, a marketplace listing, an email attachment, a form that accepts images but not HEIC. One photo, one file, opens everywhere.",
-                "Quality is the only setting that matters. At 90% a JPG is visually the same photograph and noticeably smaller than an uncompressed one. Drop to about 75% when the file has to squeeze into an email limit, and look at the result before you send it: faces and fine print are the first things to go soft.",
-                "The conversion also applies the rotation the camera recorded. That sounds like a detail until a portrait photo arrives sideways in someone's inbox, which is the most common complaint about phone photos in documents."
-            ]
-        },
-        {
-            "heading": "When a PDF is the right answer",
-            "paragraphs": [
-                "A PDF is what you want when the photos are pages of something: a receipt, a signed form, an ID copy, a set of notes photographed at a desk. A recipient asking for a document wants one file with the pages in order, not six image attachments they have to open one by one.",
-                "Paper size decides how the page looks. A4 for most of the world, US Letter for the United States and Canada, and Fit the photo when the page should be exactly the picture with no paper around it. Match the photo keeps a portrait photo on a portrait page, which is usually what you want for a document.",
-                "Each page carries the photo at full resolution, scaled to sit inside the margins, so nothing is cropped. What you do not get is text: the page is a photograph of a page. If the recipient needs to search it or copy a line out of it, the PDF needs OCR afterwards."
-            ]
-        },
-        {
-            "heading": "The order of the pages is the order of the files",
-            "paragraphs": [
-                "This is the mistake I make most often myself: choosing photos in the order the phone shows them, which is newest first, when the document reads oldest first. Add them in reading order and check the first and last page of the result.",
-                "If the order comes out wrong, it is faster to clear the list and add them again than to fix the PDF afterwards. For a long document, do it in two batches and merge the two PDFs."
-            ]
-        },
-        {
-            "heading": "Why this runs in the browser",
-            "paragraphs": [
-                "A HEIC photo can carry where it was taken, when, and on what device. Uploading a folder of them to a conversion website means handing over that location history to a stranger, for a task that needs no server at all: decode the picture, draw it, save it as JPG or wrap it in a PDF.",
-                "Both of these tools do exactly that on the device. There is no upload, no account and no queue. The trade is that the work uses your phone or laptop memory, so a very large batch on an old phone is slow, and a hundred photos at once is better done on a computer."
-            ]
-        },
-        {
-            "heading": "What still needs your eyes",
-            "paragraphs": [
-                "Open the result before you send it. Check the page order, check that a portrait photo is upright, and read the smallest writing at normal zoom. A converter can tell you the pixel size and the page count; it cannot tell you that page three is the wrong receipt.",
-                "Keep the HEIC originals. The converted file is a copy for someone else, and the original is the one with everything in it."
-            ]
-        }
-    ],
-    "tips": [
-        "Add photos in reading order, then check the first and last page.",
-        "90% JPEG quality for photos you keep, 75% when a size limit is tight.",
-        "Portrait photos stay portrait: the camera rotation is applied.",
-        "Keep the HEIC originals; the JPG and the PDF are copies."
-    ],
-    "faq": [
-        {"question": "Does converting a HEIC to JPG lose quality?", "answer": "A JPG is a re-encode, so it is not mathematically lossless. At 90% the difference is not visible for a photograph. The original HEIC keeps everything, so keep it."},
-        {"question": "Can I open a HEIC on Windows?", "answer": "Only with the HEIF Image Extensions installed. Converting to JPG is quicker than installing anything, and it works on any machine."},
-        {"question": "Are my photos uploaded?", "answer": "No. The decoding and the PDF assembly run inside the browser tab on your device."},
-        {"question": "Can I search the text in a PDF made from photos?", "answer": "Not yet. Each page is an image of the page. Run OCR on the PDF if the text needs to be selectable or searchable."}
     ]
 }
 ];
