@@ -46,16 +46,16 @@
 @media(max-width:760px){
  .home-shell .desk-main>.home-promotion {margin-inline:8px;gap:6px}
  .home-promotion .speakflew-feature {
-   display:grid;align-items:start;grid-template-columns:auto minmax(0,1fr) min(39%,155px);grid-template-rows:auto auto;
-   gap:5px clamp(6px,2vw,12px);min-height:0;padding:11px 0 11px clamp(9px,3vw,18px);border-radius:16px
+   display:grid;align-items:center;grid-template-columns:auto minmax(0,1fr) auto;grid-template-rows:1fr;
+   gap:8px;min-height:72px;padding:8px clamp(9px,3vw,18px);border-radius:16px
  }
- .speakflew-feature img {width:clamp(29px,9.5vw,44px);grid-row:1/3;margin-top:3px}
- .speakflew-copy {display:flex;align-items:center;gap:3px 7px;flex-wrap:wrap}
+ .speakflew-feature img {width:clamp(29px,9.5vw,38px);height:auto;margin:0;position:relative;z-index:1}
+ .speakflew-copy {display:flex;align-items:center;gap:3px 7px;flex-wrap:wrap;position:relative;z-index:1}
  .speakflew-copy small {font-size:clamp(.56rem,2.38vw,.7rem);padding:2px 4px}
  .speakflew-copy strong {order:-1;font-size:clamp(1rem,4.7vw,1.25rem)}
- .speakflew-short {flex-basis:100%;font-size:clamp(.7rem,3.24vw,.925rem)}
- .speakflew-art {grid-area:1/3/3/4;width:100%;height:auto;margin:-11px 0}
- .speakflew-try {justify-self:start;min-height:31px;padding-inline:13px;font-size:.8rem;gap:5px;border-radius:9px}
+ .speakflew-short {flex-basis:100%;font-size:clamp(.7rem,3.24vw,.925rem);line-height:1.2}
+ .speakflew-art {position:absolute;inset:0 0 0 auto;z-index:0;width:42px;height:auto;aspect-ratio:auto;margin:0;opacity:.4}
+ .speakflew-try {position:relative;z-index:1;justify-self:end;min-height:44px;padding-inline:10px;font-size:.8rem;gap:4px;border-radius:9px}
  .speakflew-try svg {width:16px}
  .sponsor-invite {padding:8px clamp(7px,2.5vw,12px);gap:clamp(5px,2vw,10px);border-radius:13px}
  .sponsor-invite>svg {width:29px;height:29px;padding:6px}

@@ -12,8 +12,8 @@ export function HomePromotion() {
       <span className="speakflew-copy">
         <small>Sponsored</small>
         <strong>SpeakFlew<span> – Practise English</span></strong>
-        <span className="speakflew-description">Improve your speaking, grammar and fluency with AI.</span>
-        <span className="speakflew-short">Practise English with AI</span>
+        <span className="speakflew-description">Find a speaking partner.</span>
+        <span className="speakflew-short">Find a speaking partner.</span>
       </span>
       <span className="speakflew-art" aria-hidden="true"/>
       <span className="speakflew-try">Try now <ArrowRight size={18} aria-hidden="true"/></span>
