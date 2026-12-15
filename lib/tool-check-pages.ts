@@ -215,11 +215,11 @@ export const toolCheckPages:Record<string,CheckPageCopy>={
 };
 
 /** The card copy each check workspace needs: what it accepts and what the dropzone says. */
-export const checkWorkspaceProps:Record<string,{accept:string;dropTitle:string;dropNote:string;action?:string}>={
+export const checkWorkspaceProps:Record<string,{accept:string;dropTitle:string;dropNote:string;action?:string;mode?:'file'|'text'}>={
  'word-file-check':{accept:'.docx',dropTitle:'Choose your Word document',dropNote:'DOCX · Stays on your device'},
  'excel-file-check':{accept:'.xlsx',dropTitle:'Choose your workbook',dropNote:'XLSX · Stays on your device'},
  'powerpoint-file-check':{accept:'.pptx',dropTitle:'Choose your presentation',dropNote:'PPTX · Stays on your device'},
- 'csv-inspector':{accept:'.csv,text/csv',dropTitle:'Choose your CSV',dropNote:'CSV · Stays on your device'},
+ 'csv-inspector':{accept:'.csv,text/csv',dropTitle:'Choose your CSV',dropNote:'CSV · Stays on your device',mode:'text'},
  'json-file-check':{accept:'.json,.jsonl,application/json',dropTitle:'Choose your JSON file',dropNote:'JSON or JSON Lines · Stays on your device'},
  'image-file-check':{accept:'.png,.jpg,.jpeg,image/png,image/jpeg',dropTitle:'Choose your image',dropNote:'PNG or JPEG · Stays on your device'},
  'srt-file-check':{accept:'.srt',dropTitle:'Choose your subtitles',dropNote:'SRT · Stays on your device'}

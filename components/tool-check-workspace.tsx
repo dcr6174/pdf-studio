@@ -11,28 +11,38 @@ const formatBytes=(bytes:number)=>bytes<1024?bytes+' bytes':bytes<1048576?(bytes
  * One file in, one report out, in the same two cards as the standalone PDF tools.
  * Every check on these pages needs no setting, so the card carries no fields.
  */
-export function ToolCheckWorkspace({slug,accept,dropTitle,dropNote,action='Run check'}:{slug:string;accept:string;dropTitle:string;dropNote:string;action?:string}){
+export function ToolCheckWorkspace({slug,accept,dropTitle,dropNote,action='Run check',mode='file'}:{slug:string;accept:string;dropTitle:string;dropNote:string;action?:string;mode?:'file'|'text'}){
  const tool=getFileTool(slug);
+
  const input=useRef<HTMLInputElement>(null);
  const [file,setFile]=useState<File|null>(null),[result,setResult]=useState<FileResult|null>(null),[busy,setBusy]=useState(false),[error,setError]=useState(''),[drag,setDrag]=useState(false),[copied,setCopied]=useState(false);
- if(!tool)return null;
+ if(!tool&&mode!=='text')return null;
  const spec=tool;
+ const limit=spec?spec.maxBytes:2*1024*1024;
  function pick(next:File|null){
   setError('');setResult(null);setCopied(false);
   if(!next)return;
-  if(next.size>spec.maxBytes){setError('Choose a file up to '+formatBytes(spec.maxBytes)+'.');return;}
+  if(next.size>limit){setError('Choose a file up to '+formatBytes(limit)+'.');return;}
   setFile(next);
  }
  async function run(){
   if(!file)return;
   setBusy(true);setError('');
-  try{setResult(await runFileTool(slug,[file],{}));}
+  try{
+   if(spec)setResult(await runFileTool(slug,[file],{}));
+   else{
+    const {runEverydayTool}=await import('@/lib/everyday-tools');
+    setResult({summary:await runEverydayTool(slug,await file.text())});
+   }
+  }
   catch(failure){setError(failure instanceof Error&&failure.message?failure.message:'This file could not be checked.');}
   finally{setBusy(false);}
  }
- function pickSample(){
-  const sample=spec.sample()[0];
-  if(sample)pick(sample);
+ async function pickSample(){
+  if(spec){const sample=spec.sample()[0];if(sample)pick(sample);return;}
+  const {getEverydayTool}=await import('@/lib/everyday-tools');
+  const sample=getEverydayTool(slug)?.sample;
+  if(sample)pick(new File([sample],slug+'.csv',{type:'text/csv'}));
  }
  async function copy(){
   if(!result)return;
@@ -61,7 +71,7 @@ export function ToolCheckWorkspace({slug,accept,dropTitle,dropNote,action='Run c
      <span className="primary"><Upload size={19} aria-hidden="true"/>Choose file</span>
      <small>{dropNote}</small>
     </button>
-    <p className="check-sample-row"><button type="button" className="secondary" onClick={pickSample}>Try sample</button></p>
+    <p className="check-sample-row"><button type="button" className="secondary" onClick={()=>void pickSample()}>Try sample</button></p>
    </>
    :<section className="np-card" aria-label="Your file">
     <div className="check-file-row">
