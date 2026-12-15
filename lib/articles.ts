@@ -1494,7 +1494,7 @@ const articleDrafts:Article[]=
   },
   {
     "slug": "print-more-pages-per-sheet",
-    "title": "Print 2, 4, 6 or 9 PDF pages per sheet",
+    "title": "Print 2, 4, 6, 9 or 16 PDF pages per sheet",
     "category": "Pages",
     "tool": "pages-per-sheet",
     "summary": "Make compact handout sheets with a visible output-count estimate.",
@@ -1518,13 +1518,13 @@ const articleDrafts:Article[]=
       {
         "heading": "What this tool actually does",
         "paragraphs": [
-          "N-up reduces each source page to fit a slot on a new sheet. It is a physical page-layout transformation, unlike a reader two-column preference."
+          "N-up reduces each source page to fit a slot on a new sheet. It is a physical page-layout transformation, unlike a reader two-column preference. For a quick overview, choose 16 and compare two sheets from a 17-page PDF: the first has 16 pages, and the second contains page 17. Use fewer slots when the details need to be readable on paper."
         ]
       },
       {
         "heading": "Choose the controls for your document",
         "paragraphs": [
-          "Choose 2, 4, 6 or 9 according to source text size. An incomplete last sheet is normal when the input count is not divisible by the selected number."
+          "Choose 2, 4, 6, 9 or 16 according to source text size. An incomplete last sheet is normal when the input count is not divisible by the selected number."
         ]
       },
       {
@@ -1541,7 +1541,7 @@ const articleDrafts:Article[]=
       }
     ],
     "tips": [
-      "Choose 2, 4, 6 or 9 according to source text size. An incomplete last sheet is normal when the input count is not divisible by the selected number.",
+      "Choose 2, 4, 6, 9 or 16 according to source text size. An incomplete last sheet is normal when the input count is not divisible by the selected number.",
       "Reduce the number of pages per sheet or use a larger output sheet. More slots save paper but shrink every page.",
       "That follows from the retained count. Check the expected sheet count with ceiling(input pages / slots); empty final slots are not missing pages."
     ],
@@ -7837,7 +7837,7 @@ const articleDrafts:Article[]=
       {
         "heading": "Choose only the settings this case needs",
         "paragraphs": [
-          "Choose 2, 4, 6 or 9 according to source text size. An incomplete last sheet is normal when the input count is not divisible by the selected number."
+          "Choose 2, 4, 6, 9 or 16 according to source text size. An incomplete last sheet is normal when the input count is not divisible by the selected number."
         ]
       },
       {
@@ -7848,7 +7848,7 @@ const articleDrafts:Article[]=
       }
     ],
     "tips": [
-      "Choose 2, 4, 6 or 9 according to source text size. An incomplete last sheet is normal when the input count is not divisible by the selected number.",
+      "Choose 2, 4, 6, 9 or 16 according to source text size. An incomplete last sheet is normal when the input count is not divisible by the selected number.",
       "Reduce the number of pages per sheet or use a larger output sheet. More slots save paper but shrink every page.",
       "That follows from the retained count. Check the expected sheet count with ceiling(input pages / slots); empty final slots are not missing pages."
     ],
@@ -7952,7 +7952,7 @@ const articleDrafts:Article[]=
       }
     ],
     "tips": [
-      "Choose 2, 4, 6 or 9 according to source text size. An incomplete last sheet is normal when the input count is not divisible by the selected number.",
+      "Choose 2, 4, 6, 9 or 16 according to source text size. An incomplete last sheet is normal when the input count is not divisible by the selected number.",
       "Reduce the number of pages per sheet or use a larger output sheet. More slots save paper but shrink every page.",
       "That follows from the retained count. Check the expected sheet count with ceiling(input pages / slots); empty final slots are not missing pages."
     ],

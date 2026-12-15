@@ -24,7 +24,7 @@ export const tools:Tool[] = [
 ['reverse','Reverse pages','Last page first. Simple.','Pages','reverse'],
 ['duplicate','Duplicate pages','Make a second copy of every page.','Pages','copy'],
 ['interleave','Alternate & Mix PDF','Weave pages from multiple PDFs.','Pages','merge'],
-['nup','Pages per sheet','Fit 2, 4, 6 or 9 pages on one sheet.','Pages','grid'],
+['nup','Pages per sheet','Fit 2, 4, 6, 9 or 16 pages on one sheet.','Pages','grid'],
 ['crop','Crop margins','Trim the edges of your pages.','Pages','crop','Cropping hides content outside the page boundary; it does not permanently remove it.'],
 ['resize','Resize pages','Fit selected pages onto A4 or US Letter.','Pages','crop'],
 ['flip','Mirror pages','Mirror your pages horizontally or vertically.','Pages','reverse'],

@@ -12,7 +12,7 @@ export function workflowSettings(step:string,value:unknown):WorkflowStepSettings
  if(step==='compress')return {quality:pick('quality',['compact','images','image-small'],'compact')};
  if(step==='resize')return {resizeSize:pick('resizeSize',['a4','letter'],'a4'),resizeOrientation:pick('resizeOrientation',['portrait','landscape'],'portrait')};
  if(step==='remove'||step==='reorder'||step==='extract')return {range:text('range')};
- if(step==='nup')return {columns:pick('columns',['2','4','6','9'],'2')};
+ if(step==='nup')return {columns:pick('columns',['2','4','6','9','16'],'2')};
  if(step==='viewer')return {columns:pick('columns',['1','2'],'1')};
  if(step==='metadata')return {title:text('title'),author:text('author'),subject:text('subject')};
  if(step==='bookmarks')return {text:text('text','',8000)};

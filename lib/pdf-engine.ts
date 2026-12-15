@@ -682,7 +682,7 @@ async function processPDFUnchecked(id: string, files: Loaded[], items: PageItem[
         }
         else {
             const n = Number(o.columns) || 2;
-            if(![2,4,6,9].includes(n))throw new Error('Choose 2, 4, 6 or 9 pages per sheet.');const cols=n===9?3:2,rows=Math.ceil(n/cols);const sheet:[number,number]=o.resizeOrientation==='portrait'?[595.28,841.89]:[841.89,595.28],margin=Number(o.labelMargin??20);if(!Number.isFinite(margin)||margin<0||margin>100)throw new Error('Choose a sheet margin from 0 to 100 pt.');
+            if(![2,4,6,9,16].includes(n))throw new Error('Choose 2, 4, 6, 9 or 16 pages per sheet.');const cols=n===16?4:n===9?3:2,rows=Math.ceil(n/cols);const sheet:[number,number]=o.resizeOrientation==='portrait'?[595.28,841.89]:[841.89,595.28],margin=Number(o.labelMargin??20);if(!Number.isFinite(margin)||margin<0||margin>100)throw new Error('Choose a sheet margin from 0 to 100 pt.');
             for (let i = 0; i < embeds.length; i += n) {
                 const p = fresh.addPage(sheet);
                 for (let j = 0; j < n && i + j < embeds.length; j++) {
@@ -831,7 +831,7 @@ export async function processPDF(id:string,files:Loaded[],items:PageItem[],marks
 export async function previewPDF(id:string,files:Loaded[],items:PageItem[],o:Options,offset:number,total:number,signal?:AbortSignal):Promise<Output>{
  if(['remove-attachments','remove-links','remove-bookmarks','remove-annotations','split-chapters','blank-check','bookmarks','split','webp','jpg','png','compress','reverse','duplicate','split-all'].includes(id))return processPDFUnchecked('rotate',files,items,[],{...o,range:'',angle:'0'},()=>{},signal,{offset,total});
  if(!['crop','nup','numbers','bates','headers','flip','grayscale','invert','rotate','halve','viewer'].includes(id))throw new Error('Unsupported preview.');
- if(items.length>(id==='nup'?9:id==='viewer'?2:1))throw new Error('Preview page limit exceeded.');
+ if(items.length>(id==='nup'?16:id==='viewer'?2:1))throw new Error('Preview page limit exceeded.');
  const labels=['numbers','bates','headers','rotate'].includes(id);
  const selected=!labels||ranges(o.range,total).includes(offset);
  return processPDFUnchecked(selected?id:'rotate',files,items,[],{...o,range:'',...(!selected?{angle:'0'}:{})},()=>{},signal,{offset,total});
