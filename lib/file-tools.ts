@@ -847,7 +847,12 @@ export const fileTools:readonly FileUtility[]=[
   const {imageFileCheck}=await import('./image-file-check');
   const result=await imageFileCheck(file);
   return out(result.summary,result.json+'\n','application/json','pdf-studio-image-file-check.json');
- },{browserOnly:true,maxBytes:8*MiB,sample:()=>[rasterEffectSample('edge-alpha')]}) ,tool('png-metadata-audit','Inspect PNG metadata','Find text, EXIF, color and animation chunks in a PNG without opening their contents.',async([f])=>{
+ },{browserOnly:true,maxBytes:8*MiB,sample:()=>[rasterEffectSample('edge-alpha')]}) ,tool('json-file-check','JSON file check','Check one JSON or JSON Lines file for the properties that need no setting: repeated keys inside an object, one JSON record per line, keys with leading or trailing whitespace, field presence and types across an array of objects, and plain integers outside the safe range. Checks that do not apply to the file say so and the rest still report.',async([file])=>{
+  const {jsonFileCheck}=await import('./json-file-check');
+  const {readDataB43}=await import('./data-b43.ts');
+  const result=jsonFileCheck(await readDataB43(file));
+  return out(result.summary,result.json+'\n','application/json','pdf-studio-json-file-check.json');
+ },{browserOnly:true,maxBytes:256*1024,sample:()=>[make('[{"id":1,"mode":"draft"},{"id":2,"tag":null," id":"01"},{"id":3,"big":9007199254740993}]','records.json')]}) ,tool('png-metadata-audit','Inspect PNG metadata','Find text, EXIF, color and animation chunks in a PNG without opening their contents.',async([f])=>{
   const {auditPngMetadata}=await import('./png-metadata-audit.ts');
   const audit=await auditPngMetadata(f);
   const json=JSON.stringify(audit,null,2);

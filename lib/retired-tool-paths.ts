@@ -180,6 +180,7 @@ export const retiredToolPaths = [
  '/utilities/json-expand-nested-arrays',
  '/utilities/json-field-value-frequencies',
  '/utilities/json-index-records-by-id',
+ '/utilities/json-lines-audit',
  '/utilities/json-key-rename',
  '/utilities/json-key-whitespace-audit',
  '/utilities/json-lines-recover-valid-records',
