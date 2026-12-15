@@ -43,7 +43,20 @@ def metadata(page, locale):
     assert meta('og:url') == primary
     assert meta('og:title') == meta('twitter:title') == page.title()
     assert meta('og:description') == meta('twitter:description') == meta('description')
-    assert meta('og:image') == meta('twitter:image') == SITE + f'/blog/merge-guide/{locale}-v1.jpg'
+    card_version = 'v2' if locale == 'te' else 'v1'
+    assert meta('og:image') == meta('twitter:image') == SITE + f'/blog/merge-guide/{locale}-{card_version}.jpg'
+    names = ['English', '简体中文 (Simplified Chinese)', '繁體中文 (Traditional Chinese)', 'हिन्दी (Hindi)', 'తెలుగు (Telugu)']
+    expect(page.locator('.mg-switch a .mg-language-name')).to_have_text(names)
+    expect(page.locator('.mg-switch summary .mg-language-name')).to_have_text(names[LANGUAGES.index(locale)])
+    if locale == 'te':
+        expect(page.locator('h1')).to_have_text('PDF ఫైళ్లను కలపాలా? ఇలా చేయండి')
+        expect(page.locator('#details')).to_contain_text('Make fields read-only')
+        assert page.evaluate('''async () => {
+            await document.fonts.ready;
+            const heading = document.querySelector('.mg h1');
+            return getComputedStyle(heading).fontFamily.includes('Guide Telugu') &&
+                [...document.fonts].some(f => f.family.includes('Guide Telugu') && f.status === 'loaded');
+        }''')
     assert meta('og:locale') == {'en':'en_IN','zh-cn':'zh_CN','zh-tw':'zh_TW','hi':'hi_IN','te':'te_IN'}[locale]
     data = json.loads(page.locator('.mg script[type="application/ld+json"]').text_content())['@graph']
     article, crumbs = data
@@ -121,6 +134,7 @@ def interactions(page):
     expect(status).to_have_attribute('data-pass','true')
     page.locator('.mg-switch summary').press('Enter')
     expect(page.locator('.mg-switch a')).to_have_count(5)
+    assert page.locator('.mg-switch nav').evaluate('el => el.scrollWidth <= el.clientWidth + 1')
     page.keyboard.press('Escape')
     expect(page.locator('.mg-switch nav')).not_to_be_visible()
 

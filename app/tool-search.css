@@ -15,3 +15,24 @@ body:has(.tool-search-panel[data-state="open"]) [data-slot="dialog-overlay"]{
 .tool-search-input input::placeholder{color:#766d87;opacity:1}
 :is(.dark,[data-theme="dark"]) .tool-search-input input::placeholder{color:#c0b5d0}
 :is(.dark,[data-theme="dark"]) .tool-search-trigger>span{color:var(--muted)}
+
+/* Type chip and footer for the universal list. */
+.tool-search-chip{flex:none;align-self:flex-start;margin-top:2px;padding:4px 8px;border-radius:7px;font:700 10.5px/1 system-ui,sans-serif;letter-spacing:.02em;background:#ece5ff;color:#5b39bd}
+.tool-search-chip[data-kind=Category]{background:#ffedd2;color:#96550d}
+.tool-search-chip[data-kind=Guide]{background:#dceaff;color:#1c56b5}
+.tool-search-chip[data-kind=Blog]{background:#ffe1f0;color:#a82d6d}
+.tool-search-chip[data-kind=Format]{background:#d6f1df;color:#147b45}
+:is(.dark,[data-theme="dark"]) .tool-search-chip{background:#3a2d52;color:#d5c6ff}
+:is(.dark,[data-theme="dark"]) .tool-search-chip[data-kind=Category]{background:#40301a;color:#f3c98a}
+:is(.dark,[data-theme="dark"]) .tool-search-chip[data-kind=Guide]{background:#1e2f4d;color:#a8c8ff}
+:is(.dark,[data-theme="dark"]) .tool-search-chip[data-kind=Blog]{background:#3f1f30;color:#f5a9cd}
+:is(.dark,[data-theme="dark"]) .tool-search-chip[data-kind=Format]{background:#17362a;color:#9de3bd}
+.tool-search-esc{font-size:11px;color:#81768e;background:#f2eefb;border-radius:6px;padding:4px 7px;flex:none}
+:is(.dark,[data-theme="dark"]) .tool-search-esc{background:#3a2d52;color:#c0b5d0}
+.tool-search-footer{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.tool-search-keys{display:inline-flex;align-items:center;gap:4px}
+.tool-search-keys kbd{display:inline-flex;align-items:center;justify-content:center;min-width:18px;height:18px;padding:0 5px;border-radius:5px;border:1px solid #e0d8f2;background:#f7f3ff;font:600 10px/1 system-ui,sans-serif;color:#6d6183}
+:is(.dark,[data-theme="dark"]) .tool-search-keys kbd{border-color:#514267;background:#2b2338;color:#c0b5d0}
+.tool-search-suggests{display:flex;flex-wrap:wrap;gap:7px;justify-content:center;margin-top:10px}
+.tool-search-suggests button{color:#7155d8;padding:7px 11px;border-radius:999px;border:1px solid #e2d9f7;font-size:12px}
+@media(max-width:600px){.tool-search-keys{display:none}}
