@@ -949,7 +949,7 @@ export const fileTools:readonly FileUtility[]=[
   const {powerpointFileCheck}=await import('./powerpoint-file-check');
   const result=await powerpointFileCheck(await bytes(file));
   return out(result.summary,result.json+'\n','application/json','pdf-studio-powerpoint-file-check.json');
- },{browserOnly:true,maxBytes:16*MiB,sample:()=>auditSample('pptx')}) ,tool('pptx-slide-outline','PowerPoint slide outline','Export editable, slide-numbered text from PPTX shapes, in presentation order. Notes, tables, layout and charts are not exported.',async([file])=>{
+ },{browserOnly:true,maxBytes:16*MiB,sample:()=>presentationAuditSample('pptx')}) ,tool('pptx-slide-outline','PowerPoint slide outline','Export editable, slide-numbered text from PPTX shapes, in presentation order. Notes, tables, layout and charts are not exported.',async([file])=>{
   const {powerpointOutline}=await import('./office-local-inspections');
   const result=await powerpointOutline(await bytes(file));
   return out(result,result,'text/plain;charset=utf-8','pdf-studio-slide-outline.txt');

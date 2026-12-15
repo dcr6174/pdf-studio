@@ -9,7 +9,6 @@ export type PowerpointCheckSection={key:string;label:string;report?:unknown;erro
 const inspections=()=>import('./office-local-inspections');
 
 const checks:Check[]=[
- {key:'outline',label:'Slide outline',run:async input=>(await inspections()).powerpointOutline(input)},
  {key:'canvas',label:'Slide canvas',run:async input=>(await inspections()).deckCanvasInspector(input)},
  {key:'alt-text',label:'Picture alt text',run:async input=>(await inspections()).powerpointPictureAltAudit(input)},
  {key:'transitions',label:'Slide transitions',run:async input=>(await inspections()).pptxTransitionMap(input)},
