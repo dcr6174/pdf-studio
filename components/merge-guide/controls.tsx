@@ -34,6 +34,16 @@ function visibleSection() {
     return link;
   return active.at(-1) || '';
 }
+function LanguageName({ id }: { id: Locale }) {
+  const { label, tag, english } = languages[id];
+  return (
+    <span className="mg-language-name">
+      <span lang={tag}>{label}</span>
+      {english && <span lang="en"> ({english})</span>}
+    </span>
+  );
+}
+
 export function HeaderTools({ locale, labels }: { locale: Locale; labels: GuideCopy['header'] }) {
   const box = useRef<HTMLDetailsElement>(null);
   const [saved, setSaved] = useState<string | null>(null);
@@ -98,9 +108,10 @@ export function HeaderTools({ locale, labels }: { locale: Locale; labels: GuideC
         {dark ? <Sun size={19} /> : <Moon size={19} />}
       </button>
       <details ref={box} className="mg-switch" onToggle={prepare}>
-        <summary aria-label={labels.language + ' · ' + languages[locale].label}>
+        <summary>
+          <span className="mg-language-prompt">{labels.language} · </span>
           <Globe2 size={18} />
-          <span>{languages[locale].label}</span>
+          <LanguageName id={locale} />
           <ChevronDown size={16} />
         </summary>
         <nav aria-label={labels.language}>
@@ -122,8 +133,10 @@ export function HeaderTools({ locale, labels }: { locale: Locale; labels: GuideC
                 if (box.current) box.current.open = false;
               }}
             >
-              <span lang={languages[id].tag}>{languages[id].label}</span>
-              {saved === id && <small>{labels.saved}</small>}
+              <span>
+                <LanguageName id={id} />
+                {saved === id && <small>{labels.saved}</small>}
+              </span>
               {locale === id && <Check size={17} />}
             </a>
           ))}

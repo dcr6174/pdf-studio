@@ -6,7 +6,8 @@ export const base = 'https://pdf-studio.in';
 export const published = '2026-10-08';
 export const revised = '2026-12-15';
 export const guideUrl = (locale: Locale) => base + pathFor(locale);
-export const cardUrl = (locale: Locale) => base + '/blog/merge-guide/' + locale + '-v1.jpg';
+export const cardUrl = (locale: Locale) =>
+  base + '/blog/merge-guide/' + locale + (locale === 'te' ? '-v2.jpg' : '-v1.jpg');
 
 export function guideMeta(locale: Locale, copy: GuideCopy): Metadata {
   const url = guideUrl(locale);
