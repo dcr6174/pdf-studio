@@ -8,6 +8,7 @@ import Link from '@/components/browser-link';
 import {StudioGlyph} from './studio-glyph';
 import Image from './browser-image';
 import {collections, featuredTools, findHomeTools, homeTools, type Collection, type HomeTool} from '@/lib/home-catalog';
+import {countLabel} from '@/lib/home-categories';
 import {CONTACT_EMAIL} from '@/lib/contact';
 import {COFFEE_URL} from '@/lib/coffee-nudge';
 import {getFavourites, toggleFavourite} from '@/lib/favourite-tools';
@@ -165,15 +166,15 @@ export function HomeExplorer({onNavigate}: {onNavigate: (id: string) => void}) {
           {quickFilters.map(([id, label, Icon]) =>
             <button key={id} type="button" data-filter={id} aria-pressed={!searching && view === id}
               onClick={() => selectView(id,false)}><Icon size={16}/>{label}
-              {counts[id] > 0 && <span className="desk-filter-count">{counts[id].toLocaleString('en-US')}</span>}</button>)}
+              {counts[id] > 0 && <span className="desk-filter-count">{countLabel(counts[id])}</span>}</button>)}
         </div>
         <label className="desk-catalog-filter" data-view={searching?undefined:view}>
           <SlidersHorizontal size={16}/>More <ChevronDown size={15}/>
           <select value={searching ? '' : view} onChange={e=>selectView(e.target.value as View,false)} aria-label="Browse by category">
             {searching && <option value="" disabled>Search results</option>}
-            <optgroup label="Discover"><option value="featured">Popular tools · {counts.featured}</option><option value="all">All {homeTools.length.toLocaleString('en-US')} tools</option><option value="converters">Converters · {counts.converters}</option></optgroup>
-            <optgroup label="Tool categories">{collectionIds.map(id=><option key={id} value={id}>{collections[id].label} · {counts[id]}</option>)}</optgroup>
-            <optgroup label="Your workspace"><option value="favorites">Favourites · {counts.favorites}</option><option value="recent">Recent tools · {counts.recent}</option></optgroup>
+            <optgroup label="Discover"><option value="featured">Popular tools · {countLabel(counts.featured)}</option><option value="all">All {countLabel(homeTools.length)} tools</option><option value="converters">Converters · {countLabel(counts.converters)}</option></optgroup>
+            <optgroup label="Tool categories">{collectionIds.map(id=><option key={id} value={id}>{collections[id].label} · {countLabel(counts[id])}</option>)}</optgroup>
+            <optgroup label="Your workspace"><option value="favorites">Favourites · {countLabel(counts.favorites)}</option><option value="recent">Recent tools · {countLabel(counts.recent)}</option></optgroup>
           </select>
         </label>
         </div>

@@ -38,6 +38,14 @@ const showpiece: Record<Collection, string[]> = {
   business: ['invoice'],
 };
 
+/* Public counts round down to a friendly anchor with a plus: 1,362 reads 1,300+, 104 reads 100+. Never rounded up. */
+export function countLabel(value: number) {
+  if (!Number.isFinite(value) || value <= 0) return '0';
+  if (value < 10) return String(value);
+  const step = value < 100 ? 10 : 100;
+  return (Math.floor(value / step) * step).toLocaleString('en-US') + '+';
+}
+
 const byCollection = new Map<Collection, HomeTool[]>();
 for (const tool of homeTools) {
   const pool = byCollection.get(tool.collection);

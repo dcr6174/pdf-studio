@@ -1,6 +1,6 @@
 'use client';
 import {ArrowRight} from 'lucide-react';
-import {categoryCards, type CategoryArt} from '@/lib/home-categories';
+import {categoryCards, countLabel, type CategoryArt} from '@/lib/home-categories';
 import './home-categories.css';
 
 function Art({art}: {art: CategoryArt}) {
@@ -19,14 +19,14 @@ export function HomeCategories({onSelect}: {onSelect: (id: string) => void}) {
     <div className="desk-section-head">
       <h2 id="desk-types-title">Browse by type</h2>
       <button type="button" className="desk-types-all" onClick={() => onSelect('all')}>
-        All {categoryCards.reduce((total, card) => total + card.count, 0).toLocaleString('en-US')} tools<ArrowRight size={15} aria-hidden="true"/>
+        {countLabel(categoryCards.reduce((total, card) => total + card.count, 0))} tools<ArrowRight size={15} aria-hidden="true"/>
       </button>
     </div>
     <div className="desk-type-grid">
       {categoryCards.map(card => <button key={card.id} type="button" className="desk-type" onClick={() => onSelect(card.id)}>
         <span className="desk-type-head">
           <span className="desk-type-label">{card.label}</span>
-          <span className="desk-type-count">{card.count.toLocaleString('en-US')}</span>
+          <span className="desk-type-count">{countLabel(card.count)}</span>
         </span>
         <span className="desk-type-art" aria-hidden="true"><Art art={card.art}/></span>
         <span className="desk-type-tool">{card.featured.title}</span>
