@@ -121,7 +121,7 @@ function Thumb({ file, index, rotation = 0, large = false }: {
     index: number;
     rotation?: number;
     large?: boolean;
-}) { const [attempt,setAttempt]=useState(0);const [src, setSrc] = useState<string>(); const [error, setError] = useState(''); const holder = useRef<HTMLDivElement>(null); const [visible, setVisible] = useState(false); useEffect(() => { if (!holder.current)
+}) { const [attempt,setAttempt]=useState(0);const [src, setSrc] = useState<string>(); const [error, setError] = useState(''); const holder = useRef<HTMLDivElement>(null); const [visible, setVisible] = useState(false);const previewPage=!file.image&&file.doc&&index>=0&&index<file.doc.getPageCount()?file.doc.getPage(index):undefined;const previewGeometry=previewPage?pageGeometry(previewPage,rotation):undefined;const knownPreview=previewGeometry&&Number.isFinite(previewGeometry.width)&&Number.isFinite(previewGeometry.height)&&previewGeometry.width>0&&previewGeometry.height>0?previewGeometry:undefined;const previewScale=knownPreview?Math.min(3,Math.max(.1,(large?900:320)/knownPreview.width)):(large?1.4:.25);useEffect(() => { if (!holder.current)
     return; const obs = new IntersectionObserver(entries => { if (entries.some(e => e.isIntersecting)) {
     setVisible(true);
     obs.disconnect();
@@ -129,11 +129,8 @@ function Thumb({ file, index, rotation = 0, large = false }: {
     return; let active = true; if (file.image) {
     queueMicrotask(()=>{if(active){setSrc(file.image);setError('');}});
     return()=>{active=false;};
-} const cancel=new AbortController();queueMicrotask(()=>{if(active){setSrc(undefined);setError('');}});render(file.bytes, index, large ? 1.4 : .25,undefined,rotation,cancel.signal).then(c => { if (active)
-    setSrc(c.toDataURL('image/jpeg', .85)); c.width = 0; c.height = 0; }).catch(() => active && setError('Preview unavailable')); return () => { active = false; cancel.abort(); }; }, [file.id, file.bytes, file.image, index, large, visible,rotation,attempt]); const previewPage=large&&!file.image&&file.doc&&index>=0&&index<file.doc.getPageCount()?file.doc.getPage(index):undefined;
- const previewGeometry=previewPage?pageGeometry(previewPage,rotation):undefined;
- const knownPreview=previewGeometry&&Number.isFinite(previewGeometry.width)&&Number.isFinite(previewGeometry.height)&&previewGeometry.width>0&&previewGeometry.height>0?previewGeometry:undefined;
- return <div ref={holder} className={large ? 'large-thumb' : 'thumb-shell'}>{src ? <Image unoptimized width={knownPreview?Math.max(1,Math.round(knownPreview.width)):612} height={knownPreview?Math.max(1,Math.round(knownPreview.height)):792} style={{height:"auto"}} src={src} alt={`Page ${index + 1} of ${file.name}`} draggable={false}/> : <div className="thumb-loading" style={knownPreview?{aspectRatio:knownPreview.width+" / "+knownPreview.height,minHeight:0}:undefined}>{error?<><span>{error}</span>{<button type="button" className="secondary" onClick={()=>setAttempt(n=>n+1)}>Retry preview</button>}</>:<Loader2 className="spin" size={22}/>}</div>}</div>; }
+} const cancel=new AbortController();queueMicrotask(()=>{if(active){setSrc(undefined);setError('');}});render(file.bytes, index, previewScale,undefined,rotation,cancel.signal).then(c => { if (active)
+    setSrc(c.toDataURL('image/jpeg', .85)); c.width = 0; c.height = 0; }).catch(() => active && setError('Preview unavailable')); return () => { active = false; cancel.abort(); }; }, [file.id, file.bytes, file.image, index, large, visible,rotation,attempt,previewScale]);  return <div ref={holder} className={large ? 'large-thumb' : 'thumb-shell'}>{src ? <Image unoptimized width={knownPreview?Math.max(1,Math.round(knownPreview.width)):612} height={knownPreview?Math.max(1,Math.round(knownPreview.height)):792} style={{height:"auto"}} src={src} alt={`Page ${index + 1} of ${file.name}`} draggable={false}/> : <div className="thumb-loading" style={knownPreview?{aspectRatio:knownPreview.width+" / "+knownPreview.height,minHeight:0}:undefined}>{error?<><span>{error}</span>{<button type="button" className="secondary" onClick={()=>setAttempt(n=>n+1)}>Retry preview</button>}</>:<Loader2 className="spin" size={22}/>}</div>}</div>; }
 function LazyPageCell({children}:{children:ReactNode}) {
  const host=useRef<HTMLDivElement>(null),[visible,setVisible]=useState(false);
  useEffect(()=>{const node=host.current;if(!node)return;const observer=new IntersectionObserver(entries=>{setVisible(entries.some(e=>e.isIntersecting));},{rootMargin:'350px'});observer.observe(node);return()=>observer.disconnect();},[]);
