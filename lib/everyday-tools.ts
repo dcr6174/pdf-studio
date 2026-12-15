@@ -636,10 +636,10 @@ add('seconds-to-duration','Seconds to duration','Dates & time','Convert nonnegat
 add('duration-to-seconds','Duration to seconds','Dates & time','Enter days, hours, minutes, seconds as nonnegative whole numbers.','1 1 1 1',s=>{const v=nums(s,4);if(v.some(n=>!Number.isSafeInteger(n)||n<0))throw Error('Enter four nonnegative whole numbers.');return fmt(v[0]*86400+v[1]*3600+v[2]*60+v[3]);});
 
 // Each direction is a usable, preconfigured converter; all share one tested conversion engine.
-type Unit = readonly [id:string,label:string,baseFactor:number,fresh?:boolean];
+type Unit = readonly [id:string,label:string,baseFactor:number,fresh?:boolean,exact?:boolean];
 type Family = {category:string;units:readonly Unit[]};
 const families:Family[]=[
- {category:'Length',units:[['nanometres','Nanometres',1e-9,true],['micrometres','Micrometres',1e-6,true],['millimetres','Millimetres',.001],['centimetres','Centimetres',.01],['metres','Metres',1],['kilometres','Kilometres',1000],['inches','Inches',.0254],['feet','Feet',.3048],['yards','Yards',.9144],['miles','Miles',1609.344],['nautical-miles','Nautical miles',1852],['astronomical-units','Astronomical units',1.495978707e11,true],['light-years','Light-years',9.4607304725808e15,true]]},
+ {category:'Length',units:[['nanometres','Nanometres',1e-9,true],['micrometres','Micrometres',1e-6,true],['millimetres','Millimetres',.001],['centimetres','Centimetres',.01],['metres','Metres',1],['kilometres','Kilometres',1000],['inches','Inches',.0254],['feet','Feet',.3048],['yards','Yards',.9144],['miles','Miles',1609.344],['nautical-miles','Nautical miles',1852],['astronomical-units','Astronomical units',1.495978707e11,true],['light-years','Light-years',9.4607304725808e15,true,true]]},
  {category:'Mass',units:[['micrograms','Micrograms',1e-9,true],['milligrams','Milligrams',.000001],['grams','Grams',.001],['carats','Carats',.0002,true],['grains','Grains',.00006479891,true],['kilograms','Kilograms',1],['tonnes','Metric tonnes',1000],['ounces','Ounces (avoirdupois)',.028349523125],['pounds','Pounds (avoirdupois)',.45359237],['stone','Stone',6.35029318],['short-tons','US short tons',907.18474,true],['long-tons','Long tons',1016.0469088,true]]},
  {category:'Area',units:[['square-millimetres','Square millimetres',.000001,true],['square-centimetres','Square centimetres',.0001],['square-metres','Square metres',1],['square-kilometres','Square kilometres',1e6],['square-inches','Square inches',.00064516],['square-feet','Square feet',.09290304],['square-yards','Square yards',.83612736],['square-miles','Square miles',2589988.110336,true],['acres','Acres',4046.8564224],['hectares','Hectares',10000]]},
  {category:'Volume',units:[['millilitres','Millilitres',.001],['cubic-centimetres','Cubic centimetres',.001,true],['us-teaspoons','US teaspoons',.00492892159375,true],['us-tablespoons','US tablespoons',.01478676478125,true],['cubic-inches','Cubic inches',.016387064,true],['litres','Litres',1],['us-fluid-ounces','US fluid ounces',.0295735295625],['us-cups','US customary cups',.2365882365],['us-pints','US liquid pints',.473176473],['imperial-pints','Imperial pints',.56826125,true],['us-quarts','US liquid quarts',.946352946],['us-gallons','US liquid gallons',3.785411784],['imperial-gallons','Imperial gallons',4.54609,true],['cubic-feet','Cubic feet',28.316846592,true],['oil-barrels','Oil barrels',158.987294928,true],['cubic-metres','Cubic metres',1000]]},
@@ -682,7 +682,10 @@ for(const family of families)for(const from of family.units)for(const to of fami
  if(from[0]===to[0])continue;
  const slug=from[0]+'-to-'+to[0],existing=list.find(t=>t.slug===(earlier[slug]??slug));
  if(existing){existing.category=family.category;continue;}
- add(slug,from[1]+' to '+to[1].toLowerCase(),family.category,'Convert '+from[1].toLowerCase()+' to '+to[1].toLowerCase()+'.','10',s=>fmt(nums(s,1)[0]*from[2]/to[2]),from[1],!(from[3]||to[3]));
+ // Units defined by an exact factor can need more than twelve significant digits
+ // (a light-year is 9,460,730,472,580.8 km). Keep the exact reading for those pairs.
+ const format=(from[4]||to[4])?(n:number)=>String(Number(n.toPrecision(15))):fmt;
+ add(slug,from[1]+' to '+to[1].toLowerCase(),family.category,'Convert '+from[1].toLowerCase()+' to '+to[1].toLowerCase()+'.','10',s=>format(nums(s,1)[0]*from[2]/to[2]),from[1],!(from[3]||to[3]));
 }
 for(const t of list)if(t.category==='Converters')t.category='Temperature';
 add('fahrenheit-to-kelvin','Fahrenheit to kelvin','Temperature','Convert °F to K.','77',s=>fmt(nonnegative((nums(s,1)[0]-32)*5/9+273.15)),'Fahrenheit');
