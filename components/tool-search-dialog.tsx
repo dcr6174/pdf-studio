@@ -3,7 +3,7 @@ import '@/app/tool-search.css';
 import {useRef,useState} from 'react';
 import {Search,FileText} from 'lucide-react';
 import {Dialog,DialogContent,DialogTitle,DialogDescription} from '@/components/ui/dialog';
-import {searchToolsDetailed} from '@/lib/tool-search';
+import {searchToolsDetailed,toolKeywords} from '@/lib/tool-search';
 import {pdfHref as toolHref,pdfEntries} from '@/lib/home-catalog';
 import {categoryCards} from '@/lib/home-categories';
 import {everydayTools} from '@/lib/everyday-tools';
@@ -66,21 +66,38 @@ function scoreText(title:string,note:string,query:string){
  return {total,matched};
 }
 
-/* A tool that answers the query leads: guides and articles about a tool never sit above
-   the tool itself. Question-style queries ("how to merge pdfs") are the exception, where
-   the article is what the person is after. */
+/* Ranking, in the order he set: exact tool name, name prefix or partial, keyword exact,
+   keyword partial, with one letter of slack at each level. Every tool also carries the
+   keywords people actually type, so a tool is reachable without knowing its title.
+   Guides, articles and formats follow the tools for tool-style queries and only lead for
+   question-style ones. */
 const questionWord=/^(how|what|why|which|when|where|who|can|should|is|are|do|does|will)\b/;
+function toolTier(tool:{id:string;name:string},q:string,tokens:string[]){
+ const name=normalize(tool.name),words=name.split(' ').filter(Boolean);
+ const phrases=(toolKeywords[tool.id]??'').split(',').map(normalize).filter(Boolean);
+ const kwWords=phrases.flatMap(phrase=>phrase.split(' ')).filter(Boolean);
+ const every=(pool:string[])=>tokens.every(token=>pool.some(word=>word===token||(token.length>=3&&word.startsWith(token))||(token.length>=4&&near(token,word))));
+ if(name===q)return 100;
+ if(words.some(word=>word===q))return 96;
+ if(name.startsWith(q))return 92;
+ if(every(words))return 86;
+ if(tokens.length===1&&tokens[0].length>=4&&near(tokens[0],name))return 88;
+ if(phrases.some(phrase=>phrase===q))return 80;
+ if(phrases.some(phrase=>phrase.startsWith(q)))return 76;
+ if(phrases.some(phrase=>phrase.split(' ').some(word=>word===q)))return 72;
+ if(every(kwWords))return 68;
+ return 0;
+}
 function search(query:string):Hit[]{
  const q=normalize(query).trim();
  if(!q)return [];
  const tokens=q.split(' ').filter(Boolean);
  const question=questionWord.test(q);
  const tools:Hit[]=[],others:Hit[]=[];
- for(const tool of searchToolsDetailed(query).tools.slice(0,30)){
-  const name=normalize(tool.name),words=name.split(' ').filter(Boolean);
-  const exact=name===q?90:name.startsWith(q)?70:tokens.every(token=>words.some(word=>word===token||word.startsWith(token)))?55:0;
-  tools.push({key:'tool-'+tool.id,title:tool.name,note:tool.description,href:toolHref(tool),kind:'Tool',id:tool.id,score:40+exact});
- }
+ searchToolsDetailed(query).tools.slice(0,40).forEach((tool,rank)=>{
+  const tier=toolTier(tool,q,tokens);
+  tools.push({key:'tool-'+tool.id,title:tool.name,note:tool.description,href:toolHref(tool),kind:'Tool',id:tool.id,score:(tier||40)-rank*0.01});
+ });
  for(const [kind,list] of extras){
   for(const entry of list){
    const {total,matched}=scoreText(entry.title,entry.note,q);
