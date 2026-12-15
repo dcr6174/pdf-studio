@@ -95,6 +95,7 @@ import {MergeFiles} from '@/components/merge-files';
 import {hasFormWidgets} from '@/lib/form-safe';
 import {orderMergePages} from '@/lib/merge-order';
 import {uploadFeedback} from '@/lib/upload-feedback';
+import {validateDocx} from '@/lib/docx-validation';
 
 import {taskInputIssue} from '@/lib/task-readiness';
 import {DocumentWorkspaceBar} from '@/components/document-workspace-bar';
@@ -325,6 +326,7 @@ function App({initialTool='home',initialHeading,initialOptions,initialActionLabe
             }
             else
                 incoming.push(await openingDeadline(loadFile(f,target==='reader'||target==='decrypt')));
+            if(target==='docx')await openingDeadline(validateDocx(incoming[incoming.length-1].bytes));
             validatePages((adding?pages.length:0)+incoming.reduce((n,file)=>n+file.pages,0));
         }
         sourceLabel='';
