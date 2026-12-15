@@ -12,7 +12,7 @@ const LOAD_TIMEOUT=15000;
 const MAX_BYTES=50*1024*1024;
 
 type Choice={name?:string;link?:string;bytes?:number;isDir?:boolean};
-type Chooser={choose:(options:{linkType:'direct';multiselect:false;extensions:string[];success:(files:Choice[])=>void;cancel:()=>void})=>void};
+type Chooser={choose:(options:{linkType:'direct';multiselect:false;extensions:string[];sizeLimit:number;success:(files:Choice[])=>void;cancel:()=>void})=>void};
 type DropboxWindow=Window&{Dropbox?:Chooser};
 
 /** The visitor closed the Chooser without picking a file. Not an error. */
@@ -55,16 +55,35 @@ function load():Promise<Chooser>{
   return pending;
 }
 
-/** Open the Chooser, then fetch the chosen PDF into this tab as a File. */
-export async function chooseFromDropbox():Promise<File>{
-  if(typeof window==='undefined'||typeof document==='undefined')throw new Error('Dropbox needs a browser.');
-  const chooser=await load();
-  const choice=await new Promise<Choice>((resolve,reject)=>{
+/** Warm the Chooser up while the visitor is still reading the page, so the click
+ * below can open its pop-up inside the tap's own gesture. */
+export function preloadDropbox(){
+  if(typeof window==='undefined'||typeof document==='undefined')return;
+  void load().catch(()=>{});
+}
+
+export function dropboxChooserReady(){
+  return typeof window!=='undefined'&&!!dropboxWindow().Dropbox;
+}
+
+/** Open the Chooser, then fetch the chosen PDF into this tab as a File.
+ * Call this straight from the click handler: the pop-up must open inside the
+ * visitor's gesture or the browser blocks it. */
+export function chooseFromDropbox():Promise<File>{
+  if(typeof window==='undefined'||typeof document==='undefined')return Promise.reject(new Error('Dropbox needs a browser.'));
+  const chooser=dropboxWindow().Dropbox;
+  if(chooser)return pick(chooser);
+  return load().then(pick);
+}
+
+function pick(chooser:Chooser):Promise<File>{
+  const choice=new Promise<Choice>((resolve,reject)=>{
     try{
       chooser.choose({
         linkType:'direct',
         multiselect:false,
         extensions:['.pdf'],
+        sizeLimit:MAX_BYTES,
         success:files=>{
           const first=files&&files[0];
           if(first)resolve(first);else reject(new Error('Dropbox returned no file. Try again.'));
@@ -73,14 +92,16 @@ export async function chooseFromDropbox():Promise<File>{
       });
     }catch{reject(new Error('Dropbox could not open. Try again, or download the file and choose it from Downloads.'));}
   });
-  if(choice.isDir)throw new Error('That is a folder. Choose a PDF file.');
-  if(typeof choice.bytes==='number'&&choice.bytes>MAX_BYTES)throw new Error('That file is over 50 MB. Download it and open it from your device instead.');
-  if(!choice.link)throw new Error('Dropbox did not return a download link. Try again.');
-  let response:Response;
-  try{response=await fetch(choice.link,{mode:'cors',credentials:'omit',cache:'no-store'});}
-  catch{throw new Error('Your browser could not download that file from Dropbox. Download it and choose it from Downloads.');}
-  if(!response.ok)throw new Error('Dropbox refused the download. Try again, or download the file first.');
-  const blob=await response.blob();
-  if(!blob.size)throw new Error('That Dropbox file is empty.');
-  return new File([blob],choice.name??'dropbox-document.pdf',{type:blob.type||'application/pdf',lastModified:Date.now()});
+  return choice.then(async selected=>{
+    if(selected.isDir)throw new Error('That is a folder. Choose a PDF file.');
+    if(typeof selected.bytes==='number'&&selected.bytes>MAX_BYTES)throw new Error('That file is over 50 MB. Download it and open it from your device instead.');
+    if(!selected.link)throw new Error('Dropbox did not return a download link. Try again.');
+    let response:Response;
+    try{response=await fetch(selected.link,{mode:'cors',credentials:'omit',cache:'no-store'});}
+    catch{throw new Error('Your browser could not download that file from Dropbox. Download it and choose it from Downloads.');}
+    if(!response.ok)throw new Error('Dropbox refused the download. Try again, or download the file first.');
+    const blob=await response.blob();
+    if(!blob.size)throw new Error('That Dropbox file is empty.');
+    return new File([blob],selected.name??'dropbox-document.pdf',{type:blob.type||'application/pdf',lastModified:Date.now()});
+  });
 }
