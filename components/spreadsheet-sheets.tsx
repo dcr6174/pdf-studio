@@ -33,6 +33,7 @@ export function SpreadsheetSheets({ file, options, onChange }: {
   if (state.error) return <p role="alert">{state.error}</p>;
   const selected = options.sheetNames ?? state.choices.filter((sheet) => !sheet.hidden).map((sheet) => sheet.name);
   return (
+    <>
     <fieldset className="sheet-selection">
       <legend>Sheets to include</legend>
       {state.choices.map(({ name, hidden }) => (
@@ -53,8 +54,33 @@ export function SpreadsheetSheets({ file, options, onChange }: {
       ))}
       <p className="muted">
         {selected.length} of {state.choices.length} sheets selected. Hidden sheets are off by default.
-        Export uses searchable tables in landscape. Formulas are not recalculated; charts, images and original styling are not included.
+        Formulas are not recalculated; charts, images and original styling are not included.
       </p>
     </fieldset>
+    <fieldset className="sheet-selection sheet-print-layout">
+      <legend>Print layout</legend>
+      <label>
+        Paper size
+        <select value={options.sheetPaper ?? 'a4'} onChange={(event) => {
+          const sheetPaper = event.currentTarget.value === 'letter' ? 'letter' : 'a4';
+          onChange((prev) => ({ ...prev, sheetPaper }));
+        }}>
+          <option value="a4">A4</option>
+          <option value="letter">US Letter</option>
+        </select>
+      </label>
+      <label>
+        Orientation
+        <select value={options.sheetOrientation ?? 'landscape'} onChange={(event) => {
+          const sheetOrientation = event.currentTarget.value === 'portrait' ? 'portrait' : 'landscape';
+          onChange((prev) => ({ ...prev, sheetOrientation }));
+        }}>
+          <option value="landscape">Landscape</option>
+          <option value="portrait">Portrait</option>
+        </select>
+      </label>
+      <p className="muted">Wide sheets are split across pages to keep the text readable and searchable.</p>
+    </fieldset>
+    </>
   );
 }
