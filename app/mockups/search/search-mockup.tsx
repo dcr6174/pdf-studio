@@ -1,6 +1,7 @@
 'use client';
 import {useEffect, useMemo, useRef, useState, type CSSProperties} from 'react';
 import {ArrowRight, CornerDownLeft, FileStack, Menu, PanelLeftClose, PanelLeftOpen, Search, X} from 'lucide-react';
+import Link from 'next/link';
 import {SiteFooter} from '@/components/site-header';
 import {homeTools, pdfEntries} from '@/lib/home-catalog';
 import {categoryCards} from '@/lib/home-categories';
@@ -108,7 +109,15 @@ export function SearchMockup() {
   const shown = results.slice(0, 60);
   const empty = !query.trim();
 
-  useEffect(() => { try { if (localStorage.getItem(railKey) === 'closed') setRail(false); } catch { /* storage may be blocked */ } }, []);
+  /* The collapsed-rail preference lives in the browser, so it is applied after paint:
+     the server and the first client render agree, then the stored value takes over. */
+  useEffect(() => {
+    let stored: string | null = null;
+    try { stored = localStorage.getItem(railKey); } catch { /* storage may be blocked */ }
+    if (stored !== 'closed') return;
+    const frame = requestAnimationFrame(() => setRail(false));
+    return () => cancelAnimationFrame(frame);
+  }, []);
   const toggleRail = () => setRail(value => {
     const next = !value;
     try { localStorage.setItem(railKey, next ? 'open' : 'closed'); } catch { /* ignore */ }
@@ -119,7 +128,7 @@ export function SearchMockup() {
     const onKey = (event: KeyboardEvent) => {
       if ((event.metaKey || event.ctrlKey) && event.key.toLowerCase() === 'k') { event.preventDefault(); setPalette(true); return; }
       if (!palette) return;
-      if (event.key === 'Escape') { event.preventDefault(); if (query) setQuery(''); else setPalette(false); }
+      if (event.key === 'Escape') { event.preventDefault(); if (query) { setQuery(''); setActive(0); } else setPalette(false); }
       if (event.key === 'ArrowDown') { event.preventDefault(); setActive(value => Math.min(value + 1, Math.max(shown.length - 1, 0))); }
       if (event.key === 'ArrowUp') { event.preventDefault(); setActive(value => Math.max(value - 1, 0)); }
       if (event.key === 'Enter' && shown[active]) { event.preventDefault(); window.location.href = shown[active].href; }
@@ -128,7 +137,6 @@ export function SearchMockup() {
     return () => window.removeEventListener('keydown', onKey);
   }, [palette, query, shown, active]);
   useEffect(() => { if (palette) input.current?.focus(); }, [palette]);
-  useEffect(() => { setActive(0); }, [query]);
   useEffect(() => { list.current?.querySelector('[data-active=true]')?.scrollIntoView({block: 'nearest'}); }, [active]);
 
   return <div className={`mock-shell${rail ? ' rail-open' : ' rail-closed'}${drawer ? ' drawer-open' : ''}`}>
@@ -137,9 +145,9 @@ export function SearchMockup() {
         onClick={() => { if (window.matchMedia('(max-width:900px)').matches) setDrawer(value => !value); else toggleRail(); }}>
         <Menu size={20} aria-hidden="true"/>
       </button>
-      <a className="mock-logo" href="/"><span aria-hidden="true">P.</span> pdf studio</a>
+      <Link className="mock-logo" href="/"><span aria-hidden="true">P.</span> pdf studio</Link>
       <nav className="mock-nav" aria-label="Sections">
-        <a href="/tools">All tools</a><a href="/pdf">PDF tools</a><a href="/images">Image tools</a><a href="/utilities">Utilities</a><a href="/guides">Guides</a>
+        <Link href="/tools">All tools</Link><Link href="/pdf">PDF tools</Link><Link href="/images">Image tools</Link><Link href="/utilities">Utilities</Link><Link href="/guides">Guides</Link>
       </nav>
       <div className="mock-header-right">
         <button type="button" className="mock-search-trigger" onClick={() => setPalette(true)}><Search size={16} aria-hidden="true"/>Search<kbd>Ctrl K</kbd></button>
@@ -156,12 +164,12 @@ export function SearchMockup() {
           <button type="button" className="mock-icon-btn mock-rail-close" aria-label="Close the menu" onClick={() => setDrawer(false)}><X size={18} aria-hidden="true"/></button>
         </div>
         <div className="mock-rail-scroll">
-          {categoryCards.map(card => <a key={card.id} className="mock-rail-cat" href={card.href} title={card.label}>
+          {categoryCards.map(card => <Link key={card.id} className="mock-rail-cat" href={card.href} title={card.label}>
             <FileStack size={17} aria-hidden="true"/>{rail && <><span>{card.label}</span><small>{card.count.toLocaleString('en-US')}</small></>}
-          </a>)}
+          </Link>)}
           {rail && railGroups.map(group => <div key={group.id} className="mock-rail-group">
             <p>{group.label}</p>
-            {group.items.map(item => <a key={item} href="/tools">{item}</a>)}
+            {group.items.map(item => <Link key={item} href="/tools">{item}</Link>)}
           </div>)}
         </div>
       </aside>
@@ -176,11 +184,26 @@ export function SearchMockup() {
           <button type="button" className="mock-launch" onClick={toggleRail}>{rail ? <PanelLeftClose size={17} aria-hidden="true"/> : <PanelLeftOpen size={17} aria-hidden="true"/>}{rail ? 'Collapse the rail' : 'Expand the rail'}</button>
           <button type="button" className="mock-launch mock-launch-mobile" onClick={() => setDrawer(true)}><Menu size={17} aria-hidden="true"/>Open the drawer</button>
         </div>
+        <section className="mock-edge" aria-labelledby="mock-edge-title">
+          <h2 id="mock-edge-title">Homepage edge: option A, 8px</h2>
+          <p className="mock-edge-lede">Today the homepage keeps an 18px frame at the sides and a 1,400px cap, so on a wide screen the content sits inside a visible margin. Option A drops the unit to 8px and lets the bands use the width. Same page, same cards, only the edge changes.</p>
+          <div className="mock-edge-grid">
+            {([['before', 'Before - 18px edge with a 1,400px cap', '18px'], ['after', 'After - A, 8px edge', '8px']] as const).map(([id, label, edge]) =>
+              <figure key={id} className="mock-edge-item">
+                <figcaption>{label}</figcaption>
+                <div className="mock-edge-frame" style={{'--page-edge': edge} as CSSProperties}>
+                  <div className="mock-edge-bar"/>
+                  <div className="mock-edge-hero"><b>Make more of your files</b><i/></div>
+                  <div className="mock-edge-cards">{['PDF', 'Image', 'Utility', 'Guide'].map(name => <span key={name}>{name}</span>)}</div>
+                </div>
+              </figure>)}
+          </div>
+        </section>
         <section className="mock-filler">
           <h2>Categories</h2>
-          <div className="mock-cat-grid">{categoryCards.map(card => <a key={card.id} href={card.href} className="mock-cat">
+          <div className="mock-cat-grid">{categoryCards.map(card => <Link key={card.id} href={card.href} className="mock-cat">
             <b>{card.label}</b><small>{card.count.toLocaleString('en-US')} tools</small><ArrowRight size={15} aria-hidden="true"/>
-          </a>)}</div>
+          </Link>)}</div>
         </section>
       </main>
     </div>
@@ -193,7 +216,7 @@ export function SearchMockup() {
           <Search size={19} aria-hidden="true"/>
           <input ref={input} type="search" value={query} aria-label="Search the whole site" autoComplete="off"
             placeholder="Search tools, categories, formats, guides and articles…"
-            onChange={event => setQuery(event.target.value)}/>
+            onChange={event => { setQuery(event.target.value); setActive(0); }}/>
           <kbd className="mock-esc">Esc</kbd>
         </div>
         <div className="mock-results" ref={list} role="listbox" aria-label="Results">
@@ -209,7 +232,7 @@ export function SearchMockup() {
             <b>No matches for “{query.trim()}”</b>
             <p>Every word has to match. Try a shorter phrase or one of these:</p>
             <div className="mock-suggests">{suggestions.map(suggestion =>
-              <button key={suggestion} type="button" onClick={() => setQuery(suggestion)}>{suggestion}</button>)}</div>
+              <button key={suggestion} type="button" onClick={() => { setQuery(suggestion); setActive(0); }}>{suggestion}</button>)}</div>
           </div>}
           {!empty && shown.map((hit, i) => <button key={hit.kind + hit.href + hit.title} type="button" className="mock-row" data-active={i === active}
             role="option" aria-selected={i === active} onMouseEnter={() => setActive(i)} onClick={() => { window.location.href = hit.href; }}>

@@ -98,3 +98,16 @@ export const sitemapUtilityGuides=[
  {slug:'find-mail-merge-placeholders-without-reading-customer-values',title:'Find mail-merge placeholders without reading customer values'},
  {slug:'spot-linked-fields-beside-a-page-number-field',title:'Spot linked fields beside a page-number field'},
 ] as const;
+
+/** Live utility tools that no listing or menu reaches. The HTML sitemap is the
+ * listing that keeps them reachable, and the deploy gate requires that link. */
+export const sitemapLooseUtilities=[
+ {slug:'csv-field-compare',title:'Compare CSV field changes'},
+ {slug:'font-metadata-inspector',title:'Font Metadata Inspector'},
+ {slug:'font-pairing-playground',title:'Font Pairing Playground'},
+ {slug:'markdown-to-png',title:'Markdown to PNG'},
+ {slug:'scoring-rubric-maker',title:'Scoring Rubric Maker'},
+ {slug:'spelling-dictation-sheet',title:'Spelling Dictation Sheet Maker'},
+ {slug:'svg-structure-inspector',title:'SVG Structure Inspector'},
+ {slug:'zip-manifest-compare',title:'Compare ZIP manifests'},
+] as const;
