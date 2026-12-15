@@ -93,6 +93,13 @@ with sync_playwright() as p:
             include_hidden = code == "0028"
             if include_hidden:
                 check.check()
+                paper = child.get_by_role("combobox", name="Paper size", exact=True).filter(visible=True)
+                orientation = child.get_by_role("combobox", name="Orientation", exact=True).filter(visible=True)
+                expect(paper).to_have_value("a4")
+                expect(orientation).to_have_value("landscape")
+                paper.select_option("letter")
+                orientation.select_option("portrait")
+            assert child.evaluate("document.documentElement.scrollWidth <= innerWidth + 1")
             if width == 360:
                 close = dialog.get_by_role("button", name=re.compile(r"^(?:Close|Done)$"))
                 if close.count():
@@ -105,6 +112,10 @@ with sync_playwright() as p:
                 action.first.click()
             with fitz.open(result.value.path()) as pdf:
                 assert pdf.page_count == (2 if include_hidden else 1)
+                expected = (612, 792) if include_hidden else (841.89, 595.28)
+                for sheet in pdf:
+                    assert abs(sheet.rect.width - expected[0]) < .1
+                    assert abs(sheet.rect.height - expected[1]) < .1
                 text = pdf[0].get_text()
                 assert name in text and code in text and "Mango" in text
                 assert "withheld notes" not in text
@@ -112,5 +123,5 @@ with sync_playwright() as p:
                     assert name + " withheld notes" in pdf[1].get_text()
         assert not writes, writes
         ctx.close()
-        print(f"PASS {width}px: two local workbook transfers, selectable PDF text and hidden-sheet opt-in.", flush=True)
+        print(f"PASS {width}px: two local workbook transfers, selectable PDF text, paper and orientation, hidden-sheet opt-in.", flush=True)
     browser.close()

@@ -73,7 +73,7 @@ export type Mark = {
     align?:'left'|'center'|'right';
 };
 export type Options = {
-    bookmarkMode?:'append'|'replace';sheetNames?:string[];wordMode?:string;wordOCR?:string;wordLanguage?:string;
+    bookmarkMode?:'append'|'replace';sheetNames?:string[];sheetPaper?:'a4'|'letter';sheetOrientation?:'portrait'|'landscape';wordMode?:string;wordOCR?:string;wordLanguage?:string;
     splitOutput?:string;
     resizeSize?:string;
     resizeOrientation?:string;
@@ -357,7 +357,7 @@ async function processPDFUnchecked(id: string, files: Loaded[], items: PageItem[
         progress(35);
         const font=await fetch('/fonts/NotoSans-Regular.ttf',{signal});
         if(!font.ok)throw Error('The spreadsheet PDF font could not load. Retry when online.');
-        const data=await renderSpreadsheetPDF(sheets,new Uint8Array(await font.arrayBuffer()),signal);
+        const data=await renderSpreadsheetPDF(sheets,new Uint8Array(await font.arrayBuffer()),signal,{paper:o.sheetPaper,orientation:o.sheetOrientation});
         progress(100);
         const warnings=['Selected sheets are printed as searchable tables. Formulas are not recalculated; charts, images and original styling are not reproduced.'];
         if(formulasWithoutValues)warnings.push(formulasWithoutValues+' formulas did not have saved results; those cells are marked in the PDF.');

@@ -5,7 +5,9 @@ import {SPREADSHEET_PRINT_MAX_BYTES,spreadsheetPrintChoices} from './spreadsheet
 export type PrintSheet={name:string;firstRow:number;columns:string[];rows:string[][]};
 const maxRows=1200,maxColumns=30,maxCells=30000,maxText=160000;
 const ink=rgb(.12,.17,.24),muted=rgb(.31,.36,.44),rule=rgb(.78,.81,.87),heading=rgb(.9,.93,.98),stripe=rgb(.974,.981,.994);
-const [pw,ph]=[841.89,595.28],margin=34,numberWidth=33,body=9,lineHeight=12,pad=5,bands=6,maxPages=180;
+const margin=34,numberWidth=33,body=9,lineHeight=12,pad=5,maxPages=180;
+const paperSizes={a4:[595.28,841.89],letter:[612,792]} as const;
+export type SpreadsheetPrintLayout={paper?:keyof typeof paperSizes;orientation?:'portrait'|'landscape'};
 
 export async function spreadsheetPrintSheets(bytes:Uint8Array,selected?:string[]){
  if(bytes.length>SPREADSHEET_PRINT_MAX_BYTES)throw Error('Choose a spreadsheet no larger than 16 MiB.');
@@ -38,9 +40,13 @@ export async function spreadsheetPrintSheets(bytes:Uint8Array,selected?:string[]
  return {sheets,formulasWithoutValues};
 }
 
-export async function renderSpreadsheetPDF(sheets:PrintSheet[],fontBytes:Uint8Array,signal?:AbortSignal){
+export async function renderSpreadsheetPDF(sheets:PrintSheet[],fontBytes:Uint8Array,signal?:AbortSignal,layout:SpreadsheetPrintLayout={}){
  signal?.throwIfAborted();
  if(!sheets.length)throw Error('Choose at least one sheet.');
+ const [short,long]=paperSizes[layout.paper==='letter'?'letter':'a4'];
+ const [pw,ph]=layout.orientation==='portrait'?[short,long]:[long,short];
+ // Keep the text readable rather than shrinking a wide sheet to one page.
+ const bands=Math.min(6,Math.floor((pw-margin*2-numberWidth)/105));
  const doc=await PDFDocument.create();
  doc.registerFontkit(fontkit);
  const font=await doc.embedFont(fontBytes,{subset:true});

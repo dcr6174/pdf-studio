@@ -53,6 +53,19 @@ try{
  assert.match(text,/Columns G to G[\s\S]*Second band marker/,'wide columns are kept in another band');
  assert.doesNotMatch(text,/Within chosen sheet/,'export selected sheets only');
  assert.ok((text.match(/\bRow\s+A/g)||[]).length>=2,'column headers repeat on pagination');
+ const portrait=await renderSpreadsheetPDF(sheets,font,undefined,{paper:'letter',orientation:'portrait'});
+ const portraitDoc=await PDFDocument.load(portrait);
+ assert.ok(portraitDoc.getPages().every(p=>p.getWidth()===612&&p.getHeight()===792));
+ const portraitFile=path.join(temp,'letter-portrait.pdf');await writeFile(portraitFile,portrait);
+ const portraitText=execFileSync('pdftotext',['-layout',portraitFile,'-'],{encoding:'utf8'});
+ assert.match(portraitText,/Columns A to D/);
+ assert.match(portraitText,/Columns E to G[\s\S]*Second band marker/,'later columns are preserved on portrait paper');
+ assert.match(portraitText,/Item 001\s+1\s+0017\s+3/);
+ for(const [paper,orientation,w,h] of [['a4','portrait',595.28,841.89],['letter','landscape',792,612]]){
+  const output=await renderSpreadsheetPDF(csv.sheets,font,undefined,{paper,orientation});
+  const bounds=(await PDFDocument.load(output)).getPage(0).getSize();
+  assert.deepEqual(bounds,{width:w,height:h});
+ }
  const ac=new AbortController();ac.abort();
  await assert.rejects(()=>renderSpreadsheetPDF(sheets,font,ac.signal),/abort/i);
  console.log('PASS: Excel and CSV parsing, exact formatted values, searchable aligned PDF cells, wide and long pagination, limits and cancellation.');
