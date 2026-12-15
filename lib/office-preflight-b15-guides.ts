@@ -1,6 +1,6 @@
 export const officePreflightB15Guides=[
   {
-    "tool": "pptx-legacy-comment-count",
+    "tool": "powerpoint-file-check",
     "slug": "locate-two-legacy-comments-before-sharing-a-deck",
     "title": "Locate two legacy comments before sharing a deck",
     "sampleAsset": "/samples/b15-locate-two-legacy-comments-before-sharing-a-deck.pptx",
@@ -10,7 +10,7 @@ export const officePreflightB15Guides=[
     "interpretation": "Only slide 2 contains legacy entries. The other slides have no legacy part; the report does not tell you whether a different commenting system was used."
   },
   {
-    "tool": "pptx-legacy-comment-count",
+    "tool": "powerpoint-file-check",
     "slug": "distinguish-an-empty-comment-part-from-one-entry",
     "title": "Distinguish an empty comment part from one entry",
     "sampleAsset": "/samples/b15-distinguish-an-empty-comment-part-from-one-entry.pptx",

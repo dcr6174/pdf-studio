@@ -1,6 +1,6 @@
 export const officeBatch19Guides=[
   {
-    "tool": "pptx-layout-usage-audit",
+    "tool": "powerpoint-file-check",
     "slug": "find-a-slide-using-a-different-layout",
     "title": "Find a slide using a different layout",
     "sampleAsset": "/samples/b19-find-a-slide-using-a-different-layout.pptx",
@@ -10,7 +10,7 @@ export const officeBatch19Guides=[
     "interpretation": "The third slide belongs to a different layout group; the first two share one stored relationship target. These numbers are local identifiers in the report, not layout names."
   },
   {
-    "tool": "pptx-layout-usage-audit",
+    "tool": "powerpoint-file-check",
     "slug": "check-which-layouts-repeat-in-a-short-deck",
     "title": "Check which layouts repeat in a short deck",
     "sampleAsset": "/samples/b19-check-which-layouts-repeat-in-a-short-deck.pptx",

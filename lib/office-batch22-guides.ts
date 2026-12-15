@@ -1,6 +1,6 @@
 export const officeBatch22Guides=[
   {
-    "tool": "pptx-table-merge-audit",
+    "tool": "powerpoint-file-check",
     "slug": "check-a-wide-label-before-editing-a-slide-table",
     "title": "Check a wide label before editing a slide table",
     "sampleAsset": "/samples/office-b22/wide-label.pptx",
@@ -10,7 +10,7 @@ export const officeBatch22Guides=[
     "interpretation": "The first row starts a two-column span at column 1, with one horizontal continuation. The grid still contains three columns."
   },
   {
-    "tool": "pptx-table-merge-audit",
+    "tool": "powerpoint-file-check",
     "slug": "compare-unmerged-and-rectangular-merged-slide-tables",
     "title": "Compare unmerged and rectangular merged slide tables",
     "sampleAsset": "/samples/office-b22/two-slide-table.pptx",

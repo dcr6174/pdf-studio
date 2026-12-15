@@ -1,6 +1,6 @@
 export const officeLayoutAuditGuides=[
   {
-    "tool": "pptx-canvas-inspector",
+    "tool": "powerpoint-file-check",
     "slug": "measure-a-wide-training-deck-before-screen-export",
     "title": "Measure a wide training deck before screen export",
     "sampleAsset": "/samples/b09-measure-a-wide-training-deck-before-screen-export.pptx",
@@ -10,7 +10,7 @@ export const officeLayoutAuditGuides=[
     "interpretation": "Use the aspect ratio to choose a 16:9 canvas before exporting artwork. This reads the declared size; it does not check whether slide objects will crop."
   },
   {
-    "tool": "pptx-canvas-inspector",
+    "tool": "powerpoint-file-check",
     "slug": "verify-portrait-slide-canvas-for-a-display-poster",
     "title": "Verify a portrait slide canvas for a display poster",
     "sampleAsset": "/samples/b09-verify-portrait-slide-canvas-for-a-display-poster.pptx",

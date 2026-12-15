@@ -1,6 +1,6 @@
 export const officeBatch18Guides=[
   {
-    "tool": "pptx-embedded-chart-map",
+    "tool": "powerpoint-file-check",
     "slug": "find-chart-objects-in-a-quarterly-deck",
     "title": "Find chart objects in a quarterly deck",
     "sampleAsset": "/samples/b18-find-chart-objects-in-a-quarterly-deck.pptx",
@@ -10,7 +10,7 @@ export const officeBatch18Guides=[
     "interpretation": "Slide 2 has two internal chart references and slide 1 has none. Count the references, not the underlying workbook contents."
   },
   {
-    "tool": "pptx-embedded-chart-map",
+    "tool": "powerpoint-file-check",
     "slug": "flag-chart-links-before-sending-a-review-copy",
     "title": "Flag chart links before sending a review copy",
     "sampleAsset": "/samples/b18-flag-chart-links-before-sending-a-review-copy.pptx",

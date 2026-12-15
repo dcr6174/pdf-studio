@@ -1,6 +1,6 @@
 export const officePresentationAuditGuides=[
   {
-    "tool": "pptx-transition-map",
+    "tool": "powerpoint-file-check",
     "slug": "verify-auto-advance-for-a-kiosk-deck",
     "title": "Verify auto-advance settings for a kiosk deck",
     "sampleAsset": "/samples/b11-verify-auto-advance-for-a-kiosk-deck.pptx",
@@ -10,7 +10,7 @@ export const officePresentationAuditGuides=[
     "interpretation": "Slide 1 declares a 4,500 ms timer and advance on click off. Slide 2 has no per-slide transition declarations. This is not a timed presentation rehearsal."
   },
   {
-    "tool": "pptx-transition-map",
+    "tool": "powerpoint-file-check",
     "slug": "find-a-hidden-backup-slides-transition",
     "title": "Find a hidden backup slide’s transition",
     "sampleAsset": "/samples/b11-find-a-hidden-backup-slides-transition.pptx",

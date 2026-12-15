@@ -1,6 +1,6 @@
 export const officeBatch16Guides=[
   {
-    "tool": "pptx-picture-crop-audit",
+    "tool": "powerpoint-file-check",
     "slug": "compare-a-cropped-hero-image-with-its-uncropped-copy",
     "title": "Compare a cropped hero image with its uncropped copy",
     "sampleAsset": "/samples/b16-compare-a-cropped-hero-image-with-its-uncropped-copy.pptx",
@@ -10,7 +10,7 @@ export const officeBatch16Guides=[
     "interpretation": "Slide 1 records a 12.5% left crop and 25% bottom crop. Slide 2 has no source rectangle. The report does not compare the underlying images or their rendered size."
   },
   {
-    "tool": "pptx-picture-crop-audit",
+    "tool": "powerpoint-file-check",
     "slug": "check-a-negative-source-edge-on-a-grouped-picture",
     "title": "Check a negative source edge on a grouped picture",
     "sampleAsset": "/samples/b16-check-a-negative-source-edge-on-a-grouped-picture.pptx",

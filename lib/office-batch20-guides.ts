@@ -1,6 +1,6 @@
 export const officeBatch20Guides=[
   {
-    "tool": "pptx-slide-placeholder-audit",
+    "tool": "powerpoint-file-check",
     "slug": "check-title-and-content-placeholders-before-copying-a-slide",
     "title": "Check title and content placeholders before copying a slide",
     "sampleAsset": "/samples/b20-check-title-and-content-placeholders-before-copying-a-slide.pptx",
@@ -10,7 +10,7 @@ export const officeBatch20Guides=[
     "interpretation": "The title placeholder writes its type but no index. The content placeholder writes index 1 but no type. No missing value is inferred from layout."
   },
   {
-    "tool": "pptx-slide-placeholder-audit",
+    "tool": "powerpoint-file-check",
     "slug": "count-explicit-title-placeholders-across-two-slides",
     "title": "Count explicit title placeholders across two slides",
     "sampleAsset": "/samples/b20-count-explicit-title-placeholders-across-two-slides.pptx",

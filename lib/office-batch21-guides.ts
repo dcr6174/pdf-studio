@@ -1,6 +1,6 @@
 export const officeBatch21Guides=[
   {
-    "tool": "pptx-master-artwork-audit",
+    "tool": "powerpoint-file-check",
     "slug": "find-a-slide-that-suppresses-master-artwork",
     "title": "Find a slide that suppresses master artwork",
     "sampleAsset": "/samples/b21-find-a-slide-that-suppresses-master-artwork.pptx",
@@ -10,7 +10,7 @@ export const officeBatch21Guides=[
     "interpretation": "Slide 1 writes the switch off. The report does not verify how the final slide looks."
   },
   {
-    "tool": "pptx-master-artwork-audit",
+    "tool": "powerpoint-file-check",
     "slug": "separate-an-explicit-master-artwork-switch-from-an-undeclared-one",
     "title": "Separate an explicit master artwork switch from an undeclared one",
     "sampleAsset": "/samples/b21-separate-an-explicit-master-artwork-switch-from-an-undeclared-one.pptx",

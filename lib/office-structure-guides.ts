@@ -1,6 +1,6 @@
 export const officeStructureGuides=[
   {
-    "tool": "pptx-section-inventory",
+    "tool": "powerpoint-file-check",
     "slug": "count-two-stored-sections-before-handing-off-a-deck",
     "title": "Count two stored sections before handing off a deck",
     "sampleAsset": "/samples/b13-count-two-stored-sections-before-handing-off-a-deck.pptx",
@@ -10,7 +10,7 @@ export const officeStructureGuides=[
     "interpretation": "Slides 1 and 2 belong to the first section; slides 3 and 4 belong to the second. The audit uses deck order, not XML file numbering, and omits section names."
   },
   {
-    "tool": "pptx-section-inventory",
+    "tool": "powerpoint-file-check",
     "slug": "spot-an-appended-slide-without-a-section",
     "title": "Spot an appended slide without a section",
     "sampleAsset": "/samples/b13-spot-an-appended-slide-without-a-section.pptx",

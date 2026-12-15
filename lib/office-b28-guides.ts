@@ -40,7 +40,7 @@ export const officeB28Guides=[
     "sampleLabel": "Download the Office example"
   },
   {
-    "tool": "pptx-animated-slide-finder",
+    "tool": "powerpoint-file-check",
     "slug": "find-slide-object-animation-not-transitions",
     "title": "Find slide-object animation, not transitions",
     "input": "Scan both slides. Verify slide 2 is the only match. Compare its click and with-effect counts.",
@@ -50,7 +50,7 @@ export const officeB28Guides=[
     "sampleLabel": "Download the Office example"
   },
   {
-    "tool": "pptx-animated-slide-finder",
+    "tool": "powerpoint-file-check",
     "slug": "find-animation-on-a-hidden-backup-slide",
     "title": "Find animation on a hidden backup slide",
     "input": "Scan both slides. Check that slide 1 is marked hidden and its second behavior is not classified.",

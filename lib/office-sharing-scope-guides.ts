@@ -1,6 +1,6 @@
 export const officeSharingScopeGuides=[
   {
-    "tool": "pptx-media-relationship-audit",
+    "tool": "powerpoint-file-check",
     "slug": "spot-a-linked-picture-on-a-hidden-backup-slide",
     "title": "Spot a linked picture on a hidden backup slide",
     "sampleAsset": "/samples/b12-spot-a-linked-picture-on-a-hidden-backup-slide.pptx",
@@ -10,7 +10,7 @@ export const officeSharingScopeGuides=[
     "interpretation": "Slide 2 is hidden but has an external picture dependency. Review it before sharing the deck offline. The report does not contact the link or test whether it works."
   },
   {
-    "tool": "pptx-media-relationship-audit",
+    "tool": "powerpoint-file-check",
     "slug": "distinguish-video-relationship-records-from-movie-counts",
     "title": "Distinguish video relationship records from movie counts",
     "sampleAsset": "/samples/b12-distinguish-video-relationship-records-from-movie-counts.pptx",

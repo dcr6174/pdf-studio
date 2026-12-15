@@ -1,6 +1,6 @@
 export const officeSharingAuditGuides=[
   {
-    "tool": "pptx-picture-alt-audit",
+    "tool": "powerpoint-file-check",
     "slug": "find-undescribed-pictures-in-training-slides",
     "title": "Find undescribed pictures in training slides",
     "sampleAsset": "/samples/b10-find-undescribed-pictures-in-training-slides.pptx",
@@ -10,7 +10,7 @@ export const officeSharingAuditGuides=[
     "interpretation": "Picture 2 has only a title and a whitespace description. Look at that picture in the editor and write a useful description if the picture conveys information."
   },
   {
-    "tool": "pptx-picture-alt-audit",
+    "tool": "powerpoint-file-check",
     "slug": "find-a-missing-description-on-a-hidden-backup-slide",
     "title": "Find a missing description on a hidden backup slide",
     "sampleAsset": "/samples/b10-find-a-missing-description-on-a-hidden-backup-slide.pptx",

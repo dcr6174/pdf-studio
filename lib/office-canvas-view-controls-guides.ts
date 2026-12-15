@@ -1,6 +1,6 @@
 export const officeCanvasViewControlsGuides=[
   {
-    "tool": "pptx-show-setup-audit",
+    "tool": "powerpoint-file-check",
     "slug": "check-a-looping-kiosk-range-before-a-lobby-handoff",
     "title": "Check a looping kiosk range before a lobby handoff",
     "sampleAsset": "/samples/b14-check-a-looping-kiosk-range-before-a-lobby-handoff.pptx",
@@ -10,7 +10,7 @@ export const officeCanvasViewControlsGuides=[
     "interpretation": "This four-slide deck asks for kiosk mode, selects slides 2–4 and enables looping and timings. Check actual playback separately; this test only reads saved setup."
   },
   {
-    "tool": "pptx-show-setup-audit",
+    "tool": "powerpoint-file-check",
     "slug": "check-a-manual-presenter-deck-with-narration-disabled",
     "title": "Check a manual presenter deck with narration disabled",
     "sampleAsset": "/samples/b14-check-a-manual-presenter-deck-with-narration-disabled.pptx",

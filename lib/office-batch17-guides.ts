@@ -1,6 +1,6 @@
 export const officeBatch17Guides=[
   {
-    "tool": "pptx-slide-visibility-audit",
+    "tool": "powerpoint-file-check",
     "slug": "find-a-hidden-backup-slide-in-a-presenter-file",
     "title": "Find a hidden backup slide in a presenter file",
     "sampleAsset": "/samples/b17-find-a-hidden-backup-slide-in-a-presenter-file.pptx",
@@ -10,7 +10,7 @@ export const officeBatch17Guides=[
     "interpretation": "Check the deck inventory before handing a presentation to a colleague. Slide 1 is explicitly hidden; slides with no saved flag remain null."
   },
   {
-    "tool": "pptx-slide-visibility-audit",
+    "tool": "powerpoint-file-check",
     "slug": "tell-an-explicitly-shown-slide-from-an-undeclared-slide",
     "title": "Tell an explicitly shown slide from an undeclared slide",
     "sampleAsset": "/samples/b17-tell-an-explicitly-shown-slide-from-an-undeclared-slide.pptx",
