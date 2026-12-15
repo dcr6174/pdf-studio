@@ -4,7 +4,7 @@ import {imageProofTools} from './image-proof-info';
 import {tools, type Tool} from './tools';
 import {seoTools} from './seo-tools';
 import {canonicalPublicPath} from './canonical-routes';
-import {isRetiredPath} from './retired-catalogue.ts';
+import {isRetiredToolPath} from './retired-tool-paths.ts';
 import {searchToolsDetailed} from './tool-search';
 import {filenameAudit} from './filename-collision-audit';
 import {folderInspector} from './folder-inspector';
@@ -114,12 +114,15 @@ const entries: HomeTool[] = [
 const byHref = new Map<string, HomeTool>();
 for (const tool of entries) if (!byHref.has(tool.href)) byHref.set(tool.href, tool);
 // Retired pages stay in the catalogue data but never appear in a generated listing.
-export const homeTools = [...byHref.values()].filter(tool => !isRetiredPath(tool.href));
-export const featuredTools = [
+export const homeTools = [...byHref.values()].filter(tool => !isRetiredToolPath(tool.href));
+const featuredHrefs = [
   '/tools/edit-pdf-text', '/tools/merge-pdf', '/tools/compress-pdf', '/convert', '/tools/pdf-to-word', '/read',
-  pdfEntries.find(t=>t.pdfId==='edit')!.href, '/tools/sign-pdf','/tools/images-to-pdf','/lab/image-resizer',
+  ...pdfEntries.filter(t=>t.pdfId==='edit').map(t=>t.href), '/tools/sign-pdf','/tools/images-to-pdf','/lab/image-resizer',
   '/tools/split-pdf','/utilities/json-formatter', '/media/video-to-gif', '/planning/weighted-grade',
-].map(href => byHref.get(href)!);
+];
+// A featured page that leaves the catalogue drops its card; it must not fail the module.
+export const featuredTools = featuredHrefs.flatMap(href => { const tool = byHref.get(href); return tool ? [tool] : []; });
+export function findFeaturedTool(href: string) { return byHref.get(href); }
 
 export function findHomeTools(query: string) {
   const term = query.trim().toLowerCase();

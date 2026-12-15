@@ -19,8 +19,8 @@ const conversions = {
   Images: [['Images to PDF','PDF',pdf('images'),'Combine your photos in page order.'],['Scan to PDF','PDF',pdf('scan'),'Make a document from page photos.'],
     ['Photos to PowerPoint','PPTX','/utilities/photos-to-powerpoint','Put each PNG or JPEG on its own slide.']],
   Markdown: [['Markdown to Word','DOCX','/utilities/markdown-to-docx','Make editable headings, paragraphs and simple lists.'],
-    ['Markdown to PowerPoint','PPTX','/utilities/markdown-to-powerpoint','Turn level-two headings into editable slides.']],
-  CSV: [['CSV to Excel','XLSX','/utilities/csv-to-xlsx-text','Keep codes and leading zeros as text.']],
+    ['Markdown to PDF','PDF',pdf('markdown'),'Turn headings and lists into a clean PDF.']],
+  CSV: [['CSV to Markdown table','MD','/utilities/csv-to-markdown-table','Turn rows into a Markdown table.']],
   PowerPoint: [['Slide layout to PDF','PDF','/utilities/pptx-visual-to-pdf','Render supported slides locally.'],['Slide text to PDF', 'PDF', '/utilities/pptx-text-to-pdf', 'Convert slide text into a PDF.'],
     ['Export with slide layout', 'Guide', '/guides/powerpoint-to-pdf', 'Keep your slide layout when exporting.']],
 };

@@ -2,24 +2,26 @@
 import {useEffect, useRef, type MouseEvent} from 'react';
 import {ArrowRight, ChevronRight, Copy, FilePenLine, Minimize2, Scissors, ShieldCheck, Sparkles, X, Zap} from 'lucide-react';
 import {handoffForPath} from '@/lib/file-handoff';
-import {featuredTools, type HomeTool} from '@/lib/home-catalog';
+import {findFeaturedTool, type HomeTool} from '@/lib/home-catalog';
 import Image from './browser-image';
 import Link from './browser-link';
 import './home-spotlight.css';
 
-const featured = (href: string) => featuredTools.find(tool => tool.href === href)!;
-const highlights = [
-  {tool: featured('/read'), art: 'reader', title: 'PDF Reader', action: 'Open reader',
+type Highlight = {tool: HomeTool; art: string; title: string; action: string; description: string; detail: string};
+// A featured page that leaves the catalogue drops its card; it must not fail the module.
+const highlights: Highlight[] = [
+  {href: '/read', art: 'reader', title: 'PDF Reader', action: 'Open reader',
     description: 'Read, search and highlight PDFs.', detail: 'Save your reading position.'},
-  {tool: featured('/convert'), art: 'converter', title: 'Universal Converter', action: 'Start converting',
+  {href: '/convert', art: 'converter', title: 'Universal Converter', action: 'Start converting',
     description: 'Convert documents, images and more.', detail: 'Work right on your device.'},
-];
-const shortcuts = [
-  {tool: featured('/tools/edit-pdf-text'), icon: FilePenLine, name: 'Edit PDF', note: 'Edit existing text'},
-  {tool: featured('/tools/merge-pdf'), icon: Copy, name: 'Merge PDF', note: 'Combine files'},
-  {tool: featured('/tools/compress-pdf'), icon: Minimize2, name: 'Compress PDF', note: 'Reduce file size'},
-  {tool: featured('/tools/split-pdf'), icon: Scissors, name: 'Split PDF', note: 'Separate pages'},
-];
+].flatMap(({href, ...card}) => { const tool = findFeaturedTool(href); return tool ? [{...card, tool}] : []; });
+type Shortcut = {tool: HomeTool; icon: typeof FilePenLine; name: string; note: string};
+const shortcuts: Shortcut[] = [
+  {href: '/tools/edit-pdf-text', icon: FilePenLine, name: 'Edit PDF', note: 'Edit existing text'},
+  {href: '/tools/merge-pdf', icon: Copy, name: 'Merge PDF', note: 'Combine files'},
+  {href: '/tools/compress-pdf', icon: Minimize2, name: 'Compress PDF', note: 'Reduce file size'},
+  {href: '/tools/split-pdf', icon: Scissors, name: 'Split PDF', note: 'Separate pages'},
+].flatMap(({href, ...shortcut}) => { const tool = findFeaturedTool(href); return tool ? [{...shortcut, tool}] : []; });
 type Props = {
   follow: (event: MouseEvent<HTMLAnchorElement>, tool: HomeTool) => void;
   explore: () => void;

@@ -5,7 +5,7 @@ import {utilityWorkedGuides} from '@/lib/utility-worked-guides';
 import {seoPages} from '@/lib/seo-tools';
 import {everydayTools,getEverydayTool,runEverydayTool,type Utility} from '@/lib/everyday-tools';
 import {fileTools,getFileTool,type FileUtility} from '@/lib/file-tools';
-import {isRetiredPath} from '@/lib/retired-catalogue';
+import {isRetiredToolPath} from '@/lib/retired-tool-paths';
 
 type UtilityRow=Utility|FileUtility;
 type Card={href:string;title:string;description:string};
@@ -69,7 +69,7 @@ function pickRelated(tool:UtilityRow):UtilityRow[]{
   .map(entry=>({entry,score:score(entry.slug)}))
   .sort((a,b)=>b.score-a.score).map(row=>row.entry);
  const seen=new Set([tool.slug]);
- return [...candidates,...byRelevance].filter(t=>{if(seen.has(t.slug))return false;if(isRetiredPath('/utilities/'+t.slug))return false;seen.add(t.slug);return true;}).slice(0,3);
+ return [...candidates,...byRelevance].filter(t=>{if(seen.has(t.slug))return false;if(isRetiredToolPath('/utilities/'+t.slug))return false;seen.add(t.slug);return true;}).slice(0,3);
 }
 function CardGroup({items}:{items:Card[]}){
  return <ul className="utility-link-grid">{items.map(t=><li key={t.href}><Link className="utility-link-card" href={t.href}>
