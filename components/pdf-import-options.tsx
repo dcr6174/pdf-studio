@@ -68,7 +68,6 @@ export function PdfImportOptions({browse,onPDF,disabled=false,compact=false}:Pro
       }catch{setCloudError({message:'That file could not be handed to '+route.label+'. Choose it again on that page.',cloud:null});}
       return;
     }
-    setCloudError({message:file.name+' is '+route.label+', and there is no tool on this site for it yet. Nothing was uploaded.',cloud:null});
   }
   async function pickCloud(kind:Cloud,open:()=>Promise<File>,ready:()=>boolean,prepare:()=>void){
     if(disabled||cloudBusy||source)return;
