@@ -30,13 +30,14 @@ export default async function EverydayGuide({params}:{params:Promise<{slug:strin
  const retiredTarget=catalogueCutEnabled?retiredRedirects['/utilities/'+tool.slug]:undefined;
  const survivorSlug=retiredTarget?.split('/').pop();
  const survivor=survivorSlug?(getEverydayTool(survivorSlug)??getFileTool(survivorSlug)):undefined;
+ const survivorLabel=survivor?survivor.title:(survivorSlug?survivorSlug.split('-').map(word=>word==='pdf'?'PDF':word[0].toUpperCase()+word.slice(1)).join(' '):'the page that replaced it');
  return <SiteFrame><main className="design-guide-page worked-guide">
   <Link className="guide-trail" href="/utilities"><ArrowLeft size={16} aria-hidden="true"/> All utilities</Link>
   <article className="utility-guide">
   <header className="lesson-head"><StudioGlyph id={tool.slug} category="utilities" size={46}/>
   <p className="design-guide-kicker">Worked example</p><h1>{g.title}</h1>
   <p>{tool.description}</p>
-  {retiredTarget?<Link className="lesson-start" href={retiredTarget}>This check now runs inside {survivor?survivor.title:'the page that replaced it'}. Open it <ArrowRight aria-hidden="true" size={17}/></Link>:isRetiredToolPath('/utilities/'+tool.slug)?<p className="lesson-start">This tool has been retired.</p>:<Link className="lesson-start" href={'/utilities/'+tool.slug}>Open {tool.title} <ArrowRight aria-hidden="true" size={17}/></Link>}</header>
+  {retiredTarget?<Link className="lesson-start" href={retiredTarget}>This check now runs inside {survivorLabel}. Open it <ArrowRight aria-hidden="true" size={17}/></Link>:isRetiredToolPath('/utilities/'+tool.slug)?<p className="lesson-start">This tool has been retired.</p>:<Link className="lesson-start" href={'/utilities/'+tool.slug}>Open {tool.title} <ArrowRight aria-hidden="true" size={17}/></Link>}</header>
   <section className="lesson-body">
   <h2>{setupTitle??('input2' in g?'Save the first CSV file':('minimum' in g||'offset' in g)?'Save this sample as an SRT file':'sampleAsset' in g?'Get the sample file':'Enter these values')}</h2>{setupTitle?<p>{g.input}</p>:<GuideSample label="Sample input" text={g.input}/>}
   {'sampleAsset' in g&&typeof g.sampleAsset==='string'&&<p><a className="design-guide-link" href={g.sampleAsset} download>{'sampleLabel' in g&&typeof g.sampleLabel==='string'?g.sampleLabel:'Download sample'}</a></p>}
