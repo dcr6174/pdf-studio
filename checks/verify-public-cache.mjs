@@ -1,3 +1,4 @@
+import {sitemapPath} from './sitemap-path.mjs';
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 import ts from 'typescript';
@@ -12,7 +13,7 @@ const policy=moduleUrl('lib/public-page-cache.ts');
 const {cacheablePublicRequest:allowed,publicPageCache}=await import(policy);
 const {edgeCachedHtml}=await import(moduleUrl('lib/public-edge-cache.ts',{'./public-page-cache':policy}));
 const request=(path,headers={},method='GET')=>new Request(new URL(path,'https://pdf-studio.in'),{headers,method});
-const urls=Array.from(readFileSync('dist/client/sitemap.xml','utf8').matchAll(/<loc>(.*?)<\/loc>/g),m=>m[1]);
+const urls=Array.from(readFileSync(sitemapPath(),'utf8').matchAll(/<loc>(.*?)<\/loc>/g),m=>m[1]);
 assert(urls.length);
 for(const url of urls)for(const accept of ['text/html','*/*'])assert(allowed(request(url,{accept})),url);
 for(const path of ['/','/media','/archives/zip','/business/rent-receipt/guides/example','/planning/guides/example','/utilities/json-formatter','/guides/merge-pdf','/sitemap'])assert(allowed(request(path)),path);

@@ -1,3 +1,4 @@
+import {sitemapPath} from './sitemap-path.mjs';
 import fs from 'node:fs';
 import assert from 'node:assert/strict';
 import ts from 'typescript';
@@ -7,7 +8,7 @@ const {imageTools}=await import(moduleURL(fs.readFileSync('lib/image-tools.ts','
 const slugs=new Set(imageGuides.map(g=>g.slug)),toolSlugs=new Set(imageTools.map(t=>t.slug));
 assert.equal(slugs.size,imageGuides.length,'Guide URLs must be unique');
 assert.equal(new Set(imageGuides.map(g=>g.title)).size,imageGuides.length,'Titles must be distinct');
-const xml=fs.readFileSync('dist/client/sitemap.xml','utf8'),urls=[...xml.matchAll(/<loc>([^<]+)<\/loc>/g)].map(m=>m[1]);
+const xml=fs.readFileSync(sitemapPath(),'utf8'),urls=[...xml.matchAll(/<loc>([^<]+)<\/loc>/g)].map(m=>m[1]);
 assert.equal(new Set(urls).size,urls.length,'Sitemap URLs must be unique');
 assert(urls.includes('https://pdf-studio.in/lab/guides'),'Guide directory must be indexed');
 for(const tool of imageTools){const g=imageGuides.find(g=>g.slug===tool.slug);assert(g,`Missing dedicated guide: ${tool.slug}`);assert.equal(g.kind,'Tool guide');assert(g.tools.includes(tool.slug));}

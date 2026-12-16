@@ -1,3 +1,4 @@
+import {sitemapPath} from './sitemap-path.mjs';
 import {verifyEditions} from './verify-guide-editions.mjs';
 import assert from 'node:assert/strict';
 import {readFile} from 'node:fs/promises';
@@ -84,7 +85,7 @@ try{
   assert(page.titles.some(t=>/not found/i.test(t)),'error-specific title: '+path);
  }
 
- const sitemap=await readFile('dist/client/sitemap.xml','utf8');
+ const sitemap=await readFile(sitemapPath(),'utf8');
  const urls=[...sitemap.matchAll(/<loc>([^<]+)<\/loc>/g)].map(m=>decode(m[1]));
  await verifyEditions(worker,urls,origin,parse,attrs);
  const rows=[],incoming=new Set();

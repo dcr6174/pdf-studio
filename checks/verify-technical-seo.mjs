@@ -1,3 +1,4 @@
+import {sitemapPath} from './sitemap-path.mjs';
 import {socialCard} from '../lib/social-card.ts';
 import assert from 'node:assert/strict';
 import {readFile} from 'node:fs/promises';
@@ -123,7 +124,7 @@ const homeHeading=explorer.match(/<h1\b[^>]*>([^]*?)<\/h1>/)?.[1].replace(/<[^>]
 assert.equal(homeHeading,'Make more of your files.','homepage keeps its visible cross-category heading');
 assert.equal((explorer.match(/<h1/g)||[]).length,1,'no duplicate h1 in the homepage explorer');
 
-const sitemap=await readFile('dist/client/sitemap.xml','utf8');
+const sitemap=await readFile(sitemapPath(),'utf8');
 const locations=[...sitemap.matchAll(/<loc>([^<]+)<\/loc>/g)].map(m=>m[1]);
 assert.equal(new Set(locations).size,locations.length);
 for(const url of locations){
