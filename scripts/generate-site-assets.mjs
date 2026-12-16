@@ -536,8 +536,9 @@ pages.push(...folderExamples.map(g=>({path:'/utilities/'+folderInspector.slug+'/
 const {qrScanner,qrScannerGuides}=await import(asModule(await readFile(new URL('lib/qr-scanner.ts',root),'utf8')));
 const {qrGenerator,qrGeneratorGuides}=await import(asModule(await readFile(new URL('lib/qr-generator-info.ts',root),'utf8')));
 const {qrChecker,qrCheckerGuides}=await import(asModule(await readFile(new URL('lib/qr-checker-info.ts',root),'utf8')));
+const {bulkQr,bulkQrGuides}=await import(asModule(await readFile(new URL('lib/bulk-qr-info.ts',root),'utf8')));
 const {qrLabelSheet,qrLabelSheetGuides}=await import(asModule(await readFile(new URL('lib/qr-label-sheet-info.ts',root),'utf8')));
-pages.push(...[qrScanner,qrGenerator,qrChecker].map(t=>({path:'/utilities/'+t.slug,content:JSON.stringify(t)})));
+pages.push(...[qrScanner,qrGenerator,qrChecker,bulkQr].map(t=>({path:'/utilities/'+t.slug,content:JSON.stringify(t)})));
 const {csvFieldCompare,csvFieldGuides,zipManifestCompare,zipManifestGuides}=await import(asModule(await readFile(new URL('lib/local-comparisons-info.ts',root),'utf8')));
 for(const [tool,guides] of [[csvFieldCompare,csvFieldGuides],[zipManifestCompare,zipManifestGuides]]){
  const base='/utilities/'+tool.slug;
@@ -592,7 +593,7 @@ pages.push({path:'/utilities/'+linearBarcodeTool.slug,content:JSON.stringify(lin
 pages.push(...barcodeGuides.map(guide=>({path:'/utilities/barcode-generator/guides/'+guide.slug,content:JSON.stringify(guide)+barcodeGuideSource})));
 const qrLabelSource=await Promise.all(['components/qr-label-sheet-workspace.tsx','lib/qr-label-sheet.ts','app/utilities/qr-label-sheet/page.tsx','app/utilities/qr-label-sheet/sheet.css'].map(file=>readFile(new URL(file,root),'utf8')));
 pages.push({path:'/utilities/'+qrLabelSheet.slug,content:JSON.stringify(qrLabelSheet)+qrLabelSource.join('')});
-pages.push(...[...qrScannerGuides,...qrGeneratorGuides,...qrCheckerGuides,...qrLabelSheetGuides].map(g=>({path:'/utilities/qr-guides/'+g.slug,content:JSON.stringify(g)})));
+pages.push(...[...qrScannerGuides,...qrGeneratorGuides,...qrCheckerGuides,...bulkQrGuides,...qrLabelSheetGuides].map(g=>({path:'/utilities/qr-guides/'+g.slug,content:JSON.stringify(g)})));
 const audioSource=await readFile(new URL('lib/audio-tools.ts',root),'utf8');
 const {audioTools}=await import(asModule(audioSource));
 const videoSource=await readFile(new URL('lib/video-tools.ts',root),'utf8');

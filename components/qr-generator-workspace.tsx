@@ -54,6 +54,7 @@ export function QrGeneratorWorkspace(){
    </section>
   </div>
   <section aria-label="QR generator guides"><h2>Worked guides</h2>{qrGeneratorGuides.map(g=><UtilityExample key={g.slug} guide={g}/>)}<p><Link className="audio-back" href="/utilities/qr-code-checker">Check a code before you share it</Link></p>
+   <p><Link className="audio-back" href="/utilities/bulk-qr-codes">Make a code for every line in a list</Link></p>
    <p><Link className="audio-back" href="/utilities/qr-scanner">Read a QR code instead</Link></p></section>
  </main>;
 }
