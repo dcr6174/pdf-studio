@@ -73,7 +73,7 @@ export function QrCheckerWorkspace() {
     <header className="audio-heading"><div><p className="audio-eyebrow">PDF STUDIO / UTILITIES</p><StudioGlyph id={qrChecker.slug} category="utilities" size={46}/><h1>{qrChecker.title}</h1><p>{qrChecker.description}</p></div><span className="audio-local"><LockKeyhole size={16} aria-hidden="true"/> On your device</span></header>
     <div className="audio-grid">
       <section className="audio-panel" aria-labelledby="qrchk-input"><h2 id="qrchk-input">1. Give the checker the payload</h2>
-        <label>Text or address the code shows<textarea value={text} maxLength={4000} spellCheck={false} onChange={event => read(event.target.value, '')} placeholder="https://example.com/page"/></label>
+        <div className="audio-fields"><label>Text or address the code shows<textarea value={text} maxLength={4000} spellCheck={false} onChange={event => read(event.target.value, '')} placeholder="https://example.com/page"/></label></div>
         <div className="audio-actions">
           <button type="button" onClick={() => fileInput.current?.click()} disabled={busy}><UploadCloud size={16} aria-hidden="true"/> {busy ? 'Reading the image…' : 'Read a QR image instead'}</button>
           {text && <button type="button" onClick={() => { setText(''); setInspection(null); setSource(''); setError(''); }}>Clear</button>}
