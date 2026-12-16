@@ -32,6 +32,8 @@ export function PdfImportOptions({browse,onPDF,onFile,disabled=false,compact=fal
   const [cloudBusy,setCloudBusy]=useState<Cloud|null>(null);
   const [cloudError,setCloudError]=useState<{message:string;cloud:Cloud|null}|null>(null);
   const [note,setNote]=useState('');
+  const [cloudSdkReady,setCloudSdkReady]=useState(false);
+  const cloudReadyTimer=useRef<number|undefined>(undefined);
   const link=useRef<HTMLInputElement>(null);
   const trigger=useRef<HTMLButtonElement|null>(null);
   const id=useId();
@@ -44,6 +46,7 @@ export function PdfImportOptions({browse,onPDF,onFile,disabled=false,compact=fal
     active.current?.terminate();
     active.current=null;
     window.clearTimeout(timeout.current);
+    window.clearInterval(cloudReadyTimer.current);
   }
   useEffect(()=>stop,[]);
   useEffect(()=>{
@@ -67,6 +70,7 @@ export function PdfImportOptions({browse,onPDF,onFile,disabled=false,compact=fal
   function close(){
     stop();
     setSource(null);
+    setCloudSdkReady(false);
     setError('');
     setLoading(false);
   }
@@ -91,15 +95,32 @@ export function PdfImportOptions({browse,onPDF,onFile,disabled=false,compact=fal
       return;
     }
   }
-  async function pickCloud(kind:Cloud,open:()=>Promise<File>,ready:()=>boolean,prepare:()=>void){
-    if(disabled||cloudBusy||source)return;
+  /** The dialog is only shown when a cloud SDK was not loaded yet. Watch for it
+   * arriving while the dialog is open, so the dialog can offer the Chooser itself
+   * from a fresh click instead of leaving the device picker as the only route. */
+  function watchCloudReady(kind:Cloud){
+    const ready=kind==='dropbox'?dropboxChooserReady:googlePickerReady;
+    window.clearInterval(cloudReadyTimer.current);
+    setCloudSdkReady(ready());
+    if(ready())return;
+    cloudReadyTimer.current=window.setInterval(()=>{
+      if(ready()){window.clearInterval(cloudReadyTimer.current);setCloudSdkReady(true);}
+    },250);
+  }
+  async function pickCloud(kind:Cloud,open:()=>Promise<File>,ready:()=>boolean,prepare:()=>void,fromDialog=false){
+    if(disabled||cloudBusy)return;
+    if(source&&!fromDialog)return;
     setCloudError(null);
     setNote('');
     if(!ready()){
       prepare();
       setSource(kind);
+      watchCloudReady(kind);
       return;
     }
+    // Opened from the dialog: close it first so the Chooser window is all the
+    // visitor sees, and because this click is the gesture that opens it.
+    if(fromDialog)setSource(null);
     setCloudBusy(kind);
     try{
       const file=await open();
@@ -117,10 +138,10 @@ export function PdfImportOptions({browse,onPDF,onFile,disabled=false,compact=fal
     if(kind==='dropbox')preloadDropbox();
     else if(kind==='drive')preloadGooglePicker();
   }
-  function openCloud(kind:Cloud){
+  function openCloud(kind:Cloud,fromDialog=false){
     return kind==='dropbox'
-      ? pickCloud('dropbox',chooseFromDropbox,dropboxChooserReady,preloadDropbox)
-      : pickCloud('drive',chooseFromGoogleDrive,googlePickerReady,preloadGooglePicker);
+      ? pickCloud('dropbox',chooseFromDropbox,dropboxChooserReady,preloadDropbox,fromDialog)
+      : pickCloud('drive',chooseFromGoogleDrive,googlePickerReady,preloadGooglePicker,fromDialog);
   }
   function start(event:FormEvent) {
     event.preventDefault();
@@ -166,8 +187,16 @@ export function PdfImportOptions({browse,onPDF,onFile,disabled=false,compact=fal
          onCloseAutoFocus={e=>{e.preventDefault();trigger.current?.focus({preventScroll:true});}}>
         <DialogTitle className="pdf-import-title"><SourceIcon source={source}/>{cloud?'Open from '+cloud.name:'Open a link'}</DialogTitle>
         {cloud ? <>
-          <DialogDescription>Choose <strong>Browse files</strong>, then select {cloud.name} in your device’s file picker. This works with connected folders.</DialogDescription>
-          <button type="button" className="pdf-import-primary" onClick={()=>{close();browse();}}><FolderOpen size={19}/>Browse files</button>
+          <DialogDescription>{cloudSdkReady
+            ? <>{cloud.name} is ready. <strong>Open {cloud.name}</strong> picks a file there, and <strong>Browse files</strong> picks one from this device.</>
+            : <>Still getting {cloud.name} ready. <strong>Browse files</strong> works now, and the picker inside {cloud.name} appears in a moment.</>}</DialogDescription>
+          {cloudSdkReady ? <>
+            <button type="button" className="pdf-import-primary" onClick={()=>void openCloud(source as Cloud,true)}><SourceIcon source={source}/>Open {cloud.name}</button>
+            <button type="button" className="pdf-import-cancel" onClick={()=>{close();browse();}}><FolderOpen size={19}/>Browse files</button>
+          </> : <>
+            <button type="button" className="pdf-import-primary" onClick={()=>{close();browse();}}><FolderOpen size={19}/>Browse files</button>
+            <p className="pdf-import-status" role="status">Preparing {cloud.name}…</p>
+          </>}
           <p>Can’t see {cloud.name}? <a href={cloud.href} target="_blank" rel="noreferrer noopener">Open {cloud.name} <ArrowUpRight size={15}/></a> and download your file. Then choose it from Downloads.</p>
         </> : <>
           <DialogDescription>Paste a link to a file. Your browser downloads it directly from its host, and if that host blocks browser access pdf-studio.in streams it through once. Nothing is stored, up to 50 MB.</DialogDescription>
