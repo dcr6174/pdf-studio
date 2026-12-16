@@ -104,7 +104,7 @@ export function ImageWorkspace({
         <Link href="/lab/image-studio" aria-label="Back to image tools" className="iw-back">
           <ArrowLeft size={18} aria-hidden="true"/><span>Image tools</span>
         </Link>
-        <ImageToolPicker title={title} />
+        <ImageToolPicker title={title} headingLevel={chrome ? 1 : 2} />
         <div className="iw-header-actions">
           <span className="iw-local">
             <i />
