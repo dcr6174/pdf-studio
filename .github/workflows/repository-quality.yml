@@ -39,6 +39,9 @@ jobs:
           sudo apt-get update
           sudo apt-get install -y poppler-utils ffmpeg
           python3 -m pip install Pillow
+      - name: Site search lists every utility page
+        if: ${{ !cancelled() && steps.install.outcome == 'success' }}
+        run: node --experimental-strip-types checks/verify-utility-search.mjs
       - name: Reproducible guide examples and overlap inventory
         if: ${{ !cancelled() && steps.install.outcome == 'success' }}
         run: npm run verify:guide-examples
