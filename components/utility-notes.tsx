@@ -1,7 +1,7 @@
 import {StudioGlyph} from './studio-glyph';
 import {ArrowUpRight,ChevronDown,BookOpen} from 'lucide-react';
 import Link from '@/components/browser-link';
-import {isUtilityPage} from '@/lib/utility-groups';
+import {utilityHref} from '@/lib/utility-groups';
 import {seoPages} from '@/lib/seo-tools';
 import {everydayTools,getEverydayTool,runEverydayTool,type Utility} from '@/lib/everyday-tools';
 import {fileTools,getFileTool,type FileUtility} from '@/lib/file-tools';
@@ -10,7 +10,9 @@ import {isLiveUtilityPath} from '@/lib/utility-link-policy';
 type UtilityRow=Utility|FileUtility;
 type Card={href:string;title:string;description:string};
 const clip=(text:string,limit:number)=>text.length>limit?text.slice(0,limit).trimEnd()+'…':text;
-const card=(t:UtilityRow):Card=>({href:'/utilities/'+t.slug,title:t.title,description:t.description});
+// A consolidated page owns several former addresses; utilityHref sends the card to
+// the page that now runs this one, at the mode anchor that opens it.
+const card=(t:UtilityRow):Card=>({href:utilityHref('/utilities/'+t.slug),title:t.title,description:t.description});
 const pdfCard=(slug:string):Card[]=>{const t=seoPages.find(p=>p.slug===slug);return t?[{href:'/tools/'+t.slug,title:t.title,description:t.heading}]:[];};
 // Reuse catalogue indexes across requests and score each candidate once.
 const byCategory=new Map<string,UtilityRow[]>();
@@ -62,8 +64,8 @@ function pickRelated(tool:UtilityRow):UtilityRow[]{
  const byRelevance=category.filter(t=>!scoped||('printFields' in t&&t.printFields))
   .map(entry=>({entry,score:score(entry.slug)}))
   .sort((a,b)=>b.score-a.score).map(row=>row.entry);
- const seen=new Set([tool.slug]);
- return [...candidates,...byRelevance].filter(t=>{if(!isUtilityPage(t.slug)||seen.has(t.slug))return false;if(!isLiveUtilityPath('/utilities/'+t.slug))return false;seen.add(t.slug);return true;}).slice(0,3);
+ const seen=new Set([utilityHref('/utilities/'+tool.slug)]);
+ return [...candidates,...byRelevance].filter(t=>{const href=utilityHref('/utilities/'+t.slug);if(seen.has(href)||!isLiveUtilityPath(href))return false;seen.add(href);return true;}).slice(0,3);
 }
 function CardGroup({items}:{items:Card[]}){
  return <ul className="utility-link-grid">{items.map(t=><li key={t.href}><Link className="utility-link-card" href={t.href}>

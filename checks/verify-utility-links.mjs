@@ -21,8 +21,9 @@ await walk(root);
 const broken=new Map();
 for(const file of files){
   const html=await readFile(file,'utf8');
-  for(const match of html.matchAll(/href="(\/utilities\/[^"#?]*)"/g)){
-    const href=match[1].replace(/\/+$/,'');
+  for(const match of html.matchAll(/href="(\/utilities\/[^"?]*)/g)){
+    // A consolidated page links to a mode anchor: check the path, ignore the fragment.
+    const href=match[1].split('#')[0].replace(/\/+$/,'');
     if(live.has(href))continue;
     if(!broken.has(href))broken.set(href,file);
   }
