@@ -481,6 +481,7 @@ export const utilityExamples: Readonly<Record<string, readonly string[]>> = {
     'guides/preserve-three-figures-when-rounding-crosses-a-power-of-ten',
     'guides/round-a-negative-measurement-at-an-even-tie',
   ],
+  '/utilities/qr-code-checker': ['qr-guides/check-a-qr-code-before-you-trust-it', 'qr-guides/spot-a-lookalike-link-in-a-qr-code'],
   '/utilities/qr-generator': ['qr-guides/print-a-qr-code-for-an-event-link', 'qr-guides/make-a-guest-wifi-qr-code'],
   '/utilities/qr-label-sheet': ['qr-guides/print-asset-qr-labels', 'qr-guides/print-repeat-qr-table-cards'],
   '/utilities/qr-scanner': ['qr-guides/read-a-qr-code-from-a-screenshot', 'qr-guides/check-a-printed-qr-code-with-your-camera'],

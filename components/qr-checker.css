@@ -1,0 +1,8 @@
+.qrchk-page{max-width:1100px;margin:0 auto;padding:1.5rem 1rem 3rem}
+.qrchk-verdict{display:flex;gap:.5rem;align-items:center;font-weight:600;margin:.25rem 0 .5rem}
+.qrchk-verdict[data-level="problem"]{color:#b42318}
+.qrchk-verdict[data-level="ok"]{color:#067647}
+.qrchk-kind{margin:0 0 .75rem;font-size:.9rem;opacity:.75}
+.qrchk-findings{margin:0 0 .75rem;padding-left:1.1rem;display:grid;gap:.5rem}
+.qrchk-findings li[data-level="problem"]::marker{color:#b42318}
+.qrchk-findings li[data-level="note"]::marker{color:#b54708}

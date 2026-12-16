@@ -39,6 +39,9 @@ jobs:
           sudo apt-get update
           sudo apt-get install -y poppler-utils ffmpeg
           python3 -m pip install Pillow
+      - name: QR code checker payload rules
+        if: ${{ !cancelled() && steps.install.outcome == 'success' }}
+        run: node --experimental-strip-types checks/verify-qr-checker.mjs
       - name: Site search lists every utility page
         if: ${{ !cancelled() && steps.install.outcome == 'success' }}
         run: node --experimental-strip-types checks/verify-utility-search.mjs

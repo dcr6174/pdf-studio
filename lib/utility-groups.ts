@@ -691,6 +691,7 @@ export const utilityGroups: Readonly<Record<string, readonly string[]>> = {
     'boolean-truth-table',
     'significant-figures-rounding',
   ],
+  'qr-code-checker': [],
   'qr-generator': [],
   'qr-label-sheet': [],
   'qr-scanner': [],
