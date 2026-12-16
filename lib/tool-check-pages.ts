@@ -358,18 +358,7 @@ export const toolCheckPages:Record<string,CheckPageCopy>={
    ['Why do only some checks report?','The stored-property checks read PCM16 WAV samples. An MP3 or a float WAV still gets the format report.'],
    ['Is this LUFS or true peak?','No. Peak and RMS are sample measurements, not broadcast loudness standards.']
   ]
- }
-};
-
-/** The card copy each check workspace needs: what it accepts and what the dropzone says. */
-export const checkWorkspaceProps:Record<string,{accept:string;dropTitle:string;dropNote:string;action?:string;mode?:'file'|'text'}>={
- 'word-file-check':{accept:'.docx',dropTitle:'Choose your Word document',dropNote:'DOCX · Stays on your device'},
- 'excel-file-check':{accept:'.xlsx',dropTitle:'Choose your workbook',dropNote:'XLSX · Stays on your device'},
- 'powerpoint-file-check':{accept:'.pptx',dropTitle:'Choose your presentation',dropNote:'PPTX · Stays on your device'},
- 'csv-inspector':{accept:'.csv,.txt,text/csv,text/plain',dropTitle:'Choose your CSV',dropNote:'UTF-8 CSV · Up to 180,000 characters · Stays on your device',mode:'text'},
- 'json-file-check':{accept:'.json,.jsonl,.ndjson,.txt,application/json,application/x-ndjson,text/plain',dropTitle:'Choose your JSON file',dropNote:'JSON or JSON Lines · Stays on your device'},
- 'image-file-check':{accept:'.png,.jpg,.jpeg,image/png,image/jpeg',dropTitle:'Choose your image',dropNote:'PNG or JPEG · Stays on your device'},
- 'srt-file-check':{accept:'.srt',dropTitle:'Choose your subtitles',dropNote:'SRT · Stays on your device'}
+ },
  'thumb-impression-resize':{
   slug:'thumb-impression-resize',
   title:'Thumb Impression Resize',
@@ -490,4 +479,15 @@ export const checkWorkspaceProps:Record<string,{accept:string;dropTitle:string;d
    ['Is the PDF uploaded?','No. It is compressed in this browser tab.']
   ]
  }
+};
+
+/** The card copy each check workspace needs: what it accepts and what the dropzone says. */
+export const checkWorkspaceProps:Record<string,{accept:string;dropTitle:string;dropNote:string;action?:string;mode?:'file'|'text'}>={
+ 'word-file-check':{accept:'.docx',dropTitle:'Choose your Word document',dropNote:'DOCX · Stays on your device'},
+ 'excel-file-check':{accept:'.xlsx',dropTitle:'Choose your workbook',dropNote:'XLSX · Stays on your device'},
+ 'powerpoint-file-check':{accept:'.pptx',dropTitle:'Choose your presentation',dropNote:'PPTX · Stays on your device'},
+ 'csv-inspector':{accept:'.csv,.txt,text/csv,text/plain',dropTitle:'Choose your CSV',dropNote:'UTF-8 CSV · Up to 180,000 characters · Stays on your device',mode:'text'},
+ 'json-file-check':{accept:'.json,.jsonl,.ndjson,.txt,application/json,application/x-ndjson,text/plain',dropTitle:'Choose your JSON file',dropNote:'JSON or JSON Lines · Stays on your device'},
+ 'image-file-check':{accept:'.png,.jpg,.jpeg,image/png,image/jpeg',dropTitle:'Choose your image',dropNote:'PNG or JPEG · Stays on your device'},
+ 'srt-file-check':{accept:'.srt',dropTitle:'Choose your subtitles',dropNote:'SRT · Stays on your device'}
 };
