@@ -67,7 +67,7 @@ export const pdfEntries: HomeTool[] = tools.map(tool => ({
 }));
 const categoryTools = [
   ...workshopTools.map(t=>entry(t,'utilities','/utilities/')),
-  entry({slug:'convert',title:'Universal Converter',description:'Choose formats or drop files. Convert documents, HEIC photos and spreadsheets. Trim audio, resize videos and export MP3 or MP4 locally.'}, 'utilities', '/'),
+  entry({slug:'convert',title:'Universal Converter',description:'Choose formats or drop files. Convert documents, HEIC photos and spreadsheets. Trim audio, resize videos and export MP3 or MP4 locally.'}, 'pdf', '/'),
   entry({slug:'read',title:'PDF Studio Reader',description:'Read PDF, EPUB, DOCX, TXT, comics and more with auto-scroll, themes, OCR and notes.'}, 'pdf', '/'),
   entry({
     slug: 'pdf-reading-order-review',
