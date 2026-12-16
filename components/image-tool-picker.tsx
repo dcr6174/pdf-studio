@@ -23,7 +23,7 @@ const icons = {
   Optimize: Minimize2,
 };
 /** Navigation only: selecting a tool opens its existing route with a fresh workspace. */
-export function ImageToolPicker({ title }: { title: string }) {
+export function ImageToolPicker({ title, headingLevel = 1 }: { title: string; headingLevel?: 1 | 2 }) {
   const [open, setOpen] = useState(false),
     [query, setQuery] = useState("");
   const dialog = useRef<HTMLDialogElement>(null),
@@ -38,7 +38,9 @@ export function ImageToolPicker({ title }: { title: string }) {
     Icon = icons[current?.category ?? "Edit"];
   return (
     <div className="iw-picker">
-      <h1 className="iw-sr-only">{title}</h1>
+      {headingLevel === 1
+        ? <h1 className="iw-sr-only">{title}</h1>
+        : <h2 className="iw-sr-only">{title}</h2>}
       <button
         ref={trigger}
         className="iw-picker-trigger"
