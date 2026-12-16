@@ -73,12 +73,8 @@ function scoreText(title:string,note:string,query:string){
    question-style ones. */
 const questionWord=/^(how|what|why|which|when|where|who|can|should|is|are|do|does|will)\b/;
 /* Standalone tool pages that are not workspace tools: they have their own page, no id to open. */
-const standalonePages=[{id:'page-image-compressor',href:'/tools/image-compressor',name:'Image Compressor',note:'Compress a batch by quality, with the real output sizes.'},{id:'page-image-resizer',href:'/tools/image-resizer',name:'Image Resizer',note:'Resize by pixels with fit, fill or stretch.'},{id:'page-passport-photo',href:'/tools/passport-photo',name:'Passport Photo Layout',note:'Crop to a millimetre size and print a photo sheet.'},{id:'page-signature-cleaner',href:'/tools/signature-cleaner',name:'Signature Cleaner',note:'Crop blank paper and clean a dark signature scan.'},{id:'page-heic-to-jpg',href:'/heic-to-jpg',name:'HEIC to JPG',note:'Turn iPhone HEIC and HEIF photos into JPG files that open anywhere.'},{id:'page-heic-to-pdf',href:'/heic-to-pdf',name:'HEIC to PDF',note:'iPhone HEIC photos into one PDF, on A4, Letter or their own size.'},{id:'page-pdf-inspector',href:'/tools/pdf-inspector',name:'PDF Inspector',note:'Inspect a PDF structure, fonts, images and metadata.'}];
+const standalonePages=[{id:'page-heic-to-jpg',href:'/heic-to-jpg',name:'HEIC to JPG',note:'Turn iPhone HEIC and HEIF photos into JPG files that open anywhere.'},{id:'page-heic-to-pdf',href:'/heic-to-pdf',name:'HEIC to PDF',note:'iPhone HEIC photos into one PDF, on A4, Letter or their own size.'},{id:'page-pdf-inspector',href:'/tools/pdf-inspector',name:'PDF Inspector',note:'Inspect a PDF structure, fonts, images and metadata.'}];
 const standaloneKeywords:Record<string,string>={
- 'page-image-compressor':'compress image, reduce photo size, shrink jpg, make image smaller, photo compressor',
- 'page-image-resizer':'resize image, image dimensions, pixels, scale photo, change image size',
- 'page-passport-photo':'passport photo, visa photo, id photo, photo sheet, 35x45',
- 'page-signature-cleaner':'clean signature, signature scan, remove paper background from signature, signature image for form',
  'page-heic-to-jpg':'heic to jpg, heic to jpeg, iphone photo to jpg, heif to jpg, convert heic, open heic on windows, heic converter',
  'page-heic-to-pdf':'heic to pdf, iphone photo to pdf, heif to pdf, photos to pdf, scan with iphone to pdf, receipt photo pdf',
  'page-pdf-inspector':'inspect pdf, pdf structure, pdf fonts, pdf internals, what is inside a pdf'

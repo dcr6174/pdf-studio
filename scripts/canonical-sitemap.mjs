@@ -1,10 +1,6 @@
 /** Keep indexed URLs canonical; never borrow an alias's lastmod. */
 export function canonicalSitemapEntries(entries, toolAliases = {}) {
   const redirects = {
-    '/lab/image-compressor': '/tools/image-compressor',
-    '/lab/image-resizer': '/tools/image-resizer',
-    '/lab/passport-photo': '/tools/passport-photo',
-    '/lab/signature-cleaner': '/tools/signature-cleaner',
     '/lab/sketch-pdf': '/tools/sketch-over-pdf',
     '/tools/html-to-pdf': '/guides/html-to-pdf',
     '/tools/powerpoint-to-pdf': '/guides/powerpoint-to-pdf',

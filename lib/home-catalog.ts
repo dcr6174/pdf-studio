@@ -126,7 +126,7 @@ for (const tool of searchOnlyHome) if (!searchByHref.has(tool.href)) searchByHre
 export const homeTools = [...byHref.values()].filter(tool => !isRetiredToolPath(tool.href));
 const featuredHrefs = [
   '/tools/edit-pdf-text', '/tools/merge-pdf', '/tools/compress-pdf', '/convert', '/tools/pdf-to-word', '/read',
-  ...pdfEntries.filter(t=>t.pdfId==='edit').map(t=>t.href), '/tools/sign-pdf','/tools/images-to-pdf','/tools/image-resizer',
+  ...pdfEntries.filter(t=>t.pdfId==='edit').map(t=>t.href), '/tools/sign-pdf','/tools/images-to-pdf','/lab/image-resizer',
   '/tools/split-pdf','/utilities/json-formatter', '/media/video-to-gif', '/planning/weighted-grade',
 ];
 // A featured page that leaves the catalogue drops its card; it must not fail the module.
