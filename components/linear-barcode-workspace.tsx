@@ -1,5 +1,6 @@
 'use client';
 import {useState} from 'react';
+import Link from '@/components/browser-link';
 import {formats,HEIGHT,linearBarcodePng,linearBarcodeSvg,makeBarcode,MODULES,type BarcodeFormat} from '@/lib/linear-barcode';
 
 export function LinearBarcodeWorkspace(){
@@ -50,6 +51,7 @@ export function LinearBarcodeWorkspace(){
      <button type="button" disabled={busy} onClick={()=>void save('png')}>Download PNG</button></div>
    </>:<p>Enter a valid number or load a sample to see the barcode.</p>}
    <p>Use a number already assigned to your product. Test your printed artwork: a correct check digit does not certify print quality or retailer acceptance.</p>
+   <p><Link className="audio-back" href="/utilities/barcode-with-text">Add a product name under the barcode</Link></p>
   </section>
  </div>;
 }

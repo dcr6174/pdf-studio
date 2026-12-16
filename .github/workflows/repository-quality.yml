@@ -39,6 +39,9 @@ jobs:
           sudo apt-get update
           sudo apt-get install -y poppler-utils ffmpeg
           python3 -m pip install Pillow
+      - name: Barcode with caption artwork
+        if: ${{ !cancelled() && steps.install.outcome == 'success' }}
+        run: node --experimental-strip-types checks/verify-barcode-pair.mjs
       - name: Bulk QR batches and archive structure
         if: ${{ !cancelled() && steps.install.outcome == 'success' }}
         run: node --experimental-strip-types checks/verify-bulk-qr.mjs

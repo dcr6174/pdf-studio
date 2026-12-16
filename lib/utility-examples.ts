@@ -67,6 +67,7 @@ export const utilityExamples: Readonly<Record<string, readonly string[]>> = {
     'guides/check-measurements-near-a-decimal-boundary',
     'guides/separate-subzero-and-positive-reading-bands',
   ],
+  '/utilities/barcode-with-text': ['qr-guides/print-a-barcode-with-a-product-name-under-it', 'qr-guides/choose-a-width-that-still-scans'],
   '/utilities/barcode-generator': ['barcode-generator/guides/make-an-ean-13-proof', 'barcode-generator/guides/verify-a-upc-a-check-digit'],
   '/utilities/character-counter': [
     'guides/fit-a-four-item-draft-into-numbered-updates',

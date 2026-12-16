@@ -4,7 +4,8 @@
 import {formats,HEIGHT,MODULES,linearBarcodeSvg,makeBarcode,type BarcodeFormat} from './linear-barcode.ts';
 
 export const CAPTION_BAND = 18;
-export const escapeXml = (value: string) => value.replace(/[&<>"']/g, character => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&apos;'}[character] as string));
+const entities: Record<string, string> = {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&apos;'};
+export const escapeXml = (value: string) => value.replace(/[&<>"']/g, character => entities[character]);
 
 export function barcodePairSvg(format: BarcodeFormat, value: string, caption: string, widthMm = 60) {
   const barcode = makeBarcode(format, value);
@@ -28,9 +29,7 @@ export function barcodePairPng(svg: string, widthPx = 900) {
     const width = Number(viewBox[1]), height = Number(viewBox[2]);
     const scale = widthPx / width;
     const image = new Image();
-    const loaded = new Promise<void>((done, fail) => { image.onload = () => done(); image.onerror = () => fail(new Error('The artwork could not be drawn.')); });
-    image.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg);
-    void loaded.then(() => {
+    image.onload = () => {
       const canvas = document.createElement('canvas');
       canvas.width = Math.round(width * scale);
       canvas.height = Math.round(height * scale);
@@ -40,6 +39,8 @@ export function barcodePairPng(svg: string, widthPx = 900) {
       context.fillRect(0, 0, canvas.width, canvas.height);
       context.drawImage(image, 0, 0, canvas.width, canvas.height);
       canvas.toBlob(blob => { if (blob) resolve(blob); else reject(new Error('The PNG could not be created.')); }, 'image/png');
-    }, reject);
+    };
+    image.onerror = () => reject(new Error('The artwork could not be drawn.'));
+    image.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg);
   });
 }
