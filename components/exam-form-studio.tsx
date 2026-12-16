@@ -1,5 +1,5 @@
 "use client";
-import {useCallback,useRef,useState} from 'react';
+import {useRef,useState} from 'react';
 import {Upload,Download,LoaderCircle,Check,X} from 'lucide-react';
 import {compressDocument} from '@/lib/compress-document';
 
@@ -78,7 +78,7 @@ export function ExamFormStudio({mode}:{mode:ExamMode}){
  const presets=mode==='thumb-impression'?thumbPresets:mode==='signature'?signaturePresets:[];
  const preset=presets.find(item=>item.id===presetId);
 
- const run=useCallback(async(files:File[])=>{
+ const run=async(files:File[])=>{
   setError('');setBusy(true);
   try{
    const next:Row[]=[];
@@ -142,7 +142,7 @@ export function ExamFormStudio({mode}:{mode:ExamMode}){
   }finally{
    setBusy(false);
   }
- },[mode,preset,targetKb]);
+ };
 
  const label=mode==='thumb-impression'?'thumb impression':mode==='signature'?'signature':mode==='image-kb'?'image':mode==='jpg-to-pdf'?'JPG':'PDF';
 
