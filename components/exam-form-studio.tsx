@@ -154,7 +154,7 @@ export function ExamFormStudio({mode}:{mode:ExamMode}){
    <input ref={input} type="file" accept={mode==='pdf-kb'?'.pdf,application/pdf':mode==='jpg-to-pdf'?'.jpg,.jpeg,image/jpeg':'image/*'} multiple={mode!=='pdf-kb'&&mode!=='jpg-to-pdf'} hidden onChange={event=>{const files=Array.from(event.target.files??[]);if(files.length)void run(files);event.target.value='';}}/>
    <button type="button" onClick={()=>input.current?.click()} disabled={busy} style={{display:'inline-flex',alignItems:'center',gap:8,border:0,borderRadius:999,padding:'12px 22px',fontWeight:600,cursor:busy?'default':'pointer',background:'#111318',color:'#fff'}}>
     {busy?<LoaderCircle size={16} className="spin"/>:<Upload size={16}/>}
-    {busy?'Working':'Choose a '+label+' file'}
+    {busy?'Working':'Choose '+('aeiou'.includes(label[0].toLowerCase())?'an ':'a ')+label+' file'}
    </button>
    <p style={{margin:'12px 0 0',color:'#5a6070',fontSize:14}}>or drop it here. Nothing leaves this tab.</p>
   </div>
