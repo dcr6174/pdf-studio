@@ -40,8 +40,8 @@ body:has(.tool-search-panel[data-state="open"]) [data-slot="dialog-overlay"]{
 /* Same treatment for the palette: size to the visual viewport so a keyboard resizes it
    rather than moving it, and keep the field clear of the keys. */
 .tool-search-panel[data-slot="dialog-content"] {
-  top: max(12px, calc(var(--app-vv-top, 0px) + 8px)) !important;
-  max-height: min(720px, calc(var(--app-vv-h, 100dvh) - 28px)) !important;
+  top: max(88px, calc(var(--app-vv-top, 0px) + 8px)) !important;
+  max-height: min(640px, calc(var(--app-vv-h, 100dvh) - 104px)) !important;
 }
 .tool-search-input input {scroll-margin-block:16px}
 .tool-search-results {scroll-padding-block:8px 20px}
