@@ -1,6 +1,6 @@
 # Utility migration for 16 December 2026
 
-The production sitemap contained 2,466 paths. Its 1,634 paths beginning with `/utilities/` consisted of 990 tools and 644 guides. The directory itself remains at `/utilities`. This release keeps 150 utility pages and adds Deskew PDF. The image size reducer keeps its original URL. All 832 original URLs outside the migration stay in the sitemap, bringing the new total to 983.
+The production sitemap contained 2,466 paths. Its 1,634 paths beginning with `/utilities/` consisted of 990 tools and 644 guides. The directory itself remains at `/utilities`. This release keeps 150 utility pages and adds Deskew PDF. The image size reducer keeps its original URL. The migration changes no other URLs. Applied to the original inventory alone this leaves 983 entries. Count any new language variants added to main separately.
 
 ## Selection and destinations
 

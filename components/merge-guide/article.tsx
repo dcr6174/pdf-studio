@@ -15,12 +15,12 @@ import Link from '@/components/browser-link';
 import Image from '@/components/browser-image';
 import { ArticleBuddy } from '@/components/buddy-tool-story';
 import { base, cardUrl, guideUrl } from '@/lib/merge-guide/meta';
-import { languages } from '@/lib/merge-guide/routes';
+import { languages, toolLanguage, toolPath } from '@/lib/merge-guide/routes';
 import type { Edition } from '@/lib/merge-guide/publish';
 import { Contents, HeaderTools, Practice, SequencePlayer, KnowledgeCheck } from './controls';
 import './guide.css';
 
-export function PublishedGuide({ locale, copy: g, lesson, id, tool, links, published, revised }: Edition) {
+export function PublishedGuide({ locale, copy: g, lesson, id, links, published, revised }: Edition) {
   const url = guideUrl(locale, id),
     tag = languages[locale].tag;
   const schema = {
@@ -52,11 +52,19 @@ export function PublishedGuide({ locale, copy: g, lesson, id, tool, links, publi
   const other = g.otherLanguage && <small lang={tag}> · {g.otherLanguage}</small>;
   const action = (label: string) => (
     <div className="mg-cta">
-      <Link className="mg-primary" href={'/tools/' + tool} hrefLang="en">
+      <Link className="mg-primary" href={toolPath(toolLanguage(locale), id)} hrefLang={toolLanguage(locale)}>
         {label}
         <ArrowRight size={19} />
       </Link>
-      {g.toolLanguage && <small>{g.toolLanguage}</small>}
+      {g.toolLanguage && (
+        <small>
+          {toolLanguage(locale) === 'en' ? (
+            g.toolLanguage
+          ) : (
+            <a href={toolPath('en', id)} hrefLang="en">{g.toolLanguage}</a>
+          )}
+        </small>
+      )}
     </div>
   );
   return (
@@ -69,7 +77,7 @@ export function PublishedGuide({ locale, copy: g, lesson, id, tool, links, publi
                 src="/brand/pdf-studio-mark-v11.svg"
                 width={32}
                 height={32}
-                alt=""
+                alt="" aria-hidden="true"
                 fetchPriority="high"
               />
               PDF Studio

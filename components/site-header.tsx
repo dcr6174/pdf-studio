@@ -18,7 +18,7 @@ function SiteFooterFull({tool='PDF Studio'}:{tool?:string}) {
     <div className="footer-inner">
       <div className="footer-intro">
         <Link href="/" className="footer-brand">
-          <Image src="/brand/pdf-studio-mark-v11.svg" alt="" width={30} height={30} loading="lazy"/>
+          <Image src="/brand/pdf-studio-mark-v11.svg" alt="" aria-hidden="true" width={30} height={30} loading="lazy"/>
           PDF Studio
         </Link>
         <span className="footer-privacy"><ShieldCheck size={17} aria-hidden="true"/>Files stay on your device</span>
@@ -91,7 +91,7 @@ export function SiteFooterThin(){
   return <footer className="site-footer site-footer-thin">
     <div className="footer-thin-inner">
       <Link href="/" className="footer-brand" aria-label="PDF Studio home">
-        <Image src="/brand/pdf-studio-mark-v11.svg" alt="" width={24} height={24} loading="lazy"/>
+        <Image src="/brand/pdf-studio-mark-v11.svg" alt="" aria-hidden="true" width={24} height={24} loading="lazy"/>
         <span>PDF Studio</span>
       </Link>
       <nav className="footer-thin-links" aria-label="Footer">

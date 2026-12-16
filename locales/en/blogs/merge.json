@@ -1,0 +1,95 @@
+{
+  "title": "How to Merge PDF Files Into One Document (Free, No Upload)",
+  "headline": "How to merge PDF files into one document",
+  "summary": "Need to send a résumé and certificates as one PDF? Put the résumé first, merge the files in your browser and check where the certificates begin.",
+  "topic": "Merge PDFs",
+  "tags": [
+    "Merge PDFs",
+    "Combine documents",
+    "Arrange pages"
+  ],
+  "action": "Merge my PDFs",
+  "diagram": {
+    "inputA": "3 pages",
+    "inputB": "2 pages",
+    "output": "1 PDF · 5 pages",
+    "description": "All three pages of PDF A come before the two pages of PDF B. The result is A1, A2, A3, B1, B2.",
+    "caption": "Two documents, one PDF"
+  },
+  "instructions": "Merge in three steps",
+  "steps": [
+    [
+      "Choose your files",
+      "Open Merge PDF and select “Choose files”. Pick at least two PDFs. Use the + button to add another file."
+    ],
+    [
+      "Arrange the documents",
+      "Put the file you want to read first at the top. On a phone, press and hold a card to drag it. On a computer, drag the card or use the keyboard. Select “Edit pages” to move pages within a file."
+    ],
+    [
+      "Merge and download",
+      "For two files, select “Merge 2 files”. Choose “Download merged PDF”, then open the download and check the page order."
+    ]
+  ],
+  "details": [
+    [
+      "Where do the certificates start?",
+      "If your résumé has two pages and your certificates have three, put the résumé first. The first certificate should appear on page 3 of the five-page PDF.",
+      "Scanned the fronts of a stack of sheets into one file and the backs into another? Use “Alternate & Mix” to get A1, B1, A2, B2 and so on."
+    ],
+    [
+      "Did you include an old résumé?",
+      "Open both copies if their names look alike. Check the dates and add only the version you want to send.",
+      "Check the upload limit on the application form. If the merged file is too large, try “Compress PDF”, then zoom in to check the small print."
+    ],
+    [
+      "Can you still change a form?",
+      "Fill in the form and check every entry first. Choose “Make fields read-only” only when you’re sure the details are correct.",
+      "The answers will still be visible, but you won’t be able to type in those fields again. Keep the original form in case you need to make a correction."
+    ]
+  ],
+  "example": "A five-page worked example",
+  "engine": "Engine check · 8 October 2026 · Node.js + pdf-lib",
+  "explanation": "We combined the three pages of PDF A with the two pages of PDF B and checked all five labels. This test ran the merge code in Node.js. We didn’t test it on a phone.",
+  "samples": "Download the two samples separately. Add PDF A first, then PDF B.",
+  "outputLink": "Open the verified five-page PDF",
+  "trySample": "Try the sample merge",
+  "story": "Which page follows A3?",
+  "storyBody": "If B1 follows A3, you’ve kept the two documents together. To put B1 straight after A1, choose “Alternate & Mix”.",
+  "practice": {
+    "title": "Try arranging two files",
+    "body": "Put PDF A before PDF B. Drag the cards or use the buttons. This exercise uses labels only and never opens your files.",
+    "up": "Move up",
+    "down": "Move down",
+    "verify": "Check my order",
+    "correct": "Correct! The three pages from A come first.",
+    "retry": "PDF B is first. Move PDF A up, then check again.",
+    "order": "Page order"
+  },
+  "check": "The sample should read A1, A2, A3, B1, B2. For your own files, count the pages and check where each document ends and the next begins.",
+  "limit": "Merging won’t automatically shrink the file or make scanned text searchable. It can also invalidate a digital signature. Keep the signed originals.",
+  "tips": [
+    "Add documents in their intended reading order, then check the numbered cards.",
+    "Check the last page of your résumé and the first page of your certificates together.",
+    "Use a short trial before merging a large batch on a phone.",
+    "Keep original signed or fillable documents separately."
+  ],
+  "faq": [
+    [
+      "Is Merge the same as Alternate & Mix?",
+      "No. Merge keeps each document’s pages together. Alternate & Mix takes a page from each file in turn."
+    ],
+    [
+      "Can I merge scans?",
+      "Yes, readable scanned PDFs can be combined as pages. Merging does not add OCR or make their text searchable."
+    ],
+    [
+      "Will merging make my PDF smaller?",
+      "There is no guaranteed reduction. Use the separate compression tool after checking the merged document."
+    ]
+  ],
+  "related": [
+    "Arrange files and pages",
+    "Troubleshoot PDF merging"
+  ]
+}

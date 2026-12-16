@@ -54,3 +54,10 @@
  .ds-paper img{object-fit:contain}
  .ds-stage{padding:12px}
 }
+
+.ds-guide{margin-top:20px;padding:16px 20px;border:1px solid var(--border);border-radius:16px;background:var(--card);line-height:1.65}
+.ds-guide summary{font-weight:650;cursor:pointer}
+.ds-guide #deskew-guide{max-width:78ch;scroll-margin-top:145px}
+.ds-guide ol{list-style:decimal;padding-left:1.4em;margin:12px 0}
+.ds-guide li{margin:8px 0}
+.ds-guide a{text-decoration:underline;text-underline-offset:3px}

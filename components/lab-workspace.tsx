@@ -996,7 +996,7 @@ export function LabWorkspace({ mode }: { mode: Mode }) {
                   onClick={() => navigate(i)}
                 >
                   {cache[i] ? (
-                    <img src={cache[i]} alt="" />
+                    <img src={cache[i]} alt="" aria-hidden="true" />
                   ) : (
                     <span className="lab-thumbnail-placeholder">{i + 1}</span>
                   )}

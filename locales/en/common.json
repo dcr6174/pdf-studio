@@ -1,0 +1,32 @@
+{
+  "by": "By PDF Studio",
+  "updated": "Updated",
+  "toolLanguage": "",
+  "otherLanguage": "",
+  "limits": "Know the limits",
+  "tipsTitle": "Practical tips",
+  "faqTitle": "Questions",
+  "privacy": "Privacy and local storage",
+  "keep": "Keep your original files.",
+  "top": "Back to top",
+  "header": {
+    "saved": "Saved language",
+    "contents": "In this guide",
+    "outline": [
+      "Three steps",
+      "Worked example",
+      "Quick practice"
+    ]
+  },
+  "player": {
+    "play": "Play",
+    "pause": "Pause",
+    "replay": "Replay"
+  },
+  "checkTitle": "Before you send the file",
+  "more": "Read next",
+  "correct": "That’s right.",
+  "retry": "Check the example above, then try again.",
+  "sample": "Download the sample and try the steps above.",
+  "result": "Compare your result"
+}

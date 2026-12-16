@@ -1,0 +1,54 @@
+{
+  "topic": "PDF to JPG",
+  "headline": "How to save PDF pages as JPG images",
+  "summary": "A six-page PDF gives you six JPGs in a ZIP file. Unpack it on your phone and send just the picture you need.",
+  "action": "Open PDF to JPG",
+  "tags": [
+    "Resolution",
+    "ZIP files"
+  ],
+  "steps": [
+    [
+      "Choose a PDF",
+      "Open the six-page sample. Decide whether you need the whole document or just a few pages. Extract a smaller PDF first if needed."
+    ],
+    [
+      "Pick a resolution",
+      "Start with 144 DPI for phone screens. If small labels look blurry, try a higher resolution."
+    ],
+    [
+      "Unpack the ZIP",
+      "Select “Create JPG images” and download the ZIP. Extract the files and open the six JPGs in page order."
+    ]
+  ],
+  "example": "Check six page images",
+  "explanation": "Unzip the download and count six images. Open the first and last at full size. They should read JPG-1 and JPG-6.",
+  "story": [
+    "When only one page is needed",
+    "Need just page 3? Save it as a one-page PDF first, then convert that PDF to JPG."
+  ],
+  "question": "Where are the individual pictures after export?",
+  "choices": [
+    "Inside the ZIP",
+    "In the source PDF folder automatically",
+    "In a DOCX"
+  ],
+  "reason": "Extract the downloaded archive to see a separate JPG for each page.",
+  "check": "Zoom in on the smallest caption. Check the digits, page numbers and all four corners of the image.",
+  "limit": "JPG turns text into pixels. Search, copying, clickable links and form fields stay with the PDF.",
+  "tips": [
+    "Keep the source for printing.",
+    "Check the file size before messaging.",
+    "Avoid repeatedly saving the JPG."
+  ],
+  "faq": [
+    [
+      "Why is my download a ZIP?",
+      "The archive keeps multiple page images together. Use Extract or Unzip in your file manager."
+    ],
+    [
+      "Can I improve a blurry original?",
+      "A higher resolution helps sharp PDF text. A low-detail scan still needs a better source."
+    ]
+  ]
+}

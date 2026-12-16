@@ -1,0 +1,32 @@
+{
+  "by": "作者 PDF Studio",
+  "updated": "更新於",
+  "toolLanguage": "工具介面為英文",
+  "otherLanguage": "英文",
+  "limits": "使用限制",
+  "tipsTitle": "實用技巧",
+  "faqTitle": "常見問題",
+  "privacy": "隱私權與本機儲存空間",
+  "keep": "請保留原始檔案。",
+  "top": "回到頁首",
+  "header": {
+    "saved": "已儲存的語言",
+    "contents": "本文目錄",
+    "outline": [
+      "操作步驟",
+      "實作範例",
+      "小練習"
+    ]
+  },
+  "player": {
+    "play": "播放",
+    "pause": "暫停",
+    "replay": "重新播放"
+  },
+  "checkTitle": "送出前再確認",
+  "more": "延伸閱讀",
+  "correct": "答對了！",
+  "retry": "先看看上方的範例，再試一次。",
+  "sample": "下載範例檔，跟著上面的步驟試試看。",
+  "result": "對照範例檔"
+}

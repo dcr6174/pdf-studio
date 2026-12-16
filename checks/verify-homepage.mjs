@@ -4,7 +4,7 @@ import {resolve} from 'node:path';
 import {build} from 'vite';
 import {renderToStaticMarkup} from 'react-dom/server';
 import {createElement} from 'react';
-await build({configFile:false,publicDir:false,logLevel:'error',resolve:{alias:{'@':resolve('.')}},build:{ssr:true,outDir:'.home-check',emptyOutDir:true,rollupOptions:{input:{page:'app/page.tsx',directory:'app/sitemap/page.tsx'},output:{entryFileNames:'[name].mjs'}}}});
+await build({configFile:false,publicDir:false,logLevel:'error',resolve:{alias:{'@':resolve('.')}},build:{ssr:true,outDir:'.home-check',emptyOutDir:true,rollupOptions:{input:{page:'app/page.tsx',directory:'app/sitemap/page.tsx',catalog:'lib/home-catalog.ts'},output:{entryFileNames:'[name].mjs'}}}});
 const {default:Home}=await import('../.home-check/page.mjs');
 const html=renderToStaticMarkup(createElement(Home));
 assert.equal((html.match(/<h1\b/g)||[]).length,1,'exactly one H1');
@@ -22,6 +22,17 @@ for(const href of ['/tools/edit-pdf-text','/tools/merge-pdf','/tools/compress-pd
  assert.ok(html.includes('href="'+href+'"'),'featured tool is crawlable: '+href);
 }
 assert.ok(html.includes('Show more tools') && html.includes('href="/sitemap"'));
+const {findHomeTools,findSavedTool,savedToolKey}=await import('../.home-check/catalog.mjs');
+for (const term of ['compress photo to 100 kb','compress jpg to 47kb','image size reducer','exact image size'])
+ assert.equal(findHomeTools(term)[0]?.href,'/lab/image-size-reducer',term);
+for (const term of ['deskew scanned pdf','straighten a crooked scan'])
+ assert.equal(findHomeTools(term)[0]?.href,'/tools/deskew-pdf',term);
+for (const [term, slug, page] of [['bits to kb','bits-to-kb','mb-to-kb'],['json to go','json-to-go','json-to-yaml']]) {
+ const old='/utilities/'+slug, saved=findSavedTool(old);
+ assert.equal(saved.href,'/utilities/'+page+'#mode-'+slug);
+ assert.equal(findHomeTools(term)[0]?.href,saved.href);
+ assert.equal(savedToolKey(saved),old);
+}
 const {default:Directory}=await import('../.home-check/directory.mjs');
 const directory=renderToStaticMarkup(createElement(Directory));
 for(const href of ['/media/video-to-gif','/planning/weighted-grade','/convert','/utilities/regex-tester','/utilities/json-to-yaml','/tools/deskew-pdf','/lab/image-size-reducer']) {

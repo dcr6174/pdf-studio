@@ -44,7 +44,8 @@ def metadata(page, locale):
     assert meta('og:title') == meta('twitter:title') == page.title()
     assert meta('og:description') == meta('twitter:description') == meta('description')
     card_version = 'v3' if locale == 'te' else 'v1'
-    assert meta('og:image') == meta('twitter:image') == SITE + f'/blog/merge-guide/{locale}-{card_version}.jpg'
+    card = '/blog/editions/merge-hi-v2.jpg' if locale == 'hi' else f'/blog/merge-guide/{locale}-{card_version}.jpg'
+    assert meta('og:image') == meta('twitter:image') == SITE + card
     names = ['English', '简体中文 (Simplified Chinese)', '繁體中文 (Traditional Chinese)', 'हिन्दी (Hindi)', 'తెలుగు (Telugu)']
     expect(page.locator('.mg-switch a .mg-language-name')).to_have_text(names)
     expect(page.locator('.mg-switch summary .mg-language-name')).to_have_text(names[LANGUAGES.index(locale)])
@@ -67,7 +68,8 @@ def metadata(page, locale):
     assert page.locator('#details h3').count() == 3
     assert page.locator('#questions details').count() == 3
     assert page.locator('#tips li').count() == 4
-    assert page.locator('.mg a[href="/tools/merge-pdf"]').count() == 3
+    prefix = '/' + locale if locale in ('hi', 'te') else ''
+    assert page.locator(f'.mg a[href="{prefix}/tools/merge-pdf"]').count() == 3
     assert page.locator('.mg a[download]').count() == 2
     for text in ['Merge 2 files','Download merged PDF','Edit pages']:
         expect(page.locator('.mg-steps')).to_contain_text(text)
@@ -81,6 +83,19 @@ def layout(page, locale, mode, width):
     issues = page.evaluate("""()=>{
       const root=document.querySelector('.mg'), items=[...root.querySelectorAll('h1,h2,h3,p,a,button,li,summary,.mg-sequence,.mg-cover,.mg-board,.mg-switch')];
       const failures=[];
+      if (root.matches(':lang(hi),:lang(te)')) {
+        for (const el of root.querySelectorAll('h1,h2,h3,.mg-steps p,.mg-primary,.mg-switch summary .mg-language-name')) {
+          const css=getComputedStyle(el);
+          if (parseFloat(css.lineHeight)<1.7*parseFloat(css.fontSize)-0.05) failures.push(['line height',el.className]);
+        }
+      }
+      if (root.matches(':lang(te)')) {
+        for (const el of root.querySelectorAll('.mg-body, .mg-steps p, .mg-cover p, #questions summary')) {
+          const css=getComputedStyle(el), target=el.matches('summary') ? 1.7 : 1.8;
+          if (Math.abs(parseFloat(css.lineHeight)/parseFloat(css.fontSize)-target)>0.01 || css.wordBreak!=='normal')
+            failures.push(['Telugu typography',el.className,css.lineHeight,css.wordBreak]);
+        }
+      }
       if (document.documentElement.scrollWidth>innerWidth+1) failures.push('page overflow');
       for (const e of items) {
         const r=e.getBoundingClientRect();

@@ -5,6 +5,102 @@ import type {CheckPageCopy} from '@/components/tool-check-page';
  * file-tool registry; this file only holds the words around them.
  */
 export const toolCheckPages:Record<string,CheckPageCopy>={
+ 'image-compressor':{
+  slug:'image-compressor',
+  title:'Image Compressor',
+  subtitle:'Smaller photos, with the real size in front of you.',
+  heading:'Compress images by quality',
+  intro:'Lowering the quality of a photo is the quickest way to make it small enough for a form, an email or a website. This compresses a batch in the browser and shows the actual size of every result, so you decide with numbers instead of a guess.',
+  steps:[
+   'Choose the images, or drop a batch of them. JPG, PNG and WebP are read the same way.',
+   'Set the quality. Higher keeps more detail; lower makes the file smaller.',
+   'Compress, then read the before and after size on each row before you download.'
+  ],
+  detail:'Compression runs on this device with the browser canvas. A batch keeps going when one file cannot be read, and that file is named so you can deal with it separately.',
+  checks:'Compare the reported size against the limit you have to meet, and open one result at full size to check fine detail. A photo that was already compressed may barely shrink.',
+  related:[
+   {href:'/tools/image-resizer',title:'Image Resizer',description:'Change the pixel size instead of the quality.'},
+   {href:'/lab/guides/image-compressor',title:'Guide: compress an image',description:'What the quality setting does to a photograph.'},
+   {href:'/tools/images-to-pdf',title:'Images to PDF',description:'Put the compressed images into one document.'}
+  ],
+  faq:[
+   ['Are my images uploaded?','No. Compression happens in this browser tab.'],
+   ['Why is my file not smaller?','It was already compressed, or it is a PNG with flat colour that gains little from quality settings. Try the Image Resizer to reduce pixels instead.'],
+   ['Does it remove metadata?','Re-encoding a photo drops most camera metadata, including location. Use the metadata tools when you need to inspect or remove it deliberately.']
+  ]
+ },
+ 'image-resizer':{
+  slug:'image-resizer',
+  title:'Image Resizer',
+  subtitle:'Exact pixels, or fit, fill and stretch.',
+  heading:'Resize an image by pixels',
+  intro:'Forms ask for a width and height in pixels, not a file size. This resizes one image or a batch to the numbers you type, and lets you choose whether the picture keeps its proportions, fills the box or stretches to it.',
+  steps:[
+   'Choose the images. The first one is shown in the workspace while you set the size.',
+   'Type the width and height in pixels, then pick Fit to keep proportions inside the box, Fill to cover it, or Stretch to force both numbers.',
+   'Resize, then check the reported output size on each row before downloading.'
+  ],
+  detail:'Resizing happens on the canvas in this browser. Larger inputs are held in memory, so a very large batch on a phone is better done in two passes.',
+  checks:'The output should report exactly the pixel size you asked for. Open it and check that faces and text are still sharp, and that nothing important was cropped when you chose Fill.',
+  related:[
+   {href:'/tools/image-compressor',title:'Image Compressor',description:'Shrink the file size at the quality you keep.'},
+   {href:'/lab/guides/image-resizer',title:'Guide: resize an image',description:'Choosing between fit, fill and stretch.'},
+   {href:'/lab/image-crop',title:'Image Crop',description:'Cut the frame instead of scaling it.'}
+  ],
+  faq:[
+   ['Does resizing make the file smaller?','Usually, because fewer pixels are stored. Use the Image Compressor when quality is the lever you want.'],
+   ['What is the difference between fit and fill?','Fit keeps the whole picture inside the box and leaves empty space. Fill covers the box and crops the overflow. Stretch distorts it to both numbers.'],
+   ['Are my images uploaded?','No. The resize runs in this browser tab.']
+  ]
+ },
+ 'passport-photo':{
+  slug:'passport-photo',
+  title:'Passport Photo Layout',
+  subtitle:'One photo, a sheet of them, at the size the form asks for.',
+  heading:'Crop a photo to a passport size and print a sheet',
+  intro:'A passport or visa form asks for a head at a precise size in millimetres, and a shop asks for money. This crops your own photo to the millimetre size you set and lays copies out on a printable sheet, all in the browser.',
+  steps:[
+   'Choose the photo you want to use. A plain wall behind you and even light give the best result.',
+   'Set the photo size in millimetres, then move and zoom the crop until the head fills the frame the way the form requires.',
+   'Create the sheet and check the crop preview before you download and print it.'
+  ],
+  detail:'The crop and the sheet are drawn on the canvas here. Printing at 100% keeps the millimetre size; a printer that scales to fit will change it.',
+  checks:'Measure the printed photo with a ruler before you send it. The head height, the plain background and the millimetre size are the three things a counter checks, and this tool cannot check the last one for you.',
+  related:[
+   {href:'/lab/guides/passport-photo',title:'Guide: passport photo sheet',description:'Crop, size and print checks that matter.'},
+   {href:'/tools/image-resizer',title:'Image Resizer',description:'Resize by pixels when a portal asks for numbers.'},
+   {href:'/tools/images-to-pdf',title:'Images to PDF',description:'Send the photo as a document instead of a sheet.'}
+  ],
+  faq:[
+   ['Is this accepted for an official application?','That depends on the form and the country. This gives you a correctly sized photo; the rules about background, expression and head height are yours to check.'],
+   ['Can I print it at home?','Yes. Print at 100% on photo paper and measure the result, because a scaled print changes the size.'],
+   ['Are my photos uploaded?','No. Everything runs in this browser tab.']
+  ]
+ },
+ 'signature-cleaner':{
+  slug:'signature-cleaner',
+  title:'Signature Cleaner',
+  subtitle:'A phone photo of your signature, ready for a form.',
+  heading:'Clean a photographed signature',
+  intro:'A signature photographed on paper comes out grey, with the paper showing and the edges soft. This crops the paper away, lifts the dark strokes and gives you a clean signature image for a form or a document.',
+  steps:[
+   'Choose a photo of your signature, taken straight on in good light.',
+   'Crop to the signature, then adjust the cleaning until the background is white and the strokes are solid.',
+   'Download the cleaned image and open it once at full size before you attach it.'
+  ],
+  detail:'The cleaning is a brightness and contrast pass on the canvas in this browser, not a redraw. That keeps your own hand intact, which is what a form is asking for.',
+  checks:'Look at the thinnest strokes at full size: they are the first thing to disappear. Check that the background is white rather than grey, and that no part of the signature was cropped away.',
+  related:[
+   {href:'/lab/guides/signature-cleaner',title:'Guide: clean a signature',description:'Lighting, cropping and the stroke check.'},
+   {href:'/tools/sign-pdf',title:'Sign PDF',description:'Place a signature on a document.'},
+   {href:'/lab/image-background-remover',title:'Remove plain background',description:'Cut the paper away from other scans too.'}
+  ],
+  faq:[
+   ['Does this create a signature for me?','No. It cleans a photo of a signature you already made. A drawn or typed signature is a different thing and some forms do not accept it.'],
+   ['Will it work on a blue or grey pen?','Dark ink cleans best. Very light ink can fade when the background is pushed to white.'],
+   ['Are my images uploaded?','No. The cleaning runs in this browser tab.']
+  ]
+ },
  'heic-to-jpg':{
   slug:'heic-to-jpg',
   title:'HEIC to JPG',
@@ -261,6 +357,126 @@ export const toolCheckPages:Record<string,CheckPageCopy>={
   faq:[
    ['Why do only some checks report?','The stored-property checks read PCM16 WAV samples. An MP3 or a float WAV still gets the format report.'],
    ['Is this LUFS or true peak?','No. Peak and RMS are sample measurements, not broadcast loudness standards.']
+  ]
+ },
+ 'thumb-impression-resize':{
+  slug:'thumb-impression-resize',
+  title:'Thumb Impression Resize',
+  subtitle:'A left thumb impression at the exact size the form asks for.',
+  heading:'Resize a thumb impression to 240 x 240 px',
+  intro:'IBPS asks for the left thumb impression on white paper, saved as a JPG at 240 x 240 pixels, which is 3 x 3 cm at 200 dpi, between 20 KB and 50 KB. This puts your scan into that box and tells you whether the result passes the two numbers the form checks: the pixel size and the file size.',
+  steps:[
+   'Put the impression on plain white paper with black or blue ink and scan or photograph it straight on, with the whole impression inside the frame.',
+   'Choose the file. It is fitted into a 240 x 240 white square without stretching, and the quality is lowered only as far as the 50 KB ceiling needs.',
+   'Read the pass or check badge, then compare the dimensions and size against your own notice before you upload.'
+  ],
+  detail:'The resize runs in this tab with the browser canvas. The output is a JPG on a white background, because a transparent PNG turned into a JPG can arrive with a black background on some portals.',
+  checks:'The badge is a check of the two stated numbers, not a judgement of the impression itself. A faint or smudged impression can pass the size check and still be rejected by the examiner, so look at the result at full size before uploading.',
+  related:[
+   {href:'/tools/signature-resizer',title:'Signature Resizer',description:'The signature sizes for IBPS, SBI, SSC and UPSC.'},
+   {href:'/tools/image-to-20-50-100-kb',title:'Image to 20, 50 or 100 KB',description:'Hit a stated file size when only the size matters.'},
+   {href:'/tools/image-resizer',title:'Image Resizer',description:'Any other width and height in pixels.'}
+  ],
+  faq:[
+   ['Which thumb is it?','The left thumb. IBPS allows the right thumb when the left is missing, and a finger of the left hand when both thumbs are missing.'],
+   ['Why 240 x 240 pixels?','That is the IBPS specification: 240 x 240 pixels at 200 dpi, which is 3 x 3 cm, with a file between 20 KB and 50 KB.'],
+   ['Is my scan uploaded?','No. The image is resized in this browser tab and never leaves the device.']
+  ]
+ },
+ 'signature-resizer':{
+  slug:'signature-resizer',
+  title:'Signature Resizer',
+  subtitle:'IBPS, SBI, SSC and UPSC sizes, with a pass or fail on the numbers.',
+  heading:'Resize a signature for an exam form',
+  intro:'Each commission states its own signature size, and the portal refuses the upload until the file matches. IBPS and SBI ask for 140 x 60 pixels between 10 KB and 20 KB, SSC asks for about 6.0 x 2.0 cm between 10 KB and 20 KB, and UPSC asks for a JPG between 20 KB and 100 KB. Pick the commission, choose the scan, and read the result against those numbers.',
+  steps:[
+   'Sign on plain white paper with black ink, in your normal hand, and scan or photograph the strip straight on.',
+   'Pick IBPS, SBI, SSC or UPSC. The size box and the file ceiling change with the choice, and the note under the buttons names the source of the numbers.',
+   'Read the badge. It passes when the pixel size matches and the file is inside the range, and it warns when the scan had to be scaled up or the file came out under the stated minimum.'
+  ],
+  detail:'The signature is fitted into the size box on a white background and saved as a JPG. Scaling up from a small scan is allowed but shows as a warning, because an enlarged signature looks soft next to the printed form.',
+  checks:'A signature in capital letters is refused by IBPS and SBI. Keep the signature inside the box and large enough to read; SSC rejects what it calls miniature signatures, where the writing fills only a small part of the frame.',
+  related:[
+   {href:'/tools/thumb-impression-resize',title:'Thumb Impression Resize',description:'240 x 240 pixels at 20 to 50 KB for IBPS.'},
+   {href:'/tools/signature-cleaner',title:'Signature Cleaner',description:'Crop blank paper and darken a faint signature scan.'},
+   {href:'/tools/image-to-20-50-100-kb',title:'Image to 20, 50 or 100 KB',description:'Bring an existing file down to a stated size.'}
+  ],
+  faq:[
+   ['Which size should I pick?','The one your notice states. IBPS and SBI use 140 x 60 pixels at 10 to 20 KB, SSC about 6.0 x 2.0 cm at 10 to 20 KB, UPSC a JPG at 20 to 100 KB.'],
+   ['My form is not one of these four.','Use the Image Resizer for the pixel box and the image size tool for the file ceiling, and read the numbers from your own notice.'],
+   ['Does it sign anything for me?','No. It only resizes a signature you already wrote and scanned.']
+  ]
+ },
+ 'image-to-20-50-100-kb':{
+  slug:'image-to-20-50-100-kb',
+  title:'Image to 20, 50 or 100 KB',
+  subtitle:'Hit a stated file size instead of guessing at a quality slider.',
+  heading:'Compress an image under 20, 50 or 100 KB',
+  intro:'Forms usually state a ceiling in kilobytes and nothing else. This compresses an image to the target you pick, adjusts the quality itself until the file fits, and shows the size it reached so you can see how much room is left.',
+  steps:[
+   'Choose one image or a batch. JPG, PNG and WebP are read the same way.',
+   'Pick 20, 50 or 100 KB, or type your own ceiling in the notice.',
+   'Read the before and after size on each row. A file that cannot reach the target at any quality is marked as a check rather than reported as a pass.'
+  ],
+  detail:'The compressor lowers the JPEG quality in small steps until the file fits under the ceiling, keeping the largest quality that does. Nothing is uploaded, and a batch keeps going when one file cannot be read.',
+  checks:'A very small ceiling on a large photo costs detail. Open the result at full size before uploading it as a photograph, and if the face or the text has gone soft, crop closer and compress again rather than lowering the quality further.',
+  related:[
+   {href:'/tools/image-compressor',title:'Image Compressor',description:'Compress a batch by choosing the quality yourself.'},
+   {href:'/tools/image-resizer',title:'Image Resizer',description:'Reduce the pixel size, which also reduces the file.'},
+   {href:'/tools/jpg-to-pdf-under-100kb',title:'JPG to PDF Under 100 KB',description:'Put a photo into a PDF that has to stay under 100 KB.'}
+  ],
+  faq:[
+   ['Why does my file not reach 20 KB?','A detailed photograph has a floor. Cropping to the part that matters, or reducing the pixel size first, usually gets further than dropping the quality again.'],
+   ['Does it change the pixel size?','No. Only the JPEG quality changes, so the dimensions stay as they were.'],
+   ['Is the image uploaded?','No. Compression happens in this tab.']
+  ]
+ },
+ 'jpg-to-pdf-under-100kb':{
+  slug:'jpg-to-pdf-under-100kb',
+  title:'JPG to PDF Under 100 KB',
+  subtitle:'A photo in a PDF that stays inside the upload ceiling.',
+  heading:'Turn a JPG into a PDF under 100 KB',
+  intro:'Some portals accept only a PDF, with a ceiling of 100 KB for a photograph, a signature or a single certificate page. This puts the image on an A4 page, re-encodes it until the document fits, and tells you the size it reached.',
+  steps:[
+   'Choose the JPG. One image makes one page, placed at the top of an A4 sheet with its proportions kept.',
+   'Leave the ceiling at 100 KB, or set the number your notice states.',
+   'Read the size on the row. If the document could not be brought under the ceiling, the row is marked as a check and the size it stopped at is shown.'
+  ],
+  detail:'The PDF is built in this tab with the image embedded as a JPEG. The encoder steps down until the document fits, so a detailed photo may lose sharpness at a very low ceiling.',
+  checks:'Open the PDF before uploading and check that the whole face, signature or stamp is visible and readable at the size the portal will print or display it.',
+  related:[
+   {href:'/tools/image-to-20-50-100-kb',title:'Image to 20, 50 or 100 KB',description:'Compress the image before it goes into a PDF.'},
+   {href:'/tools/pdf-to-500kb',title:'Compress PDF to 500 KB',description:'Shrink a PDF that is already built.'},
+   {href:'/tools/signature-resizer',title:'Signature Resizer',description:'Resize a signature before it goes into the document.'}
+  ],
+  faq:[
+   ['Does it keep the photo proportions?','Yes. The image is scaled to fit the page width without stretching.'],
+   ['Can I add more than one image?','This page takes one image per PDF. Use Images to PDF when you need several pages in one document.'],
+   ['Is the file uploaded?','No. The PDF is assembled in this tab.']
+  ]
+ },
+ 'pdf-to-500kb':{
+  slug:'pdf-to-500kb',
+  title:'Compress PDF to 500 KB',
+  subtitle:'Bring a document under the portal ceiling without losing the text.',
+  heading:'Compress a PDF under 500 KB',
+  intro:'A 500 KB ceiling is common for certificates, marksheets and single-page scans. This compresses the document in the browser, keeps the text selectable, and reports the size it reached against the ceiling you set.',
+  steps:[
+   'Choose the PDF. The first attempt repacks the file and optimises the embedded images.',
+   'If the document is still above the ceiling, the next attempt reduces the images harder, then drops image quality to the minimum that keeps the page readable.',
+   'Read the badge and the before and after sizes. A scanned document that cannot reach 500 KB without becoming unreadable is marked as a check.'
+  ],
+  detail:'Compression runs in this tab. Text, links and form fields are kept; only the embedded images are re-encoded. A document that is already mostly text has little left to remove.',
+  checks:'Open the compressed PDF and read the smallest print on the page. A marksheet that passes the size check but cannot be read is worse than one that needs a different route, such as splitting the document.',
+  related:[
+   {href:'/tools/jpg-to-pdf-under-100kb',title:'JPG to PDF Under 100 KB',description:'Build a small PDF from a single image.'},
+   {href:'/tools/image-compressor',title:'Image Compressor',description:'Shrink the images before they go into a document.'},
+   {href:'/tools/pdf-inspector',title:'PDF Inspector',description:'See what is taking the space in a PDF.'}
+  ],
+  faq:[
+   ['Why did my PDF not shrink?','It was already compressed, or it is mostly text, which cannot be reduced much without removing content.'],
+   ['Does it keep the text selectable?','Yes. The text layer is untouched; the images are what gets smaller.'],
+   ['Is the PDF uploaded?','No. It is compressed in this browser tab.']
   ]
  }
 };

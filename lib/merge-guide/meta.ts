@@ -1,13 +1,13 @@
 import type { Metadata } from 'next';
 import type { Edition } from './publish';
-import { languages, locales, pathFor, type Locale, type Guide } from './routes';
+import { guideLocales, guideVariants, languages, pathFor, type Locale, type Guide } from './routes';
 
 export const base = 'https://pdf-studio.in';
 
 export const guideUrl = (locale: Locale, id: Guide) => base + pathFor(locale, id);
 export const cardUrl = (locale: Locale, id: Guide) =>
-  id !== 'merge'
-    ? base + '/blog/editions/' + id + '-' + locale + '-v1.jpg'
+  id !== 'merge' || locale === 'hi'
+    ? base + '/blog/editions/' + id + '-' + locale + (locale === 'hi' ? '-v2.jpg' : '-v1.jpg')
     : base + '/blog/merge-guide/' + locale + (locale === 'te' ? '-v3.jpg' : '-v1.jpg');
 
 export function guideMeta({ locale, id, copy, published, revised }: Edition): Metadata {
@@ -20,10 +20,7 @@ export function guideMeta({ locale, id, copy, published, revised }: Edition): Me
     description,
     alternates: {
       canonical: url,
-      languages: {
-        ...Object.fromEntries(locales.map((l) => [languages[l].tag, guideUrl(l, id)])),
-        'x-default': guideUrl('en', id),
-      },
+      languages: guideVariants(id, base),
     },
     openGraph: {
       title,
@@ -32,7 +29,9 @@ export function guideMeta({ locale, id, copy, published, revised }: Edition): Me
       siteName: 'PDF Studio',
       type: 'article',
       locale: languages[locale].og,
-      alternateLocale: locales.filter((l) => l !== locale).map((l) => languages[l].og),
+      alternateLocale: guideLocales(id)
+        .filter((l) => l !== locale)
+        .map((l) => languages[l].og),
       publishedTime: published,
       modifiedTime: revised,
       authors: [base + '/about'],

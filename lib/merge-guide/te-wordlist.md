@@ -1,7 +1,7 @@
 # Telugu house style — word list
 
-Reference voice: Eenadu (eenadu.net), technology pages. Every Telugu page on the site follows this
-list so the same thing is called the same thing everywhere. `te.ts` is written against it.
+Reference voice: Eenadu (eenadu.net), technology pages. Use this list for the Telugu blog copy in
+`locales/te/` and the shared labels in `locales/glossary.json`.
 
 ## The test for any word
 
@@ -10,7 +10,7 @@ their mouth, it does not go in. Use the English word in Telugu script instead.
 
 - Yes: ఇంటర్నెట్, కంప్యూటర్, ఫోన్, ఫైల్, బ్రౌజర్.
 - No: అంతర్జాలం (internet), సంగణకం (computer), దూరవాణి (telephone), సంలగ్నం (merge).
-  These exist in dictionaries and nobody says them. Eenadu does not print them either.
+  For these guides, prefer terms readers already encounter on their phones.
 
 ## Words
 
@@ -53,6 +53,13 @@ Keep exact, in Latin script, in quotes when it is a button the reader has to fin
 “Merge 2 files”, “Download merged PDF”, “Edit pages”, “Alternate & Mix”, “Compress PDF”,
 “Make fields read-only”. The tool's own UI is English, so the label has to match what is on screen.
 Tool names are never translated: Merge PDF, Alternate & Mix, Compress PDF.
+
+## Suffixes and alternating pages
+
+- Use -ని for words ending in an ఇ or ఈ sound, as in పేజీని and కాపీని. Use -ను for consonant and ఉ endings, as in ఫైల్‌ను, కోడ్‌ను, డాక్యుమెంట్‌ను, టూల్‌ను and బిల్లును.
+- Attach -ను directly to the Latin abbreviations PDFను, JPGను and the sample label PDF Aను. Keep the final ్ on consonant-ending Telugu loanwords before suffixes, as in ఫైల్‌లో, ఫోన్‌లో, బ్రౌజర్‌లో, టూల్‌తో, ఫారమ్‌ల and ఫీల్డ్‌లు.
+- Keep a zero-width non-joiner (U+200C) immediately after the halant in loanword boundaries such as ఫైల్‌లో, వెబ్‌సైట్‌లో and ఫైల్‌ను. Leave ordinary Telugu conjuncts intact.
+- For Alternate & Mix, use “ఒకదాని తర్వాత ఒకటి చొప్పున” and show the repeating order A1, B1, A2, B2.
 
 ## Brackets
 

@@ -46,4 +46,4 @@ export type Lesson = {
   tips: Triple;
   faq: [Pair, Pair];
 };
-export type Book = Record<LessonId, Lesson>;
+export type Book = Record<LessonId, Omit<Lesson, 'answer'>>;

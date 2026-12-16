@@ -1,0 +1,54 @@
+{
+  "topic": "Edit PDF text",
+  "headline": "How to fix a phone number in a PDF",
+  "summary": "One digit wrong in a phone number? Replace it in the original line, then reopen the saved PDF to check the whole number.",
+  "action": "Open Edit PDF Text",
+  "tags": [
+    "Typos",
+    "Font spacing"
+  ],
+  "steps": [
+    [
+      "Find editable text",
+      "Open an unsigned copy in Edit PDF Text. Select the line with the number. If the page is a scanned picture, you can’t edit its digits directly."
+    ],
+    [
+      "Change one digit",
+      "Keep the rest of the line intact. Replace the final digit, then preview the change. Use characters that fit the available font."
+    ],
+    [
+      "Export a new copy",
+      "Click another text line to keep the change. Choose “Download PDF”, open the new file and inspect the edited line and neighbouring characters."
+    ]
+  ],
+  "example": "From 7890 to 7891",
+  "explanation": "On page 1 of the sample, find the line ending in 1234567890. Change only the last 0 to 1. The full number should read 1234567891.",
+  "story": [
+    "The last digit fits, but does it match?",
+    "Zoom in on the final digit. Does it line up with the others? Check that it looks equally dark and doesn’t overlap the next character."
+  ],
+  "question": "Which replacement keeps the same length as 7890?",
+  "choices": [
+    "78901",
+    "7891",
+    "789"
+  ],
+  "reason": "Only the final digit changes and the four positions stay occupied.",
+  "check": "Read all ten digits in the saved PDF. Search the edited page for the old number and zoom in to check the spacing.",
+  "limit": "Changing a number can leave the old text in the file. Use redaction to remove confidential information.",
+  "tips": [
+    "Work on an unsigned copy.",
+    "Change one text object at a time.",
+    "Return to the source for a full paragraph rewrite."
+  ],
+  "faq": [
+    [
+      "Why can’t I select the line?",
+      "It may be an image or outlined lettering. Look for the original editable document or use OCR to recover text."
+    ],
+    [
+      "Will a longer sentence fit?",
+      "Long lines can wrap automatically. Check the next line for overlaps. For a large rewrite, edit the original document."
+    ]
+  ]
+}

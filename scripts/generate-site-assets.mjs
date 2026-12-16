@@ -658,13 +658,29 @@ for(const guide of ['tagged-two-column','no-tags-or-text']) pages.push({path:rea
 // The English directory already owns the canonical slugs. Each registered
 // translation gets its own entry and its own content fingerprint.
 const guides=await import(asModule(await readFile(new URL('lib/merge-guide/routes.ts',root),'utf8')));
-const sharedGuide=(await Promise.all(['components/merge-guide/article.tsx','components/merge-guide/controls.tsx','lib/merge-guide/publish.ts','lib/merge-guide/routes.ts'].map(file=>readFile(new URL(file,root),'utf8')))).join('\n');
+const sharedGuide=(await Promise.all(['components/merge-guide/article.tsx','components/merge-guide/controls.tsx','lib/merge-guide/publish.ts','lib/merge-guide/books.ts'].map(file=>readFile(new URL(file,root),'utf8')))).join('\n');
+const {readGuideCatalog,readToolCatalog}=await import('./guide-catalog.mjs');
+const catalog=await readGuideCatalog(guides);
+const alternateXML = new Map();
+function registerAlternates(links) {
+ const xml=Object.entries(links).map(([tag,url])=>`<xhtml:link rel="alternate" hreflang="${tag}" href="${url}"/>`).join('');
+ for(const url of new Set(Object.values(links)))alternateXML.set(new URL(url).pathname,xml);
+}
+for(const id of guides.guideIds) registerAlternates(guides.guideVariants(id,base));
+for(const id of guides.toolKeys) registerAlternates(guides.toolVariants(id,base));
+for(const locale of guides.toolLocales){
+ if(locale==='en')continue;
+ const {shared,tools}=await readToolCatalog(locale,guides);
+ for(const id of guides.toolKeys){
+   pages.push({path:guides.toolPath(locale,id),content:JSON.stringify([shared,tools[id]])});
+ }
+}
 for(const locale of guides.locales){
- const pilot=await readFile(new URL('lib/merge-guide/'+locale+'.ts',root),'utf8');
- const book=await import(asModule(await readFile(new URL('lib/merge-guide/lessons/'+locale+'.ts',root),'utf8')));
+ const {common,blogs,terms}=catalog[locale];
  for(const id of guides.guideIds){
+  if(!guides.guideLocales(id).includes(locale))continue;
   const path=guides.pathFor(locale,id);
-  const content=sharedGuide+(id==='merge'?pilot:JSON.stringify([book.labels,book.lessons[id]]));
+  const content=sharedGuide+JSON.stringify([guides.guides[id],terms,common,blogs[id]]);
   if(locale==='en')pages.find(page=>page.path===path).content+=content;
   else pages.push({path,content});
  }
@@ -694,9 +710,9 @@ const isRetiredGuideEntry=entry=>{
  const match=/"tool"\s*:\s*"([a-z0-9-]+)"/.exec(entry.content||'');
  return !!match&&retiredToolSlugs.has(match[1]);
 };
-const urls=canonicalSitemapEntries(entries.filter(entry=>!isRetiredPath(entry.path)&&!isRetiredGuideEntry(entry)),canonicalToolRoutes).map(({path,lastmod})=>`<url><loc>${base+path}</loc>${lastmod?`<lastmod>${lastmod}</lastmod>`:''}</url>`);
+const urls=canonicalSitemapEntries(entries.filter(entry=>!isRetiredPath(entry.path)&&!isRetiredGuideEntry(entry)),canonicalToolRoutes).map(({path,lastmod})=>`<url><loc>${base+path}</loc>${lastmod?`<lastmod>${lastmod}</lastmod>`:''}${alternateXML.get(path)??''}</url>`);
 await writeFile(stateURL,JSON.stringify(state,null,2)+'\n');
-await writeFile(new URL('public/sitemap.xml',root),'<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'+urls.join('\n')+'\n</urlset>\n');
+await writeFile(new URL('public/sitemap.xml',root),'<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">\n'+urls.join('\n')+'\n</urlset>\n');
 console.log(`Generated ${seoPages.length+conversionGuides.length+2} social images and ${urls.length} sitemap URLs with content-tracked lastmod.`);
 
 

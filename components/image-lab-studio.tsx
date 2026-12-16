@@ -93,7 +93,7 @@ const actionNames: Partial<Record<ImageToolSlug, string>> = {
   "image-pad-canvas": "Pad image",
   "image-split-grid": "Create PNG tiles",
 };
-export function ImageLabStudio({ mode }: { mode: ImageToolSlug }) {
+export function ImageLabStudio({ mode, chrome = true }: { mode: ImageToolSlug; chrome?: boolean }) {
   const slug = mode,
     tool = imageTools.find((t) => t.slug === slug)!;
   const [settings, setSettings] = useState<ImageSettings>(() => initial(mode)),
@@ -1002,6 +1002,7 @@ export function ImageLabStudio({ mode }: { mode: ImageToolSlug }) {
       onUndo={undo}
       canUndo={history.length > 0}
       help={"/lab/guides/" + slug}
+      chrome={chrome}
     >
       <input
         ref={input}

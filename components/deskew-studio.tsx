@@ -165,5 +165,17 @@ export function DeskewStudio(){
       <p>Corrected pages fit inside the original sheet without cutting off corners. Existing text and images stay together. Guides appear only in the preview.</p>
       <p>Blank or unclear pages start at 0°. Pages with annotations stay unchanged. Use an unsigned, unlocked copy.</p>
     </footer>
+    <details className="ds-guide">
+      <summary>How to straighten a scan before OCR</summary>
+      <div id="deskew-guide">
+        <ol>
+          <li>Choose your PDF. The page list shows a suggested correction for each page. Start with any page marked <strong>Review</strong>.</li>
+          <li>Turn on <strong>Guides</strong> and compare a long line of text with a blue line. Switch between <strong>Original</strong> and <strong>Corrected</strong> to check the tilt.</li>
+          <li>If the text rises to the right, tap <strong>+</strong> to turn the page clockwise. If it falls to the right, tap <strong>−</strong>. Each tap turns the page by 0.1°. Leave blank pages at 0°.</li>
+          <li>Check the corners and the smallest text. Choose <strong>Download PDF</strong> to keep a local copy or <strong>Continue to OCR</strong> to add searchable text.</li>
+        </ol>
+        <p>For a sideways page, <Link href="/tools/rotate-pdf">rotate the PDF</Link> first. Deskew corrects small tilts up to 12° and cannot flatten curved book pages.</p>
+      </div>
+    </details>
   </main>;
 }

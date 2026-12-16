@@ -8,7 +8,7 @@ import './sponsor-slots.css';
 export function HomePromotion() {
   return <aside className="home-promotion" aria-label="Homepage sponsorship">
     <a className="speakflew-feature" data-sponsor-slot="2" href="https://speakflew.com/" target="_blank" rel="sponsored noopener noreferrer">
-      <Image src="/brand/speakflew-mark-v1.svg" width={62} height={62} alt=""/>
+      <Image src="/brand/speakflew-mark-v1.svg" width={62} height={62} alt="" aria-hidden="true"/>
       <span className="speakflew-copy">
         <small>Sponsored</small>
         <strong>SpeakFlew<span> – Practise English</span></strong>

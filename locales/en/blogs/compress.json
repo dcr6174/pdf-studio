@@ -1,0 +1,54 @@
+{
+  "topic": "Compress PDF",
+  "headline": "How to fit a PDF under an upload limit",
+  "summary": "The upload form says 200 KB. Check whether your PDF already fits, then try a smaller copy and make sure the dates and stamps are still clear.",
+  "action": "Open Compress PDF",
+  "tags": [
+    "Size limits",
+    "Image quality"
+  ],
+  "steps": [
+    [
+      "Read the limit",
+      "Check whether the limit is in KB or MB. If your file is 180 KB and the limit is 200 KB, you can send it as it is."
+    ],
+    [
+      "Start with Balanced",
+      "Choose “Balanced”. Open “Optional size limit” and enter 200 for a 200 KB limit. If the print is tiny, try “Keep quality”."
+    ],
+    [
+      "Compare both copies",
+      "Run compression and read the reported size. Zoom in on a stamp or small number. Try Smaller file from the original only if needed."
+    ]
+  ],
+  "example": "When six pages barely shrink",
+  "explanation": "The six-page sample is about 4 KB before and after compression. It contains mostly text, so there’s little room to make it smaller.",
+  "story": [
+    "A stamp is a useful test",
+    "On your own scan, compare the smallest date at the same zoom in both files. A readable date matters more than a few extra KB saved."
+  ],
+  "question": "A portal accepts up to 200 KB. Which file should you send?",
+  "choices": [
+    "210 KB, clear",
+    "90 KB, blurred",
+    "185 KB, clear"
+  ],
+  "reason": "The last copy meets the limit and keeps the details legible.",
+  "check": "Check the size of the downloaded PDF. Open it, count all six pages and read the digits on the first page.",
+  "limit": "The file may still exceed the limit. Stronger compression can affect text and links, so try searching for a word and opening a link.",
+  "tips": [
+    "Save the original before experimenting.",
+    "Remove unnecessary pages first.",
+    "Avoid repeated compression of a scan."
+  ],
+  "faq": [
+    [
+      "Why did the size stay the same?",
+      "Simple text PDFs often have little left to compress. Keep the smaller readable copy."
+    ],
+    [
+      "What if the result is still too large?",
+      "Try a smaller setting on the original or split the document if the portal accepts multiple files."
+    ]
+  ]
+}
