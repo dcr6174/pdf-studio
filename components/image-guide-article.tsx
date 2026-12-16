@@ -1,5 +1,6 @@
 import {socialCard} from '@/lib/social-card';
 import Link from "@/components/browser-link";
+import {canonicalPublicPath} from "@/lib/canonical-routes";
 import {SiteHeader,SiteFooter} from "@/components/site-header";
 import {
   ArrowUpRight,
@@ -115,7 +116,7 @@ export function ImageGuideArticle({ guide: g }: { guide: ImageGuide }) {
           </div>
           <div className="image-guide-tools">
             {g.tools.map((slug) => (
-              <Link key={slug} href={"/lab/" + slug}>
+              <Link key={slug} href={canonicalPublicPath("/lab/" + slug)}>
                 {imageTools.find((t) => t.slug === slug)?.title}
                 <ArrowUpRight size={15} />
               </Link>
@@ -256,7 +257,7 @@ export function ImageGuideArticle({ guide: g }: { guide: ImageGuide }) {
               <p>Ready to try it?</p>
               <div className="image-guide-tools">
                 {g.tools.map((slug) => (
-                  <Link key={slug} href={"/lab/" + slug}>
+                  <Link key={slug} href={canonicalPublicPath("/lab/" + slug)}>
                     {imageTools.find((t) => t.slug === slug)?.title}
                     <ArrowUpRight size={15} />
                   </Link>

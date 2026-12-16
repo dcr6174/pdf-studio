@@ -5,6 +5,102 @@ import type {CheckPageCopy} from '@/components/tool-check-page';
  * file-tool registry; this file only holds the words around them.
  */
 export const toolCheckPages:Record<string,CheckPageCopy>={
+ 'image-compressor':{
+  slug:'image-compressor',
+  title:'Image Compressor',
+  subtitle:'Smaller photos, with the real size in front of you.',
+  heading:'Compress images by quality',
+  intro:'Lowering the quality of a photo is the quickest way to make it small enough for a form, an email or a website. This compresses a batch in the browser and shows the actual size of every result, so you decide with numbers instead of a guess.',
+  steps:[
+   'Choose the images, or drop a batch of them. JPG, PNG and WebP are read the same way.',
+   'Set the quality. Higher keeps more detail; lower makes the file smaller.',
+   'Compress, then read the before and after size on each row before you download.'
+  ],
+  detail:'Compression runs on this device with the browser canvas. A batch keeps going when one file cannot be read, and that file is named so you can deal with it separately.',
+  checks:'Compare the reported size against the limit you have to meet, and open one result at full size to check fine detail. A photo that was already compressed may barely shrink.',
+  related:[
+   {href:'/tools/image-resizer',title:'Image Resizer',description:'Change the pixel size instead of the quality.'},
+   {href:'/lab/guides/image-compressor',title:'Guide: compress an image',description:'What the quality setting does to a photograph.'},
+   {href:'/tools/images-to-pdf',title:'Images to PDF',description:'Put the compressed images into one document.'}
+  ],
+  faq:[
+   ['Are my images uploaded?','No. Compression happens in this browser tab.'],
+   ['Why is my file not smaller?','It was already compressed, or it is a PNG with flat colour that gains little from quality settings. Try the Image Resizer to reduce pixels instead.'],
+   ['Does it remove metadata?','Re-encoding a photo drops most camera metadata, including location. Use the metadata tools when you need to inspect or remove it deliberately.']
+  ]
+ },
+ 'image-resizer':{
+  slug:'image-resizer',
+  title:'Image Resizer',
+  subtitle:'Exact pixels, or fit, fill and stretch.',
+  heading:'Resize an image by pixels',
+  intro:'Forms ask for a width and height in pixels, not a file size. This resizes one image or a batch to the numbers you type, and lets you choose whether the picture keeps its proportions, fills the box or stretches to it.',
+  steps:[
+   'Choose the images. The first one is shown in the workspace while you set the size.',
+   'Type the width and height in pixels, then pick Fit to keep proportions inside the box, Fill to cover it, or Stretch to force both numbers.',
+   'Resize, then check the reported output size on each row before downloading.'
+  ],
+  detail:'Resizing happens on the canvas in this browser. Larger inputs are held in memory, so a very large batch on a phone is better done in two passes.',
+  checks:'The output should report exactly the pixel size you asked for. Open it and check that faces and text are still sharp, and that nothing important was cropped when you chose Fill.',
+  related:[
+   {href:'/tools/image-compressor',title:'Image Compressor',description:'Shrink the file size at the quality you keep.'},
+   {href:'/lab/guides/image-resizer',title:'Guide: resize an image',description:'Choosing between fit, fill and stretch.'},
+   {href:'/lab/image-crop',title:'Image Crop',description:'Cut the frame instead of scaling it.'}
+  ],
+  faq:[
+   ['Does resizing make the file smaller?','Usually, because fewer pixels are stored. Use the Image Compressor when quality is the lever you want.'],
+   ['What is the difference between fit and fill?','Fit keeps the whole picture inside the box and leaves empty space. Fill covers the box and crops the overflow. Stretch distorts it to both numbers.'],
+   ['Are my images uploaded?','No. The resize runs in this browser tab.']
+  ]
+ },
+ 'passport-photo':{
+  slug:'passport-photo',
+  title:'Passport Photo Layout',
+  subtitle:'One photo, a sheet of them, at the size the form asks for.',
+  heading:'Crop a photo to a passport size and print a sheet',
+  intro:'A passport or visa form asks for a head at a precise size in millimetres, and a shop asks for money. This crops your own photo to the millimetre size you set and lays copies out on a printable sheet, all in the browser.',
+  steps:[
+   'Choose the photo you want to use. A plain wall behind you and even light give the best result.',
+   'Set the photo size in millimetres, then move and zoom the crop until the head fills the frame the way the form requires.',
+   'Create the sheet and check the crop preview before you download and print it.'
+  ],
+  detail:'The crop and the sheet are drawn on the canvas here. Printing at 100% keeps the millimetre size; a printer that scales to fit will change it.',
+  checks:'Measure the printed photo with a ruler before you send it. The head height, the plain background and the millimetre size are the three things a counter checks, and this tool cannot check the last one for you.',
+  related:[
+   {href:'/lab/guides/passport-photo',title:'Guide: passport photo sheet',description:'Crop, size and print checks that matter.'},
+   {href:'/tools/image-resizer',title:'Image Resizer',description:'Resize by pixels when a portal asks for numbers.'},
+   {href:'/tools/images-to-pdf',title:'Images to PDF',description:'Send the photo as a document instead of a sheet.'}
+  ],
+  faq:[
+   ['Is this accepted for an official application?','That depends on the form and the country. This gives you a correctly sized photo; the rules about background, expression and head height are yours to check.'],
+   ['Can I print it at home?','Yes. Print at 100% on photo paper and measure the result, because a scaled print changes the size.'],
+   ['Are my photos uploaded?','No. Everything runs in this browser tab.']
+  ]
+ },
+ 'signature-cleaner':{
+  slug:'signature-cleaner',
+  title:'Signature Cleaner',
+  subtitle:'A phone photo of your signature, ready for a form.',
+  heading:'Clean a photographed signature',
+  intro:'A signature photographed on paper comes out grey, with the paper showing and the edges soft. This crops the paper away, lifts the dark strokes and gives you a clean signature image for a form or a document.',
+  steps:[
+   'Choose a photo of your signature, taken straight on in good light.',
+   'Crop to the signature, then adjust the cleaning until the background is white and the strokes are solid.',
+   'Download the cleaned image and open it once at full size before you attach it.'
+  ],
+  detail:'The cleaning is a brightness and contrast pass on the canvas in this browser, not a redraw. That keeps your own hand intact, which is what a form is asking for.',
+  checks:'Look at the thinnest strokes at full size: they are the first thing to disappear. Check that the background is white rather than grey, and that no part of the signature was cropped away.',
+  related:[
+   {href:'/lab/guides/signature-cleaner',title:'Guide: clean a signature',description:'Lighting, cropping and the stroke check.'},
+   {href:'/tools/sign-pdf',title:'Sign PDF',description:'Place a signature on a document.'},
+   {href:'/lab/image-background-remover',title:'Remove plain background',description:'Cut the paper away from other scans too.'}
+  ],
+  faq:[
+   ['Does this create a signature for me?','No. It cleans a photo of a signature you already made. A drawn or typed signature is a different thing and some forms do not accept it.'],
+   ['Will it work on a blue or grey pen?','Dark ink cleans best. Very light ink can fade when the background is pushed to white.'],
+   ['Are my images uploaded?','No. The cleaning runs in this browser tab.']
+  ]
+ },
  'heic-to-jpg':{
   slug:'heic-to-jpg',
   title:'HEIC to JPG',
