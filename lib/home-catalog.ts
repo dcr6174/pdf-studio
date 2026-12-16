@@ -5,6 +5,7 @@ import {tools, type Tool} from './tools';
 import {seoTools} from './seo-tools';
 import {canonicalPublicPath} from './canonical-routes';
 import {isRetiredToolPath} from './retired-tool-paths.ts';
+import {isPermanentlyRemovedPath} from './permanently-removed';
 import {searchToolsDetailed} from './tool-search';
 import {filenameAudit} from './filename-collision-audit';
 import {folderInspector} from './folder-inspector';
@@ -123,7 +124,7 @@ const searchOnlyHome: HomeTool[] = [
 ];
 const searchByHref = new Map(byHref);
 for (const tool of searchOnlyHome) if (!searchByHref.has(tool.href)) searchByHref.set(tool.href, tool);
-export const homeTools = [...byHref.values()].filter(tool => !isRetiredToolPath(tool.href));
+export const homeTools = [...byHref.values()].filter(tool => !isRetiredToolPath(tool.href) && !isPermanentlyRemovedPath(tool.href));
 const featuredHrefs = [
   '/tools/edit-pdf-text', '/tools/merge-pdf', '/tools/compress-pdf', '/convert', '/tools/pdf-to-word', '/read',
   ...pdfEntries.filter(t=>t.pdfId==='edit').map(t=>t.href), '/tools/sign-pdf','/tools/images-to-pdf','/lab/image-resizer',

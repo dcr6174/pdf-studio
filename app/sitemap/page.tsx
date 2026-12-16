@@ -8,6 +8,7 @@ import {MapDirectory} from './directory';
 import {sitemapUtilityGuides,sitemapLooseUtilities} from '@/lib/sitemap-utility-guides';
 import {tailUtilitySlugs} from '@/lib/everyday-tools';
 import {isRetiredPath} from '@/lib/retired-catalogue';
+import {isPermanentlyRemovedPath} from '@/lib/permanently-removed';
 import './map.css';
 
 export const metadata=pageMeta('/sitemap','Site map and complete tool directory','Explore the PDF Studio catalogue by category and find guides, help, privacy and contact information.');
@@ -18,7 +19,7 @@ const links=[
 ] as const;
 
 /** The XML sitemap is the single source of truth: a page that is not in it is not linked here either. */
-const listed=(href:string)=>!isRetiredPath(href)&&!tailUtilitySlugs.has(href.replace('/utilities/',''));
+const listed=(href:string)=>!isRetiredPath(href)&&!tailUtilitySlugs.has(href.replace('/utilities/',''))&&!isPermanentlyRemovedPath(href);
 const listedGuides=sitemapUtilityGuides.filter(g=>listed('/utilities/guides/'+g.slug));
 const listedLoose=sitemapLooseUtilities.filter(t=>listed('/utilities/'+t.slug));
 export default function SiteMap(){
