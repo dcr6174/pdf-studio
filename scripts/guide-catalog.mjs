@@ -1,3 +1,4 @@
+import { checkGuideText } from './guide-editorial.mjs';
 import assert from 'node:assert/strict';
 import { readFile, readdir } from 'node:fs/promises';
 import ts from 'typescript';
@@ -71,11 +72,7 @@ export function validateCopy(value, shape, english, path) {
       !/\u0c4d[\u200c\u200d]?\u0c4d|[\u0c3e-\u0c4c]\u0c4d|\u0c4d[\u0c3e-\u0c4c]/u.test(value),
       'Unexpected Telugu vowel or virama sequence ' + path,
     );
-    if (path.startsWith('te.'))
-      assert(
-        !/అంతర్జాలం|సంగణకం|సంలగ్నం|దస్త్రాన్ని|క్రమం|ఫీల్డ్ల/.test(value),
-        'Review against Telugu word list ' + path,
-      );
+    checkGuideText(value, path);
     assert.deepEqual(tokens(value), tokens(english), 'Unmatched placeholders ' + path);
     return;
   }

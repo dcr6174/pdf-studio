@@ -87,6 +87,13 @@ def layout(page, locale, mode, width):
           if (parseFloat(css.lineHeight)<1.7*parseFloat(css.fontSize)-0.05) failures.push(['line height',el.className]);
         }
       }
+      if (root.matches(':lang(te)')) {
+        for (const el of root.querySelectorAll('.mg-body, .mg-steps p, .mg-cover p, #questions summary')) {
+          const css=getComputedStyle(el), target=el.matches('summary') ? 1.7 : 1.8;
+          if (Math.abs(parseFloat(css.lineHeight)/parseFloat(css.fontSize)-target)>0.01 || css.wordBreak!=='normal')
+            failures.push(['Telugu typography',el.className,css.lineHeight,css.wordBreak]);
+        }
+      }
       if (document.documentElement.scrollWidth>innerWidth+1) failures.push('page overflow');
       for (const e of items) {
         const r=e.getBoundingClientRect();

@@ -22,7 +22,7 @@
     ]
   ],
   "example": "Follow two headings",
-  "explanation": "The practice file begins with “Alpha chapter”. A line about PDF Studio follows. Look for “Delta chapter” after that sentence in the PDF.",
+  "explanation": "Look for “Alpha chapter” at the start of the PDF. The sentence about PDF Studio should appear before “Delta chapter”.",
   "story": [
     "A letter that grew to two pages",
     "If a closing line sits alone on a second page, shorten the spacing in the source or use the original editor’s PDF export for exact layout."
@@ -34,7 +34,7 @@
     "A scanned JPG"
   ],
   "reason": "A text letter relies on reading order more than positioned artwork.",
-  "check": "Compare the names, dates and paragraph order with the original. Make sure the final heading and last sentence appear.",
+  "check": "Compare names and dates with the Word file. Read the last sentence and check where each page ends.",
   "limit": "This conversion focuses on text. Letterheads, graphics, tables and exact page breaks may change or disappear.",
   "tips": [
     "Keep the editable DOCX.",

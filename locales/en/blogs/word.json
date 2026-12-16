@@ -22,7 +22,7 @@
     ]
   ],
   "example": "Find a number after conversion",
-  "explanation": "Convert the sample and search the DOCX for 1234567890. Then look for WORD-1 and WORD-6. Compare their order with the supplied document.",
+  "explanation": "Search the Word file for 1234567890. Try editing one digit, then undo the change. Check that the page labels run from WORD-1 to WORD-6.",
   "story": [
     "When columns get mixed",
     "Read across a line in the PDF, then read the same line in Word. If the next sentence belongs to a different column, move the paragraphs before sharing."
@@ -34,7 +34,7 @@
     "Increase zoom"
   ],
   "reason": "OCR supplies text the converter can read. Proofread the result.",
-  "check": "Check that the digits are editable, that each page marker appears once and that the paragraphs read in order.",
+  "check": "Check that each label appears once and the paragraphs read in order. If you can only select a whole page as a picture, try “Editable document”.",
   "limit": "Text extraction cannot guarantee the original fonts, tables, columns or pictures. Keep the PDF for visual reference.",
   "tips": [
     "Check decimal points separately.",

@@ -22,6 +22,51 @@ for (const [mutation, reason] of [
 ])
   assert.throws(() => check(mutation), reason);
 
+for (const [tag, good, bad] of [
+  [
+    'te',
+    'ఫైల్‌లో ఫైల్‌ను PDFను PDF Aను JPGను పేజీని కాపీని డాక్యుమెంట్‌ను ఫారమ్‌ల ఫీల్డ్‌లు',
+    [
+      'చెరో పేజీ',
+      'ఫైల్లో',
+      'ఫైలలో',
+      'ఫైల్\u200cని',
+      'ఫోన్\u200c\u200cలో',
+      'పేజీను',
+      'కాపీను',
+      'PDFని',
+      'JPGని',
+      'PDF Aని',
+      'వెబ్సైట్‌లో',
+      'బ్రౌజర్లో',
+      'ఫారమ్ల',
+      'డౌన్లోడ్',
+      'పే\u200cజీ',
+    ],
+  ],
+  [
+    'hi',
+    'असली कॉपी चुनें। कागज़ का आकार जाँचें। हर पेज का नंबर देखें।',
+    ['फ़ाइल का आकार', 'प्रतियाँ', 'असली प्रति।', 'पन्ने', 'सैंपल दस्तावेज़', 'नमूना', 'सत्यापित करें', 'ज़ाँचें'],
+  ],
+  ['zh-CN', '保存原文件', ['儲存檔案', '解析度']],
+  ['zh-TW', '儲存檔案', ['点击下载', '分辨率']],
+  ['en', 'Before you download', ['Prior to download', 'in order to']],
+]) {
+  const lint = (text) => validateCopy(text, 'text', 'text', tag + '.test');
+  lint(good);
+  for (const text of bad) assert.throws(() => lint(text), /word list|join control|ZWNJ|object suffix/);
+}
+
+for (const tag of ['zh-CN', 'zh-TW']) {
+  const locale = tag.toLowerCase();
+  assert.equal(registry.languages[locale].tag, tag);
+  for (const id of registry.guideIds) {
+    assert.equal(registry.pathFor(locale, id), '/' + locale + '/blog/' + registry.guides[id].slug);
+    assert(catalog[locale].blogs[id].headline);
+  }
+}
+
 console.log(
   'Verified all blog catalogs and rejected invalid keys, placeholders, markup, Unicode and terminology.',
 );

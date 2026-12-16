@@ -24,6 +24,11 @@ export async function verifyEditions(worker, urls, origin, parse, attrs) {
       locales.map((locale) => [languages[locale].tag, origin + pathFor(locale, id)]),
     );
     const alternates = { ...targets, 'x-default': targets.en };
+    // Pin public URLs independently of the registry so case drift cannot pass
+    // just because the metadata and sitemap share the same routing helper.
+    for (const tag of ['zh-CN', 'zh-TW']) {
+      assert.equal(targets[tag], origin + '/' + tag.toLowerCase() + '/blog/' + guides[id].slug);
+    }
     for (const locale of locales) {
       const path = pathFor(locale, id),
         tag = languages[locale].tag;
@@ -39,6 +44,7 @@ export async function verifyEditions(worker, urls, origin, parse, attrs) {
         .map((m) => attrs(m[0]))
         .filter((a) => a.hreflang);
       assert.equal(links.length, locales.length + 1, path);
+      for (const link of links) assert.equal(link.rel, 'alternate', path + ' ' + link.hreflang);
       assert.deepEqual(
         Object.fromEntries(links.map((a) => [a.hreflang, a.href])),
         alternates,

@@ -22,7 +22,7 @@
     ]
   ],
   "example": "Two chapters from a handbook",
-  "explanation": "The printed chapter numbers start at 1. The PDF viewer counts two earlier pages. The saved file should start with Chapter 1 and end with Chapter 2.",
+  "explanation": "The cover and contents take up the first two pages. Enter 3-4 to save Chapter 1 and Chapter 2 together.",
   "story": [
     "A quick way to catch a mistake",
     "If the contents page appears first, the selection started too early. Go back to the original and match the thumbnails to the chapter headings."
@@ -34,7 +34,7 @@
     "2-3"
   ],
   "reason": "The first two positions belong to the cover and contents.",
-  "check": "Count two pages. Check the first heading and the last line. Look for missing footnotes that might continue onto a later page.",
+  "check": "Open the download. It should contain two pages, starting with Chapter 1 and ending with Chapter 2. Check that the last footnote is complete.",
   "limit": "A blank range can include the entire file. Enter a range before exporting a document with private pages.",
   "tips": [
     "Use a comma between separate positions.",

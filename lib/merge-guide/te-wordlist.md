@@ -58,6 +58,7 @@ Tool names are never translated: Merge PDF, Alternate & Mix, Compress PDF.
 
 - Use -ని for words ending in an ఇ or ఈ sound, as in పేజీని and కాపీని. Use -ను for consonant and ఉ endings, as in ఫైల్‌ను, కోడ్‌ను, డాక్యుమెంట్‌ను, టూల్‌ను and బిల్లును.
 - Attach -ను directly to the Latin abbreviations PDFను, JPGను and the sample label PDF Aను. Keep the final ్ on consonant-ending Telugu loanwords before suffixes, as in ఫైల్‌లో, ఫోన్‌లో, బ్రౌజర్‌లో, టూల్‌తో, ఫారమ్‌ల and ఫీల్డ్‌లు.
+- Keep a zero-width non-joiner (U+200C) immediately after the halant in loanword boundaries such as ఫైల్‌లో, వెబ్‌సైట్‌లో and ఫైల్‌ను. Leave ordinary Telugu conjuncts intact.
 - For Alternate & Mix, use “ఒకదాని తర్వాత ఒకటి చొప్పున” and show the repeating order A1, B1, A2, B2.
 
 ## Brackets

@@ -22,10 +22,10 @@
     ]
   ],
   "example": "Check six page images",
-  "explanation": "Find JPG-1 on the first image and JPG-6 on the last. You should have six separate pictures. Compare the row of digits at actual size.",
+  "explanation": "Unzip the download and count six images. Open the first and last at full size. They should read JPG-1 and JPG-6.",
   "story": [
     "When only one page is needed",
-    "To send page 3 alone, extract position 3 into a new PDF first. Convert that file and share just the resulting picture."
+    "Need just page 3? Save it as a one-page PDF first, then convert that PDF to JPG."
   ],
   "question": "Where are the individual pictures after export?",
   "choices": [
@@ -34,7 +34,7 @@
     "In a DOCX"
   ],
   "reason": "Extract the downloaded archive to see a separate JPG for each page.",
-  "check": "Count the images and zoom in on a caption. Confirm that corners, page numbers and small symbols are visible.",
+  "check": "Zoom in on the smallest caption. Check the digits, page numbers and all four corners of the image.",
   "limit": "JPG turns text into pixels. Search, copying, clickable links and form fields stay with the PDF.",
   "tips": [
     "Keep the source for printing.",

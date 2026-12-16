@@ -12,9 +12,11 @@ The ten guides share the article renderer, language selector, table of contents,
 
 ## Copy review
 
+[Review every edition and all five stylebooks](REVIEW.md). The catalogue uses exact language tags for directory names and HTML. For example, /zh-cn/blog/ reads from locales/zh-CN/blogs/ and /zh-tw/blog/ reads from locales/zh-TW/blogs/. Keep both path prefixes lowercase. The build checks the alternate tags and the destination responses for each article.
+
 1. Work through the sample in English and record the button names, sample markers, limitations and expected output. Keep quoted controls exactly as they appear in the tool.
 2. Write from the reader’s point of view. Open with a specific problem. For Telugu, follow [the word list](te-wordlist.md) and check spelling, ఒత్తులు, గుణింతాలు, verb endings and respectful instructions in a separate pass. For Hindi, prefer a short instruction such as “फ़ाइल सेव करें”. In Simplified Chinese use 文件 and 保存. For Traditional Chinese use 檔案 and 儲存. Check each edition independently for meaning and flow.
-3. Run `node --experimental-strip-types checks/verify-guide-catalog.mjs` on Node 22.18+ to check the data and run negative tests. The public build also checks all files for missing, extra or duplicate keys, changed placeholders, markup, suspicious Unicode and missing controls. These checks cannot judge idiom or guarantee spelling.
+3. Run `npm run lint:i18n` on Node 22.18+ to check the data and run negative tests. The public build also checks all files for missing, extra or duplicate keys, changed placeholders, markup, suspicious Unicode and missing controls. These checks cannot judge idiom or guarantee spelling.
 4. Inspect the rendered pages on small screens and at desktop widths. Both Chinese editions use local Noto Sans CJK subsets with system fallbacks. When adding glyphs, regenerate the appropriate SC or TC WOFF2 from Noto Sans CJK Regular with fontTools, including that language’s blog, interface, glossary and date characters. Bump its asset version in the guide CSS. Hindi uses local Noto Sans Devanagari and Telugu uses the existing local Noto Serif Telugu.
 
 ## Browser checks
