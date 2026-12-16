@@ -14,6 +14,14 @@ export const canonicalToolRoutes:Record<string,string>={
  'txt-to-pdf':'create-pdf'
 };
 
+/** Lab tools that now have their own catalogue page. The lab address stays alive as a permanent redirect. */
+export const promotedLabTools:Record<string,string>={
+ 'image-compressor':'image-compressor',
+ 'image-resizer':'image-resizer',
+ 'passport-photo':'passport-photo',
+ 'signature-cleaner':'signature-cleaner'
+};
+
 /** Resolve legacy public links in one permanent hop, without losing queries. */
 export function canonicalPublicPath(path: string): string {
  let clean=path==='/'?path:path.replace(/\/+$/,'');
@@ -30,6 +38,8 @@ export function canonicalPublicPath(path: string): string {
   return '/'+section+'/'+(canonicalToolRoutes[slug]??slug);
  }
  if(clean==='/prove-it')return '/check-it-yourself';
+ const lab=clean.match(/^\/lab\/([^/]+)$/);
+ if(lab&&promotedLabTools[lab[1]])return '/tools/'+promotedLabTools[lab[1]];
  if(clean==='/lab/sketch-pdf')return '/tools/sketch-over-pdf';
  if(clean==='/creative/pdf-to-handwriting')return '/tools/pdf-to-handwriting';
  if(/^\/creative\/(text-to-handwriting|notebook-maker|handwriting-practice)$/.test(clean))return clean.replace('/creative/','/lab/');
