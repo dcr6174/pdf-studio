@@ -18,7 +18,7 @@ for (const href of ['/read','/convert']) assert.ok(highlights.includes('href="'+
 assert.ok(html.includes('aria-labelledby="welcome-title"') && !html.includes('welcome-panel" open'));
 assert.equal((html.match(/data-sponsor-slot=/g)||[]).length,1);
 // The first twelve links are server-rendered. The remainder are behind Show more tools.
-for(const href of ['/tools/edit-pdf-text','/tools/merge-pdf','/tools/compress-pdf','/convert','/tools/pdf-to-word','/read','/tools/add-text-and-images','/tools/sign-pdf','/tools/images-to-pdf','/tools/image-resizer','/tools/split-pdf','/utilities/json-formatter']) {
+for(const href of ['/tools/edit-pdf-text','/tools/merge-pdf','/tools/compress-pdf','/convert','/tools/pdf-to-word','/read','/tools/add-text-and-images','/tools/sign-pdf','/tools/images-to-pdf','/lab/image-resizer','/tools/split-pdf','/utilities/json-formatter']) {
  assert.ok(html.includes('href="'+href+'"'),'featured tool is crawlable: '+href);
 }
 assert.ok(html.includes('Show more tools') && html.includes('href="/sitemap"'));
