@@ -1,0 +1,32 @@
+{
+  "by": "作者 PDF Studio",
+  "updated": "更新于",
+  "toolLanguage": "工具界面为英文",
+  "otherLanguage": "英文",
+  "limits": "注意事项",
+  "tipsTitle": "实用技巧",
+  "faqTitle": "常见问题",
+  "privacy": "隐私和本地存储",
+  "keep": "请保留原始文件。",
+  "top": "返回顶部",
+  "header": {
+    "saved": "已保存的语言",
+    "contents": "本文目录",
+    "outline": [
+      "操作步骤",
+      "示例演示",
+      "小练习"
+    ]
+  },
+  "player": {
+    "play": "播放",
+    "pause": "暂停",
+    "replay": "重播"
+  },
+  "checkTitle": "检查结果",
+  "more": "延伸阅读",
+  "correct": "答对了！",
+  "retry": "再试一次。可以先看看上面的例子。",
+  "sample": "下载示例文件，跟着上面的步骤试一试。",
+  "result": "参考结果"
+}

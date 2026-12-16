@@ -656,13 +656,14 @@ for(const guide of ['tagged-two-column','no-tags-or-text']) pages.push({path:rea
 // The English directory already owns the canonical slugs. Each registered
 // translation gets its own entry and its own content fingerprint.
 const guides=await import(asModule(await readFile(new URL('lib/merge-guide/routes.ts',root),'utf8')));
-const sharedGuide=(await Promise.all(['components/merge-guide/article.tsx','components/merge-guide/controls.tsx','lib/merge-guide/publish.ts','lib/merge-guide/routes.ts'].map(file=>readFile(new URL(file,root),'utf8')))).join('\n');
+const sharedGuide=(await Promise.all(['components/merge-guide/article.tsx','components/merge-guide/controls.tsx','lib/merge-guide/publish.ts','lib/merge-guide/books.ts'].map(file=>readFile(new URL(file,root),'utf8')))).join('\n');
+const {readGuideCatalog}=await import('./guide-catalog.mjs');
+const catalog=await readGuideCatalog(guides);
 for(const locale of guides.locales){
- const pilot=await readFile(new URL('lib/merge-guide/'+locale+'.ts',root),'utf8');
- const book=await import(asModule(await readFile(new URL('lib/merge-guide/lessons/'+locale+'.ts',root),'utf8')));
+ const {common,blogs,terms}=catalog[locale];
  for(const id of guides.guideIds){
   const path=guides.pathFor(locale,id);
-  const content=sharedGuide+(id==='merge'?pilot:JSON.stringify([book.labels,book.lessons[id]]));
+  const content=sharedGuide+JSON.stringify([guides.guides[id],terms,common,blogs[id]]);
   if(locale==='en')pages.find(page=>page.path===path).content+=content;
   else pages.push({path,content});
  }

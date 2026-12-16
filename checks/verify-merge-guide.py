@@ -81,6 +81,12 @@ def layout(page, locale, mode, width):
     issues = page.evaluate("""()=>{
       const root=document.querySelector('.mg'), items=[...root.querySelectorAll('h1,h2,h3,p,a,button,li,summary,.mg-sequence,.mg-cover,.mg-board,.mg-switch')];
       const failures=[];
+      if (root.matches(':lang(hi),:lang(te)')) {
+        for (const el of root.querySelectorAll('h1,h2,h3,.mg-steps p,.mg-primary,.mg-switch summary .mg-language-name')) {
+          const css=getComputedStyle(el);
+          if (parseFloat(css.lineHeight)<1.7*parseFloat(css.fontSize)-0.05) failures.push(['line height',el.className]);
+        }
+      }
       if (document.documentElement.scrollWidth>innerWidth+1) failures.push('page overflow');
       for (const e of items) {
         const r=e.getBoundingClientRect();

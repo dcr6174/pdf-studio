@@ -1,0 +1,54 @@
+{
+  "topic": "PDF to Word",
+  "headline": "How to turn PDF text into an editable Word file",
+  "summary": "Choose “Editable document” to change text in Word. If you choose “Page appearance”, the pages arrive as pictures instead.",
+  "action": "Open PDF to Word",
+  "tags": [
+    "Text extraction",
+    "DOCX"
+  ],
+  "steps": [
+    [
+      "Try selecting a line",
+      "Try copying a sentence. If the page is a scan, leave “Text recognition” on “Automatic” and choose the language of the scan if available."
+    ],
+    [
+      "Convert the text",
+      "Choose “Editable document” and select “Convert to Word”. Download the DOCX. “Page appearance” creates pictures of the pages, so their text cannot be edited."
+    ],
+    [
+      "Read it in Word",
+      "Open the DOCX and compare the first and last paragraphs. Check columns, lists and number groups before editing."
+    ]
+  ],
+  "example": "Find a number after conversion",
+  "explanation": "Convert the sample and search the DOCX for 1234567890. Then look for WORD-1 and WORD-6. Compare their order with the supplied document.",
+  "story": [
+    "When columns get mixed",
+    "Read across a line in the PDF, then read the same line in Word. If the next sentence belongs to a different column, move the paragraphs before sharing."
+  ],
+  "question": "What should you try first on a photo-only scan?",
+  "choices": [
+    "Recognise text with OCR",
+    "Rename it .docx",
+    "Increase zoom"
+  ],
+  "reason": "OCR supplies text the converter can read. Proofread the result.",
+  "check": "Check that the digits are editable, that each page marker appears once and that the paragraphs read in order.",
+  "limit": "Text extraction cannot guarantee the original fonts, tables, columns or pictures. Keep the PDF for visual reference.",
+  "tips": [
+    "Check decimal points separately.",
+    "Watch for repeated page headers.",
+    "Use Word styles to rebuild headings."
+  ],
+  "faq": [
+    [
+      "Can I edit a scanned invoice this way?",
+      "Run OCR first. Check the amounts against the scan before using the text."
+    ],
+    [
+      "Will tables stay aligned?",
+      "Cells may appear as lines of text. Rebuild important tables and verify each row against the PDF."
+    ]
+  ]
+}

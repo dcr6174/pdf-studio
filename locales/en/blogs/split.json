@@ -1,0 +1,54 @@
+{
+  "topic": "Split PDF",
+  "headline": "How to save just the PDF pages you need",
+  "summary": "Need just two pages from a handbook? Count the cover and contents first so you send the right pages and keep the rest private.",
+  "action": "Open Split PDF",
+  "tags": [
+    "Page ranges",
+    "Extract pages"
+  ],
+  "steps": [
+    [
+      "Find the chapter",
+      "Open the sample in Split PDF. The cover counts as page 1 and the contents as page 2. The two chapters are on pages 3 and 4."
+    ],
+    [
+      "Enter the range",
+      "In “Pages to extract”, type 3-4 with a short hyphen. Under “Save extracted pages as”, choose “One PDF”."
+    ],
+    [
+      "Save the extract",
+      "Select “Extract selected pages” and download the file. Open it in a fresh tab and compare it with the reference below."
+    ]
+  ],
+  "example": "Two chapters from a handbook",
+  "explanation": "The printed chapter numbers start at 1. The PDF viewer counts two earlier pages. The saved file should start with Chapter 1 and end with Chapter 2.",
+  "story": [
+    "A quick way to catch a mistake",
+    "If the contents page appears first, the selection started too early. Go back to the original and match the thumbnails to the chapter headings."
+  ],
+  "question": "Which range keeps both chapters together?",
+  "choices": [
+    "1-2",
+    "3-4",
+    "2-3"
+  ],
+  "reason": "The first two positions belong to the cover and contents.",
+  "check": "Count two pages. Check the first heading and the last line. Look for missing footnotes that might continue onto a later page.",
+  "limit": "A blank range can include the entire file. Enter a range before exporting a document with private pages.",
+  "tips": [
+    "Use a comma between separate positions.",
+    "Keep an original copy of filled forms.",
+    "Name the extract after the chapter so you can recognise it later."
+  ],
+  "faq": [
+    [
+      "Can I keep positions 1 and 4?",
+      "Enter 1,4 and select One PDF. Reopen the download and confirm both pages are present."
+    ],
+    [
+      "Why do I still see the original?",
+      "The tool creates a separate file. Open the download from your browser’s downloads list."
+    ]
+  ]
+}
