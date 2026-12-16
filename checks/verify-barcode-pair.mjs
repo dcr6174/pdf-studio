@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import {readFile} from 'node:fs/promises';
-import {CAPTION_BAND,escapeXml,barcodePairSvg} from '../lib/barcode-pair.ts';
+import {CAPTION_BAND,captionFit,escapeXml,barcodePairSvg} from '../lib/barcode-pair.ts';
 import {HEIGHT,MODULES,formats,makeBarcode} from '../lib/linear-barcode.ts';
 import {barcodePair,barcodePairGuides} from '../lib/barcode-pair-info.ts';
 
@@ -28,6 +28,16 @@ assert.throws(() => barcodePairSvg('ean13', '12', 'x'), /12 or 13 digits/);
 assert.equal(barcodePairSvg('ean13', '400638133393', 'x', 10).includes('width="30.00mm"'), true, 'width is clamped to a scannable minimum');
 assert.equal(barcodePairSvg('ean13', '400638133393', 'x', 400).includes('width="200.00mm"'), true, 'width is clamped to a sane maximum');
 assert.equal(barcodePairSvg('ean13', '400638133393', 'x'.repeat(80), 60).includes('x'.repeat(61)), false, 'the caption is capped at 60 characters');
+assert.deepEqual(captionFit('Shelf label'), {text: 'Shelf label', fontSize: 11}, 'a short caption keeps the base size');
+const long = captionFit('Amber glass bottle 250 ml');
+assert.ok(long.fontSize < 11 && long.fontSize >= 6, 'a long caption shrinks the type instead of running off the artwork');
+assert.equal(long.text, 'Amber glass bottle 250 ml', 'a long caption that still fits after shrinking is kept whole');
+const huge = captionFit('x'.repeat(60));
+assert.equal(huge.fontSize, 6, 'the type never goes below the readable floor');
+assert.ok(huge.text.endsWith('\u2026') && huge.text.length < 60, 'what will not fit at the floor is shortened with an ellipsis');
+assert.deepEqual(captionFit('   '), {text: '', fontSize: 0}, 'a blank caption lays out nothing');
+const fittedSvg = barcodePairSvg('ean13', '5901234123457', 'Amber glass bottle 250 ml', 60);
+assert.match(fittedSvg, /font-size="7\.78"/, 'the artwork uses the fitted size, which is the bug the live screenshot caught');
 
 assert.equal(barcodePair.slug, 'barcode-with-text');
 assert.equal(formats[barcodePairGuides.length ? 'ean13' : 'ean13'].name, 'EAN-13');

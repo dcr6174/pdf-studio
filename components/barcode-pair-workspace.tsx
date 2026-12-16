@@ -8,7 +8,7 @@ import {Download, LockKeyhole} from 'lucide-react';
 import {barcodePairPng,barcodePairSvg} from '@/lib/barcode-pair';
 import {barcodePair,barcodePairGuides} from '@/lib/barcode-pair-info';
 import {formats,HEIGHT,MODULES,makeBarcode,type BarcodeFormat} from '@/lib/linear-barcode';
-import {CAPTION_BAND} from '@/lib/barcode-pair';
+import {CAPTION_BAND,captionFit} from '@/lib/barcode-pair';
 import './audio-studio.css';
 import './barcode-pair.css';
 
@@ -32,7 +32,8 @@ export function BarcodePairWorkspace() {
   }, [format, value, caption, width]);
   const built = attempt.barcode ? attempt : null;
   const error = attempt.error;
-  const line = caption.trim().slice(0, 60);
+  const fitted = captionFit(caption.trim().slice(0, 60));
+  const line = fitted.text;
   const viewHeight = HEIGHT + (line ? CAPTION_BAND : 0);
   return <main className="bcpair-page">
     <Link className="audio-back" href="/utilities">Back to utilities</Link>
@@ -54,7 +55,7 @@ export function BarcodePairWorkspace() {
             <rect width={MODULES} height={viewHeight} fill="#fff"/>
             <g fill="#000" shapeRendering="crispEdges">{built.barcode.bars.map(bar => <rect key={bar.x + ':' + bar.y} x={bar.x} y={bar.y} width={1} height={bar.height}/>)}</g>
             <g fill="#000" textAnchor="middle" fontFamily="monospace" fontSize={7}>{built.barcode.text.map(part => <text key={part.x} x={part.x} y={part.y}>{part.digit}</text>)}</g>
-            {line && <text x={MODULES / 2} y={HEIGHT + 11} textAnchor="middle" fontFamily="system-ui,Segoe UI,Arial,sans-serif" fontSize={11} fill="#111827">{line}</text>}
+            {line && <text x={MODULES / 2} y={HEIGHT + 11} textAnchor="middle" fontFamily="system-ui,Segoe UI,Arial,sans-serif" fontSize={fitted.fontSize} fill="#111827">{line}</text>}
           </svg>
           <div className="audio-actions">
             <button type="button" onClick={() => download(new Blob([built.artwork], {type:'image/svg+xml'}), 'svg')}><Download size={16} aria-hidden="true"/> Download SVG</button>
