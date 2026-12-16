@@ -2,6 +2,8 @@
  * The owner requested permanent removal of these exported invalid/retired URLs.
  * Keep this exact list separate from unknown URLs (404) and recovered URLs (308).
  */
+import {prunedUtilityPaths} from './pruned-urls';
+
 export const permanentlyRemovedPaths = [
  '/lab/arcade/buddy-pachisi:x21xsx',
  '/lab/arcade/bullseye-301:1e9b8bv',
@@ -28,6 +30,7 @@ export const permanentlyRemovedPaths = [
 // Their normal retired-game addresses are also permanently unavailable.
 const removed=new Set<string>([
  ...permanentlyRemovedPaths,
+ ...prunedUtilityPaths,
  ...permanentlyRemovedPaths.filter(path=>path.startsWith('/lab/arcade/')).map(path=>path.slice(0,path.lastIndexOf(':'))),
 ]);
 
