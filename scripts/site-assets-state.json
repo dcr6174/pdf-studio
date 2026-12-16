@@ -2020,7 +2020,7 @@
     "lastmod": "2026-12-16"
   },
   "/utilities": {
-    "hash": "eeb1d6834775dad441eab8f410e8ed6daf919ed9bcd741399149c293a6918b5e",
+    "hash": "269fa0566e3645299743cb47ec058e0208edd6b549b8b8268e5263fde7b419c6",
     "lastmod": "2026-12-16"
   },
   "/utilities/json-to-yaml": {
@@ -7877,6 +7877,10 @@
   },
   "/utilities/qr-generator": {
     "hash": "011cf3ff9df07d68603c6be15c02e37e84fc89823d13fffa5a5d35d0797250eb",
+    "lastmod": "2026-12-16"
+  },
+  "/utilities/qr-code-checker": {
+    "hash": "f2a8884e53ca29612b1cec27d0a269046b984e69e634e6d372b807b98fb87f96",
     "lastmod": "2026-12-16"
   },
   "/utilities/csv-field-compare": {

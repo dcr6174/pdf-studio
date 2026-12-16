@@ -6,9 +6,8 @@ import {Dialog,DialogContent,DialogTitle,DialogDescription} from '@/components/u
 import {searchToolsDetailed,toolKeywords} from '@/lib/tool-search';
 import {pdfHref as toolHref,pdfEntries} from '@/lib/home-catalog';
 import {categoryCards} from '@/lib/home-categories';
-import {everydayTools} from '@/lib/everyday-tools';
 import {utilityHref} from '@/lib/utility-groups';
-import {workshopTools} from '@/lib/workshop-catalog';
+import {utilityTools} from '@/lib/utility-catalog';
 import {isRetiredToolPath} from '@/lib/retired-tool-paths';
 import {isPermanentlyRemovedPath} from '@/lib/permanently-removed';
 import {seoPages} from '@/lib/seo-tools';
@@ -39,7 +38,7 @@ const guides:Entry[]=(seoPages as unknown as Record<string,unknown>[]).map(page=
  return {title:text(page.title)||text(page.heading)||slug,note:text(page.intro),href:'/'+slug};
 }).filter(entry=>entry.title&&entry.href!=='/');
 const posts:Entry[]=articles.map(article=>({title:article.title,note:article.summary??'',href:'/blog/'+article.slug}));
-const utilities:Entry[]=[...everydayTools,...workshopTools]
+const utilities:Entry[]=utilityTools
  .filter(tool=>!isRetiredToolPath('/utilities/'+tool.slug)&&!isPermanentlyRemovedPath('/utilities/'+tool.slug))
  .map(tool=>({title:tool.title,note:tool.description,href:utilityHref('/utilities/'+tool.slug)}));
 const extras:[Kind,Entry[]][]=[['Category',categories],['Guide',guides],['Blog',posts],['Format',formats],['Tool',utilities]];

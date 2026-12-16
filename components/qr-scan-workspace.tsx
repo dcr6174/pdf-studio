@@ -158,6 +158,6 @@ export function QrScanWorkspace() {
         <p role="status">{notice}</p>
       </section>
     </div>
-    <section aria-label="QR scanner guides"><h2>How to scan a QR code</h2>{qrScannerGuides.map(g=><UtilityExample key={g.slug} guide={g}/>)}</section>
+    <section aria-label="QR scanner guides"><h2>How to scan a QR code</h2>{qrScannerGuides.map(g=><UtilityExample key={g.slug} guide={g}/>)}<p><Link className="audio-back" href="/utilities/qr-code-checker">Check what a code contains before you trust it</Link></p></section>
   </main>;
 }
