@@ -53,7 +53,7 @@ export function HomeSpotlight({follow, explore, welcome}: Props) {
   };
   const cards = (intro: boolean) => highlights.map(({tool, art, title, action, description, detail}) =>
     <Link key={art} href={tool.href} className={'spot-card spot-' + art} onClick={e => open(e, tool)}>
-      <Image className="spot-art" src={'/brand/spotlight-' + art + '-v1.svg'} alt="" width={230} height={168}/>
+      <Image className="spot-art" src={'/brand/spotlight-' + art + '-v1.svg'} alt="" aria-hidden="true" width={230} height={168}/>
       <span className="spot-new">New</span>
       <strong>{title}</strong>
       <span className="spot-description">{description}{intro && <span> {detail}</span>}</span>
@@ -68,12 +68,12 @@ export function HomeSpotlight({follow, explore, welcome}: Props) {
       <div className="welcome-layout">
         <button type="button" className="welcome-close" aria-label="Close welcome" onClick={close}><X aria-hidden="true"/></button>
         <div className="welcome-brand">
-          <Image className="welcome-logo" src="/brand/pdf-studio-lockup-v9.svg" alt="" width={402} height={100}/>
+          <Image className="welcome-logo" src="/brand/pdf-studio-lockup-v9.svg" alt="" aria-hidden="true" width={402} height={100}/>
           <strong>Welcome to <span>PDF Studio</span></strong>
           <p>Read, edit and convert files without leaving your browser.</p>
           <span><ShieldCheck aria-hidden="true"/>Files stay on your device</span>
           <span><Zap aria-hidden="true"/>Free to use. No sign-up.</span>
-          <Image className="welcome-folder" src="/brand/file-folder-v1.webp" srcSet="/brand/file-folder-v1-280.webp 280w, /brand/file-folder-v1-440.webp 440w, /brand/file-folder-v1-560.webp 560w, /brand/file-folder-v1-900.webp 900w, /brand/file-folder-v1.webp 1120w" sizes="(max-width:680px) 40vw, 420px" alt="" width={1120} height={747}/>
+          <Image className="welcome-folder" src="/brand/file-folder-v1.webp" srcSet="/brand/file-folder-v1-280.webp 280w, /brand/file-folder-v1-440.webp 440w, /brand/file-folder-v1-560.webp 560w, /brand/file-folder-v1-900.webp 900w, /brand/file-folder-v1.webp 1120w" sizes="(max-width:680px) 40vw, 420px" alt="" aria-hidden="true" width={1120} height={747}/>
         </div>
         <div className="welcome-tools">
           <span className="welcome-kicker"><Sparkles size={17} aria-hidden="true"/> Quick start</span>

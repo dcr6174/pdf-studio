@@ -69,7 +69,7 @@ export function PublishedGuide({ locale, copy: g, lesson, id, tool, links, publi
                 src="/brand/pdf-studio-mark-v11.svg"
                 width={32}
                 height={32}
-                alt=""
+                alt="" aria-hidden="true"
                 fetchPriority="high"
               />
               PDF Studio

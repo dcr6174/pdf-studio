@@ -22,7 +22,7 @@ type Props = {browse:()=>void; disabled?:boolean; compact?:boolean} & (
 );
 function SourceIcon({source}:{source:Source}) {
   return source==='link' ? <Link2 aria-hidden="true" size={24}/> :
-    <Image src={providers[source].icon} width={26} height={26} alt=""/>;
+    <Image src={providers[source].icon} width={26} height={26} alt="" aria-hidden="true"/>;
 }
 
 export function PdfImportOptions({browse,onPDF,onFile,disabled=false,compact=false}:Props) {

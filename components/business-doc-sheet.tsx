@@ -13,7 +13,7 @@ export function BusinessDocSheet({doc, ink, logo, initials}: {doc: BusinessDoc; 
     <div className="doc-sheet-inner">
       <header className="doc-head">
         <div className="doc-head-id">
-          {(logo || (initials !== false && issuerInitials(doc.issuer.name))) && <span className="doc-tile">{logo ? <Image alt="" src={logo} width={44} height={44}/> : issuerInitials(doc.issuer.name)}</span>}
+          {(logo || (initials !== false && issuerInitials(doc.issuer.name))) && <span className="doc-tile">{logo ? <Image alt="" aria-hidden="true" src={logo} width={44} height={44}/> : issuerInitials(doc.issuer.name)}</span>}
           <div className="doc-head-text">
             <b>{doc.issuer.name}</b>
             {doc.issuer.lines.map((line, index) => <span key={index}>{line}</span>)}

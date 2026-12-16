@@ -35,7 +35,7 @@ export function ShelfItem({ item, resume }: { item: Entry; resume: (id: string) 
       {item.cover ? (
         // Local data URL. A remote optimizer would violate Reader privacy.
         // eslint-disable-next-line @next/next/no-img-element
-        <img loading="lazy" className="rr-thumb" src={item.cover} alt="" />
+        <img loading="lazy" className="rr-thumb" src={item.cover} alt="" aria-hidden="true" />
       ) : (
         <i
           className="rr-thumb"
