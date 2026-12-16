@@ -53,6 +53,7 @@ export const utilityGroups: Readonly<Record<string, readonly string[]>> = {
     'atmospheres-to-psi',
   ],
   'barcode-generator': [],
+  'barcode-with-text': [],
   'bulk-qr-codes': [],
   'base64-decode': ['base64url-decode'],
   'base64-encode': ['base64url-encode'],

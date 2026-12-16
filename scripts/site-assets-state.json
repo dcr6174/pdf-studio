@@ -7887,6 +7887,10 @@
     "hash": "674437555b310800667e1eda44ae37c4db27ad823ed5e20591278a7d5aa3ee46",
     "lastmod": "2026-12-16"
   },
+  "/utilities/barcode-with-text": {
+    "hash": "a981c3d4275ae73535583dd16895bf2e8235f71e9b240a710bafd0d36c20d055",
+    "lastmod": "2026-12-16"
+  },
   "/utilities/csv-field-compare": {
     "hash": "a739bbd311bcf6a6cf8649b08d804771ed37355e1cff1196ee50add02c5fbe3a",
     "lastmod": "2026-12-16"
@@ -7996,7 +8000,7 @@
     "lastmod": "2026-12-16"
   },
   "/utilities/barcode-generator": {
-    "hash": "d513ce4a3410eea4cffcc6647fe3f26b9a7c1f1a57b24f4fb052e6a0030dfb7a",
+    "hash": "44c3bfb1f8db9e99eee3656dff89c69e6bd5d8bfe4340b253dbd3755be2eb358",
     "lastmod": "2026-12-16"
   },
   "/utilities/qr-label-sheet": {

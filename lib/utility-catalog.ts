@@ -17,6 +17,7 @@ import {omrSheet} from './omr-sheet-info.ts';
 import {csvChart} from './csv-chart-info.ts';
 import {csvKeyReconcile} from './csv-key-reconcile-info.ts';
 import {csvFieldCompare,zipManifestCompare} from './local-comparisons-info.ts';
+import {barcodePair} from './barcode-pair-info.ts';
 import {bulkQr} from './bulk-qr-info.ts';
 import {qrChecker} from './qr-checker-info.ts';
 import {qrGenerator} from './qr-generator-info.ts';
@@ -32,5 +33,5 @@ import {classroomSheets} from './classroom-sheet-info.ts';
 export type UtilityEntry={slug:string;title:string;description:string;category:string};
 
 export const utilityTools:readonly UtilityEntry[]=[
- scientificTool,...everydayTools,...fileToolDescriptors,...workshopTools,linearBarcodeTool,retailSheetTool,folderInspector,xlsxInventory,filenameAudit,markdownPngTool,textFaviconTool,imageCompareTool,...colorWorkshopTools,...imageProofTools,seatingTool,omrSheet,...classroomSheets,...localDesignTools,qrScanner,qrChecker,bulkQr,qrGenerator,qrLabelSheet,csvChart,csvKeyReconcile,csvFieldCompare,zipManifestCompare,
+ scientificTool,...everydayTools,...fileToolDescriptors,...workshopTools,linearBarcodeTool,barcodePair,retailSheetTool,folderInspector,xlsxInventory,filenameAudit,markdownPngTool,textFaviconTool,imageCompareTool,...colorWorkshopTools,...imageProofTools,seatingTool,omrSheet,...classroomSheets,...localDesignTools,qrScanner,qrChecker,bulkQr,qrGenerator,qrLabelSheet,csvChart,csvKeyReconcile,csvFieldCompare,zipManifestCompare,
 ];
