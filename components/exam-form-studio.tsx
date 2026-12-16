@@ -124,7 +124,9 @@ export function ExamFormStudio({mode}:{mode:ExamMode}){
     const height=preset&&preset.height?preset.height:image.height;
     const canvas=drawTo(image,width,height);
     const cap=preset?preset.maxKb:targetKb;
-    const blob=await underLimit(canvas,cap);
+    const encoded=await underLimit(canvas,cap);
+    const unchanged=!preset&&encoded.size>=file.size;
+    const blob:Blob=unchanged?file:encoded;
     const sizeKb=kb(blob.size);
     const reasons:string[]=[];
     if(preset){
@@ -132,7 +134,7 @@ export function ExamFormStudio({mode}:{mode:ExamMode}){
      if(sizeKb<preset.minKb)reasons.push(`Under ${preset.minKb} KB. Some forms reject a file that small, so raise the size if the portal complains`);
     }
     if(sizeKb>cap)reasons.push(`${sizeKb.toFixed(0)} KB is above ${cap} KB`);
-    next.push({id:index,name:file.name,before:file.size,after:blob.size,width,height,pass:sizeKb<=cap,reasons,url:URL.createObjectURL(blob),download:file.name.replace(/\.[a-z0-9]+$/i,'')+'-'+width+'x'+height+'.jpg'});
+    next.push({id:index,name:file.name,before:file.size,after:blob.size,width,height,pass:sizeKb<=cap,reasons,url:URL.createObjectURL(blob),download:unchanged?file.name:file.name.replace(/\.[a-z0-9]+$/i,'')+'-'+width+'x'+height+'.jpg'});
    }
    setRows(next);
   }catch(caught){
