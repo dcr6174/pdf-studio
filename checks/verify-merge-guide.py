@@ -68,7 +68,8 @@ def metadata(page, locale):
     assert page.locator('#details h3').count() == 3
     assert page.locator('#questions details').count() == 3
     assert page.locator('#tips li').count() == 4
-    assert page.locator('.mg a[href="/tools/merge-pdf"]').count() == 3
+    prefix = '/' + locale if locale in ('hi', 'te') else ''
+    assert page.locator(f'.mg a[href="{prefix}/tools/merge-pdf"]').count() == 3
     assert page.locator('.mg a[download]').count() == 2
     for text in ['Merge 2 files','Download merged PDF','Edit pages']:
         expect(page.locator('.mg-steps')).to_contain_text(text)

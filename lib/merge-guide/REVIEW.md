@@ -26,3 +26,7 @@ Open any edition to review its JSON on GitHub. Each row covers one guide. The la
 | 繁體中文 | [zh-TW-wordlist.md](zh-TW-wordlist.md) | [zh-TW/common.json](../../locales/zh-TW/common.json) |
 
 [Glossary](../../locales/glossary.json) · [Publishing guide](README.md) · [Editorial checks](../../scripts/guide-editorial.mjs)
+
+### Tool workspaces
+
+Review the [English reference](../../locales/en/tools.json), [Hindi](../../locales/hi/tools.json) and [Telugu](../../locales/te/tools.json) catalogues for all 15 tools. The [route registry](routes.ts) defines availability. See the [browser checks](../../checks/verify-localized-tools.py) and [publishing instructions](README.md).

@@ -13,7 +13,14 @@ import {
   RotateCcw,
   Sun,
 } from 'lucide-react';
-import { languages, locales, pathFor, sections, type Locale, type Guide } from '@/lib/merge-guide/routes';
+import {
+  languages,
+  guideLocales,
+  pathFor,
+  sections,
+  type Locale,
+  type Guide,
+} from '@/lib/merge-guide/routes';
 import type { GuideCopy } from '@/lib/merge-guide/copy';
 
 const languageKey = 'pdf-studio.merge-guide.language';
@@ -124,7 +131,7 @@ export function HeaderTools({
         </summary>
         <nav aria-label={labels.language}>
           <strong>{labels.language}</strong>
-          {locales.map((id) => (
+          {guideLocales(guide).map((id) => (
             <a
               key={id}
               href={pathFor(id, guide) + fragment}

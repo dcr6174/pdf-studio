@@ -1,6 +1,6 @@
 import type { Metadata } from 'next';
 import type { Edition } from './publish';
-import { languages, locales, pathFor, type Locale, type Guide } from './routes';
+import { guideLocales, guideVariants, languages, pathFor, type Locale, type Guide } from './routes';
 
 export const base = 'https://pdf-studio.in';
 
@@ -20,10 +20,7 @@ export function guideMeta({ locale, id, copy, published, revised }: Edition): Me
     description,
     alternates: {
       canonical: url,
-      languages: {
-        ...Object.fromEntries(locales.map((l) => [languages[l].tag, guideUrl(l, id)])),
-        'x-default': guideUrl('en', id),
-      },
+      languages: guideVariants(id, base),
     },
     openGraph: {
       title,
@@ -32,7 +29,9 @@ export function guideMeta({ locale, id, copy, published, revised }: Edition): Me
       siteName: 'PDF Studio',
       type: 'article',
       locale: languages[locale].og,
-      alternateLocale: locales.filter((l) => l !== locale).map((l) => languages[l].og),
+      alternateLocale: guideLocales(id)
+        .filter((l) => l !== locale)
+        .map((l) => languages[l].og),
       publishedTime: published,
       modifiedTime: revised,
       authors: [base + '/about'],

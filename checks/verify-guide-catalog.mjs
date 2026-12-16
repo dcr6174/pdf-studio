@@ -1,8 +1,9 @@
 import assert from 'node:assert/strict';
-import { readGuideCatalog, validateCopy } from '../scripts/guide-catalog.mjs';
+import { readGuideCatalog, readToolCatalog, validateCopy } from '../scripts/guide-catalog.mjs';
 import * as registry from '../lib/merge-guide/routes.ts';
 
 const catalog = await readGuideCatalog(registry);
+for (const lang of registry.toolLocales) await readToolCatalog(lang, registry);
 assert.equal(Object.keys(catalog).length, registry.locales.length);
 
 const english = { button: 'Download {name} ({count})', steps: ['Open', 'Save'] };
@@ -61,7 +62,7 @@ for (const [tag, good, bad] of [
 for (const tag of ['zh-CN', 'zh-TW']) {
   const locale = tag.toLowerCase();
   assert.equal(registry.languages[locale].tag, tag);
-  for (const id of registry.guideIds) {
+  for (const id of registry.guideIds.filter((key) => registry.guideLocales(key).includes(locale))) {
     assert.equal(registry.pathFor(locale, id), '/' + locale + '/blog/' + registry.guides[id].slug);
     assert(catalog[locale].blogs[id].headline);
   }
