@@ -1,3 +1,4 @@
+import {UtilityExample} from '@/components/utility-example';
 import {UtilityMark} from '@/components/utility-mark';
 import Link from '@/components/browser-link';
 import {SiteFrame} from '@/components/site-frame';
@@ -15,7 +16,7 @@ export default function OmrSheetPage(){
     <OmrSheetWorkspace/>
     <nav className="omr-card omr-guides" aria-labelledby="omr-guides-title">
       <h2 id="omr-guides-title">Worked examples</h2>
-      {omrGuides.map(guide=><Link key={guide.slug} href={'/utilities/omr-sheet-maker/guides/'+guide.slug}>{guide.title}</Link>)}
+      {omrGuides.map(guide=><UtilityExample key={guide.slug} guide={guide}/>)}
     </nav>
   </main></SiteFrame>;
 }

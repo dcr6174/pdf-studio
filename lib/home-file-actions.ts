@@ -1,11 +1,11 @@
-import {homeTools, pdfEntries, type HomeTool} from './home-catalog';
+import {findFeaturedTool,homeTools, pdfEntries, type HomeTool} from './home-catalog';
 
 import {hint as converterSource} from './convert/formats';
 import {readerExtensions} from './reading/formats';
 
 const byPath = new Map(homeTools.map(tool => [tool.href, tool]));
 const byId = new Map(pdfEntries.map(tool => [tool.pdfId, tool]));
-const pdfActions = ['compress','split','merge','rotate','sign','edit','word','jpg','organize','numbers','encrypt','ocr'];
+const pdfActions = ['compress','split','merge','rotate','sign','edit','word','jpg','organize','numbers','encrypt','/tools/deskew-pdf','ocr'];
 const types: Record<string, string> = {
   pdf: 'application/pdf', docx: 'application/vnd.openxmlformats-officedocument.wordprocessingml.document',
   xlsx: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet', xls: 'application/vnd.ms-excel',
@@ -33,7 +33,7 @@ export function actionsForFile(file: File) {
   else if (mime.startsWith('image/')) {
     label = 'Image';
     if (Object.values(types).includes(mime)) keys = ['/lab/image-resizer','/lab/image-crop','/lab/image-compressor'];
-    if (['image/png','image/jpeg','image/webp'].includes(mime)) keys.push('images','/lab/app-icon-generator','/lab/add-text-to-photo','/lab/screenshot-studio');
+    if (['image/png','image/jpeg','image/webp'].includes(mime)) keys.push('/lab/image-size-reducer','images','/lab/app-icon-generator','/lab/add-text-to-photo','/lab/screenshot-studio');
     if (mime==='image/gif') keys.push('/lab/gif-frame-extractor');
   } else if (mime.startsWith('video/')) {
     label = 'Video'; keys = ['/media/video-information','/media/video-frame-capture','/media/video-to-gif','/media/video-trim'];
@@ -44,6 +44,6 @@ export function actionsForFile(file: File) {
   if (converterSource(file)) keys = ['/convert', ...keys];
   if (isPdf || (ext && readerExtensions.includes(ext))) keys = ['/read', ...keys];
   if (!isPdf) keys.push('/utilities/file-information', '/utilities/file-signature');
-  const actions = keys.map(key => byId.get(key) ?? byPath.get(key)).filter((tool): tool is HomeTool => !!tool);
+  const actions = keys.map(key => byId.get(key) ?? byPath.get(key) ?? (key.startsWith('/utilities/') ? findFeaturedTool(key) : undefined)).filter((tool): tool is HomeTool => !!tool);
   return {label, isPdf, actions};
 }

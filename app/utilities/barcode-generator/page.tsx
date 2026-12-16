@@ -1,3 +1,4 @@
+import {UtilityExample} from '@/components/utility-example';
 import {UtilityMark} from '@/components/utility-mark';
 import Link from '@/components/browser-link';
 import {SiteFrame} from '@/components/site-frame';
@@ -14,7 +15,7 @@ export default function LinearBarcodePage(){
   </header>
   <LinearBarcodeWorkspace/>
   <nav className="linbar-card linbar-guides" aria-labelledby="linbar-guide-title"><h2 id="linbar-guide-title">Worked barcode examples</h2>
-    {barcodeGuides.map(guide=><Link key={guide.slug} href={'/utilities/barcode-generator/guides/'+guide.slug}>{guide.title}</Link>)}
+    {barcodeGuides.map(guide=><UtilityExample key={guide.slug} guide={guide}/>)}
     <Link href="/utilities/qr-generator">Need a QR code instead? Open QR Code Generator</Link>
   </nav>
  </main></SiteFrame>;

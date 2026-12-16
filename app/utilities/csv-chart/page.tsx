@@ -1,3 +1,4 @@
+import {UtilityExample} from '@/components/utility-example';
 import {UtilityMark} from '@/components/utility-mark';
 import Link from '@/components/browser-link';
 import {CsvChartWorkspace} from '@/components/csv-chart-workspace';
@@ -17,7 +18,7 @@ export default function CsvChartPage(){
     <CsvChartWorkspace/>
     <nav className="csv-chart-card csv-chart-guides" aria-labelledby="csv-chart-guides-title">
       <h2 id="csv-chart-guides-title">Worked chart examples</h2>
-      {csvChartGuides.map(guide=><Link key={guide.slug} href={'/utilities/csv-chart/guides/'+guide.slug}>{guide.title}</Link>)}
+      {csvChartGuides.map(guide=><UtilityExample key={guide.slug} guide={guide}/>)}
     </nav>
   </main></SiteFrame>;
 }

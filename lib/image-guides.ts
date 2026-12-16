@@ -154,30 +154,30 @@ export const imageGuides: ImageGuide[] = [
       },
       {
         title: "Make the file fit",
-        text: "Upload the image, choose a preset or custom limit, and select JPG or PNG. Optional pixel limits constrain the longest usable dimensions without stretching or enlargement. JPG flattens transparency onto white. PNG retains transparency; it can require smaller dimensions to reach a very small limit. The reducer also limits its working longest edge to 4,096 pixels, so a very large image can be reduced even when you entered no optional dimension limits.",
+        text: "Choose a photo, a preset or custom target, and JPG or PNG. For an upper limit choose Under the limit. For exactly 100 KB choose Exact size and enter 100. This produces 100,000 bytes using blank padding when needed. Padding adds no detail and may make a small image larger. Optional pixel limits constrain the longest usable dimensions without stretching or enlargement. JPG flattens transparency onto white. PNG retains transparency; it can require smaller dimensions to reach a very small limit. The reducer also limits its working longest edge to 4,096 pixels, so a very large image can be reduced even when you entered no optional dimension limits.",
       },
       {
         title: "Inspect the actual download",
-        text: "Choose Reduce image size, then compare Original and Final result. The final preview is decoded from the file you download. The result reports actual bytes and pixel dimensions. Inspect small text, faces and signature strokes at 1:1. Very large original previews are scaled to 4,096 pixels and explicitly labeled.",
+        text: "Choose Reduce image size or Make exact size, then compare Original and Final result. The final preview is decoded from the file you download. The result reports actual bytes and pixel dimensions. Inspect small text, faces and signature strokes at 1:1. Very large original previews are scaled to 4,096 pixels and explicitly labeled.",
       },
       {
         title: "When a limit cannot be reached",
-        text: "A limit-not-reached result is the smallest tested output, not a guarantee of acceptance. Try a larger limit or JPG if transparency is unnecessary. Keep the original file and check whether the portal also requires minimum dimensions. Clean a white-paper signature before reducing it if blank margins waste pixels.",
+        text: "Exact mode stops when the image cannot fit. Under the limit can show the smallest tested file with a warning. Try a larger limit or JPG if transparency is unnecessary. Keep the original file and check whether the portal also requires minimum dimensions. Clean a white-paper signature before reducing it if blank margins waste pixels.",
       },
     ],
     kind: "Tool guide",
     intro:
-      "A form may reject a perfectly clear photo because its file exceeds the upload limit. The size reducer targets a maximum number of bytes, rather than asking you to guess a compression percentage. Start with the portal’s format and dimension rules: a smaller file is useful only if it still meets those rules.",
+      "Some forms specify a maximum. Others ask for a precise file size. Check the wording, the allowed formats and the minimum pixel dimensions before compressing your photo.",
     steps: [
       "Check the required format, maximum KB and any minimum or maximum dimensions. Keep your original.",
       "Upload one JPG, PNG or WebP. Choose a size preset or custom limit, then JPG or PNG.",
-      "Set optional maximum pixel dimensions only when appropriate. Choose Reduce image size.",
+      "Set any pixel limits. Choose Reduce image size or Make exact size.",
       "Compare Original and Final result, inspect at 1:1 and download the result whose status meets your limit.",
     ],
     example: {
       input: "A signature scan that must be below 50 KB.",
       settings:
-        "Set Maximum file size to 50 KB; select the format permitted by the form.",
+        "Choose Under the limit, set 50 KB and select the permitted format.",
       expected:
         "A successful result must be below 50,000 bytes. Its dimensions may decrease; the displayed result, not this example, determines whether the target was reached.",
     },
@@ -204,7 +204,7 @@ export const imageGuides: ImageGuide[] = [
     related: ["signature-cleaner", "image-compressor", "image-resizer"],
     tags: ["Optimize", "Photo & Signature Size Reducer"],
     published: "2026-10-10",
-    updated: "2026-10-10",
+    updated: "2026-12-16",
     sources: [],
   },
   {

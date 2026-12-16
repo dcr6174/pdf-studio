@@ -1,3 +1,4 @@
+import {UtilityExample} from '@/components/utility-example';
 import {UtilityMark} from '@/components/utility-mark';
 import {notFound} from 'next/navigation';
 import Link from '@/components/browser-link';
@@ -21,7 +22,7 @@ export function ClassroomPage({tool}:{tool:ClassroomTool}){
     <ClassroomWorkspace kind={tool.kind}/>
     <nav className="omr-card omr-guides" aria-labelledby="classroom-guides">
       <h2 id="classroom-guides">Worked examples</h2>
-      {tool.guides.map(g=><Link key={g.slug} href={base(tool)+'/guides/'+g.slug}>{g.title}</Link>)}
+      {tool.guides.map(g=><UtilityExample key={g.slug} guide={g}/>)}
     </nav>
   </main></SiteFrame>;
 }

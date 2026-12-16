@@ -179,12 +179,12 @@ https://toolsadda.com/base64-to-image		needs-review
 https://toolsadda.com/binary-to-ascii		needs-review
 https://toolsadda.com/binary-to-decimal	/utilities/binary-to-decimal	slug-match-needs-review
 https://toolsadda.com/binary-to-hex		needs-review
-https://toolsadda.com/binary-to-octal	/utilities/binary-to-octal	slug-match-needs-review
-https://toolsadda.com/binary-to-text	/utilities/binary-to-text	slug-match-needs-review
+https://toolsadda.com/binary-to-octal	/utilities/binary-to-decimal	slug-match-needs-review
+https://toolsadda.com/binary-to-text	/utilities/text-to-binary	slug-match-needs-review
 https://toolsadda.com/blur-image		needs-review
 https://toolsadda.com/bmi-calculator	/utilities/bmi-calculator	slug-match-needs-review
 https://toolsadda.com/calorie-calculator		needs-review
-https://toolsadda.com/canonical-tag-generator	/utilities/canonical-tag-generator	slug-match-needs-review
+https://toolsadda.com/canonical-tag-generator	/utilities/seo-title-description	slug-match-needs-review
 https://toolsadda.com/case-converter		needs-review
 https://toolsadda.com/character-counter	/utilities/character-counter	slug-match-needs-review
 https://toolsadda.com/charge-converter		needs-review
@@ -206,9 +206,9 @@ https://toolsadda.com/currency-converter		needs-review
 https://toolsadda.com/current-converter		needs-review
 https://toolsadda.com/da-pa-checker		needs-review
 https://toolsadda.com/days-calculator		needs-review
-https://toolsadda.com/decimal-to-binary	/utilities/decimal-to-binary	slug-match-needs-review
+https://toolsadda.com/decimal-to-binary	/utilities/binary-to-decimal	slug-match-needs-review
 https://toolsadda.com/decimal-to-hex		needs-review
-https://toolsadda.com/decimal-to-octal	/utilities/decimal-to-octal	slug-match-needs-review
+https://toolsadda.com/decimal-to-octal	/utilities/binary-to-decimal	slug-match-needs-review
 https://toolsadda.com/decimal-to-text		needs-review
 https://toolsadda.com/decrypt-pdf		needs-review
 https://toolsadda.com/digital-converter		needs-review
@@ -241,7 +241,7 @@ https://toolsadda.com/hex-to-binary		needs-review
 https://toolsadda.com/hex-to-decimal		needs-review
 https://toolsadda.com/hex-to-octal		needs-review
 https://toolsadda.com/hex-to-rgb	/utilities/hex-to-rgb	slug-match-needs-review
-https://toolsadda.com/hex-to-text	/utilities/hex-to-text	slug-match-needs-review
+https://toolsadda.com/hex-to-text	/utilities/text-to-binary	slug-match-needs-review
 https://toolsadda.com/hosting-checker		needs-review
 https://toolsadda.com/hours-calculator		needs-review
 https://toolsadda.com/hreflang-tag-generator		needs-review
@@ -306,21 +306,21 @@ https://toolsadda.com/markdown-to-pdf	/tools/markdown-to-pdf	slug-match-needs-re
 https://toolsadda.com/md5-generator		needs-review
 https://toolsadda.com/merge-pdf	/tools/merge-pdf	slug-match-needs-review
 https://toolsadda.com/meta-length-checker		needs-review
-https://toolsadda.com/meta-tag-generator	/utilities/meta-tag-generator	slug-match-needs-review
+https://toolsadda.com/meta-tag-generator	/utilities/seo-title-description	slug-match-needs-review
 https://toolsadda.com/meta-tags-analyzer		needs-review
 https://toolsadda.com/month-calculator		needs-review
 https://toolsadda.com/moz-rank-checker		needs-review
 https://toolsadda.com/number-to-roman-numerals		needs-review
 https://toolsadda.com/number-to-word-converter	/utilities/cheque-amount-in-words	partially-matched-live
-https://toolsadda.com/octal-to-binary	/utilities/octal-to-binary	slug-match-needs-review
-https://toolsadda.com/octal-to-decimal	/utilities/octal-to-decimal	slug-match-needs-review
+https://toolsadda.com/octal-to-binary	/utilities/binary-to-decimal	slug-match-needs-review
+https://toolsadda.com/octal-to-decimal	/utilities/binary-to-decimal	slug-match-needs-review
 https://toolsadda.com/octal-to-hex		needs-review
 https://toolsadda.com/octal-to-text		needs-review
 https://toolsadda.com/odt-to-pdf		needs-review
 https://toolsadda.com/office-to-pdf		needs-review
 https://toolsadda.com/og-image-checker		needs-review
 https://toolsadda.com/open-graph-checker		needs-review
-https://toolsadda.com/open-graph-generator	/utilities/open-graph-generator	slug-match-needs-review
+https://toolsadda.com/open-graph-generator	/utilities/seo-title-description	slug-match-needs-review
 https://toolsadda.com/pace-converter		needs-review
 https://toolsadda.com/page-authority-checker		needs-review
 https://toolsadda.com/page-size-checker		needs-review
@@ -339,7 +339,7 @@ https://toolsadda.com/png-to-jpg	/lab/png-to-jpg	slug-match-needs-review
 https://toolsadda.com/png-to-pdf	/tools/png-to-pdf	slug-match-needs-review
 https://toolsadda.com/png-to-webp		needs-review
 https://toolsadda.com/power-converter		needs-review
-https://toolsadda.com/powerpoint-to-pdf	/utilities/pptx-text-to-pdf	partially-matched-live
+https://toolsadda.com/powerpoint-to-pdf	/utilities/pptx-visual-to-pdf	partially-matched-live
 https://toolsadda.com/pressure-converter		needs-review
 https://toolsadda.com/privacy-policy-generator		needs-review
 https://toolsadda.com/probability-calculator		needs-review
@@ -356,7 +356,7 @@ https://toolsadda.com/redirect-checker		needs-review
 https://toolsadda.com/remove-duplicate-lines	/utilities/remove-duplicate-lines	slug-match-needs-review
 https://toolsadda.com/remove-line-breaks		needs-review
 https://toolsadda.com/report		needs-review
-https://toolsadda.com/rgb-to-hex	/utilities/rgb-to-hex	slug-match-needs-review
+https://toolsadda.com/rgb-to-hex	/utilities/hex-to-rgb	slug-match-needs-review
 https://toolsadda.com/robots-meta-tag-generator		needs-review
 https://toolsadda.com/robots-txt-generator	/utilities/robots-txt-generator	slug-match-needs-review
 https://toolsadda.com/roman-numerals-to-number		needs-review
@@ -391,7 +391,7 @@ https://toolsadda.com/text-to-ascii		needs-review
 https://toolsadda.com/text-to-binary	/utilities/text-to-binary	slug-match-needs-review
 https://toolsadda.com/text-to-decimal		needs-review
 https://toolsadda.com/text-to-hashtags		needs-review
-https://toolsadda.com/text-to-hex	/utilities/text-to-hex	slug-match-needs-review
+https://toolsadda.com/text-to-hex	/utilities/text-to-binary	slug-match-needs-review
 https://toolsadda.com/text-to-octal		needs-review
 https://toolsadda.com/text-to-pdf		needs-review
 https://toolsadda.com/text-to-slug		needs-review
@@ -401,7 +401,7 @@ https://toolsadda.com/torque-converter		needs-review
 https://toolsadda.com/tsv-to-json		needs-review
 https://toolsadda.com/twitter-card-generator		needs-review
 https://toolsadda.com/unix-timestamp-converter		needs-review
-https://toolsadda.com/url-decode	/utilities/url-decode	slug-match-needs-review
+https://toolsadda.com/url-decode	/utilities/url-encode	slug-match-needs-review
 https://toolsadda.com/url-encode	/utilities/url-encode	slug-match-needs-review
 https://toolsadda.com/url-opener		needs-review
 https://toolsadda.com/url-parser	/utilities/url-parser	slug-match-needs-review
@@ -411,7 +411,7 @@ https://toolsadda.com/uuid-generator	/utilities/uuid-generator	slug-match-needs-
 https://toolsadda.com/voltage-converter		needs-review
 https://toolsadda.com/volume-converter		needs-review
 https://toolsadda.com/volumetric-flow-rate-converter		needs-review
-https://toolsadda.com/vtt-to-srt	/utilities/vtt-to-srt	slug-match-needs-review
+https://toolsadda.com/vtt-to-srt	/utilities/srt-to-vtt	slug-match-needs-review
 https://toolsadda.com/watermark-pdf		needs-review
 https://toolsadda.com/web-page-to-pdf		needs-review
 https://toolsadda.com/webp-to-jpg		needs-review

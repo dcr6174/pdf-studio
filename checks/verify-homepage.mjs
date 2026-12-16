@@ -24,15 +24,18 @@ for(const href of ['/tools/edit-pdf-text','/tools/merge-pdf','/tools/compress-pd
 assert.ok(html.includes('Show more tools') && html.includes('href="/sitemap"'));
 const {default:Directory}=await import('../.home-check/directory.mjs');
 const directory=renderToStaticMarkup(createElement(Directory));
-for(const href of ['/media/video-to-gif','/planning/weighted-grade','/convert','/utilities/regex-tester','/utilities/json-to-go']) {
+for(const href of ['/media/video-to-gif','/planning/weighted-grade','/convert','/utilities/regex-tester','/utilities/json-to-yaml','/tools/deskew-pdf','/lab/image-size-reducer']) {
  assert.ok(directory.includes('href="'+href+'"'),'tool is crawlable from the complete directory: '+href);
 }
 assert.ok(html.includes('href="/tools"'),'full directory is linked');
 assert.ok(html.includes('href="/guides"'),'guide hub remains linked');
-assert.ok(html.includes('1,000+') && !html.includes('tools &amp; presets'),'show the released tools count without a qualifier');
+const size=Number(html.match(/data-catalog-size="(\d+)"/)?.[1]);
+assert.equal((directory.match(/href="\/utilities\/[a-z0-9-]+"/g)??[]).length,150);
+assert(!directory.includes('href="/utilities/json-to-go"'));
+assert(size>=150&&size<1000&&html.includes(Math.floor(size/100)*100+'+'),'display rounded public catalogue size');
 for (const name of ['ZIP &amp; archive tools','Business documents']) assert.ok(html.includes(name),'category discoverable '+name);
 assert.ok(html.includes('href="/privacy"')&&html.includes('href="/about"'));
-assert.ok(html.includes('aria-label="Browse by category"') && !html.includes('desk-sitemap'),'one main catalog without a second menu');
+assert.ok(html.includes('aria-label="More tool categories"') && !html.includes('desk-sitemap'),'one main catalog without a second menu');
 assert.ok(!html.includes('Browse by collection'),'avoid showing a second home catalogue');
 assert.ok(html.includes('Can I edit existing PDF text?'),'FAQ is server-rendered');
 assert.ok(!/Actual processing limits|161\.3 MB|50 MB|400 pages|22 megapixels|20 files/.test(html),'no upfront limit table or numbers');

@@ -1,4 +1,5 @@
 'use client';
+import {isUtilityPage} from '@/lib/utility-groups';
 import {workshopTools} from '@/lib/workshop-catalog';
 import {isRetiredToolPath} from '@/lib/retired-tool-paths';
 import {UtilityMark} from './utility-mark';
@@ -61,6 +62,7 @@ export function EverydayDirectory(){
  const search=useRef<HTMLInputElement>(null),results=useRef<HTMLHeadingElement>(null),focusResults=useRef(false);
  const shown=useMemo(()=>[...searchScientificTool(query,group==='Unit conversions'?'Unit conversions':group),...searchEverydayTools(query,group==='Unit conversions'?unit:group),...specialtyTools.filter(tool=>(group==='All'||tool.category===group)&&query.trim().toLowerCase().split(/\s+/).every(word=>(tool.title+' '+tool.description).toLowerCase().includes(word))),...(['All','Design'].includes(group)?localDesignTools.filter(tool=>query.trim().toLowerCase().split(/\s+/).every(word=>(tool.title+' '+tool.description+' '+tool.keywords).toLowerCase().includes(word))):[]),...(group==='All'||group==='Files'?[...searchFileTools(query),...metadataMatches(query)]:[]),...(['All','Design'].includes(group)&&query.trim().toLowerCase().split(/\s+/).every(word=>(textFaviconTool.title+' initials monogram browser tab png ico '+textFaviconTool.description).toLowerCase().includes(word))?[textFaviconTool]:[]),...(['All','Design'].includes(group)&&query.trim().toLowerCase().split(/\s+/).every(word=>(imageCompareTool.title+' screenshot photo compare pixel difference slider diff').toLowerCase().includes(word))?[imageCompareTool]:[]),...((group==='All'||group==='Files')&&query.trim().toLowerCase().split(/\s+/).every(word=>(converterTool.title+' '+converterTool.description).toLowerCase().includes(word))?[converterTool]:[])]
   .filter(tool=>!isRetiredToolPath('/utilities/'+tool.slug))
+  .filter(tool=>query.trim()||unit!=='All'||tool.slug==='convert'||isUtilityPage(tool.slug))
   .filter(tool=>group!=='Unit conversions'||isConversionCategory(tool.category))
   .sort((a,b)=>group==='All'&&!query.trim()?Number(isConversionCategory(a.category))-Number(isConversionCategory(b.category)):0),[query,group,unit]);
  const lastPage=Math.max(0,Math.ceil(shown.length/pageSize)-1),current=Math.min(page,lastPage);
@@ -94,6 +96,6 @@ export function EverydayDirectory(){
    <div className="everyday-section-head"><div><p className="everyday-kicker">Quick starts</p><h2 id="utility-featured">Popular tasks</h2></div><a className="everyday-jump" href="#utility-results">Browse all <ArrowDown size={16} aria-hidden="true"/></a></div>
    <div className="everyday-grid">{featured.map(slug=>{const t=slug===scientificTool.slug?scientificTool:getEverydayTool(slug);return t?<ToolCard key={slug} tool={t}/>:null;})}</div>
   </section>}
-  <p className="everyday-privacy">The catalog counts tools and conversion presets separately from the engines that power them.</p>
+  <p className="everyday-privacy">Search for a specific task to open the matching preset.</p>
  </section>;
 }

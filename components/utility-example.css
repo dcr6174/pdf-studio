@@ -1,0 +1,10 @@
+.utility-mode-picker{display:flex;align-items:center;gap:.8rem;flex-wrap:wrap;max-width:65rem;margin:1rem auto;padding:0 1rem;font-weight:600;font-size:.92rem}
+.utility-mode-picker select{max-width:100%;min-height:44px;padding:.45rem .8rem;border:1px solid color-mix(in srgb,currentColor 24%, transparent);border-radius:12px;background:var(--surface,Canvas);color:var(--text,CanvasText);font:inherit}
+.utility-examples{max-width:68rem;margin:2rem auto;padding:0 1rem}
+.utility-lesson{max-width:100%;min-width:0;text-align:left;border-bottom:1px solid color-mix(in srgb,currentColor 16%, transparent);line-height:1.55;overflow-wrap:anywhere}
+.utility-lesson summary{cursor:pointer;padding:.9rem .2rem;font-weight:600}
+.utility-lesson>div{padding:.2rem .6rem 1rem;scroll-margin-top:8rem}
+.utility-lesson p,.utility-lesson pre,.utility-lesson ol{margin:.6rem 0}
+.utility-lesson pre{white-space:pre-wrap;font:inherit;overflow-wrap:anywhere}
+.utility-lesson a{text-decoration:underline;text-underline-offset:3px}
+.utility-lesson ol{list-style:decimal;padding-inline-start:1.5rem}

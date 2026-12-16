@@ -8,7 +8,7 @@ import {
 import Link from '@/components/browser-link';
 import {StudioGlyph} from './studio-glyph';
 import Image from './browser-image';
-import {collections, featuredTools, findHomeTools, homeTools, type Collection, type HomeTool} from '@/lib/home-catalog';
+import {collections, featuredTools, findHomeTools, findSavedTool, savedToolKey, homeTools, type Collection, type HomeTool} from '@/lib/home-catalog';
 import {countLabel} from '@/lib/home-categories';
 import {CONTACT_EMAIL} from '@/lib/contact';
 import {COFFEE_URL} from '@/lib/coffee-nudge';
@@ -82,7 +82,7 @@ export function HomeExplorer({onNavigate}: {onNavigate: (id: string) => void}) {
   const searching = !!query.trim();
   const matches = useMemo(() => findHomeTools(query), [query]);
   const savedTools = useMemo(() => favourites.flatMap(id =>
-    homeTools.find(tool => (tool.pdfId ?? tool.href) === id) ?? []), [favourites]);
+    findSavedTool(id) ?? []), [favourites]);
   // Every filter shows how much it holds, so the size of the catalogue is readable without opening it.
   const counts = useMemo(() => {
     const map: Record<string, number> = {featured: featuredTools.length, all: homeTools.length,
@@ -97,7 +97,7 @@ export function HomeExplorer({onNavigate}: {onNavigate: (id: string) => void}) {
     if (view === 'converters') return converterTools;
     if (view === 'favorites') return savedTools;
     if (view === 'recent') {
-      return recent.flatMap(id => homeTools.find(t => (t.pdfId ?? t.href) === id) ?? []);
+      return recent.flatMap(id => findSavedTool(id) ?? []);
     }
     return homeTools.filter(tool => tool.collection === view);
   }, [view, searching, matches, savedTools, recent]);
@@ -201,9 +201,9 @@ export function HomeExplorer({onNavigate}: {onNavigate: (id: string) => void}) {
                 <StudioGlyph id={id} category={item.collection}/>
                 <h3>{item.title}</h3><p>{cardNotes[id] ?? item.description}</p>
               </a>
-              <button className="desk-star" type="button" aria-pressed={favourites.includes(item.pdfId ?? item.href)}
-                aria-label={favourites.includes(item.pdfId ?? item.href) ? 'Remove ' + item.title + ' from favourites' : 'Save ' + item.title + ' as a favourite'}
-                onClick={() => setFavourites(toggleFavourite(item.pdfId ?? item.href))}><Star size={18}/></button>
+              <button className="desk-star" type="button" aria-pressed={favourites.includes(savedToolKey(item))}
+                aria-label={favourites.includes(savedToolKey(item)) ? 'Remove ' + item.title + ' from favourites' : 'Save ' + item.title + ' as a favourite'}
+                onClick={() => setFavourites(toggleFavourite(savedToolKey(item)))}><Star size={18}/></button>
             </article>;
           })}
         </div>

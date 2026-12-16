@@ -855,6 +855,7 @@ export function ImageToolSettings(p: Props) {
           {(s.format !== "png" ||
             ["png-to-jpg", "image-to-webp"].includes(slug)) &&
             slider("Export quality", "quality", 10, 100)}
+          {slug === "image-compressor" && <Link className="iw-guide" href="/lab/image-size-reducer">Compress to an exact KB size ↗</Link>}
           {slug === "image-compressor" && s.format === "png" && (
             <p className="iw-hint">
               PNG preserves pixels; browser PNG encoding ignores quality. A

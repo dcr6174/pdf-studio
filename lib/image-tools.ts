@@ -6,7 +6,7 @@ export const imageTools = [
  {slug:'app-icon-generator',title:'App Icon Generator',description:'Turn one image into a ZIP with iOS Xcode assets, Android launcher icons and adaptive foregrounds.',category:'Create'},
  {slug:'screenshot-studio',title:'Screenshot Studio',description:'Add a window frame, colored backdrop and padding to a screenshot. Export a PNG without cropping it to a different aspect ratio.',category:'Create'},
  {slug:'social-image-maker',title:'Social Image Maker',description:'Build a square, portrait, story or landscape PNG with a headline and optional background photo.',category:'Create'},
- {slug:'image-size-reducer',title:'Photo & Signature Size Reducer',description:'Fit an image below your form’s maximum KB limit.',category:'Optimize'},
+ {slug:'image-size-reducer',title:'Compress Image to KB',description:'Compress a photo or signature to 100 KB, 50 KB or any whole KB target. Choose an exact size or stay below a form limit. JPG and PNG output.',category:'Optimize'},
  {slug:'image-compressor',title:'Image Compressor',description:'Compress a batch by quality, with actual output sizes.',category:'Optimize'},
  {slug:'image-resizer',title:'Image Resizer',description:'Resize by pixels with fit, fill or stretch.',category:'Edit'},
  {slug:'image-crop',title:'Image Crop',description:'Drag a crop directly on the image, or enter exact pixels.',category:'Edit'},
