@@ -10,7 +10,7 @@ import './languages.css';
 
 export const origin = 'https://pdf-studio.in';
 export function toolAlternates(id: ToolKey, lang: ToolLocale) {
-  return { canonical: origin + toolPath(lang, id), languages: toolVariants(id, origin) };
+  return { canonical: lang === 'en' ? toolPath(lang, id) : origin + toolPath(lang, id), languages: toolVariants(id, origin) };
 }
 
 export function ToolLanguages({ id, lang = 'en' }: { id: ToolKey; lang?: ToolLocale }) {
