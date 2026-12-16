@@ -22,6 +22,7 @@ type Props = {
   onUndo?: () => void;
   canUndo?: boolean;
   help?: string;
+  chrome?: boolean;
 };
 /** Shared image-only layout; no document processors or global PDF styles. */
 export function ImageWorkspace({
@@ -33,6 +34,7 @@ export function ImageWorkspace({
   onUndo,
   canUndo,
   help,
+  chrome = true,
 }: Props) {
   const [mobile, setMobile] = useState(false),
     [open, setOpen] = useState(false),
@@ -96,7 +98,7 @@ export function ImageWorkspace({
   );
   return (
     <div className="image-desk">
-    <StudioHeader/><WorkspaceActions/>
+    {chrome && <StudioHeader/>}<WorkspaceActions/>
     <div className="iw-root" ref={root}>
       <header className="iw-header">
         <Link href="/lab/image-studio" aria-label="Back to image tools" className="iw-back">

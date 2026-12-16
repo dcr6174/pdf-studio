@@ -7,5 +7,5 @@ import type {ImageToolSlug} from '@/lib/image-tools';
 const copy = toolCheckPages['passport-photo'];
 export const metadata = pageMeta('/tools/passport-photo', copy.title, copy.intro);
 export default function Page() {
-  return <ToolCheckPage copy={copy}><ImageLabStudio mode={'passport-photo' as ImageToolSlug}/></ToolCheckPage>;
+  return <ToolCheckPage copy={copy}><ImageLabStudio mode={'passport-photo' as ImageToolSlug} chrome={false}/></ToolCheckPage>;
 }
