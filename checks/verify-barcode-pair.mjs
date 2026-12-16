@@ -41,7 +41,7 @@ assert.match(fittedSvg, /font-size="7\.78"/, 'the artwork uses the fitted size, 
 
 assert.equal(barcodePair.slug, 'barcode-with-text');
 assert.equal(formats[barcodePairGuides.length ? 'ean13' : 'ean13'].name, 'EAN-13');
-assert.equal(barcodePairGuides.length, 2);
+assert.equal(barcodePairGuides.length, 3);
 for (const guide of barcodePairGuides) assert.ok(guide.title && guide.intro && guide.check && guide.steps.length >= 3, 'guide ' + guide.slug + ' is incomplete');
 assert.match(await readFile('app/utilities/barcode-with-text/page.tsx', 'utf8'), /BarcodePairWorkspace/);
 assert.match(await readFile('app/utilities/qr-guides/[slug]/page.tsx', 'utf8'), /barcodePairGuides/, 'the guide route must serve the barcode pair guides');
