@@ -1,4 +1,4 @@
-import { PDFDocument, PDFOperator, PDFOperatorNames, PDFName, PDFHexString, degrees, StandardFonts } from 'pdf-lib';
+import { PDFDocument, degrees, StandardFonts } from 'pdf-lib';
 import fontkit from '@pdf-lib/fontkit';
 import { recognizePages } from '@/lib/ocr-document';
 import { exportFilename } from '@/lib/export-filename';
@@ -22,7 +22,20 @@ export async function scan(
     const font = language === 'hin' ? 'Devanagari' : 'Telugu';
     const res = await fetch('/fonts/editing/NotoSans' + font + '-Regular.ttf', { signal });
     if (!res.ok) throw Error(t.scanError);
-    pdf.registerFontkit(fontkit);
+    // Only the invisible OCR layer needs logical code-point order. Shaping these
+    // glyphs as a visible line reorders Hindi vowels and merges consonants, so
+    // copied text can differ from the transcript. Keep the page image untouched.
+    pdf.registerFontkit({
+      create(bytes) {
+        const face = fontkit.create(bytes);
+        const empty = face.layout('');
+        face.layout = (text) => ({
+          ...empty,
+          glyphs: Array.from(text, (char) => face.glyphForCodePoint(char.codePointAt(0)!)),
+        });
+        return face;
+      },
+    });
     indic = await pdf.embedFont(await res.arrayBuffer(), { subset: true });
   }
   const transcript: string[] = [];
@@ -66,14 +79,7 @@ export async function scan(
               : rotation === 270
                 ? [width - top, height - left]
                 : [left, height - top];
-        // Indic fonts can reorder the glyphs of a syllable. Preserve the logical
-        // Unicode order for copy, search and assistive technology.
-        const actual = pdf.context.obj({ ActualText: PDFHexString.fromText(row.text) });
-        page.pushOperators(
-          PDFOperator.of(PDFOperatorNames.BeginMarkedContentSequence, [PDFName.of('Span'), actual.toString()]),
-        );
         page.drawText(text, { font, size, x: x + dx, y: y + dy, rotate: degrees(rotation), opacity: 0 });
-        page.pushOperators(PDFOperator.of(PDFOperatorNames.EndMarkedContent));
       }
     }
     progress(Math.round((95 * (i + 1)) / indices.length));

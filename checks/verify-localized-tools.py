@@ -1,6 +1,7 @@
 """Local-only end-to-end checks for the two translated PDF workspaces.
 Run after build:public with Playwright, Chromium and PyMuPDF installed.
 """
+import base64
 import io
 import os
 import sys
@@ -44,7 +45,29 @@ def make_scan(folder):
         dest.insert_image(dest.rect,pixmap=page.get_pixmap(matrix=fitz.Matrix(2,2)))
         out.save(folder/'scan.pdf')
 
-def test(browser, slug, lang, folder):
+
+def regional_scan(p, lang):
+    font, phrase = ('Devanagari', 'भारत सरकार दिल्ली') if lang=='hi' else ('Telugu', 'తెలుగు భాష తెలుగు')
+    image = p.evaluate('''async ([font, phrase]) => {
+        const face = new FontFace("ScanFixture", "url(/fonts/editing/NotoSans"+font+"-Regular.ttf)");
+        document.fonts.add(await face.load());
+        const c = document.createElement('canvas');
+        c.width = 1180;
+        c.height = 400;
+        const ctx = c.getContext("2d");
+        ctx.fillStyle = "white";
+        ctx.fillRect(0,0,c.width,c.height);
+        ctx.fillStyle = "black";
+        ctx.font = "80px ScanFixture";
+        ctx.fillText(phrase,90,180);
+        return c.toDataURL().split(",")[1];
+    }''',[font,phrase])
+    with fitz.open() as doc:
+        page = doc.new_page(width=590,height=200)
+        page.insert_image(page.rect,stream=base64.b64decode(image))
+        return dict(name='scan.pdf',mimeType='application/pdf',buffer=doc.tobytes())
+
+def test(browser, slug, lang, folder, regional=False):
     path = '/read' if slug == 'read' else '/tools/'+slug
     url = base+'/'+lang+path
     ctx = browser.new_context(viewport={'width':390 if lang=='te' else 1280,'height':850},
@@ -75,7 +98,7 @@ def test(browser, slug, lang, folder):
             assert p.evaluate('document.documentElement.scrollWidth <= innerWidth+1'),w
         p.set_viewport_size({'width':390 if lang=='te' else 1280,'height':850})
         paths=[str((root/f).resolve()) for f in fixtures[slug]]
-        if slug=='ocr-pdf':paths=[str(folder/'scan.pdf')]
+        if slug=='ocr-pdf':paths=[regional_scan(p,lang) if regional else str(folder/'scan.pdf')]
         if slug=='unlock-pdf':paths=[str(folder/'locked.pdf')]
         pick=p.locator('.lt-drop button')
         with p.expect_file_chooser() as chooser:pick.click()
@@ -92,6 +115,8 @@ def test(browser, slug, lang, folder):
             assert not errors and not [req for req in calls if req[0]=="POST"],(errors,calls)
             return
         run=p.locator('[data-run]')
+        if regional:
+            p.locator('[name=wordLanguage]').select_option('hin' if lang=='hi' else 'tel')
         if slug in ['split-pdf','delete-pdf-pages']:
             run.click()
             expect(p.locator('.lt-error')).to_be_visible()
@@ -156,7 +181,11 @@ def test(browser, slug, lang, folder):
                     with fitz.open(paths[0]) as before:
                         assert doc[0].rotation==(before[0].rotation+180)%360
                         assert doc[1].rotation==before[1].rotation
-                if slug=='ocr-pdf':assert 'ORANGE' in texts[0] and '13579' in texts[0],texts[0][:100]
+                if regional:
+                    transcript = p.locator('.lt-result pre').inner_text().strip()
+                    assert ('भारत' if lang=='hi' else 'తెలుగు') in transcript,transcript
+                    assert texts[0].strip()==transcript,(texts,transcript)
+                elif slug=='ocr-pdf':assert 'ORANGE' in texts[0] and '13579' in texts[0],texts[0][:100]
         assert not errors, errors
         assert not [entry for entry in calls if entry[0]=='POST' and entry[1].startswith(base)], calls
     except Exception:
@@ -174,6 +203,8 @@ if __name__=='__main__':
             for slug in sys.argv[2:] or fixtures:
                 try:
                     test(browser,slug,lang,folder)
+                    if slug=='ocr-pdf':
+                        test(browser,slug,lang,folder,regional=True)
                     print('PASS',lang,slug,flush=True)
                 except Exception as e:
                     import traceback
