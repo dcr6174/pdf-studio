@@ -16,7 +16,7 @@ origin = sys.argv[1].rstrip('/')
 assert urlparse(origin).hostname in ('127.0.0.1', 'localhost')
 tags = pilot['TAGS']
 widths = pilot['WIDTHS']
-routes = [urlparse(n.text).path for n in ET.parse('public/sitemap.xml').iter() if n.tag.endswith('}loc')]
+routes = [urlparse(n.text).path for n in ET.parse('dist/client/sitemap.xml').iter() if n.tag.endswith('}loc')]
 prefix = '/' + next(lang for lang in tags if lang != 'en')
 slugs = sorted(path[len(prefix):] for path in routes if path.startswith(prefix + '/blog/'))
 assert pilot['SLUG'] in slugs and len(slugs) > 1

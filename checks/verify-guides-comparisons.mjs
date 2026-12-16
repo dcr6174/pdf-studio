@@ -13,7 +13,7 @@ const {default:Compare,generateStaticParams,generateMetadata}=await import('../.
 const {generateStaticParams:toolParams}=await import('../.seo-check/page.mjs');
 const comparisons=generateStaticParams();
 const destinations=new Set(['/', '/guides', '/privacy', '/about', '/contact', '/check-it-yourself',...toolParams().map(p=>'/tools/'+p.slug),...comparisons.map(p=>'/compare/'+p.slug)]);
-const sitemap=await readFile('public/sitemap.xml','utf8');
+const sitemap=await readFile('dist/client/sitemap.xml','utf8');
 const check=html=>{
  assert.equal((html.match(/<h1>/g)||[]).length,1);
  assert.ok(!/157\.3 MB|50 MB|100 pages|400 pages|22 megapixels|20 files/.test(html),'numeric validation caps stay out of public page copy');

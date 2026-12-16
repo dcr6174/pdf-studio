@@ -7,7 +7,7 @@ assert.equal(header,'reference_url\tcategories\tpdf_studio_path\tstatus','the co
 const categories=new Set('business data design developer files images media pdf security social text utilities'.split(' '));
 const statuses=new Set(['needs-review','partial','partial-text-only','slug-match-needs-review','source-match','split-across-existing-utilities','staged-not-live','partially-matched-staged','partially-matched-live','live-needs-parity-review','verified-live']);
 const seen=new Set();
-const sitemap=read('public/sitemap.xml');
+const sitemap=read('dist/client/sitemap.xml');
 const paths=new Set([...sitemap.matchAll(/<loc>https:\/\/pdf-studio\.in([^<]*)<\/loc>/g)].map(m=>m[1]));
 assert.ok(paths.size>0,'run the site asset generator before checking routes');
 let previous='';
