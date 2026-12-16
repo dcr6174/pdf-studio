@@ -1,3 +1,4 @@
+import { readGuideCatalog } from '../scripts/guide-catalog.mjs';
 import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
 import ts from 'typescript';
@@ -12,10 +13,9 @@ async function data(name) {
 }
 
 export async function verifyEditions(worker, urls, origin, parse, attrs) {
-  const { guides, guideIds, locales, languages, pathFor, sections } = await data('routes');
-  const books = Object.fromEntries(
-    await Promise.all(locales.map(async (locale) => [locale, (await data('lessons/' + locale)).lessons])),
-  );
+  const registry = await data('routes');
+  const { guides, guideIds, locales, languages, pathFor, sections } = registry;
+  const books = await readGuideCatalog(registry);
   const cards = new Set(),
     paths = new Set(),
     downloads = new Set();
@@ -76,15 +76,19 @@ export async function verifyEditions(worker, urls, origin, parse, attrs) {
       const files = [...html.matchAll(/<a\b[^>]*\sdownload\b[^>]*>/gi)].map((m) => attrs(m[0]).href);
       assert(files.length > 0, 'no example ' + path);
       for (const file of files) downloads.add(file);
-      if (id === 'merge') continue;
-      const lesson = books[locale][id];
+      const lesson = books[locale].blogs[id];
+      if (id === 'merge') {
+        assert.equal(lesson.title, page.titles[0], path);
+        assert.equal(lesson.summary, page.description, path);
+        continue;
+      }
       assert.equal(lesson.headline, page.titles[0], path);
       assert.equal(lesson.summary, page.description, path);
       assert.equal(new Set(lesson.choices).size, 3, path);
-      assert(lesson.choices[lesson.answer] && lesson.reason, path);
+      assert(lesson.choices.every(Boolean) && lesson.reason, path);
       if (locale !== 'en') {
         for (const field of ['headline', 'summary', 'explanation', 'check', 'question'])
-          assert.notEqual(lesson[field], books.en[id][field], path + ' ' + field);
+          assert.notEqual(lesson[field], books.en.blogs[id][field], path + ' ' + field);
       }
     }
   }

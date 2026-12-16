@@ -1,0 +1,54 @@
+{
+  "topic": "Sign PDF",
+  "headline": "How to sign a PDF without printing it",
+  "summary": "Add a visible signature to a PDF without printing it. Practise with initials on page two and check the saved copy before sending it.",
+  "action": "Open Sign PDF",
+  "tags": [
+    "Signature placement",
+    "Date"
+  ],
+  "steps": [
+    [
+      "Find the signature line",
+      "Open the PDF and find the right page. Select “Create signature”. To type a signature, enter a name in the dialog."
+    ],
+    [
+      "Prepare a signature",
+      "You can also draw or upload a signature. Choose “Use signature”, then “Place signature” if shown. Tap the page where it should go and adjust its size."
+    ],
+    [
+      "Save the signed copy",
+      "Add initials or a date only where requested. Select “Sign PDF”, download the file and check your signature on the saved page."
+    ]
+  ],
+  "example": "Practise without personal details",
+  "explanation": "Use the sample and type the fictional initials A.B. Place them in the blank area on page 2, below SIGN-2. Keep page 1 clear.",
+  "story": [
+    "Check the page after scrolling",
+    "Zoom out and look at the page marker again. An empty area on the next page can look almost identical to the intended one."
+  ],
+  "question": "Where should the practice initials appear?",
+  "choices": [
+    "Page 1",
+    "Every page",
+    "Page 2 only"
+  ],
+  "reason": "The sample asks for one placement below SIGN-2.",
+  "check": "Reopen the export. Confirm the mark appears once, is fully visible and leaves the printed text readable.",
+  "limit": "This adds a visual signature. If the recipient requires a certificate-based digital signature, check their required signing method.",
+  "tips": [
+    "Finish text edits first.",
+    "Leave space for the date.",
+    "Store the unsigned original separately."
+  ],
+  "faq": [
+    [
+      "Can I use an image of my signature?",
+      "Choose upload in the signature dialog. Inspect the image edges and background before confirming."
+    ],
+    [
+      "Can I move a misplaced mark?",
+      "Adjust it in the workspace before export. For a saved copy, start again from the unsigned original."
+    ]
+  ]
+}

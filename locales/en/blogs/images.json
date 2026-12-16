@@ -1,0 +1,54 @@
+{
+  "topic": "JPG to PDF",
+  "headline": "How to turn receipt photos into one PDF",
+  "summary": "Send two receipts as one PDF, with one photo per page. Check that the date, shop name and total are easy to read on a phone.",
+  "action": "Open JPG to PDF",
+  "tags": [
+    "Receipt photos",
+    "Page order"
+  ],
+  "steps": [
+    [
+      "Choose the photos",
+      "Download both sample JPGs or take one clear photo of each receipt. Include the date, shop name and bottom edge."
+    ],
+    [
+      "Arrange the pages",
+      "Add both JPGs and check the thumbnails. Rotate sideways photos. Drag receipt 01 ahead of receipt 02. On a phone, hold the photo before dragging."
+    ],
+    [
+      "Export and inspect",
+      "Select “Create PDF”, then “Download PDF”. Open both pages on your phone and zoom in to check the decimal points in the totals."
+    ]
+  ],
+  "example": "Two purchases in one claim",
+  "explanation": "Receipt 01 shows 120.00 and receipt 02 shows 85.00. The finished PDF should have two pages, with the 120.00 purchase first.",
+  "story": [
+    "A missing decimal changes the claim",
+    "A fold or flash reflection can hide the decimal point. Retake a blurred photo before converting. Zooming in cannot restore missing detail."
+  ],
+  "question": "The first page shows 85.00. What needs changing?",
+  "choices": [
+    "PDF name",
+    "Page size",
+    "Photo order"
+  ],
+  "reason": "Move receipt 01 ahead of receipt 02 and export again.",
+  "check": "Read the date, merchant and total on each page. Check all four edges and count two pages.",
+  "limit": "The PDF contains photographs. Use OCR separately if you need searchable receipt text.",
+  "tips": [
+    "Use indirect light.",
+    "Hold the phone parallel to the receipt.",
+    "Name photos 01 and 02 before choosing them."
+  ],
+  "faq": [
+    [
+      "Can I combine more than two receipts?",
+      "Add the other JPG files and check the full order before export."
+    ],
+    [
+      "Why does a receipt look sideways?",
+      "Some photos store rotation separately. Rotate the source, save a copy and check the preview again."
+    ]
+  ]
+}

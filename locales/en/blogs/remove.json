@@ -1,0 +1,54 @@
+{
+  "topic": "Delete PDF pages",
+  "headline": "How to remove unwanted pages from a PDF",
+  "summary": "Drop a blank or duplicate page from a PDF. In the six-page example, remove page three and check that page four comes straight after page two.",
+  "action": "Open Delete PDF Pages",
+  "tags": [
+    "Thumbnails",
+    "Page count"
+  ],
+  "steps": [
+    [
+      "Identify the page",
+      "Open the sample and find ORGANIZE-3 in the third thumbnail. Note the pages immediately before and after it."
+    ],
+    [
+      "Remove one thumbnail",
+      "Click the preview or tick “Select page 3”. Confirm only that page is selected. If you picked the wrong one, click it again to clear the selection."
+    ],
+    [
+      "Save the shorter PDF",
+      "Select “Delete pages & download” and download the new PDF. Check that ORGANIZE-2 leads straight to ORGANIZE-4."
+    ]
+  ],
+  "example": "Six pages become five",
+  "explanation": "Remove only page 3. The source labels should now read 1, 2, 4, 5, 6. The third position in the new file shows ORGANIZE-4.",
+  "story": [
+    "Watch the gap close",
+    "After deletion the following pages move up. Use their contents to identify another unwanted page before deleting it."
+  ],
+  "question": "Which original page follows page 2 now?",
+  "choices": [
+    "4",
+    "3",
+    "5"
+  ],
+  "reason": "Page 3 was removed. The next surviving page carries the label 4.",
+  "check": "Count five pages, confirm ORGANIZE-3 is gone and make sure the final page still reads ORGANIZE-6.",
+  "limit": "Deleting removes an entire page. For a private number on a page you need to keep, use redaction.",
+  "tips": [
+    "Keep at least one page.",
+    "Count the selected pages before confirming.",
+    "Check both sides of a scanned sheet."
+  ],
+  "faq": [
+    [
+      "Will printed page numbers change?",
+      "The PDF positions change. Numbers already printed on the pages remain part of the content."
+    ],
+    [
+      "Can I keep only a few pages instead?",
+      "Use Split PDF and enter the positions you want to keep. This is easier for a long document."
+    ]
+  ]
+}

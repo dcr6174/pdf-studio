@@ -1,31 +1,9 @@
 import { articles } from '../articles';
-import { english } from './en';
-import { copy as hi } from './hi';
-import { copy as te } from './te';
-import { copy as cn } from './zh-cn';
-import { copy as tw } from './zh-tw';
-import * as englishBook from './lessons/en';
-import * as hindiBook from './lessons/hi';
-import * as teluguBook from './lessons/te';
-import * as simplifiedBook from './lessons/zh-cn';
-import * as traditionalBook from './lessons/zh-tw';
 import { guides, languages, pathFor, type Locale, type Guide, type LessonId } from './routes';
+import { guideBook } from './books';
 
-const books = {
-  en: englishBook,
-  hi: hindiBook,
-  te: teluguBook,
-  'zh-cn': simplifiedBook,
-  'zh-tw': traditionalBook,
-};
-const pilot = {
-  en: english(articles.find((a) => a.slug === guides.merge.slug)!),
-  hi,
-  te,
-  'zh-cn': cn,
-  'zh-tw': tw,
-};
 type Example = {
+  answer: 0 | 1 | 2;
   input: string;
   output: string;
   pages: string[];
@@ -36,6 +14,7 @@ type Example = {
 // Keep the same files, formats and destinations in every translation.
 const examples: Record<LessonId, Example> = {
   split: {
+    answer: 1,
     input: 'PDF × 4',
     output: 'PDF × 2',
     pages: ['3', '4'],
@@ -44,6 +23,7 @@ const examples: Record<LessonId, Example> = {
     related: ['remove', 'merge'],
   },
   compress: {
+    answer: 2,
     input: 'PDF',
     output: 'PDF ↓',
     pages: ['KB'],
@@ -52,6 +32,7 @@ const examples: Record<LessonId, Example> = {
     related: ['remove', 'split'],
   },
   word: {
+    answer: 0,
     input: 'PDF',
     output: 'DOCX',
     pages: ['Aa', '123'],
@@ -60,6 +41,7 @@ const examples: Record<LessonId, Example> = {
     related: ['docx', 'edit'],
   },
   docx: {
+    answer: 1,
     input: 'DOCX',
     output: 'PDF',
     pages: ['Aa', '¶'],
@@ -67,6 +49,7 @@ const examples: Record<LessonId, Example> = {
     related: ['word', 'sign'],
   },
   images: {
+    answer: 2,
     input: 'JPG × 2',
     output: 'PDF',
     pages: ['01', '02'],
@@ -74,6 +57,7 @@ const examples: Record<LessonId, Example> = {
     related: ['jpg', 'compress'],
   },
   jpg: {
+    answer: 0,
     input: 'PDF',
     output: 'ZIP',
     pages: ['JPG', 'JPG', 'JPG'],
@@ -81,6 +65,7 @@ const examples: Record<LessonId, Example> = {
     related: ['images', 'split'],
   },
   edit: {
+    answer: 1,
     input: 'PDF',
     output: 'PDF',
     pages: ['7890', '→', '7891'],
@@ -88,6 +73,7 @@ const examples: Record<LessonId, Example> = {
     related: ['word', 'sign'],
   },
   sign: {
+    answer: 2,
     input: 'PDF',
     output: 'PDF ✓',
     pages: ['A.B.', '✓'],
@@ -95,6 +81,7 @@ const examples: Record<LessonId, Example> = {
     related: ['edit', 'compress'],
   },
   remove: {
+    answer: 0,
     input: 'PDF × 6',
     output: 'PDF × 5',
     pages: ['1', '2', '4', '5', '6'],
@@ -109,8 +96,17 @@ export function edition(locale: Locale, id: Guide) {
   const article = articles.find((a) => a.slug === slug);
   if (!article) throw new Error('Missing English article for ' + slug);
   const common = { id, locale, tool, revised, published: article.published };
+  const date = new Intl.DateTimeFormat(locale === 'en' ? 'en-GB' : languages[locale].tag, {
+    day: 'numeric',
+    month: 'long',
+    year: 'numeric',
+    timeZone: 'UTC',
+  })
+    .format(new Date(revised))
+    .replace(/, (?=\d{4}$)/, ' ');
+  const { labels, lessons, merge } = guideBook(locale);
   if (id === 'merge') {
-    const copy = pilot[locale];
+    const copy = { ...merge, date };
     return {
       ...common,
       copy,
@@ -121,12 +117,11 @@ export function edition(locale: Locale, id: Guide) {
       ].map((slug, i) => ({ href: '/blog/' + slug, title: copy.related[i], lang: 'en' as const })),
     };
   }
-  const { labels, lessons } = books[locale];
   const lesson = lessons[id],
     demo = examples[id];
   const links = demo.related.map((key) => ({
     href: pathFor(locale, key),
-    title: key === 'merge' ? pilot[locale].headline : lessons[key].headline,
+    title: key === 'merge' ? merge.headline : lessons[key].headline,
     lang: locale,
   }));
   const diagram = {
@@ -141,12 +136,7 @@ export function edition(locale: Locale, id: Guide) {
     ...labels,
     ...lesson,
     title: lesson.headline,
-    date: new Intl.DateTimeFormat(locale === 'en' ? 'en-GB' : languages[locale].tag, {
-      day: 'numeric',
-      month: 'long',
-      year: 'numeric',
-      timeZone: 'UTC',
-    }).format(new Date(revised)),
+    date,
     diagram,
     tags: [lesson.topic, ...lesson.tags],
     instructions: labels.header.outline[0],

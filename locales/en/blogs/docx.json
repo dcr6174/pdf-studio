@@ -1,0 +1,54 @@
+{
+  "topic": "Word to PDF",
+  "headline": "How to save a Word document as a PDF",
+  "summary": "Turn a simple DOCX letter into a PDF. Before sending it, check the recipient’s name and make sure the last line hasn’t slipped onto a page of its own.",
+  "action": "Open Word to PDF",
+  "tags": [
+    "DOCX",
+    "Page breaks"
+  ],
+  "steps": [
+    [
+      "Prepare the document",
+      "Save the finished text as a .docx file. Resolve comments and tracked changes in the original editor before conversion."
+    ],
+    [
+      "Create the PDF",
+      "Choose your DOCX in Word to PDF. Select “Convert Word to PDF” and save the new PDF alongside the original."
+    ],
+    [
+      "Read across page breaks",
+      "Open the PDF. Compare headings with their paragraphs and check the final line of each page against Word."
+    ]
+  ],
+  "example": "Follow two headings",
+  "explanation": "The practice file begins with “Alpha chapter”. A line about PDF Studio follows. Look for “Delta chapter” after that sentence in the PDF.",
+  "story": [
+    "A letter that grew to two pages",
+    "If a closing line sits alone on a second page, shorten the spacing in the source or use the original editor’s PDF export for exact layout."
+  ],
+  "question": "Which source fits this text conversion best?",
+  "choices": [
+    "A complex brochure",
+    "A simple DOCX letter",
+    "A scanned JPG"
+  ],
+  "reason": "A text letter relies on reading order more than positioned artwork.",
+  "check": "Compare the names, dates and paragraph order with the original. Make sure the final heading and last sentence appear.",
+  "limit": "This conversion focuses on text. Letterheads, graphics, tables and exact page breaks may change or disappear.",
+  "tips": [
+    "Keep the editable DOCX.",
+    "Use short, clear paragraphs.",
+    "Check punctuation in names with accents."
+  ],
+  "faq": [
+    [
+      "Will an older .doc file work?",
+      "Save a fresh .docx copy in your word processor first. Changing the extension alone does not convert the file."
+    ],
+    [
+      "How do I keep a designed résumé intact?",
+      "Use the PDF export in the application that created the résumé, then inspect the result on another screen."
+    ]
+  ]
+}
