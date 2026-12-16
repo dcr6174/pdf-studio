@@ -7,6 +7,20 @@ export const CAPTION_BAND = 18;
 const entities: Record<string, string> = {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&apos;'};
 export const escapeXml = (value: string) => value.replace(/[&<>"']/g, character => entities[character]);
 
+// The caption has to fit the printed width. Estimate the width, shrink the type
+// once, then shorten the line with an ellipsis rather than let it run off the artwork.
+export function captionFit(line: string, maxWidth = MODULES - 6, base = 11, minimum = 6) {
+  const text = line.trim();
+  if (!text) return {text: '', fontSize: 0};
+  const widthOf = (value: string, size: number) => value.length * size * 0.55;
+  let size = base;
+  if (widthOf(text, size) > maxWidth) size = maxWidth / (text.length * 0.55);
+  if (size >= minimum) return {text, fontSize: Number(size.toFixed(2))};
+  size = minimum;
+  const room = Math.max(1, Math.floor(maxWidth / (size * 0.55)) - 1);
+  return {text: room < text.length ? text.slice(0, room).trimEnd() + '\u2026' : text, fontSize: size};
+}
+
 export function barcodePairSvg(format: BarcodeFormat, value: string, caption: string, widthMm = 60) {
   const barcode = makeBarcode(format, value);
   const line = caption.trim().slice(0, 60);
@@ -14,8 +28,9 @@ export function barcodePairSvg(format: BarcodeFormat, value: string, caption: st
   const height = HEIGHT + (line ? CAPTION_BAND : 0);
   const width = Math.min(200, Math.max(30, widthMm));
   const heightMm = (width * height) / MODULES;
-  const captionText = line
-    ? '<text x="' + (MODULES / 2) + '" y="' + (HEIGHT + 11) + '" text-anchor="middle" font-family="system-ui,Segoe UI,Arial,sans-serif" font-size="11" fill="#111827">' + escapeXml(line) + '</text>'
+  const fitted = captionFit(line);
+  const captionText = fitted.text
+    ? '<text x="' + (MODULES / 2) + '" y="' + (HEIGHT + 11) + '" text-anchor="middle" font-family="system-ui,Segoe UI,Arial,sans-serif" font-size="' + fitted.fontSize + '" fill="#111827">' + escapeXml(fitted.text) + '</text>'
     : '';
   return '<svg xmlns="http://www.w3.org/2000/svg" width="' + width.toFixed(2) + 'mm" height="' + heightMm.toFixed(2) + 'mm" viewBox="0 0 ' + MODULES + ' ' + height + '" role="img" aria-label="' + escapeXml(formats[format].name + ' ' + barcode.digits + (line ? ', ' + line : '')) + '">' +
     '<title>' + escapeXml(formats[format].name + ' ' + barcode.digits) + '</title>' +
