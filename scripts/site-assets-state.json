@@ -1316,7 +1316,7 @@
     "lastmod": "2026-12-16"
   },
   "/tools": {
-    "hash": "b486af918b877483da7777f2fc409e76be95047a7ce8c7a436e01231d9ee49c3",
+    "hash": "27b93843f4d6106fc031ef911926c8a6181c0ccef175776875b1dda674d0d9d5",
     "lastmod": "2026-12-16"
   },
   "/guides": {
@@ -1338,6 +1338,42 @@
   "/compare/adobe-acrobat-alternative": {
     "hash": "f0f983d1f17777e733bd63b970841b82b4281bc2f9a6356db00605815f6f24e9",
     "lastmod": "2026-10-04"
+  },
+  "/tools/image-compressor": {
+    "hash": "e9a0b39477f89e3fb10dcef7ee7b08df5b1813caa308ba9296e11a92c59102b7",
+    "lastmod": "2026-12-16"
+  },
+  "/tools/image-resizer": {
+    "hash": "078b552a7e50ccd451fb001389d78b5056bf0e6e258030014343a717d10e3ec8",
+    "lastmod": "2026-12-16"
+  },
+  "/tools/image-to-20-50-100-kb": {
+    "hash": "e46bc4f01644c910cafddcc15b668e56c65fd508483c5a06f28b1f79ec93ea76",
+    "lastmod": "2026-12-16"
+  },
+  "/tools/jpg-to-pdf-under-100kb": {
+    "hash": "7fb98feca6cf5f9c2d49739ff2edf7019892dc5a1c35124103c793aabf78ffad",
+    "lastmod": "2026-12-16"
+  },
+  "/tools/pdf-to-500kb": {
+    "hash": "93c0cf1f1efb1d9a7c8eccb7255fd15d931ab7c60799ac1cdf2f0fa295cc2955",
+    "lastmod": "2026-12-16"
+  },
+  "/tools/passport-photo": {
+    "hash": "24daaef4e1d92f61d2c2dac680e8865ea44cfb16862a7d01294a1af2f6ce0b7a",
+    "lastmod": "2026-12-16"
+  },
+  "/tools/thumb-impression-resize": {
+    "hash": "b4f75979014cd8eaa57c9f51b8569de18c7914b7500e9fe07ef31026c8b37272",
+    "lastmod": "2026-12-16"
+  },
+  "/tools/signature-cleaner": {
+    "hash": "c45f13054831db7d5d7f3a6129f2d3cd574ba710bff9d5619c4c6d1f6f6e2bae",
+    "lastmod": "2026-12-16"
+  },
+  "/tools/signature-resizer": {
+    "hash": "1b604ef0f73e4e497aa5c33f0fb1452e5c1096293ba2232c46860f08f69d08d8",
+    "lastmod": "2026-12-16"
   },
   "/tools/universal-automation": {
     "hash": "ecd96fb8122a186e298cdefd5d104c16c0d8f3360cf8cef0cb7b8243c981b8e9",

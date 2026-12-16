@@ -8,10 +8,12 @@ import {ToolIcon} from '@/components/tool-icon';
 import Link from '@/components/browser-link';
 import {tools,groups} from '@/lib/tools';
 import {seoTools,seoPages} from '@/lib/seo-tools';
+import {toolCheckPages} from '@/lib/tool-check-pages';
+import {toolCheckRoutes} from '@/lib/tool-check-routes';
 import {searchToolsDetailed} from '@/lib/tool-search';
 // Keep the existing Delete/Extract routes while their directory treatment is reviewed.
 // The fixed-size compression alias redirects to the general compressor.
-const extraPages=[{slug:'deskew-pdf',name:'Deskew PDF',description:'Straighten crooked scans before OCR. Adjust each page independently.',group:'Convert',icon:'scan'},...seoPages.filter(p=>!p.slug.startsWith('compress-pdf-to-')&&!seoTools.some(s=>s.slug===p.slug)).map(p=>({slug:p.slug,name:p.title,description:p.intro,group:p.group,icon:tools.find(t=>t.id===p.id)?.icon??'file'})),{slug:'universal-automation',name:'Universal Automation',description:'Route mixed files through branches, apply per-file rules and merge one PDF.',group:'Pages',icon:'layers'}];
+const extraPages=[{slug:'deskew-pdf',name:'Deskew PDF',description:'Straighten crooked scans before OCR. Adjust each page independently.',group:'Convert',icon:'scan'},...seoPages.filter(p=>!p.slug.startsWith('compress-pdf-to-')&&!seoTools.some(s=>s.slug===p.slug)).map(p=>({slug:p.slug,name:p.title,description:p.intro,group:p.group,icon:tools.find(t=>t.id===p.id)?.icon??'file'})),{slug:'universal-automation',name:'Universal Automation',description:'Route mixed files through branches, apply per-file rules and merge one PDF.',group:'Pages',icon:'layers'},...toolCheckRoutes.map(route=>({slug:route.slug,name:toolCheckPages[route.slug]?.title??route.slug,description:toolCheckPages[route.slug]?.subtitle??toolCheckPages[route.slug]?.intro??'',group:route.group,icon:route.icon}))];
 export function ToolsDirectory(){
  const [query,setQuery]=useState(''),[category,setCategory]=useState('All tools'),[sort,setSort]=useState('recommended');
  const box=useRef<HTMLInputElement>(null);

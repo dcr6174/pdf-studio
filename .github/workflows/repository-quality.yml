@@ -132,6 +132,9 @@ jobs:
 
 
 
+      - name: Tool-check pages reach the sitemap
+        if: ${{ !cancelled() && steps.install.outcome == 'success' }}
+        run: node --experimental-strip-types checks/verify-tool-check-routes.mjs
       - name: Generated sitemap coverage
         if: ${{ !cancelled() && steps.install.outcome == 'success' }}
         run: node checks/verify-review-sitemap.mjs && node checks/verify-jellykit-coverage.mjs && node checks/verify-toolsadda-coverage.mjs && node checks/verify-image-guides.mjs && npm run verify:seo && npm run verify:seo:rendered
