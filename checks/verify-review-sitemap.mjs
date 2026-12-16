@@ -1,3 +1,4 @@
+import {sitemapPath} from './sitemap-path.mjs';
 import './verify-public-cache.mjs';
 import fs from 'node:fs';
 import ts from 'typescript';
@@ -17,7 +18,7 @@ const canonicalURL=moduleURL(fs.readFileSync('lib/canonical-routes.ts','utf8').r
  .replace("'./retired-cut.ts'",JSON.stringify(cutURL)));
 const {seoPages}=await import(moduleURL(fs.readFileSync('lib/seo-tools.ts','utf8').replace("'./tools'",JSON.stringify(toolsURL)).replace("'./canonical-routes'",JSON.stringify(canonicalURL))));
 const articles=await loadArticles();
-const xml=new DOMParser().parseFromString(fs.readFileSync('public/sitemap.xml','utf8'),'application/xml');
+const xml=new DOMParser().parseFromString(fs.readFileSync(sitemapPath(),'utf8'),'application/xml');
 const urls=Array.from(xml.getElementsByTagName('loc')).map(n=>n.textContent);assert.equal(new Set(urls).size,urls.length);
 for(const page of seoPages)for(const section of ['tools','guides']){
  const path='/'+section+'/'+page.slug;

@@ -1,3 +1,4 @@
+import {sitemapPath} from './sitemap-path.mjs';
 import assert from 'node:assert/strict';
 import {readFile} from 'node:fs/promises';
 import ts from 'typescript';
@@ -29,7 +30,7 @@ assert.deepEqual(R.barWidths(100,50),{before:100,after:50});assert.deepEqual(R.b
 assert.equal(R.plural(1,'page'),'1 page');assert.equal(R.plural(3,'file'),'3 files');
 
 // ---- wiring and the proof page
-const page=await readFile('app/page.tsx','utf8'),prove=await readFile('app/check-it-yourself/page.tsx','utf8'),sitemap=await readFile('public/sitemap.xml','utf8'),gen=await readFile('scripts/generate-site-assets.mjs','utf8');
+const page=await readFile('app/page.tsx','utf8'),prove=await readFile('app/check-it-yourself/page.tsx','utf8'),sitemap=await readFile(sitemapPath(),'utf8'),gen=await readFile('scripts/generate-site-assets.mjs','utf8');
 assert.ok(page.includes("document.addEventListener('paste', onPaste)")&&page.includes('isEditableTarget(e.target)'),'paste ignores text fields');
 assert.ok(page.includes("c.view === 'home'")&&page.includes('Open a tool first'),'home does not take uploads, so paste there only explains');
 assert.ok(page.includes('<PasteHint/>')&&page.includes('<ResultSummary'));
