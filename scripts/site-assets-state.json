@@ -7883,6 +7883,10 @@
     "hash": "f2a8884e53ca29612b1cec27d0a269046b984e69e634e6d372b807b98fb87f96",
     "lastmod": "2026-12-16"
   },
+  "/utilities/bulk-qr-codes": {
+    "hash": "674437555b310800667e1eda44ae37c4db27ad823ed5e20591278a7d5aa3ee46",
+    "lastmod": "2026-12-16"
+  },
   "/utilities/csv-field-compare": {
     "hash": "a739bbd311bcf6a6cf8649b08d804771ed37355e1cff1196ee50add02c5fbe3a",
     "lastmod": "2026-12-16"

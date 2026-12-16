@@ -1,5 +1,6 @@
 import Link from '@/components/browser-link';
 import {SiteFrame} from '@/components/site-frame';
+import {bulkQrGuides} from '@/lib/bulk-qr-info';
 import {qrCheckerGuides} from '@/lib/qr-checker-info';
 import {qrGeneratorGuides} from '@/lib/qr-generator-info';
 import {qrLabelSheetGuides} from '@/lib/qr-label-sheet-info';
@@ -8,7 +9,7 @@ import {pageMeta} from '@/lib/page-meta';
 import {notFound} from 'next/navigation';
 import '@/components/audio-studio.css';
 
-const guides=[...qrScannerGuides,...qrGeneratorGuides,...qrCheckerGuides,...qrLabelSheetGuides];
+const guides=[...qrScannerGuides,...qrGeneratorGuides,...qrCheckerGuides,...bulkQrGuides,...qrLabelSheetGuides];
 export function generateStaticParams(){return guides.map(g=>({slug:g.slug}));}
 export async function generateMetadata({params}:{params:Promise<{slug:string}>}){
  const {slug}=await params,guide=guides.find(g=>g.slug===slug);
@@ -19,6 +20,7 @@ export default async function QrGuide({params}:{params:Promise<{slug:string}>}){
  if(!guide)notFound();
  const collection = [
   {guides:qrLabelSheetGuides, href:'/utilities/qr-label-sheet', title:'QR Label Sheet Maker'},
+  {guides:bulkQrGuides, href:'/utilities/bulk-qr-codes', title:'Bulk QR Code Maker'},
   {guides:qrCheckerGuides, href:'/utilities/qr-code-checker', title:'QR Code Checker'},
   {guides:qrGeneratorGuides, href:'/utilities/qr-generator', title:'QR Code Generator'},
   {guides:qrScannerGuides, href:'/utilities/qr-scanner', title:'QR Code Scanner'},
