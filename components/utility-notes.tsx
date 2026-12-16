@@ -5,7 +5,6 @@ import {isUtilityPage} from '@/lib/utility-groups';
 import {seoPages} from '@/lib/seo-tools';
 import {everydayTools,getEverydayTool,runEverydayTool,type Utility} from '@/lib/everyday-tools';
 import {fileTools,getFileTool,type FileUtility} from '@/lib/file-tools';
-import {isRetiredToolPath} from '@/lib/retired-tool-paths';
 import {isLiveUtilityPath} from '@/lib/utility-link-policy';
 
 type UtilityRow=Utility|FileUtility;

@@ -8,7 +8,6 @@ import {colorWorkshopTools} from '@/lib/color-workshop-info';
 import {utilityWorkedGuides} from '@/lib/utility-worked-guides';
 import {getFileTool} from '@/lib/file-tools';
 import {getEverydayTool} from '@/lib/everyday-tools';
-import {isRetiredToolPath} from '@/lib/retired-tool-paths';
 import {isLiveUtilityPath} from '@/lib/utility-link-policy';
 import {catalogueCutEnabled,retiredRedirects} from '@/lib/retired-cut';
 import {pageMeta} from '@/lib/page-meta';
