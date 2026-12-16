@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import {readFile} from 'node:fs/promises';
 import {utilityTools} from '../lib/utility-catalog.ts';
-import {isUtilityPage,utilityGroups} from '../lib/utility-groups.ts';
+import {utilityGroups} from '../lib/utility-groups.ts';
 import {fileTools} from '../lib/file-tools.ts';
 import {fileToolDescriptors} from '../lib/file-tool-descriptors.ts';
 
