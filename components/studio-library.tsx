@@ -4,7 +4,7 @@ import {clearRecent,getRecent} from '@/lib/recent-tools';
 import {useContext,useState} from 'react';
 import {StudioGlyph} from './studio-glyph';
 import {Star} from 'lucide-react';
-import {homeTools, findHomeTools, type HomeTool} from '@/lib/home-catalog';
+import {homeTools, findHomeTools, findSavedTool, savedToolKey, type HomeTool} from '@/lib/home-catalog';
 import {getFavourites,toggleFavourite} from '@/lib/favourite-tools';
 
 export function StudioLibrary({query,onSelect,disabled,close}:{query:string;onSelect?:(id:string)=>void;disabled:boolean;close:()=>void}){
@@ -17,8 +17,8 @@ export function StudioLibrary({query,onSelect,disabled,close}:{query:string;onSe
     }catch{return getRecent();}
   });
   const [saved,setSaved]=useState(getFavourites);
-  const key=(t:HomeTool)=>t.pdfId??t.href;
-  const items=query.trim()?findHomeTools(query).slice(0,40):saved.flatMap(id=>homeTools.find(t=>key(t)===id)??[]);
+  const key=savedToolKey;
+  const items=query.trim()?findHomeTools(query).slice(0,40):saved.flatMap(id=>findSavedTool(id)??[]);
   const current=homeTools.find(t=>t.href===window.location.pathname);
   const row=(t:HomeTool)=><div className="library-tool" key={t.href}>
     <a href={t.href} aria-disabled={disabled||undefined} onClick={e=>{
@@ -35,7 +35,7 @@ export function StudioLibrary({query,onSelect,disabled,close}:{query:string;onSe
     {!query.trim()&&current&&!saved.includes(key(current))&&row(current)}
     {collection&&!query.trim()&&<details className="drawer-history">
       <summary>Recently used tools</summary>
-      {recent.flatMap(id=>homeTools.find(t=>key(t)===id)??[]).map(row)}
+      {recent.flatMap(id=>findSavedTool(id)??[]).map(row)}
       {recent.length?<button type="button" onClick={()=>{
         try{localStorage.removeItem('pdf-studio-visited-tools');}catch{/* optional */}
         clearRecent();setRecent([]);

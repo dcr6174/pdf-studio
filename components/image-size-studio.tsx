@@ -17,7 +17,8 @@ import { ImageViewport } from "./image-viewport";
 export function ImageSizeStudio() {
   const [saveNotice,setSaveNotice]=useState('');
   const [file, setFile] = useState<File>(),
-    [limit, setLimit] = useState("200"),
+    [limit, setLimit] = useState("100"),
+    [exact,setExact] = useState(false),
     [format, setFormat] = useState<"jpeg" | "png">("jpeg"),
     [width, setWidth] = useState(""),
     [height, setHeight] = useState(""),
@@ -101,6 +102,8 @@ export function ImageSizeStudio() {
     job.current = null;
     setBusy(false);
     setResult(undefined);
+    setURL("");
+    setSaveNotice("");
     setError("");
     setView("original");
   }
@@ -128,6 +131,7 @@ export function ImageSizeStudio() {
         file,
         {
           limitKB: Number(limit),
+          exact,
           format,
           maxWidth: width ? Number(width) : undefined,
           maxHeight: height ? Number(height) : undefined,
@@ -153,7 +157,14 @@ export function ImageSizeStudio() {
   const controls = (
     <>
       <label>
-        Maximum file size (KB)
+        File size rule
+        <select value={exact?"exact":"under"} onChange={e=>{invalidate();setExact(e.target.value==="exact");}}>
+          <option value="under">Under the limit</option>
+          <option value="exact">Exact size</option>
+        </select>
+      </label>
+      <label>
+        {exact?"Exact file size (KB)":"Maximum file size (KB)"}
         <input
           type="number"
           min="1"
@@ -226,8 +237,10 @@ export function ImageSizeStudio() {
         </div>
       </details>
       <p className="iw-hint">
-        Keeps proportions and never enlarges. Meeting a strict file limit can
-        reduce dimensions. 1 KB = 1,000 bytes.
+        {exact
+          ? "Exact size fills any remaining bytes with blank metadata. This can make a small image larger without improving detail."
+          : "For forms that say below or under, choose this option."}
+        {" "}1 KB = 1,000 bytes. Dimensions may shrink to fit.
       </p>
       <p className="iw-hint">
         JPG uses a white matte; PNG preserves transparency. Inspect faces and
@@ -266,7 +279,7 @@ export function ImageSizeStudio() {
             href={url}
             download={brandDownloadName(
               (file?.name.replace(/\.[^.]+$/, "") ?? "image") +
-              (result.met ? "-under-" + limit + "kb" : "-smallest-result") +
+              (result.met ? (exact?"-exact-":"-under-") + limit + "kb" : "-smallest-result") +
               "." +
               (format === "jpeg" ? "jpg" : "png")
             )}
@@ -285,16 +298,17 @@ export function ImageSizeStudio() {
           disabled={!source}
           onClick={() => void run()}
         >
-          Reduce image size
+          {exact?"Make exact size":"Reduce image size"}
         </button>
       )}
       <p className="iw-status" role="status">
         {result
-          ? `${result.met ? "Below " + limit + " KB" : "Limit not reached"} · ${result.blob.size.toLocaleString()} bytes · ${result.width} × ${result.height} px${result.original ? " · original already fits" : ""}`
+          ? `${result.met ? (exact?"Exactly ":"Below ") + limit + " KB" : "Limit not reached"} · ${result.blob.size.toLocaleString()} bytes · ${result.width} × ${result.height} px${result.original ? " · original already fits" : ""}`
           : file
             ? `${(file.size / 1000).toFixed(1)} KB original · maximum 25 MB`
             : "Choose a photo or signature to begin"}
       </p>
+      {!!result?.padding && <p className="iw-hint">Includes {result.padding.toLocaleString()} bytes of padding. The picture is unchanged by padding.</p>}
       {result && !result.met && (
         <p className="iw-hint">
           Try JPG or a larger limit. This is the smallest tested result.
@@ -304,13 +318,14 @@ export function ImageSizeStudio() {
   );
   return (
     <ImageWorkspace
-      title="Photo & signature size reducer"
+      title="Compress image to KB"
       controls={controls}
       actions={actions}
       help="/lab/guides/image-size-reducer"
       onReset={() => {
         invalidate();
-        setLimit("200");
+        setLimit("100");
+        setExact(false);
         setFormat("jpeg");
         setWidth("");
         setHeight("");
@@ -378,9 +393,9 @@ export function ImageSizeStudio() {
               <div className="iw-empty-art">
                 <ImageIcon size={36} />
               </div>
-              <h2><StudioGlyph id="image-size-reducer" category="image" size={42}/>Image size reducer</h2>
+              <h2><StudioGlyph id="image-size-reducer" category="image" size={42}/>Compress a photo to 100 KB</h2>
               <p>
-                Fit a photo or signature to your upload limit, then inspect the
+                Choose your own KB target for a photo or signature, then inspect the
                 actual result.
               </p>
               <button

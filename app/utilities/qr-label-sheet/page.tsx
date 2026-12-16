@@ -1,3 +1,4 @@
+import {UtilityExample} from '@/components/utility-example';
 import {UtilityMark} from '@/components/utility-mark';
 import Link from '@/components/browser-link';
 import {QrLabelSheetWorkspace} from '@/components/qr-label-sheet-workspace';
@@ -18,7 +19,7 @@ export default function QrLabelSheetPage() {
     <QrLabelSheetWorkspace/>
     <nav className="qr-sheet-guides" aria-labelledby="qr-sheet-guides-title">
       <h2 id="qr-sheet-guides-title">Printing guides</h2>
-      {qrLabelSheetGuides.map(guide => <Link key={guide.slug} href={'/utilities/qr-guides/' + guide.slug}>{guide.title}</Link>)}
+      {qrLabelSheetGuides.map(guide => <UtilityExample key={guide.slug} guide={guide}/>)}
       <Link href="/utilities/qr-generator">Need just one code as PNG or SVG? Try QR Code Generator</Link>
     </nav>
   </main></SiteFrame>;

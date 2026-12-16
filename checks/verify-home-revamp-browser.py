@@ -58,13 +58,13 @@ def verify(browser):
     home(page, first_visit=True)
     proof = page.get_by_role("list", name="Community and tools")
     expect(proof).to_contain_text("300K+")
-    expect(proof).to_contain_text("1,000+ tools")
     catalog_size = int(page.locator('#desk-results').get_attribute('data-catalog-size'))
-    assert catalog_size >= 1000, catalog_size
+    assert 150 <= catalog_size < 1000, catalog_size
+    expect(proof).to_contain_text(f"{catalog_size // 100 * 100}+ tools")
     expect(proof).not_to_contain_text("presets")
     expect(proof).not_to_contain_text("goal")
     expect(page.get_by_role("link", name="Files stay private on your device")).to_have_attribute("href", "/privacy")
-    filters = page.get_by_role("combobox", name="Browse by category")
+    filters = page.get_by_role("combobox", name="More tool categories")
     expect(page.locator("#desk-sitemap")).to_have_count(0)
     support = page.get_by_role("navigation", name="Support and contact")
     expect(support.get_by_role("link", name="Buy me a coffee")).to_have_attribute("href", "https://buymeacoffee.com/dcr6174")
@@ -112,7 +112,7 @@ def verify(browser):
     print(f"Search result visible after {(time.perf_counter() - start) * 1000:.0f} ms at 4× CPU slowdown.", flush=True)
     cpu.send("Emulation.setCPUThrottlingRate", {"rate": 1})
     search.press("Enter")
-    page.wait_for_url("**/utilities/json-sort-keys")
+    page.wait_for_url("**/utilities/json-formatter#mode-json-sort-keys")
     expect(page.get_by_role("heading", name="JSON key sorter", exact=True)).to_be_visible()
 
     home(page)
@@ -161,7 +161,7 @@ def verify(browser):
     home(page)
     converters = page.get_by_role("region", name="Document converters")
     converters.get_by_role("button", name="PowerPoint").click()
-    expect(converters.get_by_role("link", name="Slide text to PDF")).to_have_attribute("href", "/utilities/pptx-text-to-pdf")
+    expect(converters.get_by_role("link", name="Slide text to PDF")).to_have_attribute("href", "/utilities/pptx-visual-to-pdf#mode-pptx-text-to-pdf")
     for name, mime, link in [
         ("notes.docx", "application/vnd.openxmlformats-officedocument.wordprocessingml.document", "Word to PDF"),
         ("report.xlsx", "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet", "Spreadsheet to PDF"),
@@ -229,7 +229,7 @@ def verify(browser):
             expect(page.locator(".hx-drop").get_by_role("button", name="Browse all tools")).to_be_visible()
             page.get_by_role("button", name="Remove this file").click()
             expect(page.locator("#desk-sitemap")).to_have_count(0)
-            page.get_by_role("combobox", name="Browse by category").select_option("planning")
+            page.get_by_role("combobox", name="More tool categories").select_option("planning")
 
             expect(page.locator(".desk-library h2")).to_have_text("Planning tools")
             page.evaluate("window.scrollTo(0,0)")

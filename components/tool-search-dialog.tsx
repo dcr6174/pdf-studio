@@ -7,6 +7,10 @@ import {searchToolsDetailed,toolKeywords} from '@/lib/tool-search';
 import {pdfHref as toolHref,pdfEntries} from '@/lib/home-catalog';
 import {categoryCards} from '@/lib/home-categories';
 import {everydayTools} from '@/lib/everyday-tools';
+import {utilityHref} from '@/lib/utility-groups';
+import {workshopTools} from '@/lib/workshop-catalog';
+import {isRetiredToolPath} from '@/lib/retired-tool-paths';
+import {isPermanentlyRemovedPath} from '@/lib/permanently-removed';
 import {seoPages} from '@/lib/seo-tools';
 import {articles} from '@/lib/articles';
 
@@ -35,7 +39,9 @@ const guides:Entry[]=(seoPages as unknown as Record<string,unknown>[]).map(page=
  return {title:text(page.title)||text(page.heading)||slug,note:text(page.intro),href:'/'+slug};
 }).filter(entry=>entry.title&&entry.href!=='/');
 const posts:Entry[]=articles.map(article=>({title:article.title,note:article.summary??'',href:'/blog/'+article.slug}));
-const utilities:Entry[]=everydayTools.map(utility=>({title:utility.title,note:utility.description??'',href:'/utilities/'+utility.slug}));
+const utilities:Entry[]=[...everydayTools,...workshopTools]
+ .filter(tool=>!isRetiredToolPath('/utilities/'+tool.slug)&&!isPermanentlyRemovedPath('/utilities/'+tool.slug))
+ .map(tool=>({title:tool.title,note:tool.description,href:utilityHref('/utilities/'+tool.slug)}));
 const extras:[Kind,Entry[]][]=[['Category',categories],['Guide',guides],['Blog',posts],['Format',formats],['Tool',utilities]];
 
 function normalize(value:string){return value.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^a-z0-9 ]+/g,' ');}
@@ -73,7 +79,10 @@ function scoreText(title:string,note:string,query:string){
    question-style ones. */
 const questionWord=/^(how|what|why|which|when|where|who|can|should|is|are|do|does|will)\b/;
 /* Standalone tool pages that are not workspace tools: they have their own page, no id to open. */
-const standalonePages=[{id:'page-image-compressor',href:'/tools/image-compressor',name:'Image Compressor',note:'Compress a batch by quality, with the real output sizes.'},{id:'page-image-resizer',href:'/tools/image-resizer',name:'Image Resizer',note:'Resize by pixels with fit, fill or stretch.'},{id:'page-passport-photo',href:'/tools/passport-photo',name:'Passport Photo Layout',note:'Crop to a millimetre size and print a photo sheet.'},{id:'page-signature-cleaner',href:'/tools/signature-cleaner',name:'Signature Cleaner',note:'Crop blank paper and clean a dark signature scan.'},{id:'page-heic-to-jpg',href:'/heic-to-jpg',name:'HEIC to JPG',note:'Turn iPhone HEIC and HEIF photos into JPG files that open anywhere.'},{id:'page-heic-to-pdf',href:'/heic-to-pdf',name:'HEIC to PDF',note:'iPhone HEIC photos into one PDF, on A4, Letter or their own size.'},{id:'page-pdf-inspector',href:'/tools/pdf-inspector',name:'PDF Inspector',note:'Inspect a PDF structure, fonts, images and metadata.'},{id:'page-thumb-impression-resize',href:'/tools/thumb-impression-resize',name:'Thumb Impression Resize',note:'240 x 240 px at 20 to 50 KB, checked against the IBPS numbers.'},{id:'page-signature-resizer',href:'/tools/signature-resizer',name:'Signature Resizer',note:'IBPS, SBI, SSC and UPSC signature sizes with a live pass or fail.'},{id:'page-image-to-kb',href:'/tools/image-to-20-50-100-kb',name:'Image to 20, 50 or 100 KB',note:'Compress an image until it fits a stated KB ceiling.'},{id:'page-jpg-to-pdf-100kb',href:'/tools/jpg-to-pdf-under-100kb',name:'JPG to PDF Under 100 KB',note:'One photo on an A4 page, kept under 100 KB.'},{id:'page-pdf-to-500kb',href:'/tools/pdf-to-500kb',name:'Compress PDF to 500 KB',note:'Bring a certificate or marksheet under a 500 KB ceiling.'}];
+const standalonePages=[{id:'page-image-compressor',href:'/tools/image-compressor',name:'Image Compressor',note:'Compress a batch by quality, with the real output sizes.'},{id:'page-image-resizer',href:'/tools/image-resizer',name:'Image Resizer',note:'Resize by pixels with fit, fill or stretch.'},{id:'page-passport-photo',href:'/tools/passport-photo',name:'Passport Photo Layout',note:'Crop to a millimetre size and print a photo sheet.'},{id:'page-signature-cleaner',href:'/tools/signature-cleaner',name:'Signature Cleaner',note:'Crop blank paper and clean a dark signature scan.'},
+ {id:'page-deskew',href:'/tools/deskew-pdf',name:'Deskew PDF',note:'Straighten tilted pages before OCR.'},
+ {id:'page-image-kb',href:'/lab/image-size-reducer',name:'Compress Image to KB',note:'Choose an exact KB target or stay under a form limit.'},
+ {id:'page-heic-to-jpg',href:'/heic-to-jpg',name:'HEIC to JPG',note:'Turn iPhone HEIC and HEIF photos into JPG files that open anywhere.'},{id:'page-heic-to-pdf',href:'/heic-to-pdf',name:'HEIC to PDF',note:'iPhone HEIC photos into one PDF, on A4, Letter or their own size.'},{id:'page-pdf-inspector',href:'/tools/pdf-inspector',name:'PDF Inspector',note:'Inspect a PDF structure, fonts, images and metadata.'},{id:'page-thumb-impression-resize',href:'/tools/thumb-impression-resize',name:'Thumb Impression Resize',note:'240 x 240 px at 20 to 50 KB, checked against the IBPS numbers.'},{id:'page-signature-resizer',href:'/tools/signature-resizer',name:'Signature Resizer',note:'IBPS, SBI, SSC and UPSC signature sizes with a live pass or fail.'},{id:'page-image-to-kb',href:'/tools/image-to-20-50-100-kb',name:'Image to 20, 50 or 100 KB',note:'Compress an image until it fits a stated KB ceiling.'},{id:'page-jpg-to-pdf-100kb',href:'/tools/jpg-to-pdf-under-100kb',name:'JPG to PDF Under 100 KB',note:'One photo on an A4 page, kept under 100 KB.'},{id:'page-pdf-to-500kb',href:'/tools/pdf-to-500kb',name:'Compress PDF to 500 KB',note:'Bring a certificate or marksheet under a 500 KB ceiling.'}];
 const standaloneKeywords:Record<string,string>={
  'page-image-compressor':'compress image, reduce photo size, shrink jpg, make image smaller, photo compressor',
  'page-image-resizer':'resize image, image dimensions, pixels, scale photo, change image size',
@@ -84,6 +93,8 @@ const standaloneKeywords:Record<string,string>={
  'page-image-to-kb':'image to 20 kb, compress image to 50 kb, photo under 100 kb, reduce image size in kb, form photo size',
  'page-jpg-to-pdf-100kb':'jpg to pdf 100kb, photo to pdf under 100 kb, image to pdf small size, upload photo as pdf',
  'page-pdf-to-500kb':'compress pdf to 500kb, pdf under 500 kb, reduce pdf size, marksheet pdf size, certificate pdf upload',
+ 'page-deskew':'straighten pdf, deskew scanned pdf, straighten crooked scans, fix tilted scan',
+ 'page-image-kb':'compress photo to 100 kb, compress photo to 100kb, photo size reducer, 20kb, 50kb, 200kb, exact image size, signature upload limit',
  'page-heic-to-jpg':'heic to jpg, heic to jpeg, iphone photo to jpg, heif to jpg, convert heic, open heic on windows, heic converter',
  'page-heic-to-pdf':'heic to pdf, iphone photo to pdf, heif to pdf, photos to pdf, scan with iphone to pdf, receipt photo pdf',
  'page-pdf-inspector':'inspect pdf, pdf structure, pdf fonts, pdf internals, what is inside a pdf'
@@ -117,7 +128,7 @@ function search(query:string):Hit[]{
  if(alias)for(const tool of searchToolsDetailed(alias).tools.slice(0,3))if(!pool.some(item=>item.id===tool.id))pool.push(tool);
  for(const page of standalonePages){
   const tier=toolTier({id:page.id,name:page.name},q,tokens,standaloneKeywords);
-  if(tier)tools.push({key:'tool-'+page.id,title:page.name,note:page.note,href:page.href,kind:'Tool',id:page.id,score:tier});
+  if(tier)tools.push({key:'tool-'+page.id,title:page.name,note:page.note,href:page.href,kind:'Tool',score:tier});
  }
  pool.slice(0,40).forEach((tool,rank)=>{
   const tier=toolTier(tool,q,tokens);

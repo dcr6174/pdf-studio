@@ -1,5 +1,6 @@
 'use client';
 
+import {UtilityExample} from '@/components/utility-example';
 import {StudioGlyph} from '@/components/studio-glyph';
 import {useEffect, useRef, useState} from 'react';
 import {Camera, Copy, Download, LockKeyhole, UploadCloud} from 'lucide-react';
@@ -157,6 +158,6 @@ export function QrScanWorkspace() {
         <p role="status">{notice}</p>
       </section>
     </div>
-    <section aria-label="QR scanner guides"><h2>How to scan a QR code</h2>{qrScannerGuides.map(g=><p key={g.slug}><Link className="audio-back" href={'/utilities/qr-guides/'+g.slug}>{g.title}</Link></p>)}</section>
+    <section aria-label="QR scanner guides"><h2>How to scan a QR code</h2>{qrScannerGuides.map(g=><UtilityExample key={g.slug} guide={g}/>)}</section>
   </main>;
 }

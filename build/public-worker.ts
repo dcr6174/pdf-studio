@@ -1,4 +1,5 @@
 import {guideIds, languages, guideLocales, pathFor, toolLocales, toolKeys, toolPath} from '../lib/merge-guide/routes';
+import {utilityRedirect} from '../lib/utility-redirect';
 import {publicSnapshot} from '../lib/public-snapshot';
 import {canonicalPublicRedirect} from '../lib/canonical-routes';
 import {permanentlyRemovedResponse} from '../lib/permanently-removed';
@@ -25,6 +26,8 @@ const publicWorker = {
   async fetch(request: Request, env: Cloudflare.Env, ctx: ExecutionContext) {
     const removed=permanentlyRemovedResponse(request);
     if(removed)return withSecurityHeaders(removed,new URL(request.url).pathname);
+    const moved = utilityRedirect(request);
+    if (moved) return withSecurityHeaders(moved, new URL(request.url).pathname);
     const canonical=canonicalPublicRedirect(request);
     if(canonical)return withSecurityHeaders(Response.redirect(canonical.toString(),308),canonical.pathname);
     const snapshot=await publicSnapshot(request,env.ASSETS);

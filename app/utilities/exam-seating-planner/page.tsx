@@ -1,3 +1,4 @@
+import {UtilityExample} from '@/components/utility-example';
 import {UtilityMark} from '@/components/utility-mark';
 import Link from '@/components/browser-link';
 import {SiteFrame} from '@/components/site-frame';
@@ -15,7 +16,7 @@ export default function ExamSeatingPage(){
   <ExamSeatingWorkspace/>
   <nav className="seat-panel seat-guides" aria-labelledby="seat-guides-title">
     <h2 id="seat-guides-title">Worked seating plans</h2>
-    {seatingGuides.map(guide=><Link key={guide.slug} href={'/utilities/exam-seating-planner/guides/'+guide.slug}>{guide.title}</Link>)}
+    {seatingGuides.map(guide=><UtilityExample key={guide.slug} guide={guide}/>)}
   </nav>
  </main></SiteFrame>;
 }

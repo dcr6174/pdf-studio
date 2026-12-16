@@ -1,3 +1,4 @@
+import {UtilityExample} from '@/components/utility-example';
 import {UtilityMark} from '@/components/utility-mark';
 import Link from '@/components/browser-link';
 import {SiteFrame} from '@/components/site-frame';
@@ -15,7 +16,7 @@ export function ColorWorkshopPage({image}:{image:boolean}){
     <p>Each harmony rotates the base hue while keeping its HSL saturation and lightness. Gray has no hue. These suggestions do not guarantee readable text contrast; check the final foreground and background together.</p>}
   </aside>
   <nav className="cw-card" aria-labelledby="cw-guides"><h2 id="cw-guides">Worked examples</h2><ul>
-   {colorWorkshopGuides.filter(g=>g.tool===tool.slug).map(g=><li key={g.slug}><Link href={'/utilities/guides/'+g.slug}>{g.title}</Link></li>)}
+   {colorWorkshopGuides.filter(g=>g.tool===tool.slug).map(g=><li key={g.slug}><UtilityExample guide={g}/></li>)}
   </ul><Link href={image?'/utilities/color-harmony':'/utilities/image-palette'}>{image?'Build colors from a HEX hue':'Find colors in a photo instead'}</Link></nav>
  </main></SiteFrame>;
 }

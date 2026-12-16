@@ -1,6 +1,6 @@
 'use client';
 import Link from 'next/link';
-import { useRouter } from 'next/navigation';
+import { utilityHref } from '@/lib/utility-groups';
 import { useEffect, useRef, useState, type ReactNode } from 'react';
 import {
   Check,
@@ -39,7 +39,6 @@ function highlights(source: string, ranges: [number, number][]) {
 }
 
 export function Workshop({ slug }: { slug: string }) {
-  const router = useRouter();
   const tool = workshopTools.find((t) => t.slug === slug)!;
   const [source, setSource] = useState('');
   const [result, setResult] = useState<WorkshopResult>();
@@ -158,7 +157,7 @@ export function Workshop({ slug }: { slug: string }) {
               value={slug}
               onChange={(e) => {
                 stop();
-                router.push('/utilities/' + e.target.value);
+                window.location.assign(utilityHref('/utilities/' + e.target.value));
               }}
             >
               {workshopTools.map((t) => (

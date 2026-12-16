@@ -21,6 +21,7 @@ export default function Guides(){
  return <div className="guides-page"><SiteHeader/><main className="guides-main">
   <header className="guides-hero"><h1>A little guidance.<br/>A better PDF.</h1><p>Learn how to edit, organize, sign and convert your PDFs. Choose a guide, follow the steps, and open the tool when you are ready.</p></header>
   <GuideDirectory guides={[...seoPages.map(p=>({id:p.id,slug:p.slug,title:p.title,intro:p.intro,group:p.group})),...creativeTools.filter(c=>!seoPages.some(p=>p.slug===c.slug)).map(c=>({id:'pdf-to-handwriting',slug:c.slug,title:c.title,intro:c.description,group:'Creative'}))]}/>
+  <p><Link href="/tools/deskew-pdf#deskew-guide">How to straighten a scanned PDF before OCR</Link></p>
   <p><Link href="/blog">Learn: 20 practical answers to common PDF problems</Link></p>
   <section className="guides-popular" aria-labelledby="popular-guides-title"><div className="guide-section-heading"><h2 id="popular-guides-title">Popular PDF guides</h2><p>A helpful place to start.</p></div><div className="guides-popular-grid">{tasks.map(t=><Link className="guide-card" key={t.slug} href={'/guides/'+t.slug}><span className="guide-card-icon" aria-hidden="true"><BookOpen size={22}/></span><span><h3>{t.title}</h3><p>{t.intro.replace(' Configure the available options, inspect the result and download it from your browser.','')}</p></span></Link>)}</div></section>
 

@@ -1,5 +1,6 @@
 'use client';
 import Link from 'next/link';
+import {utilityHref} from '@/lib/utility-groups';
 import { useCallback, useEffect, useRef, useState, useSyncExternalStore } from 'react';
 import {
   ArrowRight,
@@ -865,7 +866,7 @@ export function Converter() {
                     </p>
                   )}
                   {j.from === 'pptx' && j.error && (
-                    <Link className="uc-link" href="/utilities/pptx-text-to-pdf" target="_blank" rel="noopener noreferrer" prefetch={false}>
+                    <Link className="uc-link" href={utilityHref('/utilities/pptx-text-to-pdf')} target="_blank" rel="noopener noreferrer" prefetch={false}>
                       Try text-only PowerPoint to PDF <ExternalLink size={14} aria-hidden="true" />
                     </Link>
                   )}

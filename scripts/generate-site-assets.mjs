@@ -646,6 +646,8 @@ const poGuideSource=await readFile(new URL('app/business/guides/[slug]/page.tsx'
 pages.push(...purchaseOrderGuides.map(guide=>({path:'/business/guides/'+guide.slug,content:JSON.stringify(guide)+poGuideSource})));
 pages.push(...businessDocuments.map(t=>({path:'/business/'+t.slug,content:JSON.stringify(t)+businessSource+businessWorkspace})));
 pages.push({path:'/utilities/premium-scientific-calculator',content:(await readFile(new URL('lib/scientific-calculator.ts',root),'utf8'))+(await readFile(new URL('components/scientific-calculator.tsx',root),'utf8'))+(await readFile(new URL('app/utilities/premium-scientific-calculator/page.tsx',root),'utf8'))});
+const deskewSources=['app/tools/deskew-pdf/page.tsx','components/deskew-studio.tsx','components/deskew-studio.css','lib/deskew.ts','lib/deskew-pdf.ts'];
+pages.push({path:'/tools/deskew-pdf',content:(await Promise.all(deskewSources.map(path=>readFile(new URL(path,root),'utf8')))).join('\n')});
 const inspectorRoute='/tools/pdf-inspector';
 pages.push({path:inspectorRoute,content:(await Promise.all(['app'+inspectorRoute+'/page.tsx','components/pdf-inspector.tsx','lib/pdf-inspector.ts'].map(path=>readFile(new URL(path,root),'utf8')))).join('\n')});
 const readingOrderRoute='/tools/pdf-reading-order-review';
@@ -683,6 +685,22 @@ for(const locale of guides.locales){
   else pages.push({path,content});
  }
 }
+// A page may leave the sitemap only with an explicit, permanent destination.
+// Fail closed on new utility URLs until their publication status is reviewed.
+const {isUtilityPage,utilityOwner}=await import(asModule(await readFile(new URL('lib/utility-groups.ts',root),'utf8')));
+const {exampleDestination}=await import(asModule(await readFile(new URL('lib/utility-examples.ts',root),'utf8')));
+const retained=new Map(pages.map(page=>[page.path,page]));
+for(const page of pages){
+ if(!page.path.startsWith('/utilities/')||isRetiredPath(page.path))continue;
+ const slug=page.path.slice('/utilities/'.length);
+ if(isUtilityPage(slug))continue;
+ const owner=utilityOwner(slug);
+ const target=owner?'/utilities/'+owner:exampleDestination(page.path)?.split('#')[0];
+ if(!target||!retained.has(target)||isRetiredPath(target))throw Error('Unmapped utility or missing destination: '+page.path);
+ retained.get(target).content+=page.content;
+ retained.delete(page.path);
+}
+pages.splice(0,pages.length,...retained.values());
 const entries=pages.map(page=>{const hash=createHash('sha256').update(page.content).digest('hex');state[page.path]={hash,lastmod:old[page.path]?.hash===hash?old[page.path].lastmod:today};return {path:page.path,lastmod:state[page.path].lastmod};});
 entries.push(...[...imageTools,...creativeTools].map(t=>({path:'/lab/'+t.slug})));
 entries.push(...['/read','/convert','/about','/contact','/check-it-yourself','/help','/terms','/faq','/sitemap'].map(path=>({path})));

@@ -14,12 +14,14 @@ Files open in memory. **Save to bookshelf** keeps a copy in this browser. Progre
 
 ## Everyday utilities
 
-The separate `/utilities` directory includes browser-only text, developer, data, calculator, date, design and unit-conversion tools. The registry in `lib/everyday-tools.ts` is the source of truth for the count and the available routes. Each directional unit converter is a distinct preset using shared conversion logic, not a separately maintained engine. Search is available from the homepage and utility directory. Tools include a sample, result copy, and text download. No account or external processing API is required.
+Browse [150 utility pages](https://pdf-studio.in/utilities) or search for a particular task. Unit conversions and other related tasks share a page. Old links open the matching preset or worked example. See the [utility migration](docs/utility-migration.md) for the URL inventory, verification and rollback steps.
 
 Run `node --experimental-strip-types checks/verify-everyday-tools.mjs` to validate all registered samples and targeted regression cases. The existing PDF catalogue count remains separate.
 
 ## Features
 
+- [Compress a photo to 100 KB](https://pdf-studio.in/lab/image-size-reducer) or enter another size. **Under the limit** leaves room for a strict form check. **Exact size** uses 1,000 bytes per KB and reports any padding added after encoding. JPG and PNG exports are supported.
+- [Deskew a scanned PDF](https://pdf-studio.in/tools/deskew-pdf) before OCR. Review each correction, adjust it manually and download or continue to OCR. The original scan and selectable text move together. Annotated pages stay unchanged. Use an unlocked, unsigned PDF up to 100 MB and 200 pages.
 - Merge, split, organize, rotate, reverse and duplicate pages; alternate pages from different PDFs; manage local bookmarks and page links.
 - Compress PDFs with three primary choices: **Keep quality**, **Balanced** and **Smaller file**, plus an optional best-effort KB limit.
 - Add text, images, drawings, watermarks and visual signatures; edit supported original PDF text in a separate editor.

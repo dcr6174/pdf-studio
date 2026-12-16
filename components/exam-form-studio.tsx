@@ -2,6 +2,7 @@
 import {useRef,useState} from 'react';
 import {Upload,Download,LoaderCircle,Check,X} from 'lucide-react';
 import {compressDocument} from '@/lib/compress-document';
+import Link from './browser-link';
 
 /* One workspace for the exam-form checks: resize a scan to a stated pixel box,
    squeeze an image or a PDF under a stated size, and say pass or fail on the
@@ -147,6 +148,7 @@ export function ExamFormStudio({mode}:{mode:ExamMode}){
  const label=mode==='thumb-impression'?'thumb impression':mode==='signature'?'signature':mode==='image-kb'?'image':mode==='jpg-to-pdf'?'JPG':'PDF';
 
  return <section style={{display:'grid',gap:18,padding:'22px 0'}}>
+  {mode==='image-kb'&&<p>Need an exact byte count or a custom limit? <Link href="/lab/image-size-reducer">Choose a target size in KB</Link>.</p>}
   <div
    onDragOver={event=>event.preventDefault()}
    onDrop={event=>{event.preventDefault();void run(Array.from(event.dataTransfer.files));}}

@@ -43,7 +43,12 @@ function TransferListener({pathname}:{pathname:string}){
     if(window.location.pathname!==path){window.clearInterval(timer);return;}
     if(ticket.expiresAt<=Date.now()){window.clearInterval(timer);discardExpiredHandoff(path);failed();void purgeExpiredTransfers().catch(failed);return;}
     if(handoffForPath(path)?.id!==ticket.id){window.clearInterval(timer);return;}
-    const input=[...document.querySelectorAll<HTMLInputElement>('input[type=file]')].find(input=>accepts(input,ticket));
+    // Do not hand a transferred file to the default tool while the selected
+    // preset is still loading from the fragment.
+    const mode=window.location.hash.match(/^#mode-([a-z0-9-]+)$/)?.[1];
+    const scope=mode&&path.startsWith('/utilities/')?document.querySelector('[data-utility-workspace="'+mode+'"]'):document;
+    if(!scope)return;
+    const input=[...scope.querySelectorAll<HTMLInputElement>('input[type=file]')].find(input=>accepts(input,ticket));
     if(!input)return;
     window.clearInterval(timer);
     void takeHandoffFiles(ticket).then(files=>{

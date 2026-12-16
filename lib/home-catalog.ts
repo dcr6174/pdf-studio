@@ -1,3 +1,4 @@
+import {isUtilityPage,utilityHref} from './utility-groups';
 import {workshopTools} from './workshop-catalog';
 import {localDesignTools} from './local-design-info';
 import {imageProofTools} from './image-proof-info';
@@ -66,6 +67,7 @@ export const pdfEntries: HomeTool[] = tools.map(tool => ({
   title: tool.name, description: tool.description, collection: 'pdf', href: pdfHref(tool), pdfId: tool.id,
 }));
 const categoryTools = [
+  entry({slug:'deskew-pdf',title:'Deskew PDF',description:'Straighten crooked scanned pages before OCR. Detect tilt and fine-tune each page.'},'pdf','/tools/'),
   ...workshopTools.map(t=>entry(t,'utilities','/utilities/')),
   entry({slug:'convert',title:'Universal Converter',description:'Choose formats or drop files. Convert documents, HEIC photos and spreadsheets. Trim audio, resize videos and export MP3 or MP4 locally.'}, 'pdf', '/'),
   entry({slug:'read',title:'PDF Studio Reader',description:'Read PDF, EPUB, DOCX, TXT, comics and more with auto-scroll, themes, OCR and notes.'}, 'pdf', '/'),
@@ -124,7 +126,8 @@ const searchOnlyHome: HomeTool[] = [
 ];
 const searchByHref = new Map(byHref);
 for (const tool of searchOnlyHome) if (!searchByHref.has(tool.href)) searchByHref.set(tool.href, tool);
-export const homeTools = [...byHref.values()].filter(tool => !isRetiredToolPath(tool.href) && !isPermanentlyRemovedPath(tool.href));
+export const homeTools = [...byHref.values()].filter(tool => !isRetiredToolPath(tool.href) && !isPermanentlyRemovedPath(tool.href) &&
+  (!tool.href.startsWith('/utilities/') || isUtilityPage(tool.href.slice('/utilities/'.length))));
 const featuredHrefs = [
   '/tools/edit-pdf-text', '/tools/merge-pdf', '/tools/compress-pdf', '/convert', '/tools/pdf-to-word', '/read',
   ...pdfEntries.filter(t=>t.pdfId==='edit').map(t=>t.href), '/tools/sign-pdf','/tools/images-to-pdf','/lab/image-resizer',
@@ -132,13 +135,34 @@ const featuredHrefs = [
 ];
 // A featured page that leaves the catalogue drops its card; it must not fail the module.
 export const featuredTools = featuredHrefs.flatMap(href => { const tool = byHref.get(href); return tool ? [tool] : []; });
-export function findFeaturedTool(href: string) { return byHref.get(href); }
+export function findFeaturedTool(href: string) {
+  if(isPermanentlyRemovedPath(href)||isRetiredToolPath(href))return;
+  const tool=byHref.get(href);
+  return tool && {...tool,href:utilityHref(tool.href)};
+}
+
+// Starred tasks keep their pre-migration identifiers in local storage.
+export function savedToolKey(tool:HomeTool){
+  const preset=tool.href.match(/^\/utilities\/[a-z0-9-]+#mode-([a-z0-9-]+)$/);
+  return tool.pdfId??(preset?'/utilities/'+preset[1]:tool.href);
+}
+export function findSavedTool(id:string){
+  if(id.startsWith('/utilities/')&&!isRetiredToolPath(id))return findFeaturedTool(id);
+  return homeTools.find(tool=>savedToolKey(tool)===id);
+}
 
 export function findHomeTools(query: string) {
   const term = query.trim().toLowerCase();
   if (!term) return [];
   const words = term.split(/\s+/);
+  // A form upload query often contains an arbitrary target such as “47kb”.
+  const photo = /\b(?:images?|photos?|pictures?|signatures?|jpe?g|png|webp)\b/.test(term);
+  const size = /(?:\d\s*|\b)(?:kb|kilobytes?)\b|\b(?:exact|target)\b|\bsize (?:reducer|limit)\b/.test(term);
+  const skew = /\b(?:de-?skew|deskewing)\b/.test(term) ||
+    (/\b(?:crooked|tilted|straighten|skewed)\b/.test(term) && /\b(?:pdfs?|scans?|scanned)\b/.test(term));
+  const preferred = skew ? '/tools/deskew-pdf' : photo && size && !/\bpdf\b/.test(term) ? '/lab/image-size-reducer' : undefined;
   const hrefs = new Set([
+    ...(preferred ? [preferred] : []),
     ...searchToolsDetailed(term).tools.map(pdfHref),
     ...searchEverydayTools(term).map(t => '/utilities/' + t.slug),
     ...searchScientificTool(term).map(t => '/utilities/' + t.slug),
@@ -147,12 +171,15 @@ export function findHomeTools(query: string) {
     ...categoryTools.filter(t => words.every(w => (t.title + ' ' + t.description + ' ' + t.href).toLowerCase().includes(w))).map(t => t.href),
     ...searchOnlyHome.filter(t => words.every(w => (t.title + ' ' + t.description + ' ' + t.href).toLowerCase().includes(w))).map(t => t.href),
   ]);
-  const matches = [...hrefs].map(href => searchByHref.get(href)).filter((t): t is HomeTool => !!t);
+  const matches = [...hrefs].map(href => searchByHref.get(href)).filter((t): t is HomeTool => !!t && !isPermanentlyRemovedPath(t.href) && !isRetiredToolPath(t.href));
   const rank = (t: HomeTool) => {
+    if (t.href === preferred) return -1;
     const title = t.title.toLowerCase();
+    const slug = t.href.split('/').pop();
+    if (slug === words.join('-')) return 0;
     if (title === term || t.href.endsWith('/' + term)) return 0;
     if (title.startsWith(term)) return 1;
     return title.includes(term) ? 2 : 3;
   };
-  return matches.sort((a, b) => rank(a) - rank(b));
+  return matches.sort((a, b) => rank(a) - rank(b)).map(tool=>({...tool,href:utilityHref(tool.href)}));
 }

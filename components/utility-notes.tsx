@@ -1,7 +1,7 @@
 import {StudioGlyph} from './studio-glyph';
 import {ArrowUpRight,ChevronDown,BookOpen} from 'lucide-react';
 import Link from '@/components/browser-link';
-import {utilityWorkedGuides} from '@/lib/utility-worked-guides';
+import {isUtilityPage} from '@/lib/utility-groups';
 import {seoPages} from '@/lib/seo-tools';
 import {everydayTools,getEverydayTool,runEverydayTool,type Utility} from '@/lib/everyday-tools';
 import {fileTools,getFileTool,type FileUtility} from '@/lib/file-tools';
@@ -18,12 +18,6 @@ for (const entry of [...everydayTools,...fileTools]) {
  const category=byCategory.get(entry.category)??[];
  category.push(entry);
  byCategory.set(entry.category,category);
-}
-const guidesByTool=new Map<string, (typeof utilityWorkedGuides)[number][]>();
-for (const guide of utilityWorkedGuides) {
- const rows=guidesByTool.get(guide.tool)??[];
- rows.push(guide);
- guidesByTool.set(guide.tool,rows);
 }
 function pickRelated(tool:UtilityRow):UtilityRow[]{
  const scoped=tool.slug.startsWith('print-')||('printFields' in tool&&!!tool.printFields);
@@ -69,7 +63,7 @@ function pickRelated(tool:UtilityRow):UtilityRow[]{
   .map(entry=>({entry,score:score(entry.slug)}))
   .sort((a,b)=>b.score-a.score).map(row=>row.entry);
  const seen=new Set([tool.slug]);
- return [...candidates,...byRelevance].filter(t=>{if(seen.has(t.slug))return false;if(isRetiredToolPath('/utilities/'+t.slug))return false;seen.add(t.slug);return true;}).slice(0,3);
+ return [...candidates,...byRelevance].filter(t=>{if(!isUtilityPage(t.slug)||seen.has(t.slug))return false;if(isRetiredToolPath('/utilities/'+t.slug))return false;seen.add(t.slug);return true;}).slice(0,3);
 }
 function CardGroup({items}:{items:Card[]}){
  return <ul className="utility-link-grid">{items.map(t=><li key={t.href}><Link className="utility-link-card" href={t.href}>
@@ -82,7 +76,6 @@ function CardGroup({items}:{items:Card[]}){
 /** Navigation appears as real links before optional help; the action panel stays separate. */
 export async function UtilityNotes({tool}:{tool:UtilityRow}){
  const related=pickRelated(tool);
- const workedGuides=guidesByTool.get(tool.slug)??[];
  let output='';
  // These action panels have their own instructions or quick samples; the generic
  // "Try sample" directions do not apply to them.
@@ -110,10 +103,7 @@ export async function UtilityNotes({tool}:{tool:UtilityRow}){
    <header><div><p className="everyday-kicker">PDF and Office</p><h2 id="utility-pdf-heading">Related PDF workflows</h2></div></header>
    <CardGroup items={pdf}/>
   </nav>}
-  {workedGuides.length>0&&<nav className="utility-related-panel" aria-labelledby="utility-guides-heading">
-   <header><div><p className="everyday-kicker">See how it works</p><h2 id="utility-guides-heading">Worked guides</h2></div></header>
-   <CardGroup items={workedGuides.map(g=>({href:'/utilities/guides/'+g.slug,title:g.title,description:g.interpretation}))}/>
-  </nav>}
+
   {output&&'label' in tool&&<details className="utility-example"><summary>See a worked example <ChevronDown size={18} aria-hidden="true"/></summary>
    <p><strong>{tool.label}:</strong> <code>{clip(tool.sample,300)}</code></p>
    <p><strong>Result:</strong></p><pre>{clip(output,500)}</pre>

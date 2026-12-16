@@ -164,7 +164,7 @@ export type LabEntry = {
 };
 const aliases: Record<string, string> = {
   "image-compressor": "smaller photo reduce file size kb compress",
-  "image-size-reducer": "signature form upload limit kb smaller photo",
+  "image-size-reducer": "compress photo to 100 kb 100kb 50kb 20kb 200kb exact target size reduce image signature form upload limit smaller",
   "image-resizer": "width height dimensions pixels resize",
   "image-crop": "trim cut crop",
   "image-background-remover": "erase transparent plain background",

@@ -1,5 +1,6 @@
 'use client';
 
+import {UtilityExample} from '@/components/utility-example';
 import {StudioGlyph} from '@/components/studio-glyph';
 import {useState} from 'react';
 import Link from '@/components/browser-link';
@@ -52,6 +53,6 @@ export function QrGeneratorWorkspace(){
     <p>Keep the white border and scan the result before sharing. Inputs are not uploaded.</p>
    </section>
   </div>
-  <section aria-label="QR generator guides"><h2>Worked guides</h2>{qrGeneratorGuides.map(g=><p key={g.slug}><Link className="audio-back" href={'/utilities/qr-guides/'+g.slug}>{g.title}</Link></p>)}<p><Link className="audio-back" href="/utilities/qr-scanner">Read a QR code instead</Link></p></section>
+  <section aria-label="QR generator guides"><h2>Worked guides</h2>{qrGeneratorGuides.map(g=><UtilityExample key={g.slug} guide={g}/>)}<p><Link className="audio-back" href="/utilities/qr-scanner">Read a QR code instead</Link></p></section>
  </main>;
 }
