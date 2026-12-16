@@ -1,4 +1,4 @@
-import {guideIds, languages, locales, pathFor} from '../lib/merge-guide/routes';
+import {guideIds, languages, guideLocales, pathFor, toolLocales, toolKeys, toolPath} from '../lib/merge-guide/routes';
 import {publicSnapshot} from '../lib/public-snapshot';
 import {canonicalPublicRedirect} from '../lib/canonical-routes';
 import {permanentlyRemovedResponse} from '../lib/permanently-removed';
@@ -10,8 +10,11 @@ import { publicOwnerBoundary } from '../lib/public-owner';
 import {edgeCachedHtml} from '../lib/public-edge-cache';
 
 // The root layout is English. Set the document language on just registered translated
-// article responses, including the HTML used to generate their static snapshots.
-const guideLanguages=new Map(guideIds.flatMap(guide=>locales.filter(id=>id!=='en').map(id=>[pathFor(id,guide),languages[id].tag] as const)));
+// article and tool responses, including the HTML used to generate their static snapshots.
+const guideLanguages=new Map(guideIds.flatMap(guide=>guideLocales(guide).filter(id=>id!=='en').map(id=>[pathFor(id,guide),languages[id].tag] as const)));
+for (const tool of toolKeys) for (const locale of toolLocales) {
+  if (locale !== 'en') guideLanguages.set(toolPath(locale,tool), languages[locale].tag);
+}
 function articleLanguage(response:Response,path:string){
   const lang=guideLanguages.get(path);
   if(!lang||response.status!==200||!response.headers.get('content-type')?.startsWith('text/html'))return response;

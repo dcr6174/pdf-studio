@@ -1,0 +1,43 @@
+.lt-locales {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 3px;
+  background: #11253d;
+  padding: 5px 8px;
+  line-height: 1.8;
+  isolation: isolate;
+}
+.lt-locales a {
+  color: #eff6ff !important;
+  font:
+    600 14px/1.8 system-ui,
+    sans-serif;
+  padding: 7px 13px;
+  border-radius: 12px;
+  text-decoration: none;
+  white-space: nowrap;
+}
+.lt-locales a small {
+  color: inherit;
+  font: 500 12px system-ui;
+}
+.lt-locales a:hover,
+.lt-locales a:focus-visible {
+  background: #31445e;
+}
+.lt-locales a[aria-current] {
+  color: #103a35 !important;
+  background: #b8f7df;
+}
+@media (max-width: 410px) {
+  .lt-locales a {
+    padding: 7px 6px;
+    font-size: 13px;
+  }
+  .lt-locales a small {
+  color: inherit;
+    font-size: 10px;
+  }
+}

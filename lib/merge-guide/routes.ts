@@ -32,3 +32,49 @@ export function pathFor(locale: Locale, id: Guide) {
   return (locale === 'en' ? '' : '/' + locale) + '/blog/' + guides[id].slug;
 }
 export const sections = ['steps', 'proof', 'practice', 'check', 'tips', 'questions'] as const;
+
+// Chinese coverage is limited to the original ten articles. Future tool guides
+// default to the three core languages. Never infer availability from a prefix.
+const chineseGuides = new Set<Guide>([
+  'merge',
+  'split',
+  'compress',
+  'docx',
+  'word',
+  'images',
+  'jpg',
+  'edit',
+  'sign',
+  'remove',
+]);
+export const toolLocales = ['en', 'hi', 'te'] as const;
+export type ToolLocale = (typeof toolLocales)[number];
+export type Translation = Exclude<ToolLocale, 'en'>;
+export function guideLocales(id: Guide): readonly Locale[] {
+  return chineseGuides.has(id) ? locales : toolLocales;
+}
+export const toolPaths = {
+  ...(Object.fromEntries(guideIds.map((id) => [id, '/tools/' + guides[id].tool])) as Record<Guide, string>),
+  reader: '/read',
+  ocr: '/tools/ocr-pdf',
+  protect: '/tools/protect-pdf',
+  unlock: '/tools/unlock-pdf',
+  rotate: '/tools/rotate-pdf',
+};
+export type ToolKey = keyof typeof toolPaths;
+export const toolKeys = Object.keys(toolPaths) as ToolKey[];
+export const toolFor = (path: string) => toolKeys.find((id) => toolPaths[id] === path);
+export const toolLanguage = (locale: Locale): ToolLocale =>
+  locale === 'hi' || locale === 'te' ? locale : 'en';
+export const toolPath = (locale: ToolLocale, id: ToolKey) =>
+  (locale === 'en' ? '' : '/' + locale) + toolPaths[id];
+export function variants(locales: readonly Locale[], path: (locale: Locale) => string, origin: string) {
+  return {
+    ...Object.fromEntries(locales.map((lang) => [languages[lang].tag, origin + path(lang)])),
+    'x-default': origin + path('en'),
+  };
+}
+export const guideVariants = (id: Guide, origin: string) =>
+  variants(guideLocales(id), (lang) => pathFor(lang, id), origin);
+export const toolVariants = (id: ToolKey, origin: string) =>
+  variants(toolLocales, (lang) => toolPath(toolLanguage(lang), id), origin);

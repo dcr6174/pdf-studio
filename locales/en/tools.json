@@ -1,0 +1,237 @@
+{
+  "shared": {
+    "language": "Language",
+    "noVoice": "No on-device voice is available for this language.",
+    "choose": "Choose files",
+    "drop": "or drop files here",
+    "local": "Files stay on your device",
+    "how": "How it works",
+    "guide": "Read the full guide",
+    "more": "More tools",
+    "add": "Add files",
+    "reset": "Start again",
+    "download": "Download",
+    "ready": "Your file is ready",
+    "busy": "Working on your device…",
+    "opening": "Opening…",
+    "cancel": "Cancel",
+    "back": "Change settings",
+    "settings": "Settings",
+    "page": "Page",
+    "pages": "Pages",
+    "previous": "Previous",
+    "next": "Next",
+    "preview": "Page preview",
+    "up": "Move up",
+    "down": "Move down",
+    "remove": "Remove",
+    "range": "Page numbers",
+    "all": "Leave blank for all pages",
+    "angle": "Clockwise rotation",
+    "one": "One PDF",
+    "separate": "Separate PDFs in a ZIP",
+    "output": "Save as",
+    "readOnly": "Make form fields read-only",
+    "quality": "Quality",
+    "balanced": "Balanced",
+    "small": "Smaller file",
+    "keep": "Keep quality",
+    "limit": "Optional size limit (KB)",
+    "target": "Still larger than the limit. Check the size before sending.",
+    "same": "The original is already as small or smaller.",
+    "check": "Check the saved copy before sending it.",
+    "paper": "Paper size",
+    "original": "Original",
+    "editable": "Editable document",
+    "appearance": "Page appearance",
+    "auto": "Automatic",
+    "off": "Off",
+    "recognition": "Text recognition",
+    "lang": "Language in the scan",
+    "password": "Password",
+    "confirm": "Confirm password",
+    "mismatch": "Enter the same password twice, at least 8 characters.",
+    "wrong": "Check the password and try again.",
+    "invalid": "Choose a readable file in the listed format.",
+    "needTwo": "Choose at least two PDFs.",
+    "badRange": "Check the page numbers, for example 1,3-5.",
+    "keepOne": "Keep at least one page.",
+    "protected": "Open this PDF with its password in Unlock PDF first.",
+    "failed": "Couldn’t finish. Check the file and settings, then try again.",
+    "missing": "No readable text found on this page.",
+    "editHint": "Select a line and edit it below.",
+    "change": "New text",
+    "editError": "That line couldn’t be saved. Try a shorter change using the same script.",
+    "position": "Tap the page to place the signature.",
+    "name": "Name or initials",
+    "size": "Size",
+    "draw": "Draw signature",
+    "clear": "Clear",
+    "signError": "Type your name or draw a signature.",
+    "zoom": "Zoom",
+    "text": "Text",
+    "search": "Find on page",
+    "speak": "Read aloud",
+    "stop": "Stop",
+    "leave": "Switching pages clears the workspace. Download your file first. Continue?",
+    "advanced": "Full workspace in English",
+    "large": "This file may need more memory. Try fewer pages or smaller files.",
+    "forms": "Check the form and choose read-only only if no further edits are needed.",
+    "scanError": "Recognition failed. Check the scan language and your connection.",
+    "badSize": "Enter a positive size in KB.",
+    "format": "File type",
+    "count": "Files"
+  },
+  "tools": {
+    "merge": {
+      "title": "Merge PDF",
+      "description": "Combine two or more PDFs in the order you choose.",
+      "steps": [
+        "Choose at least two PDFs.",
+        "Use the arrows to put the first file at the top.",
+        "Download the combined file and check where the second PDF starts."
+      ],
+      "action": "Merge files"
+    },
+    "split": {
+      "title": "Split PDF",
+      "description": "Keep selected pages in one PDF or save a file per page.",
+      "steps": [
+        "Open a PDF and count the cover as page 1.",
+        "Enter 3-4 or 1,4 and choose the output.",
+        "Check the first and last pages in the download."
+      ],
+      "action": "Extract selected pages"
+    },
+    "compress": {
+      "title": "Compress PDF",
+      "description": "Try a smaller copy and check the small print before sending it.",
+      "steps": [
+        "Check the current file size.",
+        "Choose quality and optionally enter a limit in KB.",
+        "A limit is a target. Check size, links and text afterwards."
+      ],
+      "action": "Compress PDF"
+    },
+    "word": {
+      "title": "PDF to Word",
+      "description": "Convert text to an editable DOCX or keep each page as an image.",
+      "steps": [
+        "Choose a PDF.",
+        "Select editable text or page appearance.",
+        "Check names, numbers and columns in Word."
+      ],
+      "action": "Convert to Word"
+    },
+    "docx": {
+      "title": "Word to PDF",
+      "description": "Save the text of a DOCX as PDF. Graphics and page breaks can change.",
+      "steps": [
+        "Choose a DOCX file.",
+        "Convert the text.",
+        "Read the last line on every page."
+      ],
+      "action": "Convert Word to PDF"
+    },
+    "images": {
+      "title": "JPG to PDF",
+      "description": "Put each JPG, PNG or WebP photo on a separate page.",
+      "steps": [
+        "Choose the photos.",
+        "Reorder them and choose the paper size.",
+        "Check edges and totals."
+      ],
+      "action": "Create PDF"
+    },
+    "jpg": {
+      "title": "PDF to JPG",
+      "description": "Turn each PDF page into a JPG picture for sharing.",
+      "steps": [
+        "Choose a PDF.",
+        "Start with 144 DPI.",
+        "Open the ZIP and check the images."
+      ],
+      "action": "Create JPG images"
+    },
+    "edit": {
+      "title": "Edit PDF text",
+      "description": "Correct a line in the PDF. Scanned text needs OCR first.",
+      "steps": [
+        "Open the page and select a line.",
+        "Type a short correction.",
+        "Check the new copy. Use redaction to hide sensitive data."
+      ],
+      "action": "Download PDF"
+    },
+    "sign": {
+      "title": "Sign PDF",
+      "description": "Add a visible signature without printing. This is not a digital certificate.",
+      "steps": [
+        "Type your name or draw your signature.",
+        "Choose the page and tap the blank space.",
+        "Check the position before sending."
+      ],
+      "action": "Sign PDF"
+    },
+    "remove": {
+      "title": "Delete PDF pages",
+      "description": "Remove blank or duplicate pages from a copy of your PDF.",
+      "steps": [
+        "Check the page numbers.",
+        "Enter only the pages to remove.",
+        "Keep at least one page and check the download."
+      ],
+      "action": "Delete pages & download"
+    },
+    "reader": {
+      "title": "PDF Reader",
+      "description": "Read a PDF or book privately. Zoom in or listen to the text.",
+      "steps": [
+        "Open a PDF, DOCX or EPUB.",
+        "Turn pages with the arrows.",
+        "Search or listen to the current page."
+      ],
+      "action": "Open book"
+    },
+    "ocr": {
+      "title": "OCR PDF",
+      "description": "Use OCR to read a scan and save a searchable PDF.",
+      "steps": [
+        "Choose a scanned PDF.",
+        "Pick the language printed on the page.",
+        "Check names and totals. Recognition can make mistakes."
+      ],
+      "action": "Recognise text"
+    },
+    "protect": {
+      "title": "Protect PDF",
+      "description": "Require a password to open a new copy of the PDF.",
+      "steps": [
+        "Choose a PDF without a password.",
+        "Enter the same password twice.",
+        "Keep it safe. A lost password cannot be recovered here."
+      ],
+      "action": "Protect PDF"
+    },
+    "unlock": {
+      "title": "Unlock PDF",
+      "description": "Use the current password to save an unlocked copy of an authorised PDF.",
+      "steps": [
+        "Choose the locked PDF.",
+        "Enter the current password.",
+        "Keep the unlocked copy private."
+      ],
+      "action": "Remove password"
+    },
+    "rotate": {
+      "title": "Rotate PDF",
+      "description": "Straighten sideways scans or turn upside-down pages by 180°.",
+      "steps": [
+        "Open the PDF.",
+        "Choose a rotation and enter page numbers or leave blank for all.",
+        "Check the new page direction."
+      ],
+      "action": "Rotate pages"
+    }
+  }
+}

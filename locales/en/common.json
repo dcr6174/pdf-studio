@@ -23,10 +23,10 @@
     "pause": "Pause",
     "replay": "Replay"
   },
-  "checkTitle": "Check the result",
+  "checkTitle": "Before you send the file",
   "more": "Read next",
   "correct": "That’s right.",
-  "retry": "Try again. The worked example gives you a clue.",
-  "sample": "Download the sample files and follow the steps above.",
+  "retry": "Check the example above, then try again.",
+  "sample": "Download the sample and try the steps above.",
   "result": "Compare your result"
 }

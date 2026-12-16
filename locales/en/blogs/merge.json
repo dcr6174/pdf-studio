@@ -28,34 +28,34 @@
     ],
     [
       "Merge and download",
-      "Use the merge button. With two files it reads “Merge 2 files”. Select “Download merged PDF”, then reopen the saved document and check the page order."
+      "For two files, select “Merge 2 files”. Choose “Download merged PDF”, then open the download and check the page order."
     ]
   ],
   "details": [
     [
-      "Merge keeps each document together",
-      "Merging puts the retained pages of the first file before the retained pages of the second. With A1, A2, A3 in PDF A and B1, B2 in PDF B, the result is A1, A2, A3, B1, B2. It does not alternate A and B pages. Use Alternate & Mix PDF when you want A1, B1, A2, B2 instead.",
-      "This makes merging useful for a report followed by appendices, a CV followed by certificates, or a set of related receipts. Check the recipient’s required order before uploading the files. A good filename identifies the finished pack, but filenames alone do not prove the contents are correct."
+      "Where do the certificates start?",
+      "If your résumé has two pages and your certificates have three, put the résumé first. The first certificate should appear on page 3 of the five-page PDF.",
+      "Scanned the fronts of a stack of sheets into one file and the backs into another? Use “Alternate & Mix” to get A1, B1, A2, B2 and so on."
     ],
     [
-      "Prepare a clean set of inputs",
-      "Keep the originals and open each source before combining it. Check that it is the intended version, contains the expected pages and is readable. Avoid adding both the original and a revised copy unless you deliberately need both.",
-      "A merge does not compress the final document to a particular upload limit. First complete the order and content checks. If the recipient sets a file-size limit, inspect the merged size and use Compress PDF separately if necessary. Recheck readability after compression."
+      "Did you include an old résumé?",
+      "Open both copies if their names look alike. Check the dates and add only the version you want to send.",
+      "Check the upload limit on the application form. If the merged file is too large, try “Compress PDF”, then zoom in to check the small print."
     ],
     [
-      "Review forms before page copying",
-      "The merge engine checks for fillable form fields. If it asks you to make fields read-only before merging, complete the forms first and review their visible values. Use the offered flattening option only when you no longer need editable fields, or fill and flatten the source in its original editor.",
-      "A visual appearance is different from an editable field. Keep your editable originals. Do not assume that merging preserves certificates, digital signatures or every interactive feature. For signed documents, ask the recipient whether a combined reading copy is acceptable and retain the separately signed originals."
+      "Can you still change a form?",
+      "Fill in the form and check every entry first. Choose “Make fields read-only” only when you’re sure the details are correct.",
+      "The answers will still be visible, but you won’t be able to type in those fields again. Keep the original form in case you need to make a correction."
     ]
   ],
   "example": "A five-page worked example",
   "engine": "Engine check · 8 October 2026 · Node.js + pdf-lib",
-  "explanation": "We used the page assembly code to combine three pages from A with two from B. We then checked all five labels in the resulting PDF. This test covered the merge engine. It did not cover a physical phone.",
+  "explanation": "We combined the three pages of PDF A with the two pages of PDF B and checked all five labels. This test ran the merge code in Node.js. We didn’t test it on a phone.",
   "samples": "Download the two samples separately. Add PDF A first, then PDF B.",
   "outputLink": "Open the verified five-page PDF",
   "trySample": "Try the sample merge",
-  "story": "Buddy keeps each stack together",
-  "storyBody": "Finish PDF A, then continue with PDF B. Use Alternate & Mix to interleave the pages instead.",
+  "story": "Which page follows A3?",
+  "storyBody": "If B1 follows A3, you’ve kept the two documents together. To put B1 straight after A1, choose “Alternate & Mix”.",
   "practice": {
     "title": "Try arranging two files",
     "body": "Put PDF A before PDF B. Drag the cards or use the buttons. This exercise uses labels only and never opens your files.",
@@ -66,11 +66,11 @@
     "retry": "PDF B is first. Move PDF A up, then check again.",
     "order": "Page order"
   },
-  "check": "For the reference inputs, expect five pages: A1, A2, A3, B1, B2. For your files, sum the retained page counts and inspect every source boundary.",
-  "limit": "Merging copies pages; it does not recognize text, pair scanned fronts and backs, reduce file size automatically or preserve a digital signature’s validity.",
+  "check": "The sample should read A1, A2, A3, B1, B2. For your own files, count the pages and check where each document ends and the next begins.",
+  "limit": "Merging won’t automatically shrink the file or make scanned text searchable. It can also invalidate a digital signature. Keep the signed originals.",
   "tips": [
     "Add documents in their intended reading order, then check the numbered cards.",
-    "Inspect the transition between the last page of one source and the first page of the next.",
+    "Check the last page of your résumé and the first page of your certificates together.",
     "Use a short trial before merging a large batch on a phone.",
     "Keep original signed or fillable documents separately."
   ],

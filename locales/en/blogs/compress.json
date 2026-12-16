@@ -22,7 +22,7 @@
     ]
   ],
   "example": "When six pages barely shrink",
-  "explanation": "The six-page sample is about 4 KB. The saved reference is the same size. It already consists largely of compact text, so there is little to gain.",
+  "explanation": "The six-page sample is about 4 KB before and after compression. It contains mostly text, so there’s little room to make it smaller.",
   "story": [
     "A stamp is a useful test",
     "On your own scan, compare the smallest date at the same zoom in both files. A readable date matters more than a few extra KB saved."
@@ -34,8 +34,8 @@
     "185 KB, clear"
   ],
   "reason": "The last copy meets the limit and keeps the details legible.",
-  "check": "Reopen the download. Confirm its actual size, all six sample pages and the digits on the first page.",
-  "limit": "A target is a best effort. Stronger settings can flatten text or links. Test search and links if they matter.",
+  "check": "Check the size of the downloaded PDF. Open it, count all six pages and read the digits on the first page.",
+  "limit": "The file may still exceed the limit. Stronger compression can affect text and links, so try searching for a word and opening a link.",
   "tips": [
     "Save the original before experimenting.",
     "Remove unnecessary pages first.",

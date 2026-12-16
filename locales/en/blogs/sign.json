@@ -22,7 +22,7 @@
     ]
   ],
   "example": "Practise without personal details",
-  "explanation": "Use the sample and type the fictional initials A.B. Place them in the blank area on page 2, below SIGN-2. Keep page 1 clear.",
+  "explanation": "Practise with the initials A.B. Put them below SIGN-2 on page 2. Leave page 1 blank where a signature would go.",
   "story": [
     "Check the page after scrolling",
     "Zoom out and look at the page marker again. An empty area on the next page can look almost identical to the intended one."
@@ -34,8 +34,8 @@
     "Page 2 only"
   ],
   "reason": "The sample asks for one placement below SIGN-2.",
-  "check": "Reopen the export. Confirm the mark appears once, is fully visible and leaves the printed text readable.",
-  "limit": "This adds a visual signature. If the recipient requires a certificate-based digital signature, check their required signing method.",
+  "check": "Reopen the saved PDF. The initials should appear only once, on page 2. Check that they fit on the page and leave the text readable.",
+  "limit": "This places a visible signature on the page. If the recipient asks for a digital certificate, check which signing method they accept.",
   "tips": [
     "Finish text edits first.",
     "Leave space for the date.",

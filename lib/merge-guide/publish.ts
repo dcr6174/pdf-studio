@@ -1,5 +1,5 @@
 import { articles } from '../articles';
-import { guides, languages, pathFor, type Locale, type Guide, type LessonId } from './routes';
+import { guides, languages, guideLocales, pathFor, type Locale, type Guide, type LessonId } from './routes';
 import { guideBook } from './books';
 
 type Example = {
@@ -119,11 +119,13 @@ export function edition(locale: Locale, id: Guide) {
   }
   const lesson = lessons[id],
     demo = examples[id];
-  const links = demo.related.map((key) => ({
-    href: pathFor(locale, key),
-    title: key === 'merge' ? merge.headline : lessons[key].headline,
-    lang: locale,
-  }));
+  const links = demo.related
+    .filter((key) => guideLocales(key).includes(locale))
+    .map((key) => ({
+      href: pathFor(locale, key),
+      title: key === 'merge' ? merge.headline : lessons[key].headline,
+      lang: locale,
+    }));
   const diagram = {
     ...labels.player,
     inputA: demo.input,

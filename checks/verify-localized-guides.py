@@ -31,6 +31,11 @@ def test_edition(p, slug, locale):
     p.wait_for_selector('html[data-ready]')
     expect(p.locator('html')).to_have_attribute('lang', tags[locale])
     expect(p.locator('h1')).to_have_text(p.title())
+    links = p.locator('head link[rel=alternate][hreflang]')
+    assert links.count() == len(tags) + 1
+    assert links.evaluate_all("ls=>Object.fromEntries(ls.map(a=>[a.hreflang,a.href]))") == {
+        tag: pilot['SITE'] + target for tag, target in {**versions, 'x-default': slug}.items()
+    }, path
     assert p.locator('.mg-steps li').count() == 3
     assert p.locator('#tips li').count() >= 3
     assert p.locator('.mg-switch a').evaluate_all(

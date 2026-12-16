@@ -37,14 +37,14 @@
 }
 @font-face {
   font-family: 'Guide SC';
-  src: url('/blog/fonts/cjk-sc-v1.woff2') format('woff2');
+  src: url('/blog/fonts/cjk-sc-v2.woff2') format('woff2');
   font-weight: 400;
   font-display: swap;
   unicode-range: U+3000-303F, U+3400-9FFF, U+FF00-FFEF;
 }
 @font-face {
   font-family: 'Guide TC';
-  src: url('/blog/fonts/cjk-tc-v1.woff2') format('woff2');
+  src: url('/blog/fonts/cjk-tc-v2.woff2') format('woff2');
   font-weight: 400;
   font-display: swap;
   unicode-range: U+3000-303F, U+3400-9FFF, U+FF00-FFEF;
@@ -69,12 +69,13 @@
   unicode-range: U+0951-0952, U+0964-0965, U+0C00-0C7F, U+1CDA, U+1CF2, U+200C-200D, U+25CC;
 }
 .mg:lang(te) {
+  word-break: normal;
   --ui: 'Guide Telugu', system-ui, 'Kohinoor Telugu', 'Nirmala UI', sans-serif;
   --head: 1.7;
 }
 .mg:lang(te) .mg-body {
   font-size: clamp(18px, 1.45vw, 20px);
-  line-height: 1.88;
+  line-height: 1.8;
 }
 .mg:lang(te) .mg-body :is(h2, h3) {
   font-weight: 730;
@@ -83,7 +84,7 @@
 .mg:lang(te) .mg-steps p,
 .mg:lang(te) .mg-cover p {
   font-size: clamp(17px, 1.45vw, 20px);
-  line-height: 1.85;
+  line-height: 1.8;
 }
 html[data-theme='dark'] .mg {
   --paper: #0e1722;
@@ -888,6 +889,10 @@ html[data-theme='dark'] .mg {
   font-weight: 560;
   text-align: left;
   line-height: 1.6;
+}
+.mg:lang(te) #questions summary {
+  line-height: 1.7;
+  padding-inline-end: 6px;
 }
 .mg #questions details[open] svg {
   transform: rotate(45deg);

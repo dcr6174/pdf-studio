@@ -1,3 +1,4 @@
+import { checkGuideText } from './guide-editorial.mjs';
 import assert from 'node:assert/strict';
 import { readFile, readdir } from 'node:fs/promises';
 import ts from 'typescript';
@@ -71,11 +72,7 @@ export function validateCopy(value, shape, english, path) {
       !/\u0c4d[\u200c\u200d]?\u0c4d|[\u0c3e-\u0c4c]\u0c4d|\u0c4d[\u0c3e-\u0c4c]/u.test(value),
       'Unexpected Telugu vowel or virama sequence ' + path,
     );
-    if (path.startsWith('te.'))
-      assert(
-        !/అంతర్జాలం|సంగణకం|సంలగ్నం|దస్త్రాన్ని|క్రమం|ఫీల్డ్ల/.test(value),
-        'Review against Telugu word list ' + path,
-      );
+    checkGuideText(value, path);
     assert.deepEqual(tokens(value), tokens(english), 'Unmatched placeholders ' + path);
     return;
   }
@@ -106,7 +103,7 @@ const controls = {
   remove: ['Select page 3', 'Delete pages & download'],
 };
 
-export async function readGuideCatalog({ locales, languages, guideIds }) {
+export async function readGuideCatalog({ locales, languages, guideIds, guideLocales }) {
   const glossary = await json('glossary.json');
   assert.deepEqual(
     Object.keys(glossary).sort(),
@@ -122,15 +119,16 @@ export async function readGuideCatalog({ locales, languages, guideIds }) {
       assert(terms[name], tag + ' ' + name);
     const labels = await json(tag + '/common.json');
     validateCopy(labels, common, result.en?.common ?? labels, tag + '.common');
+    const available = guideIds.filter((id) => guideLocales(id).includes(locale));
     const dir = tag + '/blogs/';
     const names = await readdir(new URL(dir, root));
     assert.deepEqual(
       names.filter((n) => n.endsWith('.json')).sort(),
-      guideIds.map((id) => id + '.json').sort(),
+      available.map((id) => id + '.json').sort(),
       dir,
     );
     const blogs = {};
-    for (const id of guideIds) {
+    for (const id of available) {
       const blog = await json(dir + id + '.json');
       validateCopy(blog, id === 'merge' ? merge : lesson, result.en?.blogs[id] ?? blog, tag + '.' + id);
       const steps = blog.steps.flat().join(' ');
@@ -146,4 +144,30 @@ export async function readGuideCatalog({ locales, languages, guideIds }) {
     result[locale] = { terms, common: labels, blogs };
   }
   return result;
+}
+
+// The English catalogue defines the UI contract. Load only the page's language in React.
+export async function readToolCatalog(locale, registry) {
+  const english = await json('en/tools.json');
+  const value = locale === 'en' ? english : await json(locale + '/tools.json');
+  const shape = {
+    shared: Object.fromEntries(Object.keys(english.shared).map((key) => [key, string])),
+    tools: Object.fromEntries(
+      registry.toolKeys.map((id) => [
+        id,
+        { title: string, description: string, steps: triple, action: string },
+      ]),
+    ),
+  };
+  validateCopy(value, shape, english, locale + '.tools');
+  if (locale !== 'en')
+    for (const id of registry.toolKeys) {
+      const { title, description, steps, action } = value.tools[id];
+      for (const sentence of [title, description, ...steps, action])
+        assert(
+          locale === 'hi' ? /\p{Script=Devanagari}/u.test(sentence) : /\p{Script=Telugu}/u.test(sentence),
+          locale + '.tools.' + id + ' missing translation',
+        );
+    }
+  return value;
 }
