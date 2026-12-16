@@ -10,7 +10,7 @@ import {searchToolsDetailed} from './tool-search';
 import {filenameAudit} from './filename-collision-audit';
 import {folderInspector} from './folder-inspector';
 import {xlsxInventory} from './xlsx-inventory-info';
-import {everydayTools, searchEverydayTools} from './everyday-tools';
+import {everydayTools, searchEverydayTools, tailUtilitySlugs} from './everyday-tools';
 import {fileTools, searchFileTools} from './file-tools';
 import {qrGenerator} from './qr-generator-info';
 import {csvChart} from './csv-chart-info';
@@ -124,7 +124,7 @@ const searchOnlyHome: HomeTool[] = [
 ];
 const searchByHref = new Map(byHref);
 for (const tool of searchOnlyHome) if (!searchByHref.has(tool.href)) searchByHref.set(tool.href, tool);
-export const homeTools = [...byHref.values()].filter(tool => !isRetiredToolPath(tool.href) && !isPermanentlyRemovedPath(tool.href));
+export const homeTools = [...byHref.values()].filter(tool => !isRetiredToolPath(tool.href) && !isPermanentlyRemovedPath(tool.href) && !tailUtilitySlugs.has(tool.href.replace('/utilities/', '')));
 const featuredHrefs = [
   '/tools/edit-pdf-text', '/tools/merge-pdf', '/tools/compress-pdf', '/convert', '/tools/pdf-to-word', '/read',
   ...pdfEntries.filter(t=>t.pdfId==='edit').map(t=>t.href), '/tools/sign-pdf','/tools/images-to-pdf','/lab/image-resizer',
