@@ -1,5 +1,5 @@
 import {reviseArticle,type WorkedExample} from './article-worked-examples';
-export type Article={pruned?:boolean;kind?:'story';series?:{name:string;part:number;nextTitle?:string;nextHook?:string};workedExample?:WorkedExample;slug:string;title:string;category:string;tool:string;summary:string;steps:string[];check:string;limit:string;toolId?:string;toolNumber?:number;cta?:string;sections?:{heading:string;paragraphs:string[]}[];tips?:string[];faq?:{question:string;answer:string}[];intent?:string;published?:string;updated?:string;tags?:string[];evidence?:{inputs?:{href:string;label:string}[];id:string;input:string;output:string;date:string;environment:string;check:string;scope:string;options:Record<string,unknown>;preview?:{input:string;output:string}};hero?:{input:string;output:string}};
+export type Article={kind?:'story';series?:{name:string;part:number;nextTitle?:string;nextHook?:string};workedExample?:WorkedExample;slug:string;title:string;category:string;tool:string;summary:string;steps:string[];check:string;limit:string;toolId?:string;toolNumber?:number;cta?:string;sections?:{heading:string;paragraphs:string[]}[];tips?:string[];faq?:{question:string;answer:string}[];intent?:string;published?:string;updated?:string;tags?:string[];evidence?:{inputs?:{href:string;label:string}[];id:string;input:string;output:string;date:string;environment:string;check:string;scope:string;options:Record<string,unknown>;preview?:{input:string;output:string}};hero?:{input:string;output:string}};
 const articleDrafts:Article[]=
 [
   {
@@ -69,7 +69,6 @@ const articleDrafts:Article[]=
   },
   {
     "slug": "arrange-pdf-files-and-pages-before-merging",
-    "pruned": true,
     "title": "Arrange PDF files and pages before merging",
     "summary": "Set file order, review pages within each document and avoid accidental alphabetical sorting.",
     "steps": [
@@ -142,7 +141,6 @@ const articleDrafts:Article[]=
   },
   {
     "slug": "fix-pdf-merge-order-forms-and-missing-pages",
-    "pruned": true,
     "title": "PDF merge troubleshooting: wrong order, forms and missing pages",
     "summary": "Separate file-order problems from source-page problems, handle form warnings and check the actual downloaded PDF.",
     "steps": [
@@ -222,7 +220,6 @@ const articleDrafts:Article[]=
   },
   {
     "slug": "pdf-too-large-for-a-job-portal",
-    "pruned": true,
     "title": "PDF too large for a job portal? Aim for 100 KB",
     "category": "Pages",
     "tool": "compress-pdf-to-100kb",
@@ -385,7 +382,6 @@ const articleDrafts:Article[]=
   },
   {
     "slug": "sign-a-pdf-without-printing",
-    "pruned": true,
     "title": "Sign a PDF without printing or scanning it",
     "category": "Edit & sign",
     "tool": "sign-pdf",
@@ -461,7 +457,6 @@ const articleDrafts:Article[]=
   },
   {
     "slug": "fix-a-phone-number-in-a-pdf",
-    "pruned": true,
     "title": "Fix a phone number or typo in a PDF",
     "category": "Edit & sign",
     "tool": "edit-pdf-text",
@@ -539,7 +534,6 @@ const articleDrafts:Article[]=
   },
   {
     "slug": "remove-sensitive-information",
-    "pruned": true,
     "title": "Remove sensitive information before sharing a PDF",
     "category": "Edit & sign",
     "tool": "redact-pdf",
@@ -692,7 +686,6 @@ const articleDrafts:Article[]=
   },
   {
     "slug": "remove-unwanted-pdf-pages",
-    "pruned": true,
     "title": "Remove unwanted pages from a PDF",
     "category": "Pages",
     "tool": "delete-pdf-pages",
@@ -797,7 +790,6 @@ const articleDrafts:Article[]=
   },
   {
     "slug": "save-only-selected-pages",
-    "pruned": true,
     "title": "Send only selected pages from a long PDF",
     "category": "Pages",
     "tool": "split-pdf",
@@ -902,7 +894,6 @@ const articleDrafts:Article[]=
   },
   {
     "slug": "fix-sideways-pdf-pages",
-    "pruned": true,
     "title": "Fix sideways or upside-down PDF pages",
     "category": "Pages",
     "tool": "rotate-pdf",
@@ -1007,7 +998,6 @@ const articleDrafts:Article[]=
   },
   {
     "slug": "turn-receipt-photos-into-a-pdf",
-    "pruned": true,
     "title": "Turn receipt photos into one PDF",
     "category": "Convert",
     "tool": "images-to-pdf",
@@ -1088,7 +1078,6 @@ const articleDrafts:Article[]=
   },
   {
     "slug": "number-a-document",
-    "pruned": true,
     "title": "Add clear page numbers to a document",
     "category": "Edit & sign",
     "tool": "add-page-numbers",
@@ -1297,7 +1286,6 @@ const articleDrafts:Article[]=
   },
   {
     "slug": "crop-white-borders",
-    "pruned": true,
     "title": "Crop white borders around PDF pages",
     "category": "Pages",
     "tool": "crop-margins",
@@ -1402,7 +1390,6 @@ const articleDrafts:Article[]=
   },
   {
     "slug": "fit-a-document-to-a4",
-    "pruned": true,
     "title": "Fit mixed page sizes onto A4 sheets",
     "category": "Pages",
     "tool": "resize-pages",
@@ -1611,7 +1598,6 @@ const articleDrafts:Article[]=
   },
   {
     "slug": "why-a-pdf-spreadsheet-needs-review",
-    "pruned": true,
     "title": "Why a PDF-to-spreadsheet export needs review",
     "category": "Convert",
     "tool": "pdf-to-spreadsheet",
@@ -1866,7 +1852,6 @@ const articleDrafts:Article[]=
   },
   {
     "slug": "check-a-file-with-sha256",
-    "pruned": true,
     "title": "Check whether two files match with SHA-256",
     "category": "Privacy",
     "tool": "file-fingerprint",
@@ -2347,7 +2332,6 @@ const articleDrafts:Article[]=
   },
   {
     "slug": "turn-typed-revision-notes-into-handwritten-style-pages",
-    "pruned": true,
     "title": "Turn typed revision notes into handwritten-style pages",
     "category": "Convert",
     "tool": "pdf-to-handwriting",
@@ -2425,7 +2409,6 @@ const articleDrafts:Article[]=
   },
   {
     "slug": "pdf-to-handwriting-common-problems-and-how-to-fix-them",
-    "pruned": true,
     "title": "PDF to handwriting: common problems and how to fix them",
     "category": "Convert",
     "tool": "pdf-to-handwriting",
@@ -2503,7 +2486,6 @@ const articleDrafts:Article[]=
   },
   {
     "slug": "prepare-a-repeatable-pdf-review-pack",
-    "pruned": true,
     "title": "Prepare a repeatable PDF review pack",
     "category": "Pages",
     "tool": "pdf-workflows",
@@ -2581,7 +2563,6 @@ const articleDrafts:Article[]=
   },
   {
     "slug": "pdf-workflows-common-problems-and-how-to-fix-them",
-    "pruned": true,
     "title": "PDF workflows: common problems and how to fix them",
     "category": "Pages",
     "tool": "pdf-workflows",
@@ -2659,7 +2640,6 @@ const articleDrafts:Article[]=
   },
   {
     "slug": "how-to-split-a-pdf-at-chapter-bookmarks",
-    "pruned": true,
     "title": "How to split a PDF at chapter bookmarks",
     "category": "Pages",
     "tool": "split-by-chapters",
@@ -2760,7 +2740,6 @@ const articleDrafts:Article[]=
   },
   {
     "slug": "separate-a-bookmarked-manual-into-chapter-pdfs",
-    "pruned": true,
     "title": "Separate a bookmarked manual into chapter PDFs",
     "category": "Pages",
     "tool": "split-by-chapters",
@@ -2861,7 +2840,6 @@ const articleDrafts:Article[]=
   },
   {
     "slug": "split-by-chapters-common-problems-and-how-to-fix-them",
-    "pruned": true,
     "title": "Split by chapters: common problems and how to fix them",
     "category": "Pages",
     "tool": "split-by-chapters",
@@ -2962,7 +2940,6 @@ const articleDrafts:Article[]=
   },
   {
     "slug": "how-to-check-a-pdf-for-blank-pages",
-    "pruned": true,
     "title": "How to check a PDF for blank pages",
     "category": "Pages",
     "tool": "find-possible-blank-pages",
@@ -3171,7 +3148,6 @@ const articleDrafts:Article[]=
   },
   {
     "slug": "find-possible-blank-pages-common-problems-and-how-to-fix-them",
-    "pruned": true,
     "title": "Find possible blank pages: common problems and how to fix them",
     "category": "Pages",
     "tool": "find-possible-blank-pages",
@@ -3276,7 +3252,6 @@ const articleDrafts:Article[]=
   },
   {
     "slug": "how-to-read-and-navigate-a-pdf-in-your-browser",
-    "pruned": true,
     "title": "How to read and navigate a PDF in your browser",
     "category": "Pages",
     "tool": "pdf-reader",
@@ -3354,7 +3329,6 @@ const articleDrafts:Article[]=
   },
   {
     "slug": "read-a-long-pdf-with-search-and-continuous-scrolling",
-    "pruned": true,
     "title": "Read a long PDF with search and continuous scrolling",
     "category": "Pages",
     "tool": "pdf-reader",
@@ -3432,7 +3406,6 @@ const articleDrafts:Article[]=
   },
   {
     "slug": "pdf-reader-common-problems-and-how-to-fix-them",
-    "pruned": true,
     "title": "PDF Reader: common problems and how to fix them",
     "category": "Pages",
     "tool": "pdf-reader",
@@ -3510,7 +3483,6 @@ const articleDrafts:Article[]=
   },
   {
     "slug": "how-to-export-pdf-pages-as-webp-images",
-    "pruned": true,
     "title": "How to export PDF pages as WebP images",
     "category": "Convert",
     "tool": "pdf-to-webp",
@@ -3580,7 +3552,6 @@ const articleDrafts:Article[]=
   },
   {
     "slug": "create-compact-pdf-page-images-for-a-website",
-    "pruned": true,
     "title": "Create compact PDF page images for a website",
     "category": "Convert",
     "tool": "pdf-to-webp",
@@ -3650,7 +3621,6 @@ const articleDrafts:Article[]=
   },
   {
     "slug": "pdf-to-webp-common-problems-and-how-to-fix-them",
-    "pruned": true,
     "title": "PDF to WebP: common problems and how to fix them",
     "category": "Convert",
     "tool": "pdf-to-webp",
@@ -3720,7 +3690,6 @@ const articleDrafts:Article[]=
   },
   {
     "slug": "how-to-remove-pdf-bookmarks",
-    "pruned": true,
     "title": "How to remove PDF bookmarks",
     "category": "Pages",
     "tool": "remove-bookmarks",
@@ -3817,7 +3786,6 @@ const articleDrafts:Article[]=
   },
   {
     "slug": "remove-an-outdated-reader-outline-from-a-report",
-    "pruned": true,
     "title": "Remove an outdated reader outline from a report",
     "category": "Pages",
     "tool": "remove-bookmarks",
@@ -3914,7 +3882,6 @@ const articleDrafts:Article[]=
   },
   {
     "slug": "remove-bookmarks-common-problems-and-how-to-fix-them",
-    "pruned": true,
     "title": "Remove bookmarks: common problems and how to fix them",
     "category": "Pages",
     "tool": "remove-bookmarks",
@@ -4107,7 +4074,6 @@ const articleDrafts:Article[]=
   },
   {
     "slug": "share-a-report-without-its-embedded-companion-files",
-    "pruned": true,
     "title": "Share a report without its embedded companion files",
     "category": "Privacy",
     "tool": "remove-embedded-files",
@@ -4204,7 +4170,6 @@ const articleDrafts:Article[]=
   },
   {
     "slug": "remove-embedded-files-common-problems-and-how-to-fix-them",
-    "pruned": true,
     "title": "Remove embedded files: common problems and how to fix them",
     "category": "Privacy",
     "tool": "remove-embedded-files",
@@ -4301,7 +4266,6 @@ const articleDrafts:Article[]=
   },
   {
     "slug": "how-to-remove-clickable-links-from-a-pdf",
-    "pruned": true,
     "title": "How to remove clickable links from a PDF",
     "category": "Privacy",
     "tool": "remove-pdf-links",
@@ -4398,7 +4362,6 @@ const articleDrafts:Article[]=
   },
   {
     "slug": "remove-clickable-pdf-links-while-keeping-readable-text",
-    "pruned": true,
     "title": "Remove clickable PDF links while keeping readable text",
     "category": "Privacy",
     "tool": "remove-pdf-links",
@@ -4495,7 +4458,6 @@ const articleDrafts:Article[]=
   },
   {
     "slug": "remove-pdf-links-common-problems-and-how-to-fix-them",
-    "pruned": true,
     "title": "Remove PDF links: common problems and how to fix them",
     "category": "Privacy",
     "tool": "remove-pdf-links",
@@ -4592,7 +4554,6 @@ const articleDrafts:Article[]=
   },
   {
     "slug": "how-to-add-bookmarks-to-a-pdf",
-    "pruned": true,
     "title": "How to add bookmarks to a PDF",
     "category": "Pages",
     "tool": "add-pdf-bookmarks",
@@ -4697,7 +4658,6 @@ const articleDrafts:Article[]=
   },
   {
     "slug": "add-a-clear-chapter-outline-to-a-report",
-    "pruned": true,
     "title": "Add a clear chapter outline to a report",
     "category": "Pages",
     "tool": "add-pdf-bookmarks",
@@ -4802,7 +4762,6 @@ const articleDrafts:Article[]=
   },
   {
     "slug": "add-bookmarks-common-problems-and-how-to-fix-them",
-    "pruned": true,
     "title": "Add bookmarks: common problems and how to fix them",
     "category": "Pages",
     "tool": "add-pdf-bookmarks",
@@ -5011,7 +4970,6 @@ const articleDrafts:Article[]=
   },
   {
     "slug": "separate-a-side-by-side-book-scan-into-reading-pages",
-    "pruned": true,
     "title": "Separate a side-by-side book scan into reading pages",
     "category": "Pages",
     "tool": "split-pdf-in-half",
@@ -5116,7 +5074,6 @@ const articleDrafts:Article[]=
   },
   {
     "slug": "split-pages-in-half-common-problems-and-how-to-fix-them",
-    "pruned": true,
     "title": "Split pages in half: common problems and how to fix them",
     "category": "Pages",
     "tool": "split-pdf-in-half",
@@ -5221,7 +5178,6 @@ const articleDrafts:Article[]=
   },
   {
     "slug": "how-to-set-the-preferred-reading-layout-of-a-pdf",
-    "pruned": true,
     "title": "How to set the preferred reading layout of a PDF",
     "category": "Pages",
     "tool": "reader-layout",
@@ -5326,7 +5282,6 @@ const articleDrafts:Article[]=
   },
   {
     "slug": "set-a-preferred-two-column-pdf-reading-layout",
-    "pruned": true,
     "title": "Set a preferred two-column PDF reading layout",
     "category": "Pages",
     "tool": "reader-layout",
@@ -5431,7 +5386,6 @@ const articleDrafts:Article[]=
   },
   {
     "slug": "reading-layout-preference-common-problems-and-how-to-fix-them",
-    "pruned": true,
     "title": "Reading layout preference: common problems and how to fix them",
     "category": "Pages",
     "tool": "reader-layout",
@@ -5536,7 +5490,6 @@ const articleDrafts:Article[]=
   },
   {
     "slug": "how-to-remove-pdf-comments-and-annotations",
-    "pruned": true,
     "title": "How to remove PDF comments and annotations",
     "category": "Privacy",
     "tool": "remove-pdf-annotations",
@@ -5641,7 +5594,6 @@ const articleDrafts:Article[]=
   },
   {
     "slug": "create-a-reading-copy-without-review-comments",
-    "pruned": true,
     "title": "Create a reading copy without review comments",
     "category": "Privacy",
     "tool": "remove-pdf-annotations",
@@ -5746,7 +5698,6 @@ const articleDrafts:Article[]=
   },
   {
     "slug": "remove-annotations-common-problems-and-how-to-fix-them",
-    "pruned": true,
     "title": "Remove annotations: common problems and how to fix them",
     "category": "Privacy",
     "tool": "remove-pdf-annotations",
@@ -5851,7 +5802,6 @@ const articleDrafts:Article[]=
   },
   {
     "slug": "how-to-create-a-simple-fillable-pdf-form",
-    "pruned": true,
     "title": "How to create a simple fillable PDF form",
     "category": "Edit & sign",
     "tool": "create-fillable-pdf",
@@ -6006,7 +5956,6 @@ const articleDrafts:Article[]=
   },
   {
     "slug": "create-fillable-form-common-problems-and-how-to-fix-them",
-    "pruned": true,
     "title": "Create fillable form: common problems and how to fix them",
     "category": "Edit & sign",
     "tool": "create-fillable-pdf",
@@ -6084,7 +6033,6 @@ const articleDrafts:Article[]=
   },
   {
     "slug": "build-a-clean-application-pack-by-editing-page-order",
-    "pruned": true,
     "title": "Build a clean application pack by editing page order",
     "category": "Pages",
     "tool": "organize-pdf",
@@ -6189,7 +6137,6 @@ const articleDrafts:Article[]=
   },
   {
     "slug": "organize-pages-common-problems-and-how-to-fix-them",
-    "pruned": true,
     "title": "Organize pages: common problems and how to fix them",
     "category": "Pages",
     "tool": "organize-pdf",
@@ -6294,7 +6241,6 @@ const articleDrafts:Article[]=
   },
   {
     "slug": "extract-selected-invoices-from-a-longer-pdf",
-    "pruned": true,
     "title": "Extract selected invoices from a longer PDF",
     "category": "Pages",
     "tool": "split-pdf",
@@ -6399,7 +6345,6 @@ const articleDrafts:Article[]=
   },
   {
     "slug": "split-pdf-common-problems-and-how-to-fix-them",
-    "pruned": true,
     "title": "Split PDF: common problems and how to fix them",
     "category": "Pages",
     "tool": "split-pdf",
@@ -6504,7 +6449,6 @@ const articleDrafts:Article[]=
   },
   {
     "slug": "how-to-save-every-pdf-page-as-a-separate-file",
-    "pruned": true,
     "title": "How to save every PDF page as a separate file",
     "category": "Pages",
     "tool": "split-every-page",
@@ -6705,7 +6649,6 @@ const articleDrafts:Article[]=
   },
   {
     "slug": "split-every-page-common-problems-and-how-to-fix-them",
-    "pruned": true,
     "title": "Split every page: common problems and how to fix them",
     "category": "Pages",
     "tool": "split-every-page",
@@ -6916,7 +6859,6 @@ const articleDrafts:Article[]=
   },
   {
     "slug": "compress-pdf-common-problems-and-how-to-fix-them",
-    "pruned": true,
     "title": "Compress PDF: common problems and how to fix them",
     "category": "Pages",
     "tool": "compress-pdf",
@@ -7131,7 +7073,6 @@ const articleDrafts:Article[]=
   },
   {
     "slug": "rotate-pdf-common-problems-and-how-to-fix-them",
-    "pruned": true,
     "title": "Rotate PDF: common problems and how to fix them",
     "category": "Pages",
     "tool": "rotate-pdf",
@@ -7236,7 +7177,6 @@ const articleDrafts:Article[]=
   },
   {
     "slug": "how-to-reverse-the-order-of-pdf-pages",
-    "pruned": true,
     "title": "How to reverse the order of PDF pages",
     "category": "Pages",
     "tool": "reverse-pages",
@@ -7445,7 +7385,6 @@ const articleDrafts:Article[]=
   },
   {
     "slug": "reverse-pages-common-problems-and-how-to-fix-them",
-    "pruned": true,
     "title": "Reverse pages: common problems and how to fix them",
     "category": "Pages",
     "tool": "reverse-pages",
@@ -7550,7 +7489,6 @@ const articleDrafts:Article[]=
   },
   {
     "slug": "how-to-duplicate-pdf-pages",
-    "pruned": true,
     "title": "How to duplicate PDF pages",
     "category": "Pages",
     "tool": "duplicate-pages",
@@ -7655,7 +7593,6 @@ const articleDrafts:Article[]=
   },
   {
     "slug": "create-consecutive-copies-of-each-pdf-page",
-    "pruned": true,
     "title": "Create consecutive copies of each PDF page",
     "category": "Pages",
     "tool": "duplicate-pages",
@@ -7760,7 +7697,6 @@ const articleDrafts:Article[]=
   },
   {
     "slug": "duplicate-pages-common-problems-and-how-to-fix-them",
-    "pruned": true,
     "title": "Duplicate pages: common problems and how to fix them",
     "category": "Pages",
     "tool": "duplicate-pages",
@@ -7865,7 +7801,6 @@ const articleDrafts:Article[]=
   },
   {
     "slug": "print-a-lecture-handout-with-four-pages-per-sheet",
-    "pruned": true,
     "title": "Print a lecture handout with four pages per sheet",
     "category": "Pages",
     "tool": "pages-per-sheet",
@@ -7970,7 +7905,6 @@ const articleDrafts:Article[]=
   },
   {
     "slug": "pages-per-sheet-common-problems-and-how-to-fix-them",
-    "pruned": true,
     "title": "Pages per sheet: common problems and how to fix them",
     "category": "Pages",
     "tool": "pages-per-sheet",
@@ -8075,7 +8009,6 @@ const articleDrafts:Article[]=
   },
   {
     "slug": "trim-white-scanner-borders-without-cutting-the-text",
-    "pruned": true,
     "title": "Trim white scanner borders without cutting the text",
     "category": "Pages",
     "tool": "crop-margins",
@@ -8180,7 +8113,6 @@ const articleDrafts:Article[]=
   },
   {
     "slug": "crop-margins-common-problems-and-how-to-fix-them",
-    "pruned": true,
     "title": "Crop margins: common problems and how to fix them",
     "category": "Pages",
     "tool": "crop-margins",
@@ -8389,7 +8321,6 @@ const articleDrafts:Article[]=
   },
   {
     "slug": "resize-to-a4-common-problems-and-how-to-fix-them",
-    "pruned": true,
     "title": "Resize to A4: common problems and how to fix them",
     "category": "Pages",
     "tool": "resize-pages",
@@ -8494,7 +8425,6 @@ const articleDrafts:Article[]=
   },
   {
     "slug": "how-to-mirror-pdf-pages",
-    "pruned": true,
     "title": "How to mirror PDF pages",
     "category": "Pages",
     "tool": "mirror-pages",
@@ -8599,7 +8529,6 @@ const articleDrafts:Article[]=
   },
   {
     "slug": "create-a-mirrored-pdf-for-a-deliberate-print-workflow",
-    "pruned": true,
     "title": "Create a mirrored PDF for a deliberate print workflow",
     "category": "Pages",
     "tool": "mirror-pages",
@@ -8704,7 +8633,6 @@ const articleDrafts:Article[]=
   },
   {
     "slug": "mirror-pages-common-problems-and-how-to-fix-them",
-    "pruned": true,
     "title": "Mirror pages: common problems and how to fix them",
     "category": "Pages",
     "tool": "mirror-pages",
@@ -8886,7 +8814,6 @@ const articleDrafts:Article[]=
   },
   {
     "slug": "edit-existing-text-common-problems-and-how-to-fix-them",
-    "pruned": true,
     "title": "Edit existing text: common problems and how to fix them",
     "category": "Edit & sign",
     "tool": "edit-pdf-text",
@@ -8964,7 +8891,6 @@ const articleDrafts:Article[]=
   },
   {
     "slug": "how-to-add-text-images-and-drawings-to-a-pdf",
-    "pruned": true,
     "title": "How to add text, images and drawings to a PDF",
     "category": "Edit & sign",
     "tool": "add-text-and-images",
@@ -9045,7 +8971,6 @@ const articleDrafts:Article[]=
   },
   {
     "slug": "add-a-review-note-and-image-to-a-pdf",
-    "pruned": true,
     "title": "Add a review note and image to a PDF",
     "category": "Edit & sign",
     "tool": "add-text-and-images",
@@ -9126,7 +9051,6 @@ const articleDrafts:Article[]=
   },
   {
     "slug": "add-text-images-common-problems-and-how-to-fix-them",
-    "pruned": true,
     "title": "Add text & images: common problems and how to fix them",
     "category": "Edit & sign",
     "tool": "add-text-and-images",
@@ -9282,7 +9206,6 @@ const articleDrafts:Article[]=
   },
   {
     "slug": "sign-pdf-common-problems-and-how-to-fix-them",
-    "pruned": true,
     "title": "Sign PDF: common problems and how to fix them",
     "category": "Edit & sign",
     "tool": "sign-pdf",
@@ -9435,7 +9358,6 @@ const articleDrafts:Article[]=
   },
   {
     "slug": "redact-pdf-common-problems-and-how-to-fix-them",
-    "pruned": true,
     "title": "Redact PDF: common problems and how to fix them",
     "category": "Edit & sign",
     "tool": "redact-pdf",
@@ -9617,7 +9539,6 @@ const articleDrafts:Article[]=
   },
   {
     "slug": "label-a-review-pdf-as-a-draft",
-    "pruned": true,
     "title": "Label a review PDF as a draft",
     "category": "Edit & sign",
     "tool": "add-watermark",
@@ -9722,7 +9643,6 @@ const articleDrafts:Article[]=
   },
   {
     "slug": "add-watermark-common-problems-and-how-to-fix-them",
-    "pruned": true,
     "title": "Add watermark: common problems and how to fix them",
     "category": "Edit & sign",
     "tool": "add-watermark",
@@ -9931,7 +9851,6 @@ const articleDrafts:Article[]=
   },
   {
     "slug": "page-numbers-common-problems-and-how-to-fix-them",
-    "pruned": true,
     "title": "Page numbers: common problems and how to fix them",
     "category": "Edit & sign",
     "tool": "add-page-numbers",
@@ -10036,7 +9955,6 @@ const articleDrafts:Article[]=
   },
   {
     "slug": "create-stable-review-ids-for-a-document-pack",
-    "pruned": true,
     "title": "Create stable review IDs for a document pack",
     "category": "Edit & sign",
     "tool": "bates-numbering",
@@ -10141,7 +10059,6 @@ const articleDrafts:Article[]=
   },
   {
     "slug": "bates-numbering-common-problems-and-how-to-fix-them",
-    "pruned": true,
     "title": "Bates numbering: common problems and how to fix them",
     "category": "Edit & sign",
     "tool": "bates-numbering",
@@ -10246,7 +10163,6 @@ const articleDrafts:Article[]=
   },
   {
     "slug": "how-to-add-pdf-headers-and-footers",
-    "pruned": true,
     "title": "How to add PDF headers and footers",
     "category": "Edit & sign",
     "tool": "headers-and-footers",
@@ -10351,7 +10267,6 @@ const articleDrafts:Article[]=
   },
   {
     "slug": "add-a-document-label-and-page-aware-footer",
-    "pruned": true,
     "title": "Add a document label and page-aware footer",
     "category": "Edit & sign",
     "tool": "headers-and-footers",
@@ -10456,7 +10371,6 @@ const articleDrafts:Article[]=
   },
   {
     "slug": "headers-footers-common-problems-and-how-to-fix-them",
-    "pruned": true,
     "title": "Headers & footers: common problems and how to fix them",
     "category": "Edit & sign",
     "tool": "headers-and-footers",
@@ -10561,7 +10475,6 @@ const articleDrafts:Article[]=
   },
   {
     "slug": "how-to-flatten-completed-pdf-form-fields",
-    "pruned": true,
     "title": "How to flatten completed PDF form fields",
     "category": "Edit & sign",
     "tool": "flatten-pdf",
@@ -10770,7 +10683,6 @@ const articleDrafts:Article[]=
   },
   {
     "slug": "flatten-pdf-common-problems-and-how-to-fix-them",
-    "pruned": true,
     "title": "Flatten PDF: common problems and how to fix them",
     "category": "Edit & sign",
     "tool": "flatten-pdf",
@@ -10875,7 +10787,6 @@ const articleDrafts:Article[]=
   },
   {
     "slug": "how-to-fill-pdf-form-fields",
-    "pruned": true,
     "title": "How to fill PDF form fields",
     "category": "Edit & sign",
     "tool": "fill-pdf-forms",
@@ -11088,7 +10999,6 @@ const articleDrafts:Article[]=
   },
   {
     "slug": "fill-pdf-forms-common-problems-and-how-to-fix-them",
-    "pruned": true,
     "title": "Fill PDF forms: common problems and how to fix them",
     "category": "Edit & sign",
     "tool": "fill-pdf-forms",
@@ -11195,7 +11105,6 @@ const articleDrafts:Article[]=
   },
   {
     "slug": "how-to-edit-pdf-document-properties",
-    "pruned": true,
     "title": "How to edit PDF document properties",
     "category": "Edit & sign",
     "tool": "edit-metadata",
@@ -11300,7 +11209,6 @@ const articleDrafts:Article[]=
   },
   {
     "slug": "correct-document-properties-before-distribution",
-    "pruned": true,
     "title": "Correct document properties before distribution",
     "category": "Edit & sign",
     "tool": "edit-metadata",
@@ -11405,7 +11313,6 @@ const articleDrafts:Article[]=
   },
   {
     "slug": "edit-metadata-common-problems-and-how-to-fix-them",
-    "pruned": true,
     "title": "Edit metadata: common problems and how to fix them",
     "category": "Edit & sign",
     "tool": "edit-metadata",
@@ -11583,7 +11490,6 @@ const articleDrafts:Article[]=
   },
   {
     "slug": "photograph-paper-pages-into-a-readable-pdf",
-    "pruned": true,
     "title": "Photograph paper pages into a readable PDF",
     "category": "Convert",
     "tool": "scan-to-pdf",
@@ -11657,7 +11563,6 @@ const articleDrafts:Article[]=
   },
   {
     "slug": "scan-to-pdf-common-problems-and-how-to-fix-them",
-    "pruned": true,
     "title": "Scan to PDF: common problems and how to fix them",
     "category": "Convert",
     "tool": "scan-to-pdf",
@@ -11811,7 +11716,6 @@ const articleDrafts:Article[]=
   },
   {
     "slug": "images-to-pdf-common-problems-and-how-to-fix-them",
-    "pruned": true,
     "title": "Images to PDF: common problems and how to fix them",
     "category": "Convert",
     "tool": "images-to-pdf",
@@ -11892,7 +11796,6 @@ const articleDrafts:Article[]=
   },
   {
     "slug": "how-to-export-pdf-pages-as-jpg-images",
-    "pruned": true,
     "title": "How to export PDF pages as JPG images",
     "category": "Convert",
     "tool": "pdf-to-jpg",
@@ -12047,7 +11950,6 @@ const articleDrafts:Article[]=
   },
   {
     "slug": "pdf-to-jpg-common-problems-and-how-to-fix-them",
-    "pruned": true,
     "title": "PDF to JPG: common problems and how to fix them",
     "category": "Convert",
     "tool": "pdf-to-jpg",
@@ -12125,7 +12027,6 @@ const articleDrafts:Article[]=
   },
   {
     "slug": "how-to-export-pdf-pages-as-png-images",
-    "pruned": true,
     "title": "How to export PDF pages as PNG images",
     "category": "Convert",
     "tool": "pdf-to-png",
@@ -12203,7 +12104,6 @@ const articleDrafts:Article[]=
   },
   {
     "slug": "export-a-crisp-pdf-page-image-for-a-diagram",
-    "pruned": true,
     "title": "Export a crisp PDF page image for a diagram",
     "category": "Convert",
     "tool": "pdf-to-png",
@@ -12281,7 +12181,6 @@ const articleDrafts:Article[]=
   },
   {
     "slug": "pdf-to-png-common-problems-and-how-to-fix-them",
-    "pruned": true,
     "title": "PDF to PNG: common problems and how to fix them",
     "category": "Convert",
     "tool": "pdf-to-png",
@@ -12359,7 +12258,6 @@ const articleDrafts:Article[]=
   },
   {
     "slug": "how-to-extract-selectable-text-from-a-pdf",
-    "pruned": true,
     "title": "How to extract selectable text from a PDF",
     "category": "Convert",
     "tool": "extract-text",
@@ -12460,7 +12358,6 @@ const articleDrafts:Article[]=
   },
   {
     "slug": "extract-selectable-pdf-text-into-a-plain-text-file",
-    "pruned": true,
     "title": "Extract selectable PDF text into a plain-text file",
     "category": "Convert",
     "tool": "extract-text",
@@ -12561,7 +12458,6 @@ const articleDrafts:Article[]=
   },
   {
     "slug": "extract-text-common-problems-and-how-to-fix-them",
-    "pruned": true,
     "title": "Extract text: common problems and how to fix them",
     "category": "Convert",
     "tool": "extract-text",
@@ -12662,7 +12558,6 @@ const articleDrafts:Article[]=
   },
   {
     "slug": "how-to-extract-pdf-text-into-a-word-document",
-    "pruned": true,
     "title": "How to extract PDF text into a Word document",
     "category": "Convert",
     "tool": "pdf-to-word",
@@ -12763,7 +12658,6 @@ const articleDrafts:Article[]=
   },
   {
     "slug": "make-an-editable-text-draft-from-a-pdf",
-    "pruned": true,
     "title": "Make an editable text draft from a PDF",
     "category": "Convert",
     "tool": "pdf-to-word",
@@ -12864,7 +12758,6 @@ const articleDrafts:Article[]=
   },
   {
     "slug": "pdf-to-word-common-problems-and-how-to-fix-them",
-    "pruned": true,
     "title": "PDF to Word: common problems and how to fix them",
     "category": "Convert",
     "tool": "pdf-to-word",
@@ -12965,7 +12858,6 @@ const articleDrafts:Article[]=
   },
   {
     "slug": "how-to-extract-pdf-text-into-html",
-    "pruned": true,
     "title": "How to extract PDF text into HTML",
     "category": "Convert",
     "tool": "pdf-to-html",
@@ -13066,7 +12958,6 @@ const articleDrafts:Article[]=
   },
   {
     "slug": "turn-pdf-text-into-a-readable-html-draft",
-    "pruned": true,
     "title": "Turn PDF text into a readable HTML draft",
     "category": "Convert",
     "tool": "pdf-to-html",
@@ -13167,7 +13058,6 @@ const articleDrafts:Article[]=
   },
   {
     "slug": "pdf-to-html-common-problems-and-how-to-fix-them",
-    "pruned": true,
     "title": "PDF to HTML: common problems and how to fix them",
     "category": "Convert",
     "tool": "pdf-to-html",
@@ -13368,7 +13258,6 @@ const articleDrafts:Article[]=
   },
   {
     "slug": "create-a-reflowing-ebook-from-a-text-pdf",
-    "pruned": true,
     "title": "Create a reflowing ebook from a text PDF",
     "category": "Convert",
     "tool": "pdf-to-epub",
@@ -13469,7 +13358,6 @@ const articleDrafts:Article[]=
   },
   {
     "slug": "pdf-to-epub-common-problems-and-how-to-fix-them",
-    "pruned": true,
     "title": "PDF to EPUB: common problems and how to fix them",
     "category": "Convert",
     "tool": "pdf-to-epub",
@@ -13570,7 +13458,6 @@ const articleDrafts:Article[]=
   },
   {
     "slug": "how-to-export-pdf-pages-to-powerpoint-slides",
-    "pruned": true,
     "title": "How to export PDF pages to PowerPoint slides",
     "category": "Convert",
     "tool": "pdf-to-powerpoint",
@@ -13648,7 +13535,6 @@ const articleDrafts:Article[]=
   },
   {
     "slug": "place-pdf-pages-on-presentation-slides",
-    "pruned": true,
     "title": "Place PDF pages on presentation slides",
     "category": "Convert",
     "tool": "pdf-to-powerpoint",
@@ -13726,7 +13612,6 @@ const articleDrafts:Article[]=
   },
   {
     "slug": "pdf-to-powerpoint-common-problems-and-how-to-fix-them",
-    "pruned": true,
     "title": "PDF to PowerPoint: common problems and how to fix them",
     "category": "Convert",
     "tool": "pdf-to-powerpoint",
@@ -13904,7 +13789,6 @@ const articleDrafts:Article[]=
   },
   {
     "slug": "pdf-to-spreadsheet-common-problems-and-how-to-fix-them",
-    "pruned": true,
     "title": "PDF to spreadsheet: common problems and how to fix them",
     "category": "Convert",
     "tool": "pdf-to-spreadsheet",
@@ -14005,7 +13889,6 @@ const articleDrafts:Article[]=
   },
   {
     "slug": "how-to-extract-pdf-text-rows-into-csv",
-    "pruned": true,
     "title": "How to extract PDF text rows into CSV",
     "category": "Convert",
     "tool": "pdf-to-csv",
@@ -14106,7 +13989,6 @@ const articleDrafts:Article[]=
   },
   {
     "slug": "export-pdf-text-rows-for-a-csv-import",
-    "pruned": true,
     "title": "Export PDF text rows for a CSV import",
     "category": "Convert",
     "tool": "pdf-to-csv",
@@ -14207,7 +14089,6 @@ const articleDrafts:Article[]=
   },
   {
     "slug": "pdf-to-csv-common-problems-and-how-to-fix-them",
-    "pruned": true,
     "title": "PDF to CSV: common problems and how to fix them",
     "category": "Convert",
     "tool": "pdf-to-csv",
@@ -14308,7 +14189,6 @@ const articleDrafts:Article[]=
   },
   {
     "slug": "how-to-create-a-pdf-from-plain-text",
-    "pruned": true,
     "title": "How to create a PDF from plain text",
     "category": "Convert",
     "tool": "create-pdf",
@@ -14386,7 +14266,6 @@ const articleDrafts:Article[]=
   },
   {
     "slug": "turn-a-plain-text-letter-into-a-readable-pdf",
-    "pruned": true,
     "title": "Turn a plain-text letter into a readable PDF",
     "category": "Convert",
     "tool": "create-pdf",
@@ -14464,7 +14343,6 @@ const articleDrafts:Article[]=
   },
   {
     "slug": "text-to-pdf-common-problems-and-how-to-fix-them",
-    "pruned": true,
     "title": "Text to PDF: common problems and how to fix them",
     "category": "Convert",
     "tool": "create-pdf",
@@ -14542,7 +14420,6 @@ const articleDrafts:Article[]=
   },
   {
     "slug": "how-to-create-a-pdf-from-markdown-notes",
-    "pruned": true,
     "title": "How to create a PDF from Markdown notes",
     "category": "Convert",
     "tool": "markdown-to-pdf",
@@ -14620,7 +14497,6 @@ const articleDrafts:Article[]=
   },
   {
     "slug": "create-a-simple-formatted-pdf-from-markdown-notes",
-    "pruned": true,
     "title": "Create a simple formatted PDF from Markdown notes",
     "category": "Convert",
     "tool": "markdown-to-pdf",
@@ -14698,7 +14574,6 @@ const articleDrafts:Article[]=
   },
   {
     "slug": "markdown-to-pdf-common-problems-and-how-to-fix-them",
-    "pruned": true,
     "title": "Markdown to PDF: common problems and how to fix them",
     "category": "Convert",
     "tool": "markdown-to-pdf",
@@ -14776,7 +14651,6 @@ const articleDrafts:Article[]=
   },
   {
     "slug": "how-to-convert-word-document-text-into-a-pdf",
-    "pruned": true,
     "title": "How to convert Word document text into a PDF",
     "category": "Convert",
     "tool": "word-to-pdf",
@@ -14854,7 +14728,6 @@ const articleDrafts:Article[]=
   },
   {
     "slug": "make-a-pdf-reading-copy-from-a-simple-word-draft",
-    "pruned": true,
     "title": "Make a PDF reading copy from a simple Word draft",
     "category": "Convert",
     "tool": "word-to-pdf",
@@ -14932,7 +14805,6 @@ const articleDrafts:Article[]=
   },
   {
     "slug": "word-to-pdf-common-problems-and-how-to-fix-them",
-    "pruned": true,
     "title": "Word to PDF: common problems and how to fix them",
     "category": "Convert",
     "tool": "word-to-pdf",
@@ -15010,7 +14882,6 @@ const articleDrafts:Article[]=
   },
   {
     "slug": "how-to-convert-spreadsheet-text-into-a-pdf",
-    "pruned": true,
     "title": "How to convert spreadsheet text into a PDF",
     "category": "Convert",
     "tool": "spreadsheet-to-pdf",
@@ -15165,7 +15036,6 @@ const articleDrafts:Article[]=
   },
   {
     "slug": "spreadsheet-to-pdf-common-problems-and-how-to-fix-them",
-    "pruned": true,
     "title": "Spreadsheet to PDF: common problems and how to fix them",
     "category": "Convert",
     "tool": "spreadsheet-to-pdf",
@@ -15243,7 +15113,6 @@ const articleDrafts:Article[]=
   },
   {
     "slug": "how-to-convert-epub-text-into-a-pdf",
-    "pruned": true,
     "title": "How to convert EPUB text into a PDF",
     "category": "Convert",
     "tool": "epub-to-pdf",
@@ -15398,7 +15267,6 @@ const articleDrafts:Article[]=
   },
   {
     "slug": "epub-to-pdf-common-problems-and-how-to-fix-them",
-    "pruned": true,
     "title": "EPUB to PDF: common problems and how to fix them",
     "category": "Convert",
     "tool": "epub-to-pdf",
@@ -15553,7 +15421,6 @@ const articleDrafts:Article[]=
   },
   {
     "slug": "create-a-monochrome-pdf-reading-copy",
-    "pruned": true,
     "title": "Create a monochrome PDF reading copy",
     "category": "Convert",
     "tool": "grayscale-pdf",
@@ -15631,7 +15498,6 @@ const articleDrafts:Article[]=
   },
   {
     "slug": "grayscale-pdf-common-problems-and-how-to-fix-them",
-    "pruned": true,
     "title": "Grayscale PDF: common problems and how to fix them",
     "category": "Convert",
     "tool": "grayscale-pdf",
@@ -15709,7 +15575,6 @@ const articleDrafts:Article[]=
   },
   {
     "slug": "how-to-invert-pdf-page-colors",
-    "pruned": true,
     "title": "How to invert PDF page colors",
     "category": "Convert",
     "tool": "invert-colours",
@@ -15787,7 +15652,6 @@ const articleDrafts:Article[]=
   },
   {
     "slug": "create-an-inverted-pdf-copy-for-a-specific-reading-preference",
-    "pruned": true,
     "title": "Create an inverted PDF copy for a specific reading preference",
     "category": "Convert",
     "tool": "invert-colours",
@@ -15865,7 +15729,6 @@ const articleDrafts:Article[]=
   },
   {
     "slug": "invert-colours-common-problems-and-how-to-fix-them",
-    "pruned": true,
     "title": "Invert colours: common problems and how to fix them",
     "category": "Convert",
     "tool": "invert-colours",
@@ -15943,7 +15806,6 @@ const articleDrafts:Article[]=
   },
   {
     "slug": "make-a-scanned-letter-searchable-and-check-recognition-errors",
-    "pruned": true,
     "title": "Make a scanned letter searchable and check recognition errors",
     "category": "Convert",
     "tool": "ocr-pdf",
@@ -16019,7 +15881,6 @@ const articleDrafts:Article[]=
   },
   {
     "slug": "searchable-pdf-ocr-common-problems-and-how-to-fix-them",
-    "pruned": true,
     "title": "Searchable PDF (OCR): common problems and how to fix them",
     "category": "Convert",
     "tool": "ocr-pdf",
@@ -16172,7 +16033,6 @@ const articleDrafts:Article[]=
   },
   {
     "slug": "listen-to-a-text-pdf-using-device-voices",
-    "pruned": true,
     "title": "Listen to a text PDF using device voices",
     "category": "Convert",
     "tool": "read-aloud",
@@ -16250,7 +16110,6 @@ const articleDrafts:Article[]=
   },
   {
     "slug": "read-aloud-common-problems-and-how-to-fix-them",
-    "pruned": true,
     "title": "Read aloud: common problems and how to fix them",
     "category": "Convert",
     "tool": "read-aloud",
@@ -16328,7 +16187,6 @@ const articleDrafts:Article[]=
   },
   {
     "slug": "how-to-compare-two-pdf-documents",
-    "pruned": true,
     "title": "How to compare two PDF documents",
     "category": "Pages",
     "tool": "compare-pdfs",
@@ -16483,7 +16341,6 @@ const articleDrafts:Article[]=
   },
   {
     "slug": "compare-pdfs-common-problems-and-how-to-fix-them",
-    "pruned": true,
     "title": "Compare PDFs: common problems and how to fix them",
     "category": "Pages",
     "tool": "compare-pdfs",
@@ -16561,7 +16418,6 @@ const articleDrafts:Article[]=
   },
   {
     "slug": "protect-a-pdf-with-an-opening-password",
-    "pruned": true,
     "title": "Password-protect a PDF: a document-sharing example",
     "category": "Privacy",
     "tool": "protect-pdf",
@@ -16639,7 +16495,6 @@ const articleDrafts:Article[]=
   },
   {
     "slug": "protect-pdf-common-problems-and-how-to-fix-them",
-    "pruned": true,
     "title": "Protect PDF: common problems and how to fix them",
     "category": "Privacy",
     "tool": "protect-pdf",
@@ -16717,7 +16572,6 @@ const articleDrafts:Article[]=
   },
   {
     "slug": "remove-a-known-opening-password-from-your-own-pdf-copy",
-    "pruned": true,
     "title": "Remove a known opening password from your own PDF copy",
     "category": "Privacy",
     "tool": "unlock-pdf",
@@ -16795,7 +16649,6 @@ const articleDrafts:Article[]=
   },
   {
     "slug": "remove-password-common-problems-and-how-to-fix-them",
-    "pruned": true,
     "title": "Remove password: common problems and how to fix them",
     "category": "Privacy",
     "tool": "unlock-pdf",
@@ -16950,7 +16803,6 @@ const articleDrafts:Article[]=
   },
   {
     "slug": "review-privacy-warnings-before-sharing-a-pdf",
-    "pruned": true,
     "title": "Review privacy warnings before sharing a PDF",
     "category": "Privacy",
     "tool": "privacy-scanner",
@@ -17028,7 +16880,6 @@ const articleDrafts:Article[]=
   },
   {
     "slug": "privacy-scanner-common-problems-and-how-to-fix-them",
-    "pruned": true,
     "title": "Privacy scanner: common problems and how to fix them",
     "category": "Privacy",
     "tool": "privacy-scanner",
@@ -17210,7 +17061,6 @@ const articleDrafts:Article[]=
   },
   {
     "slug": "clear-stale-document-properties-from-a-sharing-copy",
-    "pruned": true,
     "title": "Clear stale document properties from a sharing copy",
     "category": "Privacy",
     "tool": "remove-pdf-metadata",
@@ -17315,7 +17165,6 @@ const articleDrafts:Article[]=
   },
   {
     "slug": "remove-metadata-common-problems-and-how-to-fix-them",
-    "pruned": true,
     "title": "Remove metadata: common problems and how to fix them",
     "category": "Privacy",
     "tool": "remove-pdf-metadata",
@@ -17520,7 +17369,6 @@ const articleDrafts:Article[]=
   },
   {
     "slug": "calculate-sha-256-common-problems-and-how-to-fix-them",
-    "pruned": true,
     "title": "Calculate SHA-256: common problems and how to fix them",
     "category": "Privacy",
     "tool": "file-fingerprint",
@@ -17721,7 +17569,6 @@ const articleDrafts:Article[]=
   },
   {
     "slug": "bundle-related-pdfs-without-merging-their-pages",
-    "pruned": true,
     "title": "Bundle related PDFs without merging their pages",
     "category": "Pages",
     "tool": "bundle-pdfs",
@@ -17822,7 +17669,6 @@ const articleDrafts:Article[]=
   },
   {
     "slug": "bundle-pdfs-common-problems-and-how-to-fix-them",
-    "pruned": true,
     "title": "Bundle PDFs: common problems and how to fix them",
     "category": "Pages",
     "tool": "bundle-pdfs",
@@ -17923,7 +17769,6 @@ const articleDrafts:Article[]=
   },
   {
     "slug": "how-to-resave-a-readable-pdf-with-a-rebuilt-structure",
-    "pruned": true,
     "title": "How to resave a readable PDF with a rebuilt structure",
     "category": "Privacy",
     "tool": "resave-pdf",
@@ -18132,7 +17977,6 @@ const articleDrafts:Article[]=
   },
   {
     "slug": "repair-readable-pdf-common-problems-and-how-to-fix-them",
-    "pruned": true,
     "title": "Repair readable PDF: common problems and how to fix them",
     "category": "Privacy",
     "tool": "resave-pdf",
@@ -18237,7 +18081,6 @@ const articleDrafts:Article[]=
   },
   {
     "slug": "how-to-collect-pdf-clippings-with-source-references",
-    "pruned": true,
     "title": "How to collect PDF clippings with source-page references",
     "summary": "Build a concise reading pack from useful passages, diagrams or tables without losing where each excerpt came from.",
     "category": "Edit & sign",
@@ -18410,7 +18253,6 @@ const articleDrafts:Article[]=
   },
   {
     "slug": "fix-pdf-clipping-quality-and-selection",
-    "pruned": true,
     "title": "PDF clipping troubleshooting: cut-off text and blurry output",
     "summary": "Adjust the selection, keep table headings and understand the image quality limit before exporting your collection.",
     "category": "Edit & sign",
@@ -18497,7 +18339,6 @@ const articleDrafts:Article[]=
   },
   {
     "slug": "how-to-make-a-folded-pdf-booklet",
-    "pruned": true,
     "title": "How to make a folded PDF booklet from ordinary pages",
     "summary": "Turn PDF pages into an A4 landscape booklet with a visible sheet plan and blanks added only where needed.",
     "category": "Pages",
@@ -18584,7 +18425,6 @@ const articleDrafts:Article[]=
   },
   {
     "slug": "make-four-pdf-revision-cards-per-sheet",
-    "pruned": true,
     "title": "Make four PDF revision cards per A4 sheet",
     "summary": "Reuse selected PDF pages as cut-out revision cards, handouts or compact reference sheets.",
     "category": "Pages",
@@ -18757,7 +18597,6 @@ const articleDrafts:Article[]=
   },
   {
     "slug": "how-to-create-a-clickable-pdf-attachment-map",
-    "pruned": true,
     "title": "How to create a clickable PDF attachment map",
     "summary": "Connect a main document and its supporting PDFs with a readable index and links to the relevant main-document pages.",
     "category": "Pages",
@@ -18942,7 +18781,6 @@ const articleDrafts:Article[]=
   },
   {
     "slug": "fix-pdf-map-links-and-main-page-references",
-    "pruned": true,
     "title": "PDF map troubleshooting: wrong section links and form fields",
     "summary": "Check main-document page positions, reorder safely and prepare forms before creating a linked reading pack.",
     "category": "Pages",
@@ -19035,7 +18873,6 @@ const articleDrafts:Article[]=
   },
   {
     "slug": "how-to-sketch-directly-on-pdf-pages",
-    "pruned": true,
     "title": "How to sketch directly on PDF pages",
     "summary": "Use the new canvas-first workspace to draw, highlight and export an annotated copy.",
     "category": "Edit & sign",
@@ -19102,7 +18939,6 @@ const articleDrafts:Article[]=
   },
   {
     "slug": "mark-up-a-pdf-for-a-review",
-    "pruned": true,
     "title": "Mark up a PDF for a review",
     "summary": "Use colour, readable strokes and a separate annotated copy to explain a review.",
     "category": "Edit & sign",
@@ -19169,7 +19005,6 @@ const articleDrafts:Article[]=
   },
   {
     "slug": "fix-pdf-sketch-scroll-and-export",
-    "pruned": true,
     "title": "PDF sketch troubleshooting: scrolling, forms and export",
     "summary": "Choose Scroll when navigating and handle fillable fields before exporting visible marks.",
     "category": "Edit & sign",
@@ -19236,7 +19071,6 @@ const articleDrafts:Article[]=
   },
 {
     "slug": "fix-the-pages-you-already-have-before-writing-new-ones",
-    "pruned": true,
     "title": "Fix the Pages You Already Have Before Writing New Ones",
     "summary": "I audited every tool page on PDF Studio and found most of them nearly empty. Here is what I changed, what I left alone and why I stopped writing new pages first.",
     "kind": "story",
@@ -19299,7 +19133,6 @@ const articleDrafts:Article[]=
 },
 {
     "slug": "why-pdf-studio-never-uploads-your-files",
-    "pruned": true,
     "title": "Why PDF Studio Never Uploads Your Files, and What It Cost Me",
     "summary": "I made PDF Studio process every document on your device. Here is why, the limits that follow from it and the problems I hit when a server got involved anyway.",
     "kind": "story",
@@ -19359,7 +19192,6 @@ const articleDrafts:Article[]=
 },
 {
     "slug": "the-weekly-pdf-workflow-i-stopped-doing-by-hand",
-    "pruned": true,
     "title": "The Weekly PDF Workflow I Stopped Doing by Hand",
     "summary": "Photos in, one small and safe PDF out. This is the chain I run every week to scan, order, shrink and clean a document before it goes to anyone else.",
     "kind": "story",
@@ -19421,4 +19253,4 @@ const articleDrafts:Article[]=
     ]
 }
 ];
-export const articles:Article[]=articleDrafts.filter(article=>!article.pruned).map(reviseArticle);
+export const articles:Article[]=articleDrafts.map(reviseArticle);
