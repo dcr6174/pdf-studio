@@ -5,6 +5,7 @@ import {SiteFrame} from '@/components/site-frame';
 import {ClassroomWorkspace} from '@/components/classroom-workspace';
 import {pageMeta} from '@/lib/page-meta';
 import {classroomSheets} from '@/lib/classroom-sheet-info';
+import {isLiveUtilityPath} from '@/lib/utility-link-policy';
 
 type ClassroomTool=(typeof classroomSheets)[number];
 type GuideProps={params:Promise<{slug:string}>};
@@ -21,7 +22,7 @@ export function ClassroomPage({tool}:{tool:ClassroomTool}){
     <ClassroomWorkspace kind={tool.kind}/>
     <nav className="omr-card omr-guides" aria-labelledby="classroom-guides">
       <h2 id="classroom-guides">Worked examples</h2>
-      {tool.guides.map(g=><Link key={g.slug} href={base(tool)+'/guides/'+g.slug}>{g.title}</Link>)}
+      {tool.guides.filter(g=>isLiveUtilityPath(base(tool)+'/guides/'+g.slug)).map(g=><Link key={g.slug} href={base(tool)+'/guides/'+g.slug}>{g.title}</Link>)}
     </nav>
   </main></SiteFrame>;
 }
