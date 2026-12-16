@@ -47,14 +47,17 @@ export function PdfImportOptions({browse,onPDF,onFile,disabled=false,compact=fal
   }
   useEffect(()=>stop,[]);
   useEffect(()=>{
-    // The cloud SDKs (Google Picker and Dropbox Chooser, about 200 KB) are only
-    // needed once someone reaches for a cloud source, so warm them after the page
-    // has settled instead of on the critical path. Reaching for the buttons warms
-    // them earlier, and the click path is unchanged.
-    const warm=()=>{preloadDropbox();preloadGooglePicker();};
+    // The Dropbox Chooser has to be ready before the first click. Its pop-up only
+    // opens inside the click itself, so a click that lands before dropins.js has
+    // loaded drops to the device file picker instead. Load it as soon as the
+    // picker mounts rather than waiting for a hover or an idle window.
+    preloadDropbox();
+    // The Google Picker is heavier and only needed once someone reaches for Drive,
+    // so it still waits for the page to settle; hovering the button warms it sooner.
+    const warmDrive=()=>preloadGooglePicker();
     const idleWindow=window as Window&{requestIdleCallback?:(callback:()=>void,options?:{timeout:number})=>number;cancelIdleCallback?:(handle:number)=>void};
-    const handle=idleWindow.requestIdleCallback?idleWindow.requestIdleCallback(warm,{timeout:2500}):undefined;
-    const timer=handle===undefined?window.setTimeout(warm,2500):undefined;
+    const handle=idleWindow.requestIdleCallback?idleWindow.requestIdleCallback(warmDrive,{timeout:2500}):undefined;
+    const timer=handle===undefined?window.setTimeout(warmDrive,2500):undefined;
     return()=>{
       mounted.current=false;
       if(handle!==undefined)idleWindow.cancelIdleCallback?.(handle);
