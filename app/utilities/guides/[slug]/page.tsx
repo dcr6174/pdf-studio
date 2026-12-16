@@ -9,6 +9,7 @@ import {utilityWorkedGuides} from '@/lib/utility-worked-guides';
 import {getFileTool} from '@/lib/file-tools';
 import {getEverydayTool} from '@/lib/everyday-tools';
 import {isRetiredToolPath} from '@/lib/retired-tool-paths';
+import {isLiveUtilityPath} from '@/lib/utility-link-policy';
 import {catalogueCutEnabled,retiredRedirects} from '@/lib/retired-cut';
 import {pageMeta} from '@/lib/page-meta';
 import {notFound} from 'next/navigation';
@@ -25,7 +26,7 @@ export default async function EverydayGuide({params}:{params:Promise<{slug:strin
  const g=getGuide((await params).slug),tool=g&&(getEverydayTool(g.tool)??getFileTool(g.tool)??[...colorWorkshopTools,...imageProofTools].find(t=>t.slug===g.tool));
  if(!g||!tool)notFound();
  const setupTitle='setupTitle' in g&&typeof g.setupTitle==='string'?g.setupTitle:null;
- const related=utilityWorkedGuides.find(next=>next.tool===g.tool&&next.slug!==g.slug);
+ const related=utilityWorkedGuides.find(next=>next.tool===g.tool&&next.slug!==g.slug&&isLiveUtilityPath(base+next.slug));
  // A retired check that still has a reader: keep the worked example and point it at the page that now runs it.
  const retiredTarget=catalogueCutEnabled?retiredRedirects['/utilities/'+tool.slug]:undefined;
  const survivorSlug=retiredTarget?.split('/').pop();
@@ -37,7 +38,7 @@ export default async function EverydayGuide({params}:{params:Promise<{slug:strin
   <header className="lesson-head"><StudioGlyph id={tool.slug} category="utilities" size={46}/>
   <p className="design-guide-kicker">Worked example</p><h1>{g.title}</h1>
   <p>{tool.description}</p>
-  {retiredTarget?<Link className="lesson-start" href={retiredTarget}>This check now runs inside {survivorLabel}. Open it <ArrowRight aria-hidden="true" size={17}/></Link>:isRetiredToolPath('/utilities/'+tool.slug)?<p className="lesson-start">This tool has been retired.</p>:<Link className="lesson-start" href={'/utilities/'+tool.slug}>Open {tool.title} <ArrowRight aria-hidden="true" size={17}/></Link>}</header>
+  {retiredTarget?<Link className="lesson-start" href={retiredTarget}>This check now runs inside {survivorLabel}. Open it <ArrowRight aria-hidden="true" size={17}/></Link>:!isLiveUtilityPath('/utilities/'+tool.slug)?<p className="lesson-start">This tool has been retired.</p>:<Link className="lesson-start" href={'/utilities/'+tool.slug}>Open {tool.title} <ArrowRight aria-hidden="true" size={17}/></Link>}</header>
   <section className="lesson-body">
   <h2>{setupTitle??('input2' in g?'Save the first CSV file':('minimum' in g||'offset' in g)?'Save this sample as an SRT file':'sampleAsset' in g?'Get the sample file':'Enter these values')}</h2>{setupTitle?<p>{g.input}</p>:<GuideSample label="Sample input" text={g.input}/>}
   {'sampleAsset' in g&&typeof g.sampleAsset==='string'&&<p><a className="design-guide-link" href={g.sampleAsset} download>{'sampleLabel' in g&&typeof g.sampleLabel==='string'?g.sampleLabel:'Download sample'}</a></p>}
