@@ -5,7 +5,7 @@ import { exportFilename } from '@/lib/export-filename';
 export type Labels = typeof import('@/locales/en/tools.json').shared;
 export type Patch = { index: number; value: string };
 export type Stamp = { x: number; y: number; w: number; h: number; image: string };
-export type Product = Output & { transcript?: string };
+export type Product = Output & { transcript?: string; note?: string };
 
 export function optionsFor(id: ToolKey): Options {
   return {

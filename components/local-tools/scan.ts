@@ -2,6 +2,7 @@ import { PDFDocument, degrees, StandardFonts } from 'pdf-lib';
 import fontkit from '@pdf-lib/fontkit';
 import { recognizePages } from '@/lib/ocr-document';
 import { exportFilename } from '@/lib/export-filename';
+import { localizedOcrOutcome } from '@/lib/ocr-outcome';
 import type { Loaded } from '@/lib/pdf-client';
 import type { Labels, Product } from './operations';
 
@@ -39,6 +40,7 @@ export async function scan(
     indic = await pdf.embedFont(await res.arrayBuffer(), { subset: true });
   }
   const transcript: string[] = [];
+  const existing: number[] = [];
   // Release raster data between pages instead of keeping an entire scan in memory.
   for (const [i, index] of indices.entries()) {
     signal.throwIfAborted();
@@ -48,6 +50,7 @@ export async function scan(
       scale: 2,
       skipText: true,
       signal,
+      onSkip: (index) => existing.push(index),
     }).catch(() => {
       throw Error(t.scanError);
     });
@@ -84,7 +87,21 @@ export async function scan(
     }
     progress(Math.round((95 * (i + 1)) / indices.length));
   }
-  if (!transcript.length) throw Error(t.missing);
+  const outcome = localizedOcrOutcome({
+    added: transcript.length ? 1 : 0,
+    existing: existing.length,
+    empty: indices.length - existing.length,
+  });
+  if (outcome === 'empty') throw Error(t.missing);
+  if (outcome === 'existing')
+    // Nothing to recognise: the pages already carry selectable text. The English
+    // studio hands back the original in this case, so do the same instead of
+    // failing with "no readable text" on a document that plainly has some.
+    return {
+      name: file.name,
+      blob: new Blob([file.bytes.slice().buffer as ArrayBuffer], { type: 'application/pdf' }),
+      note: t.already,
+    };
   const bytes = await pdf.save();
   return {
     name: exportFilename('ocr', file.name),

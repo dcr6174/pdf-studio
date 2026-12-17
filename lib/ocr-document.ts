@@ -5,7 +5,7 @@ import {wrapParagraph} from './text-paragraph';
 import {ocrWorkerOptions} from './ocr-worker-options';
 export type OCRRow={id:string;text:string;originalText:string;x:number;y:number;width:number;height:number;size:number;confidence:number;background:string;rects:{x:number;y:number;width:number;height:number}[]};
 export type OCRPage={index:number;width:number;height:number;image:string;rows:OCRRow[]};
-export type OCROptions={language:string;scale:number;skipText:boolean;signal?:AbortSignal;progress?:(message:string)=>void};
+export type OCROptions={language:string;scale:number;skipText:boolean;signal?:AbortSignal;progress?:(message:string)=>void;onSkip?:(index:number)=>void};
 export async function recognizePages(bytes:Uint8Array,indices:number[],options:OCROptions):Promise<OCRPage[]>{
  const {createWorker}=await import('tesseract.js');let worker:Awaited<ReturnType<typeof createWorker>>|undefined;
  let current=0;const results:OCRPage[]=[];const source=await renderer(bytes);
@@ -28,7 +28,7 @@ export async function recognizePages(bytes:Uint8Array,indices:number[],options:O
   });
   try{worker=await Promise.race([starting,interrupted]);}
   catch(error){void starting.then(w=>w.terminate()).catch(()=>{});throw error;}
-  for(const index of indices){options.signal?.throwIfAborted();current=index;const page=await source.getPage(index+1);if(options.skipText){const text=await page.getTextContent();if(text.items.some(t=>'str' in t&&t.str.trim())){options.progress?.(`Skipped page ${index+1}: existing text`);continue;}}
+  for(const index of indices){options.signal?.throwIfAborted();current=index;const page=await source.getPage(index+1);if(options.skipText){const text=await page.getTextContent();if(text.items.some(t=>'str' in t&&t.str.trim())){options.progress?.(`Skipped page ${index+1}: existing text`);options.onSkip?.(index);continue;}}
    const viewport=page.getViewport({scale:1}),scale=Math.min(options.scale,Math.sqrt(16000000/(viewport.width*viewport.height))),canvas=await render(bytes,index,scale,undefined,0,options.signal);
    try{const {data}=await Promise.race([worker.recognize(canvas,{}, {blocks:true}),interrupted]);options.signal?.throwIfAborted();const rows:OCRRow[]=[];
     for(const block of data.blocks??[])for(const paragraph of block.paragraphs)for(const line of paragraph.lines){if(!line.text.trim())continue;const b=line.bbox,h=(b.y1-b.y0)/scale;

@@ -44,7 +44,7 @@ function Save({ result, t }: { result: Product; t: Labels }) {
       <p>
         {result.name} · {size(result.blob.size)}
       </p>
-      <p>{result.target && !result.target.met ? t.target : result.keptOriginal ? t.same : t.check}</p>
+      <p>{result.note ?? (result.target && !result.target.met ? t.target : result.keptOriginal ? t.same : t.check)}</p>
       <a className="lt-primary" ref={link} download={result.name}>
         <Download size={18} />
         {t.download}
