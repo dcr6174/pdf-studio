@@ -16,7 +16,7 @@ export function optionsFor(id: ToolKey): Options {
     subject: '',
     password: '',
     passwordConfirm: '',
-    quality: id === 'jpg' ? '2' : 'balanced',
+    quality: id === 'jpg' ? '2' : id === 'compress' ? 'images' : 'balanced',
     angle: '90',
     margin: '20',
     start: '1',
