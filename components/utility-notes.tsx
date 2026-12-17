@@ -76,13 +76,13 @@ function CardGroup({items}:{items:Card[]}){
 }
 
 /** Navigation appears as real links before optional help; the action panel stays separate. */
-export async function UtilityNotes({tool}:{tool:UtilityRow}){
+export async function UtilityNotes({tool,navigationOnly=false}:{tool:UtilityRow;navigationOnly?:boolean}){
  const related=pickRelated(tool);
  let output='';
  // These action panels have their own instructions or quick samples; the generic
  // "Try sample" directions do not apply to them.
  const hasOwnExampleUi=['doorway-fit-planner','lost-pet-flyer','split-pdf-by-size-limit','pet-sitter-handoff-sheet','chronological-photo-copies','contact-duplicate-review','screen-uniformity-check','browser-support-report','calendar-busy-time-snapshot','moving-box-finder','recording-timestamp-notebook','whatsapp-text-export-reader','invoice-payment-mapper','screenshot-redactor','freezer-label-maker','pdf-table-region-review','return-warranty-desk','timed-caption-editor','application-upload-check','rental-condition-photo-report','roommate-utility-split','pantry-use-first-list','dice-roller','countdown-timer','age-calculator','webcam-test','dtmf-tone-generator'].includes(tool.slug);
- if(!hasOwnExampleUi&&'label' in tool)try{output=String(await runEverydayTool(tool.slug,tool.sample)).trim();}catch{/* No example to show. */}
+ if(!navigationOnly&&!hasOwnExampleUi&&'label' in tool)try{output=String(await runEverydayTool(tool.slug,tool.sample)).trim();}catch{/* No example to show. */}
  const pdf=tool.slug==='invoice-payment-mapper'?[
   {href:'/business/invoice',title:'Create a new invoice',description:'Fill in customer and item details and make a separate invoice PDF.'},
  ]:tool.slug==='screenshot-redactor'?[
@@ -101,7 +101,7 @@ export async function UtilityNotes({tool}:{tool:UtilityRow}){
    <header><div><p className="everyday-kicker">Keep working</p><h2 id="utility-related-heading">Related tools</h2></div><Link className="utility-browse" href="/utilities">Browse all utilities <ArrowUpRight size={16} aria-hidden="true"/></Link></header>
    <CardGroup items={related.map(card)}/>
   </nav>}
-  {pdf.length>0&&<nav className="utility-related-panel" aria-labelledby="utility-pdf-heading">
+  {!navigationOnly&&pdf.length>0&&<nav className="utility-related-panel" aria-labelledby="utility-pdf-heading">
    <header><div><p className="everyday-kicker">PDF and Office</p><h2 id="utility-pdf-heading">Related PDF workflows</h2></div></header>
    <CardGroup items={pdf}/>
   </nav>}

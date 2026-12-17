@@ -27,3 +27,31 @@ node checks/verify-image-size.mjs
 After deployment, check the published XML counts and sample JSON, unit, Office and guide links with redirects disabled. Confirm the exact 301 Location, then request it directly and check for HTTP 200 and the clean canonical. In a browser, run an example and check the selected task after refreshing or going back. Check a retained page and a made-up slug as negative controls.
 
 For a wrong destination, correct the explicit owner and ship the same checks. For a broken release, revert the release commit through a PR and redeploy the previous maps, Worker and sitemap together. Browsers and search engines may retain cached permanent redirects. Keep the destinations functional during recovery.
+
+## Fragment and navigation regression checks
+
+Run these from the repository root after the production build. The build checks rendered .bin files against the sitemap. Keep the two 511 JSON fixtures fixed to the original PR so later catalogue changes cannot silently redefine expected destinations.
+
+```sh
+node --test checks/migration-audit.test.mjs
+node checks/verify-utility-discovery.mjs
+node checks/verify-utility-search.mjs
+node checks/verify-utility-production.mjs --local
+```
+
+For browser coverage, install Playwright and Chromium in a separate test directory or use an existing installation. Set PLAYWRIGHT_PACKAGE to the absolute path of the playwright package and CHROMIUM_PATH to the browser executable if they are outside the default locations.
+
+```sh
+node checks/verify-utility-navigation.mjs --sweep
+```
+
+The browser runs against the local Worker. It writes browser.json for individual scenarios and sweep.json for the full fragment traversal. Omit --sweep for the scenarios alone.
+
+Run the following read-only production checks after deployment. The sample exercises 13 sources with query and HEAD variants. The second command checks all historical sources with GET. Omit --get-only for all variants.
+
+```sh
+node checks/verify-utility-production.mjs --sample
+node checks/verify-utility-production.mjs --get-only
+```
+
+Inspect production-sample.json and get-production.json for individual responses. Exit code 1 indicates a failed assertion and 2 indicates an incomplete run. HTTP checks inspect the Location header and clean destination HTML. Only the browser checks verify hydrated selection and interactions. Keep generated reports out of commits.

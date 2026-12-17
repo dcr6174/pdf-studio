@@ -8,11 +8,11 @@ export function utilityRedirect(request: Request): Response | undefined {
   const url = new URL(request.url);
   if (!url.pathname.startsWith('/utilities/')) return;
   const path = url.pathname.replace(/\/+$/, '');
-  const destination = exampleDestination(path) ?? utilityHref(path);
+  const destination = path === '/utilities/pdf-inspector' ? '/tools/pdf-inspector' : exampleDestination(path) ?? utilityHref(path);
   if (destination === path) return;
   const [page, fragment] = destination.split('#');
   url.pathname = page;
-  url.hash = fragment;
+  url.hash = fragment ?? '';
   if (['pdf-studio.in', 'www.pdf-studio.in'].includes(url.hostname) || url.hostname.endsWith('.workers.dev')) {
     url.protocol = 'https:';
     url.host = 'pdf-studio.in';
