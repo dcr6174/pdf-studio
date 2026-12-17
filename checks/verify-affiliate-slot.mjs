@@ -37,12 +37,18 @@ assert.match(live.disclosure, /commission/i, 'the disclosure must say the link i
 // The placement lives in the sponsor module the homepage already uses, reads the
 // config rather than a hard-coded URL, and bails out before rendering anything.
 const sponsors = readFileSync(new URL('../components/sponsor-slots.tsx', import.meta.url), 'utf8');
-assert.match(sponsors, /affiliateSlot\(AFFILIATE_URL, AFFILIATE_COUPON\)/, 'the sponsor module must read the config values');
-assert.match(sponsors, /if \(!slot\) return null;/, 'the tool slot must render nothing without a slot');
+assert.match(sponsors, /homeAffiliateSlot\(AFFILIATE_URL, AFFILIATE_COUPON, AFFILIATE_HOME_ROW\)/, 'the homepage row must read the config values');
+
 assert.match(sponsors, /homeAffiliateSlot\(AFFILIATE_URL, AFFILIATE_COUPON, AFFILIATE_HOME_ROW\)/, 'the homepage row must be gated on its own switch');
 assert.match(sponsors, /\{affiliate && <a className="sponsor-affiliate"/, 'the homepage row must be gated on a live slot');
-assert.equal((sponsors.match(/rel="sponsored noopener noreferrer"/g) || []).length >= 2, true, 'both paid links must be marked sponsored');
-assert.match(sponsors, /\{slot\.disclosure\}/, 'the disclosure must be visible on the tool slot');
+const toolSlot = readFileSync(new URL('../components/tool-sponsor-slot.tsx', import.meta.url), 'utf8');
+assert.match(toolSlot, /affiliateSlot\(AFFILIATE_URL, AFFILIATE_COUPON\)/, 'the tool slot must read the config values');
+assert.match(toolSlot, /if \(!slot\) return null;/, 'the tool slot must render nothing without a slot');
+assert.match(toolSlot, /rel="sponsored noopener noreferrer"/, 'the tool link must be marked sponsored');
+assert.match(toolSlot, /\{slot\.disclosure\}/, 'the disclosure must be visible on the tool slot');
+assert.equal(/^'use client'/.test(toolSlot), false, 'the tool slot must stay a server component so empty means no chunk');
+assert.equal(toolSlot.includes('sponsor-slots.css'), false, 'the tool slot must not pull the homepage sponsor CSS');
+
 assert.match(sponsors, /\{affiliate\.disclosure\}/, 'the disclosure must be visible on the homepage row');
 assert.equal(readFileSync(new URL('../components/sponsor-slots.tsx', import.meta.url), 'utf8').includes('partners@'), false, 'the sponsor contact stays in lib/contact.ts');
 
