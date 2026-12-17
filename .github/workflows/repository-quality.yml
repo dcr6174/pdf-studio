@@ -132,6 +132,9 @@ jobs:
 
 
 
+      - name: Localized tool pages match the engine
+        if: ${{ !cancelled() && steps.install.outcome == 'success' }}
+        run: node --experimental-strip-types checks/verify-localized-tools.mjs
       - name: Tool-check pages reach the sitemap
         if: ${{ !cancelled() && steps.install.outcome == 'success' }}
         run: node --experimental-strip-types checks/verify-tool-check-routes.mjs

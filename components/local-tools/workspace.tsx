@@ -432,9 +432,9 @@ export function Workspace({
               {id === 'compress' && (
                 <>
                   {select('quality', t.quality, [
-                    ['balanced', t.balanced + ' (Balanced)'],
+                    ['images', t.balanced + ' (Balanced)'],
                     ['compact', t.keep + ' (Keep quality)'],
-                    ['small', t.small + ' (Smaller file)'],
+                    ['image-small', t.small + ' (Smaller file)'],
                   ])}
                   <label>
                     {t.limit}
