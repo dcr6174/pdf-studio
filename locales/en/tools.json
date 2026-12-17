@@ -59,6 +59,7 @@
     "protected": "Open this PDF with its password in Unlock PDF first.",
     "failed": "Couldn’t finish. Check the file and settings, then try again.",
     "missing": "No readable text found on this page.",
+    "already": "Your PDF already has text. Every page already contains selectable text, so nothing new was needed.",
     "editHint": "Select a line and edit it below.",
     "change": "New text",
     "editError": "That line couldn’t be saved. Try a shorter change using the same script.",
