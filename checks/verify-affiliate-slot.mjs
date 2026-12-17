@@ -3,7 +3,7 @@
 // a half-configured slot cannot ship.
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
-import {affiliateSlot} from '../lib/affiliate.ts';
+import {affiliateSlot, homeAffiliateSlot} from '../lib/affiliate.ts';
 
 // Read the shipped config as text: advertising.ts imports the image-tool list,
 // which Node cannot resolve without the bundler.
@@ -21,6 +21,12 @@ assert.deepEqual(AFFILIATE_TOOL_SLUGS, ['merge-pdf', 'compress-pdf', 'add-text-a
 assert.equal(affiliateSlot('', ''), null, 'an empty URL must produce no slot');
 assert.equal(affiliateSlot('   ', 'SAVE20'), null, 'a whitespace-only URL must produce no slot');
 
+// The homepage row is a separate switch: a live URL must not put a second paid
+// row next to the sold SpeakFlew placement until that switch is turned on.
+assert.equal(homeAffiliateSlot('https://example.invalid/tracking', 'SAVE20', false), null, 'the homepage row stays dark while its switch is off');
+assert.ok(homeAffiliateSlot('https://example.invalid/tracking', 'SAVE20', true), 'the homepage row appears when its switch is on');
+assert.match(config, /export const AFFILIATE_HOME_ROW = false;/, 'the homepage row ships switched off');
+
 // URL set: the link, the coupon and the disclosure are all present.
 const live = affiliateSlot(' https://example.invalid/tracking?ref=pdfstudio ', 'SAVE20');
 assert.ok(live, 'a set URL must produce a slot');
@@ -33,6 +39,7 @@ assert.match(live.disclosure, /commission/i, 'the disclosure must say the link i
 const sponsors = readFileSync(new URL('../components/sponsor-slots.tsx', import.meta.url), 'utf8');
 assert.match(sponsors, /affiliateSlot\(AFFILIATE_URL, AFFILIATE_COUPON\)/, 'the sponsor module must read the config values');
 assert.match(sponsors, /if \(!slot\) return null;/, 'the tool slot must render nothing without a slot');
+assert.match(sponsors, /homeAffiliateSlot\(AFFILIATE_URL, AFFILIATE_COUPON, AFFILIATE_HOME_ROW\)/, 'the homepage row must be gated on its own switch');
 assert.match(sponsors, /\{affiliate && <a className="sponsor-affiliate"/, 'the homepage row must be gated on a live slot');
 assert.equal((sponsors.match(/rel="sponsored noopener noreferrer"/g) || []).length >= 2, true, 'both paid links must be marked sponsored');
 assert.match(sponsors, /\{slot\.disclosure\}/, 'the disclosure must be visible on the tool slot');

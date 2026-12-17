@@ -2,15 +2,15 @@
 import {ArrowRight, ArrowUpRight, Megaphone} from 'lucide-react';
 import Image from './browser-image';
 import {partnersMailtoLink} from '@/lib/contact';
-import {AFFILIATE_COUPON, AFFILIATE_URL} from '@/lib/advertising';
-import {affiliateSlot} from '@/lib/affiliate';
+import {AFFILIATE_COUPON, AFFILIATE_HOME_ROW, AFFILIATE_URL} from '@/lib/advertising';
+import {affiliateSlot, homeAffiliateSlot} from '@/lib/affiliate';
 import './sponsor-slots.css';
 
 /** The in-page promotion stays in the document flow and has no dismiss action. */
 export function HomePromotion() {
   // The paid affiliate placement joins this panel only once its tracking URL is
   // set, so the panel is unchanged while the config is empty.
-  const affiliate = affiliateSlot(AFFILIATE_URL, AFFILIATE_COUPON);
+  const affiliate = homeAffiliateSlot(AFFILIATE_URL, AFFILIATE_COUPON, AFFILIATE_HOME_ROW);
   return <aside className="home-promotion" aria-label="Homepage sponsorship">
     <a className="speakflew-feature" data-sponsor-slot="2" href="https://speakflew.com/" target="_blank" rel="sponsored noopener noreferrer">
       <Image src="/brand/speakflew-mark-v1.svg" width={62} height={62} alt="" aria-hidden="true"/>

@@ -28,3 +28,13 @@ export function affiliateSlot(url: string, coupon: string): AffiliateSlot | null
     disclosure: AFFILIATE_DISCLOSURE,
   };
 }
+
+/**
+ * The homepage panel already carries a sold sponsor. Its affiliate row stays off
+ * until someone decides the two can sit together, and that decision is one config
+ * line (AFFILIATE_HOME_ROW) rather than a code change.
+ */
+export function homeAffiliateSlot(url: string, coupon: string, enabled: boolean): AffiliateSlot | null {
+  if (!enabled) return null;
+  return affiliateSlot(url, coupon);
+}
