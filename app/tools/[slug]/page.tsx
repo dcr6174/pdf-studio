@@ -22,7 +22,7 @@ import {NEW_TOOL_IDS} from '@/lib/new-tools/ids';
 import {toolGuidance} from '@/lib/tool-guidance';
 import {newToolGenericFaq} from '@/lib/page-faq';
 import {ToolInstructions,toolContent} from '@/components/tool-instructions';
-import {ToolSponsorSlot} from '@/components/sponsor-slots';
+import {ToolSponsorSlot} from '@/components/tool-sponsor-slot';
 import {AFFILIATE_TOOL_SLUGS} from '@/lib/advertising';
 
 /** Size-target landing pages open the compressor with its limit already set; the engine then tries stronger settings until the file fits. */
