@@ -68,3 +68,7 @@
  .sponsor-invite>svg {width:23px;height:25px;padding:4px}
  .sponsor-invite b {padding:0 5px}
 }
+.sponsor-affiliate {flex-wrap:wrap;gap:2px 10px;padding:12px 16px;border:1px solid var(--desk-line,#e4e4e7);border-radius:14px;background:var(--desk-surface,#fff)}
+.sponsor-affiliate strong {font-size:1rem;letter-spacing:-.02em}
+.sponsor-affiliate span {text-decoration:underline}
+.sponsor-affiliate small {flex-basis:100%;color:var(--desk-muted,#52525b);font-size:.75rem}

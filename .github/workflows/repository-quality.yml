@@ -138,6 +138,9 @@ jobs:
       - name: English and localized OCR agree
         if: ${{ !cancelled() && steps.install.outcome == 'success' }}
         run: node --experimental-strip-types checks/verify-ocr-parity.mjs
+      - name: Sponsor slot stays dark until it is configured
+        if: ${{ !cancelled() && steps.install.outcome == 'success' }}
+        run: node --experimental-strip-types checks/verify-affiliate-slot.mjs
       - name: Tool-check pages reach the sitemap
         if: ${{ !cancelled() && steps.install.outcome == 'success' }}
         run: node --experimental-strip-types checks/verify-tool-check-routes.mjs
