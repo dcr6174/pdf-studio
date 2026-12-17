@@ -28,18 +28,22 @@ assert.equal(live.href, 'https://example.invalid/tracking?ref=pdfstudio', 'the t
 assert.equal(live.coupon, 'SAVE20', 'the coupon must reach the slot');
 assert.match(live.disclosure, /commission/i, 'the disclosure must say the link is paid');
 
-// The shipped config is what decides the live site, so the component has to read
-// it rather than take a hard-coded URL, and the empty case has to bail out early.
-const component = readFileSync(new URL('../components/sponsor-link.tsx', import.meta.url), 'utf8');
-assert.match(component, /affiliateSlot\(AFFILIATE_URL, AFFILIATE_COUPON\)/, 'the component must read the config values');
-assert.match(component, /if \(!slot\) return null;/, 'the component must render nothing without a slot');
-assert.match(component, /rel="sponsored noopener noreferrer"/, 'the paid link must be marked sponsored');
-assert.match(component, /\{slot\.disclosure\}/, 'the disclosure must be visible in the slot');
+// The placement lives in the sponsor module the homepage already uses, reads the
+// config rather than a hard-coded URL, and bails out before rendering anything.
+const sponsors = readFileSync(new URL('../components/sponsor-slots.tsx', import.meta.url), 'utf8');
+assert.match(sponsors, /affiliateSlot\(AFFILIATE_URL, AFFILIATE_COUPON\)/, 'the sponsor module must read the config values');
+assert.match(sponsors, /if \(!slot\) return null;/, 'the tool slot must render nothing without a slot');
+assert.match(sponsors, /\{affiliate && <a className="sponsor-affiliate"/, 'the homepage row must be gated on a live slot');
+assert.equal((sponsors.match(/rel="sponsored noopener noreferrer"/g) || []).length >= 2, true, 'both paid links must be marked sponsored');
+assert.match(sponsors, /\{slot\.disclosure\}/, 'the disclosure must be visible on the tool slot');
+assert.match(sponsors, /\{affiliate\.disclosure\}/, 'the disclosure must be visible on the homepage row');
+assert.equal(readFileSync(new URL('../components/sponsor-slots.tsx', import.meta.url), 'utf8').includes('partners@'), false, 'the sponsor contact stays in lib/contact.ts');
 
 // Every approved placement, and no other tool page.
 const toolPage = readFileSync(new URL('../app/tools/[slug]/page.tsx', import.meta.url), 'utf8');
-assert.match(toolPage, /AFFILIATE_TOOL_SLUGS\.includes\(t\.slug\)&&<SponsorLink\/>/, 'tool pages must gate the slot on the approved slugs');
+assert.match(toolPage, /AFFILIATE_TOOL_SLUGS\.includes\(t\.slug\)&&<ToolSponsorSlot\/>/, 'tool pages must gate the slot on the approved slugs');
 const home = readFileSync(new URL('../components/home-explorer.tsx', import.meta.url), 'utf8');
-assert.match(home, /<SponsorLink\/>/, 'the homepage must carry the slot');
+assert.match(home, /<HomePromotion\/>/, 'the homepage must keep rendering the existing sponsor panel');
+assert.equal(/<ToolSponsorSlot\/>/.test(home), false, 'the homepage uses the panel row, not a second slot');
 
 console.log('PASS: the sponsor slot renders nothing without a tracking URL, renders the sponsored link with its coupon and disclosure once one is set, and is placed on ' + AFFILIATE_TOOL_SLUGS.join(', ') + ' plus the homepage (config now: ' + (AFFILIATE_URL ? 'set' : 'empty') + ', coupon ' + (AFFILIATE_COUPON ? 'set' : 'empty') + ').');

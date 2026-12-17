@@ -22,7 +22,7 @@ import {NEW_TOOL_IDS} from '@/lib/new-tools/ids';
 import {toolGuidance} from '@/lib/tool-guidance';
 import {newToolGenericFaq} from '@/lib/page-faq';
 import {ToolInstructions,toolContent} from '@/components/tool-instructions';
-import {SponsorLink} from '@/components/sponsor-link';
+import {ToolSponsorSlot} from '@/components/sponsor-slots';
 import {AFFILIATE_TOOL_SLUGS} from '@/lib/advertising';
 
 /** Size-target landing pages open the compressor with its limit already set; the engine then tries stronger settings until the file fits. */
@@ -53,7 +53,7 @@ export default async function ToolPage({params}:{params:Promise<{slug:string}>})
   {localized&&<ToolLanguages id={localized}/>}
   <script type="application/ld+json" dangerouslySetInnerHTML={{__html:JSON.stringify(schema).replace(/</g,'\\u003c')}}/>
   {standalone?<PdfToolPage id={t.id}/>:t.id==='pdf-to-handwriting'?<div className="creative-shell"><SiteHeader/><HandwritingStudio mode="pdf-to-handwriting"/><ToolInstructions t={t}/></div>:['cut-collect','fold-lab','attachment-map'].includes(t.id)?<><CreativePdfWorkspace mode={t.id as 'cut-collect'|'fold-lab'|'attachment-map'}/><ToolInstructions t={t}/></>:t.id==='sketch-pdf'?<div className="creative-shell"><SiteHeader/><LabVisualStudio mode="sketch-pdf" mainTool/><ToolInstructions t={t}/></div>:t.id==='ocr'?<><SiteHeader/><OCRStudio/><ToolInstructions t={t}/><SiteFooter tool="Searchable PDF"/></>:<Studio initialTool={t.id} initialHeading={t.title} initialActionLabel={t.slug==='delete-pdf-pages'?'Delete pages & download':undefined} initialPageAction={t.slug==='delete-pdf-pages'?'delete':undefined} initialOptions={compressTargets[t.slug]?{compressTarget:compressTargets[t.slug]}:undefined} guide={<ToolInstructions t={t}/>}/>}
-  {AFFILIATE_TOOL_SLUGS.includes(t.slug)&&<SponsorLink/>}
+  {AFFILIATE_TOOL_SLUGS.includes(t.slug)&&<ToolSponsorSlot/>}
   {t.id==='xlsx'&&<aside className="tool-instructions" aria-label="Review PDF tables"><h2>Need to check your columns first?</h2><p><Link href="/utilities/pdf-table-region-review">Open PDF Table Review by Region</Link> to choose the exact table area, review the rows, and export a spreadsheet with numbers you can total.</p></aside>}
   {['pdf-to-handwriting','edit','watermark','sketch-pdf','cut-collect','fold-lab','attachment-map'].includes(t.id)&&<SiteFooter tool={t.title}/>}
  </div>;
