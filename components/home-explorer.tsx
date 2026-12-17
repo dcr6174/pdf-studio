@@ -18,6 +18,7 @@ import {HomePdfIntake} from './home-pdf-intake';
 import {HomeSpotlight} from './home-spotlight';
 import {HomeCategories} from './home-categories';
 import {HomePromotion} from './sponsor-slots';
+import {SponsorLink} from './sponsor-link';
 import {DocumentConverters} from './home-collections';
 import {getDocumentFormats} from './document-format';
 import './home-explorer.css';
@@ -152,6 +153,7 @@ export function HomeExplorer({onNavigate}: {onNavigate: (id: string) => void}) {
         <a className="contact-link" href={'mailto:' + CONTACT_EMAIL}><Mail size={20} aria-hidden="true"/>Contact me</a>
       </nav>
       <HomePromotion/>
+      <SponsorLink/>
       <HomeSpotlight follow={follow} explore={() => selectView('all')} welcome={view === 'featured' && !searching}/>
       <section className="desk-library" aria-labelledby="hx-popular-title" id="desk-results" data-catalog-size={homeTools.length}>
         <div className="desk-section-head">

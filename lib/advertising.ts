@@ -9,3 +9,10 @@ export function isAdvertisingPage(path:string){
  return !/^\/(?:analytics|api|privacy|terms|read|convert)(?:\/|$)/.test(path);
 }
 
+// Wondershare PDFelement affiliate placement. Both values stay empty until the
+// tracking URL and coupon code arrive; while the URL is empty the sponsor slot
+// renders nothing at all, so the pages that carry it are unchanged.
+export const AFFILIATE_URL = '';
+export const AFFILIATE_COUPON = '';
+/** Tool slugs that carry the sponsor slot. Placement is a config change, not a code change. */
+export const AFFILIATE_TOOL_SLUGS: string[] = ['merge-pdf', 'compress-pdf', 'add-text-and-images'];
