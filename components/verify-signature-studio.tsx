@@ -101,10 +101,6 @@ export function VerifySignatureStudio(){
     </div>
     {report.signatures.map((signature,index)=><TrustBlock key={`trust-${index}`} signature={signature}/>)}
     {report.signatures.length>0&&<section className="verify-secondary" aria-label="Signature details">{report.signatures.map((signature,index)=><SignerDetails key={`details-${index}`} signature={signature}/>)}</section>}
-    <section className="verify-limit" aria-label="What this check does not prove">
-     <h3>What this check does not prove</h3>
-     <p>The signature is checked against the certificate inside the file. This page does not confirm that the certificate was issued to the person or company named in it, because that needs a list of trusted certificate authorities that a web page cannot read. If you need that assurance, open the file in a desktop PDF reader that shows the certificate chain.</p>
-    </section>
    </section>}
    <section className="verify-how" aria-label="How it works">
     <h2>What gets checked</h2>
