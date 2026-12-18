@@ -9,7 +9,7 @@ import {verifyPdfSignatures,type SignatureReport,type Verdict} from '@/lib/pdf-s
 import '@/app/verify-signature.css';
 
 const INTEGRITY:Record<Verdict,{title:string;detail:string;tone:'good'|'warn'|'bad'|'plain'}> = {
- valid:{title:'This file matches its signature',detail:'Every byte of the PDF is covered by the signature, and the bytes still match it. The file has not changed since it was signed.',tone:'good'},
+ valid:{title:'This file matches its signature',detail:'The signed ranges run from the start of the file to its end, and the bytes in them still match the digest that was signed. The file has not changed since it was signed.',tone:'good'},
  appended:{title:'The signed part is unchanged, but the file grew afterwards',detail:'What was signed still matches. Extra bytes were added to the file after signing, so read the whole document before you rely on it.',tone:'warn'},
  changed:{title:'This file was changed after it was signed',detail:'The bytes no longer match the signature. Treat the file as unsigned and ask the sender for a fresh copy.',tone:'bad'},
  invalid:{title:'The signature does not verify',detail:'A signature is present but it does not match the signer certificate. Treat the file as unsigned.',tone:'bad'},
@@ -76,7 +76,7 @@ export function VerifySignatureStudio(){
   <main className="verify-main">
    <header className="verify-intro">
     <h1>Check a signed PDF</h1>
-    <p>See whether a PDF was changed after it was signed, and who signed it. The file is read on your device and never uploaded.</p>
+    <p>See whether a PDF was changed after it was signed, and the name listed on its certificate. The file is read on your device and never uploaded.</p>
    </header>
    <input ref={input} type="file" accept=".pdf,application/pdf" hidden aria-label="Choose a PDF to check" onChange={(event)=>{void open(event.target.files?.[0]);event.target.value='';}}/>
    {!name&&<div className="verify-drop">
@@ -112,7 +112,7 @@ export function VerifySignatureStudio(){
      <li>The signature covers the whole file, not just part of it.</li>
      <li>The file still hashes to the digest that was signed.</li>
      <li>The signature verifies against the signer certificate.</li>
-     <li>You see who signed it, when, and whether that certificate has expired.</li>
+     <li>You see the name listed on the certificate, when it was signed, and whether the certificate has expired.</li>
     </ol>
    </section>
   </main>

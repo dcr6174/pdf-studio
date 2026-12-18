@@ -271,7 +271,7 @@ const curatedTools = [
     "id": "verify-signature",
     "title": "Verify a signed PDF",
     "heading": "Check whether a signed PDF was changed",
-    "intro": "Open a signed PDF and see whether it still matches its signature, who signed it and when.",
+    "intro": "Open a signed PDF and see whether it still matches its signature, and the name listed on its certificate.",
     "detail": "The signature, the certificate and the bytes it covers are read in your browser. This proves the file has not changed since it was signed; it does not prove the certificate belongs to the person named in it, because that needs a trusted certificate authority list a web page cannot read."
 }
   ,{
