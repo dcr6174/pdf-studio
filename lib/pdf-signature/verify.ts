@@ -8,6 +8,8 @@ export type SignatureReport = {
   subFilter: string;
   coversWholeFile: boolean;
   bytesAfterSignature: number;
+  /** Bytes between the two signed ranges that are not the signature placeholder. */
+  uncoveredInside: number;
   digestAlgorithm: string;
   signatureValid: boolean;
   documentMatches: boolean | null;
@@ -27,6 +29,9 @@ export type PdfSignatureReport = {
   note: string;
 };
 
+/** Formats this checker reads: both carry a CMS SignedData block over the byte range. */
+const SUPPORTED_SUBFILTERS = new Set(['adbe.pkcs7.detached', 'ETSI.CAdES.detached', 'adbe.pkcs7.sha1', '']);
+
 const TEXT = new TextEncoder();
 const LOWER = {slashByteRange: TEXT.encode('/ByteRange'), slashContents: TEXT.encode('/Contents'), slashTypeSig: TEXT.encode('/Type/Sig'), slashTypeSigSpaced: TEXT.encode('/Type /Sig'), slashSubFilter: TEXT.encode('/SubFilter'), slashT: TEXT.encode('/T')};
 
@@ -38,10 +43,15 @@ function indexOfBytes(haystack: Uint8Array, needle: Uint8Array, from = 0) {
   return -1;
 }
 
+const MAX_ARRAY_SCAN = 512;
+const MAX_CONTENTS_HEX = 2 * 1024 * 1024;
+const MAX_SIGNATURES = 20;
+
 function readArray(bytes: Uint8Array, at: number) {
   let p = at;
-  while (p < bytes.length && bytes[p] !== 0x5b) p++; // '['
-  if (p >= bytes.length) return null;
+  const limit = Math.min(bytes.length, at + MAX_ARRAY_SCAN);
+  while (p < limit && bytes[p] !== 0x5b) p++; // '['
+  if (p >= limit) return null;
   const numbers: number[] = [];
   let current = '';
   for (p++; p < bytes.length; p++) {
@@ -64,19 +74,22 @@ function readArray(bytes: Uint8Array, at: number) {
 
 function readHexContents(bytes: Uint8Array, at: number) {
   let p = at;
-  while (p < bytes.length && bytes[p] !== 0x3c) p++; // '<'
-  if (p >= bytes.length) return null;
+  const limit = Math.min(bytes.length, at + 64);
+  while (p < limit && bytes[p] !== 0x3c) p++; // '<'
+  if (p >= limit) return null;
   const start = p + 1;
   let end = start;
-  while (end < bytes.length && bytes[end] !== 0x3e) end++;
-  if (end >= bytes.length) return null;
+  const hexLimit = Math.min(bytes.length, start + MAX_CONTENTS_HEX);
+  while (end < hexLimit && bytes[end] !== 0x3e) end++;
+  if (end >= hexLimit) return null;
   const hex = new TextDecoder('latin1').decode(bytes.subarray(start, end)).replace(/\s+/g, '');
   if (!/^[0-9a-fA-F]*$/.test(hex) || hex.length < 64) return null;
   const trimmed = hex.replace(/(00)+$/, '');
   const clean = trimmed.length % 2 ? trimmed.slice(0, -1) : trimmed;
   const out = new Uint8Array(clean.length / 2);
+  const span = {start: p, end: end + 1};
   for (let i = 0; i < out.length; i++) out[i] = parseInt(clean.substr(i * 2, 2), 16);
-  return out;
+  return {bytes: out, span};
 }
 
 function nearest(bytes: Uint8Array, needle: Uint8Array, at: number, window = 8192) {
@@ -118,7 +131,7 @@ function readNameToken(bytes: Uint8Array, at: number, key: string) {
   return '';
 }
 
-type RawSignature = {byteRange: number[]; contents: Uint8Array; subFilter: string; fieldName: string};
+type RawSignature = {byteRange: number[]; contents: Uint8Array; contentsSpan: {start: number; end: number}; subFilter: string; fieldName: string};
 
 export function readSignatures(bytes: Uint8Array): RawSignature[] {
   const found: RawSignature[] = [];
@@ -135,8 +148,9 @@ export function readSignatures(bytes: Uint8Array): RawSignature[] {
     if (second + third > bytes.length || first > bytes.length) continue;
     const contentsAt = nearest(bytes, LOWER.slashContents, at);
     if (contentsAt < 0) continue;
-    const contents = readHexContents(bytes, contentsAt);
-    if (!contents || !contents.length) continue;
+    const read = readHexContents(bytes, contentsAt);
+    if (!read || !read.bytes.length) continue;
+    const contents = read.bytes;
     if (seen.has(contentsAt)) continue;
     seen.add(contentsAt);
     const typeAt = nearest(bytes, LOWER.slashTypeSig, at) >= 0 ? nearest(bytes, LOWER.slashTypeSig, at) : nearest(bytes, LOWER.slashTypeSigSpaced, at);
@@ -145,7 +159,8 @@ export function readSignatures(bytes: Uint8Array): RawSignature[] {
     const subFilter = subAt >= 0 ? readNameToken(bytes, subAt, '/SubFilter') : '';
     const nameAt = nearest(bytes, LOWER.slashT, at);
     const fieldName = nameAt >= 0 ? readNameToken(bytes, nameAt, '/T') : '';
-    found.push({byteRange: range, contents, subFilter, fieldName});
+    found.push({byteRange: range, contents, contentsSpan: read.span, subFilter, fieldName});
+    if (found.length >= MAX_SIGNATURES) break;
   }
   return found;
 }
@@ -174,14 +189,17 @@ export async function verifyPdfSignatures(bytes: Uint8Array, at = new Date()): P
   }
   const signatures: SignatureReport[] = [];
   for (const item of raw) {
-    const [, first, second, third] = item.byteRange;
+    const [, , second, third] = item.byteRange;
     const coversWholeFile = second + third === bytes.length;
     const bytesAfterSignature = Math.max(0, bytes.length - (second + third));
+    const hole = Math.max(0, second - item.contentsSpan.start);
+    const uncoveredInside = Math.max(0, hole - (item.contentsSpan.end - item.contentsSpan.start));
     const report: SignatureReport = {
       fieldName: item.fieldName || 'Signature',
       subFilter: item.subFilter || 'unknown',
       coversWholeFile,
       bytesAfterSignature,
+      uncoveredInside,
       digestAlgorithm: '',
       signatureValid: false,
       documentMatches: null,
@@ -195,6 +213,11 @@ export async function verifyPdfSignatures(bytes: Uint8Array, at = new Date()): P
       problems: [],
     };
     try {
+      if (item.subFilter && !SUPPORTED_SUBFILTERS.has(item.subFilter)) {
+        report.problems.push(`This signature uses the ${item.subFilter} format, which this checker does not read.`);
+        signatures.push(report);
+        continue;
+      }
       const cms = parseCms(item.contents);
       const signer: SignerInfo | undefined = cms.signers[0];
       if (!signer) {
@@ -222,6 +245,7 @@ export async function verifyPdfSignatures(bytes: Uint8Array, at = new Date()): P
       report.documentMatches = result.digestMatches;
       if (!result.ok) report.problems.push('The signature does not verify against the signer certificate.');
       if (result.digestMatches === false) report.problems.push('The document no longer matches the signed digest, so it was changed after signing.');
+      if (uncoveredInside > 0) report.problems.push(`${uncoveredInside} byte${uncoveredInside === 1 ? '' : 's'} inside the file are not covered by the signature.`);
       if (!coversWholeFile && bytesAfterSignature > 0) report.problems.push(`${bytesAfterSignature} byte${bytesAfterSignature === 1 ? '' : 's'} were added after the signed range.`);
       if (report.certificateState === 'expired') report.problems.push('The signing certificate has expired.');
       if (report.certificateState === 'not-yet') report.problems.push('The signing certificate was not valid yet at this date.');

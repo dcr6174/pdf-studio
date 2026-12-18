@@ -21,6 +21,7 @@ toolIcons["stamp-pdf"]=L_Stamp;
 toolIcons["add-logo-to-pdf"]=L_ImagePlus;
 toolIcons["highlight-text-in-pdf"]=L_Highlighter;
 toolIcons["flatten-form-fields"]=L_ShieldCheck;
+toolIcons["verify-signature"]=ShieldCheck;
 toolIcons["lock-form-fields"]=L_Lock;
 toolIcons["export-pdf-form-data"]=L_FileOutput;
 import {BookOpen as L_BookOpen,Braces as L_Braces,Crop as L_Crop,FileMinus as L_FileMinus,FileSearch as L_FileSearch,FileText as L_FileText,FileX as L_FileX,Hash as L_Hash,Images as L_Images,Info as L_Info,Link2 as L_Link2,ListTree as L_ListTree} from 'lucide-react';

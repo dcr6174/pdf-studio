@@ -107,8 +107,9 @@ export function oidName(id: string) {
 
 export function integer(bytes: Uint8Array, tlv: Tlv) {
   const v = value(bytes, tlv);
-  let n = 0n;
-  for (const b of v) n = (n << 8n) | BigInt(b);
+  let n = BigInt(0);
+  const shift = BigInt(8);
+  for (const b of v) n = (n * shift) + BigInt(b);
   return n;
 }
 

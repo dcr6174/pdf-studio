@@ -114,10 +114,16 @@ export function digestName(name: string) {
   return DIGESTS[name] ?? '';
 }
 
+function copy(bytes: Uint8Array) {
+  const out = new Uint8Array(bytes.length);
+  out.set(bytes);
+  return out;
+}
+
 export async function digest(name: string, bytes: Uint8Array) {
   const alg = digestName(name);
   if (!alg) throw new Error(`Unsupported digest ${name}.`);
-  return new Uint8Array(await crypto.subtle.digest(alg, bytes));
+  return new Uint8Array(await crypto.subtle.digest(alg, copy(bytes)));
 }
 
 /** The messageDigest attribute the signer signed over. */
@@ -181,9 +187,9 @@ export async function verifySignature(signer: SignerInfo, cert: Certificate, con
     // this verifier does not cover: say so rather than guess.
     throw new Error('This signature has no signed attributes, a form this verifier does not read yet.');
   }
-  const key = await crypto.subtle.importKey('spki', cert.spki, {name: algorithm.name, hash: algorithm.hash}, false, ['verify']);
+  const key = await crypto.subtle.importKey('spki', copy(cert.spki), {name: algorithm.name, hash: algorithm.hash}, false, ['verify']);
   const params = algorithm.name === 'RSA-PSS' ? {name: 'RSA-PSS', saltLength: 32} : {name: algorithm.name};
-  const ok = await crypto.subtle.verify(params, key, signer.signature, covered!);
+  const ok = await crypto.subtle.verify(params, key, copy(signer.signature), copy(covered!));
   if (!ok) return {ok: false, digestMatches: null as boolean | null};
   const claimed = messageDigest(attrs);
   if (!claimed) return {ok: true, digestMatches: null};

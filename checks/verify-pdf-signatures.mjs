@@ -30,7 +30,11 @@ assert.ok(appended.signatures[0].bytesAfterSignature > 0);
 const unsigned = await verifyPdfSignatures(fixture('unsigned.pdf'));
 assert.equal(unsigned.verdict, 'unsigned', 'a PDF with no signature must say so rather than pass');
 
+const unsupported = await verifyPdfSignatures(fixture('unsupported-format.pdf'));
+assert.equal(unsupported.verdict, 'invalid', 'a signature format this checker cannot read must not pass');
+assert.match(unsupported.signatures[0].problems.join(' '), /does not read/, 'the unsupported format must be named, not guessed at');
+
 const garbage = await verifyPdfSignatures(new Uint8Array([1, 2, 3, 4]));
 assert.equal(garbage.verdict, 'unsigned');
 
-console.log('PASS: PDF signature verdicts are correct on real CMS-signed fixtures (valid, one byte changed, bytes appended, unsigned), and the signer name and self-signed flag come from the certificate.');
+console.log('PASS: PDF signature verdicts are correct on real CMS-signed fixtures (valid, one byte changed, bytes appended, unsigned, an unread signature format), and the signer name and self-signed flag come from the certificate.');

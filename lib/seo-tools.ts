@@ -267,6 +267,14 @@ const curatedTools = [
     "detail": "Matches are found in the text layer and marked with a see-through highlight, so the text underneath stays readable."
 }
   ,{
+    "slug": "verify-pdf-signature",
+    "id": "verify-signature",
+    "title": "Verify a signed PDF",
+    "heading": "Check whether a signed PDF was changed",
+    "intro": "Open a signed PDF and see whether it still matches its signature, who signed it and when.",
+    "detail": "The signature, the certificate and the bytes it covers are read in your browser. This proves the file has not changed since it was signed; it does not prove the certificate belongs to the person named in it, because that needs a trusted certificate authority list a web page cannot read."
+}
+  ,{
     "slug": "flatten-pdf-form-fields",
     "id": "flatten-form-fields",
     "title": "Flatten a fillable PDF form",

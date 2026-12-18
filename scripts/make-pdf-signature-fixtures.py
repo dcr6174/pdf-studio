@@ -61,7 +61,22 @@ def sign(inp, outpath):
     open(outpath + ".cms", "wb").write(cms)
     return br, len(data)
 
+def variant(subfilter, out):
+    src = open(__file__).read()
+    patched = src.replace('/SubFilter /adbe.pkcs7.detached', '/SubFilter /' + subfilter)
+    open('variant.py', 'w').write(patched)
+    subprocess.run([sys.executable, 'variant.py'], check=True)
+    os.replace('signed.pdf', out)
+
 if __name__ == "__main__":
     build_pdf("unsigned.pdf")
     br, n = sign("unsigned.pdf", "signed.pdf")
     print("signed.pdf", n, "bytes, ByteRange", br, "cms", os.path.getsize("sig.der"), "bytes")
+    # Variants the check needs: bytes changed after signing, bytes appended, and a
+    # signature format this checker refuses to read.
+    data = open("signed.pdf", "rb").read()
+    at = data.index(b"Verify Signed PDF test page")
+    open("tampered.pdf", "wb").write(data[:at] + b"X" + data[at + 1:])
+    open("appended.pdf", "wb").write(data + b"\n% extra bytes added after signing\n")
+    variant("ETSI.RFC3161", "unsupported-format.pdf")
+    print("fixtures written: signed, tampered, appended, unsigned, unsupported-format")
