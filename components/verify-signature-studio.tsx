@@ -105,7 +105,7 @@ export function VerifySignatureStudio(){
    <section className="verify-how" aria-label="How it works">
     <h2>What gets checked</h2>
     <ol>
-     <li>The signature covers the whole file, not just part of it.</li>
+     <li>The signed ranges reach the end of the file, with nothing added after them.</li>
      <li>The file still hashes to the digest that was signed.</li>
      <li>The signature verifies against the signer certificate.</li>
      <li>You see the name listed on the certificate, when it was signed, and whether the certificate has expired.</li>
