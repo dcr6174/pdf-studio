@@ -46,7 +46,7 @@ export default async function UtilityPage({params}:{params:Promise<{slug:string}
     : await workshopPage(slug);
   return <SiteFrame>
     <main className="everyday-page">
-      {options.length>1 ? <UtilityModes options={options}>{children}</UtilityModes> : children}
+      {options.length>1 ? <UtilityModes options={options} navigation={tool?<UtilityNotes tool={tool} navigationOnly/>:null}>{children}</UtilityModes> : children}
       <UtilityExamples page={'/utilities/'+slug}/>
     </main>
   </SiteFrame>;

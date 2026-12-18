@@ -3,6 +3,7 @@
 import {useContext,useEffect,useRef,useState} from 'react';
 import {ArrowLeft,Check,ChevronRight,Focus,Link2,ListFilter,Maximize2,Minimize2,X} from 'lucide-react';
 import Link from './browser-link';
+import {utilityHref} from '@/lib/utility-groups';
 import {CollectionContext} from './collection-context';
 import './workspace-actions.css';
 
@@ -31,7 +32,7 @@ export function WorkspaceActions(){
  const [,section,slug]=context.path.split('/');
  const family=section==='lab'?creative.has(slug)?'creative':'image':section;
  if(!destinations[family])return null;
- return <ToolBar key={context.path} family={family} path={context.path}/>;
+ return <ToolBar key={context.path} family={family} path={family==='utilities'?utilityHref(context.tool):context.path}/>;
 }
 function ToolBar({family,path}:{family:string;path:string}){
  const [name,href]=destinations[family];

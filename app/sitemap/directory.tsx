@@ -12,7 +12,7 @@ import {
   BriefcaseBusiness,
   Palette,
 } from 'lucide-react';
-import type { Collection } from '@/lib/home-catalog';
+import { findSavedTool, type Collection } from '@/lib/home-catalog';
 
 import { getRecent, addRecent } from '@/lib/recent-tools';
 import { getFavourites, toggleFavourite } from '@/lib/favourite-tools';
@@ -96,13 +96,18 @@ export function MapDirectory({ groups }: { groups: Group[] }) {
     };
   }, []);
   const ids = filter === 'saved' ? saved : filter === 'recent' ? recent : null;
+  const modes = ids ? [...new Set(ids)].flatMap(id => {
+    if (typeof id !== 'string' || !id.startsWith('/utilities/')) return [];
+    const tool = findSavedTool(id);
+    return tool?.href.includes('#mode-') ? [{ id, title: tool.title, href: tool.href }] : [];
+  }) : [];
   const terms: string[] = [];
   const matches = groups
     .filter((g) => ids || filter === 'all' || filter === g.key)
     .map((g) => ({
       ...g,
       tools: ids
-        ? g.tools.filter((t) => ids.includes(t.id)).sort((a, b) => ids.indexOf(a.id) - ids.indexOf(b.id))
+        ? [...g.tools.filter((t) => ids.includes(t.id)), ...(g.key === 'utilities' ? modes : [])].sort((a, b) => ids.indexOf(a.id) - ids.indexOf(b.id))
         : g.tools,
     }))
     .map((g) => ({
