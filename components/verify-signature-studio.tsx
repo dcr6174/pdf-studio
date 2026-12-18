@@ -50,7 +50,6 @@ function TrustBlock({signature}:{signature:SignatureReport}){
    </div>
   </div>
   {selfSigned&&<p className="verify-selfsigned"><strong>Self-signed certificate.</strong> Anyone can make one with any name on it, so the name in it does not identify the signer.</p>}
-  {signature.problems.length>0&&<ul className="verify-problems">{signature.problems.map((p)=><li key={p}>{p}</li>)}</ul>}
  </section>;
 }
 
@@ -99,6 +98,7 @@ export function VerifySignatureStudio(){
       <p>{tone.detail}</p>
      </div>
     </div>
+    {report.signatures.some((s)=>s.problems.length>0)&&<ul className="verify-problems">{report.signatures.flatMap((s)=>s.problems).map((p)=><li key={p}>{p}</li>)}</ul>}
     {report.signatures.map((signature,index)=><TrustBlock key={`trust-${index}`} signature={signature}/>)}
     {report.signatures.length>0&&<section className="verify-secondary" aria-label="Signature details">{report.signatures.map((signature,index)=><SignerDetails key={`details-${index}`} signature={signature}/>)}</section>}
    </section>}
