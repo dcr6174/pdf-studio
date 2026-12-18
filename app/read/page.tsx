@@ -1,4 +1,4 @@
-import { ToolLanguages, toolAlternates } from '@/components/local-tools/languages';
+import { toolAlternates } from '@/components/local-tools/languages';
 import { pageMeta } from '@/lib/page-meta';
 import { ReadingRoom } from '@/components/reading/ReadingRoom';
 import '@fontsource-variable/dm-sans';
@@ -17,10 +17,5 @@ export const metadata = {
 };
 
 export default function ReadPage() {
-  return (
-    <>
-      <ToolLanguages id="reader" />
-      <ReadingRoom />
-    </>
-  );
+  return <ReadingRoom />;
 }

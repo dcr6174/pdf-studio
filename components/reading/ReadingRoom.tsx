@@ -1,4 +1,5 @@
 'use client';
+import { ReaderLanguages } from './ReaderLanguages';
 import { useCallback, useEffect, useRef, useState, type CSSProperties } from 'react';
 import {
   ArrowUpRight,
@@ -570,9 +571,11 @@ function Room({
           </footer>
         </div>
       )}
-      {menu && (
-        <Panel title={menu} close={() => setMenu(undefined)} modal>
-          {menu === 'Scan pages' ? (
+      {/* Keep the language links in the initial HTML inside the closed preferences dialog. */}
+      {(menu || !tabs.length) && (
+        <Panel title={menu ?? 'Reading preferences'} close={() => setMenu(undefined)} modal active={!!menu}>
+          {(!menu || menu === 'Reading preferences') && <ReaderLanguages />}
+          {!menu ? null : menu === 'Scan pages' ? (
             <Scanner open={(file) => void open(file, undefined, true)} />
           ) : menu === 'My bookshelf' ? (
             <Library

@@ -2196,3 +2196,20 @@ body > canvas.hiddenCanvasElement {
   .rr .rr-desk .rr-work .rr-dock .rr-zoom {display:none;}
   .rr .rr-work .rr-toolbar .rr-hide-tabplus {display:none;}
 }
+
+.rr-languages .lt-locales {
+  margin-top: 8px;
+  background: var(--soft);
+  border-radius: 14px;
+  padding: 4px;
+}
+.rr-languages .lt-locales a {
+  flex: 1;
+  text-align: center;
+  padding: 8px;
+  color: var(--ink) !important;
+}
+.rr-languages .lt-locales a:is(:hover, :focus-visible, [aria-current]) {
+  background: var(--ink);
+  color: var(--paper) !important;
+}

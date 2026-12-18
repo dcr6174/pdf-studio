@@ -15,7 +15,7 @@ import {
 import { socialCard } from '@/lib/social-card';
 import hi from '@/locales/hi/tools.json';
 import te from '@/locales/te/tools.json';
-import { ArrowUpRight, BookOpen, ShieldCheck } from 'lucide-react';
+import { ArrowUpRight, BookOpen, Settings2, ShieldCheck } from 'lucide-react';
 import { origin, ToolLanguages, toolAlternates } from './languages';
 import { Workspace } from './workspace';
 import './tools.css';
@@ -83,7 +83,17 @@ export function LocalTool({ id, lang }: { id: ToolKey; lang: Translation }) {
         <Link className="lt-brand" href="/" hrefLang="en">
           PDF <b>Studio</b>
         </Link>
-        <ToolLanguages id={id} lang={lang} />
+        {id === 'reader' ? (
+          <details className="lt-reader-settings">
+            <summary><Settings2 size={18} />{t.settings}</summary>
+            <div>
+              <strong>{t.language}</strong>
+              <ToolLanguages id={id} lang={lang} />
+            </div>
+          </details>
+        ) : (
+          <ToolLanguages id={id} lang={lang} />
+        )}
       </header>
       <div className="lt-inner">
         <div className="lt-intro">
