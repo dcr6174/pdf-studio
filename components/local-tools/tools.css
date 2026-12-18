@@ -426,3 +426,44 @@ html[data-theme='dark'] .lt {
     font-size: 16px;
   }
 }
+
+.lt-reader-settings {
+  position: relative;
+  color: #eff6ff;
+}
+.lt-reader-settings summary {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  min-height: 44px;
+  padding: 4px 12px;
+  border-radius: 12px;
+  cursor: pointer;
+  font-size: 15px;
+}
+.lt-reader-settings summary::-webkit-details-marker {
+  display: none;
+}
+.lt-reader-settings[open] summary,
+.lt-reader-settings summary:hover {
+  background: #31445e;
+}
+.lt-reader-settings > div {
+  position: absolute;
+  z-index: 3;
+  inset: calc(100% + 4px) 0 auto auto;
+  width: min(265px, 86vw);
+  padding: 14px;
+  background: #11253d;
+  border-radius: 14px;
+  box-shadow: 0 10px 34px #0003;
+}
+.lt-reader-settings .lt-locales {
+  align-items: stretch;
+  flex-direction: column;
+  padding: 4px 0 0;
+}
+.lt-reader-settings .lt-locales a {
+  padding: 9px 12px;
+  font-size: 15px;
+}

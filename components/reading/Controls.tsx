@@ -37,15 +37,18 @@ export function Panel({
   children,
   left = false,
   modal = false,
+  active = true,
 }: {
   title: string;
   close: () => void;
   children: ReactNode;
   left?: boolean;
   modal?: boolean;
+  active?: boolean;
 }) {
   const dialog = useRef<HTMLDialogElement>(null);
   useEffect(() => {
+    if (!active) return;
     const el = dialog.current!;
     const prior = document.activeElement;
     if (modal) el.showModal();
@@ -57,7 +60,7 @@ export function Panel({
       el.close();
       if (prior instanceof HTMLElement) prior.focus({ preventScroll: true });
     };
-  }, [title, modal]);
+  }, [title, modal, active]);
   return (
     <dialog
       ref={dialog}

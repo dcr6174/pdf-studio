@@ -69,6 +69,7 @@ import { clamp } from '@/lib/reading/formats';
 import { exportMarks } from '@/lib/reading/storage';
 import { searchPages, snippet, sourceSpan, cleanLines } from '@/lib/reading/search';
 import { loadReaderOutline, type ReaderOutline } from '@/lib/reader-navigation';
+import { ReaderLanguages } from './ReaderLanguages';
 import { Appearance, Comfort, Icon, Options, Panel, Range, Toggle } from './Controls';
 import { Surface, selectionHit } from './Surface';
 import { useNarration, useScroll } from './usePlayback';
@@ -1029,6 +1030,7 @@ export function Workspace({
   const items: Record<Drawer, React.ReactNode> = {
     Appearance: (
       <>
+        <ReaderLanguages reading />
         {layoutControls}
         <Appearance
           s={s}
