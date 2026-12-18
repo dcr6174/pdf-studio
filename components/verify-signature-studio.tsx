@@ -46,10 +46,10 @@ function TrustBlock({signature}:{signature:SignatureReport}){
    <ShieldAlert size={24} aria-hidden="true"/>
    <div>
     <h3>Signer identity is not verified</h3>
-    <p>This check proves the file matches its signature. It does not prove the certificate belongs to the person or company it names, because that needs a list of trusted certificate authorities that a web page cannot read.</p>
+    <p>This tool does not verify that the certificate belongs to the person or company it names. That needs a list of trusted certificate authorities, which a web page cannot read.</p>
    </div>
   </div>
-  {selfSigned&&<p className="verify-selfsigned"><strong>Self-signed certificate.</strong> It vouches for the file&rsquo;s integrity and for nothing else: anyone can make one with any name on it. Do not read this as a verified signer.</p>}
+  {selfSigned&&<p className="verify-selfsigned"><strong>Self-signed certificate.</strong> Anyone can make one with any name on it, so the name in it does not identify the signer.</p>}
   {signature.problems.length>0&&<ul className="verify-problems">{signature.problems.map((p)=><li key={p}>{p}</li>)}</ul>}
  </section>;
 }
@@ -103,12 +103,12 @@ export function VerifySignatureStudio(){
     {report.signatures.length>0&&<section className="verify-secondary" aria-label="Signature details">{report.signatures.map((signature,index)=><SignerDetails key={`details-${index}`} signature={signature}/>)}</section>}
    </section>}
    <section className="verify-how" aria-label="How it works">
-    <h2>What gets checked</h2>
+    <h2>What this tool tests</h2>
     <ol>
-     <li>The signed ranges reach the end of the file, with nothing added after them.</li>
-     <li>The file still hashes to the digest that was signed.</li>
-     <li>The signature verifies against the signer certificate.</li>
-     <li>You see the name listed on the certificate, when it was signed, and whether the certificate has expired.</li>
+     <li>Whether the signed ranges reach the end of the file, or bytes were added after signing.</li>
+     <li>Whether the file still matches the digest that was signed.</li>
+     <li>Whether the signature verifies against the certificate inside the file.</li>
+     <li>The name listed on that certificate, when it was signed, and whether the certificate has expired.</li>
     </ol>
    </section>
   </main>
