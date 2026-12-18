@@ -92,6 +92,7 @@ Object.assign(toolKeywords,{
  'add-logo-to-pdf':'add logo, company logo, brand pdf, put logo on pages, image on every page, letterhead logo',
  'highlight-text-in-pdf':'highlight words, highlight text, mark words, find and highlight, yellow highlight, search highlight',
  'flatten-form-fields':'flatten form, make form read only, bake form fields, lock fillable fields, flatten fillable',
+ 'verify-signature':'check signature, verify signed pdf, is this pdf signed, signature valid, tampered pdf, digital signature check, certificate',
  'lock-form-fields':'lock fields, read only form, stop editing form, protect form fields',
  'export-pdf-form-data':'export form data, form to csv, form to json, extract form answers, fillable form values',
  'extract-pdf-links':'get links, list urls, extract urls, all hyperlinks, link list, find links in pdf',
