@@ -1,7 +1,7 @@
 import {children, integer, oid, oidName, raw, readTlv, time, value, type Tlv} from './der.ts';
 import {parseCertificate, sameBytes, type Certificate} from './x509.ts';
 
-/** The CMS (PKCS#7) structure a PDF signature carries: who signed, which digest,
+/** The CMS (PKCS#7) structure a PDF signature carries: the signer entry, which digest,
  * the signed attributes, and the signature itself. */
 export type SignerInfo = {
   digestAlgorithm: string;
