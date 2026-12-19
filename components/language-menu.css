@@ -4,9 +4,10 @@
 .language-code{font-size:.75rem;font-weight:600;letter-spacing:.02em}
 .language-sheet{position:absolute;top:calc(100% + .4rem);right:0;z-index:60;width:min(17rem,calc(100vw - 1.5rem));padding:.6rem;border:1px solid var(--desk-line,#e4e4e7);border-radius:.8rem;background:var(--desk-surface,#fff);box-shadow:0 12px 32px rgba(15,15,35,.18)}
 .language-heading{margin:.15rem .4rem .45rem;font-size:.75rem;text-transform:uppercase;letter-spacing:.06em;color:var(--desk-muted,#6b7280)}
+.language-sheet[hidden]{display:none}
 .language-option{display:flex;align-items:center;gap:.5rem;padding:.5rem .6rem;border-radius:.5rem;text-decoration:none;color:inherit;font-size:.95rem}
 .language-option:hover{background:var(--desk-tint,#f4f4f8)}
-.language-option.is-current{font-weight:600}
+.language-option.is-current{font-weight:600;text-decoration:none}
 .language-option.is-current svg{margin-left:auto;color:var(--desk-brand,#5b4bd6)}
 .language-option.is-missing{color:var(--desk-muted,#6b7280);cursor:not-allowed;flex-wrap:wrap}
 .language-option.is-missing small{flex-basis:100%;font-size:.75rem}

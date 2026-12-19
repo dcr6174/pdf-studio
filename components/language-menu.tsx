@@ -68,19 +68,25 @@ export function LanguageMenu(){
   const englishOnly=options.length===1;
 
   return <div className="language-menu" ref={wrap}>
-    <button type="button" className="language-trigger" aria-haspopup="menu" aria-expanded={open} aria-label={`Language: ${name(current)}`} title="Language" onClick={()=>setOpen(!open)}>
+    <button type="button" className="language-trigger" aria-haspopup="true" aria-expanded={open} aria-controls="language-sheet" aria-label={`Language: ${name(current)}`} title="Language" onClick={()=>setOpen(!open)}>
       <Globe size={20} aria-hidden="true"/>
       <span className="language-code">{SHORT[current]}</span>
     </button>
-    {open&&<div className="language-sheet" role="menu" aria-label="Language">
+    {/* Always in the HTML, opened by the button: the links stay crawlable and the
+        language contract checks read them straight out of the server response. */}
+    <div id="language-sheet" className="language-sheet" hidden={!open}>
       <p className="language-heading">Read this page in</p>
-      {options.map((option)=>{
-        const active=option.locale===current;
-        const body=<><span className="language-name">{name(option.locale)}</span>{languages[option.locale].english&&<span className="language-english">{languages[option.locale].english}</span>}{active&&<Check size={16} aria-hidden="true"/>}</>;
-        if(active)return <span key={option.locale} className="language-option is-current" role="menuitem" aria-current="true">{body}</span>;
-        return <a key={option.locale} className="language-option" role="menuitem" href={option.href} hrefLang={languages[option.locale].tag} lang={languages[option.locale].tag}>{body}</a>;
-      })}
+      <nav className="lt-locales" aria-label="Language">
+        {options.map((option)=>{
+          const active=option.locale===current;
+          return <a key={option.locale} className={'language-option'+(active?' is-current':'')} href={option.href} hrefLang={languages[option.locale].tag} lang={languages[option.locale].tag} aria-current={active?'page':undefined}>
+            <span className="language-name">{name(option.locale)}</span>
+            {languages[option.locale].english&&<span className="language-english">{languages[option.locale].english}</span>}
+            {active&&<Check size={16} aria-hidden="true"/>}
+          </a>;
+        })}
+      </nav>
       {englishOnly&&<p className="language-note">This page is English only.</p>}
-    </div>}
+    </div>
   </div>;
 }
