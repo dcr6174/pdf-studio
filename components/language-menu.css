@@ -15,3 +15,10 @@
 .language-english{color:var(--desk-muted,#6b7280);font-size:.8rem}
 .language-note{margin:.5rem .4rem .1rem;font-size:.72rem;color:var(--desk-muted,#6b7280);line-height:1.35}
 @media (max-width:520px){.language-code{display:none}.language-sheet{position:fixed;top:3.75rem;right:.75rem;left:auto;width:min(17rem,calc(100vw - 1.5rem))}}
+
+/* The sheet borrows the shared nav.lt-locales markup the edition check reads,
+   so neutralise the old strip styling (dark bar, green current pill). */
+.language-sheet nav.lt-locales{display:block;background:none;padding:0;gap:0;justify-content:flex-start;line-height:1.4;isolation:auto}
+.language-sheet nav.lt-locales a{display:flex;align-items:center;gap:.5rem;padding:.5rem .6rem;border-radius:.5rem;color:inherit !important;font:inherit;font-size:.95rem;white-space:normal;text-decoration:none}
+.language-sheet nav.lt-locales a[aria-current]{background:none;color:inherit !important;font-weight:600}
+.language-sheet nav.lt-locales a:hover,.language-sheet nav.lt-locales a:focus-visible{background:var(--desk-tint,#f4f4f8)}
