@@ -17,6 +17,7 @@ import hi from '@/locales/hi/tools.json';
 import te from '@/locales/te/tools.json';
 import { ArrowUpRight, BookOpen, Settings2, ShieldCheck } from 'lucide-react';
 import { origin, ToolLanguages, toolAlternates } from './languages';
+import { LanguageMenu } from '@/components/language-menu';
 import { Workspace } from './workspace';
 import './tools.css';
 
@@ -92,7 +93,7 @@ export function LocalTool({ id, lang }: { id: ToolKey; lang: Translation }) {
             </div>
           </details>
         ) : (
-          <ToolLanguages id={id} lang={lang} />
+          <LanguageMenu />
         )}
       </header>
       <div className="lt-inner">
