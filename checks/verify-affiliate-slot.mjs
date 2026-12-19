@@ -21,6 +21,23 @@ assert.deepEqual(AFFILIATE_TOOL_SLUGS, ['merge-pdf', 'compress-pdf', 'add-text-a
 assert.equal(affiliateSlot('', ''), null, 'an empty URL must produce no slot');
 assert.equal(affiliateSlot('   ', 'SAVE20'), null, 'a whitespace-only URL must produce no slot');
 
+// When a URL is configured it must be Awin's own click URL and nothing else: an
+// affiliate link with an unexpected parameter is how a placement gets hijacked.
+if (AFFILIATE_URL) {
+  const parsed = new URL(AFFILIATE_URL);
+  assert.equal(parsed.protocol, 'https:', 'the affiliate URL must be https');
+  assert.equal(parsed.hostname, 'www.awin1.com', 'the affiliate URL must be Awin\'s own click host');
+  assert.equal(parsed.pathname, '/cread.php', 'the affiliate URL must use Awin\'s click endpoint');
+  const allowed = new Set(['awinmid', 'awinaffid', 'ued']);
+  for (const key of parsed.searchParams.keys()) assert.ok(allowed.has(key), 'unexpected parameter in the affiliate URL: ' + key);
+  // Pinned on purpose: 3189931 is PDF Studio's Awin publisher account and 88453 is
+  // Wondershare Global Limited. A different id here is a different placement.
+  assert.equal(parsed.searchParams.get('awinaffid'), '3189931', 'the publisher id must be PDF Studio\'s account');
+  assert.equal(parsed.searchParams.get('awinmid'), '88453', 'the merchant id must be Wondershare Global Limited');
+  const destination = parsed.searchParams.get('ued') ?? '';
+  assert.match(destination, /^https:\/\/pdfelement\.wondershare\.com\/?$/, 'the destination must be Wondershare\'s PDFelement site');
+}
+
 // The homepage row is a separate switch: a live URL must not put a second paid
 // row next to the sold SpeakFlew placement until that switch is turned on.
 assert.equal(homeAffiliateSlot('https://example.invalid/tracking', 'SAVE20', false), null, 'the homepage row stays dark while its switch is off');

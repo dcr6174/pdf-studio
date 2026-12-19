@@ -9,10 +9,11 @@ export function isAdvertisingPage(path:string){
  return !/^\/(?:analytics|api|privacy|terms|read|convert)(?:\/|$)/.test(path);
 }
 
-// Wondershare PDFelement affiliate placement. Both values stay empty until the
-// tracking URL and coupon code arrive; while the URL is empty the sponsor slot
-// renders nothing at all, so the pages that carry it are unchanged.
-export const AFFILIATE_URL = '';
+// Wondershare PDFelement affiliate placement. The URL is Awin's own click URL for
+// PDF Studio's publisher account (3189931) pointing at Wondershare's PDFelement
+// site (merchant 88453). No coupon has been issued, so none is advertised. An
+// empty URL renders nothing at all, which is how the slot stays dark.
+export const AFFILIATE_URL = 'https://www.awin1.com/cread.php?awinmid=88453&awinaffid=3189931&ued=https%3A%2F%2Fpdfelement.wondershare.com%2F';
 export const AFFILIATE_COUPON = '';
 /** The homepage panel already shows a sold sponsor, so its affiliate row waits for a decision. */
 export const AFFILIATE_HOME_ROW = false;
