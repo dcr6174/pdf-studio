@@ -13,7 +13,7 @@ export function isAdvertisingPage(path:string){
 // PDF Studio's publisher account (3189931) pointing at Wondershare's PDFelement
 // site (merchant 88453). No coupon has been issued, so none is advertised. An
 // empty URL renders nothing at all, which is how the slot stays dark.
-export const AFFILIATE_URL = 'https://www.awin1.com/cread.php?awinmid=88453&awinaffid=3189931&ued=https%3A%2F%2Fpdfelement.wondershare.com%2F';
+export const AFFILIATE_URL = 'https://www.awin1.com/cread.php?awinmid=88453&awinaffid=3189931&ued=https%3A%2F%2Fpdf.wondershare.com%2F';
 export const AFFILIATE_COUPON = '';
 /** The homepage panel already shows a sold sponsor, so its affiliate row waits for a decision. */
 export const AFFILIATE_HOME_ROW = false;

@@ -2,7 +2,7 @@
 // directly in Node, and the paid-placement decision is small enough to stand alone.
 export const AFFILIATE_NAME = 'Wondershare PDFelement';
 export const AFFILIATE_CTA = 'View plans';
-export const AFFILIATE_DISCLOSURE = 'Paid link: PDF Studio earns a commission if you subscribe.';
+export const AFFILIATE_DISCLOSURE = 'PDF Studio earns a commission if you subscribe.';
 
 export type AffiliateSlot = {
   href: string;

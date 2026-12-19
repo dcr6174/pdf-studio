@@ -35,7 +35,10 @@ if (AFFILIATE_URL) {
   assert.equal(parsed.searchParams.get('awinaffid'), '3189931', 'the publisher id must be PDF Studio\'s account');
   assert.equal(parsed.searchParams.get('awinmid'), '88453', 'the merchant id must be Wondershare Global Limited');
   const destination = parsed.searchParams.get('ued') ?? '';
-  assert.match(destination, /^https:\/\/pdfelement\.wondershare\.com\/?$/, 'the destination must be Wondershare\'s PDFelement site');
+  // pdfelement.wondershare.com serves an Akamai certificate that does not cover
+  // that name, so browsers stop with a certificate error. pdf.wondershare.com is
+  // Wondershare's PDFelement site and is the destination the link must use.
+  assert.match(destination, /^https:\/\/pdf\.wondershare\.com\/?$/, 'the destination must be Wondershare\'s PDFelement site on a host its certificate covers');
 }
 
 // The homepage row is a separate switch: a live URL must not put a second paid
@@ -49,7 +52,8 @@ const live = affiliateSlot(' https://example.invalid/tracking?ref=pdfstudio ', '
 assert.ok(live, 'a set URL must produce a slot');
 assert.equal(live.href, 'https://example.invalid/tracking?ref=pdfstudio', 'the tracking URL must be used verbatim, trimmed');
 assert.equal(live.coupon, 'SAVE20', 'the coupon must reach the slot');
-assert.match(live.disclosure, /commission/i, 'the disclosure must say the link is paid');
+assert.match(live.disclosure, /commission/i, 'the disclosure must say a commission may be earned');
+assert.equal(/paid link/i.test(live.disclosure), false, 'the disclosure must not use the literal Paid link label');
 
 // The placement lives in the sponsor module the homepage already uses, reads the
 // config rather than a hard-coded URL, and bails out before rendering anything.
