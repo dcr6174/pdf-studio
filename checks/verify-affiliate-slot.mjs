@@ -52,6 +52,7 @@ assert.equal(toolSlot.includes('sponsor-slots.css'), false, 'the tool slot must 
 // The homepage keeps its own sold placement, untouched and still switched off for
 // the old affiliate row.
 assert.equal(AFFILIATE_URL, '', 'the old affiliate URL stays empty; nothing earns a commission');
+assert.equal(AFFILIATE_COUPON, '', 'no coupon code is advertised on the plain link');
 assert.match(config, /export const AFFILIATE_HOME_ROW = false;/, 'the homepage affiliate row ships switched off');
 assert.equal(homeAffiliateSlot('https://example.invalid/tracking', 'SAVE20', false), null, 'the homepage row stays dark while its switch is off');
 assert.match(affiliateSlot('https://example.invalid/tracking', 'SAVE20').disclosure, /commission/i, 'the old paid row still discloses a commission if anyone switches it on');
