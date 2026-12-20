@@ -67,10 +67,6 @@ export function PosterTiler(){
   const cells=done?done.columns*done.rows:0;
   return <main className="pt-main">
     <nav><Link href="/tools"><ArrowLeft size={16}/> PDF tools</Link></nav>
-    <header>
-      <h1>Poster Tiler</h1>
-      <p>One oversized page in, ordinary sheets out, at true size.</p>
-    </header>
     <input hidden type="file" aria-label="Choose a PDF" ref={picker} accept=".pdf,application/pdf" disabled={busy}
       onChange={e=>{open(e.target.files?.[0]);e.target.value='';}}/>
     {!file?<section className="pt-drop" data-drag={drag}

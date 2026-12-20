@@ -8,7 +8,7 @@ export const toolCheckPages:Record<string,CheckPageCopy>={
  'poster-tiler':{
   slug:'poster-tiler',
   title:'Poster Tiler',
-  subtitle:'One big page, printed on the sheets your printer already has.',
+  subtitle:'One oversized page in, ordinary sheets out, at true size.',
   heading:'Print a large PDF page on A4 or Letter sheets',
   intro:'A poster, a site plan or a sewing pattern is often saved as one oversized page that no home printer can take. This cuts that page into a grid of ordinary sheets at true size, with a small overlap at every join and crop marks in the corners, so the printed pieces line up when you tape them together.',
   steps:[
