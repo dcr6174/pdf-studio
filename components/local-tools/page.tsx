@@ -1,4 +1,3 @@
-import Link from '@/components/browser-link';
 import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
 import {
@@ -15,9 +14,9 @@ import {
 import { socialCard } from '@/lib/social-card';
 import hi from '@/locales/hi/tools.json';
 import te from '@/locales/te/tools.json';
-import { ArrowUpRight, BookOpen, Settings2, ShieldCheck } from 'lucide-react';
-import { origin, ToolLanguages, toolAlternates } from './languages';
-import { LanguageMenu } from '@/components/language-menu';
+import { ArrowUpRight, BookOpen, ShieldCheck } from 'lucide-react';
+import { origin, toolAlternates } from './languages';
+import { StudioHeader } from '@/components/studio-header';
 import { Workspace } from './workspace';
 import './tools.css';
 
@@ -80,22 +79,7 @@ export function LocalTool({ id, lang }: { id: ToolKey; lang: Translation }) {
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(schema).replace(/</g, '\\u003c') }}
       />
-      <header>
-        <Link className="lt-brand" href="/" hrefLang="en">
-          PDF <b>Studio</b>
-        </Link>
-        {id === 'reader' ? (
-          <details className="lt-reader-settings">
-            <summary><Settings2 size={18} />{t.settings}</summary>
-            <div>
-              <strong>{t.language}</strong>
-              <ToolLanguages id={id} lang={lang} />
-            </div>
-          </details>
-        ) : (
-          <LanguageMenu />
-        )}
-      </header>
+      <StudioHeader />
       <div className="lt-inner">
         <div className="lt-intro">
           <span>
