@@ -113,3 +113,13 @@
 .site-footer-thin a{display:inline-flex;align-items:center;min-height:44px;white-space:nowrap}.site-footer-thin .footer-thin-links a{color:var(--muted);text-decoration:none}
 .site-footer-thin .footer-thin-links a:hover{color:var(--foreground)}
 @media(max-width:359px){.site-footer-thin .footer-brand span{display:none}}
+
+/* Phones: footer link text stays at 13px and rows get room between them, so a
+   thumb can tell one link from the next. Desktop sizes above 480px are untouched. */
+@media(max-width:480px){
+  .site-footer-thin .footer-thin-links {font-size:13px;gap:6px clamp(8px,2vw,24px)}
+  .site-footer-thin .footer-thin-inner {padding-top:12px;padding-bottom:12px}
+  .pdf-site-footer .footer-bottom {font-size:13px}
+  .pdf-site-footer .footer-legal {gap:10px 16px}
+  .pdf-site-footer .footer-items {row-gap:4px}
+}
