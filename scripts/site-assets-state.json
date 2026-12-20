@@ -1380,7 +1380,11 @@
     "lastmod": "2026-12-16"
   },
   "/tools/poster-tiler": {
-    "hash": "e9572b97135285202175ff99a3f4045a951f390a9a6159cd4f279f12712a67b1",
+    "hash": "0077bad3bd129569cca961c6af5d8f69646425061a6a2621fa835dbe9339202f",
+    "lastmod": "2026-12-20"
+  },
+  "/tools/resume-matcher": {
+    "hash": "99657125a639a7b2145247c6bfb54a6d50b12c393a3dac031c25fddef60b0e52",
     "lastmod": "2026-12-20"
   },
   "/tools/universal-automation": {

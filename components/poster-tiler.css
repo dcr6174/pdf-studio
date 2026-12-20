@@ -32,8 +32,8 @@
 .pt-sizes small{font-size:12px;font-weight:500;color:var(--muted)}
 .pt-plan{display:grid;gap:6px;font-size:14px;padding:14px;border-radius:14px;background:var(--soft)}
 .pt-plan strong{font-size:15px;color:var(--foreground)}
-.pt-grid{display:grid;gap:2px;max-height:190px;width:max-content;max-width:100%;margin:0 auto 6px}
-.pt-grid span{background:#fff;border:1px solid #b3a5e6;border-radius:2px;min-height:14px;min-width:12px}
+.pt-grid{display:grid;gap:2px;width:min(100%,260px);margin:0 auto 6px}
+.pt-grid span{background:#fff;border:1px solid #b3a5e6;border-radius:2px}
 .pt-guide{padding:20px;display:grid;gap:10px;font-size:14px}
 .pt-guide ol{margin:0;padding-left:20px;display:grid;gap:7px}
 .pt-guide li{color:var(--muted)}
