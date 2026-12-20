@@ -8,6 +8,7 @@ import {publicPageCache} from '../lib/public-page-cache';
 import {purgeAudience} from '../lib/audience';
 import handler from 'vinext/server/fetch-handler';
 import { publicOwnerBoundary } from '../lib/public-owner';
+import { languagePreferenceRedirect } from '../lib/language-preference';
 import {edgeCachedHtml} from '../lib/public-edge-cache';
 
 // The root layout is English. Set the document language on just registered translated
@@ -30,6 +31,8 @@ const publicWorker = {
     if (moved) return withSecurityHeaders(moved, new URL(request.url).pathname);
     const canonical=canonicalPublicRedirect(request);
     if(canonical)return withSecurityHeaders(Response.redirect(canonical.toString(),308),canonical.pathname);
+    const remembered=languagePreferenceRedirect(request);
+    if(remembered)return withSecurityHeaders(remembered,new URL(request.url).pathname);
     const snapshot=await publicSnapshot(request,env.ASSETS);
     if(snapshot){
       const response=await publicOwnerBoundary(request,env,async()=>snapshot);

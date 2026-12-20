@@ -1,5 +1,5 @@
 import {toolFor} from '@/lib/merge-guide/routes';
-import {ToolLanguages,toolAlternates} from '@/components/local-tools/languages';
+import {toolAlternates} from '@/components/local-tools/languages';
 import {socialCard} from '@/lib/social-card';
 import Link from '@/components/browser-link';
 import {CreativePdfWorkspace} from '@/components/creative-pdf-workspace';
@@ -49,9 +49,7 @@ export default async function ToolPage({params}:{params:Promise<{slug:string}>})
   ...(content?[{"@type":"HowTo",name:t.heading,description:t.intro,step:content.guidance.steps.map((text,i)=>({"@type":"HowToStep",position:i+1,name:'Step '+(i+1),text}))}]:[]),
  ...(faq?[{"@type":"FAQPage",mainEntity:faq.map(([name,text])=>({"@type":"Question",name,acceptedAnswer:{"@type":"Answer",text}}))}]:[]),
  ]};
- const localized=toolFor('/tools/'+slug);
  return <div className="tool-page">
-  {localized&&<ToolLanguages id={localized}/>}
   <script type="application/ld+json" dangerouslySetInnerHTML={{__html:JSON.stringify(schema).replace(/</g,'\\u003c')}}/>
   {standalone?<PdfToolPage id={t.id}/>:t.id==='pdf-to-handwriting'?<div className="creative-shell"><SiteHeader/><HandwritingStudio mode="pdf-to-handwriting"/><ToolInstructions t={t}/></div>:['cut-collect','fold-lab','attachment-map'].includes(t.id)?<><CreativePdfWorkspace mode={t.id as 'cut-collect'|'fold-lab'|'attachment-map'}/><ToolInstructions t={t}/></>:t.id==='sketch-pdf'?<div className="creative-shell"><SiteHeader/><LabVisualStudio mode="sketch-pdf" mainTool/><ToolInstructions t={t}/></div>:t.id==='verify-signature'?<VerifySignatureStudio/>:t.id==='ocr'?<><SiteHeader/><OCRStudio/><ToolInstructions t={t}/><SiteFooter tool="Searchable PDF"/></>:<Studio initialTool={t.id} initialHeading={t.title} initialActionLabel={t.slug==='delete-pdf-pages'?'Delete pages & download':undefined} initialPageAction={t.slug==='delete-pdf-pages'?'delete':undefined} initialOptions={compressTargets[t.slug]?{compressTarget:compressTargets[t.slug]}:undefined} guide={<>{<ToolInstructions t={t}/>}{AFFILIATE_TOOL_SLUGS.includes(t.slug)&&<ToolSponsorSlot/>}</>}/>}
   {t.id==='xlsx'&&<aside className="tool-instructions" aria-label="Review PDF tables"><h2>Need to check your columns first?</h2><p><Link href="/utilities/pdf-table-region-review">Open PDF Table Review by Region</Link> to choose the exact table area, review the rows, and export a spreadsheet with numbers you can total.</p></aside>}
