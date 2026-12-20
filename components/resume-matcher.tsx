@@ -126,6 +126,6 @@ export function ResumeMatcher() {
       </details>
     </section>}
     <footer><p><ShieldCheck size={19} /> Nothing is uploaded, stored or sent. No account, no model: the comparison is a word count.</p>
-      <p>A match is not a judgement of you. The list shows the posting's own vocabulary so you can use it where it is true, not invent experience you do not have.</p></footer>
+      <p>A match is not a judgement of you. The list shows the posting&rsquo;s own vocabulary so you can use it where it is true, not invent experience you do not have.</p></footer>
   </main>;
 }
