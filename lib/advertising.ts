@@ -14,6 +14,10 @@ export function isAdvertisingPage(path:string){
 // site (merchant 88453). No coupon has been issued, so none is advertised. An
 // empty URL renders nothing at all, which is how the slot stays dark.
 export const AFFILIATE_URL = '';
+// Wondershare PDFelement on Wondershare's own site. A plain product link: no
+// tracking parameters, no publisher id, no commission. The homepage keeps its own
+// sold placement and never reads this.
+export const PRODUCT_URL = 'https://pdf.wondershare.com/';
 export const AFFILIATE_COUPON = '';
 /** The homepage panel already shows a sold sponsor, so its affiliate row waits for a decision. */
 export const AFFILIATE_HOME_ROW = false;
