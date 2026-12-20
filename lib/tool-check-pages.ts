@@ -30,6 +30,31 @@ export const toolCheckPages:Record<string,CheckPageCopy>={
    ['What about a PDF with several pages?','Every page is tiled, in order, with the same grid. Use the first sheet of each page as the start of that page.']
   ]
  },
+ 'resume-matcher':{
+  slug:'resume-matcher',
+  title:'Resume Match',
+  subtitle:'Which of the posting\u2019s own words your resume never says.',
+  heading:'Check a resume against a job description',
+  intro:'A posting lists the words it is screening for. This reads the posting and your resume, shows which of those words your resume never mentions, and checks that the sections a recruiter looks for are there. It is a word count, not a model: nothing is uploaded, nothing is scored against other applicants, and no account is needed.',
+  steps:[
+   'Paste your resume text, or read it from a PDF or TXT file.',
+   'Paste the job description, requirements list included.',
+   'Check the match, then look at the words marked missing and the sections marked not found.'
+  ],
+  detail:'The words come from the posting itself: the vocabulary it repeats, and two-word phrases it writes together such as a job title or a named practice. A word counts as mentioned when your resume uses it, including ordinary variations like manage and managing. Nothing is rewritten for you and no text leaves the browser tab.',
+  checks:'Treat a missing word as a question, not a verdict: either the work is there and the resume does not say it in the posting\u2019s words, or it is not part of your history and belongs nowhere near the resume. The section list is a reminder of what a first reader looks for, not a rule about layout.',
+  related:[
+   {href:'/tools/merge-pdf',title:'Merge PDF',description:'Put the resume and its attachments into one file for an application.'},
+   {href:'/tools/compress-pdf',title:'Compress PDF',description:'Bring the file under a portal\u2019s upload limit.'},
+   {href:'/tools/pdf-inspector',title:'PDF Inspector',description:'Check what a PDF actually contains before you send it.'}
+  ],
+  faq:[
+   ['Is this an AI review?','No. There is no model and no scoring of your experience. The tool counts the words the posting uses and reports which ones your resume does not contain.'],
+   ['Do I need an account?','No, and nothing is uploaded. The two texts are compared in this browser tab and then dropped when you close it.'],
+   ['Should I add every missing word?','Only where it is true. A word you cannot defend in an interview is worse than a gap the posting notices.'],
+   ['Why does it miss a skill I have?','Because the posting names it differently, or the resume hides it in a sentence rather than saying it plainly. Use the posting\u2019s word where it fits.']
+  ]
+ },
  'image-compressor':{
   slug:'image-compressor',
   title:'Image Compressor',
