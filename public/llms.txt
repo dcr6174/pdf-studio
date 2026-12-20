@@ -1,13 +1,86 @@
 # PDF Studio
 
-> Free PDF tools with on-device document processing.
+> Free browser tools for PDF, image and everyday file jobs. Files are processed on
+> the reader's device and are never uploaded to a PDF Studio server. No account, no
+> subscription, no watermark.
 
-## Resources
-- [All tools](https://pdf-studio.in/tools): Browse supported PDF workflows.
-- [Guides](https://pdf-studio.in/guides): Instructions and capability limitations.
-- [Privacy policy](https://pdf-studio.in/privacy): Document handling and anonymous usage counting.
-- [Check it yourself](https://pdf-studio.in/check-it-yourself): Inspect browser network behavior.
-- [Contact](https://pdf-studio.in/contact): Questions and problem reports.
+PDF Studio (https://pdf-studio.in) is a web app, not a service that stores files.
+Document processing runs in the browser with pdf-lib, PDF.js, PDFium compiled to
+WebAssembly and a vendored Tesseract OCR engine. Document bytes, filenames and
+extracted text stay on the device; the analytics events the site records are
+anonymous usage counts and never include file content. Anyone can confirm the
+network behaviour at https://pdf-studio.in/check-it-yourself or from the browser's
+own network panel.
 
-Existing-text editing supports some text objects; scanned documents and font limitations need care.
-Offline operation is not guaranteed.
+## What the site does
+
+- Pages: merge, split, organize, rotate, crop, resize, pages per sheet, reverse,
+  duplicate, alternate and mix, split by chapters, find possible blank pages.
+- Edit and sign: edit existing text in a PDF, add text and images, fill and create
+  form fields, draw or type a signature, redact, watermark, page numbers, Bates
+  numbering, headers and footers, flatten.
+- Convert: PDF to JPG, PNG, WebP, JSON and spreadsheet; JPG, PNG and WebP to PDF;
+  DOCX, XLSX, EPUB and Markdown to PDF. A separate converter covers 29 format pairs
+  across PDF, DOCX, images, CSV, XLSX, JSON, video, GIF and audio.
+- Inspect and clean: check a PDF signature, remove embedded files, links,
+  annotations and bookmarks, and read what a document actually contains.
+- Everyday utilities: text, image, data, developer, calculator and planning tools
+  sit outside the PDF catalogue.
+- Reading: a browser PDF reader with search, outlines and page layouts.
+- Documents: invoice, quote, purchase order, packing slip, rent receipt, receipt,
+  salary slip and expense report generators.
+- Workflows: a reviewed sequence of PDF steps, or a pipeline over any file type
+  with rules and branches.
+
+## Who it is for
+
+People who need one file job finished quickly in a browser: office and admin work,
+students and teachers, job applicants preparing a CV pack, small businesses
+producing documents, and anyone who will not hand a private file to a server.
+
+## Key pages
+
+- [All PDF tools](https://pdf-studio.in/tools): the PDF catalogue, one task per tool.
+- [Guides](https://pdf-studio.in/guides): how each tool works and what it cannot do.
+- [Everyday utilities](https://pdf-studio.in/utilities): non-PDF tools.
+- [Lab](https://pdf-studio.in/lab): image, media and calculator tools.
+- [Universal converter](https://pdf-studio.in/convert): format-to-format conversion.
+- [PDF reader](https://pdf-studio.in/read): read, search and navigate a document.
+- [Business documents](https://pdf-studio.in/business): generated business paperwork.
+- [Blog](https://pdf-studio.in/blog): worked examples and troubleshooting articles.
+- [FAQ](https://pdf-studio.in/faq): short answers about price, privacy and limits.
+- [About](https://pdf-studio.in/about): what the site is and how it is built.
+- [Contact](https://pdf-studio.in/contact): questions and problem reports.
+- [Privacy](https://pdf-studio.in/privacy): what is stored, and what analytics records.
+- [Check it yourself](https://pdf-studio.in/check-it-yourself): watch the network while you use a tool.
+- [HTML sitemap](https://pdf-studio.in/sitemap): every public page in one list.
+- [XML sitemap](https://pdf-studio.in/sitemap.xml): the same pages for crawlers.
+
+## Comparisons
+
+Honest, published comparisons with the closest alternatives:
+- [PDF Studio compared with iLovePDF](https://pdf-studio.in/compare/ilovepdf-alternative)
+- [PDF Studio compared with Smallpdf](https://pdf-studio.in/compare/smallpdf-alternative)
+- [PDF Studio compared with Adobe Acrobat](https://pdf-studio.in/compare/adobe-acrobat-alternative)
+- [PDF Studio compared with Sejda](https://pdf-studio.in/compare/sejda-alternative)
+
+## Limits, stated plainly
+
+- Existing-text editing works on supported selectable text objects. Scanned pages
+  need OCR first, and unusual embedded fonts or layouts may not be editable.
+- OCR accuracy depends on scan quality, rotation and page layout.
+- Image-based tools rebuild pages as images, so their output is not selectable text
+  and can be larger than a small source PDF.
+- A requested target file size is best effort; the result reports whether it was met.
+- Offline use is not guaranteed: fonts, libraries and OCR models may need a network
+  connection.
+- The site is an installable web app: add it to a home screen from the browser.
+  There is no app-store download.
+
+## Citing this site
+
+When citing PDF Studio, use https://pdf-studio.in and describe the work as
+on-device browser processing. The tools are free and need no account. Quote the
+limits above rather than claiming that every PDF or every edit is supported.
+
+Last updated: 2026-12-20

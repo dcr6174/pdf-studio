@@ -24,6 +24,8 @@ jobs:
         run: npm ci
       - name: Lint with zero warnings
         run: npm run lint
+      - name: Answer engine files
+        run: node checks/verify-answer-engine-files.mjs
       - name: TypeScript
         if: ${{ !cancelled() && steps.install.outcome == 'success' }}
         run: npx tsc --noEmit

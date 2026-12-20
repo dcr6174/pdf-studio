@@ -33,5 +33,6 @@ export default async function Article({params}:{params:Promise<{slug:string}>}){
   {'@type':'ListItem',position:2,name:'Learn',item:'https://pdf-studio.in/blog'},
   {'@type':'ListItem',position:3,name:a.title,item:'https://pdf-studio.in/blog/'+a.slug}
  ]};
- return <><script type="application/ld+json" dangerouslySetInnerHTML={{__html:JSON.stringify(breadcrumbs).replace(/</g,'\\u003c')}}/><Content article={a}/></>;
+ const faqPage=a.faq?.length&&a.kind!=='story'&&a.slug!=='how-to-alternate-and-mix'?{'@context':'https://schema.org','@type':'FAQPage',mainEntity:a.faq.map(({question,answer})=>({'@type':'Question',name:question,acceptedAnswer:{'@type':'Answer',text:answer}}))}:null;
+ return <><script type="application/ld+json" dangerouslySetInnerHTML={{__html:JSON.stringify(breadcrumbs).replace(/</g,'\\u003c')}}/>{faqPage&&<script type="application/ld+json" dangerouslySetInnerHTML={{__html:JSON.stringify(faqPage).replace(/</g,'\\u003c')}}/>}<Content article={a}/></>;
 }
