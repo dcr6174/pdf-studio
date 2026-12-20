@@ -1,6 +1,31 @@
+# PDF Studio - https://pdf-studio.in
+# Public pages are open to search engines and to AI search/answer engines so they
+# can read and cite them. Machine-readable summary: https://pdf-studio.in/llms.txt
+
 User-agent: *
 Allow: /
 Disallow: /api/
 Disallow: /analytics
-Sitemap: https://pdf-studio.in/sitemap.xml
 
+# AI search, answer and assistant crawlers. Everything public is allowed, exactly
+# as for other crawlers; this group states it explicitly and keeps the private
+# paths private.
+User-agent: GPTBot
+User-agent: OAI-SearchBot
+User-agent: ChatGPT-User
+User-agent: PerplexityBot
+User-agent: Perplexity-User
+User-agent: ClaudeBot
+User-agent: Claude-SearchBot
+User-agent: Claude-User
+User-agent: Google-Extended
+User-agent: Applebot-Extended
+User-agent: Bingbot
+User-agent: CCBot
+User-agent: Amazonbot
+User-agent: meta-externalagent
+Allow: /
+Disallow: /api/
+Disallow: /analytics
+
+Sitemap: https://pdf-studio.in/sitemap.xml
