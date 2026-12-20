@@ -12,18 +12,8 @@ import {
   toolPath,
   type Locale,
 } from '@/lib/merge-guide/routes';
+import {saveLanguage,splitLocale} from '@/lib/language-preference';
 import './language-menu.css';
-
-const PREFIXED:Locale[]=['zh-cn','zh-tw','hi','te'];
-
-/** Split a localised path into its locale and the English path it mirrors. */
-function split(path:string){
-  for(const locale of PREFIXED){
-    if(path===`/${locale}`)return {locale,rest:'/'};
-    if(path.startsWith(`/${locale}/`))return {locale,rest:path.slice(locale.length+1)};
-  }
-  return {locale:'en' as Locale,rest:path};
-}
 
 const SHORT:Record<Locale,string>={en:'EN','zh-cn':'简','zh-tw':'繁',hi:'हि',te:'ते'};
 
@@ -41,7 +31,7 @@ export function LanguageMenu(){
   const pathname=usePathname()||'/';
   const [open,setOpen]=useState(false);
   const wrap=useRef<HTMLDivElement>(null);
-  const {locale:current,rest}=split(pathname);
+  const {locale:current,rest}=splitLocale(pathname);
   const tool=toolFor(rest);
   const guide=findGuide(/^\/blog\/([^/]+)$/.exec(rest)?.[1]??'');
 
@@ -79,7 +69,7 @@ export function LanguageMenu(){
       <nav className="lt-locales" aria-label="Language">
         {options.map((option)=>{
           const active=option.locale===current;
-          return <a key={option.locale} className={'language-option'+(active?' is-current':'')} href={option.href} hrefLang={languages[option.locale].tag} lang={languages[option.locale].tag} aria-current={active?'page':undefined}>
+          return <a key={option.locale} className={'language-option'+(active?' is-current':'')} href={option.href} onClick={()=>saveLanguage(option.locale)} hrefLang={languages[option.locale].tag} lang={languages[option.locale].tag} aria-current={active?'page':undefined}>
             <span className="language-name">{name(option.locale)}</span>
             {languages[option.locale].english&&<span className="language-english">{languages[option.locale].english}</span>}
             {active&&<Check size={16} aria-hidden="true"/>}

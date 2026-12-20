@@ -1,5 +1,6 @@
 'use client';
 import { useEffect, useRef, useState } from 'react';
+import { saveLanguage, readLanguagePreference } from '@/lib/language-preference';
 import {
   ArrowDown,
   ArrowUp,
@@ -105,7 +106,7 @@ export function HeaderTools({
     const section = visibleSection();
     setFragment(section ? '#' + section : '');
     try {
-      setSaved(localStorage.getItem(languageKey));
+      setSaved(readLanguagePreference());
     } catch {
       /* Direct links always work. */
     }
@@ -144,6 +145,7 @@ export function HeaderTools({
                 } catch {
                   /* Keep navigation available. */
                 }
+                saveLanguage(id);
                 if (id === locale) event.preventDefault();
                 if (box.current) box.current.open = false;
               }}
