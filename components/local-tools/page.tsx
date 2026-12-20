@@ -17,10 +17,15 @@ import te from '@/locales/te/tools.json';
 import { ArrowUpRight, BookOpen, ShieldCheck } from 'lucide-react';
 import { origin, toolAlternates } from './languages';
 import { StudioHeader } from '@/components/studio-header';
+import { SiteFooter } from '@/components/site-header';
 import { Workspace } from './workspace';
 import './tools.css';
 
 const copy = { hi, te };
+// This line has copy only in English so far. The page falls back to it rather than
+// dropping the route to the test files; swap in t.sample when the copy is written.
+const SAMPLE_EN = 'Want a sample to try this on? The test file library has an input for this tool.';
+const sampleCopy = (t: unknown) => (t as { sample?: string }).sample ?? SAMPLE_EN;
 type Props = { params: Promise<{ slug: string }> };
 export const toolParams = () =>
   toolKeys.filter((id) => id !== 'reader').map((id) => ({ slug: toolPaths[id].slice('/tools/'.length) }));
@@ -74,6 +79,7 @@ export function LocalTool({ id, lang }: { id: ToolKey; lang: Translation }) {
     offers: { '@type': 'Offer', price: 0, priceCurrency: 'INR' },
   };
   return (
+    <>
     <main className="lt" lang={lang}>
       <script
         type="application/ld+json"
@@ -97,6 +103,11 @@ export function LocalTool({ id, lang }: { id: ToolKey; lang: Translation }) {
               <li key={step}>{step}</li>
             ))}
           </ol>
+          <p className="lt-sample" lang={sampleCopy(t) === SAMPLE_EN ? 'en' : undefined}>
+            <a href="/test-files" hrefLang="en">
+              {sampleCopy(t)}
+            </a>
+          </p>
           <div>
             {guide && (
               <a href={pathFor(lang, guide)} hrefLang={lang}>
@@ -124,5 +135,7 @@ export function LocalTool({ id, lang }: { id: ToolKey; lang: Translation }) {
         </section>
       </div>
     </main>
+    <SiteFooter />
+    </>
   );
 }
