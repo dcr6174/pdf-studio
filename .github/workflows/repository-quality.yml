@@ -68,6 +68,9 @@ jobs:
       - name: Resume matching against a posting
         if: ${{ !cancelled() && steps.install.outcome == 'success' }}
         run: node checks/verify-resume-match.mjs
+      - name: Printable paper geometry
+        if: ${{ !cancelled() && steps.install.outcome == 'success' }}
+        run: node checks/verify-paper-patterns.mjs
       - name: Compression and image size regressions
         if: ${{ !cancelled() && steps.install.outcome == 'success' }}
         run: npm run verify:compression && node checks/verify-image-size.mjs

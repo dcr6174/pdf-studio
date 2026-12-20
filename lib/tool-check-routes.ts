@@ -14,4 +14,5 @@ export const toolCheckRoutes: readonly ToolCheckRoute[] = [
   {slug: 'signature-resizer', group: 'Edit & sign', icon: 'edit'},
   {slug: 'poster-tiler', group: 'Pages', icon: 'layers'},
   {slug: 'resume-matcher', group: 'Pages', icon: 'text'},
+  {slug: 'printable-paper', group: 'Pages', icon: 'grid'},
 ];
