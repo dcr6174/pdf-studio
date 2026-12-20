@@ -707,6 +707,15 @@ export function OnlineTextEditor({
   }
   async function select(object: TextObject, nextScope: TextScope = 'line', hit?: TextClick) {
     if (busy) return;
+    // Changing scope is a request for a different selection, not a commit. Commit
+    // first only when the scope stays the same, so a failed edit cannot swallow
+    // the draft the reader is about to move to Paragraph.
+    if (pending && nextScope !== scope) {
+      const typed = value;
+      choose(object, objects, nextScope, hit);
+      setValue(typed);
+      return;
+    }
     if (!pending) {
       choose(object,objects,nextScope,hit);
       return;
@@ -1076,7 +1085,7 @@ export function OnlineTextEditor({
               <select
                 aria-label="Text selection"
                 value={scope}
-                disabled={busy || pending}
+                disabled={busy}
                 onChange={(e) => void select(active, e.target.value as TextScope)}
               >
                 <option value="object">Text object</option>

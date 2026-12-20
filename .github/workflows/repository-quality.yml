@@ -59,7 +59,7 @@ jobs:
         run: npm run verify:guide-examples
       - name: Text editing regressions
         if: ${{ !cancelled() && steps.install.outcome == 'success' }}
-        run: node checks/verify-online-text.mjs && node checks/verify-horizontal-flow.mjs
+        run: node checks/verify-online-text.mjs && node checks/verify-text-scope-switch.mjs && node checks/verify-horizontal-flow.mjs
       - name: Compression and image size regressions
         if: ${{ !cancelled() && steps.install.outcome == 'success' }}
         run: npm run verify:compression && node checks/verify-image-size.mjs
