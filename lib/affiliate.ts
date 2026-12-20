@@ -4,6 +4,23 @@ export const AFFILIATE_NAME = 'Wondershare PDFelement';
 export const AFFILIATE_CTA = 'View plans';
 export const AFFILIATE_DISCLOSURE = 'Paid link: PDF Studio earns a commission if you subscribe.';
 
+export const PRODUCT_NAME = 'Wondershare PDFelement';
+export const PRODUCT_CTA = 'Open PDFelement';
+export const PRODUCT_NOTE = "Wondershare's own site.";
+
+export type ProductLink = { href: string; name: string; cta: string; note: string };
+
+/**
+ * A plain link to the product on the maker's own site. It carries no tracking
+ * parameters and pays us nothing, so it needs no disclosure; the note just says
+ * where the link goes.
+ */
+export function productLink(url: string): ProductLink | null {
+  const href = url.trim();
+  if (!href) return null;
+  return { href, name: PRODUCT_NAME, cta: PRODUCT_CTA, note: PRODUCT_NOTE };
+}
+
 export type AffiliateSlot = {
   href: string;
   name: string;
