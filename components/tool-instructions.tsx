@@ -30,6 +30,7 @@ export function ToolInstructions({t}:{t:SeoPage}){
   <h3>Common questions</h3>
   <div className="tool-faq">{faq.map(([question,answer])=><details key={question}><summary>{question}</summary><p>{answer}</p></details>)}</div>
   {t.slug==='pdf-workflows'&&<p><Link href="/tools/universal-automation">Need branches for mixed files? Try Universal Automation.</Link></p>}
+  <p className="tool-test-file"><Link href="/test-files">Want a sample to try this on? The test file library has an input for this tool.</Link></p>
   <p className="back-to-tool"><Link className="secondary" href={'/guides/'+t.slug}>Read the full {t.title} guide</Link></p>
  </section>;
 }

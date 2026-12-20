@@ -95,6 +95,10 @@ export function SiteFooterThin(){
         <span>PDF Studio</span>
       </Link>
       <nav className="footer-thin-links" aria-label="Footer">
+        <Link href="/tools">All tools</Link>
+        <Link href="/guides">Guides</Link>
+        <Link href="/help">Help</Link>
+        <Link href="/test-files">Test files</Link>
         <Link href="/privacy">Privacy</Link>
         <Link href="/terms">Terms</Link>
         <Link href="/contact">Contact</Link>
