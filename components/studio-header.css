@@ -64,3 +64,9 @@ html body :is(.home-shell,.site-frame)>header.studio-header.studio-shared {
  }
  html body header.studio-header.studio-shared .navigation-drawer-trigger:hover {background:var(--soft)}
 }
+
+/* The header carries both wordmark lockups; these rules keep it right on pages
+   that do not load studio-brand.css. */
+.studio-header .lockup-dark{display:none}
+[data-theme=dark] .studio-header .lockup-light{display:none}
+[data-theme=dark] .studio-header .lockup-dark{display:block}
