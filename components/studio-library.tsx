@@ -19,7 +19,7 @@ export function StudioLibrary({query,onSelect,disabled,close}:{query:string;onSe
   const [saved,setSaved]=useState(getFavourites);
   const key=savedToolKey;
   const items=query.trim()?findHomeTools(query).slice(0,40):saved.flatMap(id=>findSavedTool(id)??[]);
-  const current=homeTools.find(t=>t.href===window.location.pathname);
+  const current=collection?.tool.startsWith('/utilities/')?findSavedTool(collection.tool):homeTools.find(t=>t.href===window.location.pathname);
   const row=(t:HomeTool)=><div className="library-tool" key={t.href}>
     <a href={t.href} aria-disabled={disabled||undefined} onClick={e=>{
       if(e.metaKey||e.ctrlKey||e.altKey||e.shiftKey)return;

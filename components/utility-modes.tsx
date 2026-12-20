@@ -21,9 +21,25 @@ async function loadMode(slug:string) {
 
 /** The initial workspace is server-rendered. A fragment is an allowlisted
  * selection, never a module path or a second, indexable tool route. */
-export function UtilityModes({options,children}:{options:Option[];children:ReactNode}){
+export function UtilityModes({options,children,navigation}:{options:Option[];children:ReactNode;navigation:ReactNode}){
   const first=options[0].slug;
   const [selection,setSelection]=useState<{slug:string;body:ReactNode}|null>(null);
+  // Hydration and workspace replacement can undo the browser's initial reveal.
+  useEffect(()=>{
+    function reveal(){
+      const hash=location.hash;
+      if(!hash.startsWith('#example-'))return;
+      const target=document.getElementById(hash.slice(1));
+      const lesson=target?.closest('details.utility-lesson');
+      if(target&&lesson instanceof HTMLDetailsElement&&!lesson.open){
+        lesson.open=true;
+        target.scrollIntoView({block:'start'});
+      }
+    }
+    const frame=requestAnimationFrame(reveal);
+    window.addEventListener('hashchange',reveal);
+    return ()=>{cancelAnimationFrame(frame);window.removeEventListener('hashchange',reveal);};
+  },[selection]);
   useEffect(()=>{
     let revision=0;
     function show(){
@@ -54,5 +70,6 @@ export function UtilityModes({options,children}:{options:Option[];children:React
       </select>
     </label>
     <div data-utility-workspace={selection?.slug??first}>{selection?.body??children}</div>
+    {selection&&navigation}
   </>;
 }

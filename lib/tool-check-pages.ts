@@ -165,7 +165,7 @@ export const toolCheckPages:Record<string,CheckPageCopy>={
   detail:'The report describes stored structure only. It never prints document text, author names, comment bodies or rendered pages, and it does not judge whether the document looks right.',
   checks:'Each property reports the count, the positions or the settings that are actually declared in the file. A property the file does not use reports nothing rather than an error.',
   related:[
-   {href:'/utilities/pdf-inspector',title:'PDF Inspector',description:'The same idea for a PDF: stored structure, print and link properties.'},
+   {href:'/tools/pdf-inspector',title:'PDF Inspector',description:'The same idea for a PDF: stored structure, print and link properties.'},
    {href:'/utilities/excel-file-check',title:'Excel file check',description:'Stored properties of a workbook: sheets, names, panes and protection.'},
    {href:'/utilities/powerpoint-file-check',title:'PowerPoint file check',description:'Slides, layouts, placeholders and media references in a deck.'}
   ],
