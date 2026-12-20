@@ -15,7 +15,7 @@ for (const route of toolCheckRoutes) {
   const page = await readFile('app/tools/' + route.slug + '/page.tsx', 'utf8');
   assert.match(page, /toolCheckPages\[/, 'the page for ' + route.slug + ' must read its copy');
   assert.ok(listed.has('/tools/' + route.slug), '/tools/' + route.slug + ' is missing from the sitemap');
-  assert.ok(['Convert', 'Edit & sign'].includes(route.group), 'unexpected directory group for ' + route.slug);
+  assert.ok(['Convert', 'Edit & sign', 'Pages'].includes(route.group), 'unexpected directory group for ' + route.slug);
 }
 assert.match(directory, /toolCheckRoutes/, 'the tools directory must list these pages');
 assert.match(await readFile('scripts/generate-site-assets.mjs', 'utf8'), /toolCheckEntries/, 'the sitemap generator must write these pages');

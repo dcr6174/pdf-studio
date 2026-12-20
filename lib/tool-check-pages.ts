@@ -5,6 +5,31 @@ import type {CheckPageCopy} from '@/components/tool-check-page';
  * file-tool registry; this file only holds the words around them.
  */
 export const toolCheckPages:Record<string,CheckPageCopy>={
+ 'poster-tiler':{
+  slug:'poster-tiler',
+  title:'Poster Tiler',
+  subtitle:'One oversized page in, ordinary sheets out, at true size.',
+  heading:'Print a large PDF page on A4 or Letter sheets',
+  intro:'A poster, a site plan or a sewing pattern is often saved as one oversized page that no home printer can take. This cuts that page into a grid of ordinary sheets at true size, with a small overlap at every join and crop marks in the corners, so the printed pieces line up when you tape them together.',
+  steps:[
+   'Choose the PDF, or drop it on the page. Nothing is uploaded.',
+   'Pick A4 or US Letter. The grid and the number of sheets update before you download.',
+   'Print every sheet at 100% or Actual size, with Fit to page turned off, then trim along the crop marks and join the overlap.'
+  ],
+  detail:'Each sheet carries the same part of the page at its real printed size, so a 50 mm label on the poster measures 50 mm on the paper. The overlap is 5 mm: it is the strip you trim or glue over, and it is why a join never leaves a hairline gap.',
+  checks:'Count the sheets against the grid shown (for example 3 × 2 = 6 sheets) and confirm the first sheet shows the top-left corner of the poster. If a sheet is blank, the printer scaled the page; print it again at 100%.',
+  related:[
+   {href:'/tools/merge-pdf',title:'Merge PDF',description:'Join the tiled sheets, or any other documents, into one file.'},
+   {href:'/tools/compress-pdf',title:'Compress PDF',description:'Make the tiled file smaller before you email it to a print shop.'},
+   {href:'/tools/rotate-pdf',title:'Rotate PDF',description:'Turn the page before tiling when the poster is meant to be landscape.'}
+  ],
+  faq:[
+   ['Does the print stay at the right size?','Yes. Sheets are cut at their real size with no scaling, so a measurement on the poster matches the paper. The only thing that changes the scale is your printer dialog, which is why it must stay at 100%.'],
+   ['Why is there an overlap?','A 5 mm strip is repeated at every join. Paper edges are never perfectly straight, so you trim inside the overlap and the two sheets meet without a white line.'],
+   ['Is my file uploaded?','No. The page is split in this browser tab and the file never leaves the device.'],
+   ['What about a PDF with several pages?','Every page is tiled, in order, with the same grid. Use the first sheet of each page as the start of that page.']
+  ]
+ },
  'image-compressor':{
   slug:'image-compressor',
   title:'Image Compressor',
