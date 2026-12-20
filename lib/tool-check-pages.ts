@@ -55,6 +55,31 @@ export const toolCheckPages:Record<string,CheckPageCopy>={
    ['Why does it miss a skill I have?','Because the posting names it differently, or the resume hides it in a sentence rather than saying it plainly. Use the posting\u2019s word where it fits.']
   ]
  },
+ 'printable-paper':{
+  slug:'printable-paper',
+  title:'Printable Paper',
+  subtitle:'A sheet of paper you can actually write on, at the size it says.',
+  heading:'Print dot grid, hex, isometric, Cornell or stave paper',
+  intro:'Pick the paper you need and print it: 5 mm graph, 5 mm dots, 6 mm hexagons, isometric triangles, a Cornell notes page or twelve music staves. Every line is drawn as a vector at the sheet\u2019s real size, so the squares measure 5 mm on the paper and the staves sit where a musician expects them.',
+  steps:[
+   'Choose the paper type on the right. The preview updates before you download.',
+   'Choose A4 or US Letter.',
+   'Download the PDF and print it at 100% or Actual size, with Fit to page turned off.'
+  ],
+  detail:'The page is drawn in the browser with millimetres as the unit, so nothing is scaled on the way to the printer. A 12 mm margin is left on every side because most printers cannot reach the edge of the sheet. The preview and the PDF come from the same geometry, which is why the sheet you see is the sheet you get.',
+  checks:'Hold a ruler against the print: five squares should measure 25 mm. If they do not, the printer dialog scaled the page and the sheet needs printing again at 100%.',
+  related:[
+   {href:'/tools/poster-tiler',title:'Poster Tiler',description:'Print one oversized page across several sheets.'},
+   {href:'/tools/merge-pdf',title:'Merge PDF',description:'Put several printed sheets into one file.'},
+   {href:'/tools/pdf-inspector',title:'PDF Inspector',description:'Check what a PDF contains before you send it.'}
+  ],
+  faq:[
+   ['Is the paper really 5 mm?','Yes. The PDF is drawn at the sheet\u2019s true size with a 12 mm margin, so the grid measures 5 mm on the printed page as long as the printer dialog is set to 100%.'],
+   ['Why is there a margin?','Most printers cannot print to the edge of the sheet. The 12 mm margin keeps every line on the paper instead of half of them missing.'],
+   ['Can I get a different paper size?','A4 and US Letter are the two offered. For anything larger, print the sheet on the bigger paper your printer takes, or use Poster Tiler to spread a page across several sheets.'],
+   ['Is anything uploaded?','No. The page is drawn in this browser tab as vector lines and the PDF is made on your device.']
+  ]
+ },
  'image-compressor':{
   slug:'image-compressor',
   title:'Image Compressor',
