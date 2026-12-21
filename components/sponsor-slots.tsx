@@ -17,9 +17,7 @@ export function HomePromotion() {
     <a className="sponsor-stripe sponsor-stripe--speakflew" data-sponsor-slot="2" href="https://speakflew.com/" target="_blank" rel="sponsored noopener noreferrer">
       <Image src="/brand/speakflew-mark-v1.svg" width={30} height={30} alt="" aria-hidden="true"/>
       <strong className="sponsor-stripe-name">SpeakFlew</strong>
-      <span className="sponsor-stripe-line">Find a speaking partner.</span>
-      <small className="sponsor-stripe-label">Sponsored</small>
-      <span className="sponsor-stripe-cta">Try <ArrowRight size={14} aria-hidden="true"/></span>
+      <span className="sponsor-stripe-arrow"><ArrowRight size={15} aria-hidden="true"/></span>
     </a>
     <ToolSponsorPanel/>
     {affiliate && <a className="sponsor-affiliate" data-sponsor-slot="affiliate" href={affiliate.href} target="_blank" rel="sponsored noopener noreferrer">

@@ -10,7 +10,8 @@ import './sponsor-panel.css';
 /**
  * The paid Wondershare stripe: the same one-row stripe as the SpeakFlew sponsor,
  * logo, name, one line and a "Get" cue. The whole stripe is the tracked link,
- * marked sponsored and opened in a new tab.
+ * marked sponsored in the markup and opened in a new tab; the disclosure lives
+ * in the footer and the privacy page.
  */
 export function ToolSponsorPanel() {
   const paid = affiliateSlot(AFFILIATE_URL, AFFILIATE_COUPON);
@@ -19,9 +20,7 @@ export function ToolSponsorPanel() {
     <a className="sponsor-stripe sponsor-stripe--wondershare" data-sponsor-slot="affiliate" href={paid.href} target="_blank" rel="sponsored noopener noreferrer">
       <Image src="/brand/pdfelement-mark-v1.svg" width={30} height={30} alt="" aria-hidden="true"/>
       <strong className="sponsor-stripe-name">Wondershare PDFelement</strong>
-      <span className="sponsor-stripe-line">Edit, convert and sign PDFs.</span>
-      <small className="sponsor-stripe-label">Sponsored</small>
-      <span className="sponsor-stripe-cta">Get <ArrowRight size={14} aria-hidden="true"/></span>
+      <span className="sponsor-stripe-arrow"><ArrowRight size={15} aria-hidden="true"/></span>
     </a>
   </aside>;
 }

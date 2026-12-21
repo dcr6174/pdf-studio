@@ -55,10 +55,9 @@ assert.match(panel, /target="_blank"/, 'the link must open in a new tab');
 assert.match(panel, /data-sponsor-slot="affiliate"/, 'the link must identify its slot');
 assert.match(panel, /aria-label="Sponsored"/, 'the panel must label itself sponsored');
 assert.match(panel, /sponsor-stripe sponsor-stripe--wondershare/, 'the panel must render the shared sponsor stripe');
-assert.match(panel, /<small className="sponsor-stripe-label">Sponsored<\/small>/, 'the stripe must keep a Sponsored label');
 assert.match(panel, /\/brand\/pdfelement-mark-v1\.svg/, 'the stripe must show the PDFelement logo');
-assert.match(panel, /sponsor-stripe-cta/, 'the stripe must carry the Get cue');
-assert.equal(/wondershare-coupon|AFFILIATE_COUPON_NOTE|paid\.disclosure/.test(panel), false, 'the stripe carries no coupon chip, expiry or commission line');
+assert.match(panel, /sponsor-stripe-arrow/, 'the stripe must carry the arrow');
+assert.equal(/wondershare-coupon|AFFILIATE_COUPON_NOTE|paid\.disclosure|sponsor-stripe-line|sponsor-stripe-label/.test(panel), false, 'the stripe carries no coupon, expiry, copy line, label or commission sentence');
 assert.match(panel, /import '\.\/sponsor-panel\.css'/, 'the panel must ship its own stylesheet');
 assert.equal(/^'use client'/.test(panel), false, 'the panel must stay a server component');
 assert.equal(/awin1|awinaffid|awinmid|wondershare\.com\/store/.test(panel), false, 'the component must not hardcode the click URL');
@@ -67,9 +66,10 @@ assert.equal(existsSync(new URL('../public/brand/pdfelement-mark-v1.svg', import
 // The stylesheet mirrors the SpeakFlew card, including its phone grid.
 const css = read('components/sponsor-panel.css');
 assert.match(css, /\.sponsor-stripe \{/, 'both sponsors must share one stripe class');
-assert.match(css, /min-height:52px/, 'the stripes must share one height');
+assert.match(css, /min-height:58px/, 'the stripes must share one desktop height in the 55 to 65px range');
 assert.match(css, /display:flex;align-items:center/, 'the stripe must be a single row');
 assert.match(css, /\.sponsor-stripe--speakflew/, 'the SpeakFlew stripe must be tinted');
+assert.equal(/\.sponsor-stripe-(label|line|cta)/.test(css), false, 'the stripe stylesheet has no label, copy line or button');
 assert.match(css, /\.sponsor-stripe--wondershare/, 'the Wondershare stripe must be tinted');
 assert.match(css, /\.home-promotion \.tool-sponsor-panel/, 'the homepage copy must drop the tool-page width cap');
 
@@ -85,5 +85,11 @@ assert.match(sponsors, /sponsor-stripe sponsor-stripe--speakflew/, 'the SpeakFle
 assert.match(sponsors, /Reach 300K\+ PDF Studio users\./, 'the sponsor invite wording must not change');
 assert.match(sponsors, /homeAffiliateSlot\(AFFILIATE_URL, AFFILIATE_COUPON, AFFILIATE_HOME_ROW\)/, 'the old homepage affiliate row still reads the config values');
 assert.match(config, /export const AFFILIATE_HOME_ROW = false;/, 'the old homepage affiliate row ships switched off');
+
+// No commission sentence anywhere: not on the stripe, not in the footer, not in the policy.
+const commission = /earn a commission|affiliate links/i;
+assert.equal(commission.test(panel), false, 'the panel carries no commission sentence');
+assert.equal(commission.test(read('components/site-header.tsx')), false, 'the footer carries no commission sentence');
+assert.equal(commission.test(read('app/privacy/page.tsx')), false, 'the privacy page carries no commission sentence');
 
 console.log('PASS: SpeakFlew and the paid Wondershare stripe share one stripe shape on the homepage, the Wondershare stripe also renders on ' + AFFILIATE_TOOL_SLUGS.join(', ') + ', both are marked Sponsored, and an empty tracking URL turns the paid one off.');
