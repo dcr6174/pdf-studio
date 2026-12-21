@@ -96,6 +96,7 @@ jobs:
           python3 -m playwright install --with-deps chromium || echo "SKIP: browser unavailable (chromium install failed)"
           python3 checks/verify-compress-presets-browser.py https://pdf-studio.in
           python3 checks/verify-sign-empty-state-browser.py https://pdf-studio.in
+          python3 checks/verify-lazy-chunks-browser.py https://pdf-studio.in
       - name: Image-only Studio Lab outputs
         if: ${{ !cancelled() && steps.install.outcome == 'success' }}
         run: node checks/verify-image-lab.mjs && node checks/verify-design-canvas.mjs && node checks/verify-app-icons.mjs && node checks/verify-photo-caption.mjs && node checks/verify-gif-extractor.mjs && node checks/verify-sprite-sheet.mjs && node checks/verify-batch-crop-ratio.mjs
