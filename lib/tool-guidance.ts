@@ -120,12 +120,6 @@ const additional: Record<string, [string,string,string,string]> = {
     "Send individual pages as separate documents.",
     "The result is an archive of single-page PDFs. Unzip it before opening a PDF in a reader."
   ],
-  "rotate": [
-    "Choose a rotation angle and inspect the workspace orientation.",
-    "Export the PDF and check portrait and landscape pages.",
-    "Fix sideways pages in scanned documents.",
-    "Rotation changes display orientation. Use Organize when only selected pages should rotate."
-  ],
   "reverse": [
     "Confirm that reversing the entire document matches your intended order.",
     "Export and check that the original last page is now first.",
@@ -150,12 +144,6 @@ const additional: Record<string, [string,string,string,string]> = {
     "Make a compact handout or reduce the number of printed sheets.",
     "Multiple pages on one sheet reduce their visible size. Use Resize for one page on each A4 sheet."
   ],
-  "crop": [
-    "Choose the margin to trim and inspect content near every edge.",
-    "Export and check that useful text is not clipped.",
-    "Reduce unwanted white borders around a document.",
-    "Crop boundaries hide content; they do not securely erase it. Use Redact for sensitive regions."
-  ],
   "resize": [
     "Inspect the page orientations before fitting them to A4.",
     "Export and check margins and scaling on mixed-size pages.",
@@ -174,35 +162,11 @@ const additional: Record<string, [string,string,string,string]> = {
     "Annotate a document or add information to a static form.",
     "Adds new elements over page content. Use Edit existing text for supported text-object replacements and Redact for secure removal."
   ],
-  "watermark": [
-    "Enter the watermark text and inspect its placement.",
-    "Export and check readability on pages with different orientations.",
-    "Label copies with a visible draft or ownership notice.",
-    "A watermark is a visual label, not encryption or an access-control mechanism."
-  ],
-  "numbers": [
-    "Choose the starting number for the sequence.",
-    "Export and check that numbering does not cover source text.",
-    "Add consistent page references to a report.",
-    "Workspace page positions can differ from printed page numbers. Check the exported sequence."
-  ],
   "bates": [
     "Enter the prefix and starting number for your identifiers.",
     "Export and check the first and last identifiers.",
     "Give pages sequential reference labels.",
     "These are visual identifiers, not proof of authenticity. Check the labeling requirements of the recipient."
-  ],
-  "headers": [
-    "Enter the header or footer label in the available controls.",
-    "Export and inspect margins on every page orientation.",
-    "Label a document with a repeating title or reference.",
-    "Labels may overlap content near page edges. Reopen the output before sharing."
-  ],
-  "flatten": [
-    "Review whether you still need selectable text, links or interactive forms.",
-    "Choose form-field mode to retain text, or image mode to flatten the entire appearance.",
-    "Make filled form fields read-only or create static image pages.",
-    "Form-field mode preserves selectable text and makes form fields read-only. Image mode removes searchable text, links and editable forms, and may enlarge the file."
   ],
   "metadata": [
     "Enter the title, author or subject you want in the document properties.",
@@ -380,7 +344,6 @@ toolGuidance.edit.faq.push(
 );
 
 toolGuidance.reader.steps=['Choose your PDF. On a phone, pages scroll continuously below the attached reading toolbar.','Use the page-number field to jump, the zoom control to fit the page width, or Search and reading options for text search, the outline and bookmarks. The + button adds PDF files.','Read without exporting. On desktop, the existing reading views and download controls remain available. View rotation does not change the PDF.'];
-toolGuidance.rotate.steps=['Choose your PDF and tap Rotate under the page that needs turning. Each tap turns that page clockwise by 90 degrees.','On a phone, Add PDFs and Undo/Redo are attached below the header. Open More rotation options for Rotate all pages or page numbers such as 1, 3-5.','Choose Save rotated PDF, download the result and inspect the orientation of every changed page.'];
 toolGuidance["add-blank-pages"]={"steps": ["Open your PDF.", "Choose where the blank pages go: the end, the start, after pages you list, or after every N pages.", "Set how many blank pages to add at each spot and whether they match the neighbouring page or use A4 or Letter.", "Add the pages, then check the page count in the result."], "useCase": "Leave room for handwritten notes, separate chapters when printing, or add a blank back page so double-sided printing starts each section on a fresh sheet.", "checks": "Open the result and look at the pages around each insertion. The report lists how many blank pages were added and the new page count.", "faq": [["Can I add a blank page after every page?", "Yes. Choose After every N pages and enter 1. Each original page is followed by a blank one."], ["What size are the blank pages?", "By default each blank page copies the page before it. You can force A4 or US Letter instead."], ["Will bookmarks and links still work?", "Yes. The tool inserts pages without rebuilding the document, so existing bookmarks, links and form fields stay in place."]]};
 toolGuidance["split-by-page-count"]={"steps": ["Open your PDF.", "Choose Pages per file or Number of equal files, then enter the value.", "Press Split into files.", "Unzip the download and check the page ranges in the file names."], "useCase": "Break a 200-page scan into 20-page chapters, stay under an email or portal size limit, or hand each reviewer an equal share of a long document.", "checks": "The report states how many files were made and the pages per file. Open the first and last part to confirm the ranges.", "faq": [["What happens when the pages do not divide evenly?", "The last file simply has fewer pages. For 25 pages split every 10, you get files of 10, 10 and 5 pages."], ["Can I split into a set number of files instead?", "Yes. Choose Number of equal files, enter how many you want, and the page count per file is worked out for you."], ["How is this different from Split PDF?", "Split PDF extracts ranges you type. This tool cuts the whole document into even pieces automatically."]]};
 toolGuidance["odd-even-pages"]={"steps": ["Open your PDF.", "Choose Odd pages, Even pages or Both as two PDFs.", "Tick Reverse the order if you will print the second side by hand.", "Extract the pages and download the PDF or ZIP."], "useCase": "Print double-sided on a single-sided printer, separate the fronts and backs of a scanned stack, or pull alternate pages from a combined document.", "checks": "The report shows how many pages each file holds. Open the result and confirm the first page number you expect.", "faq": [["How do I print double-sided on a single-sided printer?", "Print the odd pages, flip the stack and feed it back, then print the even pages with Reverse the order ticked so they land on the right backs."], ["What does Both do?", "You get two PDFs in a ZIP, one with the odd pages and one with the even pages."], ["Do odd and even refer to printed page labels?", "No. They refer to the position of the page in the file, starting from 1."]]};
@@ -414,3 +377,95 @@ toolGuidance["pdf-page-sizes"]={"steps": ["Open your PDF.", "Choose millimetres,
 toolGuidance["pdf-text-by-page"]={"steps": ["Open your PDF.", "Choose a ZIP of pages or one file with markers.", "Run the tool and open the download.", "Check that the page count matches your PDF."], "useCase": "Compare two versions of a report page by page, process a long document in pieces, or keep a searchable text copy next to the PDF.", "checks": "The report gives the number of pages exported and how many had no selectable text.", "faq": [["Does it work on scans?", "Only when the PDF has selectable text. Run Searchable PDF (OCR) first for scanned pages."], ["What are the file names?", "page-1.txt, page-2.txt and so on, padded so they sort in order."], ["Is the layout kept?", "Lines are kept in reading order. Columns and tables become plain lines of text."]]};
 toolGuidance["set-pdf-open-view"]={"steps": ["Open your PDF.", "Set the start page, zoom and layout.", "Choose a side panel and whether the title shows.", "Save the PDF and open it in a reader to check."], "useCase": "Make a brochure open on the cover at fit-page zoom, a manual open with bookmarks showing, or a deck open in full screen.", "checks": "The report names the start page and zoom you set. Open the saved file in a desktop reader to confirm.", "faq": [["Do all viewers obey these settings?", "Desktop readers such as Acrobat usually do. Browsers and phone apps may ignore some of them."], ["Does it change the pages?", "No. Only the open settings are changed, the pages are untouched."], ["What does the title option do?", "It asks the reader to show the document title in the window bar instead of the file name."]]};
 toolGuidance["verify-signature"]={"steps": ["Open the PDF you received.", "Read the integrity result: whether the file still matches its signature, or was changed after signing.", "Read the name the certificate lists and whether it is self-signed. That name is not a verified identity.", "If the file was changed or the signature does not verify, ask the sender for a fresh copy."], "useCase": "Check a signed contract, offer letter, invoice or government form before you rely on it, and catch a file that was edited after it was signed.", "checks": "The result states how much of the file the signature covers, whether the bytes still match, and whether the certificate was valid on the signing date. It also says plainly that the signer identity is not verified against a trusted certificate authority.", "faq": [["Does this prove who signed it?", "No. It proves the file matches its signature and shows the name listed on the certificate. Confirming that name needs a trusted certificate authority chain, which a web page cannot read."], ["What does self-signed mean?", "The certificate signs itself. It still proves the file has not changed since signing, but anyone can create one with any name, so it does not identify the signer."], ["The file says it was changed after signing. Is it unsafe?", "Treat it as unsigned. Ask the sender for the original signed file, or for a new signature on the current version."], ["Why does my file show no signature?", "It may have been printed to PDF or flattened, which removes the signature. Ask for the signed original."]]};
+
+// Guides rewritten in full: a specific first step, the real controls and questions readers ask.
+toolGuidance['rotate']={
+  steps: [
+    'Open one or more PDFs. Every page appears as a thumbnail, in file order, and each one can be turned on its own.',
+    'Tap Rotate under a page to turn it 90 degrees clockwise, and tap again for 180. Undo and Redo at the top of the workspace step back if you overshoot.',
+    'For a set of pages, open More rotation options and enter positions such as 1, 3-5, or use Rotate all pages 90°. The Rotation menu also sets 0, 90, 180 or 270 degrees for the whole export.',
+    'Choose Save rotated PDF, then open the download and check every page you turned, including landscape pages.'
+  ],
+  useCase: 'Turn a sideways scan upright, fix a page that was photographed the wrong way up, or correct one page inside a document that is otherwise right. Rotation changes the display orientation only, so text, links and page size stay as they were.',
+  checks: 'Open the download rather than trusting the workspace preview: a page that needed 180 degrees can look like a 90 degree turn on a square-ish scan. Rotation is stored in the PDF, so readers that respect page rotation show the new orientation; check the file in the reader you send it to.',
+  faq: [
+    ['Does rotating change the page size?', 'No. The page keeps its width and height and gains a rotation setting that most readers follow. Use Resize when the paper itself has to change.'],
+    ['Can I rotate a single page in a long document?', 'Yes. Tap Rotate under that page, or open More rotation options and list its position, such as 12 or 3-5.'],
+    ['Is my original file changed?', 'No. The download is a new copy and the file you opened stays as it was.']
+  ]
+};
+toolGuidance['crop']={
+  steps: [
+    'Open the PDF and choose the page you want to trim. The crop editor shows that page with a frame over the area that will stay.',
+    'Drag a corner handle to move that edge, or drag inside the frame to shift the whole area. With a handle focused, the arrow keys move the edge by 1 point and Shift with an arrow moves it by 10.',
+    'These edge amounts apply to every page in the file, so look at the page with the smallest margin before you export.',
+    'Export, then open the download and check the top, bottom and both sides of the first and last page for text that was cut off.'
+  ],
+  useCase: 'Remove the wide white border around a scan, trim a printed strip from the bottom of a page, or tighten a slide export so it fills the screen. Cropping sets a smaller visible page area.',
+  checks: 'Cropping hides the area outside the new page boundary. The content stays in the file and can still be reached with a reader or a script, so it is not a way to remove something private. Because one set of amounts covers every page, check a page with a narrow margin.',
+  faq: [
+    ['Does cropping delete the hidden part?', 'No. The page boundary gets smaller, so readers stop showing that area. The content is still in the file; use Redact when it has to be gone.'],
+    ['Can different pages be cropped differently?', 'The editor applies one set of edge amounts to every page in the file. Split the PDF first if pages need separate crops, then crop each part.'],
+    ['Why is text missing after I cropped?', 'The edge amount was larger than the margin on that page. Reduce the amount, check the page again in the editor, then export.']
+  ]
+};
+toolGuidance['watermark']={
+  steps: [
+    'Choose one PDF. The tool opens a single file at a time and shows the first page in a live preview.',
+    'Type the watermark text, up to 120 characters, or pick DRAFT, CONFIDENTIAL or COPY. Set the opacity, then open Appearance for size, angle, colour and position.',
+    'Open Pages to mark every page or list positions such as 1, 3-5. If the PDF has fillable fields, tick Make fields read-only so a field cannot sit on top of the mark.',
+    'Check the preview page by page, then choose Download PDF. The text is drawn into the page, so keep the original file if you may need a clean copy.'
+  ],
+  useCase: 'Mark a draft contract before it goes out for review, stamp a proof as a copy, or put a notice across pages you are circulating. The download is a new file and the original stays unchanged.',
+  checks: 'Read the preview on a page you marked and on a page you skipped. Text scales to fit each page, so a long line comes out smaller on a narrow page. A watermark is a visible mark, not protection: anyone with a PDF editor can cover or remove it.',
+  faq: [
+    ['Can the watermark sit behind the text?', 'No. It is drawn over the page. Lower the opacity when the text underneath has to stay readable.'],
+    ['Can I add a logo instead of text?', 'This tool writes text only. Use Add logo to a PDF for a PNG or JPG image.'],
+    ['Which pages get the watermark?', 'You choose: all pages, or the positions you list under Pages. The line under the download button says how many pages will be marked.']
+  ]
+};
+toolGuidance['numbers']={
+  steps: [
+    'Open the PDF. The position grid places the number in a corner, at the middle of an edge or in the centre of the page.',
+    'Pick a number format: 1, 2, 3; i, ii, iii; A, B, C; Page 1; or 1 of N. Set the first number when page 1 is not number 1.',
+    'Set the text size and the distance from the page edge, then fill Apply to pages if only some pages should be numbered, for example 2-40 to skip a cover.',
+    'Export, then check the first page, the last page and any page whose footer already holds text.'
+  ],
+  useCase: 'Number the pages of a report, add page x of y to a contract, or carry on numbering after a cover page. The numbers are written onto the page, so an existing printed number is not replaced.',
+  checks: 'Check that the new number does not land on footer text or a stamp near the edge; move the position or raise the inset. The numbers are fixed text, so a page added later will not renumber the document.',
+  faq: [
+    ['Can numbering start at a different number?', 'Yes. Set the first number, and leave the cover out under Apply to pages when the count should begin after it.'],
+    ['Will it replace numbers already on the page?', 'No. The new number is drawn over the page, so a number printed in the original file stays visible. Remove it in the source document when two numbers would confuse readers.'],
+    ['Which pages are numbered?', 'All pages, or the positions you list. Positions in the file can differ from the numbers printed on the page.']
+  ]
+};
+toolGuidance['headers']={
+  steps: [
+    'Open the PDF. The header row has left, centre and right slots, and the footer row has the same three.',
+    'Type into the slots you need. Use {page}, {total} and {date} where the value should change from page to page.',
+    'Set the text size, the distance from the page edge and, if only some pages should carry the label, a page range.',
+    'Export and check a first page, a last page and a landscape page, where a long line has least room.'
+  ],
+  useCase: 'Put a document title and page number on every page of a report, add a confidentiality line to the footer, or date a printout. The labels are drawn onto the pages you select.',
+  checks: 'Long text can reach the page edge or collide with content already in that corner, so check the narrowest page. Adding a label does not remove a header the original PDF already carries.',
+  faq: [
+    ['What do {page}, {total} and {date} do?', 'They are replaced with the page number, the total page count and today\'s date when you export.'],
+    ['Can the first page have a different header?', 'Not in one pass: the same slots apply to every selected page. Leave the cover out of the range, export it separately with its own label, then combine the two files with Merge PDFs.'],
+    ['Does the label print?', 'Yes. It is drawn into the page, so it appears on screen, in print and in every reader.']
+  ]
+};
+toolGuidance['flatten']={
+  steps: [
+    'Open the PDF and pick a mode. Make form fields read-only keeps text, links and page size; Flatten everything to images rebuilds each page as a picture.',
+    'Choose the read-only mode when a filled form should stay fixed but still readable and searchable.',
+    'Choose the image mode when a page must not be edited or copied. Pages are rendered at 150 DPI, so text stops being selectable and links and form fields are removed.',
+    'Open the download, check a dense page at normal zoom, and in image mode compare small text and the file size with the original.'
+  ],
+  useCase: 'Send a completed application so nobody can change an answer, archive a signed form as a fixed copy, or make a document print the same everywhere. Read-only mode fixes the fields; image mode fixes the whole page.',
+  checks: 'Read-only mode reports how many fields it made read-only and keeps selectable text and page sizes; other annotations stay. Image mode removes selectable text, links and form fields and often makes the file larger, so keep the original when you may need to search or copy from it.',
+  faq: [
+    ['Which mode should I use?', 'Read-only for a filled form you may still want to read or search. Image mode when the page must not be edited at all.'],
+    ['What happens to a signature?', 'A visible signature mark stays on the page in both modes. Flattening changes the file, so a digital signature will no longer match the document; check a signed file with Verify Signed PDF before and after.'],
+    ['Will the file get smaller?', 'Not necessarily. Image mode re-renders each page at 150 DPI and often makes the file larger. Use Compress PDF when size is the goal.']
+  ]
+};
