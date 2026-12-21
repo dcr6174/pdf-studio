@@ -16,6 +16,7 @@ Dependencies retain the licences in their installed packages, as locked in packa
 - Tesseract.js / OCR assets: Apache-2.0 and applicable upstream licences. Model assets are fetched at runtime.
 - SheetJS xlsx 0.20.3: Apache-2.0. The upstream tarball and integrity are pinned in package-lock.json; the unmaintained npm 0.18.5 package is not used.
 - Vinext/Sites starter and bundled UI primitives retain applicable upstream notices in the source.
+- Wondershare PDFelement logo (`public/brand/pdfelement-mark-v1.svg`): Wondershare's own brand asset, served from neveragain.allstatics.com and shown only in the paid sponsor panel.
 
 ## Interaction design attribution
 

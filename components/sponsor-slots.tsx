@@ -4,6 +4,7 @@ import Image from './browser-image';
 import {partnersMailtoLink} from '@/lib/contact';
 import {AFFILIATE_COUPON, AFFILIATE_HOME_ROW, AFFILIATE_URL} from '@/lib/advertising';
 import {homeAffiliateSlot} from '@/lib/affiliate';
+import {ToolSponsorPanel} from './tool-sponsor-panel';
 import './sponsor-slots.css';
 
 /** The in-page promotion stays in the document flow and has no dismiss action. */
@@ -23,6 +24,7 @@ export function HomePromotion() {
       <span className="speakflew-art" aria-hidden="true"/>
       <span className="speakflew-try">Try now <ArrowRight size={18} aria-hidden="true"/></span>
     </a>
+    <ToolSponsorPanel/>
     {affiliate && <a className="sponsor-affiliate" data-sponsor-slot="affiliate" href={affiliate.href} target="_blank" rel="sponsored noopener noreferrer">
       <strong>{affiliate.name}</strong>
       <span>{affiliate.cta}</span>
