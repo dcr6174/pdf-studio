@@ -9,7 +9,8 @@ export type SeoPage=(typeof seoPages)[number];
 /** One content source for the visible tool-page section and its JSON-LD, so the two never drift. */
 export function toolContent(t:SeoPage){
  const guidance=searchGuidance[t.slug]??toolGuidance[t.id];
- const faq=([...guidance.faq,...studioGenericFaq(t.id)] as [string,string][]).slice(0,5);
+ // Keep every question: the tool's own first, then the standard three (plus a tool-specific extra where one exists).
+ const faq=([...guidance.faq,...studioGenericFaq(t.id)] as [string,string][]);
  return {guidance,faq};
 }
 

@@ -17,6 +17,7 @@ import {seoPages,seoTools} from '@/lib/seo-tools';
 import {toolGuidance} from '@/lib/tool-guidance';
 import {Spotlight} from '@/components/spotlight';
 import {articles} from '@/lib/articles';
+import {studioGenericFaq} from '@/lib/page-faq';
 
 export function generateStaticParams(){return [...seoPages,...conversionGuides,...creativeTools.filter(c=>!seoPages.some(p=>p.slug===c.slug))].map(t=>({slug:t.slug}));}
 export async function generateMetadata({params}:{params:Promise<{slug:string}>}):Promise<Metadata>{
@@ -28,11 +29,7 @@ export default async function ToolGuidePage({params}:{params:Promise<{slug:strin
  const tool=tools.find(x=>x.id===t.id)!,guidance=searchGuidance[t.slug]??toolGuidance[t.id];
  const formats=accepted(t.id).replaceAll('.','').toUpperCase();
  const workedArticles=articles.filter(a=>a.toolId===t.id&&a.workedExample);
- const faq:[string,string][]=[...guidance.faq,
-  ['Which files can I use?',`Supported inputs: ${formats}. ${tool.note??tool.description}`],
-  ['Is this free?','Core tools require no account or subscription and add no watermark.'],
-  ['Do my documents leave my device?','Document processing runs in your browser. PDF Studio does not upload document files. Explicitly saved drafts and My files remain in this browser until deleted. Read aloud may use network-backed browser voices.']
- ];
+ const faq:[string,string][]=[...guidance.faq,...studioGenericFaq(t.id)];
  const url='https://pdf-studio.in/guides/'+t.slug;
  const schema={"@context":"https://schema.org","@graph":[
   {"@type":"BreadcrumbList",itemListElement:[{"@type":"ListItem",position:1,name:'PDF Studio',item:'https://pdf-studio.in/'},{"@type":"ListItem",position:2,name:t.title,item:url}]},
