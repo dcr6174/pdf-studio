@@ -1,7 +1,7 @@
 /* The Wondershare panel is a sibling of the SpeakFlew feature in
    components/sponsor-slots.css: same card, radius, padding, logo tile, copy
    block, button and mobile grid. Only the brand tint differs. */
-.tool-sponsor-panel {margin:1.5rem auto;width:calc(100% - 2rem);max-width:840px}
+.tool-sponsor-panel {margin:1.5rem auto;width:calc(100% - 2rem);max-width:840px;container-type:inline-size}
 .home-promotion .tool-sponsor-panel {margin:0;width:auto;max-width:none}
 
 .tool-sponsor-panel .wondershare-feature {
@@ -28,6 +28,19 @@
  font-weight:650;box-shadow:0 4px 10px #0061ff29
 }
 .tool-sponsor-panel .wondershare-feature:is(:hover,:focus-visible) .wondershare-try {background:#0043b8}
+
+
+/* Narrow columns, including the 840px tool page column: the card stacks, so the
+   name, the copy, the coupon and the button never share a squeezed line. */
+@container (max-width: 900px) {
+ .tool-sponsor-panel .wondershare-feature {
+  display:grid;align-items:start;grid-template-columns:auto minmax(0,1fr);gap:10px 14px;
+  min-height:72px;padding:12px 4%
+ }
+ .tool-sponsor-panel .wondershare-feature img {width:52px;height:52px;align-self:start}
+ .tool-sponsor-panel .wondershare-copy strong {white-space:normal;font-size:clamp(1.1rem,2.4vw,1.35rem)}
+ .tool-sponsor-panel .wondershare-actions {grid-column:1/-1;margin-left:0;width:100%;justify-content:space-between}
+}
 
 @media(max-width:760px){
  .tool-sponsor-panel .wondershare-feature {
