@@ -7,7 +7,7 @@
 // the homepage's SpeakFlew panel is untouched.
 import assert from 'node:assert/strict';
 import {existsSync, readFileSync} from 'node:fs';
-import {affiliateSlot, homeAffiliateSlot} from '../lib/affiliate.ts';
+import {affiliateSlot} from '../lib/affiliate.ts';
 
 const read = (path) => readFileSync(new URL('../' + path, import.meta.url), 'utf8');
 
