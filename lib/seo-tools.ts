@@ -3,6 +3,38 @@ import { tools } from './tools';
 
 const curatedTools = [
   {
+    "slug": "crop-margins",
+    "id": "crop",
+    "title": "Crop PDF margins",
+    "heading": "Trim the white edges of every page",
+    "intro": "Drag a frame around the part of the page you want to keep, then export a copy with the edges trimmed. One set of edge amounts is applied to every page.",
+    "detail": "Cropping narrows the visible page area, so check pages that were scanned with different margins before you send the file. The trimmed area stays inside the PDF and can still be reached; use Redact when content has to be gone."
+  },
+  {
+    "slug": "add-watermark",
+    "id": "watermark",
+    "title": "Add a watermark",
+    "heading": "Put your text across the pages of a PDF",
+    "intro": "Type a word or a short line, set its opacity, angle and position, and export a copy with the watermark drawn on the pages you choose.",
+    "detail": "The watermark is text drawn over the page, so every reader shows it, but it is not a security control. Check the preview on a page you marked and on a page you left out."
+  },
+  {
+    "slug": "headers-and-footers",
+    "id": "headers",
+    "title": "Headers and footers",
+    "heading": "Label every page with a title, page number or date",
+    "intro": "Fill the left, centre and right slots of the header and footer, use {page}, {total} and {date} where a value should change, and export the labelled copy.",
+    "detail": "Labels are drawn onto the pages you select. Check a landscape page and any page that already carries a header, because a long line can run past the edge."
+  },
+  {
+    "slug": "flatten-pdf",
+    "id": "flatten",
+    "title": "Flatten PDF",
+    "heading": "Fix form fields or turn pages into images",
+    "intro": "Make filled form fields read-only and keep the text, or rebuild every page as an image so nothing on it can be edited or copied.",
+    "detail": "Read-only mode keeps selectable text, links and page size. Image mode renders each page at 150 DPI, removes text, links and form fields, and can make the file larger."
+  },
+  {
     "slug": "merge-pdf",
     "id": "merge",
     "title": "Merge PDF files",
