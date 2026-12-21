@@ -3,6 +3,54 @@ import { tools } from './tools';
 
 const curatedTools = [
   {
+    "slug": "pdf-to-word",
+    "id": "word",
+    "title": "PDF to Word",
+    "heading": "Turn a PDF into an editable Word document",
+    "intro": "Convert a PDF with selectable text into a .docx file you can edit, and read the report before you start typing.",
+    "detail": "Pages with real text become editable paragraphs with their page size, font sizes, basic styles and links. Scanned pages are kept as images, and text inside those images cannot be edited."
+  },
+  {
+    "slug": "word-to-pdf",
+    "id": "docx",
+    "title": "Word to PDF",
+    "heading": "Turn a Word document into a PDF",
+    "intro": "Open a .docx file and export a PDF built from its text, in your browser.",
+    "detail": "This is a text conversion: images, tables and the original page layout are not carried into the PDF. Use Save as PDF inside Word when the look of the document matters."
+  },
+  {
+    "slug": "pdf-to-jpg",
+    "id": "jpg",
+    "title": "PDF to JPG",
+    "heading": "Save every PDF page as a JPG image",
+    "intro": "Render each page as a JPG at 72, 144 or 300 DPI and download the whole set in one ZIP.",
+    "detail": "Pages become pictures, so text can no longer be selected and links are lost. Choose 300 DPI when the images will be printed or read closely."
+  },
+  {
+    "slug": "pdf-to-png",
+    "id": "png",
+    "title": "PDF to PNG",
+    "heading": "Save every PDF page as a PNG image",
+    "intro": "Render each page as a lossless PNG at 72, 144 or 300 DPI and download the set in one ZIP.",
+    "detail": "PNG keeps sharp edges and flat colour, which suits screenshots, diagrams and line art. Files are larger than JPG and the text is still not selectable."
+  },
+  {
+    "slug": "compare-pdfs",
+    "id": "compare",
+    "title": "Compare PDFs",
+    "heading": "Put two versions of a PDF side by side",
+    "intro": "Open the original and the revised file and get one landscape PDF with both versions on facing pages, labelled Original and Revised.",
+    "detail": "This is a visual comparison, not a text diff: you read the pages side by side. A page that only one file has is marked as having no corresponding page."
+  },
+  {
+    "slug": "edit-metadata",
+    "id": "metadata",
+    "title": "Edit PDF metadata",
+    "heading": "Set the title, author and subject inside a PDF",
+    "intro": "Write the document title, author and subject into the PDF's own information fields and download the updated file.",
+    "detail": "These are the standard properties a reader shows under document information. Clearing them is a different job: use Remove metadata when the fields should be empty."
+  },
+  {
     "slug": "crop-margins",
     "id": "crop",
     "title": "Crop PDF margins",
