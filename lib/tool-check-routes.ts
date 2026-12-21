@@ -16,4 +16,5 @@ export const toolCheckRoutes: readonly ToolCheckRoute[] = [
   {slug: 'resume-matcher', group: 'Pages', icon: 'text'},
   {slug: 'printable-paper', group: 'Pages', icon: 'grid'},
   {slug: 'signature-generator', group: 'Edit & sign', icon: 'edit'},
+  {slug: 'large-print-pdf', group: 'Pages', icon: 'text'},
 ];

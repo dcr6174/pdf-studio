@@ -105,6 +105,31 @@ export const toolCheckPages:Record<string,CheckPageCopy>={
    ['Is my signature uploaded?','No. The drawing and the export happen in this browser tab.']
   ]
  },
+ 'large-print-pdf':{
+  slug:'large-print-pdf',
+  title:'Large Print PDF',
+  subtitle:'The same words, set big enough to read comfortably.',
+  heading:'Reflow a PDF into large print pages',
+  intro:'A document set in 9 pt type is hard work for anyone with tired eyes, and impossible for some readers. This takes the text of a PDF and reflows it onto new pages at 18, 24 or 30 pt, with every output page marked with the page it came from.',
+  steps:[
+   'Choose the PDF. A file with selectable text works best; a scan needs OCR first.',
+   'Pick the size and the paper. The new file is built as soon as you choose.',
+   'Download and print, or read it on screen. Each page starts with the original page number.'
+  ],
+  detail:'The text is reflowed to the width of the page, so a line is never cut off and a word is never split. Images, tables, colours and form fields are not carried over: this makes a readable copy of the words, not a copy of the design.',
+  checks:'Open the first page and compare it with the original: the opening words should match, and the marker should name the page they came from. If a page says it has no selectable text, that page is a scan and needs OCR before it can be set in large print.',
+  related:[
+   {href:'/tools/ocr-pdf',title:'Searchable PDF',description:'Add a text layer to a scan so it can be reflowed.'},
+   {href:'/tools/pdf-text-by-page',title:'PDF Text by Page',description:'Read the plain text of each page instead of reflowing it.'},
+   {href:'/tools/printable-paper',title:'Printable Paper',description:'Print your own note paper for writing by hand.'}
+  ],
+  faq:[
+   ['Does it keep images and tables?','No. Only the words are carried over, which is what makes the larger type possible. Keep the original for anything where the layout matters.'],
+   ['Why does a page say it has no text?','That page is a picture of text, usually a scan. Run it through the OCR tool first, then set the result in large print.'],
+   ['Which size should I choose?','18 pt is comfortable large print, 24 pt suits reading on screen or at arm\u2019s length, and 30 pt is for posters, low vision or reading across a room.'],
+   ['Is the file uploaded?','No. The text is extracted and the new PDF is built in this browser tab.']
+  ]
+ },
  'image-compressor':{
   slug:'image-compressor',
   title:'Image Compressor',
