@@ -11,7 +11,7 @@ const originalFetch=globalThis.fetch;
 try{
  for(const name of ['watermark-pdf','page-geometry','form-safe']){
   const source=await readFile(path.join(root,'lib',name+'.ts'),'utf8');
-  const js=ts.transpileModule(source,{compilerOptions:{target:ts.ScriptTarget.ES2022,module:ts.ModuleKind.ESNext}}).outputText.replace(/from '(\.\/[^']+)'/g,"from '$1.mjs'");
+  const js=ts.transpileModule(source,{compilerOptions:{target:ts.ScriptTarget.ES2022,module:ts.ModuleKind.ESNext}}).outputText.replace(/from '(\.\/[^']+)'/g,"from '$1.mjs'").replace(/import\('(\.\/[^']+)'\)/g,"import('$1.mjs')");
   await writeFile(path.join(directory,name+'.mjs'),js);
  }
  const {watermarkPDF,watermarkPages,defaultWatermark}=await import(pathToFileURL(path.join(directory,'watermark-pdf.mjs')).href);
