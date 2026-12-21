@@ -35,7 +35,7 @@ const checks={
  'compare':'Use this fixture and compare-revised.pdf. The revised page has different visible text; check both scrollable previews.',
  'form':'Fill Name with Test User and confirm logical field value, widget appearance and editability after reopening.',
  'decrypt':'Use encrypted-aes256-r6.pdf with password Test1234!. Wrong password must fail; correct output must reopen without a password.',
- 'compress':'Compare source/output size and verify retained text, links and form widgets in image/repack modes. Raster mode must disclose losses. An unsuccessful target must remain visible.',
+ 'compress':'Use compress-text-heavy.pdf (23 pages, 1,008,980 bytes, uncompressed text streams). Keep quality (lossless) must be strictly smaller with all 23 pages and page 1 text intact; Balanced and Smaller file must never be larger than the source and must keep page 1 text extractable. Raster mode must disclose losses. An unsuccessful target must remain visible.',
  'merge':'Use merge.pdf and stack-b.pdf. Check chosen file order, page count, additive file picker and desktop sorting.',
  'interleave':'Use interleave.pdf (A1-A6) and stack-b.pdf (B1-B3). Expect A1 B1 A2 B2 A3 B3 A4 A5 A6.',
 };

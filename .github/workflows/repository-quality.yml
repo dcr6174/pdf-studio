@@ -82,6 +82,9 @@ jobs:
       - name: Compression and image size regressions
         if: ${{ !cancelled() && steps.install.outcome == 'success' }}
         run: npm run verify:compression && node checks/verify-image-size.mjs
+      - name: Compress presets in a browser
+        if: ${{ !cancelled() && steps.install.outcome == 'success' }}
+        run: python3 checks/make-compress-text-heavy-fixture.py && bash checks/run-compress-presets-ci.sh
       - name: Image-only Studio Lab outputs
         if: ${{ !cancelled() && steps.install.outcome == 'success' }}
         run: node checks/verify-image-lab.mjs && node checks/verify-design-canvas.mjs && node checks/verify-app-icons.mjs && node checks/verify-photo-caption.mjs && node checks/verify-gif-extractor.mjs && node checks/verify-sprite-sheet.mjs && node checks/verify-batch-crop-ratio.mjs
