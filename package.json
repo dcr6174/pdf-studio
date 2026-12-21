@@ -21,6 +21,7 @@
     "verify:guide-examples": "node checks/verify-guide-examples.mjs && node checks/audit-article-overlap.mjs",
     "verify:compression": "node checks/verify-jpeg-optimization.mjs && node checks/verify-compression-targets.mjs",
     "verify:compress-presets": "python3 checks/verify-compress-presets-browser.py ${SITE_URL:-https://pdf-studio.in}",
+    "verify:sign-empty-state": "python3 checks/verify-sign-empty-state-browser.py ${SITE_URL:-https://pdf-studio.in}",
     "verify:analytics": "node checks/verify-analytics.mjs && node checks/verify-tracker.mjs",
     "verify:studio": "node checks/verify-studio.mjs",
     "verify:ocr-parity": "node --experimental-strip-types checks/verify-ocr-parity.mjs",

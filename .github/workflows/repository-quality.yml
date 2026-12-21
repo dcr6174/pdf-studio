@@ -85,6 +85,12 @@ jobs:
       - name: Compression and image size regressions
         if: ${{ !cancelled() && steps.install.outcome == 'success' }}
         run: npm run verify:compression && node checks/verify-image-size.mjs
+      - name: Sign PDF empty state in a browser
+        if: ${{ !cancelled() && steps.install.outcome == 'success' }}
+        run: |
+          python3 -m pip install --quiet playwright || echo "playwright install failed; the step will skip"
+          python3 -m playwright install --with-deps chromium || echo "chromium install failed; the step will skip"
+          bash checks/serve-and-run-browser-check.sh checks/verify-sign-empty-state-browser.py 8789
       - name: Compress presets in a browser
         if: ${{ !cancelled() && steps.install.outcome == 'success' }}
         run: |
