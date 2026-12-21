@@ -365,7 +365,9 @@ for (const [id, [configure, finish, useCase, checks]] of Object.entries(addition
   toolGuidance[id] = {
     steps: [(['create','markdown','create-form'].includes(id) ? 'Enter the content for your new document.' : 'Choose the supported source file or files from your device.'), configure, finish],
     useCase, checks,
-    faq: [['What is this tool useful for?', useCase], ['What should I check in the result?', checks]]
+    // The use case and the checks already print as their own sections on the tool page and the guide.
+    // Repeating them as questions added nothing a reader could not already see.
+    faq: []
   };
 }
 
