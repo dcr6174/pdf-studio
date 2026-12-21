@@ -834,3 +834,124 @@ toolGuidance['markdown']={
     ['Which heading levels are styled?', 'One to three hashes are set at heading size; deeper levels are treated as body text.']
   ]
 };
+
+toolGuidance['privacy']={
+  steps: [
+    'Open the PDF. The scan reads the standard document properties and the selectable text.',
+    'Download the JSON report and read its two parts: standardMetadata lists title, author, subject, keywords, creator and producer, and possibleSensitiveText lists anything that looks like a contact detail, card number or ID pattern.',
+    'Check the pages yourself. Pattern matching misses things and cannot see inside an image, so the report is a starting point, not a clearance.',
+    'Remove what you find with the right tool: Remove metadata for the properties, Redact for text on the page.'
+  ],
+  useCase: 'Check a file before you send it out, see what a document says about its author, or spot contact details you did not mean to share.',
+  checks: 'The report is JSON from pattern matching plus the standard info fields. It does not read inside images, pages without text, or annotations, and a clean report is not proof the file is safe.',
+  faq: [
+    ['Does it remove anything?', 'No. It reports what it finds; you decide what to remove and with which tool.'],
+    ['Why is something missing from the report?', 'Patterns cannot catch everything, and images or scans have no text to read.'],
+    ['What does standardMetadata show?', 'Title, author, subject, keywords, creator and producer, as stored in the file.']
+  ]
+};
+toolGuidance['clean']={
+  steps: [
+    'Open the PDF and run Remove metadata.',
+    'The copy clears title, author, subject, keywords, creator and producer, removes the creation and modification dates, and drops the XMP metadata block.',
+    'Download the file, which is named with -clean, and check the properties in your reader.',
+    'Look at the visible page too: this does not touch text, images, comments or embedded files.'
+  ],
+  useCase: 'Send a file without your name, software or edit dates in its properties, or strip a template document before passing it on.',
+  checks: 'This clears the standard properties, the two date fields and the XMP block. It does not remove annotations, attachments or anything printed on a page, so use Redact for visible content and Remove embedded files for attachments.',
+  faq: [
+    ['Does it remove comments or highlights?', 'No. Use Remove annotations for those.'],
+    ['Will the file look different?', 'No. Only the properties change.'],
+    ['Can metadata still be recovered?', 'The standard fields, the dates and the XMP block are gone from the copy. Data hidden elsewhere in the file is outside this tool, so check the result in your reader before sharing.']
+  ]
+};
+toolGuidance['hash']={
+  steps: [
+    'Open the PDF. The digest is calculated from the exact bytes of the file.',
+    'Download the .txt, which holds the file name and the 64-character SHA-256 digest.',
+    'Compare it with the hash the sender published, character by character or by pasting both into a diff.',
+    'Calculate again after any change: one altered byte produces a completely different digest.'
+  ],
+  useCase: 'Check that a file arrived unchanged, record a fingerprint of a signed document, or match a download against a published checksum.',
+  checks: 'The digest identifies exact bytes, not content: saving the same document in another app changes it. It proves the file matches the one hashed, not who made it.',
+  faq: [
+    ['What is a SHA-256 hash?', 'A 64-character fingerprint of the file bytes. Two files with the same digest are the same bytes.'],
+    ['Can it prove who sent a file?', 'No. It proves the bytes are unchanged; identity needs a signature.'],
+    ['Why did the hash change after I saved it?', 'Saving in another app rewrites the file, even when the pages look identical.']
+  ]
+};
+toolGuidance['zip']={
+  steps: [
+    'Add the PDFs you want in the archive. Their order in the workspace does not change the archive.',
+    'Create the ZIP. Files keep their original names, and a repeated name gets a number such as (2) instead of overwriting.',
+    'Download documents.zip and unzip it to check every file is there.',
+    'Keep the ZIP under the size your email or portal accepts: this packs files and does not compress PDFs.'
+  ],
+  useCase: 'Send several documents as one attachment, or hand over a set of files that belong together.',
+  checks: 'The archive holds the files as they are, so a 40 MB set stays about 40 MB. PDFs are already compressed; use Compress PDF on each file first when size matters.',
+  faq: [
+    ['Does it reduce the file size?', 'Barely. PDFs are already compressed; use Compress PDF when size matters.'],
+    ['What happens to duplicate names?', 'The later file gets a number in its name, so nothing is overwritten.'],
+    ['Which files can I add?', 'PDFs. Use another archiver for other file types.']
+  ]
+};
+toolGuidance['grayscale']={
+  steps: [
+    'Open the PDF and run Grayscale. Every page is rendered as a 150 DPI image and converted to grey.',
+    'Download the result and check small text and thin lines, which lose contrast when colour is removed.',
+    'Keep the original when you may need the colour version, because the pages become pictures.',
+    'Check the file size: image pages can be larger than the PDF you started with.'
+  ],
+  useCase: 'Prepare a document for a mono printer, cut colour distractions from a scan, or make a set of files look consistent in a pack.',
+  checks: 'This rebuilds pages as images at 150 DPI, so selectable text, links and editable forms are removed and the file can grow. Run Compress PDF afterwards when size matters.',
+  faq: [
+    ['Is the text still selectable?', 'No. The pages become images.'],
+    ['Why is the file bigger?', 'Each page is stored as a bitmap at 150 DPI. Run Compress PDF afterwards.'],
+    ['Does it change every page?', 'Yes, every page in the workspace. Split the file first when only some pages should change.']
+  ]
+};
+toolGuidance['invert']={
+  steps: [
+    'Open the PDF and run Invert colours. Every page is rendered as a 150 DPI image with each pixel flipped.',
+    'Download the result and check photographs: inverted images look like negatives, which is expected.',
+    'Keep the original, because pages become pictures and text stops being selectable.',
+    'Check the size, then compress if the image pages are heavier than the original.'
+  ],
+  useCase: 'Make a dark-friendly copy of a slide or a poster, or look at artwork in negative.',
+  checks: 'The operation flips every pixel, so photos become negatives and only text-heavy pages stay readable. Pages are rebuilt as images, which removes selectable text, links and forms.',
+  faq: [
+    ['Will text still be readable?', 'Black text on white becomes white on black. It reads on screen but prints badly on a mono printer.'],
+    ['Is this a dark mode for any PDF?', 'It is a permanent inverted copy, not a viewer setting.'],
+    ['Can I undo it?', 'Keep the original. Running it twice gets close, but each pass re-renders the pages at 150 DPI.']
+  ]
+};
+toolGuidance['audio']={
+  steps: [
+    'Open the PDF. The text of the document is read out loud with your browser voices.',
+    'Choose a voice and a speed where the player offers them, then press play.',
+    'Pause and resume as you like; the player keeps your place in the document.',
+    'For a scan, run Searchable PDF (OCR) first: a page with no text has nothing to read.'
+  ],
+  useCase: 'Listen to a long report while doing something else, check how a document sounds, or read a page when your eyes are tired.',
+  checks: 'Reading uses your device or browser voices, so quality and language depend on what is installed, and some voices need a network connection. Nothing is downloaded as an audio file.',
+  faq: [
+    ['Does it save an audio file?', 'No. It plays the text; there is no download.'],
+    ['Why does it read nothing?', 'The page has no text layer, which is normal for a scan. Run OCR first.'],
+    ['Can I change the voice?', 'Yes, where your browser offers a choice. The list is what your device has installed.']
+  ]
+};
+toolGuidance['viewer']={
+  steps: [
+    'Open the PDF and choose a reading layout: one page at a time, or two pages side by side.',
+    'Save the PDF. The choice is written into the file as a viewer preference.',
+    'Open the download in a desktop reader to see the layout applied.',
+    'Expect some apps to ignore it: browsers and phone viewers often set their own layout.'
+  ],
+  useCase: 'Make a wide document open two pages at a time, or have a report open one page at a time on a tablet.',
+  checks: 'This changes a preference, not the pages. Desktop readers such as Acrobat usually follow it; browsers and phone apps may not, and nothing about the content changes.',
+  faq: [
+    ['Does it change the pages?', 'No. Only the stored reading preference changes.'],
+    ['Why did my reader ignore it?', 'Viewers are free to use their own layout. Desktop apps follow the preference more often than browsers.'],
+    ['Can I set the opening page or zoom too?', 'Use Set how a PDF opens for the start page, zoom, layout and side panel.']
+  ]
+};

@@ -3,6 +3,61 @@ import { tools } from './tools';
 
 const curatedTools = [
   {
+    "slug": "privacy-scanner",
+    "id": "privacy",
+    "title": "Privacy scanner",
+    "heading": "See what a PDF says about you",
+    "intro": "Read the document properties and scan the selectable text for contact details, card numbers and other patterns, as a JSON report.",
+    "detail": "The report is a starting point: pattern matching misses things and cannot see inside images or scans. It removes nothing; use Remove metadata and Redact for that."
+  },  {
+    "slug": "file-fingerprint",
+    "id": "hash",
+    "title": "File fingerprint (SHA-256)",
+    "heading": "Record a SHA-256 digest of a PDF",
+    "intro": "Calculate the SHA-256 digest of a PDF and download it with the file name, ready to compare with a published checksum.",
+    "detail": "The digest identifies the exact bytes, so saving the file in another app changes it. It shows the file is unchanged, not who made it."
+  },
+  {
+    "slug": "bundle-pdfs",
+    "id": "zip",
+    "title": "Bundle PDFs into a ZIP",
+    "heading": "Put several PDFs in one archive",
+    "intro": "Collect the PDFs in your workspace into one ZIP that keeps their names, with a number added when two names clash.",
+    "detail": "This packs files and does not compress PDFs, so the archive stays about the size of its contents. Compress each PDF first when size matters."
+  },
+  {
+    "slug": "grayscale-pdf",
+    "id": "grayscale",
+    "title": "Grayscale PDF",
+    "heading": "Turn colour pages into grey",
+    "intro": "Render every page as a 150 DPI image and convert it to grey for a mono printer or a consistent set of documents.",
+    "detail": "Pages become images, so selectable text, links and editable forms are removed and the file can grow. Compress afterwards when size matters."
+  },
+  {
+    "slug": "invert-colours",
+    "id": "invert",
+    "title": "Invert PDF colours",
+    "heading": "Flip every colour on the page",
+    "intro": "Render each page as a 150 DPI image and invert every pixel, giving a negative copy of the document.",
+    "detail": "Photographs become negatives and text turns white on black. Pages become images, so text stops being selectable and the file can grow."
+  },
+  {
+    "slug": "read-aloud",
+    "id": "audio",
+    "title": "Read aloud",
+    "heading": "Listen to a PDF with your browser voices",
+    "intro": "Have the text of a PDF read out loud with the voices installed on your device, with pause and resume.",
+    "detail": "The reading is not saved as an audio file, and the voices available depend on your browser and device. Scans need OCR before there is anything to read."
+  },
+  {
+    "slug": "reader-layout",
+    "id": "viewer",
+    "title": "PDF reading layout",
+    "heading": "Set one page or two pages when the PDF opens",
+    "intro": "Choose a reading layout, one page at a time or two pages side by side, and save it into the PDF as a viewer preference.",
+    "detail": "This changes a preference, not the pages. Desktop readers usually follow it; browsers and phone viewers often set their own layout."
+  },
+  {
     "slug": "extract-text",
     "id": "text",
     "title": "Extract PDF text",
@@ -145,16 +200,7 @@ const curatedTools = [
     "heading": "Turn a Word document into a PDF",
     "intro": "Open a .docx file and export a PDF built from its text, in your browser.",
     "detail": "This is a text conversion: images, tables and the original page layout are not carried into the PDF. Use Save as PDF inside Word when the look of the document matters."
-  },
-  {
-    "slug": "pdf-to-jpg",
-    "id": "jpg",
-    "title": "PDF to JPG",
-    "heading": "Save every PDF page as a JPG image",
-    "intro": "Render each page as a JPG at 72, 144 or 300 DPI and download the whole set in one ZIP.",
-    "detail": "Pages become pictures, so text can no longer be selected and links are lost. Choose 300 DPI when the images will be printed or read closely."
-  },
-  {
+  },  {
     "slug": "pdf-to-png",
     "id": "png",
     "title": "PDF to PNG",
@@ -294,19 +340,10 @@ const curatedTools = [
     "slug": "pdf-to-jpg",
     "id": "jpg",
     "title": "PDF to JPG",
-    "heading": "Download PDF pages as JPG images",
-    "intro": "Choose a resolution, process your PDF and download each page as a JPG image in a ZIP.",
-    "detail": "The output contains page images. Text is not separately editable in a JPG."
-  },
-  {
-    "slug": "pdf-to-png",
-    "id": "png",
-    "title": "PDF to PNG",
-    "heading": "Export PDF pages as PNG images",
-    "intro": "Convert the pages in your current workspace into PNG files, packaged as a ZIP.",
-    "detail": "Choose 72, 144 or 288 DPI. Higher resolutions use more memory."
-  },
-  {
+    "heading": "Save every PDF page as a JPG image",
+    "intro": "Render each page as a JPG at 72, 144 or 300 DPI and download the whole set in one ZIP.",
+    "detail": "Pages become pictures, so text can no longer be selected and links are lost. Choose 300 DPI when the images will be printed or read closely."
+  },  {
     "slug": "ocr-pdf",
     "id": "ocr",
     "title": "Make a PDF searchable",
@@ -374,9 +411,9 @@ const curatedTools = [
     "slug": "remove-pdf-metadata",
     "id": "clean",
     "title": "Remove PDF metadata",
-    "heading": "Clear standard document properties",
-    "intro": "Export a copy with standard title, author, subject, keywords, producer and date metadata cleared.",
-    "detail": "This is not complete sanitization of every hidden object, attachment or visible personal detail. Inspect the document before sharing."
+    "heading": "Clear the title, author, dates and XMP block",
+    "intro": "Export a copy with the standard document properties, the creation and modification dates and the XMP metadata block removed.",
+    "detail": "The visible page does not change. Annotations, attachments and anything printed on a page stay, so use Remove annotations, Remove embedded files and Redact for those."
   }
   ,{
     "slug": "add-blank-pages",
