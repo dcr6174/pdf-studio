@@ -18,8 +18,9 @@ export function ToolSponsorPanel() {
   if (!paid) return null;
   return <aside className="tool-sponsor-panel" aria-label="Sponsored">
     <a className="sponsor-stripe sponsor-stripe--wondershare" data-sponsor-slot="affiliate" href={paid.href} target="_blank" rel="sponsored noopener noreferrer">
-      <Image src="/brand/pdfelement-mark-v1.svg" width={30} height={30} alt="" aria-hidden="true"/>
+      <Image src="/brand/wondershare-mark-v1.svg" width={30} height={30} alt="" aria-hidden="true"/>
       <strong className="sponsor-stripe-name">Wondershare PDFelement</strong>
+      <span className="sponsor-stripe-tag">Creativity simplified</span>
       <span className="sponsor-stripe-arrow"><ArrowRight size={15} aria-hidden="true"/></span>
     </a>
   </aside>;

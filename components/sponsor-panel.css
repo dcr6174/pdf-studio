@@ -34,7 +34,7 @@
  .sponsor-stripe img {width:22px;height:22px}
  .sponsor-stripe-name {font-size:.86rem}
  .sponsor-stripe-arrow {width:24px;height:24px}
- .sponsor-stripe--speakflew {flex-wrap:wrap}
+ .sponsor-stripe {flex-wrap:wrap}
  .sponsor-stripe-tag {order:5;flex-basis:100%;margin-left:0;font-size:.72rem;line-height:1.15}
  .sponsor-stripe-art {width:52px;height:32px}
 }
