@@ -18,6 +18,7 @@ import {toolGuidance} from '@/lib/tool-guidance';
 import {Spotlight} from '@/components/spotlight';
 import {articles} from '@/lib/articles';
 import {studioGenericFaq} from '@/lib/page-faq';
+import {exampleFor} from '@/lib/tool-example';
 import {inspectorHref,inspectorLabel,preflightFor} from '@/lib/tool-preflight';
 
 export function generateStaticParams(){return [...seoPages,...conversionGuides,...creativeTools.filter(c=>!seoPages.some(p=>p.slug===c.slug))].map(t=>({slug:t.slug}));}
@@ -31,6 +32,7 @@ export default async function ToolGuidePage({params}:{params:Promise<{slug:strin
  const formats=accepted(t.id).replaceAll('.','').toUpperCase();
  const workedArticles=articles.filter(a=>a.toolId===t.id&&a.workedExample);
  const faq:[string,string][]=[...guidance.faq,...studioGenericFaq(t.id)];
+ const example=exampleFor(t.id);
  const url='https://pdf-studio.in/guides/'+t.slug;
  const schema={"@context":"https://schema.org","@graph":[
   {"@type":"BreadcrumbList",itemListElement:[{"@type":"ListItem",position:1,name:'PDF Studio',item:'https://pdf-studio.in/'},{"@type":"ListItem",position:2,name:t.title,item:url}]},
@@ -43,6 +45,11 @@ export default async function ToolGuidePage({params}:{params:Promise<{slug:strin
  const guide=t.id==='form'?<FormLanding faq={faq}/>:<section className="tool-instructions" aria-labelledby="tool-guide-title">
    <h2 id="tool-guide-title">{t.heading}</h2><p>{t.intro}</p>{preflightFor(t.id)&&<p className="tool-preflight"><b>Before you start.</b> {preflightFor(t.id)} <Link href={inspectorHref}>Check the file first in {inspectorLabel}</Link>.</p>}
    <h3>How it works</h3><ol>{guidance.steps.map(step=><li key={step}>{step}</li>)}</ol><p>{t.detail}</p>
+   {example&&<section aria-labelledby="worked-example"><h3 id="worked-example">Worked example</h3>
+    <p><b>Files:</b> {example.files.map((f,i)=><span key={f.href}>{i>0?', ':''}<a href={f.href}>{f.name}</a></span>)}. {example.input}</p>
+    <p><b>What you get:</b> {example.result}</p>
+    <p><b>What to compare:</b> {example.compare}</p>
+   </section>}
    <h3>When to use this tool</h3><p>{guidance.useCase}</p>
    {workedArticles.length>0&&<section aria-labelledby="worked-routes">
     <h3 id="worked-routes">Choose a worked example for your situation</h3>
