@@ -130,6 +130,31 @@ export const toolCheckPages:Record<string,CheckPageCopy>={
    ['Is the file uploaded?','No. The text is extracted and the new PDF is built in this browser tab.']
   ]
  },
+ 'pdf-to-audio':{
+  slug:'pdf-to-audio',
+  title:'PDF to Audio',
+  subtitle:'Have a document read aloud by the voice your device already has.',
+  heading:'Listen to a PDF read aloud',
+  intro:'Reading on a screen is tiring, and a long document is easier to hear while you do something else. This takes the text of a PDF and reads it aloud with the speech your device already provides, from the pages you choose. Nothing is uploaded, no audio file is produced, and no account is needed.',
+  steps:[
+   'Choose the PDF. A file with selectable text works; a scan needs OCR first.',
+   'Type the pages you want, or leave the box empty for the whole document.',
+   'Pick a voice from the list your device offers, then Play. Pause and Stop are beside it.'
+  ],
+  detail:'The reading is done by your device\u2019s own speech engine, the same one a screen reader uses. That is why the voice list, the accent and the quality depend on the phone or computer rather than on this page, and why the text is spoken while the tab is open instead of being turned into a file you can keep.',
+  checks:'Start with a short page and listen to the first sentence against the page on screen. If nothing is spoken and the page says there are no voices, the device has no speech voice installed; if a page reads as empty, it is a scan and needs OCR first.',
+  related:[
+   {href:'/tools/ocr-pdf',title:'Searchable PDF',description:'Add a text layer to a scan so it can be read aloud.'},
+   {href:'/tools/large-print-pdf',title:'Large Print PDF',description:'Read the same document in bigger type instead.'},
+   {href:'/tools/pdf-text-by-page',title:'PDF Text by Page',description:'Read the plain text of each page yourself.'}
+  ],
+  faq:[
+   ['Can I download the audio?','No. The words are spoken by your device while the tab is open, and no audio file is created. That is also why nothing needs uploading.'],
+   ['Why does the voice sound different on my phone?','The voice belongs to the device, not to this page. Phones with a better speech voice installed, or a different browser, will sound different.'],
+   ['Why does it say there are no voices?','The browser or the operating system has no speech voice installed or exposed. On Android, install a text-to-speech voice in the system settings, then reload this page.'],
+   ['What about a scanned PDF?','A scan is a picture of text, so there is nothing to read. Run the OCR tool first and listen to the searchable copy.']
+  ]
+ },
  'image-compressor':{
   slug:'image-compressor',
   title:'Image Compressor',
