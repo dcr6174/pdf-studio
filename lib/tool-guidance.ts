@@ -471,3 +471,124 @@ toolGuidance['flatten']={
     ['Will the file get smaller?', 'Not necessarily. Image mode re-renders each page at 150 DPI and often makes the file larger. Use Compress PDF when size is the goal.']
   ]
 };
+
+toolGuidance['word']={
+  steps: [
+    'Open the PDF. Pages with selectable text become editable paragraphs; pages that are only a picture are handled separately.',
+    'Run the conversion and read the report: it says how many pages became editable text and how many scans were kept as images.',
+    'Download the .docx and open it in Word, LibreOffice or Google Docs. Compare the first page with the original PDF.',
+    'Check what a text conversion cannot promise: tables, columns, headers, footnotes and every page that was a scan.'
+  ],
+  useCase: 'Edit the wording of a contract or report you only have as a PDF, reuse paragraphs in a new document, or hand someone a file they can change. The download is a new .docx and the PDF stays as it was.',
+  checks: 'Read the report before you start editing. Fonts the converter cannot match are substituted, and artwork is kept as an image. Text inside a retained page image cannot be edited, so a scanned PDF needs OCR first when you want words.',
+  faq: [
+    ['Why is my scanned page an image?', 'A scan has no text layer to convert. The page is kept as an image so nothing is lost visually; run Searchable PDF (OCR) first when you need editable words.'],
+    ['Are tables converted?', 'Simple tables can come through as tables. Complex or borderless tables and diagrams are kept as region images, so check them in Word.'],
+    ['Is the layout identical?', 'No. Page size, page boundaries, font sizes, basic styles and links are kept; exact positions, columns and floating elements are not guaranteed.']
+  ]
+};
+toolGuidance['docx']={
+  steps: [
+    'Open one .docx file. A .doc file is not accepted, so open it in Word or Google Docs and save a .docx copy first.',
+    'Run the conversion and read the warning it returns: the text is rebuilt, images and tables are not carried over.',
+    'Download the PDF and compare the first and last page with the Word file, especially any page with a table, image or column.',
+    'When the document has to look exactly as it does in Word, use Save as PDF inside Word or Google Docs instead.'
+  ],
+  useCase: 'Get a readable PDF from a text-heavy Word file when you only need the words: notes, a draft, a plain letter. It is not a way to preserve a designed document.',
+  checks: 'The output is a fresh PDF built from the document text. Images are dropped, tables lose their columns and page breaks fall where the text fills a page, so check a page with a table before you send the file.',
+  faq: [
+    ['Will my images and tables appear?', 'No. This conversion takes the text; images and table structure are not carried into the PDF. Use the PDF export inside Word for a faithful copy.'],
+    ['Can I open a .doc file?', 'Only .docx. Open the file in Word or Google Docs and save a .docx copy first.'],
+    ['Why did my page count change?', 'The PDF is rebuilt from text, so pages break where the text fills a page rather than where the original document broke them.']
+  ]
+};
+toolGuidance['jpg']={
+  steps: [
+    'Open the PDF and choose the resolution: 72 DPI for screen, 144 DPI for standard use, 300 DPI for print.',
+    'Run the export. Every page is rendered as a JPG at 92 percent quality and packed into one ZIP.',
+    'Unzip the download and check the file names, which carry the page number, and the page order.',
+    'Zoom in on a page with small text at the resolution you chose before you send the images on.'
+  ],
+  useCase: 'Post a page in a chat, drop slides into a design tool, or send a preview that cannot be edited as text. Each page becomes its own image.',
+  checks: 'Text in a JPG cannot be selected or searched, and links are gone. 72 DPI looks soft when printed, and 300 DPI produces roughly four times the pixels of 144 DPI in a larger ZIP. Check one page at normal viewing size.',
+  faq: [
+    ['Does the ZIP keep page order?', 'Yes. Files are named by page, so they sort in the order of the document.'],
+    ['Which resolution should I choose?', '72 DPI for a quick look on screen, 144 for normal reading, 300 when the image will be printed.'],
+    ['Can I get the text back?', 'No. A JPG holds pixels. Keep the PDF, or run OCR on it when you need searchable text.']
+  ]
+};
+toolGuidance['png']={
+  steps: [
+    'Open the PDF and choose the resolution: 72, 144 or 300 DPI.',
+    'Run the export. Each page is rendered to a PNG and added to a ZIP.',
+    'Unzip and check a page with fine lines or small type at the size you will use it.',
+    'Choose JPG instead when you need smaller files and the page is mostly photographs.'
+  ],
+  useCase: 'Take a clean image of a diagram, a form or a page of line art, or prepare page images for a slide deck without JPEG artefacts.',
+  checks: 'PNG is lossless, so a rendered page stays sharp, but the files are larger than the same page as a JPG. Text is still pixels: nothing in the image can be selected, searched or linked.',
+  faq: [
+    ['PNG or JPG?', 'PNG for text, diagrams and flat colour. JPG for photos or when the ZIP has to be small.'],
+    ['Why is my PNG larger than the PDF?', 'Each page becomes a full bitmap at the resolution you picked. A 300 DPI page is several times heavier than a 72 DPI one.'],
+    ['Is the text still searchable?', 'No. The export is a picture of the page.']
+  ]
+};
+toolGuidance['compare']={
+  steps: [
+    'Add exactly two PDFs. The first is labelled Original, the second Revised.',
+    'Create the comparison. Each sheet holds one page from each file, side by side on a landscape page.',
+    'Open the result and read across each sheet. A file with fewer pages shows No corresponding page on the extra sheets.',
+    'Note the pages you need to change, then edit the source document rather than the comparison PDF.'
+  ],
+  useCase: 'Check what changed between two drafts of a contract, a proof and its corrected version, or the copy you sent and the one that came back.',
+  checks: 'The comparison does not detect or list changes; it puts the pages next to each other so you can see them. Pages are rendered as images, so text in the report cannot be selected or searched.',
+  faq: [
+    ['Does it list the differences?', 'No. It builds a side-by-side report; reading across each sheet is the comparison.'],
+    ['What if the files have different page counts?', 'The report runs to the longer file, and missing pages are marked No corresponding page.'],
+    ['Can I compare more than two files?', 'No. Two at a time, original first.']
+  ]
+};
+toolGuidance['metadata']={
+  steps: [
+    'Open the PDF. The title, author and subject fields show the values the document already carries.',
+    'Type the title, author and subject you want a reader to show.',
+    'Export, then reopen the download and check the document properties in your PDF reader.',
+    'Use Remove metadata instead when the goal is to clear these fields before sharing.'
+  ],
+  useCase: 'Give a report a real title instead of a file name, put the right author on a document you wrote, or set a subject so a shared file is identifiable in a document library.',
+  checks: 'Only the fields you fill are written. Metadata travels with the file and is easy to read, so never put anything private in it, and remember that clearing it is a separate tool.',
+  faq: [
+    ['Does this remove existing metadata?', 'No. It sets the title, author and subject you enter. Use Remove metadata to clear the fields.'],
+    ['Where do I see the result?', 'In the document properties of your PDF reader, usually under File then Properties.'],
+    ['Is metadata private?', 'No. Anyone with the file can read it, and some systems index it.']
+  ]
+};
+toolGuidance['encrypt']={
+  steps: [
+    'Open the PDF. If it already has a password, enter it first so the file can be read.',
+    'Type the password you want to set. It must be at least eight characters.',
+    'Protect the PDF. The copy is encrypted with AES-256 and named with -protected.',
+    'Open the download once and enter the password to confirm it works before you send the file.'
+  ],
+  useCase: 'Send a statement, a contract or an identity document by email with a password you share separately.',
+  checks: 'There is no recovery: a forgotten password means nobody can open the file, including you. The owner password is generated by the tool, so the recipient can open the document but cannot change its permissions. Keep an unprotected original somewhere safe.',
+  faq: [
+    ['Can I choose which permissions the recipient has?', 'Not here. The tool sets a user password and a generated owner password; there are no copy, print or edit switches.'],
+    ['What happens if the password is lost?', 'The file stays locked. Keep the original and the password in a safe place.'],
+    ['Why does it refuse my password?', 'It needs at least eight characters.']
+  ]
+};
+toolGuidance['decrypt']={
+  steps: [
+    'Open the protected PDF. The tool asks for the password it needs to read the file.',
+    'Type the current password. A wrong password leaves the file closed, and you can try again.',
+    'Export the unlocked copy, which is named with -unlocked.',
+    'Open the download and confirm it opens without a prompt, then decide where to keep it.'
+  ],
+  useCase: 'Remove a password from your own statement or invoice so you can print it, merge it, or file it with other documents.',
+  checks: 'The unlocked copy has no protection at all. Anyone who receives it can open it, so send it the way you would send any unencrypted file. Removing a password does not change the text or images inside.',
+  faq: [
+    ['Can it open a PDF whose password I do not know?', 'No. The tool needs the current password; it does not recover or guess one.'],
+    ['Does the content change?', 'No. The same pages are saved without encryption.'],
+    ['Is the new file still private?', 'No. Once the password is gone, the file opens for anyone who has it.']
+  ]
+};
