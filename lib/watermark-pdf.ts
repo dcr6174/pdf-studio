@@ -1,6 +1,4 @@
-import {PDFDocument, rgb, pushGraphicsState, popGraphicsState, concatTransformationMatrix} from 'pdf-lib';
 import {pageGeometry} from './page-geometry';
-import {flattenFormSafely, hasFormWidgets} from './form-safe';
 
 export type WatermarkSettings={text:string;size:number;opacity:number;color:string;angle:number;position:'center'|'top'|'bottom';scope:'all'|'custom';range:string;flatten:boolean};
 export const defaultWatermark:WatermarkSettings={text:'DRAFT',size:56,opacity:25,color:'#64748b',angle:45,position:'center',scope:'all',range:'',flatten:false};
@@ -16,7 +14,9 @@ export function watermarkPages(settings:WatermarkSettings,count:number){
 }
 /** Preview and export draw with the same PDF geometry, font metrics and settings. */
 export async function watermarkPDF(bytes:Uint8Array,settings:WatermarkSettings,signal?:AbortSignal,previewPage?:number){
- signal?.throwIfAborted();const doc=await PDFDocument.load(bytes,{updateMetadata:false});const selected=watermarkPages(settings,doc.getPageCount());
+ signal?.throwIfAborted();
+ const [{PDFDocument,rgb,pushGraphicsState,popGraphicsState,concatTransformationMatrix},{flattenFormSafely,hasFormWidgets}]=await Promise.all([import('pdf-lib'),import('./form-safe')]);
+ const doc=await PDFDocument.load(bytes,{updateMetadata:false});const selected=watermarkPages(settings,doc.getPageCount());
  if(settings.flatten&&hasFormWidgets(doc))flattenFormSafely(doc);
  const targets=previewPage===undefined?selected:selected.includes(previewPage)?[previewPage]:[];
  if(targets.length){

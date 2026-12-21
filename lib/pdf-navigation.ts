@@ -91,3 +91,15 @@ export function remapPageLinks(out:PDFDocument,sources:Map<string,PDFDocument>,o
   }
  }
 }
+
+export type DocumentSummary={bookmarks:number;links:number;subtypes:string[];attachments:string[]};
+/** One bounded pass over a document for the counts the tool panels show before acting. */
+export function documentSummary(doc:PDFDocument):DocumentSummary{
+ const countOutline=(rows:OutlineEntry[]):number=>rows.reduce((n,row)=>n+1+countOutline(row.children),0);
+ const annotations=doc.getPages().flatMap(p=>p.node.lookupMaybe(key('Annots'),PDFArray)?.asArray().map(ref=>doc.context.lookup(ref)).filter((entry):entry is PDFDict=>entry instanceof PDFDict)??[]);
+ const links=annotations.filter(a=>a.get(key('Subtype'))?.toString()==='/Link').length;
+ const subtypes=[...new Set(annotations.map(a=>a.get(key('Subtype'))?.toString().slice(1)).filter(Boolean))] as string[];
+ const names=doc.catalog.lookupMaybe(key('Names'),PDFDict)?.lookupMaybe(key('EmbeddedFiles'),PDFDict)?.lookupMaybe(key('Names'),PDFArray);
+ const attachments=names?names.asArray().filter((_,i)=>i%2===0).map(n=>n instanceof PDFString||n instanceof PDFHexString?n.decodeText():n.toString()):[];
+ return {bookmarks:countOutline(readOutline(doc)),links,subtypes,attachments};
+}
