@@ -70,6 +70,8 @@ assert.match(css, /min-height:58px/, 'the stripes must share one desktop height 
 assert.match(css, /display:flex;align-items:center/, 'the stripe must be a single row');
 assert.match(css, /\.sponsor-stripe--speakflew/, 'the SpeakFlew stripe must be tinted');
 assert.equal(/\.sponsor-stripe-(label|line|cta)/.test(css), false, 'the stripe stylesheet has no label, copy line or button');
+assert.match(css, /\.sponsor-stripe-art \{[^}]*height:40px/, 'the illustration is a 40px cut-out');
+assert.match(css, /speakflew-banner-v1\.webp/, 'the illustration uses the existing SpeakFlew art');
 assert.match(css, /\.sponsor-stripe--wondershare/, 'the Wondershare stripe must be tinted');
 assert.match(css, /\.home-promotion \.tool-sponsor-panel/, 'the homepage copy must drop the tool-page width cap');
 
@@ -82,6 +84,9 @@ assert.equal(/<ToolSponsorPanel\/>/.test(home), false, 'the homepage places the 
 const sponsors = read('components/sponsor-slots.tsx');
 assert.match(sponsors, /<ToolSponsorPanel\/>\s*\n\s*\{affiliate && <a className="sponsor-affiliate"/, 'the Wondershare panel must sit directly under the SpeakFlew card');
 assert.match(sponsors, /sponsor-stripe sponsor-stripe--speakflew/, 'the SpeakFlew block must be the same stripe as the Wondershare one');
+assert.match(sponsors, /sponsor-stripe-tag/, 'the SpeakFlew stripe keeps its tagline');
+assert.match(sponsors, /sponsor-stripe-art/, 'the SpeakFlew stripe keeps its illustration');
+assert.equal(/sponsor-stripe-tag|sponsor-stripe-art/.test(panel), false, 'the Wondershare stripe carries neither tagline nor illustration');
 assert.match(sponsors, /Reach 300K\+ PDF Studio users\./, 'the sponsor invite wording must not change');
 assert.match(sponsors, /homeAffiliateSlot\(AFFILIATE_URL, AFFILIATE_COUPON, AFFILIATE_HOME_ROW\)/, 'the old homepage affiliate row still reads the config values');
 assert.match(config, /export const AFFILIATE_HOME_ROW = false;/, 'the old homepage affiliate row ships switched off');
