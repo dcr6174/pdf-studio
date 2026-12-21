@@ -17,6 +17,7 @@ Dependencies retain the licences in their installed packages, as locked in packa
 - SheetJS xlsx 0.20.3: Apache-2.0. The upstream tarball and integrity are pinned in package-lock.json; the unmaintained npm 0.18.5 package is not used.
 - Vinext/Sites starter and bundled UI primitives retain applicable upstream notices in the source.
 - Wondershare PDFelement logo (`public/brand/pdfelement-mark-v1.svg`): Wondershare's own brand asset, served from neveragain.allstatics.com and shown only in the paid sponsor panel.
+- Wondershare logo mark (`public/brand/wondershare-mark-v1.svg`): Wondershare's own brand asset from the same published logo set, shown on the sponsor stripe.
 
 ## Interaction design attribution
 
