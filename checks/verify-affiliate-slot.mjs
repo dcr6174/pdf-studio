@@ -1,70 +1,89 @@
-// The tool placement is a plain product link now: on the maker's own site, with no
-// tracking parameters, no publisher id and no commission. This asserts that shape,
-// that it stays off the pages it does not belong on, and that the homepage's own
-// sold placement is untouched.
+// The placement is a paid sponsor panel: Awin's click URL for Wondershare
+// PDFelement, the reader coupon Awin issued, a sponsored rel, a Sponsored label
+// and a commission disclosure. It sits under the SpeakFlew panel on the homepage
+// and under the tool on the three approved tool pages, and it is styled as a
+// sibling of the SpeakFlew card. This asserts that shape, that it stays off the
+// pages it does not belong on, that an empty tracking URL turns it off, and that
+// the homepage's SpeakFlew panel is untouched.
 import assert from 'node:assert/strict';
-import {readFileSync} from 'node:fs';
-import {productLink, affiliateSlot, homeAffiliateSlot} from '../lib/affiliate.ts';
+import {existsSync, readFileSync} from 'node:fs';
+import {affiliateSlot, homeAffiliateSlot} from '../lib/affiliate.ts';
+
+const read = (path) => readFileSync(new URL('../' + path, import.meta.url), 'utf8');
 
 // Read the shipped config as text: advertising.ts imports the image-tool list,
 // which Node cannot resolve without the bundler.
-const config = readFileSync(new URL('../lib/advertising.ts', import.meta.url), 'utf8');
+const config = read('lib/advertising.ts');
 const readValue = (name) => (config.match(new RegExp('export const ' + name + " = '([^']*)'")) || [])[1];
-const PRODUCT_URL = readValue('PRODUCT_URL');
 const AFFILIATE_URL = readValue('AFFILIATE_URL');
 const AFFILIATE_COUPON = readValue('AFFILIATE_COUPON');
+const AFFILIATE_COUPON_NOTE = readValue('AFFILIATE_COUPON_NOTE');
 const AFFILIATE_TOOL_SLUGS = (config.match(/AFFILIATE_TOOL_SLUGS: string\[\] = \[([^\]]*)\]/) || [])[1]
   .split(',')
   .map((id) => id.trim().replace(/^'|'$/g, ''))
   .filter(Boolean);
 assert.deepEqual(AFFILIATE_TOOL_SLUGS, ['merge-pdf', 'compress-pdf', 'add-text-and-images'], 'the placement belongs on the merge, compress and edit pages only');
 
-// The link goes to the product on the maker's own site and nowhere else.
-assert.ok(PRODUCT_URL, 'the product URL must be set for the placement to appear');
-const parsed = new URL(PRODUCT_URL);
-assert.equal(parsed.protocol, 'https:', 'the product URL must be https');
-assert.equal(parsed.hostname, 'pdf.wondershare.com', 'the product URL must be Wondershare\'s own site');
-assert.equal(parsed.pathname, '/', 'the product URL must be the site root');
-assert.equal(parsed.search, '', 'the product URL must carry no tracking parameters');
-assert.equal(parsed.hash, '', 'the product URL must carry no fragment');
-assert.equal(/awin|awinaffid|awinmid|ued=/i.test(PRODUCT_URL), false, 'the product URL must not be an affiliate click URL');
+// Empty URL: no panel at all, which is what makes the config the switch.
+assert.equal(affiliateSlot('', ''), null, 'an empty tracking URL must produce no panel');
+assert.equal(affiliateSlot('   ', 'SAFPDFSTUDIO'), null, 'a whitespace-only tracking URL must produce no panel');
 
-// Empty URL: no placement at all, which is what makes the component render nothing.
-assert.equal(productLink(''), null, 'an empty URL must produce no link');
-assert.equal(productLink('   '), null, 'a whitespace-only URL must produce no link');
-const link = productLink(' https://pdf.wondershare.com/ ');
-assert.equal(link.href, 'https://pdf.wondershare.com/', 'the URL must be used verbatim, trimmed');
-assert.match(link.name, /PDFelement/, 'the link must name the product');
-assert.equal(/commission|paid link|affiliate/i.test(link.note), false, 'a plain link must not describe itself as paid');
+// The panel: the Awin click URL, the issued coupon, a commission disclosure.
+assert.ok(AFFILIATE_URL, 'the tracking URL must be set for the panel to appear');
+const tracked = new URL(AFFILIATE_URL);
+assert.equal(tracked.protocol, 'https:', 'the tracking URL must be https');
+assert.equal(tracked.hostname, 'pdf.wondershare.com', 'the tracking URL must land on Wondershare\'s own site');
+assert.equal(tracked.pathname, '/store/windows-individuals.html', 'the tracking URL must point at the PDFelement store page');
+assert.equal(tracked.searchParams.get('utm_source'), 'awin', 'the tracking URL must carry the Awin source');
+assert.equal(tracked.searchParams.get('utm_medium'), 'affiliate', 'the tracking URL must be marked as affiliate traffic');
+assert.ok(tracked.searchParams.get('utm_content'), 'the tracking URL must carry the Awin link id');
+assert.equal(AFFILIATE_COUPON, 'SAFPDFSTUDIO', 'the coupon shown is the one Awin issued');
+assert.match(AFFILIATE_COUPON_NOTE, /10% off/, 'the coupon line must state the discount');
+assert.match(AFFILIATE_COUPON_NOTE, /18 March 2027/, 'the coupon line must state the expiry');
+const paid = affiliateSlot(AFFILIATE_URL, AFFILIATE_COUPON);
+assert.equal(paid.href, AFFILIATE_URL, 'the tracking URL must be used verbatim');
+assert.match(paid.name, /PDFelement/, 'the panel must name the product');
+assert.equal(paid.coupon, 'SAFPDFSTUDIO', 'the panel must carry the coupon');
+assert.match(paid.disclosure, /commission/i, 'the panel must disclose the commission');
 
-// The tool slot: plain rel, no sponsored marker, no disclosure line, no affiliate copy.
-const toolSlot = readFileSync(new URL('../components/tool-sponsor-slot.tsx', import.meta.url), 'utf8');
-assert.match(toolSlot, /productLink\(PRODUCT_URL\)/, 'the tool slot must read the config value');
-assert.match(toolSlot, /if \(!link\) return null;/, 'the tool slot must render nothing without a link');
-assert.match(toolSlot, /rel="noopener noreferrer"/, 'the tool link must be a plain external link');
-assert.equal(/rel="sponsored/.test(toolSlot), false, 'the tool link is not a sponsored placement');
-assert.equal(/Paid link|earns a commission|commission/i.test(toolSlot), false, 'the tool slot must carry no commission wording');
-assert.equal(/aria-label="Sponsored"/.test(toolSlot), false, 'the tool slot must not label itself sponsored');
-assert.equal(/awin1|awinaffid|awinmid/.test(toolSlot), false, 'the tool slot must not reference Awin');
-assert.equal(/^'use client'/.test(toolSlot), false, 'the tool slot must stay a server component so empty means no chunk');
-assert.equal(toolSlot.includes('sponsor-slots.css'), false, 'the tool slot must not pull the homepage sponsor CSS');
+// The panel component: sponsored rel, new tab, logo, button, coupon, disclosure.
+const panel = read('components/tool-sponsor-panel.tsx');
+assert.match(panel, /affiliateSlot\(AFFILIATE_URL, AFFILIATE_COUPON\)/, 'the panel must read the config values');
+assert.match(panel, /if \(!paid\) return null;/, 'the panel must render nothing without a tracking URL');
+assert.match(panel, /rel="sponsored noopener noreferrer"/, 'the link must be marked sponsored');
+assert.match(panel, /target="_blank"/, 'the link must open in a new tab');
+assert.match(panel, /data-sponsor-slot="affiliate"/, 'the link must identify its slot');
+assert.match(panel, /aria-label="Sponsored"/, 'the panel must label itself sponsored');
+assert.match(panel, /<small>Sponsored<\/small>/, 'the card must carry a Sponsored pill like the SpeakFlew card');
+assert.match(panel, /\/brand\/pdfelement-mark-v1\.svg/, 'the card must show the PDFelement logo tile');
+assert.match(panel, /Get PDFelement/, 'the card must carry the button');
+assert.match(panel, /\{paid\.coupon &&/, 'the coupon renders only when a code is set');
+assert.match(panel, /\{paid\.disclosure\}/, 'the disclosure line comes from the slot model');
+assert.match(panel, /AFFILIATE_COUPON_NOTE/, 'the coupon line states the offer and its expiry');
+assert.match(panel, /import '\.\/sponsor-panel\.css'/, 'the panel must ship its own stylesheet');
+assert.equal(/^'use client'/.test(panel), false, 'the panel must stay a server component');
+assert.equal(/awin1|awinaffid|awinmid|wondershare\.com\/store/.test(panel), false, 'the component must not hardcode the click URL');
+assert.equal(existsSync(new URL('../public/brand/pdfelement-mark-v1.svg', import.meta.url)), true, 'the logo asset must exist');
 
-// The homepage keeps its own sold placement, untouched and still switched off for
-// the old affiliate row.
-assert.equal(AFFILIATE_URL, '', 'the old affiliate URL stays empty; nothing earns a commission');
-assert.equal(AFFILIATE_COUPON, '', 'no coupon code is advertised on the plain link');
-assert.match(config, /export const AFFILIATE_HOME_ROW = false;/, 'the homepage affiliate row ships switched off');
-assert.equal(homeAffiliateSlot('https://example.invalid/tracking', 'SAVE20', false), null, 'the homepage row stays dark while its switch is off');
-assert.match(affiliateSlot('https://example.invalid/tracking', 'SAVE20').disclosure, /commission/i, 'the old paid row still discloses a commission if anyone switches it on');
-const sponsors = readFileSync(new URL('../components/sponsor-slots.tsx', import.meta.url), 'utf8');
-assert.match(sponsors, /homeAffiliateSlot\(AFFILIATE_URL, AFFILIATE_COUPON, AFFILIATE_HOME_ROW\)/, 'the homepage row must read the config values');
-assert.match(sponsors, /\{affiliate && <a className="sponsor-affiliate"/, 'the homepage row must be gated on a live slot');
+// The stylesheet mirrors the SpeakFlew card, including its phone grid.
+const css = read('components/sponsor-panel.css');
+assert.match(css, /border-radius:20px/, 'the card must use the SpeakFlew corner radius');
+assert.match(css, /min-height:110px/, 'the card must use the SpeakFlew desktop height');
+assert.match(css, /grid-template-columns:auto minmax\(0,1fr\)/, 'the card must use a phone grid with the logo beside the copy');
+assert.match(css, /min-height:72px/, 'the card must use the SpeakFlew phone height');
+assert.match(css, /\.home-promotion \.tool-sponsor-panel/, 'the homepage copy must drop the tool-page width cap');
 
-// Placement: the approved tool pages and no other page.
-const toolPage = readFileSync(new URL('../app/tools/[slug]/page.tsx', import.meta.url), 'utf8');
-assert.match(toolPage, /AFFILIATE_TOOL_SLUGS\.includes\(t\.slug\)&&<ToolSponsorSlot\/>/, 'tool pages must gate the placement on the approved slugs');
-const home = readFileSync(new URL('../components/home-explorer.tsx', import.meta.url), 'utf8');
-assert.match(home, /<HomePromotion\/>/, 'the homepage must keep rendering the existing sponsor panel');
-assert.equal(/<ToolSponsorSlot\/>/.test(home), false, 'the homepage uses the panel row, not a second slot');
+// Placement: under the tool on the three approved pages, under SpeakFlew on the homepage.
+const toolPage = read('app/tools/[slug]/page.tsx');
+assert.match(toolPage, /AFFILIATE_TOOL_SLUGS\.includes\(t\.slug\)&&<ToolSponsorPanel\/>/, 'tool pages must gate the panel on the approved slugs');
+const home = read('components/home-explorer.tsx');
+assert.match(home, /<HomePromotion\/>/, 'the homepage must keep rendering the sponsor panel');
+assert.equal(/<ToolSponsorPanel\/>/.test(home), false, 'the homepage places the panel inside HomePromotion, not directly');
+const sponsors = read('components/sponsor-slots.tsx');
+assert.match(sponsors, /<ToolSponsorPanel\/>\s*\n\s*\{affiliate && <a className="sponsor-affiliate"/, 'the Wondershare panel must sit directly under the SpeakFlew card');
+assert.match(sponsors, /speakflew-feature/, 'the SpeakFlew card must stay as it is');
+assert.match(sponsors, /Reach 300K\+ PDF Studio users\./, 'the sponsor invite wording must not change');
+assert.match(sponsors, /homeAffiliateSlot\(AFFILIATE_URL, AFFILIATE_COUPON, AFFILIATE_HOME_ROW\)/, 'the old homepage affiliate row still reads the config values');
+assert.match(config, /export const AFFILIATE_HOME_ROW = false;/, 'the old homepage affiliate row ships switched off');
 
-console.log('PASS: the tool placement is a plain link to ' + PRODUCT_URL + ' on ' + AFFILIATE_TOOL_SLUGS.join(', ') + ' with no tracking parameters and no commission wording, and the homepage panel is unchanged.');
+console.log('PASS: the paid Wondershare panel (code ' + AFFILIATE_COUPON + ') is a sibling of the SpeakFlew card under it on the homepage and on ' + AFFILIATE_TOOL_SLUGS.join(', ') + ', marked sponsored with a commission disclosure, and an empty tracking URL turns it off.');
