@@ -34,6 +34,7 @@ export type Loaded = {
     size: number;
     pages: number;
     doc?: PDFDocument;
+    hasWidgets?: boolean;
     image?: string;
     readerOnly?:boolean;
 };
@@ -201,7 +202,7 @@ export async function loadFile(file: File,allowEncryptedReader=false): Promise<L
     if(!new TextDecoder().decode(bytes.slice(0,1024)).includes('%PDF-'))throw new Error('This file is not a PDF. Choose a valid PDF document.');
     let doc:PDFDocument;try{doc=await PDFDocument.load(bytes,{updateMetadata:false});}catch(e){if(String(e).toLowerCase().includes('encrypt')&&allowEncryptedReader)return {...base,readerOnly:true};if(String(e).toLowerCase().includes('encrypt'))throw new Error('This PDF is password protected. Use Remove password with a password you know, then continue editing.');throw new Error('This PDF could not be read. It may be damaged. Try a readable copy or another PDF reader.');}
     if(!doc.getPageCount())throw new Error('This PDF has no readable pages. Choose another PDF.');
-    return { ...base, doc, pages: doc.getPageCount() };
+    return { ...base, doc, pages: doc.getPageCount(), hasWidgets: hasFormWidgets(doc) };
 } if (/\.(png|jpe?g|webp)$/i.test(file.name)) {
     // PNG dimensions can be checked before decoding; all formats are checked before canvas allocation.
     const maxPixels=22000000;
