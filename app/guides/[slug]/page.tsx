@@ -53,7 +53,7 @@ export default async function ToolGuidePage({params}:{params:Promise<{slug:strin
    </section>}
    <h3>What to check before sharing</h3><p>{guidance.checks}</p>
    <h3>Supported files</h3><p>{tool.note??tool.description}</p><p>Inputs: {formats}. Performance depends on your device. Download important work before closing the browser; local storage is not a backup.</p>
-   <h3>Troubleshooting</h3><p>{searchGuidance[t.slug]?guidance.faq.map(([question,answer])=>`${question} ${answer}`).join(" "):"If the file will not open, check it in another PDF reader. If it is password-protected, use Remove a PDF password with a password you know. For scans that need selectable text, run Make a PDF searchable first."}</p>
+   {searchGuidance[t.slug]&&<><h3>Troubleshooting</h3><p>{guidance.faq.map(([question,answer])=>`${question} ${answer}`).join(" ")}</p></>}
    <h3>Common questions</h3><div className="tool-faq">{faq.map(([question,answer])=><details key={question}><summary>{question}</summary><p>{answer}</p></details>)}</div>
    <h3>Related tools</h3><Spotlight as="nav" className="related-tools" item="a" aria-label="Related PDF tools">{related.map(x=><Link key={x.slug} href={'/tools/'+x.slug}><b>{x.title}</b><span>{x.intro}</span></Link>)}</Spotlight>
    <p className="back-to-tool"><Link className="secondary" href={'/tools/'+t.slug}>Open {t.title}</Link></p>
