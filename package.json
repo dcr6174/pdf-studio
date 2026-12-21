@@ -24,7 +24,7 @@
     "verify:studio": "node checks/verify-studio.mjs",
     "verify:ocr-parity": "node --experimental-strip-types checks/verify-ocr-parity.mjs",
     "verify:utility-links": "node checks/verify-utility-links.mjs",
-    "build:public": "npx tsc --noEmit && npm run verify:ci-fallback && node scripts/prepare-pdf-assets.mjs && node scripts/generate-tool-fixtures.mjs && node scripts/generate-site-assets.mjs && vite build --config vite.public.config.ts && node scripts/fix-preload-manifest.mjs && node scripts/render-public-pages.mjs && npm run verify:seo:rendered && node checks/verify-utility-links.mjs",
+    "build:public": "npx tsc --noEmit && npm run verify:ci-fallback && node scripts/prepare-pdf-assets.mjs && node scripts/generate-tool-fixtures.mjs && node scripts/generate-site-assets.mjs && node scripts/generate-tool-catalog.mjs && vite build --config vite.public.config.ts && node scripts/fix-preload-manifest.mjs && node scripts/render-public-pages.mjs && npm run verify:seo:rendered && node checks/verify-utility-links.mjs",
     "deploy:public": "node scripts/deploy-public.mjs",
     "verify:public": "node checks/verify-public-owner.mjs",
     "postinstall": "node scripts/prepare-pdf-assets.mjs",
