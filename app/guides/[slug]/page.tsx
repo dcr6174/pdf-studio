@@ -18,6 +18,7 @@ import {toolGuidance} from '@/lib/tool-guidance';
 import {Spotlight} from '@/components/spotlight';
 import {articles} from '@/lib/articles';
 import {studioGenericFaq} from '@/lib/page-faq';
+import {inspectorHref,inspectorLabel,preflightFor} from '@/lib/tool-preflight';
 
 export function generateStaticParams(){return [...seoPages,...conversionGuides,...creativeTools.filter(c=>!seoPages.some(p=>p.slug===c.slug))].map(t=>({slug:t.slug}));}
 export async function generateMetadata({params}:{params:Promise<{slug:string}>}):Promise<Metadata>{
@@ -40,7 +41,7 @@ export default async function ToolGuidePage({params}:{params:Promise<{slug:strin
  const rank=(id:string)=>{const i=popular.indexOf(id);return i<0?popular.length:i;};
  const related=[...seoPages.filter(x=>x.id===t.id&&x.slug!==t.slug),...seoTools.filter(x=>x.id!==t.id&&x.group===tool.group).sort((a,b)=>rank(a.id)-rank(b.id))].slice(0,6);
  const guide=t.id==='form'?<FormLanding faq={faq}/>:<section className="tool-instructions" aria-labelledby="tool-guide-title">
-   <h2 id="tool-guide-title">{t.heading}</h2><p>{t.intro}</p>
+   <h2 id="tool-guide-title">{t.heading}</h2><p>{t.intro}</p>{preflightFor(t.id)&&<p className="tool-preflight"><b>Before you start.</b> {preflightFor(t.id)} <Link href={inspectorHref}>Check the file first in {inspectorLabel}</Link>.</p>}
    <h3>How it works</h3><ol>{guidance.steps.map(step=><li key={step}>{step}</li>)}</ol><p>{t.detail}</p>
    <h3>When to use this tool</h3><p>{guidance.useCase}</p>
    {workedArticles.length>0&&<section aria-labelledby="worked-routes">

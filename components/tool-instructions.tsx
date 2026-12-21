@@ -2,6 +2,7 @@ import Link from '@/components/browser-link';
 import {searchGuidance} from '@/lib/search-guidance';
 import {toolGuidance} from '@/lib/tool-guidance';
 import {studioGenericFaq} from '@/lib/page-faq';
+import {inspectorHref,inspectorLabel,preflightFor} from '@/lib/tool-preflight';
 import type {seoPages} from '@/lib/seo-tools';
 
 export type SeoPage=(typeof seoPages)[number];
@@ -21,6 +22,7 @@ export function ToolInstructions({t}:{t:SeoPage}){
   <nav aria-label="Breadcrumb"><Link href="/">PDF Studio</Link> / <span>{t.title}</span></nav>
   <h2 id="tool-about-title">{t.heading}</h2>
   <p>{t.intro}</p>
+  {preflightFor(t.id)&&<p className="tool-preflight"><b>Before you start.</b> {preflightFor(t.id)} <Link href={inspectorHref}>Check the file first in {inspectorLabel}</Link>.</p>}
   <h3>How it works</h3>
   <ol>{guidance.steps.map(step=><li key={step}>{step}</li>)}</ol>
   <p>{t.detail}</p>
