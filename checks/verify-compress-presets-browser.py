@@ -57,10 +57,16 @@ def run(base: str) -> None:
     downloads = ROOT / 'checks' / '.compress-presets'
     downloads.mkdir(parents=True, exist_ok=True)
     results = []
+    launch = {'args': ['--no-sandbox', '--disable-dev-shm-usage']}
+    binary = os.environ.get('CHROMIUM_PATH')
+    if binary:
+        launch['executable_path'] = binary
     with sync_playwright() as p:
-        browser = p.chromium.launch(
-            executable_path=os.environ.get('CHROMIUM_PATH', '/usr/bin/chromium'),
-            args=['--no-sandbox', '--disable-dev-shm-usage'])
+        try:
+            browser = p.chromium.launch(**launch)
+        except Exception as error:
+            print('SKIP: browser unavailable (%s)' % str(error).splitlines()[0][:160])
+            sys.exit(3)
         try:
             for width, label in VIEWPORTS:
                 for value, name in PRESETS:
