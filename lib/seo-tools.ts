@@ -3,6 +3,70 @@ import { tools } from './tools';
 
 const curatedTools = [
   {
+    "slug": "resize-pages",
+    "id": "resize",
+    "title": "Resize PDF pages",
+    "heading": "Put every page on A4, Letter or a size you choose",
+    "intro": "Set a paper size and orientation, choose whether the page fits inside the sheet or fills it, and export a copy at the new size.",
+    "detail": "Fit keeps the whole page and leaves a margin where the shapes differ. Fill covers the sheet and crops the visible edges. Pages you leave out of the range are copied unchanged."
+  },
+  {
+    "slug": "pages-per-sheet",
+    "id": "nup",
+    "title": "Pages per sheet",
+    "heading": "Print 2, 4, 6, 9 or 16 pages on one sheet",
+    "intro": "Arrange several PDF pages on each printed sheet, set the orientation and the margin, and export the new layout.",
+    "detail": "Each page is scaled down to fit its cell, so 16 per sheet leaves very small text. The rebuilt sheets lose bookmarks, links and editable fields."
+  },
+  {
+    "slug": "mirror-pages",
+    "id": "flip",
+    "title": "Mirror PDF pages",
+    "heading": "Flip pages left to right or top to bottom",
+    "intro": "Reverse every page like a mirror, sideways or upside down, and download the flipped copy.",
+    "detail": "Text reads backwards after a horizontal mirror, so this is for artwork and for correcting a scan made through the back of a sheet. Rebuilt pages lose bookmarks, links and fields."
+  },
+  {
+    "slug": "reverse-pages",
+    "id": "reverse",
+    "title": "Reverse PDF pages",
+    "heading": "Put the last page first",
+    "intro": "Reverse the whole document or only the pages you list, and export the new order.",
+    "detail": "Only the order changes, so numbers printed on the pages travel with them. Reversing part of a file leaves the pages outside that range where they were."
+  },
+  {
+    "slug": "duplicate-pages",
+    "id": "duplicate",
+    "title": "Duplicate PDF pages",
+    "heading": "Repeat pages in place",
+    "intro": "Copy every page once, or only the pages you list, and download the longer document.",
+    "detail": "Each copy sits directly after the page it copies, and the page count and file size grow with it. The original file is not changed."
+  },
+  {
+    "slug": "alternate-and-mix",
+    "id": "interleave",
+    "title": "Alternate and mix PDF pages",
+    "heading": "Weave pages from several PDFs into one document",
+    "intro": "Add the files in the order you want their pages woven and get one document that takes a page from each file in turn.",
+    "detail": "This is alternation, not merging: a shorter file drops out and the rest of the longer one follows in order. Use Merge PDFs for one document after another."
+  },
+  {
+    "slug": "split-every-page",
+    "id": "split-all",
+    "title": "Split every PDF page",
+    "heading": "One PDF for every page, in a single ZIP",
+    "intro": "Turn each page of a PDF into its own single-page PDF and download them together in one ZIP.",
+    "detail": "Files are named by page, so they sort in document order. A PDF with fillable fields is refused until the fields are made read-only in Flatten PDF."
+  },
+  {
+    "slug": "bates-numbering",
+    "id": "bates",
+    "title": "Bates numbering",
+    "heading": "Stamp every page with a unique reference",
+    "intro": "Add a prefix, a starting number, a digit count and an optional suffix to each page, and export the stamped copy.",
+    "detail": "The reference is drawn on the page as text, so every reader shows it. Numbers are fixed at export: a page added later does not renumber the set."
+  },
+  {
     "slug": "pdf-to-word",
     "id": "word",
     "title": "PDF to Word",
