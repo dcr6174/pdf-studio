@@ -80,6 +80,31 @@ export const toolCheckPages:Record<string,CheckPageCopy>={
    ['Is anything uploaded?','No. The page is drawn in this browser tab as vector lines and the PDF is made on your device.']
   ]
  },
+ 'signature-generator':{
+  slug:'signature-generator',
+  title:'Signature Generator',
+  subtitle:'Draw or type a signature, get a transparent PNG sized in millimetres.',
+  heading:'Make a signature image for a form',
+  intro:'Forms ask for a signature image, usually with a width in millimetres and a background that must be transparent. Draw the signature with a finger or a mouse, or type your name in a handwriting style, then download a PNG with no background at 300 dpi, cut to the ink.',
+  steps:[
+   'Draw in the box, or switch to Type and write your name in one of the four styles.',
+   'Pick the ink, the pen weight and the printed width the form asks for.',
+   'Download the PNG. The background is transparent and the file is cut to the edge of the ink.'
+  ],
+  detail:'The export is sized from the ink itself: a 50 mm signature is 591 pixels wide at 300 dpi, and the height follows the shape of your signature rather than a fixed box. A small margin is kept around the stroke so a form does not clip the first or last letter.',
+  checks:'Check the reported pixel size against the form. Open the PNG on a white page and on a dark one: a transparent background shows the page through, while a white rectangle means the form will print a box around your signature.',
+  related:[
+   {href:'/tools/signature-cleaner',title:'Signature Cleaner',description:'Turn a photo of a signature into a clean black-on-transparent image.'},
+   {href:'/tools/signature-resizer',title:'Signature Resizer',description:'Bring a signature file under the exact size a portal asks for.'},
+   {href:'/tools/sign-pdf',title:'Sign PDF',description:'Place the signature on a document and export it.'}
+  ],
+  faq:[
+   ['Is this a digital signature?','No. It is a picture of your signature. Certificate-based signing is a different job; Sign PDF places a drawn signature on a document.'],
+   ['Why is the background transparent?','Because a form prints what is in the file. A transparent PNG shows the paper behind it, so no white box appears around the signature.'],
+   ['What size should I choose?','Whatever the form states. A 30 to 50 mm width covers most Indian bank, exam and passport forms; the tool reports the exact pixel size it produced at 300 dpi.'],
+   ['Is my signature uploaded?','No. The drawing and the export happen in this browser tab.']
+  ]
+ },
  'image-compressor':{
   slug:'image-compressor',
   title:'Image Compressor',
