@@ -17,7 +17,7 @@ export function ToolArticle({article:a}:{article:Article}){
   <article>
    <header>
     <section id="questions"><h2>Questions</h2><div className="guide-faq">{a.faq?.map((f,i)=><details key={i}><summary>{f.question}</summary><p>{f.answer}</p></details>)}</div><Link className="guide-cta" href={'/tools/'+a.tool}>{a.cta||'Try the tool →'}</Link></section>
-   <p className="guide-byline">{a.category} · {a.intent||'Practical guide'} · By PDF Studio<br/>Updated <time dateTime={updated}>{new Date(updated+'T12:00:00Z').toLocaleDateString('en-GB',{day:'numeric',month:'long',year:'numeric',timeZone:'UTC'})}</time></p>
+   <p className="guide-byline">{a.category} · {a.intent||'Practical guide'} · By PDF Studio<br/>{published!==updated&&<>Published <time dateTime={published}>{new Date(published+'T12:00:00Z').toLocaleDateString('en-GB',{day:'numeric',month:'long',year:'numeric',timeZone:'UTC'})}</time> · </>}Updated <time dateTime={updated}>{new Date(updated+'T12:00:00Z').toLocaleDateString('en-GB',{day:'numeric',month:'long',year:'numeric',timeZone:'UTC'})}</time></p>
     <h1>{a.title}</h1><p className="blog-intro">{a.summary}</p>
     <Link className="guide-cta" href={'/tools/'+a.tool}>{a.cta||'Open the tool →'}</Link>
    </header>

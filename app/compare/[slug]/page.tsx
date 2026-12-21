@@ -4,7 +4,7 @@ import {notFound} from 'next/navigation';
 import {Spotlight} from '@/components/spotlight';
 import Link from '@/components/browser-link';
 import {SiteHeader,SiteFooter} from '@/components/site-header';
-import {comparisons,COMPARISONS_CHECKED} from '@/lib/comparisons';
+import {comparisons,COMPARISONS_CHECKED,COMPARISONS_CHECKED_ISO} from '@/lib/comparisons';
 
 export function generateStaticParams(){return comparisons.map(c=>({slug:c.slug}));}
 export async function generateMetadata({params}:{params:Promise<{slug:string}>}):Promise<Metadata>{
@@ -14,12 +14,12 @@ export async function generateMetadata({params}:{params:Promise<{slug:string}>})
 export default async function ComparePage({params}:{params:Promise<{slug:string}>}){
  const {slug}=await params,c=comparisons.find(x=>x.slug===slug);if(!c)notFound();
  const url='https://pdf-studio.in/compare/'+c.slug;
- const schema={'@context':'https://schema.org','@graph':[{'@type':'BreadcrumbList',itemListElement:[{'@type':'ListItem',position:1,name:'PDF Studio',item:'https://pdf-studio.in/'},{'@type':'ListItem',position:2,name:'Guides',item:'https://pdf-studio.in/guides'},{'@type':'ListItem',position:3,name:c.title,item:url}]},{'@type':'Article',headline:c.title,description:c.description,dateModified:'2026-10-04',author:{'@type':'Organization',name:'PDF Studio'}}]};
+ const schema={'@context':'https://schema.org','@graph':[{'@type':'BreadcrumbList',itemListElement:[{'@type':'ListItem',position:1,name:'PDF Studio',item:'https://pdf-studio.in/'},{'@type':'ListItem',position:2,name:'Guides',item:'https://pdf-studio.in/guides'},{'@type':'ListItem',position:3,name:c.title,item:url}]},{'@type':'Article',headline:c.title,description:c.description,dateModified:COMPARISONS_CHECKED_ISO,author:{'@type':'Organization',name:'PDF Studio'}}]};
  return <div className="site-frame"><SiteHeader/><main className="tool-instructions compare-page">
   <script type="application/ld+json" dangerouslySetInnerHTML={{__html:JSON.stringify(schema).replace(/</g,'\\u003c')}}/>
   <nav className="page-crumbs" aria-label="Breadcrumb"><Link href="/guides">Guides</Link> / Comparison</nav>
   <h1>{c.title}</h1><p className="lead">{c.summary}</p>
-  <p className="checked"><b>How to read this page.</b> We have not tested {c.name}. This summarises what {c.name} and, where noted, third parties publish, checked on {COMPARISONS_CHECKED}. Plans, limits and features change, so confirm on the sources below before you decide.</p>
+  <p className="checked"><b>Last updated <time dateTime={COMPARISONS_CHECKED_ISO}>{COMPARISONS_CHECKED}</time>.</b> We have not tested {c.name}. This summarises what {c.name} and, where noted, third parties publish, checked on that date. Plans, limits and features change, so confirm on the sources below before you decide.</p>
   <div className="table-scroll"><table className="compare-table"><thead><tr><th scope="col">&nbsp;</th><th scope="col">PDF Studio</th><th scope="col">{c.name}</th></tr></thead>
    <tbody>{c.rows.map(r=><tr key={r.topic}><th scope="row">{r.topic}</th><td data-label="PDF Studio">{r.studio}</td><td data-label={c.name}>{r.other}{r.source&&<sup className="src-ref"><a href={'#source-'+r.source} aria-label={'Source '+r.source}>[{r.source}]</a></sup>}</td></tr>)}</tbody></table></div>
   <h2>{c.name} may suit you if</h2><ul>{c.otherSuits.map(x=><li key={x}>{x}</li>)}</ul>
