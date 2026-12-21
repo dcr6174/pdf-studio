@@ -12,9 +12,10 @@ export function isAdvertisingPage(path:string){
 // Wondershare PDFelement affiliate placement. The URL is Awin's own click URL for
 // PDF Studio's publisher account (3189931) pointing at Wondershare's PDFelement
 // site (merchant 88453): the store page plus the campaign's tracking parameters.
-// The coupon is the reader offer Awin issued on 2026-12-21. An empty URL renders
-// nothing at all, which is how the slot stays dark.
-export const AFFILIATE_URL = 'https://pdf.wondershare.com/store/windows-individuals.html?utm_source=awin&utm_medium=affiliate&utm_campaign=PDFStudio_sale&utm_content=link_26267182_2026-12-21';
+// The click goes through Awin's cread.php, which issues the click id and the
+// commission attribution before redirecting to the store page. An empty URL
+// renders nothing at all, which is how the placement stays dark.
+export const AFFILIATE_URL = 'https://www.awin1.com/cread.php?awinmid=88453&awinaffid=3189931&ued=https%3A%2F%2Fpdf.wondershare.com%2Fstore%2Fwindows-individuals.html%3Futm_source%3Dawin%26utm_medium%3Daffiliate%26utm_campaign%3DPDFStudio_sale%26utm_content%3Dlink_26267182_2026-12-21';
 // Wondershare PDFelement on Wondershare's own site. A plain product link: no
 // tracking parameters, no publisher id, no commission. The homepage keeps its own
 // sold placement and never reads this.
