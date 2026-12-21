@@ -82,6 +82,9 @@ jobs:
       - name: Large print reflow
         if: ${{ !cancelled() && steps.install.outcome == 'success' }}
         run: node checks/verify-large-print.mjs
+      - name: PDF audio page range and utterances
+        if: ${{ !cancelled() && steps.install.outcome == 'success' }}
+        run: node checks/verify-pdf-audio.mjs
       - name: Compression and image size regressions
         if: ${{ !cancelled() && steps.install.outcome == 'success' }}
         run: npm run verify:compression && node checks/verify-image-size.mjs
