@@ -76,6 +76,9 @@ jobs:
       - name: Signature geometry
         if: ${{ !cancelled() && steps.install.outcome == 'success' }}
         run: node checks/verify-signature-maker.mjs
+      - name: Analytics recorder policy
+        if: ${{ !cancelled() && steps.install.outcome == 'success' }}
+        run: node checks/verify-clarity-csp.mjs
       - name: Compression and image size regressions
         if: ${{ !cancelled() && steps.install.outcome == 'success' }}
         run: npm run verify:compression && node checks/verify-image-size.mjs
