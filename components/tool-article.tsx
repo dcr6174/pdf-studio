@@ -1,5 +1,6 @@
 import Image from '@/components/browser-image';
 import Link from '@/components/browser-link';
+import {AUTHOR_BIO,authorNode} from '@/lib/site-author';
 import {SiteHeader,SiteFooter} from '@/components/site-header';
 import {BuddyGuideStory} from '@/components/buddy-guide-story';
 import {ToolArticleHero} from '@/components/tool-article-hero';
@@ -11,13 +12,13 @@ import {RelatedTools} from '@/components/related-tools';
 export function ToolArticle({article:a}:{article:Article}){
  const related=articles.filter(b=>b.slug!==a.slug&&b.toolId===a.toolId).slice(0,3);
  const published=a.published||'2026-10-07',updated=a.updated||published;
- const schema={'@context':'https://schema.org','@type':'Article',headline:a.title,description:a.summary,datePublished:published,dateModified:updated,author:{'@type':'Organization',name:'PDF Studio'},mainEntityOfPage:'https://pdf-studio.in/blog/'+a.slug};
+ const schema={'@context':'https://schema.org','@type':'Article',headline:a.title,description:a.summary,datePublished:published,dateModified:updated,author:authorNode(),mainEntityOfPage:'https://pdf-studio.in/blog/'+a.slug};
  return <div className="blog-shell"><SiteHeader/><main className="blog-main tool-guide-main">
   <nav aria-label="Breadcrumb"><Link href="/">PDF Studio</Link> / <Link href="/blog">Blog</Link> / {a.category}</nav>
   <article>
    <header>
     <section id="questions"><h2>Questions</h2><div className="guide-faq">{a.faq?.map((f,i)=><details key={i}><summary>{f.question}</summary><p>{f.answer}</p></details>)}</div><Link className="guide-cta" href={'/tools/'+a.tool}>{a.cta||'Try the tool →'}</Link></section>
-   <p className="guide-byline">{a.category} · {a.intent||'Practical guide'} · By PDF Studio<br/>{published!==updated&&<>Published <time dateTime={published}>{new Date(published+'T12:00:00Z').toLocaleDateString('en-GB',{day:'numeric',month:'long',year:'numeric',timeZone:'UTC'})}</time> · </>}Updated <time dateTime={updated}>{new Date(updated+'T12:00:00Z').toLocaleDateString('en-GB',{day:'numeric',month:'long',year:'numeric',timeZone:'UTC'})}</time></p>
+   <p className="guide-byline">{a.category} · {a.intent||'Practical guide'} · By PDF Studio<br/>{published!==updated&&<>Published <time dateTime={published}>{new Date(published+'T12:00:00Z').toLocaleDateString('en-GB',{day:'numeric',month:'long',year:'numeric',timeZone:'UTC'})}</time> · </>}Updated <time dateTime={updated}>{new Date(updated+'T12:00:00Z').toLocaleDateString('en-GB',{day:'numeric',month:'long',year:'numeric',timeZone:'UTC'})}</time></p><p className="guide-byline"><b>PDF Studio</b> · {AUTHOR_BIO} <Link href="/about">About PDF Studio</Link></p>
     <h1>{a.title}</h1><p className="blog-intro">{a.summary}</p>
     <Link className="guide-cta" href={'/tools/'+a.tool}>{a.cta||'Open the tool →'}</Link>
    </header>

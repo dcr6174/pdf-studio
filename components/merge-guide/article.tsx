@@ -1,3 +1,4 @@
+import {authorNode} from '@/lib/site-author';
 import {
   ArrowRight,
   ArrowUp,
@@ -37,7 +38,7 @@ export function PublishedGuide({ locale, copy: g, lesson, id, links, published, 
         mainEntityOfPage: url,
         url,
         image: cardUrl(locale, id),
-        author: { '@type': 'Organization', name: 'PDF Studio', url: base + '/about' },
+        author: authorNode(),
       },
       {
         '@type': 'BreadcrumbList',

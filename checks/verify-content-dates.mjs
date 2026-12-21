@@ -43,4 +43,21 @@ for(const slug of slugs.slice(0,40)){
 }
 assert.ok(checked>=20,'several articles were rendered and checked');
 assert.ok(publishedVisible>=15,'most articles also show their publication date');
-console.log('PASS: every date the comparison pages and blog articles publish in structured data is also visible on the page.');
+// The owner chose an organisation byline: "By PDF Studio", never a person and
+// never a bare "Organization". The author entity carries a one-line bio.
+let authors=0;
+for(const slug of slugs.slice(0,20)){
+ const html=renderToStaticMarkup(await blog.default({params:Promise.resolve({slug})}));
+ const nodes=[...html.matchAll(/<script type="application\/ld\+json">(.*?)<\/script>/g)].flatMap(match=>{const data=JSON.parse(match[1]);return (data['@graph']??[data]).map(node=>node.author).filter(Boolean);});
+ if(!nodes.length)continue;
+ for(const author of nodes){
+  assert.equal(author['@type'],'Organization','the byline is an organisation: '+slug);
+  assert.equal(author.name,'PDF Studio','the byline reads PDF Studio: '+slug);
+  assert.ok(author.description&&author.description.length>40,'the author entity carries a one-line bio: '+slug);
+  assert.equal(author.url,'https://pdf-studio.in/about','the bio links to the about page: '+slug);
+ }
+ authors++;
+}
+assert.ok(authors>=15,'several articles carry the organisation byline');
+assert.ok(renderToStaticMarkup(await blog.default({params:Promise.resolve({slug:slugs[3]})})).includes('Files are processed on your device, not uploaded'),'the bio is visible on the article page');
+console.log('PASS: every date the comparison pages and blog articles publish in structured data is also visible on the page, and the organisation byline carries its one-line bio.');
