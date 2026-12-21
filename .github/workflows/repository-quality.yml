@@ -73,6 +73,9 @@ jobs:
       - name: Printable paper geometry
         if: ${{ !cancelled() && steps.install.outcome == 'success' }}
         run: node checks/verify-paper-patterns.mjs
+      - name: Signature geometry
+        if: ${{ !cancelled() && steps.install.outcome == 'success' }}
+        run: node checks/verify-signature-maker.mjs
       - name: Compression and image size regressions
         if: ${{ !cancelled() && steps.install.outcome == 'success' }}
         run: npm run verify:compression && node checks/verify-image-size.mjs
