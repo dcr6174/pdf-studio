@@ -1,10 +1,7 @@
-import {PDFDocument} from 'pdf-lib';
-import {optimizeJPEGImages} from './optimize-jpeg';
-import {compactStreams} from './compact-streams';
-import {deduplicateStreams} from './deduplicate-streams';
 const cache=new WeakMap<Uint8Array,Map<string,{bytes:Uint8Array;images:number;streams:number;duplicates:number}>>();
 export async function compressDocument(source:Uint8Array,quality:string,jpeg?:number,maxDimension?:number,signal?:AbortSignal,progress?:(n:number,detail?:string)=>void){
  signal?.throwIfAborted();const key=JSON.stringify([quality,jpeg,maxDimension]),cached=cache.get(source)?.get(key);if(cached)return cached;
+ const [{PDFDocument},{compactStreams},{optimizeJPEGImages},{deduplicateStreams}]=await Promise.all([import('pdf-lib'),import('./compact-streams'),import('./optimize-jpeg'),import('./deduplicate-streams')]);
  progress?.(1,'Opening PDF for compression');
  const doc=await PDFDocument.load(source,{updateMetadata:false});progress?.(3,'Repacking streams');const streams=await compactStreams(doc,signal);
  const images=quality==='compact'?0:await optimizeJPEGImages(doc,signal,{quality:jpeg??(quality==='image-small'?.5:.76),maxDimension:maxDimension??(quality==='image-small'?1600:2400),onProgress:(done,total,page,pages)=>progress?.(5+done/Math.max(1,total)*80,page?`Page ${page} of ${pages}`:'Optimizing embedded images')});

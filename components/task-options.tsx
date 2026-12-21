@@ -1,7 +1,5 @@
 'use client';
 import {SpreadsheetSheets} from './spreadsheet-sheets';
-import {PDFName,PDFDict,PDFArray,PDFString,PDFHexString} from 'pdf-lib';
-import {readOutline} from '@/lib/pdf-navigation';
 import {splitOutputHint} from '@/lib/tool-expectations';
 import {WordConversionOptions} from './word-conversion-options';
 import {useEffect,useState} from 'react';
@@ -30,14 +28,10 @@ export function TaskOptions({view,options:o,onChange,files,pages,width,height}:{
   </>;
  }
  if(['remove-bookmarks','remove-links','remove-annotations','remove-attachments','clean','repair','privacy','zip','hash'].includes(view)){
-  const doc=files[0]?.doc;const annotations=doc?.getPages().flatMap(p=>p.node.lookupMaybe(PDFName.of('Annots'),PDFArray)?.asArray().map(ref=>doc.context.lookup(ref)).filter((entry):entry is PDFDict=>entry instanceof PDFDict)??[])??[];
-  const outlineCount=(rows:ReturnType<typeof readOutline>):number=>rows.reduce((n,row)=>n+1+outlineCount(row.children),0);
-  const links=annotations.filter(a=>a.get(PDFName.of('Subtype'))?.toString()==='/Link').length;
-  const subtypes=[...new Set(annotations.map(a=>a.get(PDFName.of('Subtype'))?.toString().slice(1)).filter(Boolean))];
-  const names=doc?.catalog.lookupMaybe(PDFName.of('Names'),PDFDict)?.lookupMaybe(PDFName.of('EmbeddedFiles'),PDFDict)?.lookupMaybe(PDFName.of('Names'),PDFArray);
-  const attachments=names?names.asArray().filter((_,i)=>i%2===0).map(n=>n instanceof PDFString||n instanceof PDFHexString?n.decodeText():n.toString()):[];
+  // Counted once when the file was opened, inside the engine that already has pdf-lib.
+  const found=files[0]?.summary,links=found?.links??0,subtypes=found?.subtypes??[],attachments=found?.attachments??[],bookmarks=found?.bookmarks??0;
   const summary:Record<string,string>={
-   'remove-bookmarks':`${doc?outlineCount(readOutline(doc)):0} detected bookmarks. Removes the reader outline only; page links and content remain.`,
+   'remove-bookmarks':`${bookmarks} detected bookmarks. Removes the reader outline only; page links and content remain.`,
    'remove-links':`${links} explicit page links detected. Bookmarks remain. Printed URLs may still be auto-detected by your PDF reader.`,
    'remove-annotations':`Detected annotation types: ${subtypes.join(', ')||'none'}. Removes all non-form annotations, including page links; widgets remain.`,
    'remove-attachments':`${attachments.length} named embedded files${attachments.length?': '+attachments.join(', '):''}. Removes reachable attachment references, not every hidden object.`,
