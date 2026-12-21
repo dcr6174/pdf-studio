@@ -3,6 +3,70 @@ import { tools } from './tools';
 
 const curatedTools = [
   {
+    "slug": "extract-text",
+    "id": "text",
+    "title": "Extract PDF text",
+    "heading": "Save the words of a PDF as plain text",
+    "intro": "Read the text layer of every page and download it as one plain text file, in reading order.",
+    "detail": "Only text the PDF already carries is exported, so a scan needs OCR first. Layout, images, links and table structure are not preserved."
+  },
+  {
+    "slug": "pdf-to-html",
+    "id": "html",
+    "title": "PDF to HTML",
+    "heading": "Turn PDF text into a web page",
+    "intro": "Convert the text of a PDF into one self-contained HTML file, with each page as a section and line breaks kept.",
+    "detail": "The file holds escaped text only: no images, links, fonts or table structure. It opens in any browser and can be edited in any editor."
+  },
+  {
+    "slug": "pdf-to-epub",
+    "id": "epub",
+    "title": "PDF to EPUB",
+    "heading": "Read a PDF on an e-reader",
+    "intro": "Reflow the text of a PDF into an EPUB file you can read on a phone or an e-reader at the size you like.",
+    "detail": "The EPUB holds the text layer with a single contents entry, so PDF bookmarks do not become chapters. Images and the original layout are not carried over."
+  },
+  {
+    "slug": "pdf-to-powerpoint",
+    "id": "pptx",
+    "title": "PDF to PowerPoint",
+    "heading": "Turn each PDF page into a slide",
+    "intro": "Render every page as an image and place it on its own 16:9 slide in a PowerPoint file.",
+    "detail": "The slides hold pictures of the pages, so their text cannot be edited or searched. Add text boxes on top when you need to annotate a slide."
+  },
+  {
+    "slug": "pdf-to-spreadsheet",
+    "id": "xlsx",
+    "title": "PDF to spreadsheet",
+    "heading": "Get text rows into a spreadsheet",
+    "intro": "Extract text lines from a PDF into an Excel file and read the report that says how many rows came from how many pages.",
+    "detail": "Rows are split on wide gaps and tabs, which is heuristic: merged cells, wrapped lines and multi-column pages need repair by hand before the numbers can be trusted."
+  },
+  {
+    "slug": "pdf-to-csv",
+    "id": "csv",
+    "title": "PDF to CSV",
+    "heading": "Save PDF text rows as CSV",
+    "intro": "Extract text rows from a PDF as a plain comma-separated file that any spreadsheet opens.",
+    "detail": "The rows come from the same heuristic split as the spreadsheet export, so check dates, leading zeros and totals against the PDF."
+  },
+  {
+    "slug": "create-pdf",
+    "id": "create",
+    "title": "Text to PDF",
+    "heading": "Turn typed or pasted text into a PDF",
+    "intro": "Type or paste text, or open a UTF-8 text file, choose A4 or US Letter and a font size, then create the PDF.",
+    "detail": "Text wraps across pages in the bundled Noto Sans font. Bold, headings, tables and images from a source document are not reconstructed."
+  },
+  {
+    "slug": "markdown-to-pdf",
+    "id": "markdown",
+    "title": "Markdown to PDF",
+    "heading": "Turn Markdown into a readable PDF",
+    "intro": "Paste Markdown or open a .md file and get a PDF with larger headings, bullets for list dashes and flowing paragraphs.",
+    "detail": "This is a plain rendering: bold and italic markers are dropped rather than styled, and tables, code fences, links and images are not rendered."
+  },
+  {
     "slug": "resize-pages",
     "id": "resize",
     "title": "Resize PDF pages",

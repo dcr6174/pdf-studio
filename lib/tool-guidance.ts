@@ -713,3 +713,124 @@ toolGuidance['bates']={
     ['Can I stamp only some pages?', 'Yes, list positions in the page range; leave it blank for every page.']
   ]
 };
+
+toolGuidance['text']={
+  steps: [
+    'Open the PDF. The tool reads the text layer of every page you have kept in the workspace.',
+    'Run the extraction. When no page has selectable text it stops and points you to OCR instead of returning an empty file.',
+    'Download the .txt and open it in any text editor. Each page follows the one before it, in reading order.',
+    'Check a page with columns or a table: text comes out as lines, so the column order can change.'
+  ],
+  useCase: 'Move the words of a report into a notes app, feed a script, or keep a plain copy you can search without a PDF reader.',
+  checks: 'Only text the PDF already carries is exported, so a scan returns nothing until OCR has run. Layout, images, links and table structure are not preserved, and multi-column pages can come out in a surprising order.',
+  faq: [
+    ['Why is my file empty?', 'The PDF has no text layer, which is normal for a scan. Run Searchable PDF (OCR) first, then extract again.'],
+    ['Does it keep page breaks?', 'Pages follow one another in order. Use Export PDF text by page when you need one file per page.'],
+    ['Is formatting kept?', 'No. You get plain text: no headings, bold, columns, images or links.']
+  ]
+};
+toolGuidance['html']={
+  steps: [
+    'Open the PDF and run the conversion. Each page becomes a section of one HTML file.',
+    'Download the .html and open it in a browser to read the result.',
+    'Check paragraphs and line breaks, and any page with columns, which comes out as preformatted text.',
+    'Keep the PDF for anything visual: images, tables and the original layout are not carried over.'
+  ],
+  useCase: 'Put the words of a PDF on a web page or into a content system, or read a document in a browser without a PDF plugin.',
+  checks: 'The HTML holds escaped text in page sections with line breaks preserved. There are no images, links, fonts or table structure, and text that looks like markup stays text.',
+  faq: [
+    ['Are images included?', 'No. Only the text layer is written into the HTML.'],
+    ['Is the layout kept?', 'Only line breaks. Each page is a section of preformatted text.'],
+    ['Can I edit the HTML?', 'Yes. It is a single self-contained file you can open in any editor.']
+  ]
+};
+toolGuidance['epub']={
+  steps: [
+    'Open the PDF. Add a title and author if you want them inside the EPUB metadata.',
+    'Run the conversion. The text of every page becomes part of one chapter, in reading order.',
+    'Download the .epub and open it in an e-reader app to check the flow and the contents page.',
+    'Check the limits before you rely on it: images, styles and the original page layout are not carried over.'
+  ],
+  useCase: 'Read a text-heavy PDF on an e-reader at a comfortable size, or hand a long report to someone who reads on a phone.',
+  checks: 'The EPUB holds reflowed text with a single contents entry, so bookmarks in the PDF do not become chapters. Scanned pages have no text to reflow.',
+  faq: [
+    ['Will the images appear?', 'No. The EPUB is built from the text layer only.'],
+    ['Does it keep the chapters?', 'No. The pages flow into one document with one contents entry.'],
+    ['Why is my EPUB empty?', 'The PDF has no selectable text. Run OCR first.']
+  ]
+};
+toolGuidance['pptx']={
+  steps: [
+    'Open the PDF and run the conversion. Every page is rendered as an image and placed on its own slide.',
+    'Download the .pptx and open it in PowerPoint, Keynote or Google Slides.',
+    'Check that the slide order matches the PDF and that each page fits inside its slide without cropping.',
+    'Add text boxes and shapes on top when you need to annotate a slide; the page itself stays a picture.'
+  ],
+  useCase: 'Turn a PDF report into slides you can present and annotate, or drop pages into a deck you are building.',
+  checks: 'Slides hold images of the pages, so text inside them cannot be edited or searched. Each page is scaled to fit a 16:9 slide, which leaves a margin on tall pages.',
+  faq: [
+    ['Can I edit the text on a slide?', 'No. The page is an image. Add a text box over it, or convert the PDF to Word first.'],
+    ['Does every page become a slide?', 'Yes, in page order.'],
+    ['Why are there margins?', 'Pages are scaled to fit a 16:9 slide without cropping, so a tall page leaves space at the sides.']
+  ]
+};
+toolGuidance['xlsx']={
+  steps: [
+    'Open a PDF with selectable text and run the conversion.',
+    'Download the .xlsx and open it in Excel, LibreOffice or Google Sheets.',
+    'Read the report: it gives the row count and how many pages had text to extract.',
+    'Compare totals, dates and identifiers with the PDF before you use the sheet.'
+  ],
+  useCase: 'Get text rows out of a statement or a table you only have as a PDF, then clean them up in a spreadsheet.',
+  checks: 'Rows come from text lines split on wide gaps or tabs, so this is heuristic: merged cells, wrapped lines and multi-column layouts need repair by hand, and a number can land in the wrong column.',
+  faq: [
+    ['Will my table come through perfectly?', 'No. PDFs do not reliably store table structure. Treat the sheet as a starting point and check every row.'],
+    ['Why is a row split wrongly?', 'The split follows wide spaces and tabs in the text layer. Edit the cells after import.'],
+    ['Does it work on scans?', 'Only after OCR, and the accuracy then depends on the scan.']
+  ]
+};
+toolGuidance['csv']={
+  steps: [
+    'Open a PDF with selectable text and run the conversion.',
+    'Download the .csv and open it in a spreadsheet or a text editor.',
+    'Check the number of rows in the report against the pages that had text.',
+    'Fix the columns before importing the file anywhere that expects a fixed format.'
+  ],
+  useCase: 'Move rows of text into a spreadsheet or a script when a CSV is easier to handle than a PDF.',
+  checks: 'The CSV is the same heuristic row extraction as the spreadsheet export, written as plain comma-separated text. Check dates, leading zeros and totals by hand, because the split follows gaps in the text layer rather than table borders.',
+  faq: [
+    ['How are columns decided?', 'Rows are split on two or more spaces or a tab in the text layer, not on table borders.'],
+    ['Why do some rows have one column?', 'The page had no wide gaps in its text, so the whole line stayed in one cell.'],
+    ['Can I open it in Excel?', 'Yes. It is plain comma-separated text, which Excel, Sheets and Numbers all open.']
+  ]
+};
+toolGuidance['create']={
+  steps: [
+    'Type or paste your text, or open a UTF-8 text file, in the document box.',
+    'Choose A4 or US Letter and a font size between 6 and 36 points.',
+    'Create the PDF, then check page breaks and any character the bundled font does not cover.',
+    'Download the file, which is named pdf-studio-text.pdf, or keep editing.'
+  ],
+  useCase: 'Turn notes, a letter or a plain-text export into a PDF you can send, without opening a word processor.',
+  checks: 'Text wraps across pages in the bundled Noto Sans font. Formatting from the source is not reconstructed: no bold, headings, tables or images, and a character the font does not cover is reported.',
+  faq: [
+    ['Can I paste instead of uploading?', 'Yes. Type or paste into the box, or open a UTF-8 text file.'],
+    ['Which page sizes are available?', 'A4 and US Letter, with a font size from 6 to 36 points.'],
+    ['Why is a character missing?', 'The bundled font does not cover it and the tool reports it. Replace the character, or use a tool that embeds your own font.']
+  ]
+};
+toolGuidance['markdown']={
+  steps: [
+    'Paste Markdown into the box, or open a .md file.',
+    'Create the PDF. Headings from one to three hashes are set larger, list dashes become bullets, and bold markers are removed.',
+    'Check the pages: text flows as paragraphs, so tables and code blocks are not rendered as such.',
+    'Download the PDF and compare a page with a heading against your source.'
+  ],
+  useCase: 'Turn a README, notes or a short document written in Markdown into a PDF you can share.',
+  checks: 'This is a plain rendering: heading levels one to three are larger, bullets replace dashes, and bold and italic markers are dropped rather than styled. Tables, code fences, links and images are not rendered.',
+  faq: [
+    ['Are tables rendered?', 'No. Table rows come out as plain text lines.'],
+    ['Is bold text bold in the PDF?', 'No. The markers are removed and the words stay plain.'],
+    ['Which heading levels are styled?', 'One to three hashes are set at heading size; deeper levels are treated as body text.']
+  ]
+};
