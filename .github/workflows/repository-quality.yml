@@ -26,6 +26,8 @@ jobs:
         run: npm run lint
       - name: Answer engine files
         run: node checks/verify-answer-engine-files.mjs
+      - name: Content dates
+        run: node --experimental-strip-types checks/verify-content-dates.mjs
       - name: TypeScript
         if: ${{ !cancelled() && steps.install.outcome == 'success' }}
         run: npx tsc --noEmit

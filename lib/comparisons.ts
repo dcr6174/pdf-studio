@@ -6,7 +6,9 @@
  * - Third-party listings are labelled as such, and never used for hard numbers.
  * - No superiority wording. Both sides say where the other may suit someone.
  */
-export const COMPARISONS_CHECKED='4 October 2026';
+export const COMPARISONS_CHECKED_ISO='2026-10-04';
+/** The visible label is derived from the ISO date so the two can never drift. */
+export const COMPARISONS_CHECKED=new Date(COMPARISONS_CHECKED_ISO+'T12:00:00Z').toLocaleDateString('en-GB',{day:'numeric',month:'long',year:'numeric',timeZone:'UTC'});
 export type Source={label:string;url:string;kind:'vendor'|'third-party'};
 export type Row={topic:string;studio:string;other:string;source?:number};
 export type Comparison={slug:string;name:string;title:string;description:string;summary:string;rows:Row[];otherSuits:string[];studioSuits:string[];sources:Source[]};
