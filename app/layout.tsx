@@ -56,10 +56,22 @@ export const metadata: Metadata = {
 const tagManagerLoader = `(function () {
   var path = location.pathname.replace(/[/]+$/, '');
   if (path === '/read' || path === '/convert') return;
-  var script = document.createElement('script');
-  script.async = true;
-  script.src = 'https://www.googletagmanager.com/gtm.js?id=GTM-MF7Z82MD';
-  document.head.appendChild(script);
+  function start() {
+    var script = document.createElement('script');
+    script.async = true;
+    script.src = 'https://www.googletagmanager.com/gtm.js?id=GTM-MF7Z82MD';
+    document.head.appendChild(script);
+  }
+  function schedule() {
+    if (window.requestIdleCallback) window.requestIdleCallback(start, {timeout: 1500});
+    else setTimeout(start, 800);
+  }
+  // The container is about 190 KB of third-party script. Nothing it records is
+  // lost by waiting: window.dataLayer exists from the bootstrap above, so events
+  // fired before it loads are queued. Loading it after the page has painted keeps
+  // it off the critical path and out of the first input's way.
+  if (document.readyState === 'complete') schedule();
+  else window.addEventListener('load', schedule, {once: true});
 })();`;
 
 // Microsoft Clarity. Loaded after the page is interactive so it never competes
