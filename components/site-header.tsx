@@ -38,6 +38,7 @@ function SiteFooterFull({tool='PDF Studio'}:{tool?:string}) {
           <Link href="/guides">Guides</Link>
         </FooterGroup>
         <FooterGroup title="Support" icon={<LifeBuoy/>}>
+          <Link href="/start-here">Start here</Link>
           <Link href="/help">Help centre</Link>
           <Link href="/faq">FAQ</Link>
           <Link href="/check-it-yourself">Privacy check</Link>

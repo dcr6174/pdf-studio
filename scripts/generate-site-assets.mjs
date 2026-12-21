@@ -718,7 +718,7 @@ for(const page of pages){
 pages.splice(0,pages.length,...retained.values());
 const entries=pages.map(page=>{const hash=createHash('sha256').update(page.content).digest('hex');state[page.path]={hash,lastmod:old[page.path]?.hash===hash?old[page.path].lastmod:today};return {path:page.path,lastmod:state[page.path].lastmod};});
 entries.push(...[...imageTools,...creativeTools].map(t=>({path:'/lab/'+t.slug})));
-entries.push(...['/read','/convert','/about','/contact','/check-it-yourself','/help','/terms','/faq','/sitemap'].map(path=>({path})));
+entries.push(...['/start-here','/read','/convert','/about','/contact','/check-it-yourself','/help','/terms','/faq','/sitemap'].map(path=>({path})));
 const retiredToolSlugs=new Set(retiredToolPaths.map(path=>path.split('/').pop()));
 const isRetiredGuideEntry=entry=>{
  if(!entry.path.includes('/guides/'))return false;
