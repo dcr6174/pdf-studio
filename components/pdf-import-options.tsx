@@ -55,16 +55,12 @@ export function PdfImportOptions({browse,onPDF,onFile,disabled=false,compact=fal
     // loaded drops to the device file picker instead. Load it as soon as the
     // picker mounts rather than waiting for a hover or an idle window.
     preloadDropbox();
-    // The Google Picker is heavier and only needed once someone reaches for Drive,
-    // so it still waits for the page to settle; hovering the button warms it sooner.
-    const warmDrive=()=>preloadGooglePicker();
-    const idleWindow=window as Window&{requestIdleCallback?:(callback:()=>void,options?:{timeout:number})=>number;cancelIdleCallback?:(handle:number)=>void};
-    const handle=idleWindow.requestIdleCallback?idleWindow.requestIdleCallback(warmDrive,{timeout:2500}):undefined;
-    const timer=handle===undefined?window.setTimeout(warmDrive,2500):undefined;
+    // The Google Picker is two extra third-party scripts (about 190 KB) that only
+    // matter once someone actually reaches for Drive, so it is no longer warmed on
+    // mount: hovering or focusing the Drive button loads it, and a click that beats
+    // it to the punch opens the ready dialog while it arrives.
     return()=>{
       mounted.current=false;
-      if(handle!==undefined)idleWindow.cancelIdleCallback?.(handle);
-      if(timer!==undefined)window.clearTimeout(timer);
     };
   },[]);
   function close(){
