@@ -1,49 +1,28 @@
-/* The Wondershare panel is a sibling of the SpeakFlew feature in
-   components/sponsor-slots.css: same card, radius, padding, logo tile, copy
-   block, button and mobile grid. Only the brand tint differs. */
+/* Sponsor stripes. Both sponsors use the same thin stripe: logo, name and an
+   arrow on one row, at the same height. Only the tint differs between them. */
 .tool-sponsor-panel {margin:1.5rem auto;width:calc(100% - 2rem);max-width:840px}
 .home-promotion .tool-sponsor-panel {margin:0;width:auto;max-width:none}
 
-.tool-sponsor-panel .wondershare-feature {
- position:relative;overflow:hidden;display:flex;align-items:center;border-radius:20px;gap:18px;
- padding:10px 5% 10px 3%;background:linear-gradient(101deg,#e9f1ff,#fafcff 38%,#eaf2ff 72%,#e6efff);
- color:#0d1b33;box-shadow:inset 0 0 0 1px #0061ff1f;min-height:110px;text-decoration:none
+.sponsor-stripe {
+ display:flex;align-items:center;gap:8px;min-height:58px;padding:6px 12px;border-radius:11px;
+ text-decoration:none;color:#181435;box-shadow:inset 0 0 0 1px #7937c91c
 }
-.tool-sponsor-panel .wondershare-feature img {border-radius:24%;flex:none;width:62px;height:62px}
-.wondershare-copy {display:grid;justify-items:start;gap:3px;line-height:1.3;min-width:0}
-.wondershare-copy small {border-radius:20px;background:#cfe1ff;color:#123f8f;padding:2px 8px;font-size:.7rem;font-weight:650}
-.wondershare-copy strong {font-size:clamp(1.15rem,2.1vw,1.5rem);line-height:1.2;font-weight:750;letter-spacing:-.04em;white-space:nowrap}
-.wondershare-description {font-size:.94rem;color:#33445f}
-.wondershare-disclosure {font-size:.72rem;color:#5a6b85}
-.wondershare-actions {display:flex;align-items:center;gap:14px;flex-wrap:wrap;margin-left:auto}
-.wondershare-coupon {display:inline-flex;align-items:center;gap:8px;flex-wrap:wrap}
-.wondershare-coupon code {
- padding:2px 8px;border-radius:8px;border:1px dashed #0061ff66;background:#fff;color:#0d1b33;
- font-size:.82rem;font-weight:650;letter-spacing:.03em
+.sponsor-stripe--speakflew {background:linear-gradient(101deg,#f3e6ff,#fcf8ff 55%,#f1e2ff)}
+.sponsor-stripe--wondershare {background:linear-gradient(101deg,#e9f1ff,#fafcff 55%,#e6efff);color:#0d1b33;box-shadow:inset 0 0 0 1px #0061ff1f}
+.sponsor-stripe img {width:26px;height:26px;border-radius:24%;flex:none}
+.sponsor-stripe-name {font-size:.95rem;font-weight:700;letter-spacing:-.02em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.sponsor-stripe-arrow {
+ flex:none;margin-left:auto;display:inline-flex;align-items:center;justify-content:center;
+ width:28px;height:28px;border-radius:50%;background:#fff;box-shadow:inset 0 0 0 1px #0000001a
 }
-.wondershare-coupon span {font-size:.8rem;color:#33445f}
-.wondershare-try {
- display:inline-flex;gap:8px;align-items:center;white-space:nowrap;border-radius:12px;
- padding:0 24px;min-height:44px;background:linear-gradient(165deg,#1b7bff,#0050d8);color:#fff;
- font-weight:650;box-shadow:0 4px 10px #0061ff29
-}
-.tool-sponsor-panel .wondershare-feature:is(:hover,:focus-visible) .wondershare-try {background:#0043b8}
+.sponsor-stripe--speakflew .sponsor-stripe-arrow {color:#612099}
+.sponsor-stripe--wondershare .sponsor-stripe-arrow {color:#0050d8}
+.sponsor-stripe:is(:hover,:focus-visible) {box-shadow:inset 0 0 0 2px #7937c94d}
+.sponsor-stripe--wondershare:is(:hover,:focus-visible) {box-shadow:inset 0 0 0 2px #0061ff59}
 
 @media(max-width:760px){
- .tool-sponsor-panel .wondershare-feature {
-  display:grid;align-items:start;grid-template-columns:auto minmax(0,1fr);
-  gap:6px 10px;min-height:72px;padding:9px clamp(9px,3vw,18px);border-radius:16px
- }
- .tool-sponsor-panel .wondershare-feature img {width:clamp(28px,9vw,36px);height:auto;margin:0;align-self:start}
- .wondershare-copy {display:flex;align-items:center;gap:2px 7px;flex-wrap:wrap}
- .wondershare-copy small {font-size:clamp(.56rem,2.38vw,.7rem);padding:2px 4px}
- .wondershare-copy strong {order:-1;font-size:clamp(1rem,4.6vw,1.2rem);line-height:1.15;white-space:normal}
- .wondershare-description {flex-basis:100%;font-size:clamp(.7rem,3.24vw,.925rem);line-height:1.2}
- .wondershare-disclosure {flex-basis:100%;font-size:clamp(.6rem,2.5vw,.72rem);line-height:1.2}
- .wondershare-actions {grid-column:1/-1;margin-left:0;justify-content:space-between;gap:8px}
- .wondershare-coupon {gap:6px}
- .wondershare-coupon code {font-size:clamp(.66rem,2.9vw,.8rem)}
- .wondershare-coupon span {font-size:clamp(.64rem,2.8vw,.78rem)}
- .wondershare-try {min-height:40px;padding-inline:12px;font-size:.8rem;gap:4px;border-radius:9px}
- .wondershare-try svg {width:16px}
+ .sponsor-stripe {gap:7px;min-height:44px;padding:4px 9px;border-radius:9px}
+ .sponsor-stripe img {width:22px;height:22px}
+ .sponsor-stripe-name {font-size:.86rem}
+ .sponsor-stripe-arrow {width:24px;height:24px}
 }

@@ -6,6 +6,7 @@ import {AFFILIATE_COUPON, AFFILIATE_HOME_ROW, AFFILIATE_URL} from '@/lib/adverti
 import {homeAffiliateSlot} from '@/lib/affiliate';
 import {ToolSponsorPanel} from './tool-sponsor-panel';
 import './sponsor-slots.css';
+import './sponsor-panel.css';
 
 /** The in-page promotion stays in the document flow and has no dismiss action. */
 export function HomePromotion() {
@@ -13,16 +14,10 @@ export function HomePromotion() {
   // set, so the panel is unchanged while the config is empty.
   const affiliate = homeAffiliateSlot(AFFILIATE_URL, AFFILIATE_COUPON, AFFILIATE_HOME_ROW);
   return <aside className="home-promotion" aria-label="Homepage sponsorship">
-    <a className="speakflew-feature" data-sponsor-slot="2" href="https://speakflew.com/" target="_blank" rel="sponsored noopener noreferrer">
-      <Image src="/brand/speakflew-mark-v1.svg" width={62} height={62} alt="" aria-hidden="true"/>
-      <span className="speakflew-copy">
-        <small>Sponsored</small>
-        <strong>SpeakFlew<span> – Practise English</span></strong>
-        <span className="speakflew-description">Find a speaking partner.</span>
-        <span className="speakflew-short">Find a speaking partner.</span>
-      </span>
-      <span className="speakflew-art" aria-hidden="true"/>
-      <span className="speakflew-try">Try now <ArrowRight size={18} aria-hidden="true"/></span>
+    <a className="sponsor-stripe sponsor-stripe--speakflew" data-sponsor-slot="2" href="https://speakflew.com/" target="_blank" rel="sponsored noopener noreferrer">
+      <Image src="/brand/speakflew-mark-v1.svg" width={30} height={30} alt="" aria-hidden="true"/>
+      <strong className="sponsor-stripe-name">SpeakFlew</strong>
+      <span className="sponsor-stripe-arrow"><ArrowRight size={15} aria-hidden="true"/></span>
     </a>
     <ToolSponsorPanel/>
     {affiliate && <a className="sponsor-affiliate" data-sponsor-slot="affiliate" href={affiliate.href} target="_blank" rel="sponsored noopener noreferrer">
