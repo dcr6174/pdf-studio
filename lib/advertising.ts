@@ -11,17 +11,14 @@ export function isAdvertisingPage(path:string){
 
 // Wondershare PDFelement affiliate placement. The URL is Awin's own click URL for
 // PDF Studio's publisher account (3189931) pointing at Wondershare's PDFelement
-// site (merchant 88453): the store page plus the campaign's tracking parameters.
-// The coupon is the reader offer Awin issued on 2026-12-21. An empty URL renders
-// nothing at all, which is how the slot stays dark.
-export const AFFILIATE_URL = 'https://pdf.wondershare.com/store/windows-individuals.html?utm_source=awin&utm_medium=affiliate&utm_campaign=PDFStudio_sale&utm_content=link_26267182_2026-12-21';
+// site (merchant 88453). No coupon has been issued, so none is advertised. An
+// empty URL renders nothing at all, which is how the slot stays dark.
+export const AFFILIATE_URL = '';
 // Wondershare PDFelement on Wondershare's own site. A plain product link: no
 // tracking parameters, no publisher id, no commission. The homepage keeps its own
 // sold placement and never reads this.
 export const PRODUCT_URL = 'https://pdf.wondershare.com/';
-export const AFFILIATE_COUPON = 'SAFPDFSTUDIO';
-/** The reader offer that rides with the coupon, shown beside the code. */
-export const AFFILIATE_COUPON_NOTE = '10% off, valid to 18 March 2027';
+export const AFFILIATE_COUPON = '';
 /** The homepage panel already shows a sold sponsor, so its affiliate row waits for a decision. */
 export const AFFILIATE_HOME_ROW = false;
 /** Tool slugs that carry the sponsor slot. Placement is a config change, not a code change. */
