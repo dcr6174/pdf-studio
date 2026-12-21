@@ -592,3 +592,124 @@ toolGuidance['decrypt']={
     ['Is the new file still private?', 'No. Once the password is gone, the file opens for anyone who has it.']
   ]
 };
+
+toolGuidance['resize']={
+  steps: [
+    'Open the PDF and choose a page size: A4, US Letter, or Custom size with your own width and height in millimetres.',
+    'Choose the orientation for A4 or Letter, then decide how the page sits on the new sheet: Fit keeps the whole page, Fill crops the visible edges to cover the sheet.',
+    'Fill Pages to resize when only some pages should change. A blank field resizes every page, and pages you leave out are copied unchanged.',
+    'Export and compare a page with small text before and after, because the whole page is scaled to the new sheet.'
+  ],
+  useCase: 'Put a mixed set of pages onto A4 for printing, shrink a poster to a sheet your printer handles, or fit a US Letter document into an A4 binder.',
+  checks: 'Fit keeps everything and leaves a margin where the shapes differ; Fill covers the sheet and crops the edges, so check the outer text. Resize refuses a PDF with fillable fields: make them read-only in Flatten PDF first, then resize the result. Rebuilt pages lose bookmarks, links and editable fields.',
+  faq: [
+    ['Does resize change the text?', 'No. Each page is drawn at a new size, so text is scaled rather than reflowed. Small text stays small when a large page shrinks to A4.'],
+    ['Why does it ask me to flatten first?', 'A PDF with fillable fields cannot be rebuilt safely. Make the fields read-only in Flatten PDF, then resize that copy.'],
+    ['Can I resize only some pages?', 'Yes. List positions such as 1, 3-5 in Pages to resize; the rest are copied unchanged.']
+  ]
+};
+toolGuidance['nup']={
+  steps: [
+    'Open the PDF and choose how many pages go on each sheet: 2, 4, 6, 9 or 16.',
+    'Set the orientation and the margin, which controls the space around the grid.',
+    'Export and check small text at print size. Each page is scaled down to fit its cell, with 16 points of padding inside it.',
+    'Print one test sheet before a long run, and read across the grid to confirm the order.'
+  ],
+  useCase: 'Make a compact handout, turn a slide deck into a few sheets, or save paper on a long report that only needs skimming.',
+  checks: 'Every page is scaled to fit its cell, so 16 pages per sheet leaves very small text. The rebuilt sheets lose bookmarks, editable fields and links; keep the original when navigation matters.',
+  faq: [
+    ['Which counts are supported?', '2, 4, 6, 9 and 16 pages per sheet. Other numbers are refused.'],
+    ['Does it print double-sided?', 'The tool arranges pages on sheets; the printer decides duplex. Print one test sheet before a long run.'],
+    ['Can I add gaps between pages?', 'The margin field sets the space around the grid. The 16-point padding inside each cell is fixed.']
+  ]
+};
+toolGuidance['flip']={
+  steps: [
+    'Open the PDF and choose the mirror direction: Left to right flips the page horizontally, Top to bottom flips it vertically.',
+    'Export the mirrored copy, which is named with -mirrored.',
+    'Open the result and read a page with text: mirrored text runs backwards, which is what the operation does.',
+    'Use Rotate instead when the page is sideways rather than reversed.'
+  ],
+  useCase: 'Correct a scan made through the back of a sheet, mirror artwork for a transfer or a print, or fix a page that arrived reversed.',
+  checks: 'Every page is rebuilt, so bookmarks, editable fields and links are not carried over. Text and numbers read backwards after a horizontal mirror, so this is for artwork and for correcting reversed scans, not for ordinary documents.',
+  faq: [
+    ['Will the text still be readable?', 'No. A mirrored page reads backwards; that is what the operation does.'],
+    ['Horizontal or vertical?', 'Left to right reverses the page sideways, Top to bottom turns it upside down.'],
+    ['Is this the same as rotating?', 'No. Rotate turns the page by 90 degrees; flip reverses it like a mirror.']
+  ]
+};
+toolGuidance['reverse']={
+  steps: [
+    'Open the PDF. A blank page range reverses the whole document, last page first.',
+    'To reverse only part of the file, list the positions to reverse, such as 1, 3-5.',
+    'Export and check the first and last page, then the join where the reversed section meets the rest.',
+    'Keep the original file: the result is a new PDF with the new order.'
+  ],
+  useCase: 'Fix a scan that came out backwards, put a document captured last-page-first into reading order, or reverse a section that was scanned in the wrong direction.',
+  checks: 'Reversing a range does not move the pages outside it, so a document can end up with two runs in opposite orders. Check the page before and after the reversed block.',
+  faq: [
+    ['Can I reverse only some pages?', 'Yes. List positions such as 1, 3-5; leave the field blank to reverse everything.'],
+    ['Does it change the page content?', 'No. Only the order of the pages changes.'],
+    ['What about numbers printed on the pages?', 'They travel with their page, so a reversed document usually shows descending numbers. Use Page numbers to print a fresh sequence.']
+  ]
+};
+toolGuidance['duplicate']={
+  steps: [
+    'Open the PDF. A blank page range duplicates every page once, so the file doubles in length.',
+    'To repeat only some pages, list their positions, such as 4 or 2, 6-7.',
+    'Export and check where each copy landed, because a copy sits directly after the page it copies.',
+    'Check the page count and the file size before you send it.'
+  ],
+  useCase: 'Print two copies of a form on one sheet, repeat a cover page in a pack, or give a page a blank back for double-sided printing.',
+  checks: 'Duplicating increases the page count and the file size. A copy keeps the content of its original, so any mistake on that page is repeated too.',
+  faq: [
+    ['Does it duplicate the whole document or one page?', 'Both. A blank range duplicates every page; a listed range duplicates only those pages.'],
+    ['Where does the copy appear?', 'Directly after the page it copies.'],
+    ['Can I make more than one copy of a page?', 'One copy per run. Run the tool again on the result when you need a third copy.']
+  ]
+};
+toolGuidance['interleave']={
+  steps: [
+    'Add the PDFs in the order you want their pages woven. The first file supplies the first page of each round.',
+    'Run Alternate and Mix. Pages are taken one at a time from each file in turn until the longest file runs out.',
+    'Export and read the first few pages to confirm the alternation matches your sources.',
+    'Check the join where a shorter file ends, because the remaining pages of the longer file follow in order.'
+  ],
+  useCase: 'Combine separately scanned fronts and backs into reading order, or put two versions of a document page by page so corresponding pages sit next to each other.',
+  checks: 'This is alternation, not merging. Files of different lengths leave the longer one running on its own at the end. Use Merge PDFs when you want one document after another instead of page by page.',
+  faq: [
+    ['What order do the pages come in?', 'One page from the first file, one from the second, and so on, then the next round.'],
+    ['What if one file has fewer pages?', 'The shorter file drops out and the rest of the longer file follows in order.'],
+    ['Is this the same as Merge?', 'No. Merge puts one document after another; Alternate and Mix interleaves page by page.']
+  ]
+};
+toolGuidance['split-all']={
+  steps: [
+    'Open the PDF and note the page count.',
+    'Run Split every page. Each page becomes its own single-page PDF inside one ZIP.',
+    'Unzip the download, which is named with -pages, and open two or three files to check the order.',
+    'If the PDF has fillable fields, make them read-only in Flatten PDF first: the tool refuses to split a fillable form.'
+  ],
+  useCase: 'Send one page to each person, file single pages separately, or hand out pages that must not travel as one document.',
+  checks: 'The ZIP holds one PDF per page, named by page number, and your original stays as it was. Splitting removes nothing from a page, so a page that holds sensitive text still does.',
+  faq: [
+    ['Why does it refuse my file?', 'It stops on a PDF with fillable fields. Make them read-only in Flatten PDF, then split that copy.'],
+    ['Are the files in order?', 'Yes. Each file is named by its page, so they sort in document order.'],
+    ['Do I get one PDF or many?', 'Many, in one ZIP. Unzip it before opening a page in a reader.']
+  ]
+};
+toolGuidance['bates']={
+  steps: [
+    'Open the PDF and type the prefix, such as DOC-, plus a starting reference number.',
+    'Set the number of digits, 1 to 12, and an optional suffix. The number is padded with zeros to that width.',
+    'Choose the position, text size, distance from the page edge and, when only some pages should be stamped, a page range.',
+    'Export and check a first and a last page, plus any page whose edge already carries text.'
+  ],
+  useCase: 'Give every page of a disclosure or case bundle a unique reference such as DOC-000123, so a single page can be cited and found again.',
+  checks: 'The reference is drawn onto the page as text, so every reader shows it. Numbers are fixed at export: adding a page later does not renumber the set, so stamp the final document.',
+  faq: [
+    ['How is the number formatted?', 'Prefix, then the number padded to the digit count, then the suffix. DOC- with 6 digits gives DOC-000123.'],
+    ['How many digits can I use?', '1 to 12. Anything outside that is refused.'],
+    ['Can I stamp only some pages?', 'Yes, list positions in the page range; leave it blank for every page.']
+  ]
+};
