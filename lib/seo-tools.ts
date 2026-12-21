@@ -3,6 +3,38 @@ import { tools } from './tools';
 
 const curatedTools = [
   {
+    "slug": "add-text-and-images",
+    "id": "edit",
+    "title": "Add text and images to a PDF",
+    "heading": "Place new elements on a page",
+    "intro": "Add text, images, highlights, shapes and links on top of the page, then move and resize them before you export.",
+    "detail": "Everything here is an overlay: whiteout and shapes cover content without removing it. Use Edit existing text to change words, and Redact to remove them."
+  },
+  {
+    "slug": "spreadsheet-to-pdf",
+    "id": "sheet",
+    "title": "Spreadsheet to PDF",
+    "heading": "Print a spreadsheet as a PDF",
+    "intro": "Open an .xlsx, .xls or .csv file, choose the sheets to print, and export a PDF laid out on print sheets.",
+    "detail": "Wide tables continue on the next page. A formula with no stored result cannot show a value and is reported instead of being recalculated."
+  },
+  {
+    "slug": "epub-to-pdf",
+    "id": "ebook",
+    "title": "EPUB to PDF",
+    "heading": "Turn an EPUB into a PDF",
+    "intro": "Read the chapters of an EPUB and lay the text out as a flowing PDF you can print or open anywhere.",
+    "detail": "The PDF is rebuilt from the text, so images and styling are lost. An EPUB without a package manifest is refused."
+  },
+  {
+    "slug": "resave-pdf",
+    "id": "repair",
+    "title": "Resave a damaged PDF",
+    "heading": "Rebuild a PDF that opens badly",
+    "intro": "Rebuild the page structure of a PDF that reports a broken page count or opens with missing pages.",
+    "detail": "This repairs the structure the tool can read. A file that opens can still be missing content, so check the page count and the last page."
+  },
+  {
     "slug": "privacy-scanner",
     "id": "privacy",
     "title": "Privacy scanner",
@@ -324,9 +356,9 @@ const curatedTools = [
     "slug": "create-fillable-pdf",
     "id": "create-form",
     "title": "Create a fillable PDF",
-    "heading": "Build a form from your field labels",
-    "intro": "Enter an English label on each line to create a new PDF with fillable text fields.",
-    "detail": "Supports up to 60 labels of 80 characters. This creates a new A4 form; it does not place arbitrary field types on an existing PDF."
+    "heading": "Build a form from a list of labels",
+    "intro": "Enter one English label per line, add checkboxes where you need them, and get a new fillable PDF on A4 pages.",
+    "detail": "Up to 60 labels of 80 characters. This makes a new form rather than adding fields to an existing PDF, and the field types are text and checkbox."
   },
   {
     "slug": "rotate-pdf",
@@ -379,25 +411,25 @@ const curatedTools = [
     "slug": "add-pdf-bookmarks",
     "id": "bookmarks",
     "title": "Add PDF bookmarks",
-    "heading": "Create a clickable document outline",
-    "intro": "Enter a page number and title on each line, then export a PDF with bookmarks.",
-    "detail": "Supports 100 bookmarks and valid page numbers. New bookmarks append by default. Choose Replace existing bookmarks explicitly to replace the outline."
+    "heading": "Build a clickable contents list",
+    "intro": "Type one bookmark per line as a page position and a title, then append to the existing outline or replace it.",
+    "detail": "Bookmarks are navigation, not a printed contents page. Page positions in the file can differ from the numbers printed on the pages."
   },
   {
     "slug": "split-pdf-in-half",
     "id": "halve",
     "title": "Split PDF pages in half",
-    "heading": "Separate left and right page halves",
-    "intro": "Split each page into two visible halves, useful for side-by-side scans.",
-    "detail": "The operation uses page boundaries. It does not securely remove content hidden outside those boundaries."
+    "heading": "Turn each page into a left and a right page",
+    "intro": "Split every page down the middle so each half becomes its own page, in left then right order, for side-by-side scans and two-up handouts.",
+    "detail": "The page count doubles. Content that crossed the middle is cut, and anything outside the visible half is hidden rather than deleted."
   },
   {
     "slug": "remove-pdf-annotations",
     "id": "remove-annotations",
     "title": "Remove PDF annotations",
-    "heading": "Remove comments, stamps, highlights and links",
-    "intro": "Open an unchanged single PDF and export a copy with non-form annotations removed.",
-    "detail": "Form widgets are preserved. Export other workspace changes first; annotation removal cannot undo graphics already flattened into page content."
+    "heading": "Strip comments, highlights, stamps and links",
+    "intro": "Open the original single PDF and export a copy without comments, highlights, stamps and clickable links.",
+    "detail": "The report counts what was removed. Fillable fields are kept on purpose, and text drawn into the page cannot be removed this way; use Redact for content that has to be gone."
   },
   {
     "slug": "add-page-numbers",

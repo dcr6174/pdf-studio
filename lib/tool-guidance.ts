@@ -955,3 +955,124 @@ toolGuidance['viewer']={
     ['Can I set the opening page or zoom too?', 'Use Set how a PDF opens for the start page, zoom, layout and side panel.']
   ]
 };
+
+toolGuidance['bookmarks']={
+  steps: [
+    'Open the PDF and type one bookmark per line: the page position, then the title, such as 1 Introduction.',
+    'Choose Append to add to the existing outline or Replace to remove it first.',
+    'Review the before and after outline in the panel, then export the file, which is named with -bookmarks.',
+    'Open the download in a reader that shows outlines, such as a desktop PDF app, and click two entries to check their destinations.'
+  ],
+  useCase: 'Give a long report or a manual a clickable contents list, or replace an outline that no longer matches the pages.',
+  checks: 'Page numbers are positions in the file, which can differ from the numbers printed on the pages. Bookmarks are navigation only: they do not add a printed contents page, and browsers may show the outline differently from desktop readers.',
+  faq: [
+    ['What format do the lines take?', 'Page position, a space, then the title. One bookmark per line, for example 3 Invoice terms.'],
+    ['Append or replace?', 'Append keeps the existing outline and adds to it. Replace removes the old entries first.'],
+    ['Why do my bookmarks point at the wrong page?', 'The number is the page position in the file. A cover page shifts every printed number by one.']
+  ]
+};
+toolGuidance['halve']={
+  steps: [
+    'Open the PDF and look at a page to confirm the content is arranged in left and right halves.',
+    'Run the split. Each source page becomes two pages: the left half first, then the right half.',
+    'Export the result, which is named with -halves, and read a few pages in order.',
+    'Check the page count: it doubles, so a 20 page file becomes 40 pages.'
+  ],
+  useCase: 'Turn a side-by-side scan of a book spread into single pages, or split a two-up handout into pages that read one at a time.',
+  checks: 'Each half is defined by the page boundary, so content that sat outside the visible half is hidden rather than deleted, and anything printed across the middle is cut. Check a page with a wide table before you share the result.',
+  faq: [
+    ['Does it delete the other half?', 'No. Each half becomes its own page; the original file is untouched.'],
+    ['Why is my text cut off at the fold?', 'Content that crossed the middle of the page is split between the two halves.'],
+    ['Can I do this on only some pages?', 'The tool splits every page in the workspace. Split the file first if only some pages should be halved.']
+  ]
+};
+toolGuidance['remove-annotations']={
+  steps: [
+    'Open the original single PDF, before any other change in the workspace.',
+    'Run Remove annotations. Comments, highlights, stamps and links are removed from the copy.',
+    'Export the file, which is named pdf-studio-clean-annotations.pdf, and check the pages that carried marks.',
+    'Confirm the fillable fields are still there if the form matters: they are kept on purpose.'
+  ],
+  useCase: 'Send a clean copy of a marked-up contract, or strip review comments before publishing a document.',
+  checks: 'The report counts the non-form annotations removed. Fillable fields stay, and anything drawn into the page content cannot be removed this way, so check the result before sharing.',
+  faq: [
+    ['Are form fields removed?', 'No. Only comments, highlights, stamps and links go; fillable fields stay.'],
+    ['Does it work on a PDF I already edited in the workspace?', 'It needs the original single PDF. Export other workspace changes first.'],
+    ['Can it remove text printed on the page?', 'No. Use Redact for content that must be gone.']
+  ]
+};
+toolGuidance['create-form']={
+  steps: [
+    'Enter one field label per line in the box, up to 60 labels of 80 characters each.',
+    'Add a checkbox where you need one: use the Add checkbox button, then rename its label.',
+    'Create the form. The fields are placed on new A4 pages, in English.',
+    'Download the file, which is named fillable-form.pdf, fill a field in a reader and check that it saves.'
+  ],
+  useCase: 'Build a simple questionnaire, a sign-in sheet or an order form you can send as a fillable PDF.',
+  checks: 'This creates a new form on new A4 pages; it does not add fields to an existing PDF. Field types are text and checkbox, and labels are English.',
+  faq: [
+    ['Can I add fields to an existing PDF?', 'No. This makes a new form. Use Fill PDF forms for a document that already has fields.'],
+    ['How many fields can I add?', 'Up to 60 labels, each up to 80 characters.'],
+    ['Can I use a checkbox?', 'Yes. Add a checkbox line, then rename its label.']
+  ]
+};
+toolGuidance['edit']={
+  steps: [
+    'Open the PDF, choose Text, Image, Highlight, shape or Link, then click the page where the element should go.',
+    'Select the element to set its colour, font, size or position; use the arrow keys to nudge it and the corner handles to resize.',
+    'Export the PDF and inspect each added element at normal zoom.',
+    'Use Edit existing text when the words already on the page must change, and Redact when something must be removed.'
+  ],
+  useCase: 'Add a note, a signature image, a highlight or a correction label to a page, or drop a logo onto a cover.',
+  checks: 'Everything added here sits on top of the page: whiteout and shapes cover content without removing it, and the text underneath can still be copied. Editing a signed document invalidates its signature.',
+  faq: [
+    ['Can I change the existing words?', 'Not here. This adds elements over the page; use Edit existing text for supported text objects.'],
+    ['Does whiteout remove what is underneath?', 'No. It covers it. Use Redact when content has to be gone.'],
+    ['Can I add a link?', 'Yes. Choose Link, place it, then type the address in the element settings.']
+  ]
+};
+toolGuidance['sheet']={
+  steps: [
+    'Open an .xlsx, .xls or .csv file and pick the sheets to print when the file has more than one.',
+    'Run the conversion. Each sheet is laid out on print sheets with the columns that fit the page.',
+    'Download the PDF and check the last column of a wide sheet, which may be pushed to another page.',
+    'Check any cell that holds a formula: a formula with no stored result cannot show a value.'
+  ],
+  useCase: 'Print a spreadsheet without opening Excel, or send a PDF of a table that keeps its print layout.',
+  checks: 'The PDF is built from print sheets, so a wide table splits across pages and the on-screen layout is not what you get. Formulas without cached values are reported instead of being recalculated.',
+  faq: [
+    ['Which files can I open?', '.xlsx, .xls and .csv.'],
+    ['Why is a column on its own page?', 'The sheet is laid out to fit the paper width, so wide tables continue on the next page.'],
+    ['Why is a cell empty?', 'The cell holds a formula with no stored result. Open the file in a spreadsheet app and save it once with values.']
+  ]
+};
+toolGuidance['ebook']={
+  steps: [
+    'Open an .epub file. The tool reads its package manifest and the text of each chapter.',
+    'Run the conversion. The chapters are laid out as flowing text in a new PDF.',
+    'Download the PDF and compare the first chapter and a chapter with an image against the original.',
+    'Check the limits: images, styles and the original layout are not carried over.'
+  ],
+  useCase: 'Read an EPUB on a device that only opens PDFs, or keep a printable copy of a book you already own.',
+  checks: 'The PDF is rebuilt from the EPUB text, so images and styling are lost and long books reflow over many pages. An EPUB with no package manifest is refused.',
+  faq: [
+    ['Will the images come through?', 'No. The text is converted; images and styles are not.'],
+    ['Why was my file refused?', 'The EPUB has no package manifest, so the tool cannot find its chapters.'],
+    ['Does it keep the chapters?', 'The text keeps its order. Chapter headings appear only where the source marked them as text.']
+  ]
+};
+toolGuidance['repair']={
+  steps: [
+    'Open the PDF that a reader refuses or opens badly.',
+    'Run Resave. The tool rebuilds the page tree counts and writes a fresh file.',
+    'Download the result and open it in two different readers before you rely on it.',
+    'Keep the damaged original: a successful resave is not proof that every page survived.'
+  ],
+  useCase: 'Rescue a PDF that reports a broken page count or opens with missing pages, so you can at least read or print it.',
+  checks: 'This repairs the structure the tool can read. Severely damaged files may not open at all, and a file that opens can still be missing content, so check the page count and the last page against what you expected.',
+  faq: [
+    ['Can it recover any damaged PDF?', 'No. It repairs the page structure it can read. A file that will not parse cannot be resaved.'],
+    ['Does it change the content?', 'No. Pages are copied as they are; only the structure is rebuilt.'],
+    ['Why should I check two readers?', 'A repaired file can open in one app and fail in another. Two checks catch that before you send it.']
+  ]
+};
