@@ -41,7 +41,7 @@ function Media({ blob }: { blob: Blob }) {
     );
   // Local output must stay in this tab and cannot use a remote image optimizer.
   // eslint-disable-next-line @next/next/no-img-element
-  return <img onError={() => setUnsupported(true)} ref={bind} alt="Converted image" loading="lazy" />;
+  return <img onError={() => setUnsupported(true)} ref={bind} alt="Converted image preview" loading="lazy" />;
 }
 
 function Page({ blob }: { blob: Blob }) {
