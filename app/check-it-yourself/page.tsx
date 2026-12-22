@@ -51,7 +51,8 @@ export default function CheckItYourself(){
 
   <h2>What may leave your device</h2>
   <div className="table-scroll"><table className="compare-table"><thead><tr><th scope="col">What</th><th scope="col">Sent?</th><th scope="col">Details</th></tr></thead><tbody>
-   <tr><th scope="row">Your PDF, images or other documents</th><td data-label="Sent?">Not by design</td><td data-label="Details">Opened and processed in your browser’s memory. If you ever see them in a request, tell us.</td></tr>
+   <tr><th scope="row">Your PDF, images or other documents</th><td data-label="Sent?">Not by design</td><td data-label="Details">Opened and processed in your browser’s memory, unless you use Paste link, which the next row explains. If you ever see a document in another request, tell us.</td></tr>
+   <tr><th scope="row">Paste link import</th><td data-label="Sent?">Yes, through this site</td><td data-label="Details">When you paste a link instead of choosing a file, this site’s server fetches that address once (up to 50 MB, a 15 second timeout, 30 imports a minute per connection) and streams it to the page. The file is not kept. A counter against your IP address enforces the limit and is replaced the next time that address imports a link.</td></tr>
    <tr><th scope="row">File names, page text, passwords, signatures</th><td data-label="Sent?">Not by design</td><td data-label="Details">Not part of the usage request.</td></tr>
    <tr><th scope="row">Usage counting</th><td data-label="Sent?">Small, optional</td><td data-label="Details">Random visit number, tool name and event. Raw records expire after 48 hours. Can be switched off.</td></tr>
    <tr><th scope="row">Page requests</th><td data-label="Sent?">Yes, like any website</td><td data-label="Details">Your browser asks for the site’s files. The host sees an ordinary request (address, time, page).</td></tr>
