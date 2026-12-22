@@ -242,10 +242,15 @@ function Checker() {
       wait(false);
     }
   }
-  let result;
+  const [a, b] = sides;
+  let rows, failure;
   try {
-    const [a, b] = sides;
-    const rows = compareRows(a.items, b.items);
+    rows = compareRows(a.items, b.items);
+  } catch (e) {
+    failure = message(e);
+  }
+  let result;
+  if (rows) {
     const errors = rows.filter((r) => r.invoice !== r.packed).length;
     const refs = a.ref.trim() && b.ref.trim();
     const same = a.ref.trim() === b.ref.trim();
@@ -284,8 +289,8 @@ function Checker() {
         </table>
       </section>
     );
-  } catch (e) {
-    result = <p role="alert">{message(e)}</p>;
+  } else {
+    result = <p role="alert">{failure}</p>;
   }
   return (
     <fieldset disabled={busy}>
