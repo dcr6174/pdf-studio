@@ -1,4 +1,5 @@
 import {
+  Files,
   FileText,
   PackageOpen,
   ReceiptText,
@@ -17,7 +18,7 @@ export const metadata = pageMeta(
   'Export Hub — PDF Studio',
   'Create commercial and proforma invoices, prepare packing lists, compare quantities and package shipment PDFs on your device.',
 );
-const icons = [ReceiptText, PackageOpen, FileText, FileCheck2, FolderArchive];
+const icons = [Files, ReceiptText, PackageOpen, FileText, FileCheck2, FolderArchive];
 export default function Hub() {
   return (
     <SiteFrame>

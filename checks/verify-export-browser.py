@@ -46,7 +46,7 @@ with sync_playwright() as pw, TemporaryDirectory() as tmp:
             event.value.save_as(dest)
             return dest
         visit('')
-        assert page.locator('.ex-grid a').count()==5
+        assert page.locator('.ex-grid a').count()==6
         pdfs=[]
         for name in ['commercial-invoice','packing-list','proforma-invoice']:
             visit('/'+name)
@@ -56,15 +56,35 @@ with sync_playwright() as pw, TemporaryDirectory() as tmp:
             f=download('Download PDF')
             assert f.read_bytes().startswith(b'%PDF')
             pdfs.append(f)
+        visit('/shipment-pack')
+        both = page.get_by_role('button',name='Download both PDFs (ZIP)')
+        assert both.is_disabled()
+        page.get_by_text('Try example').click()
+        page.get_by_label('Gross kg').first.fill('1')
+        assert both.is_disabled()
+        page.get_by_label('Gross kg').first.fill('26.5')
+        page.get_by_label('Pieces').first.fill('119')
+        page.get_by_role('button',name='Packing list',exact=True).click()
+        layout()
+        sheet = page.locator('.doc-sheet')
+        assert '119' in sheet.inner_text() and 'EUR' not in sheet.inner_text()
+        assert 'Payment within' not in sheet.inner_text()
+        page.get_by_role('button',name='Invoice',exact=True).click()
+        assert '865.75' in sheet.inner_text()
+        with ZipFile(download('Download both PDFs (ZIP)')) as z:
+            assert z.namelist()==[p.name for p in pdfs[:2]]
+            for p in pdfs[:2]:
+                p.write_bytes(z.read(p.name))
         visit('/document-checker')
         for i in range(2):
             page.locator('main input[type=file]').nth(i).set_input_files(pdfs[i])
             page.wait_for_function("!document.querySelector('main fieldset').disabled")
         print(width, page.locator('main input[type=text],main input:not([type])').evaluate_all('els=>els.map(e=>e.value)'))
+        assert all('CT-S 119' in t.input_value() for t in page.locator('main textarea').all())
         page.locator('main input[type=checkbox]').check()
         page.get_by_text('0 quantity discrepancies',exact=False).wait_for()
         page.get_by_text('Invoice references match').wait_for()
-        page.locator('textarea').nth(1).fill('CT-S 119\nCT-M 80')
+        page.locator('textarea').nth(1).fill('CT-S 118\nCT-M 80')
         page.locator('main input[type=checkbox]').check()
         page.get_by_text('1 quantity discrep',exact=False).wait_for()
         layout()
