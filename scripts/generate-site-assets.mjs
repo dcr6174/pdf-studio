@@ -636,6 +636,16 @@ pages.push({path:'/archives',content:archiveSource+(await readFile(new URL('app/
 const archiveWorkspace=await readFile(new URL('components/archive-workspace.tsx',root),'utf8');
 const archiveEngine=await readFile(new URL('lib/local-archive.ts',root),'utf8');
 pages.push(...archiveTools.map(t=>({path:'/archives/'+t.slug,content:JSON.stringify(t)+archiveWorkspace+archiveEngine})));
+const exportSource=await readFile(new URL('lib/export-tools.ts',root),'utf8');
+const {exportTools}=await import(asModule(exportSource));
+const exportFile=file=>readFile(new URL(file,root),'utf8');
+const exportShared=(await Promise.all(['app/export/export.css','app/export/[slug]/page.tsx','components/export-workspace.tsx','lib/export-shipment.ts'].map(exportFile))).join('');
+const exportGuide=await exportFile('app/export/[slug]/guide/page.tsx');
+pages.push({path:'/export',content:exportSource+await exportFile('app/export/page.tsx')});
+for(const t of exportTools){
+  const path='/export/'+t.slug;
+  pages.push({path,content:JSON.stringify(t)+exportShared},{path:path+'/guide',content:JSON.stringify(t)+exportGuide});
+}
 const businessSource=await readFile(new URL('lib/business-documents.ts',root),'utf8');
 const businessDocModule=asModule(await readFile(new URL('lib/business-doc.ts',root),'utf8'));
 const {businessDocuments}=await import(asModule(businessSource.replace("'./business-doc.ts'",JSON.stringify(businessDocModule))));

@@ -1,0 +1,222 @@
+.ex {
+  width: min(1140px, 92%);
+  margin: 36px auto 84px;
+  font: 16px/1.55 var(--font-sans, system-ui, sans-serif);
+  overflow-wrap: anywhere;
+  --edge: color-mix(in srgb, currentColor 16%, transparent);
+  --tint: color-mix(in srgb, currentColor 4%, transparent);
+}
+.ex * {
+  box-sizing: border-box;
+}
+.ex h1,
+.ex h2 {
+  letter-spacing: -0.035em;
+  line-height: 1.1;
+  margin: 22px 0 12px;
+  font-weight: 750;
+}
+.ex h1 {
+  font-size: clamp(32px, 5vw, 56px);
+}
+.ex h2 {
+  font-size: 22px;
+}
+.ex p:where(:not(.doc-sheet *)) {
+  margin: 12px 0 20px;
+}
+.ex > a {
+  color: inherit;
+  font-weight: 650;
+}
+.ex-hero {
+  border-radius: 26px;
+  padding: clamp(26px, 5vw, 64px);
+  margin: 24px 0;
+  color: white;
+  background:
+    radial-gradient(circle at 95% 90%, #187c77, transparent 47%), linear-gradient(120deg, #101b39, #164b66);
+}
+.ex-hero h1 {
+  font-size: clamp(44px, 7vw, 76px);
+  color: white;
+}
+.ex-hero small {
+  font-weight: 700;
+  letter-spacing: 0.13em;
+  color: #9de8da;
+}
+.ex-hero p {
+  max-width: 560px;
+  font-size: 18px;
+  color: #e5efff;
+}
+.ex-hero strong,
+.ex-actions,
+.ex-grid span,
+.ex .ex-confirm {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+.ex-grid,
+.ex-fields,
+.ex-layout {
+  display: grid;
+  gap: 18px;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  margin: 20px 0;
+  align-items: start;
+}
+.ex-grid {
+  grid-template-columns: repeat(auto-fit, minmax(min(300px, 100%), 1fr));
+  align-items: stretch;
+}
+.ex-grid > a,
+.ex fieldset,
+.ex aside,
+.ex fieldset section {
+  min-width: 0;
+  border: 1px solid var(--edge);
+  border-radius: 20px;
+  padding: clamp(16px, 2vw, 28px);
+  margin: 0;
+  color: inherit;
+  text-decoration: none;
+}
+.ex-grid > a:hover {
+  background: var(--tint);
+  border-color: #16958a;
+}
+.ex-grid span {
+  justify-content: space-between;
+}
+.ex-grid svg:first-child {
+  color: #185abe;
+  background: #e4efff;
+  width: 48px;
+  height: 48px;
+  padding: 11px;
+  border-radius: 14px;
+}
+.ex-grid a:nth-child(2n) svg:first-child {
+  color: #07766c;
+  background: #d4f7ee;
+}
+.ex-grid a:nth-child(3n) svg:first-child {
+  color: #8b4c13;
+  background: #ffefd1;
+}
+.ex-grid p {
+  margin-bottom: 0;
+}
+.ex fieldset section,
+.ex aside {
+  background: var(--tint);
+  margin-bottom: 14px;
+}
+.ex label {
+  display: grid;
+  gap: 6px;
+  font-weight: 600;
+  font-size: 14px;
+  min-width: 0;
+}
+.ex input:not([type='checkbox']),
+.ex textarea,
+.ex select,
+.ex button {
+  font: inherit;
+  font-size: 16px;
+  min-height: 46px;
+  border-radius: 10px;
+  border: 1px solid var(--edge);
+  padding: 10px 12px;
+  background: transparent;
+  color: inherit;
+  max-width: 100%;
+  min-width: 0;
+}
+.ex input:not([type='checkbox']),
+.ex textarea,
+.ex select {
+  width: 100%;
+  font-weight: 400;
+}
+.ex select option {
+  background: Canvas;
+  color: CanvasText;
+}
+.ex button {
+  cursor: pointer;
+  font-weight: 650;
+}
+.ex button:hover {
+  background: var(--tint);
+}
+.ex button:disabled {
+  opacity: 0.5;
+  cursor: default;
+}
+.ex button.ex-primary {
+  background: #115c62;
+  color: white;
+  width: 100%;
+  margin-top: 20px;
+}
+.ex button.ex-primary:hover {
+  background: #0c484d;
+}
+.ex :focus-visible {
+  outline: 3px solid #2999c8;
+  outline-offset: 2px;
+}
+.ex fieldset table {
+  width: 100%;
+  text-align: left;
+  table-layout: fixed;
+  font-size: 14px;
+}
+.ex fieldset td,
+.ex fieldset th {
+  padding: 8px 1px;
+  border-bottom: 1px solid var(--edge);
+}
+.ex-guide {
+  max-width: 760px;
+}
+.ex-guide li {
+  margin: 24px 0;
+  list-style: decimal;
+}
+.ex-guide ol {
+  padding-left: 24px;
+}
+.ex .ex-actions {
+  margin: 8px 0;
+}
+.ex .ex-confirm input {
+  width: 20px;
+  height: 20px;
+}
+@media (max-width: 850px) {
+  .ex-layout {
+    grid-template-columns: 1fr;
+  }
+}
+@media (max-width: 600px) {
+  .ex-fields {
+    grid-template-columns: 1fr;
+    gap: 12px;
+  }
+  .ex fieldset section {
+    padding: 13px;
+  }
+  .ex aside {
+    padding: 10px;
+  }
+  .ex .ex-confirm {
+    flex-wrap: nowrap;
+  }
+}

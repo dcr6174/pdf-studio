@@ -1,3 +1,4 @@
+import {exportTools} from './export-tools';
 import {isUtilityPage,utilityHref} from './utility-groups';
 import {workshopTools} from './workshop-catalog';
 import {localDesignTools} from './local-design-info';
@@ -119,6 +120,8 @@ for (const tool of entries) if (!byHref.has(tool.href)) byHref.set(tool.href, to
 /** Live pages that are not catalogue cards. The homepage search can find them;
  * every generated listing stays exactly as it is. */
 const searchOnlyHome: HomeTool[] = [
+ {href:'/export',title:'Export Hub',description:'International trade documents and shipment tools',collection:'business'},
+ ...exportTools.map(t=>entry(t,'business','/export/')),
  {href: '/tools/pdf-inspector', title: 'PDF Inspector', description: 'Inspect a PDF structure, fonts, images and metadata.', collection: 'pdf'},
  {href: '/heic-to-jpg', title: 'HEIC to JPG', description: 'Turn iPhone HEIC and HEIF photos into JPG files that open anywhere.', collection: 'image'},
  {href: '/heic-to-pdf', title: 'HEIC to PDF', description: 'iPhone HEIC photos into one PDF, on A4, Letter or their own size.', collection: 'image'},
