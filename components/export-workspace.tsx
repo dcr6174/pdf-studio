@@ -22,7 +22,7 @@ export function ExportWorkspace({ slug }: { slug: ExportSlug }) {
   if (slug === 'document-bundle') return <Bundle />;
   return <Generator kind={slug} />;
 }
-async function save(doc: BusinessDoc) {
+async function renderPDF(doc: BusinessDoc) {
   const { businessDocPDF, docFonts } = await import('@/lib/business-doc-pdf');
   const { loadEditingFont, resolveEditingFonts } = await import('@/lib/text-fonts');
   const [regular, bold, italic] = await Promise.all(
@@ -31,9 +31,20 @@ async function save(doc: BusinessDoc) {
   const fonts = await resolveEditingFonts(docStrings(doc), regular);
   const extra = fonts.filter((f) => !['sans', 'sans-bold', 'sans-italic'].includes(f.id)).map((f) => f.bytes);
   const bytes = await businessDocPDF(doc, { ink }, docFonts(regular.bytes, bold.bytes, italic.bytes, extra));
-  return downloadLocal(new Blob([new Uint8Array(bytes)], { type: 'application/pdf' }), doc.filename);
+  return new Uint8Array(bytes);
 }
-function Generator({ kind }: { kind: Kind }) {
+async function savePack(invoice: BusinessDoc, list: BusinessDoc) {
+  const { default: Zip } = await import('jszip');
+  const zip = new Zip();
+  for (const doc of [invoice, list]) zip.file(doc.filename, await renderPDF(doc));
+  return downloadLocal(
+    await zip.generateAsync({ type: 'blob' }),
+    invoice.filename.replace('commercial-invoice', 'shipment-pack').replace(/\.pdf$/, '.zip'),
+  );
+}
+function Generator({ kind }: { kind: Kind | 'shipment-pack' }) {
+  const [showList, setShowList] = useState(false);
+  const paired = kind === 'shipment-pack';
   const [draft, set] = useState(blank),
     [sample, mark] = useState(false),
     [busy, wait] = useState(false),
@@ -52,19 +63,31 @@ function Generator({ kind }: { kind: Kind }) {
       </label>
     );
   }
-  let doc: BusinessDoc | undefined,
+  let invoice: BusinessDoc | undefined,
+    list: BusinessDoc | undefined,
     problem = '';
   try {
-    doc = shipmentDoc(draft, kind, sample);
+    if (paired) {
+      invoice = shipmentDoc(draft, 'commercial-invoice', sample);
+      list = shipmentDoc(draft, 'packing-list', sample);
+    } else {
+      invoice = shipmentDoc(draft, kind, sample);
+    }
   } catch (e) {
     problem = message(e);
   }
-  async function download() {
-    if (!doc || busy) return;
+  const doc = paired && showList ? list : invoice;
+  async function download(both = false) {
+    if (busy || !doc || (both && (!invoice || !list))) return;
     wait(true);
-    tell('Preparing PDF…');
+    tell(both ? 'Building shipment pack…' : 'Preparing PDF…');
     try {
-      tell(await save(doc));
+      if (both && invoice && list) {
+        tell(await savePack(invoice, list));
+      } else {
+        const bytes = await renderPDF(doc);
+        tell(await downloadLocal(new Blob([bytes], { type: 'application/pdf' }), doc.filename));
+      }
     } catch (e) {
       tell(message(e));
     } finally {
@@ -75,6 +98,7 @@ function Generator({ kind }: { kind: Kind }) {
     if (JSON.stringify(draft) !== JSON.stringify(blank()) && !window.confirm('Replace the current entries?'))
       return;
     set(useExample ? example : blank());
+    setShowList(false);
     mark(useExample);
     tell('');
   }
@@ -111,9 +135,11 @@ function Generator({ kind }: { kind: Kind }) {
         </div>
         <h2>Line items</h2>
         <p>
-          {packing
-            ? 'Enter the total packages and weights per row. Count each package once.'
-            : 'Prices cover goods only. No separate freight, tax or insurance is added.'}
+          {paired
+            ? 'Use a unit price per piece and total weights per row. Count each package once. Goods totals exclude separate taxes, freight and insurance.'
+            : packing
+              ? 'Enter the total packages and weights per row. Count each package once.'
+              : 'Prices cover goods only. No separate freight, tax or insurance is added.'}
         </p>
         {draft.rows.map((row, i) => {
           function cell(k: keyof typeof row, label: string, max = 12) {
@@ -152,14 +178,13 @@ function Generator({ kind }: { kind: Kind }) {
                 {cell('goods', 'Description', 100)}
                 {cell('code', 'HS code (optional)', 10)}
                 {cell('qty', 'Pieces')}
-                {packing ? (
+                {!packing && cell('price', 'Unit price')}
+                {(packing || paired) && (
                   <>
                     {cell('boxes', 'Packages')}
                     {cell('net', 'Net kg')}
                     {cell('gross', 'Gross kg')}
                   </>
-                ) : (
-                  cell('price', 'Unit price')
                 )}
               </div>
             </section>
@@ -171,9 +196,46 @@ function Generator({ kind }: { kind: Kind }) {
       </fieldset>
       <aside>
         <h2>Document preview</h2>
-        {doc ? <BusinessDocSheet doc={doc} ink={ink} /> : <p role="status">{problem}</p>}
-        <button className="ex-primary" disabled={!doc || busy} onClick={download}>
-          Download PDF
+        {paired && (
+          <div className="ex-switch" role="group" aria-label="Choose PDF preview">
+            {['Invoice', 'Packing list'].map((label, index) => (
+              <button
+                key={label}
+                disabled={busy}
+                aria-pressed={showList === (index === 1)}
+                onClick={() => {
+                  setShowList(index === 1);
+                  tell('');
+                }}
+              >
+                {label}
+              </button>
+            ))}
+          </div>
+        )}
+        {doc && <BusinessDocSheet doc={doc} ink={ink} />}
+        {problem && <p role="status">{problem}</p>}
+        {paired && (
+          <>
+            <button
+              className="ex-primary"
+              disabled={!invoice || !list || busy}
+              onClick={() => download(true)}
+            >
+              Download both PDFs (ZIP)
+            </button>
+            <p>
+              The ZIP includes pricing and has no password. For packing details alone, download the packing
+              list separately.
+            </p>
+          </>
+        )}
+        <button
+          className={paired ? 'ex-single' : 'ex-primary'}
+          disabled={!doc || busy}
+          onClick={() => download()}
+        >
+          {paired ? (showList ? 'Download packing list PDF' : 'Download invoice PDF') : 'Download PDF'}
         </button>
         <p role="status">{notice}</p>
       </aside>

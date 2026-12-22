@@ -1,5 +1,17 @@
 export const exportTools = [
   {
+    slug: 'shipment-pack',
+    title: 'Shipment pack',
+    description: 'Enter a shipment once to create a commercial invoice and a matching packing list. Download both PDFs in one ZIP.',
+    guide: 'Prepare two PDFs from one shipment',
+    steps: [
+      'Use the final invoice reference and the quantities you actually shipped. Both documents share the same parties, origin, delivery details and item rows.',
+      'Enter the unit price and the total packages and weights for each row. Count every box once. For 50 shirts in two boxes, enter 50 pieces and two packages, then weigh both boxes together.',
+      'Switch previews to check the invoice total and the gross weight. Prices and payment terms appear only on the invoice. Avoid putting prices in shared descriptions.',
+      'Download the ZIP for your own records. It is unencrypted and contains pricing. If a recipient needs only packing details, select Packing list and download that PDF alone.',
+    ],
+  },
+  {
     slug: 'commercial-invoice',
     title: 'Commercial invoice',
     description: 'Price a shipment in the agreed currency and show the buyer, origin and delivery terms.',

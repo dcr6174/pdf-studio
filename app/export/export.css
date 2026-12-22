@@ -60,6 +60,26 @@
   gap: 10px;
   flex-wrap: wrap;
 }
+.ex-switch {
+  display: flex;
+  gap: 4px;
+  border-radius: 14px;
+  padding: 4px;
+  background: var(--tint);
+  margin-bottom: 16px;
+}
+.ex .ex-switch button {
+  flex: 1;
+  border: none;
+  padding: 8px;
+}
+.ex .ex-switch button[aria-pressed='true'] {
+  background: #164b66;
+  color: white;
+}
+.ex .ex-single {
+  width: 100%;
+}
 .ex-grid,
 .ex-fields,
 .ex-layout {
