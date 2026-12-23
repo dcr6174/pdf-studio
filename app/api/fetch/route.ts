@@ -3,7 +3,8 @@ export const dynamic='force-dynamic';
 
 /** A pipe for the "Paste link" import. Some hosts send no CORS headers, so the
  * browser cannot read the file itself; this route fetches it once and streams it
- * back with its own content type. Nothing is stored, logged or cached. */
+ * back with its own content type. The file is not stored or cached. Rate
+ * limiting keeps a request counter and window start keyed by IP address. */
 const LIMIT=50*1024*1024;
 const TIMEOUT_MS=15000;
 const MAX_REDIRECTS=3;
@@ -87,8 +88,9 @@ export async function GET(request:Request){
   if(!response)return refuse('That link did not answer.',502);
   if(response.status<200||response.status>=300)return refuse('That host refused the request ('+response.status+'). Download the file and open it from your device.',502);
 
-  const length=Number(response.headers.get('content-length'));
-  if(Number.isFinite(length)&&length>LIMIT)return refuse('That file is larger than 50 MB.',413);
+  const declared=response.headers.get('content-length');
+  const length=declared!==null&&/^\d+$/.test(declared)?Number(declared):null;
+  if(length!==null&&length>LIMIT)return refuse('That file is larger than 50 MB.',413);
   if(!response.body)return refuse('That link returned no content.',502);
 
   let size=0;
@@ -106,6 +108,7 @@ export async function GET(request:Request){
     'X-Content-Type-Options':'nosniff',
     'X-Link-Passthrough':'1',
   });
-  if(Number.isFinite(length))headers.set('Content-Length',String(length));
+  // Fetch may decode the body while retaining the encoded byte count.
+  if(length!==null&&!response.headers.has('content-encoding'))headers.set('Content-Length',String(length));
   return new Response(response.body.pipeThrough(counter),{status:200,headers});
 }
