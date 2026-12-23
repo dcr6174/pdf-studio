@@ -1,4 +1,5 @@
 'use client';
+import { ExportBatch } from './export-batch';
 import { useState } from 'react';
 import { BusinessDocSheet } from './business-doc-sheet';
 import { docStrings, type BusinessDoc } from '@/lib/business-doc';
@@ -18,6 +19,7 @@ const ink = '#164b66';
 const message = (error: unknown) =>
   error instanceof Error ? error.message : 'Could not finish. Check the selected files.';
 export function ExportWorkspace({ slug }: { slug: ExportSlug }) {
+  if (slug === 'batch-shipments') return <ExportBatch renderPDF={renderPDF} />;
   if (slug === 'document-checker') return <Checker />;
   if (slug === 'document-bundle') return <Bundle />;
   return <Generator kind={slug} />;

@@ -1,5 +1,18 @@
 export const exportTools = [
   {
+    slug: 'batch-shipments',
+    title: 'Excel to shipment packs',
+    description: 'Turn an Excel or CSV file into commercial invoices and packing lists. Check prices and quantities, then download a ZIP organised by shipment.',
+    guide: 'Check and export multiple orders from a spreadsheet',
+    steps: [
+      'Download the XLSX or CSV template. Replace all sample rows and give each shipment its own invoice reference.',
+      'Repeat the buyer and seller details for each product. Use a distinct SKU per row within each shipment. Combine repeated items before import and count each package once.',
+      'Use the warehouse count for packedQty and the order price for agreedPrice. For example, if you invoice 120 pieces but the warehouse packed 118, the report flags the two-piece difference. Blank comparison fields remain unchecked.',
+      'Correct issues in the source file and import it again. Review both previews for each reference, including product descriptions that could expose a price.',
+      'Open the ZIP and compare shipments.csv with your order register. Keep the ZIP private and send each buyer only the files from their folder.',
+    ],
+  },
+  {
     slug: 'shipment-pack',
     title: 'Shipment pack',
     description: 'Enter a shipment once to create a commercial invoice and a matching packing list. Download both PDFs in one ZIP.',

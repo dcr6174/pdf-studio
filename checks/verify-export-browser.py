@@ -46,7 +46,36 @@ with sync_playwright() as pw, TemporaryDirectory() as tmp:
             event.value.save_as(dest)
             return dest
         visit('')
-        assert page.locator('.ex-grid a').count()==6
+        assert page.locator('.ex-grid a').count()==7
+        visit('/batch-shipments')
+        excel = download('Excel template')
+        csv = download('CSV template')
+        upload = page.locator('main input[type=file]')
+        bad = Path(tmp)/'bad.csv'
+        bad.write_text(csv.read_text().replace('"120","4.25"\n','"118","5.00"\n'))
+        upload.set_input_files(bad)
+        page.get_by_text('Quantity discrepancy',exact=False).first.wait_for()
+        report = download('Download check report').read_text()
+        assert 'Quantity discrepancy' in report and 'Price discrepancy' in report
+        assert not page.get_by_role('button',name='Download 4 PDFs (ZIP)').count()
+        upload.set_input_files(csv)
+        page.locator('.doc-sheet').wait_for()
+        assert '870.00' in page.locator('.doc-sheet').inner_text()
+        page.get_by_role('button',name='Clear batch').click()
+        upload.set_input_files(excel)
+        page.locator('main select').select_option('1')
+        assert 'Elm Retail' in page.locator('.doc-sheet').inner_text()
+        page.get_by_role('button',name='Packing list',exact=True).click()
+        assert 'EUR' not in page.locator('.doc-sheet').inner_text()
+        layout()
+        with ZipFile(download('Download 4 PDFs (ZIP)')) as z:
+            assert z.testzip() is None
+            docs=[n for n in z.namelist() if n.endswith('.pdf')]
+            assert len(docs)==4 and all(z.read(n).startswith(b'%PDF') for n in docs)
+            for ref in ('INV-042','INV-043'):
+                assert sum(ref in n for n in docs)==2
+            assert b'525.00' in z.read('shipments.csv') and b'870.00' in z.read('shipments.csv')
+            assert b'3 of 3' in z.read('checks.csv')
         pdfs=[]
         for name in ['commercial-invoice','packing-list','proforma-invoice']:
             visit('/'+name)
