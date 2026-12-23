@@ -35,7 +35,7 @@
     "generate:test-fixtures": "node scripts/generate-tool-fixtures.mjs",
     "generate:cards": "node scripts/generate-site-assets.mjs --cards-only",
     "verify:text": "node checks/verify-online-text.mjs && node checks/verify-text-advanced.mjs",
-    "verify:ci-fallback": "node --experimental-strip-types checks/verify-reading-room.mjs && node checks/verify-device-layout.mjs && node checks/verify-watermark.mjs"
+    "verify:ci-fallback": "node checks/verify-link-fetch.mjs && node --experimental-strip-types checks/verify-reading-room.mjs && node checks/verify-device-layout.mjs && node checks/verify-watermark.mjs"
   },
   "dependencies": {
     "@base-ui/react": "^1.7.0",
