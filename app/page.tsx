@@ -186,7 +186,10 @@ function App({initialTool='home',initialHeading,initialOptions,initialActionLabe
     // load of this tab can say what closed with it instead of coming back empty and silent.
     const [reloadNotice,setReloadNotice]=useState('');
     useEffect(()=>{const timer=window.setTimeout(()=>{try{const raw=sessionStorage.getItem('pdf-studio-open-files');if(!raw)return;sessionStorage.removeItem('pdf-studio-open-files');const kept=JSON.parse(raw) as {names?:string[];pages?:number};const names=(kept.names??[]).filter(Boolean);if(!names.length)return;const shown=names.slice(0,2).join(', ')+(names.length>2?' and '+(names.length-2)+' more':'');setReloadNotice(shown+(kept.pages?' · '+kept.pages+(kept.pages===1?' page':' pages'):''));}catch{/* storage can be blocked; nothing to report */}},0);return()=>window.clearTimeout(timer);},[]);
-    useEffect(()=>{try{if(!files.length){sessionStorage.removeItem('pdf-studio-open-files');return;}sessionStorage.setItem('pdf-studio-open-files',JSON.stringify({tool:view,names:files.slice(0,5).map(f=>f.name),pages:pages.length,at:Date.now()}));}catch{/* ignore */}},[files,pages.length,view]);
+    // The record is written as files change, never on the first render: a mount with no
+    // files must leave the record from the previous load alone so the notice can read it.
+    const recordedOnce=useRef(false);
+    useEffect(()=>{try{if(!recordedOnce.current){recordedOnce.current=true;return;}if(!files.length){sessionStorage.removeItem('pdf-studio-open-files');return;}sessionStorage.setItem('pdf-studio-open-files',JSON.stringify({tool:view,names:files.slice(0,5).map(f=>f.name),pages:pages.length,at:Date.now()}));}catch{/* ignore */}},[files,pages.length,view]);
     const additive=true;
     const newDocument=['create','markdown','create-form'].includes(view);
     const compatible=['create','markdown','create-form'].includes(view)||!files.length||files.every(f=>accepted(view).split(',').some(ext=>f.name.toLowerCase().endsWith(ext)));
