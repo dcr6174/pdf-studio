@@ -10,6 +10,8 @@ assert.equal(sizeSummary.pageSizeSummary(2,2),'2 pages, 2 different sizes');
 assert.equal(sizeSummary.pageSizeSummary(1,1),'1 page');
 assert.ok((await readFile('lib/new-tools/convert.ts','utf8')).includes('pageSizeSummary(n,groups.size)'),'the page-size report uses the shared summary line');
 const app=await readFile('app/page.tsx','utf8');assert(app.includes('conversionNotice(view,options)'));assert(app.includes('draftContext(workspace.getSnapshot(),view,options)'));assert(app.includes('data-route-pending'));assert(app.includes('will not transfer automatically'));
+assert(app.includes("hasPlacedSignature?'Download signed PDF'"),'a placed signature offers a download, not a second "Sign PDF"');
+assert(app.includes("view === 'sign' && hasPlacedSignature ? <Download"),'the finishing action carries the download icon');
 const directory=await readFile('components/tools-directory.tsx','utf8');assert(directory.includes('PDF_TOOL_COUNT'),'PDF-only directory reports the live PDF count');
 const home=await readFile('components/home-explorer.tsx','utf8');assert.match(home,/data-catalog-size=\{homeTools\.length\}/,'homepage reports the deduplicated full catalogue count');assert.match(home,/<b>\{countLabel\(homeTools\.length\)\}<\/b> tools/,'homepage milestone uses the full catalogue length, not a hardcoded claim');
 const categoryHelpers={};
