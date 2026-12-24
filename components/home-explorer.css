@@ -110,7 +110,7 @@ html body .studio-shell.home-shell > .content {width:100%;max-width:none;margin:
   background:hsl(var(--chip-hue) 92% 96%);border-color:hsl(var(--chip-hue) 68% 87%);color:hsl(var(--chip-hue) 60% 32%);
 }
 .desk-filters button:not([data-filter=all]) svg {color:hsl(var(--chip-hue) 72% 45%)}
-.desk-filters button:not([data-filter=all]) .desk-filter-count {color:hsl(var(--chip-hue) 62% 38%);opacity:.85}
+.desk-filters button:not([data-filter=all]) .desk-filter-count {color:var(--foreground);opacity:1}
 .desk-filters button:not([data-filter=all])[aria-pressed=true] {
   background:hsl(var(--chip-hue) 70% 42%);border-color:transparent;color:#fff;
   box-shadow:0 6px 14px -8px hsl(var(--chip-hue) 70% 40% / .8);
@@ -126,7 +126,7 @@ html body .studio-shell.home-shell > .content {width:100%;max-width:none;margin:
   background:hsl(var(--chip-hue) 42% 16%);border-color:hsl(var(--chip-hue) 38% 28%);color:hsl(var(--chip-hue) 82% 82%);
 }
 [data-theme=dark] .desk-filters button:not([data-filter=all]) svg {color:hsl(var(--chip-hue) 78% 70%)}
-[data-theme=dark] .desk-filters button:not([data-filter=all]) .desk-filter-count {color:hsl(var(--chip-hue) 75% 78%);opacity:.8}
+[data-theme=dark] .desk-filters button:not([data-filter=all]) .desk-filter-count {color:var(--foreground);opacity:1}
 [data-theme=dark] .desk-filters button:not([data-filter=all])[aria-pressed=true] {
   background:hsl(var(--chip-hue) 62% 46%);border-color:transparent;color:#fff;
 }
@@ -310,10 +310,10 @@ html body .studio-shell.home-shell > .content {width:100%;max-width:none;margin:
 }
 .desk-support .contact-link {border-color:color-mix(in srgb,var(--desk-brand) 34%,transparent)}
 .desk-support .contact-link svg {stroke-width:2.1}
-.desk-support .coffee-link {background:#fff3d6;color:#683607;border-color:#f7dca2}
-.desk-support .coffee-link svg {color:#985001}
-[data-theme=dark] .desk-support .coffee-link {background:#382836;color:#ffda94;border-color:#ffcd782e}
-[data-theme=dark] .desk-support .coffee-link svg {color:#ffcd78}
+.desk-support .coffee-link {background:var(--coffee-pill-bg);color:var(--coffee-pill-ink);border-color:var(--coffee-pill-edge)}
+.desk-support .coffee-link svg {color:var(--coffee-pill-icon)}
+[data-theme=dark] .desk-support .coffee-link {background:var(--coffee-pill-bg);color:var(--coffee-pill-ink);border-color:var(--coffee-pill-edge)}
+[data-theme=dark] .desk-support .coffee-link svg {color:var(--coffee-pill-icon)}
 .desk-support a:is(:hover,:focus-visible) {border-color:currentColor}
 .desk-support .contact-link:hover {background:var(--desk-soft)}
 .desk-support a:focus-visible {outline:3px solid var(--desk-brand);outline-offset:3px}
@@ -375,3 +375,7 @@ html body .studio-shell.home-shell > .content {width:100%;max-width:none;margin:
 @media(max-width:360px){
  .desk-proof li,.desk-assurances li:not(:last-child),.desk-assurances .desk-privacy {padding-inline:4px}
 }
+
+/* The coffee pill paints from theme tokens, not from light-mode constants. */
+:root{--coffee-pill-bg:#fff3d6;--coffee-pill-ink:#683607;--coffee-pill-edge:#f7dca2;--coffee-pill-icon:#985001}
+[data-theme=dark]{--coffee-pill-bg:#382836;--coffee-pill-ink:#ffda94;--coffee-pill-edge:#ffcd782e;--coffee-pill-icon:#ffcd78}

@@ -52,3 +52,7 @@
   .ps-consent-copy{font-size:.78125rem}
 }
 @media(prefers-reduced-motion:reduce){.ps-consent{transition:none}}
+
+/* While the prompt is on screen the page keeps room for it at the bottom, so the
+   fixed bar never sits on top of copy. The space goes away with the prompt. */
+body:has(.ps-consent){padding-bottom:calc(var(--ps-consent-space,0px) + 28px + env(safe-area-inset-bottom))}

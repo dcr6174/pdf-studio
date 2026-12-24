@@ -13,18 +13,28 @@ export const metadata = pageMeta(
   "Choose Image Studio for photo tools, or Creative Studio for printables and drawing. Search every Lab tool in one place.",
 );
 export default function Lab() {
-  const tools = [...imageTools, ...creativeTools]
-    .filter((t) => !isRetiredToolPath('/lab/' + t.slug))
-    .map((t) => ({
-      slug: t.slug,
-      title: t.title,
-      description: t.description,
-    }));
+  const card = (t: { slug: string; title: string; description: string }) => ({
+    slug: t.slug,
+    title: t.title,
+    description: t.description,
+  });
+  const groups = [
+    {
+      id: 'image',
+      title: 'Image Studio',
+      tools: imageTools.filter((t) => !isRetiredToolPath('/lab/' + t.slug)).map(card),
+    },
+    {
+      id: 'creative',
+      title: 'Creative Studio',
+      tools: creativeTools.filter((t) => !isRetiredToolPath('/lab/' + t.slug)).map(card),
+    },
+  ];
   return (
     <div className="creative-shell lab-home">
       <SiteHeader />
 
-      <LabHome tools={tools} />
+      <LabHome groups={groups} />
       <SiteFooter />
     </div>
   );

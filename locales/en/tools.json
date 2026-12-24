@@ -1,5 +1,6 @@
 {
   "shared": {
+    "sample": "Want a sample to try this on? The test file library has an input for this tool.",
     "language": "Language",
     "noVoice": "No on-device voice is available for this language.",
     "choose": "Choose files",

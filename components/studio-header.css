@@ -18,7 +18,7 @@
 }
 
 /* Chrome typography and geometry do not inherit article or Lab styles. */
-.studio-header.studio-shared{width:100%;max-width:none;margin:0;font-family:Inter,ui-sans-serif,system-ui,-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;font-size:14px;line-height:1.4;text-align:left;color:var(--foreground)}
+.studio-header.studio-shared{width:100%;max-width:none;margin:0;font-family:ui-sans-serif,system-ui,-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;font-size:14px;line-height:1.4;text-align:left;color:var(--foreground)}
 .studio-header.studio-shared .studio-wordmark{margin:0;padding:0;border:0;background:transparent;text-decoration:none;flex-shrink:0}
 .studio-header.studio-shared .wordmark-lockup{width:160px;height:40px;max-width:none;object-fit:contain}
 .studio-header.studio-shared>nav>a,.studio-header.studio-shared>nav>button{min-height:44px;padding:10px 14px;font-size:14px;line-height:1.4;font-weight:600;text-decoration:none;border-radius:9px}
@@ -70,3 +70,12 @@ html body :is(.home-shell,.site-frame)>header.studio-header.studio-shared {
 .studio-header .lockup-dark{display:none}
 [data-theme=dark] .studio-header .lockup-light{display:none}
 [data-theme=dark] .studio-header .lockup-dark{display:block}
+
+/* Below 431px the row cannot hold the full wordmark and the header controls: the
+   lockup was being squeezed to a sliver. Show the P mark at its own size instead. */
+.studio-header .brand-mark-only{display:none;width:32px;height:32px;flex:none}
+@media(max-width:430px){
+ .studio-header .wordmark-lockup{display:none}
+ .studio-header .brand-mark-only{display:block}
+ .studio-header.studio-shared .studio-wordmark{flex:0 0 auto;min-width:32px}
+}

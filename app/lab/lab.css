@@ -89,3 +89,20 @@
 .lh-open{display:inline-flex;align-items:center;gap:2px;padding:6px 14px;border-radius:999px;background:var(--card);border:1px solid var(--border);font:600 13px/1 var(--font-display);color:var(--muted)}
 .lh-card:hover .lh-open{color:var(--primary)}
 .lh-empty{text-align:center;color:var(--muted);padding:48px 0}
+
+/* Lab home: two studios, each its own group. On a phone the jump chips stay
+   pinned under the header so a reader can move between the groups without
+   scrolling the whole catalogue. */
+.lh-group{scroll-margin-top:calc(var(--studio-header-height,72px) + 64px)}
+.lh-group+.lh-group{margin-top:40px}
+.lh-group>h3{display:flex;align-items:baseline;gap:10px;margin:0 0 14px;font:700 clamp(19px,3vw,25px)/1.2 var(--font-display);color:var(--foreground)}
+.lh-group>h3 span{font:600 13px/1 var(--font-display);color:var(--muted)}
+.lh-jump{display:none}
+@media(max-width:600px){
+ .lh-jump{display:flex;gap:8px;position:sticky;top:var(--studio-header-height,64px);z-index:20;padding:10px 0;margin:0 0 8px;background:var(--background);overflow-x:auto;scrollbar-width:none}
+ .lh-jump::-webkit-scrollbar{display:none}
+ .lh-jump a{flex:none;display:inline-flex;align-items:center;gap:7px;min-height:44px;padding:0 16px;border-radius:999px;border:1px solid var(--border);background:var(--card);color:var(--foreground);font:600 14px/1 var(--font-display);text-decoration:none}
+ .lh-jump a span{color:var(--muted);font-size:12px}
+ .lh-jump a:focus-visible{outline:3px solid var(--primary);outline-offset:2px}
+ .lh-group>h3{font-size:20px}
+}
