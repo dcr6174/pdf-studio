@@ -52,7 +52,7 @@ function SiteFooterFull({tool='PDF Studio'}:{tool?:string}) {
         </FooterGroup>
       </nav>
       <div className="footer-bottom">
-        <span>© 2026 PDF Studio</span>
+        <span>© {Math.max(2027, new Date().getFullYear())} PDF Studio</span>
         <div className="footer-legal">
           <Link href="/terms">Terms</Link>
           <Link href="/privacy">Privacy</Link>
