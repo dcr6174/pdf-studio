@@ -26,6 +26,7 @@ for (const path of ['/', '/tools', '/tools/merge-pdf']) {
   assert.ok(allows(map.get('script-src'), 'https://scripts.clarity.ms'), path + ' allows the Clarity recorder host in script-src');
   assert.ok(allows(map.get('connect-src'), 'https://c.clarity.ms'), path + ' allows Clarity to post its data');
   assert.ok(allows(map.get('img-src'), 'https://c.clarity.ms'), path + ' allows the Clarity beacon image');
+  assert.ok(allows(map.get('img-src'), 'https://c.bing.com'), path + ' allows the Clarity ad-sync pixel');
 }
 
 // The tag the layout injects must point at a host the policy allows.
