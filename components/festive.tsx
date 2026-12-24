@@ -54,16 +54,16 @@ const subscribeMotion=(notify:()=>void)=>{
 const getMotion=()=>window.matchMedia(motionQuery).matches;
 const getServerMotion=()=>true;
 
-/** A small santa hat that sits on the logo tile without touching the header row. */
+/** A santa hat that sits on the logo tile: white brim across the tile's top edge, tilted red cone, pom at the tip. */
 export function FestiveHat({show}:{show:boolean}){
  if(!show)return null;
  return <span className="festive-hat" data-festive-hat aria-hidden="true">
-  <svg viewBox="0 0 64 48" xmlns="http://www.w3.org/2000/svg" focusable="false" aria-hidden="true">
-   <path d="M14 35C17 21 28 8 41 6c-3 10-4 19-2 29z" fill="#c62839"/>
-   <path d="M14 35C17 21 28 8 41 6" fill="none" stroke="#e05a66" strokeWidth="2.4" strokeLinecap="round"/>
-   <circle cx="44" cy="8" r="7" fill="#fdfdfd"/>
-   <rect x="7" y="31" width="37" height="9.5" rx="4.7" fill="#fdfdfd"/>
-   <rect x="7" y="37.2" width="37" height="3.3" rx="1.6" fill="#e4e4ee"/>
+  <svg viewBox="0 0 64 44" xmlns="http://www.w3.org/2000/svg" focusable="false" aria-hidden="true">
+   <path d="M6 31C18 20 38 9 52 10c3 .2 3 3 1 5-6 7-13 12-19 16z" fill="#c62839"/>
+   <path d="M6 31C18 20 38 9 52 10" fill="none" stroke="#e05a66" strokeWidth="2.6" strokeLinecap="round"/>
+   <circle cx="54" cy="11" r="7.5" fill="#fdfdfd"/>
+   <rect x="2" y="29" width="44" height="13" rx="6.5" fill="#fdfdfd"/>
+   <rect x="2" y="37.6" width="44" height="4.4" rx="2.2" fill="#e4e4ee"/>
   </svg>
  </span>;
 }
