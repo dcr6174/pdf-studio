@@ -4,6 +4,7 @@ import JSZip from 'jszip';
 import type {NewTool} from './types';
 import {preparePageForEmbedding,openPdf,pdfResult,textResult,num,inRange,PAGE_SIZES} from './shared';
 import {renderer} from '../pdf-client';
+import {pageSizeSummary} from '../page-size-summary';
 
 type Line={text:string;size:number;y:number};
 async function pdfjsLib(){const m=await import('../pdf-engine');return m.pdfjs();}
@@ -318,7 +319,7 @@ const sizes:NewTool={
   });
   const groups=new Map<string,number>();rows.forEach(r=>{const key=`${r.w} x ${r.h} ${v.unit} (${r.name}, ${r.orient})`;groups.set(key,(groups.get(key)??0)+1);});
   const summary=[...groups].map(([a,c])=>`${c} page${c===1?'':'s'}: ${a}`).join('\n');
-  const rep=`${n} page${n===1?'':'s'}, ${groups.size} different size${groups.size===1?'':'s'}.\n`+summary;
+  const rep=pageSizeSummary(n,groups.size)+'.\n'+summary;
   if(v.format==='csv')return textResult('page,width,height,size,orientation,rotation\n'+rows.map(r=>`${r.page},${r.w},${r.h},${r.name},${r.orient},${r.rot}`).join('\n')+'\n','csv','text/csv',rep);
   return textResult(rep+'\n\n'+rows.map(r=>`Page ${r.page}: ${r.w} x ${r.h} ${v.unit} - ${r.name}, ${r.orient}${r.rot?`, rotated ${r.rot}`:''}`).join('\n')+'\n','txt','text/plain',rep);
  }
