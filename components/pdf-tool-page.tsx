@@ -121,7 +121,7 @@ export function PdfToolPage({id}:{id:string}){
      <PdfImportOptions browse={()=>input.current?.click()} onPDF={file=>void open([file])} disabled={opening||busy}/></>
      :<section className="np-card" aria-label="Your document and settings">
       <div className="np-file">
-       {thumb?<img src={thumb} alt="First page preview" className="np-thumb"/>:<div className="np-thumb np-thumb-empty" aria-hidden="true"/>}
+       {thumb?<img src={thumb} alt={`First page of ${file.name}`} className="np-thumb"/>:<div className="np-thumb np-thumb-empty" aria-hidden="true"/>}
        <div className="np-file-info"><b title={file.name}>{file.name}</b><span>{file.pages} {file.pages===1?'page':'pages'} · {formatBytes(file.bytes.length)}</span>
         <button type="button" className="secondary np-clear" disabled={busy||opening} onClick={()=>{setFile(undefined);setThumb('');setExtra([]);setError('');setTouched({});setExtraError('');}}><X size={15}/>Choose another file</button></div>
       </div>

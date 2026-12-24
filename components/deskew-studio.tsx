@@ -28,7 +28,7 @@ function Preview({page,angle}:{page:ScanPreview;angle:number}){
   },[page]);
   return <div className="ds-paper" style={{aspectRatio:page.width/page.height,
     width:'min(100%, '+(page.width/page.height*60)+'vh)'}}>
-    {url&&<Image src={url} alt="Selected scan" style={{
+    {url&&<Image src={url} alt="Selected scan preview" style={{
       transform:'rotate('+angle+'deg) scale('+deskewScale(page.width,page.height,angle)+')'
     }}/>}
   </div>;

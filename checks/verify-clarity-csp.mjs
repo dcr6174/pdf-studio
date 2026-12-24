@@ -29,10 +29,10 @@ for (const path of ['/', '/tools', '/tools/merge-pdf']) {
   assert.ok(allows(map.get('img-src'), 'https://c.bing.com'), path + ' allows the Clarity ad-sync pixel');
 }
 
-// The tag the layout injects must point at a host the policy allows.
-const layout = await (await import('node:fs/promises')).readFile('app/layout.tsx', 'utf8');
-const tagHost = /https:\/\/([a-z.]*clarity\.ms)\/tag\//.exec(layout)?.[1];
-assert.ok(tagHost, 'the layout injects a Clarity tag URL');
+// The tag the consent gate injects must point at a host the policy allows.
+const loader = await (await import('node:fs/promises')).readFile('lib/consent.ts', 'utf8');
+const tagHost = /https:\/\/([a-z.]*clarity\.ms)\/tag\//.exec(loader)?.[1];
+assert.ok(tagHost, 'the consent gate injects a Clarity tag URL');
 assert.ok(allows(directives(policy('/')).get('script-src'), 'https://' + tagHost), 'the injected tag host ' + tagHost + ' is allowed by script-src');
 
 // The strict policy on the reader and converter still blocks third-party scripts.
