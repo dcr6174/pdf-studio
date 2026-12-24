@@ -1,7 +1,14 @@
 'use client';
-import {useEffect, useRef, useState} from 'react';
-import {loadAnalytics, readConsent, writeConsent, type ConsentChoice} from '@/lib/consent';
+import {useEffect, useRef, useSyncExternalStore} from 'react';
+import {consentServerSnapshot, consentSnapshot, loadAnalytics, subscribeConsent, writeConsent, type ConsentChoice} from '@/lib/consent';
 import './consent-gate.css';
+
+// The choice lives in localStorage, so it is read as an external store rather
+// than copied into state on mount. The server has no choice to read, and the
+// prompt only renders once the page is hydrated.
+const subscribeMounted = () => () => {};
+const browserMounted = () => true;
+const serverMounted = () => false;
 
 /**
  * The site's only analytics prompt. Rendered client-side so the server HTML
@@ -9,18 +16,16 @@ import './consent-gate.css';
  * the page under the visitor.
  */
 export function ConsentGate() {
-  const [open, setOpen] = useState(false);
+  const mounted = useSyncExternalStore(subscribeMounted, browserMounted, serverMounted);
+  const choice = useSyncExternalStore(subscribeConsent, consentSnapshot, consentServerSnapshot);
+  const open = mounted && choice === null;
   const root = useRef<HTMLElement>(null);
 
+  // A visitor who accepted earlier gets the trackers on this visit too, and
+  // never before the page is interactive.
   useEffect(() => {
-    const choice = readConsent();
-    if (choice === 'granted') {
-      loadAnalytics();
-      return;
-    }
-    if (choice === 'denied') return;
-    setOpen(true);
-  }, []);
+    if (choice === 'granted') loadAnalytics();
+  }, [choice]);
 
   // Sit above any bar the page pins to the bottom (the mobile action bar), so
   // the prompt never covers it.
@@ -52,10 +57,10 @@ export function ConsentGate() {
     };
   }, [open]);
 
-  function choose(choice: ConsentChoice) {
-    writeConsent(choice);
-    setOpen(false);
-    if (choice === 'granted') loadAnalytics();
+  function choose(next: ConsentChoice) {
+    // Recording the choice updates the store, which re-renders this component;
+    // the effect above then loads the trackers once, for an accept.
+    writeConsent(next);
   }
 
   if (!open) return null;

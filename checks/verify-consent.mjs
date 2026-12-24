@@ -19,7 +19,7 @@ assert.ok(/localStorage/.test(loader), 'the choice is stored locally, there is n
 
 const gate = await fs.readFile('components/consent-gate.tsx', 'utf8');
 assert.ok(gate.includes("choice === 'granted'"), 'a stored accept loads analytics on the next visit');
-assert.ok(gate.includes("writeConsent(choice)"), 'both buttons record the choice');
+assert.ok(/writeConsent\(\w+\)/.test(gate), 'both buttons record the choice');
 assert.ok(!/choice === 'denied'[\s\S]{0,80}loadAnalytics/.test(gate), 'a decline never loads analytics');
 
 console.log('PASS: no tracker is referenced by the layout; GTM, GA and Clarity load only after an accepted choice that is stored on the device, and a decline loads nothing.');

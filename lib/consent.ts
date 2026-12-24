@@ -16,6 +16,10 @@ export function analyticsAllowedHere(pathname: string): boolean {
   return path !== '/read' && path !== '/convert';
 }
 
+// The choice is browser state, so the prompt reads it as an external store: no
+// copy in React state, and nothing to read while rendering on the server.
+const listeners = new Set<() => void>();
+
 export function readConsent(): ConsentChoice | null {
   try {
     const value = window.localStorage.getItem(CONSENT_STORAGE_KEY);
@@ -31,6 +35,27 @@ export function writeConsent(choice: ConsentChoice): void {
   } catch {
     // Private mode with storage blocked: the choice still applies to this page.
   }
+  listeners.forEach((listener) => listener());
+}
+
+export function subscribeConsent(listener: () => void): () => void {
+  listeners.add(listener);
+  const onStorage = (event: StorageEvent) => {
+    if (event.key === CONSENT_STORAGE_KEY || event.key === null) listener();
+  };
+  window.addEventListener('storage', onStorage);
+  return () => {
+    listeners.delete(listener);
+    window.removeEventListener('storage', onStorage);
+  };
+}
+
+export function consentSnapshot(): ConsentChoice | null {
+  return readConsent();
+}
+
+export function consentServerSnapshot(): ConsentChoice | null {
+  return null;
 }
 
 /** Queue for GTM. Events fired before the container arrives are kept. */
@@ -65,8 +90,12 @@ function startClarity(): void {
  * Load the three trackers after the page has painted, so none of them competes
  * with the first input. Only called once the visitor has accepted.
  */
+let analyticsStarted = false;
+
 export function loadAnalytics(): void {
+  if (analyticsStarted) return;
   if (!analyticsAllowedHere(window.location.pathname)) return;
+  analyticsStarted = true;
   const start = () => {
     startTagManager();
     startClarity();
