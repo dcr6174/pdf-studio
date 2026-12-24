@@ -5,27 +5,27 @@
 
 .sponsor-stripe {
  display:flex;align-items:center;gap:8px;min-height:58px;padding:6px 12px;border-radius:11px;
- text-decoration:none;color:#181435;box-shadow:inset 0 0 0 1px #7937c91c
+ text-decoration:none;color:var(--sponsor-ink);box-shadow:inset 0 0 0 1px var(--sponsor-edge)
 }
-.sponsor-stripe--speakflew {background:linear-gradient(101deg,#f3e6ff,#fcf8ff 55%,#f1e2ff)}
-.sponsor-stripe--wondershare {background:linear-gradient(101deg,#e9f1ff,#fafcff 55%,#e6efff);color:#0d1b33;box-shadow:inset 0 0 0 1px #0061ff1f}
+.sponsor-stripe--speakflew {background:var(--sponsor-fill)}
+.sponsor-stripe--wondershare {background:var(--sponsor-ws-fill);color:var(--sponsor-ws-ink);box-shadow:inset 0 0 0 1px var(--sponsor-ws-edge)}
 .sponsor-stripe img {width:26px;height:26px;border-radius:24%;flex:none}
 .sponsor-stripe-name {font-size:.95rem;font-weight:700;letter-spacing:-.02em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .sponsor-stripe-arrow {
  flex:none;margin-left:auto;display:inline-flex;align-items:center;justify-content:center;
- width:28px;height:28px;border-radius:50%;background:#fff;box-shadow:inset 0 0 0 1px #0000001a
+ width:28px;height:28px;border-radius:50%;background:var(--sponsor-arrow-bg);box-shadow:inset 0 0 0 1px var(--sponsor-arrow-edge)
 }
-.sponsor-stripe--speakflew .sponsor-stripe-arrow {color:#612099}
+.sponsor-stripe--speakflew .sponsor-stripe-arrow {color:var(--sponsor-arrow-speakflew)}
 /* The SpeakFlew stripe keeps its tagline and its cut-out illustration, sized to
    the stripe so the pair stays one thin row. */
-.sponsor-stripe-tag {margin-left:auto;font-size:.8rem;color:#4b3d63;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.sponsor-stripe-tag {margin-left:auto;font-size:.8rem;color:var(--sponsor-tag);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .sponsor-stripe-art {
  flex:none;width:64px;height:40px;align-self:center;
  background:url('/brand/speakflew-banner-v1.webp') 72.9% 87.9% / auto 196% no-repeat;
  mask-image:radial-gradient(70% 70% at 52% 50%,#000 58%,transparent 100%)
 }
 .sponsor-stripe-tag + .sponsor-stripe-art {margin-left:2px}
-.sponsor-stripe--wondershare .sponsor-stripe-arrow {color:#0050d8}
+.sponsor-stripe--wondershare .sponsor-stripe-arrow {color:var(--sponsor-arrow-wondershare)}
 .sponsor-stripe:is(:hover,:focus-visible) {box-shadow:inset 0 0 0 2px #7937c94d}
 .sponsor-stripe--wondershare:is(:hover,:focus-visible) {box-shadow:inset 0 0 0 2px #0061ff59}
 
@@ -37,4 +37,33 @@
  .sponsor-stripe {flex-wrap:wrap}
  .sponsor-stripe-tag {order:5;flex-basis:100%;margin-left:0;font-size:.72rem;line-height:1.15}
  .sponsor-stripe-art {width:52px;height:32px}
+}
+
+/* The sponsor stripes paint from theme tokens, so dark mode gets dark ink and a
+   dark tint instead of the light-mode card on a dark page. */
+:root{
+ --sponsor-ink:#181435;
+ --sponsor-fill:linear-gradient(101deg,#f3e6ff,#fcf8ff 55%,#f1e2ff);
+ --sponsor-edge:#7937c91c;
+ --sponsor-ws-ink:#0d1b33;
+ --sponsor-ws-fill:linear-gradient(101deg,#e9f1ff,#fafcff 55%,#e6efff);
+ --sponsor-ws-edge:#0061ff1f;
+ --sponsor-tag:#4b3d63;
+ --sponsor-arrow-bg:#fff;
+ --sponsor-arrow-edge:#0000001a;
+ --sponsor-arrow-speakflew:#612099;
+ --sponsor-arrow-wondershare:#0050d8;
+}
+[data-theme=dark]{
+ --sponsor-ink:var(--foreground);
+ --sponsor-fill:linear-gradient(101deg,#2b1d3d,#1b1526 55%,#261a36);
+ --sponsor-edge:#a887ff33;
+ --sponsor-ws-ink:var(--foreground);
+ --sponsor-ws-fill:linear-gradient(101deg,#16233a,#111a2a 55%,#172741);
+ --sponsor-ws-edge:#5b9bff33;
+ --sponsor-tag:var(--muted);
+ --sponsor-arrow-bg:color-mix(in srgb,var(--foreground) 14%,var(--card));
+ --sponsor-arrow-edge:#ffffff1f;
+ --sponsor-arrow-speakflew:#c9a4ff;
+ --sponsor-arrow-wondershare:#8fb6ff;
 }

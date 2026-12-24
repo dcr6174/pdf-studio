@@ -45,6 +45,9 @@ export function ConsentGate() {
         lift = Math.max(lift, box.height);
       }
       document.documentElement.style.setProperty('--ps-consent-lift', lift + 'px');
+      // Reserve the bar's own height at the end of the page, so the prompt never
+      // covers copy while it is shown. Removed with the prompt.
+      document.documentElement.style.setProperty('--ps-consent-space', Math.ceil(root.current?.getBoundingClientRect().height ?? 0) + 'px');
     };
     measure();
     const timers = [250, 1200].map((delay) => window.setTimeout(measure, delay));
@@ -78,6 +81,7 @@ export function ConsentGate() {
       window.removeEventListener('orientationchange', measure);
       observer.disconnect();
       if (queued) window.clearTimeout(queued);
+      document.documentElement.style.removeProperty('--ps-consent-space');
     };
   }, [open]);
 

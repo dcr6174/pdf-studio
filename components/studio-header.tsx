@@ -23,7 +23,7 @@ export function StudioHeader({onNavigate,disabled=false,owner=false,onFindTool,h
  const [authenticatedOwner,setAuthenticatedOwner]=useState(owner);
  useEffect(()=>{const controller=new AbortController();fetch('/api/analytics/access',{credentials:'same-origin',cache:'no-store',signal:controller.signal}).then(r=>r.ok?r.json():{owner:false}).then(data=>setAuthenticatedOwner(typeof data==='object'&&data!==null&&'owner' in data&&data.owner===true)).catch(()=>{});return()=>controller.abort();},[]);
  const home=(e:React.MouseEvent<HTMLAnchorElement>)=>{if(!onNavigate||e.button!==0||e.metaKey||e.ctrlKey||e.shiftKey||e.altKey)return;e.preventDefault();onNavigate('home');};
- const wordmark=<><Image unoptimized className="wordmark-lockup lockup-light" src="/brand/pdf-studio-lockup-light-v9.svg" alt="PDF Studio" width="160" height="40"/><Image unoptimized className="wordmark-lockup lockup-dark" src="/brand/pdf-studio-lockup-v9.svg" alt="" aria-hidden="true" width="160" height="40"/></>;
+ const wordmark=<><Image unoptimized className="brand-mark-only" src="/brand/pdf-studio-mark-v11.svg" alt="" aria-hidden="true" width="32" height="32"/><Image unoptimized className="wordmark-lockup lockup-light" src="/brand/pdf-studio-lockup-light-v9.svg" alt="PDF Studio" width="160" height="40"/><Image unoptimized className="wordmark-lockup lockup-dark" src="/brand/pdf-studio-lockup-v9.svg" alt="" aria-hidden="true" width="160" height="40"/></>;
  const festive=useFestiveSeason();
  return <><header className="studio-header studio-shared">
    <div className="studio-brand-row">

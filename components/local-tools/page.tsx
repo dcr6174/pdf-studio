@@ -22,8 +22,8 @@ import { Workspace } from './workspace';
 import './tools.css';
 
 const copy = { hi, te };
-// This line has copy only in English so far. The page falls back to it rather than
-// dropping the route to the test files; swap in t.sample when the copy is written.
+// The sample line is translated in each locale's shared block; the English text is
+// only the fallback for a locale that has not written it yet.
 const SAMPLE_EN = 'Want a sample to try this on? The test file library has an input for this tool.';
 const sampleCopy = (t: unknown) => (t as { sample?: string }).sample ?? SAMPLE_EN;
 type Props = { params: Promise<{ slug: string }> };

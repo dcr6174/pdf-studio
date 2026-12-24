@@ -30,3 +30,8 @@
 .studio-header .web-install-header .source-top {display:inline-flex;align-items:center;justify-content:center;gap:7px;min-width:44px;min-height:44px;padding:0 12px;border:1px solid var(--border);border-radius:12px;background:var(--card);color:var(--foreground);font-size:14px;font-weight:600;cursor:pointer}
 .studio-header .web-install-header .source-top:hover {background:var(--soft)}
 @media(max-width:767px) {.studio-header .web-install-header .source-top {width:44px;height:44px;padding:0}.studio-header .web-install-header .install-button-label {display:none}}
+
+/* Between 1100 and 1299px the single-row header has no room for the pill and the
+   main nav: the pill overlapped "Guides" and cut the word to "Guide". The nav keeps
+   the row; the pill returns at 1300px, where the row fits. */
+@media(min-width:1100px) and (max-width:1299px){.studio-header .header-end .install-app{display:none}}
