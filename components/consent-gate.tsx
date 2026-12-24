@@ -50,10 +50,34 @@ export function ConsentGate() {
     const timers = [250, 1200].map((delay) => window.setTimeout(measure, delay));
     window.addEventListener('resize', measure);
     window.addEventListener('orientationchange', measure);
+    // A tool's action bar only appears once a file is added, long after this
+    // effect runs, so re-measure when the page changes instead of trusting the
+    // first reading. Throttled: the prompt is open only until the visitor
+    // answers, and measure() walks the page.
+    let queued = 0;
+    let lastRun = 0;
+    const remeasure = () => {
+      if (queued) return;
+      const wait = Math.max(0, 250 - (performance.now() - lastRun));
+      queued = window.setTimeout(() => {
+        queued = 0;
+        lastRun = performance.now();
+        measure();
+      }, wait);
+    };
+    const observer = new MutationObserver(remeasure);
+    observer.observe(document.body, {
+      childList: true,
+      subtree: true,
+      attributes: true,
+      attributeFilter: ['class', 'style', 'hidden'],
+    });
     return () => {
       timers.forEach((timer) => window.clearTimeout(timer));
       window.removeEventListener('resize', measure);
       window.removeEventListener('orientationchange', measure);
+      observer.disconnect();
+      if (queued) window.clearTimeout(queued);
     };
   }, [open]);
 
