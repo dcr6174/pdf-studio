@@ -29,6 +29,9 @@ own network panel.
 - Reading: a browser PDF reader with search, outlines and page layouts.
 - Documents: invoice, quote, purchase order, packing slip, rent receipt, receipt,
   salary slip and expense report generators.
+- Shipping paperwork: commercial invoice, packing list and proforma invoice
+  generators, an invoice-versus-packing-list checker, an export document bundle and
+  batch shipment packs built from a spreadsheet.
 - Workflows: a reviewed sequence of PDF steps, or a pipeline over any file type
   with rules and branches.
 
@@ -47,6 +50,7 @@ producing documents, and anyone who will not hand a private file to a server.
 - [Universal converter](https://pdf-studio.in/convert): format-to-format conversion.
 - [PDF reader](https://pdf-studio.in/read): read, search and navigate a document.
 - [Business documents](https://pdf-studio.in/business): generated business paperwork.
+- [Export Hub](https://pdf-studio.in/export): shipment paperwork, checked before dispatch.
 - [Blog](https://pdf-studio.in/blog): worked examples and troubleshooting articles.
 - [FAQ](https://pdf-studio.in/faq): short answers about price, privacy and limits.
 - [About](https://pdf-studio.in/about): what the site is and how it is built.
