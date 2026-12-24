@@ -14,6 +14,7 @@ import {InstallApp} from '@/components/install-app';
 import {COFFEE_URL} from '@/lib/coffee-nudge';
 import './studio-header.css';
 import {ToolsDrawer,type NavigationHistory} from '@/components/tools-drawer';
+import {FestiveHat,FestiveSnow,useFestiveSeason} from '@/components/festive';
 export function StudioHeader({onNavigate,disabled=false,owner=false,onFindTool,history}:{onNavigate?:(id:string)=>void;disabled?:boolean;shelf?:boolean;owner?:boolean;onFindTool?:()=>void;history?:NavigationHistory}){
  const collection=useContext(CollectionContext);
  const directoryTrigger=useRef<HTMLButtonElement>(null);
@@ -23,9 +24,10 @@ export function StudioHeader({onNavigate,disabled=false,owner=false,onFindTool,h
  useEffect(()=>{const controller=new AbortController();fetch('/api/analytics/access',{credentials:'same-origin',cache:'no-store',signal:controller.signal}).then(r=>r.ok?r.json():{owner:false}).then(data=>setAuthenticatedOwner(typeof data==='object'&&data!==null&&'owner' in data&&data.owner===true)).catch(()=>{});return()=>controller.abort();},[]);
  const home=(e:React.MouseEvent<HTMLAnchorElement>)=>{if(!onNavigate||e.button!==0||e.metaKey||e.ctrlKey||e.shiftKey||e.altKey)return;e.preventDefault();onNavigate('home');};
  const wordmark=<><Image unoptimized className="wordmark-lockup lockup-light" src="/brand/pdf-studio-lockup-light-v9.svg" alt="PDF Studio" width="160" height="40"/><Image unoptimized className="wordmark-lockup lockup-dark" src="/brand/pdf-studio-lockup-v9.svg" alt="" aria-hidden="true" width="160" height="40"/></>;
- return <header className="studio-header studio-shared">
+ const festive=useFestiveSeason();
+ return <><header className="studio-header studio-shared">
    <div className="studio-brand-row">
-     <div className="studio-wordmark"><Link aria-label="PDF Studio home" aria-current={onFindTool?'page':undefined} href="/" onClick={home}>{wordmark}</Link></div>
+     <div className={festive?'studio-wordmark has-festive-hat':'studio-wordmark'}><Link aria-label="PDF Studio home" aria-current={onFindTool?'page':undefined} href="/" onClick={home}>{wordmark}</Link><FestiveHat show={festive}/></div>
      <span className="studio-directory-control"><ToolsDrawer triggerRef={directoryTrigger} onSelect={onNavigate} disabled={disabled} {...history}/></span>
      <div className="header-end">
        {authenticatedOwner&&<Link className="owner-header-link" href="/analytics">Owner</Link>}
@@ -46,5 +48,5 @@ export function StudioHeader({onNavigate,disabled=false,owner=false,onFindTool,h
      <Link aria-current={path==='/utilities'?'page':path.startsWith('/utilities')?'location':undefined} href="/utilities">Utilities</Link>
      <Link aria-current={path==='/guides'?'page':path.startsWith('/guides')?'location':undefined} href="/guides">Guides</Link>
    </nav>
- </header>;
+ </header><FestiveSnow/></>;
 }
