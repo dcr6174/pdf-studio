@@ -18,6 +18,36 @@ assert.ok(/Refresh/.test(shown[0].html)&&/did not finish loading/.test(shown[0].
 const layout=await readFile('app/layout.tsx','utf8'),ready=await readFile('components/startup-ready.tsx','utf8');
 assert.ok(layout.includes('startupGuardScript')&&layout.includes('<StartupReady/>')&&layout.includes('<noscript>'));
 assert.ok(ready.includes("dataset.ready='1'"));
+assert.ok(ready.includes("removeItem('ps-chunk-reload')"),'a tab that started again may recover once more after the next deploy');
 console.log('PASS: startup guard shows a Refresh message only when the app never marks itself ready; layout wires the guard, the ready marker and a no-JavaScript notice.');
 
-let listener;vm.runInNewContext(startupGuardScript,{document:{readyState:'loading',addEventListener:(event,fn)=>{assert.equal(event,'DOMContentLoaded');listener=fn;}},setTimeout(){}});assert.equal(typeof listener,'function');
+/* A chunk error on a page that DID start must not reload on its own: the open files live in memory.
+   It offers a Refresh instead, names what is open, and leaves the reload to the person. */
+function chunk(ready,record){
+ const added=[],listeners={};let reloads=0;const store=new Map();
+ if(record)store.set('pdf-studio-open-files',JSON.stringify(record));
+ const doc={readyState:'complete',documentElement:{dataset:ready?{ready:'1'}:{}},body:{appendChild:el=>added.push(el)},getElementById:id=>added.find(el=>el.id===id)||null,
+  createElement:()=>{const el={id:'',style:{},textContent:'',html:'',open:{textContent:''},button:{onclick:null},setAttribute(){},set innerHTML(v){this.html=v},querySelector(sel){return sel==='button'?this.button:this.open}};return el}};
+ const sessionStorage={getItem:k=>store.has(k)?store.get(k):null,setItem:(k,v)=>store.set(k,String(v)),removeItem:k=>store.delete(k)};
+ vm.runInNewContext(startupGuardScript,{document:doc,window:{addEventListener:(event,fn)=>{listeners[event]=fn}},sessionStorage,setTimeout(){},location:{reload(){reloads++}}});
+ listeners.unhandledrejection({reason:new Error('Failed to fetch dynamically imported module: /_next/static/chunks/old-name.js')});
+ return {added,reloads,store};
+}
+const stale=chunk(true,{tool:'merge',names:['add-blank-pages.pdf'],pages:6});
+assert.equal(stale.reloads,0,'a page that started is never reloaded by the guard');
+assert.equal(stale.added.length,1,'a chunk error on a started page is reported');
+assert.equal(stale.added[0].id,'startup-stale');
+assert.ok(/out of date/.test(stale.added[0].html)&&/Refresh/.test(stale.added[0].html));
+assert.ok(/add-blank-pages\.pdf/.test(stale.added[0].open.textContent),'the offer to refresh says which file the refresh closes');
+assert.equal(stale.store.get('ps-chunk-reload'),undefined,'an offered refresh is not counted as the automatic recovery');
+assert.equal(typeof stale.added[0].button.onclick,'function','the refresh is the person\u2019s click');
+
+const empty=chunk(true,null);
+assert.equal(empty.added.length,1);
+assert.ok(/Refresh to load the new version/.test(empty.added[0].open.textContent),'with nothing open it just offers the refresh');
+
+const cold=chunk(false,{tool:'merge',names:['add-blank-pages.pdf'],pages:6});
+assert.equal(cold.reloads,1,'a page whose JavaScript never started still recovers by itself');
+assert.equal(cold.added.length,0);
+assert.equal(cold.store.get('ps-chunk-reload'),'1','the automatic recovery stays spent if the reload does not help');
+console.log('PASS: a chunk error reloads a page that never started, and only offers a refresh on a page that did, naming the open file.');
