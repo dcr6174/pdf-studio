@@ -19,30 +19,12 @@ def save(page, title):
         page.screenshot(path=str(Path(shots) / title), animations="disabled")
 
 
-def home(page, first_visit=False):
+def home(page):
     page.goto(origin)
     page.wait_for_load_state("networkidle")
-    welcome = page.locator(".welcome-panel")
-    if first_visit:
-        expect(welcome).to_be_visible()
-        expect(welcome.get_by_role("button", name="Close welcome")).to_be_focused()
-        expect(welcome.locator(".spot-new")).to_have_count(2)
-        expect(welcome.locator(".welcome-shortcuts a")).to_have_count(4)
-        for path in ("/read", "/convert", "/tools/edit-pdf-text", "/tools/merge-pdf", "/tools/compress-pdf", "/tools/split-pdf"):
-            expect(welcome.locator(f'a[href="{path}"]')).to_be_visible()
-        assert welcome.evaluate("el=>el.scrollWidth <= el.clientWidth + 1 && el.offsetHeight <= innerHeight")
-        save(page, f"Welcome-{page.viewport_size['width']}.png")
-        if page.viewport_size["width"] == 390:
-            welcome.get_by_role("button", name="Explore all tools").click()
-            expect(page.locator("#hx-popular-title")).to_have_text("All tools")
-            expect(page.locator("#hx-popular-title")).to_be_focused()
-        elif page.viewport_size["width"] == 320:
-            page.mouse.click(2, 2)
-        else:
-            page.keyboard.press("Escape")
-        expect(welcome).not_to_be_visible()
-        page.reload(wait_until="networkidle")
-    expect(welcome).not_to_be_visible()
+    # No startup popup: the homepage opens straight onto the hero and the featured cards.
+    expect(page.locator(".welcome-panel")).to_have_count(0)
+    expect(page.locator(".desk-hero")).to_be_visible()
     expect(page.locator(".home-promotion + .home-spotlight + .desk-library")).to_have_count(1)
     for path in ("/read", "/convert"):
         card = page.locator(f'.home-spotlight > a[href="{path}"]')
@@ -55,7 +37,7 @@ def home(page, first_visit=False):
 def verify(browser):
     desktop = browser.new_context(viewport={"width": 1440, "height": 1000})
     page = desktop.new_page()
-    home(page, first_visit=True)
+    home(page)
     proof = page.get_by_role("list", name="Community and tools")
     expect(proof).to_contain_text("300K+")
     catalog_size = int(page.locator('#desk-results').get_attribute('data-catalog-size'))
@@ -181,7 +163,7 @@ def verify(browser):
     for pixels, factor, rails in ((1280, 1.25, True), (1366, 1.25, True), (1440, 1.25, True), (390, 1, False), (320, 1, False)):
         width = int(pixels / factor)
         page = browser.new_page(viewport={"width": width, "height": 812},device_scale_factor=factor,is_mobile=pixels<500,has_touch=pixels<500)
-        home(page, first_visit=True)
+        home(page)
         expect(page.locator('[data-sponsor-slot="1"]')).to_have_count(0)
         expect(page.locator('.desk-proof')).to_contain_text('100% Free')
         lower = page.locator('.home-promotion')
@@ -266,4 +248,4 @@ with sync_playwright() as p:
         verify(browser)
     finally:
         browser.close()
-print("PASS: welcome once per session, Escape, backdrop, featured tools, search shortcut, exact utility navigation, persistent favorite, paste, drop, picker handoff, sponsor layout and overflow on mobile and at 125% equivalent widths.")
+print("PASS: no startup popup, featured tools, search shortcut, exact utility navigation, persistent favorite, paste, drop, picker handoff, sponsor layout and overflow on mobile and at 125% equivalent widths.")

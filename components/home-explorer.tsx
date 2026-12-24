@@ -152,7 +152,7 @@ export function HomeExplorer({onNavigate}: {onNavigate: (id: string) => void}) {
         <a className="contact-link" href={'mailto:' + CONTACT_EMAIL}><Mail size={20} aria-hidden="true"/>Contact me</a>
       </nav>
       <HomePromotion/>
-      <HomeSpotlight follow={follow} explore={() => selectView('all')} welcome={view === 'featured' && !searching}/>
+      <HomeSpotlight follow={follow}/>
       <section className="desk-library" aria-labelledby="hx-popular-title" id="desk-results" data-catalog-size={homeTools.length}>
         <div className="desk-section-head">
           <h2 id="hx-popular-title" tabIndex={-1} ref={heading}>{sectionTitle}</h2>

@@ -13,9 +13,9 @@ assert.ok(html.includes('Choose a file'),'universal file intake is available');
 assert.ok(!/buddy/i.test(html),'no buddy mascot on the homepage');
 assert.ok(!/arcade/i.test(html),'no games on the homepage');
 assert.doesNotMatch(html, /studio-sponsors|made with love/i);
-const highlights=html.slice(html.indexOf('class="home-spotlight"'),html.indexOf('<dialog class="welcome-panel"'));
+const highlights=html.slice(html.indexOf('class="home-spotlight"'),html.indexOf('class="desk-library"'));
 for (const href of ['/read','/convert']) assert.ok(highlights.includes('href="'+href+'"'), 'direct featured link '+href);
-assert.ok(html.includes('aria-labelledby="welcome-title"') && !html.includes('welcome-panel" open'));
+assert.ok(!html.includes('welcome-panel'),'no startup welcome dialog');
 assert.equal((html.match(/data-sponsor-slot=/g)||[]).length,1);
 // The first twelve links are server-rendered. The remainder are behind Show more tools.
 for(const href of ['/tools/edit-pdf-text','/tools/merge-pdf','/tools/compress-pdf','/convert','/tools/pdf-to-word','/read','/tools/add-text-and-images','/tools/sign-pdf','/tools/images-to-pdf','/lab/image-resizer','/tools/split-pdf','/utilities/json-formatter']) {
