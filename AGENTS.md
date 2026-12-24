@@ -40,7 +40,7 @@ Apply these rules before changing a tool, its guide, translated copy, routing or
 
 ### Regression cases to keep
 
-- **Compress** — use [shared presets](lib/compression-presets.ts). Check every level and the default. A known compressible fixture must shrink when English shrinks it. Preserve a legitimate unchanged result when compression would increase size.
+- **Compress** — use [shared presets](lib/compression-presets.ts). Check every level and the default. A known compressible fixture must shrink when English shrinks it. Preserve a legitimate unchanged result when compression would increase size. Run [preset check](checks/verify-compress-presets-browser.py) against the built site: it compresses `compress-text-heavy.pdf` with every preset and reopens the download.
 - **Merge** — give Add files and Merge distinct, visible labels. Load two PDFs, merge and verify the pages in the requested order.
 - **OCR** — check selectable text, scans, mixed pages and blank pages against English. An already searchable PDF must return the original download with an accurate message. Verify searchability after recognition.
 - Extend the [tool checks](checks/verify-localized-tools.mjs), [OCR parity checks](checks/verify-ocr-parity.mjs) and [browser tests](checks/verify-localized-tools.py) when fixing drift. Record fixtures, languages and actual results in the PR.

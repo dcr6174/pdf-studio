@@ -16,6 +16,28 @@ await save('source.md',Buffer.from('# Test heading\n\n**Bold text**, *italic tex
 await save('source.docx',await Packer.toBuffer(new Document({sections:[{children:[new Paragraph('Alpha chapter'),new Paragraph('PDF Studio Word conversion test.'),new Paragraph('Delta chapter')]}]})));
 const workbook=XLSX.utils.book_new();XLSX.utils.book_append_sheet(workbook,XLSX.utils.aoa_to_sheet([['Item','Quantity'],['Alpha',3],['Delta',2]]),'Test');await save('source.xlsx',XLSX.write(workbook,{type:'buffer',bookType:'xlsx'}));
 const ebook=new JSZip();ebook.file('mimetype','application/epub+zip',{compression:'STORE'});ebook.file('META-INF/container.xml','<?xml version="1.0"?><container version="1.0" xmlns="urn:oasis:names:tc:opendocument:xmlns:container"><rootfiles><rootfile full-path="book.opf" media-type="application/oebps-package+xml"/></rootfiles></container>');ebook.file('book.opf','<package xmlns="http://www.idpf.org/2007/opf" version="2.0" unique-identifier="id"><metadata xmlns:dc="http://purl.org/dc/elements/1.1/"><dc:title>Alpha and Delta</dc:title><dc:identifier id="id">studio-fixture</dc:identifier></metadata><manifest><item id="chapter" href="chapter.xhtml" media-type="application/xhtml+xml"/></manifest><spine><itemref idref="chapter"/></spine></package>');ebook.file('chapter.xhtml','<html xmlns="http://www.w3.org/1999/xhtml"><head><title>Alpha</title></head><body><h1>Alpha</h1><p>PDF Studio EPUB test.</p><h2>Delta</h2></body></html>');await save('source.epub',await ebook.generateAsync({type:'nodebuffer'}));
+// Text-only, ~1 MB, content streams left uncompressed so a lossless repack has real work to do.
+{
+ const pages=23,lines=170,words='the quick brown fox jumps over a lazy dog while the quarterly report records every line item for the regional office and its suppliers'.split(' ');
+ const sentence=n=>{const out=[];for(let i=0;i<44;i++)out.push(words[(n*7+i*3)%words.length]);return out.join(' ').replace(/^./,c=>c.toUpperCase())+'.';};
+ const pageStream=index=>{const parts=['BT','/F1 9 Tf','11 TL','40 800 Td'];
+  for(let line=0;line<lines;line++){const text=(index===0&&line===0?'PDF Studio compress fixture alpha.':sentence(index*lines+line)).replace('(','[').replace(')',']');parts.push(`(${text}) Tj T*`);}
+  parts.push('ET');return Buffer.from(parts.join('\n'),'latin1');};
+ const objects=[],pageIds=[...Array(pages)].map((_,i)=>4+i*2);
+ objects.push(Buffer.from('<< /Type /Catalog /Pages 2 0 R >>'));
+ objects.push(Buffer.from(`<< /Type /Pages /Count ${pages} /Kids [${pageIds.map(id=>id+' 0 R').join(' ')}] >>`));
+ objects.push(Buffer.from('<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica >>'));
+ for(let i=0;i<pages;i++){const contentId=pageIds[i]+1;
+  objects.push(Buffer.from(`<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595 842] /Resources << /Font << /F1 3 0 R >> >> /Contents ${contentId} 0 R >>`));
+  const stream=pageStream(i);
+  objects.push(Buffer.concat([Buffer.from(`<< /Length ${stream.length} >>\nstream\n`),stream,Buffer.from('\nendstream')]));}
+ const chunks=[Buffer.from('%PDF-1.7\n%\xe2\xe3\xcf\xd3\n','latin1')];let length=chunks[0].length;const offsets=[];
+ objects.forEach((body,i)=>{offsets.push(length);const object=Buffer.concat([Buffer.from(`${i+1} 0 obj\n`),body,Buffer.from('\nendobj\n')]);chunks.push(object);length+=object.length;});
+ const xref=length;chunks.push(Buffer.from(`xref\n0 ${objects.length+1}\n0000000000 65535 f \n`));
+ offsets.forEach(offset=>chunks.push(Buffer.from(String(offset).padStart(10,'0')+' 00000 n \n')));
+ chunks.push(Buffer.from(`trailer\n<< /Size ${objects.length+1} /Root 1 0 R >>\nstartxref\n${xref}\n%%EOF\n`));
+ await save('compress-text-heavy.pdf',Buffer.concat(chunks));
+}
 function outline(doc){const root=doc.context.obj({Type:'Outlines',Count:2}),rootRef=doc.context.register(root);const entries=[0,3].map((n,i)=>doc.context.obj({Title:PDFHexString.fromText(i?'Delta':'Alpha'),Parent:rootRef,Dest:[doc.getPage(n).ref,'Fit']})),refs=entries.map(e=>doc.context.register(e));entries[0].set(PDFName.of('Next'),refs[1]);entries[1].set(PDFName.of('Prev'),refs[0]);root.set(PDFName.of('First'),refs[0]);root.set(PDFName.of('Last'),refs[1]);doc.catalog.set(PDFName.of('Outlines'),rootRef);}
 async function make(id,label,count=6){const doc=await PDFDocument.create(),font=await doc.embedFont(StandardFonts.Helvetica);doc.setTitle(`${label} verification`);doc.setAuthor('PDF Studio synthetic fixture');for(let i=0;i<count;i++){const page=doc.addPage([595.28,841.89]);page.drawText(`${label} - Page ${i+1}`,{x:40,y:780,font,size:22});page.drawText(`PAGE-ID: ${id.toUpperCase()}-${i+1}`,{x:40,y:730,font,size:14});page.drawText('Alpha Bravo Charlie Delta 1234567890',{x:40,y:690,font,size:14});}return doc;}
 const checks={
