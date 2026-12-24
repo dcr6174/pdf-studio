@@ -93,6 +93,24 @@ const toolFaq:Record<string,[string,string][]>={
   ['Which files can I use?','A PDF that already has fillable fields. A flat or scanned form has nothing to fill; use Create a fillable form for a new one.'],
   ['Is this free?','Yes. No account and no watermark.'],
   ['Do my documents leave my device?','No. Field values are read and written in this browser, and nothing is submitted anywhere.']],
+ resize:[
+  ['Which files can I use?','One PDF at a time. Choose A4, US Letter or a custom width and height in millimetres, in portrait or landscape. A page range narrows the job; pages you leave out keep their original size.'],
+  ['Is this free?','Yes. No account and no watermark.'],
+  ['Do my documents leave your device?','No. The pages are rebuilt in this browser and nothing is uploaded.'],
+  ['Does Fill cut my content away?','No. Fill scales the page to cover the sheet and hides the edges; the hidden content stays in the PDF, so it is not redaction. Fit keeps the whole page inside a 20-point margin instead. Resized pages can also lose links and form fields, so keep the original.']],
+ nup:[
+  ['Which files can I use?','One PDF. Choose 2, 4, 6, 9 or 16 pages per sheet, landscape or portrait, and a sheet margin in points: 20 by default, 0 to 100.'],
+  ['Is this free?','Yes. No account and no watermark.'],
+  ['Do my documents leave your device?','No. The sheets are built in this browser and nothing is uploaded.'],
+  ['What happens to links and form fields?','They are not kept. Bookmarks, links and editable fields are dropped when pages are placed on a sheet, so print the sheets and keep the original for anything interactive.'],
+  ['Why is the last sheet only partly filled?','That is arithmetic, not a missing page. The sheet count updates as you change the number per sheet: 6 pages at 4 per sheet is 2 sheets, and the last one is half full.']],
+ flatten:[
+  ['Which files can I use?','One PDF. The default mode makes its form fields read-only and keeps the text; the image mode turns every page into a picture.'],
+  ['Is this free?','Yes. No account and no watermark.'],
+  ['Do my documents leave your device?','No. The file is rebuilt in this browser and nothing is uploaded.'],
+  ['Does flattening stop someone editing my PDF?','Not completely. The read-only mode removes editable fields but keeps selectable text, and other annotations stay in place; the image mode removes text, links and fields because each page becomes a picture. Neither mode protects the file. Use Protect PDF with a password when you need that.'],
+  ['My PDF has no form fields. What does it do?','The read-only mode has nothing to change in a PDF without form fields. Use the image mode when you need a flat picture of each page instead.']],
+
 };
 
 /** Standard questions appended to Studio tool pages so structured data matches the visible list. */
