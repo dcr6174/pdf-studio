@@ -6,6 +6,7 @@ on:
   workflow_dispatch:
 permissions:
   contents: read
+  checks: read
 jobs:
   verify:
     runs-on: ubuntu-latest
@@ -88,15 +89,71 @@ jobs:
       - name: Compression and image size regressions
         if: ${{ !cancelled() && steps.install.outcome == 'success' }}
         run: npm run verify:compression && node checks/verify-image-size.mjs
+      - name: Wait for the Workers build for this commit
+        if: ${{ !cancelled() && steps.install.outcome == 'success' && github.event_name == 'push' && github.ref == 'refs/heads/main' }}
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+        run: |
+          deadline=$((SECONDS + 600))
+          while (( SECONDS < deadline )); do
+            response="$(curl --fail --silent --show-error --retry 3 --retry-delay 2 --retry-max-time 15 \
+              -H "Accept: application/vnd.github+json" \
+              -H "Authorization: Bearer $GITHUB_TOKEN" \
+              -H "X-GitHub-Api-Version: 2022-11-28" \
+              "https://api.github.com/repos/$GITHUB_REPOSITORY/commits/$GITHUB_SHA/check-runs?per_page=100")"
+            state="$(printf '%s' "$response" | node -e '
+              let input = "";
+              process.stdin.setEncoding("utf8");
+              process.stdin.on("data", chunk => { input += chunk; });
+              process.stdin.on("end", () => {
+                const repo = process.env.GITHUB_REPOSITORY.split("/").pop().toLowerCase();
+                const runs = JSON.parse(input).check_runs || [];
+                const matches = runs.filter(run =>
+                  run.head_sha === process.env.GITHUB_SHA &&
+                  run.name.toLowerCase().includes("worker") &&
+                  run.name.toLowerCase().includes("build") &&
+                  run.name.toLowerCase().includes(repo)
+                );
+                matches.sort((a, b) =>
+                  Date.parse(b.started_at || b.created_at) - Date.parse(a.started_at || a.created_at)
+                );
+                const current = matches[0];
+                console.log(!current || current.status !== "completed" ? "pending" : current.conclusion === "success" ? "success" : "failed");
+              });
+            ')"
+            if [ "$state" = "success" ]; then
+              echo "The Workers build for $GITHUB_SHA succeeded; starting production browser checks."
+              exit 0
+            fi
+            if [ "$state" = "failed" ]; then
+              echo "The Workers build for $GITHUB_SHA did not succeed; not testing production." >&2
+              exit 1
+            fi
+            echo "Waiting for the Workers build check for $GITHUB_SHA."
+            sleep 10
+          done
+          echo "Timed out waiting for the Workers build check for $GITHUB_SHA." >&2
+          exit 1
       - name: Browser checks against production
         if: ${{ !cancelled() && steps.install.outcome == 'success' && github.event_name == 'push' && github.ref == 'refs/heads/main' }}
         run: |
           python3 checks/make-compress-text-heavy-fixture.py
           python3 -m pip install --quiet playwright pypdf || echo "SKIP: browser unavailable (install failed)"
           python3 -m playwright install --with-deps chromium || echo "SKIP: browser unavailable (chromium install failed)"
-          python3 checks/verify-compress-presets-browser.py https://pdf-studio.in
-          python3 checks/verify-sign-empty-state-browser.py https://pdf-studio.in
-          python3 checks/verify-lazy-chunks-browser.py https://pdf-studio.in
+          for attempt in 1 2; do
+            echo "Production browser checks, attempt ${attempt}/2."
+            if python3 checks/verify-compress-presets-browser.py https://pdf-studio.in && \
+              python3 checks/verify-sign-empty-state-browser.py https://pdf-studio.in && \
+              python3 checks/verify-lazy-chunks-browser.py https://pdf-studio.in; then
+              echo "All production browser checks passed."
+              exit 0
+            fi
+            if [ "$attempt" -eq 1 ]; then
+              echo "Production browser checks failed; retrying once."
+            fi
+          done
+          echo "Production browser checks failed after one retry." >&2
+          exit 1
       - name: Image-only Studio Lab outputs
         if: ${{ !cancelled() && steps.install.outcome == 'success' }}
         run: node checks/verify-image-lab.mjs && node checks/verify-design-canvas.mjs && node checks/verify-app-icons.mjs && node checks/verify-photo-caption.mjs && node checks/verify-gif-extractor.mjs && node checks/verify-sprite-sheet.mjs && node checks/verify-batch-crop-ratio.mjs
