@@ -1,7 +1,8 @@
 'use client';
-import {useEffect,useRef,useState} from 'react';
+import {useEffect,useRef,useState,useSyncExternalStore} from 'react';
 import {usePathname} from 'next/navigation';
 import {ADS_ENABLED,AD_CLIENT,AD_SLOT,isAdvertisingPage} from '@/lib/advertising';
+import {consentSnapshot,consentServerSnapshot,subscribeConsent} from '@/lib/consent';
 import './site-ad.css';
 
 function AdSlot(){
@@ -43,6 +44,10 @@ function AdSlot(){
 }
 export function SiteAd(){
  const pathname=usePathname()||'/';
- if(!ADS_ENABLED||!isAdvertisingPage(pathname))return null;
+ // No ad request before the visitor's analytics choice: the AdSense tag is a tracker
+ // as well as a placement. Accepting re-renders this component, so the unit appears
+ // in the same page view without a reload.
+ const choice=useSyncExternalStore(subscribeConsent,consentSnapshot,consentServerSnapshot);
+ if(!ADS_ENABLED||choice!=='granted'||!isAdvertisingPage(pathname))return null;
  return <AdSlot key={pathname}/>;
 }
