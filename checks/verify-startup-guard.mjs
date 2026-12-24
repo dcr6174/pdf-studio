@@ -11,7 +11,7 @@ function run(ready,readyState='complete'){
   addEventListener:(event,fn)=>{if(event==='DOMContentLoaded')domReady=fn},
   createElement:()=>({style:{},setAttribute(){},querySelector:()=>({}),set innerHTML(v){this.html=v}})};
  vm.runInNewContext(startupGuardScript,{document:doc,window:{addEventListener(){}},setTimeout:(fn,ms)=>{timers.push({fn,ms});},location:{reload(){}}});
- return {added,timers,doc,fire(){timers[timers.length-1].fn()},start(){domReady&&domReady()}};
+ return {added,timers,doc,fire(){timers[timers.length-1].fn()},start(){if(domReady)domReady()}};
 }
 const started=run(true);started.fire();assert.equal(started.added.length,0,'no message when the app started');
 const late=run(false);late.fire();
