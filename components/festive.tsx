@@ -1,5 +1,5 @@
 'use client';
-import {useEffect,useRef,useState} from 'react';
+import {useEffect,useRef,useSyncExternalStore} from 'react';
 import {createPortal} from 'react-dom';
 import {usePathname} from 'next/navigation';
 import './festive.css';
@@ -24,21 +24,35 @@ export function inFestiveWindow(now:Date=new Date()){const day=festiveDay(now);r
 /** Homepage and guides only: never inside a tool workspace where a document is open. */
 export function isFestivePage(pathname:string){const path=(pathname||'/').replace(/\/+$/,'')||'/';return path==='/'||path==='/guides'||path.startsWith('/guides/');}
 
-/**
- * False until the browser confirms both the date and the route, so the server
- * never ships the layer and a cached page cannot show it out of season.
- */
+const subscribeNever=()=>()=>{};
+const clientTrue=()=>true;
+const serverFalse=()=>false;
+
+// The clock is read in the browser only, so the server never ships the layer and a
+// cached page cannot show it out of season. It re-checks while the tab stays open.
+let seasonClock=0;
+const subscribeSeason=(notify:()=>void)=>{
+ const timer=window.setInterval(()=>{seasonClock=Date.now();notify();},DAY_RECHECK_MS);
+ return()=>window.clearInterval(timer);
+};
+const getSeasonClock=()=>seasonClock||(seasonClock=Date.now());
+const getServerSeasonClock=()=>0;
+
+/** True only in the browser, inside the window, on a page that should show it. */
 export function useFestiveSeason(){
  const pathname=usePathname()||'/';
- const [on,setOn]=useState(false);
- useEffect(()=>{
-  const sync=()=>setOn(inFestiveWindow()&&isFestivePage(pathname));
-  sync();
-  const timer=window.setInterval(sync,DAY_RECHECK_MS);
-  return()=>window.clearInterval(timer);
- },[pathname]);
- return on;
+ const clock=useSyncExternalStore(subscribeSeason,getSeasonClock,getServerSeasonClock);
+ return clock>0&&inFestiveWindow(new Date(clock))&&isFestivePage(pathname);
 }
+
+const motionQuery='(prefers-reduced-motion: reduce)';
+const subscribeMotion=(notify:()=>void)=>{
+ const media=window.matchMedia(motionQuery);
+ media.addEventListener('change',notify);
+ return()=>media.removeEventListener('change',notify);
+};
+const getMotion=()=>window.matchMedia(motionQuery).matches;
+const getServerMotion=()=>true;
 
 /** A small santa hat that sits on the logo tile without touching the header row. */
 export function FestiveHat({show}:{show:boolean}){
@@ -57,19 +71,10 @@ export function FestiveHat({show}:{show:boolean}){
 /** Falling snow. Nothing here takes a pointer, and reduced motion turns it off entirely. */
 export function FestiveSnow(){
  const on=useFestiveSeason();
- const [snow,setSnow]=useState(false);
- const [host,setHost]=useState<HTMLElement|null>(null);
- useEffect(()=>{setHost(document.body);},[]);
- useEffect(()=>{
-  if(!on){setSnow(false);return;}
-  const media=window.matchMedia('(prefers-reduced-motion: reduce)');
-  const sync=()=>setSnow(!media.matches);
-  sync();
-  media.addEventListener('change',sync);
-  return()=>media.removeEventListener('change',sync);
- },[on]);
- if(!snow||!host)return null;
- return createPortal(<SnowCanvas/>,host);
+ const reduced=useSyncExternalStore(subscribeMotion,getMotion,getServerMotion);
+ const mounted=useSyncExternalStore(subscribeNever,clientTrue,serverFalse);
+ if(!on||reduced||!mounted)return null;
+ return createPortal(<SnowCanvas/>,document.body);
 }
 
 type Flake={x:number;y:number;r:number;vy:number;sway:number;phase:number;alpha:number};
