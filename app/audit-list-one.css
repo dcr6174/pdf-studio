@@ -28,8 +28,3 @@ html[data-theme="light"]{--muted-foreground:#6f6480;--muted:#6f6480}
 
 .tools-directory-page.tool-instructions{width:calc(100% - 48px);max-width:none;margin:32px auto;padding:0 0 48px;border:0;box-sizing:border-box}.tools-directory-page .tool-grid{grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:16px}
 @media(max-width:600px){.tools-directory-page.tool-instructions{width:calc(100% - 24px);margin-top:20px}.tools-directory-page .tool-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}}
-
-/* A reload closed the files this tab was holding; say so and offer the dismiss. */
-.task-input-hint.reload-notice{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
-.task-input-hint.reload-notice>span{min-width:0;flex:1 1 260px}
-.task-input-hint.reload-notice>button{flex:none}
