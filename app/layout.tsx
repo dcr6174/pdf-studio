@@ -9,6 +9,7 @@ import {themeBootstrapScript} from '@/lib/theme-policy';
 import {fileViewBootstrapScript} from '@/lib/file-view-policy';
 import {startupGuardScript} from '@/lib/startup-guard';
 import {deskLayoutScript} from '@/lib/desk-layout';
+import {ReloadNotice} from '@/components/reload-notice';
 import {StartupReady} from '@/components/startup-ready';
 import {ServiceWorkerRegister} from '@/components/sw-register';
 import {SiteAd} from '@/components/site-ad';
@@ -59,7 +60,7 @@ export default function RootLayout({
   return (
     <html lang="en" suppressHydrationWarning>
       <head><script id="studio-install" dangerouslySetInnerHTML={{__html:installBootstrap}}/><meta name="pdf-studio-release" content="audit-revamp-20261007"/><script dangerouslySetInnerHTML={{__html:themeBootstrapScript}}/><script dangerouslySetInnerHTML={{__html:fileViewBootstrapScript}}/><script dangerouslySetInnerHTML={{__html:deskLayoutScript}}/><script dangerouslySetInnerHTML={{__html:startupGuardScript}}/><link rel="preload" href="/fonts/Outfit-Bold-subset.woff" as="font" type="font/woff" crossOrigin="anonymous"/></head>
-      <body className="antialiased"><noscript><p style={{margin:0,padding:"12px 16px",background:"#17142E",color:"#fff",font:"15px/1.5 system-ui,sans-serif"}}>PDF Studio needs JavaScript to open and edit files. Please turn it on for this site.</p></noscript><StartupReady/><ServiceWorkerRegister/><ButtonFeedback/><ResponsiveViewport/><VisualViewportSync/><script type="application/ld+json" dangerouslySetInnerHTML={{__html:JSON.stringify({"@context":"https://schema.org","@graph":[{"@type":"WebSite","@id":"https://pdf-studio.in/#website",name:"PDF Studio",url:"https://pdf-studio.in/",description:homeMetadata.description,inLanguage:"en",publisher:{"@id":"https://pdf-studio.in/#organization"}},{"@type":"Organization","@id":"https://pdf-studio.in/#organization",name:"PDF Studio",url:"https://pdf-studio.in/",logo:"https://pdf-studio.in/brand/app-512-v10.png",email:CONTACT_EMAIL,contactPoint:{"@type":"ContactPoint",contactType:"customer support",email:CONTACT_EMAIL}}]})}}/>{children}<HandoffInjector/><SiteAd/><SiteCoffeeNudge/><ConsentGate/></body>
+      <body className="antialiased"><noscript><p style={{margin:0,padding:"12px 16px",background:"#17142E",color:"#fff",font:"15px/1.5 system-ui,sans-serif"}}>PDF Studio needs JavaScript to open and edit files. Please turn it on for this site.</p></noscript><StartupReady/><ServiceWorkerRegister/><ButtonFeedback/><ResponsiveViewport/><VisualViewportSync/><script type="application/ld+json" dangerouslySetInnerHTML={{__html:JSON.stringify({"@context":"https://schema.org","@graph":[{"@type":"WebSite","@id":"https://pdf-studio.in/#website",name:"PDF Studio",url:"https://pdf-studio.in/",description:homeMetadata.description,inLanguage:"en",publisher:{"@id":"https://pdf-studio.in/#organization"}},{"@type":"Organization","@id":"https://pdf-studio.in/#organization",name:"PDF Studio",url:"https://pdf-studio.in/",logo:"https://pdf-studio.in/brand/app-512-v10.png",email:CONTACT_EMAIL,contactPoint:{"@type":"ContactPoint",contactType:"customer support",email:CONTACT_EMAIL}}]})}}/><ReloadNotice/>{children}<HandoffInjector/><SiteAd/><SiteCoffeeNudge/><ConsentGate/></body>
     </html>
   );
 }
