@@ -114,7 +114,7 @@ export function startSnow(canvas: HTMLCanvasElement, greeting: SnowGreeting): Sn
         0.28 * Math.sin(t * 6.283 * 3.7 + p[1]) +
         0.14 * Math.sin(t * 6.283 * 7.9 + p[2]);
       const n = Math.min(1, Math.max(0, (v + 1) / 2));
-      next[i] = capBase * (0.34 + 0.66 * n);
+      next[i] = capBase * (0.62 + 0.38 * n);
     }
     caps = next;
   };
@@ -188,14 +188,14 @@ export function startSnow(canvas: HTMLCanvasElement, greeting: SnowGreeting): Sn
       grad.addColorStop(0.55, 'rgba(244,246,255,0.94)');
       grad.addColorStop(1, 'rgba(206,214,240,0.92)');
     } else {
-      grad.addColorStop(0, 'rgba(255,255,255,1)');
-      grad.addColorStop(0.55, 'rgba(253,254,255,1)');
-      grad.addColorStop(1, 'rgba(238,243,252,1)');
+      grad.addColorStop(0, 'rgba(250,252,255,1)');
+      grad.addColorStop(0.5, 'rgba(238,243,253,1)');
+      grad.addColorStop(1, 'rgba(222,230,246,1)');
     }
     // A soft shadow just above the snow line, so the bank reads as a shape on the
     // page instead of a wash of the same colour. No stroke, no hard edge.
-    contour(-4);
-    ctx.fillStyle = dark ? 'rgba(0,0,0,0.22)' : 'rgba(108,120,158,0.2)';
+    contour(-5);
+    ctx.fillStyle = dark ? 'rgba(0,0,0,0.24)' : 'rgba(104,117,156,0.22)';
     ctx.fill();
     contour(4);
     ctx.fillStyle = grad;
@@ -207,6 +207,12 @@ export function startSnow(canvas: HTMLCanvasElement, greeting: SnowGreeting): Sn
     ctx.globalAlpha = 0.3;
     ctx.fill();
     ctx.globalAlpha = 1;
+    // A 1px white highlight on the snow line itself: the edge that makes it read as
+    // snow rather than a wash.
+    contour(0.75);
+    ctx.strokeStyle = dark ? 'rgba(255,255,255,0.55)' : 'rgba(255,255,255,0.95)';
+    ctx.lineWidth = 1.4;
+    ctx.stroke();
   };
 
   const drawBurst = (now: number) => {
