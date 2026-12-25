@@ -59,6 +59,27 @@ export function utterances(text: string, limit = MAX_UTTERANCE): string[] {
   return result;
 }
 
+export type VoiceOption = {name: string; lang: string; default?: boolean; localService?: boolean};
+
+/** The voice to start with: the document's own language first, then English, and only then whatever
+ * the browser happens to list first. That raw order is arbitrary — a German voice is often first in
+ * an English browser — so it is the last resort, never the default for English text. */
+export function preferredVoice<T extends VoiceOption>(voices: T[], documentLang: string): T | undefined {
+  if (!voices.length) return undefined;
+  const norm = (tag: string) => String(tag || '').trim().toLowerCase().replace(/_/g, '-');
+  const base = (tag: string) => norm(tag).split('-')[0];
+  const best = (list: T[], want: string) =>
+    list.find((voice) => norm(voice.lang) === want) ?? list.find((voice) => voice.default) ?? list.find((voice) => voice.localService) ?? list[0];
+  const own = base(documentLang);
+  if (own) {
+    const same = voices.filter((voice) => base(voice.lang) === own);
+    if (same.length) return best(same, norm(documentLang));
+  }
+  const english = voices.filter((voice) => base(voice.lang) === 'en');
+  if (english.length) return best(english, 'en-us');
+  return voices[0];
+}
+
 export type SpokenPage = {page: number; text: string; utterances: string[]};
 
 /** The queue a player walks: one entry per utterance, tagged with its page so
