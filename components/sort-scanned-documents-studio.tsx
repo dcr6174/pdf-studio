@@ -15,10 +15,10 @@ import './sort-scanned-documents-studio.css';
 type Pile = {file: File; bytes: Uint8Array; pages: ScanPage[]; documents: ScanDocument[]};
 
 const moves = [
-  {value: 'stay', label: 'Keep in this document'},
-  {value: 'previous', label: 'Move to the document above'},
-  {value: 'next', label: 'Move to the document below'},
-  {value: 'own', label: 'Give it its own document'}
+  {value: 'stay', label: 'Keep here'},
+  {value: 'previous', label: 'Move up one document'},
+  {value: 'next', label: 'Move down one document'},
+  {value: 'own', label: 'Its own document'}
 ] as const;
 
 export function SortScannedDocumentsStudio() {
@@ -106,7 +106,7 @@ export function SortScannedDocumentsStudio() {
       const documents = pile.documents.map((document, index) => ({pages: document.pages, name: names[index]}));
       const {blob, single} = await exportDocuments(pile.bytes, documents, signal);
       signal.throwIfAborted();
-      const name = single ? names[0] : exportFilename('zip', pile.file.name);
+      const name = single ? names[0] : exportFilename('zip', pile.file.name.replace(/\.pdf$/i, '.zip'));
       await downloadLocal(blob, name);
       return single ? 'Saved ' + name : 'Saved ' + documents.length + ' PDFs in ' + name;
     });
