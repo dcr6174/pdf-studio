@@ -23,6 +23,7 @@ export function Icon({
       className={'rr-icon ' + className}
       title={label}
       aria-label={label}
+      data-label={label}
       aria-pressed={on}
       onClick={action}
       disabled={disabled}

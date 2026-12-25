@@ -67,6 +67,26 @@
   height: 44px;
   flex: none;
   gap: 0;
+  position: relative;
+}
+/* The icon buttons carry a title, which only shows on hover. A keyboard user tabbing
+   through the toolbar sees 13 shapes and no words, so the same label appears on focus. */
+.rr .rr-icon:focus-visible::after {
+  content: attr(data-label);
+  position: absolute;
+  top: calc(100% + 6px);
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 60;
+  padding: 4px 8px;
+  border-radius: 6px;
+  background: var(--ink, #1c1b22);
+  color: var(--paper, #fff);
+  font-size: 12px;
+  font-weight: 600;
+  line-height: 1.3;
+  white-space: nowrap;
+  pointer-events: none;
 }
 .rr .rr-primary,
 .rr .rr-soft {
