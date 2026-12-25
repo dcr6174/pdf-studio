@@ -67,6 +67,7 @@ export const pdfEntries: HomeTool[] = tools.map(tool => ({
   title: tool.name, description: tool.description, collection: 'pdf', href: pdfHref(tool), pdfId: tool.id,
 }));
 const categoryTools = [
+  entry({slug:'sort-scanned-documents',title:'Sort Scanned Documents',description:'Split a mixed pile of scans into one PDF per document, typed and named from the pages.'},'pdf','/tools/'),
   entry({slug:'deskew-pdf',title:'Deskew PDF',description:'Straighten crooked scanned pages before OCR. Detect tilt and fine-tune each page.'},'pdf','/tools/'),
   ...workshopTools.map(t=>entry(t,'utilities','/utilities/')),
   entry({slug:'convert',title:'Universal Converter',description:'Choose formats or drop files. Convert documents, HEIC photos and spreadsheets. Trim audio, resize videos and export MP3 or MP4 locally.'}, 'pdf', '/'),
