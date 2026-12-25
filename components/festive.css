@@ -8,12 +8,12 @@
    stays inside the header. */
 html body header.studio-header.studio-shared .studio-wordmark.has-festive-hat{position:relative}
 .brand-tile{position:relative;display:inline-flex;align-items:center;line-height:0}
-.festive-hat{position:absolute;left:0.9%;top:max(1px,calc(5.5px - 40%));width:19%;height:auto;aspect-ratio:64/44;pointer-events:none;filter:drop-shadow(0 1px 1px #0000002e)}
+.festive-hat{position:absolute;left:3.05%;top:-28.5%;width:14.8%;height:auto;aspect-ratio:64/44;pointer-events:none;filter:drop-shadow(0 1px 1px #0000002e)}
 .festive-hat svg{display:block;width:100%;height:100%}
 
 /* Below 431px the header shows the P mark alone, so the hat covers the whole tile. */
 @media(max-width:430px){
- .festive-hat{left:12%;top:max(1px,calc(5.5px - 33%));width:76%}
+ .festive-hat{left:22.5%;top:-33%;width:55%}
 }
 
 /* New Year greeting: one slim line, fixed to the viewport so it never moves the page,
