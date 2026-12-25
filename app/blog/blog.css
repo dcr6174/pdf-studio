@@ -93,3 +93,36 @@
 @media(prefers-reduced-motion:reduce){.buddy-guide-story *{animation:none!important;scroll-behavior:auto!important}}
 
 .story-main .story-beat{font-size:1.15rem;line-height:1.5;margin:1.25rem 0;padding-left:1rem;border-left:4px solid currentColor}
+
+/* Every guide as a plain link, so a crawler and a no-JavaScript visitor can reach the
+   whole blog. Collapsed by default: it is an index, not the page. */
+.blog-all-guides {
+  margin: 32px 0 8px;
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  background: var(--card);
+  padding: 4px 18px;
+}
+.blog-all-guides > summary {
+  cursor: pointer;
+  padding: 14px 0;
+  font-weight: 650;
+  min-height: 44px;
+  display: flex;
+  align-items: center;
+}
+.blog-all-guides > ul {
+  columns: 2;
+  column-gap: 28px;
+  margin: 0 0 18px;
+  padding-left: 18px;
+}
+.blog-all-guides li {
+  break-inside: avoid;
+  margin: 0 0 8px;
+  font-size: 0.92rem;
+  line-height: 1.35;
+}
+@media (max-width: 700px) {
+  .blog-all-guides > ul { columns: 1; }
+}
