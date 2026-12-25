@@ -307,7 +307,8 @@ export function startSnow(canvas: HTMLCanvasElement, greeting: SnowGreeting): Sn
     const w = padX * 2 + icon + gap + textW;
     const h = size + padY * 2 + 2;
     const rise = 12 * (1 - Math.min(1, t / 300));
-    const cx = Math.min(Math.max(burst.x, w / 2 + 8), width - w / 2 - 8);
+    const margin = 12;
+    const cx = w + margin * 2 > width ? width / 2 : Math.min(Math.max(burst.x, w / 2 + margin), width - w / 2 - margin);
     const above = burst.y - h / 2 - 30;
     const cy = above > h / 2 + 10 ? above : burst.y + h / 2 + 30;
     ctx.globalAlpha = alpha;
