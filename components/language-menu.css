@@ -14,7 +14,9 @@
 .language-name{white-space:nowrap}
 .language-english{color:var(--desk-muted,#6b7280);font-size:.8rem}
 .language-note{margin:.5rem .4rem .1rem;font-size:.72rem;color:var(--desk-muted,#6b7280);line-height:1.35}
-@media (max-width:520px){.language-code{display:none}.language-sheet{position:fixed;top:3.75rem;right:.75rem;left:auto;width:min(17rem,calc(100vw - 1.5rem))}}
+/* PROPOSED, awaiting the owner: on a phone the control keeps its code, so it reads as a
+   language control instead of a bare globe, matching the labelled pill on blog pages. */
+@media (max-width:520px){.language-code{display:inline;font-size:.72rem}.language-sheet{position:fixed;top:3.75rem;right:.75rem;left:auto;width:min(17rem,calc(100vw - 1.5rem))}}
 
 /* The sheet borrows the shared nav.lt-locales markup the edition check reads,
    so neutralise the old strip styling (dark bar, green current pill). */

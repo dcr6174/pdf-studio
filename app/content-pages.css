@@ -31,3 +31,8 @@ main.compare-page .page-crumbs{display:flex;gap:8px;align-items:center;flex-wrap
 .tool-guide-page>main .primary{display:inline-flex;align-items:center;min-height:46px;padding:0 20px;border-radius:12px;background:var(--primary);color:#fff;font-weight:650;text-decoration:none}
 .tool-guide-page>main p,main.compare-page p{max-width:68ch}
 @media(max-width:720px){.tool-guide-page>main,main.compare-page{margin:12px 12px 24px;padding:24px 18px 30px;border-radius:20px}}
+
+/* PROPOSED, awaiting the owner: one h1 size across page types. Today it is 56 px on the
+   homepage, 34 px on a tool page and 55 px on a blog article at the same width, so the
+   three read as different products. This is a mockup of the single scale, not a decision. */
+h1 { font-size: clamp(2rem, 3.2vw, 3rem); line-height: 1.1; }
