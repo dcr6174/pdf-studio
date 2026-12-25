@@ -23,22 +23,13 @@ export function ToolInstructions({t}:{t:SeoPage}){
   <h2 id="tool-about-title">{t.heading}</h2>
   <p>{t.intro}</p>
   {preflightFor(t.id)&&<p className="tool-preflight"><b>Before you start.</b> {preflightFor(t.id)} <Link href={inspectorHref}>Check the file first in {inspectorLabel}</Link>.</p>}
-  {/* On a phone these three blocks are most of the page below the tool, and they are
-      read once at most. Each folds to its heading below 600 px and stays open above it,
-      where the room exists. */}
-  <details className="ti-block">
-   <summary><span>How it works</span></summary>
-   <ol>{guidance.steps.map(step=><li key={step}>{step}</li>)}</ol>
-   <p>{t.detail}</p>
-  </details>
-  <details className="ti-block">
-   <summary><span>When to use this tool</span></summary>
-   <p>{guidance.useCase}</p>
-  </details>
-  <details className="ti-block">
-   <summary><span>What to check before sharing</span></summary>
-   <p>{guidance.checks}</p>
-  </details>
+  <h3>How it works</h3>
+  <ol>{guidance.steps.map(step=><li key={step}>{step}</li>)}</ol>
+  <p>{t.detail}</p>
+  <h3>When to use this tool</h3>
+  <p>{guidance.useCase}</p>
+  <h3>What to check before sharing</h3>
+  <p>{guidance.checks}</p>
   <h3>Common questions</h3>
   <div className="tool-faq">{faq.map(([question,answer])=><details key={question}><summary>{question}</summary><p>{answer}</p></details>)}</div>
   {t.slug==='pdf-workflows'&&<p><Link href="/tools/universal-automation">Need branches for mixed files? Try Universal Automation.</Link></p>}
