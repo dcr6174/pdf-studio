@@ -21,7 +21,7 @@ html body header.studio-header.studio-shared .studio-wordmark.has-festive-hat{po
 .festive-strip{
  position:fixed;
  left:14px;
- bottom:calc(96px + env(safe-area-inset-bottom) + var(--ps-consent-space,0px) + var(--ps-consent-lift,0px));
+ bottom:calc(64px + env(safe-area-inset-bottom) + var(--ps-consent-space,0px) + var(--ps-consent-lift,0px));
  z-index:35;
  display:flex;
  align-items:center;

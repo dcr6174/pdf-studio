@@ -26,9 +26,10 @@ export type SnowHandle = {destroy: () => void};
 
 /** Columns across the viewport: the drift keeps the same look at every width. */
 const CELLS = 52;
-const CAP_RATIO = 0.11;
-const CAP_MIN = 60;
-const CAP_MAX = 96;
+/** Peak of the bank, in px, from the viewport width: 36 at 390, 48 at 1280. */
+const CAP_RATIO = 0.0375;
+const CAP_MIN = 36;
+const CAP_MAX = 48;
 /** Height, in px, that one landing adds to its column (and a little to its neighbours). */
 const DEPOSIT = 30;
 const FLAKE_AREA = 14000;
@@ -322,7 +323,7 @@ export function startSnow(canvas: HTMLCanvasElement, greeting: SnowGreeting): Sn
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
     cell = Math.max(6, Math.min(26, width / CELLS));
     cols = Math.max(1, Math.round(width / cell));
-    capBase = Math.min(CAP_MAX, Math.max(CAP_MIN, height * CAP_RATIO));
+    capBase = Math.min(CAP_MAX, Math.max(CAP_MIN, width * CAP_RATIO));
     buildCaps();
     const next = new Float32Array(cols);
     // The page opens with a light covering already down, so the first visitor sees
