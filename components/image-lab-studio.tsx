@@ -93,6 +93,15 @@ const actionNames: Partial<Record<ImageToolSlug, string>> = {
   "image-pad-canvas": "Pad image",
   "image-split-grid": "Create PNG tiles",
 };
+/** The export format that matches what came in, when the browser tells us. */
+function matchFormat(file: File): ImageSettings["format"] | undefined {
+  const type = (file.type || "").toLowerCase();
+  if (type === "image/jpeg" || /\.jpe?g$/i.test(file.name)) return "jpeg";
+  if (type === "image/webp" || /\.webp$/i.test(file.name)) return "webp";
+  if (type === "image/png" || /\.png$/i.test(file.name)) return "png";
+  return undefined;
+}
+
 export function ImageLabStudio({ mode, chrome = true }: { mode: ImageToolSlug; chrome?: boolean }) {
   const slug = mode,
     tool = imageTools.find((t) => t.slug === slug)!;
@@ -115,6 +124,7 @@ export function ImageLabStudio({ mode, chrome = true }: { mode: ImageToolSlug; c
       { id: number; name: string; message: string }[]
     >([]),
     [notice, setNotice] = useState(""),
+    [removed, setRemoved] = useState<{ entry: { id: number; file: File }; index: number } | null>(null),
     [busy, setBusy] = useState(false),
     [previewBusy, setPreviewBusy] = useState(false),
     [previewBytes, setPreviewBytes] = useState(0),
@@ -246,6 +256,12 @@ export function ImageLabStudio({ mode, chrome = true }: { mode: ImageToolSlug; c
       setPreviewIndex(0);
       setResultIndex(0);
       setColor(null);
+      /* Keep the file's own format unless this tool exists to change it: a JPEG re-encoded as PNG
+         is often several times larger, and nothing on the page warns about the growth. */
+      if (!["image-compressor", "png-to-jpg", "image-to-webp"].includes(slug)) {
+        const same = matchFormat(list[0]);
+        if (same) setSettings((previous) => ({ ...previous, format: same }));
+      }
     } else {
       setFiles((f) => [...f, ...next]);
       setNotice(
@@ -269,6 +285,8 @@ export function ImageLabStudio({ mode, chrome = true }: { mode: ImageToolSlug; c
     setView(area ? "edit" : "preview");
   }
   function removeFile(id: number) {
+    const at = files.findIndex((f) => f.id === id);
+    const gone = files[at];
     if (job.current || slug === "image-contact-sheet") clearResults();
     else {
       const keep = ready.current.filter((o) => o.fileId !== id);
@@ -289,6 +307,29 @@ export function ImageLabStudio({ mode, chrome = true }: { mode: ImageToolSlug; c
       setHistory([]);
     }
     if (!next.length) initialized.current = false;
+    /* A misclick must not destroy the only copy in the tab: the file comes back, at its place, for a few seconds. */
+    if (gone) {
+      setRemoved({ entry: gone, index: at < 0 ? next.length : at });
+      setError("");
+    }
+  }
+  useEffect(() => {
+    if (!removed) return;
+    const timer = setTimeout(() => setRemoved(null), 8000);
+    return () => clearTimeout(timer);
+  }, [removed]);
+  function restoreRemoved() {
+    if (!removed) return;
+    const { entry, index } = removed;
+    setFiles((items) => {
+      if (items.some((f) => f.id === entry.id)) return items;
+      const next = [...items];
+      next.splice(Math.max(0, Math.min(index, next.length)), 0, entry);
+      return next;
+    });
+    setActive(entry.id);
+    setNotice("Restored " + entry.file.name);
+    setRemoved(null);
   }
   function reorder(id: number, delta: number) {
     clearResults();
@@ -942,7 +983,14 @@ export function ImageLabStudio({ mode, chrome = true }: { mode: ImageToolSlug; c
         </button>
       )}
       <p className="iw-status" role="status" aria-live="polite">
-        {notice ||
+        {removed ? (
+          <>
+            Removed {removed.entry.file.name}.{" "}
+            <button className="iw-undo" onClick={restoreRemoved}>
+              Undo
+            </button>
+          </>
+        ) : notice ||
           (!hasImage
             ? "Choose an image to begin"
             : previewBusy

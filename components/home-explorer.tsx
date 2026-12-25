@@ -1,7 +1,7 @@
 'use client';
 import {useCallback, useEffect, useMemo, useRef, useState, type CSSProperties, type MouseEvent} from 'react';
 import {
-  BadgeCheck, Check, UsersRound, Layers3, Coffee, FileStack, ImageIcon, LayoutGrid, List, ArrowRight, Mail, Search,
+  BadgeCheck, Check, Layers3, Coffee, FileStack, ImageIcon, LayoutGrid, List, ArrowRight, Mail, Search,
   ShieldCheck, Star, X, AudioLines, Repeat2, Wrench, Flame, Grid2X2, CalendarDays, Palette, Archive, Briefcase, ChevronDown,
   SlidersHorizontal,
 } from 'lucide-react';
@@ -124,8 +124,7 @@ export function HomeExplorer({onNavigate}: {onNavigate: (id: string) => void}) {
       <section ref={hero} className="desk-hero" aria-labelledby="desk-title">
         <div className="desk-hero-inner">
           <div className="desk-hero-left">
-            <ul className="desk-proof" aria-label="Community and tools">
-              <li><UsersRound size={16} aria-hidden="true"/><span><b>300K+</b> users</span></li>
+            <ul className="desk-proof" aria-label="Tool count and price">
               <li><Layers3 size={16} aria-hidden="true"/><span><b>{countLabel(homeTools.length)}</b> tools</span></li>
               <li><BadgeCheck size={16} aria-hidden="true"/><span><b>100%</b> Free</span></li>
             </ul>

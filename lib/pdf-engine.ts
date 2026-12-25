@@ -201,6 +201,9 @@ finally {
 } }
 export async function loadFile(file: File,allowEncryptedReader=false): Promise<Loaded> { file=normalizeCameraFile(file); const bytes = await readLocalBytes(file); const base = { id: crypto.randomUUID(), name: file.name, bytes, size: file.size, pages: 0 }; if (/\.pdf$/i.test(file.name)) {
     if(!new TextDecoder().decode(bytes.slice(0,1024)).includes('%PDF-'))throw new Error('This file is not a PDF. Choose a valid PDF document.');
+    // A file that begins like a PDF but ends before its own end marker is a broken download or transfer.
+    // pdf-lib opens some of these without complaint and quietly loses the tail, so check before parsing.
+    {const tail=new TextDecoder('latin1').decode(bytes.slice(Math.max(0,bytes.length-4096)));if(!tail.includes('%%EOF'))throw new Error('This PDF looks cut short: the file ends before the document does, so some pages would be missing. Download it again or open a fresh copy.');}
     let doc:PDFDocument;try{doc=await PDFDocument.load(bytes,{updateMetadata:false});}catch(e){if(String(e).toLowerCase().includes('encrypt')&&allowEncryptedReader)return {...base,readerOnly:true};if(String(e).toLowerCase().includes('encrypt'))throw new Error('This PDF is password protected. Use Remove password with a password you know, then continue editing.');throw new Error('This PDF could not be read. It may be damaged. Try a readable copy or another PDF reader.');}
     if(!doc.getPageCount())throw new Error('This PDF has no readable pages. Choose another PDF.');
     return { ...base, doc, pages: doc.getPageCount(), hasWidgets: hasFormWidgets(doc), summary: documentSummary(doc) };

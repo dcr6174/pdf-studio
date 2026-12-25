@@ -22,7 +22,11 @@ export function StudioHeader({onNavigate,disabled=false,owner=false,onFindTool,h
  useEffect(()=>{const sync=()=>setPath(location.pathname);sync();window.addEventListener('popstate',sync);return()=>window.removeEventListener('popstate',sync);},[]);
  const [authenticatedOwner,setAuthenticatedOwner]=useState(owner);
  useEffect(()=>{const controller=new AbortController();fetch('/api/analytics/access',{credentials:'same-origin',cache:'no-store',signal:controller.signal}).then(r=>r.ok?r.json():{owner:false}).then(data=>setAuthenticatedOwner(typeof data==='object'&&data!==null&&'owner' in data&&data.owner===true)).catch(()=>{});return()=>controller.abort();},[]);
- const home=(e:React.MouseEvent<HTMLAnchorElement>)=>{if(!onNavigate||e.button!==0||e.metaKey||e.ctrlKey||e.shiftKey||e.altKey)return;e.preventDefault();onNavigate('home');};
+ // On a tool page the logo is a real link home: the address has to change with the page, so the
+ // browser follows it and the beforeunload guard asks before the tab's files go. The page that
+ // closed them left a record, and the notice on the page that opens says what closed. Only on the
+ // home page itself does the logo just switch the view back.
+ const home=(e:React.MouseEvent<HTMLAnchorElement>)=>{if(!onNavigate||e.button!==0||e.metaKey||e.ctrlKey||e.shiftKey||e.altKey)return;if(path&&path!=='/')return;e.preventDefault();onNavigate('home');};
  const festive=useFestiveMode();
  const wordmark=<span className="brand-tile"><Image unoptimized className="brand-mark-only" src="/brand/pdf-studio-mark-v11.svg" alt="" aria-hidden="true" width="32" height="32"/><Image unoptimized className="wordmark-lockup lockup-light" src="/brand/pdf-studio-lockup-light-v9.svg" alt="PDF Studio" width="160" height="40"/><Image unoptimized className="wordmark-lockup lockup-dark" src="/brand/pdf-studio-lockup-v9.svg" alt="" aria-hidden="true" width="160" height="40"/><FestiveHat show={festive==='christmas'}/></span>;
  return <><header className="studio-header studio-shared">
