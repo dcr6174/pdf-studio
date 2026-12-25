@@ -111,11 +111,11 @@ const getStripHidden=()=>{
 const getServerStripHidden=()=>true;
 
 /**
- * One slim line for the New Year, in New Year mode only. Dismissible for the session,
- * fixed to the viewport so it never pushes the page down, and lifted clear of the
- * cookie bar and the snow.
+ * One slim line for the New Year, in New Year mode only. It sits in the page flow
+ * directly under the header, so it pushes the page down by its own height instead of
+ * floating over anything, and it stays dismissed for the session.
  */
-export function FestiveGreeting({mode}:{mode:FestiveMode}){
+export function FestiveGreeting({mode}:{mode:FestiveMode|null}){
  const hidden=useSyncExternalStore(subscribeStrip,getStripHidden,getServerStripHidden);
  if(mode!=='newyear'||hidden)return null;
  const dismiss=()=>{

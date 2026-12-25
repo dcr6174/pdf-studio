@@ -8,40 +8,35 @@
    stays inside the header. */
 html body header.studio-header.studio-shared .studio-wordmark.has-festive-hat{position:relative}
 .brand-tile{position:relative;display:inline-flex;align-items:center;line-height:0}
-.festive-hat{position:absolute;left:0.9%;top:max(1px,calc(5.5px - 40%));width:19%;height:auto;aspect-ratio:64/44;pointer-events:none;filter:drop-shadow(0 1px 1px #0000002e)}
+.festive-hat{position:absolute;left:3.05%;top:-28.5%;width:14.8%;height:auto;aspect-ratio:64/44;pointer-events:none;filter:drop-shadow(0 1px 1px #0000002e)}
 .festive-hat svg{display:block;width:100%;height:100%}
 
 /* Below 431px the header shows the P mark alone, so the hat covers the whole tile. */
 @media(max-width:430px){
- .festive-hat{left:12%;top:max(1px,calc(5.5px - 33%));width:76%}
+ .festive-hat{left:22.5%;top:-33%;width:55%}
 }
 
-/* New Year greeting: one slim line, fixed to the viewport so it never moves the page,
-   lifted clear of the cookie bar and of the snow. Dismissible for the session. */
+/* New Year greeting: one slim line in the page flow, directly under the header, so it
+   pushes the page down by its own height and can never cover anything. Dismissible for
+   the session. */
 .festive-strip{
- position:fixed;
- left:14px;
- bottom:calc(64px + env(safe-area-inset-bottom) + var(--ps-consent-space,0px) + var(--ps-consent-lift,0px));
- z-index:35;
  display:flex;
  align-items:center;
- gap:6px;
- padding:7px 8px 7px 14px;
- border:1px solid color-mix(in srgb,var(--primary) 18%,var(--border));
- border-radius:999px;
+ justify-content:center;
+ gap:10px;
+ position:relative;
+ padding:8px 44px;
  background:var(--blue-soft);
  color:var(--foreground);
+ border-bottom:1px solid color-mix(in srgb,var(--primary) 14%,var(--border));
  font-size:.8125rem;
  font-weight:600;
  letter-spacing:-.01em;
- box-shadow:0 4px 16px #1b16340f;
+ text-align:center;
 }
-.festive-strip-close{display:grid;place-items:center;width:22px;height:22px;border-radius:50%;border:0;background:transparent;color:var(--muted);cursor:pointer}
+.festive-strip-close{position:absolute;right:10px;top:50%;transform:translateY(-50%);display:grid;place-items:center;width:24px;height:24px;border-radius:50%;border:0;background:transparent;color:var(--muted);cursor:pointer}
 .festive-strip-close:hover{background:color-mix(in srgb,var(--primary) 10%,transparent);color:var(--foreground)}
 .festive-strip-close:focus-visible{outline:2px solid var(--primary);outline-offset:1px}
 @media(max-width:600px){
- .festive-strip{left:12px;font-size:.78125rem;padding:6px 7px 6px 12px}
-}
-@media(prefers-reduced-motion:reduce){
- .festive-strip{transition:none}
+ .festive-strip{font-size:.78125rem;padding:7px 38px}
 }

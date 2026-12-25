@@ -39,13 +39,26 @@ const MIN_FRAME_MS = 1000 / 30;
 const SLUMP_MS = 420;
 const HIT_COARSE = 26;
 const HIT_FINE = 16;
-const BURST_MS = 1700;
-const BURST_GAP_MS = 180;
-const SPARKS = 16;
+const BURST_MS = 1900;
+const BURST_GAP_MS = 200;
+const PIECES = 34;
+/** Festive colours taken from the site's own palette, not a rainbow. */
+const CONFETTI = ['#c62839', '#e05a66', '#8b7cff', '#6541e8', '#ffdf85', '#fdfdfd'];
 
 type Flake = {x: number; y: number; r: number; vy: number; sway: number; phase: number; alpha: number};
-type Spark = {x: number; y: number; vx: number; vy: number; r: number};
-type Burst = {x: number; y: number; born: number; sparks: Spark[]};
+type Piece = {
+  x: number;
+  y: number;
+  vx: number;
+  vy: number;
+  rot: number;
+  vrot: number;
+  w: number;
+  h: number;
+  shape: number;
+  colour: string;
+};
+type Burst = {x: number; y: number; born: number; pieces: Piece[]};
 
 const INTERACTIVE =
   'a,button,input,select,textarea,label,summary,[role="button"],[role="link"],[role="checkbox"],[role="tab"],[contenteditable="true"]';
@@ -217,6 +230,33 @@ export function startSnow(canvas: HTMLCanvasElement, greeting: SnowGreeting): Sn
     ctx.stroke();
   };
 
+  const tree = (x: number, y: number, size: number) => {
+    ctx.fillStyle = '#2f6b4f';
+    for (let i = 0; i < 3; i++) {
+      const w = size * (1 - i * 0.2);
+      const top = y - size * 0.62 + i * size * 0.34;
+      ctx.beginPath();
+      ctx.moveTo(x, top);
+      ctx.lineTo(x - w * 0.5, top + size * 0.46);
+      ctx.lineTo(x + w * 0.5, top + size * 0.46);
+      ctx.closePath();
+      ctx.fill();
+    }
+    ctx.fillStyle = '#8a6a42';
+    ctx.fillRect(x - size * 0.07, y + size * 0.4, size * 0.14, size * 0.18);
+  };
+
+  const spark = (x: number, y: number, size: number, colour: string) => {
+    ctx.fillStyle = colour;
+    ctx.beginPath();
+    ctx.moveTo(x, y - size);
+    ctx.quadraticCurveTo(x + size * 0.18, y - size * 0.18, x + size, y);
+    ctx.quadraticCurveTo(x + size * 0.18, y + size * 0.18, x, y + size);
+    ctx.quadraticCurveTo(x - size * 0.18, y + size * 0.18, x - size, y);
+    ctx.quadraticCurveTo(x - size * 0.18, y - size * 0.18, x, y - size);
+    ctx.fill();
+  };
+
   const drawBurst = (now: number) => {
     if (!burst) return;
     const t = now - burst.born;
@@ -225,38 +265,60 @@ export function startSnow(canvas: HTMLCanvasElement, greeting: SnowGreeting): Sn
       return;
     }
     const dark = isDark();
-    const sparkAlpha = Math.max(0, 1 - t / 900);
-    if (sparkAlpha > 0) {
-      ctx.fillStyle = dark ? `rgba(255,255,255,${0.9 * sparkAlpha})` : `rgba(96,110,150,${0.7 * sparkAlpha})`;
-      for (const s of burst.sparks) {
-        ctx.beginPath();
-        ctx.arc(s.x, s.y, s.r, 0, Math.PI * 2);
-        ctx.fill();
+    const pieceAlpha = Math.max(0, 1 - Math.max(0, t - 1300) / 500);
+    if (pieceAlpha > 0) {
+      ctx.globalAlpha = pieceAlpha;
+      for (const p of burst.pieces) {
+        ctx.save();
+        ctx.translate(p.x, p.y);
+        ctx.rotate(p.rot);
+        ctx.fillStyle = p.colour;
+        if (p.shape === 1) {
+          ctx.beginPath();
+          ctx.arc(0, 0, p.w / 2, 0, Math.PI * 2);
+          ctx.fill();
+        } else if (p.shape === 2) {
+          ctx.beginPath();
+          ctx.moveTo(0, -p.h / 2);
+          ctx.lineTo(p.w / 2, p.h / 2);
+          ctx.lineTo(-p.w / 2, p.h / 2);
+          ctx.closePath();
+          ctx.fill();
+        } else {
+          ctx.fillRect(-p.w / 2, -p.h / 2, p.w, p.h);
+        }
+        ctx.restore();
       }
+      ctx.globalAlpha = 1;
     }
-    const fadeIn = Math.min(1, t / 140);
-    const fadeOut = t > 1150 ? Math.max(0, (BURST_MS - t) / (BURST_MS - 1150)) : 1;
+    const fadeIn = Math.min(1, t / 150);
+    const fadeOut = t > 1400 ? Math.max(0, (BURST_MS - t) / 500) : 1;
     const alpha = Math.min(fadeIn, fadeOut);
     if (alpha <= 0.01) return;
-    const size = width < 600 ? 14 : 15;
-    ctx.font = `600 ${size}px ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif`;
-    ctx.textAlign = 'center';
+    const size = width < 600 ? 16 : 17;
+    const icon = size * 1.05;
+    ctx.font = `700 ${size}px ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif`;
+    ctx.textAlign = 'left';
     ctx.textBaseline = 'middle';
-    const padX = size * 0.85;
-    const padY = size * 0.62;
     const textW = ctx.measureText(label).width;
-    const w = textW + padX * 2;
-    const h = size + padY * 2;
-    const rise = 10 * (1 - Math.min(1, t / 260));
+    const gap = size * 0.5;
+    const padX = size * 0.9;
+    const padY = size * 0.62;
+    const w = padX * 2 + icon + gap + textW;
+    const h = size + padY * 2 + 2;
+    const rise = 12 * (1 - Math.min(1, t / 300));
     const cx = Math.min(Math.max(burst.x, w / 2 + 8), width - w / 2 - 8);
-    const above = burst.y - h / 2 - 26;
-    const cy = above > h / 2 + 10 ? above : burst.y + h / 2 + 26;
+    const above = burst.y - h / 2 - 30;
+    const cy = above > h / 2 + 10 ? above : burst.y + h / 2 + 30;
     ctx.globalAlpha = alpha;
     roundRect(ctx, cx - w / 2, cy - h / 2 - rise, w, h, h / 2);
-    ctx.fillStyle = dark ? 'rgba(22,19,38,0.94)' : 'rgba(255,255,255,0.97)';
+    ctx.fillStyle = dark ? 'rgba(22,19,38,0.95)' : 'rgba(255,255,255,0.98)';
     ctx.fill();
-    ctx.fillStyle = dark ? '#f4f2ff' : '#241d3d';
-    ctx.fillText(label, cx, cy - rise);
+    const ix = cx - w / 2 + padX + icon / 2;
+    if (greeting === 'christmas') tree(ix, cy - rise, icon);
+    else spark(ix, cy - rise, icon * 0.52, '#e0a92c');
+    ctx.fillStyle = dark ? '#f6f3ff' : '#241d3d';
+    ctx.fillText(label, ix + icon / 2 + gap, cy - rise);
     ctx.globalAlpha = 1;
   };
 
@@ -289,11 +351,12 @@ export function startSnow(canvas: HTMLCanvasElement, greeting: SnowGreeting): Sn
     }
     if (burst) {
       const sdt = dt / 1000;
-      for (const s of burst.sparks) {
-        s.x += s.vx * sdt;
-        s.y += s.vy * sdt;
-        s.vy += 420 * sdt;
-        s.vx *= 0.99;
+      for (const p of burst.pieces) {
+        p.x += p.vx * sdt;
+        p.y += p.vy * sdt;
+        p.vy += 640 * sdt;
+        p.vx *= 0.988;
+        p.rot += p.vrot * sdt;
       }
     }
   };
@@ -363,19 +426,25 @@ export function startSnow(canvas: HTMLCanvasElement, greeting: SnowGreeting): Sn
   };
 
   const burstAt = (x: number, y: number, now: number) => {
-    const sparks: Spark[] = [];
-    for (let i = 0; i < SPARKS; i++) {
-      const angle = (i / SPARKS) * Math.PI * 2 + Math.random() * 0.5;
-      const speed = 70 + Math.random() * 150;
-      sparks.push({
+    const pieces: Piece[] = [];
+    for (let i = 0; i < PIECES; i++) {
+      const angle = -Math.PI / 2 + (Math.random() - 0.5) * Math.PI * 1.9;
+      const speed = 110 + Math.random() * 240;
+      const shape = i % 3;
+      pieces.push({
         x,
         y,
         vx: Math.cos(angle) * speed,
-        vy: Math.sin(angle) * speed - 40,
-        r: 1 + Math.random() * 1.6,
+        vy: Math.sin(angle) * speed,
+        rot: Math.random() * Math.PI * 2,
+        vrot: (Math.random() - 0.5) * 9,
+        w: shape === 1 ? 2.4 + Math.random() * 1.8 : 4 + Math.random() * 3.4,
+        h: shape === 1 ? 2.4 + Math.random() * 1.8 : 2.4 + Math.random() * 2.6,
+        shape,
+        colour: CONFETTI[i % CONFETTI.length],
       });
     }
-    burst = {x, y, born: now, sparks};
+    burst = {x, y, born: now, pieces};
   };
 
   const hitFlake = (px: number, py: number, radius: number) => {
