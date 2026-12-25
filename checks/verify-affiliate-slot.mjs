@@ -62,7 +62,9 @@ assert.match(panel, /aria-label="Sponsored"/, 'the panel must label itself spons
 assert.match(panel, /sponsor-stripe sponsor-stripe--wondershare/, 'the panel must render the shared sponsor stripe');
 assert.match(panel, /\/brand\/wondershare-mark-v1\.svg/, 'the stripe must show Wondershare\'s own mark');
 assert.match(panel, /sponsor-stripe-arrow/, 'the stripe must carry the arrow');
-assert.equal(/wondershare-coupon|AFFILIATE_COUPON_NOTE|paid\.disclosure|sponsor-stripe-line|sponsor-stripe-label/.test(panel), false, 'the stripe carries no coupon, expiry, copy line, label or commission sentence');
+assert.match(panel, /sponsor-stripe-copy/, 'the tagline and the coupon sit in one trailing block');
+assert.match(panel, /paid\.coupon/, 'the stripe shows the coupon beside the link, because the code only works with the tracked link');
+assert.equal(/wondershare-coupon|AFFILIATE_COUPON_NOTE|paid\.disclosure|sponsor-stripe-line|sponsor-stripe-label/.test(panel), false, 'the stripe carries no separate coupon chip, expiry line, label or commission sentence');
 assert.match(panel, /import '\.\/sponsor-panel\.css'/, 'the panel must ship its own stylesheet');
 assert.equal(/^'use client'/.test(panel), false, 'the panel must stay a server component');
 assert.equal(/awin1|awinaffid|awinmid|wondershare\.com\/store/.test(panel), false, 'the component must not hardcode the click URL');
