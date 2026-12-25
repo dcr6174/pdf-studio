@@ -2,24 +2,30 @@
 import {useEffect,useRef,useSyncExternalStore} from 'react';
 import {createPortal} from 'react-dom';
 import {usePathname} from 'next/navigation';
+import {SNOW_GREETING,startSnow,type SnowGreeting} from '@/lib/festive-snow';
 import './festive.css';
 
 /**
  * Festive season window. It is on from `start` and off from `end` (site time, IST),
- * so the snow and the hat switch themselves off without a deploy.
+ * so the layer switches itself off without a deploy.
  * Next year: change these two dates, nothing else.
  */
 export const FESTIVE_WINDOW={start:'2026-12-24',end:'2027-01-05'};
 
+/** Christmas up to and including 25 December; New Year from 26 December to the end of the window. */
+export type FestiveMode=SnowGreeting;
+export const CHRISTMAS_LAST_DAY='2026-12-25';
+
 const IST_OFFSET_MS=5.5*60*60*1000;
-const FLAKE_COUNT=40;
-const MIN_FRAME_MS=1000/30;
 const DAY_RECHECK_MS=10*60*1000;
 
 /** The calendar day in India, where the site is run, as yyyy-mm-dd. */
 export function festiveDay(now:Date=new Date()){return new Date(now.getTime()+IST_OFFSET_MS).toISOString().slice(0,10);}
 
 export function inFestiveWindow(now:Date=new Date()){const day=festiveDay(now);return day>=FESTIVE_WINDOW.start&&day<FESTIVE_WINDOW.end;}
+
+/** Which greeting the day calls for. */
+export function festiveMode(now:Date=new Date()):FestiveMode{return festiveDay(now)<=CHRISTMAS_LAST_DAY?'christmas':'newyear';}
 
 /** Homepage and guides only: never inside a tool workspace where a document is open. */
 export function isFestivePage(pathname:string){const path=(pathname||'/').replace(/\/+$/,'')||'/';return path==='/'||path==='/guides'||path.startsWith('/guides/');}
@@ -38,12 +44,15 @@ const subscribeSeason=(notify:()=>void)=>{
 const getSeasonClock=()=>seasonClock||(seasonClock=Date.now());
 const getServerSeasonClock=()=>0;
 
-/** True only in the browser, inside the window, on a page that should show it. */
-export function useFestiveSeason(){
+/** The mode for this page right now, or null when the layer should not show at all. */
+export function useFestiveMode():FestiveMode|null{
  const pathname=usePathname()||'/';
  const clock=useSyncExternalStore(subscribeSeason,getSeasonClock,getServerSeasonClock);
- return clock>0&&inFestiveWindow(new Date(clock))&&isFestivePage(pathname);
+ if(!(clock>0&&inFestiveWindow(new Date(clock))&&isFestivePage(pathname)))return null;
+ return festiveMode(new Date(clock));
 }
+
+export function useFestiveSeason(){return useFestiveMode()!==null;}
 
 const motionQuery='(prefers-reduced-motion: reduce)';
 const subscribeMotion=(notify:()=>void)=>{
@@ -68,89 +77,55 @@ export function FestiveHat({show}:{show:boolean}){
  </span>;
 }
 
-/** Falling snow. Nothing here takes a pointer, and reduced motion turns it off entirely. */
+/** Snow that settles into drifts, plus the New Year strip. Nothing here takes a pointer; reduced motion turns it off. */
 export function FestiveSnow(){
- const on=useFestiveSeason();
+ const mode=useFestiveMode();
  const reduced=useSyncExternalStore(subscribeMotion,getMotion,getServerMotion);
  const mounted=useSyncExternalStore(subscribeNever,clientTrue,serverFalse);
- if(!on||reduced||!mounted)return null;
- return createPortal(<SnowCanvas/>,document.body);
+ if(!mode||reduced||!mounted)return null;
+ return createPortal(<><SnowCanvas mode={mode}/><FestiveGreeting mode={mode}/></>,document.body);
 }
 
-type Flake={x:number;y:number;r:number;vy:number;sway:number;phase:number;alpha:number};
-
-function SnowCanvas(){
+function SnowCanvas({mode}:{mode:FestiveMode}){
  const ref=useRef<HTMLCanvasElement|null>(null);
  useEffect(()=>{
   const canvas=ref.current;
   if(!canvas)return;
-  const ctx=canvas.getContext('2d');
-  if(!ctx)return;
-  let width=0,height=0,raf=0,lastDraw=0,lastTime=0;
-  let flakes:Flake[]=[];
-
-  const make=(startOnScreen:boolean):Flake=>{
-   const r=Math.random()*1.8+0.8;
-   return {x:Math.random()*width,y:startOnScreen?Math.random()*height:-r*2,r,vy:14+r*16+Math.random()*10,sway:6+Math.random()*14,phase:Math.random()*Math.PI*2,alpha:0.55+Math.random()*0.4};
-  };
-  const isDark=()=>{const root=document.documentElement;return root.dataset.theme==='dark'||root.classList.contains('dark');};
-  const fillFor=(dark:boolean,alpha:number)=>dark?`rgba(255,255,255,${alpha})`:`rgba(112,124,158,${alpha*0.75})`;
-
-  const paint=()=>{
-   const dark=isDark();
-   ctx.clearRect(0,0,width,height);
-   for(const f of flakes){
-    ctx.beginPath();
-    ctx.arc(f.x+Math.sin(f.phase)*f.sway,f.y,f.r,0,Math.PI*2);
-    ctx.fillStyle=fillFor(dark,f.alpha);
-    ctx.fill();
-   }
-  };
-
-  const resize=()=>{
-   const dpr=Math.min(window.devicePixelRatio||1,2);
-   width=window.innerWidth;
-   height=window.innerHeight;
-   canvas.width=Math.round(width*dpr);
-   canvas.height=Math.round(height*dpr);
-   ctx.setTransform(dpr,0,0,dpr,0,0);
-   if(!flakes.length)flakes=Array.from({length:FLAKE_COUNT},()=>make(true));
-   else flakes.forEach(f=>{f.x=Math.min(f.x,width);f.y=Math.min(f.y,height);});
-   paint();
-  };
-
-  const tick=(now:number)=>{
-   raf=window.requestAnimationFrame(tick);
-   if(now-lastDraw<MIN_FRAME_MS)return;
-   const dt=Math.min(now-(lastTime||now),64);
-   lastDraw=now;
-   lastTime=now;
-   ctx.clearRect(0,0,width,height);
-   const dark=isDark();
-   for(const f of flakes){
-    f.y+=(f.vy*dt)/1000;
-    f.phase+=(dt/1000)*0.6;
-    if(f.y-f.r>height){Object.assign(f,make(false));continue;}
-    ctx.beginPath();
-    ctx.arc(f.x+Math.sin(f.phase)*f.sway,f.y,f.r,0,Math.PI*2);
-    ctx.fillStyle=fillFor(dark,f.alpha);
-    ctx.fill();
-   }
-  };
-
-  const start=()=>{if(raf)return;lastTime=0;lastDraw=0;raf=window.requestAnimationFrame(tick);};
-  const stop=()=>{if(raf)window.cancelAnimationFrame(raf);raf=0;};
-  const onVisibility=()=>{if(document.hidden)stop();else start();};
-
-  resize();
-  window.addEventListener('resize',resize);
-  document.addEventListener('visibilitychange',onVisibility);
-  if(!document.hidden)start();
-  return()=>{
-   stop();
-   window.removeEventListener('resize',resize);
-   document.removeEventListener('visibilitychange',onVisibility);
-  };
- },[]);
+  const snow=startSnow(canvas,mode);
+  return()=>snow.destroy();
+ },[mode]);
  return <canvas ref={ref} className="festive-snow" data-festive-snow aria-hidden="true"/>;
+}
+
+const STRIP_KEY='ps-newyear-strip-2027';
+let stripHidden=false;
+const subscribeStrip=(notify:()=>void)=>{
+ const on=()=>{stripHidden=true;notify();};
+ window.addEventListener('ps:strip-dismiss',on);
+ return()=>window.removeEventListener('ps:strip-dismiss',on);
+};
+const getStripHidden=()=>{
+ if(!stripHidden){try{if(window.sessionStorage.getItem(STRIP_KEY)==='1')stripHidden=true;}catch{}}
+ return stripHidden;
+};
+const getServerStripHidden=()=>true;
+
+/**
+ * One slim line for the New Year, in New Year mode only. Dismissible for the session,
+ * fixed to the viewport so it never pushes the page down, and lifted clear of the
+ * cookie bar and the snow.
+ */
+export function FestiveGreeting({mode}:{mode:FestiveMode}){
+ const hidden=useSyncExternalStore(subscribeStrip,getStripHidden,getServerStripHidden);
+ if(mode!=='newyear'||hidden)return null;
+ const dismiss=()=>{
+  try{window.sessionStorage.setItem(STRIP_KEY,'1');}catch{}
+  window.dispatchEvent(new Event('ps:strip-dismiss'));
+ };
+ return <div className="festive-strip" data-festive-strip>
+  <span>{SNOW_GREETING.newyear}</span>
+  <button type="button" className="festive-strip-close" aria-label="Dismiss the New Year greeting" onClick={dismiss}>
+   <svg viewBox="0 0 16 16" width="12" height="12" aria-hidden="true" focusable="false"><path d="M4 4l8 8M12 4l-8 8" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round"/></svg>
+  </button>
+ </div>;
 }
