@@ -26,6 +26,11 @@
 }
 .sponsor-stripe-tag + .sponsor-stripe-art {margin-left:2px}
 .sponsor-stripe--wondershare .sponsor-stripe-arrow {color:var(--sponsor-arrow-wondershare)}
+/* The SpeakFlew stripe keeps its line and its cut-out together at the trailing
+   edge, the arrow last, so the pair stops floating mid-row. */
+.sponsor-stripe-tail {margin-left:auto;display:flex;align-items:center;gap:2px;min-width:0}
+.sponsor-stripe-tail .sponsor-stripe-tag {margin-left:0}
+.sponsor-stripe-tail + .sponsor-stripe-arrow {margin-left:0}
 /* The Wondershare stripe carries two short lines at its trailing edge: the
    tagline, and the reader's coupon directly under it, both right-aligned and
    in one type size, so the row reads as one block and the arrow comes last. */
@@ -84,4 +89,11 @@
  .sponsor-stripe-copy {order:5;flex-basis:100%;margin-left:0;align-items:flex-start;text-align:left}
  .sponsor-stripe-copy .sponsor-stripe-tag {display:none}
  .sponsor-stripe-copy .sponsor-stripe-code {font-size:.72rem}
+}
+
+/* Phones: the cut-out goes to the right of the name row and the line drops
+   under the name, so the picture never crowds the name. */
+@media(max-width:760px){
+ .sponsor-stripe-tail {display:contents}
+ .sponsor-stripe-tail .sponsor-stripe-art {margin-left:auto}
 }

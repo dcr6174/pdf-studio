@@ -93,6 +93,7 @@ assert.match(sponsors, /<ToolSponsorPanel\/>\s*\n\s*\{affiliate && <a className=
 assert.match(sponsors, /sponsor-stripe sponsor-stripe--speakflew/, 'the SpeakFlew block must be the same stripe as the Wondershare one');
 assert.match(sponsors, /sponsor-stripe-tag/, 'the SpeakFlew stripe keeps its tagline');
 assert.match(sponsors, /sponsor-stripe-art/, 'the SpeakFlew stripe keeps its illustration');
+assert.match(sponsors, /sponsor-stripe-tail/, 'the SpeakFlew line and illustration share one trailing block');
 assert.match(panel, /sponsor-stripe-tag/, 'the Wondershare stripe carries its tagline');
 assert.equal(/sponsor-stripe-art/.test(panel), false, 'the Wondershare stripe carries no illustration');
 assert.match(panel, /wondershare-mark-v1\.svg/, 'the Wondershare stripe shows Wondershare\'s own mark');
