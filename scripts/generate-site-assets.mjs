@@ -671,6 +671,8 @@ const poGuideSource=await readFile(new URL('app/business/guides/[slug]/page.tsx'
 pages.push(...purchaseOrderGuides.map(guide=>({path:'/business/guides/'+guide.slug,content:JSON.stringify(guide)+poGuideSource})));
 pages.push(...businessDocuments.map(t=>({path:'/business/'+t.slug,content:JSON.stringify(t)+businessSource+businessWorkspace})));
 pages.push({path:'/utilities/premium-scientific-calculator',content:(await readFile(new URL('lib/scientific-calculator.ts',root),'utf8'))+(await readFile(new URL('components/scientific-calculator.tsx',root),'utf8'))+(await readFile(new URL('app/utilities/premium-scientific-calculator/page.tsx',root),'utf8'))});
+const sortSources=['app/tools/sort-scanned-documents/page.tsx','components/sort-scanned-documents-studio.tsx','components/sort-scanned-documents-studio.css','lib/sort-scanned-documents.ts','lib/sort-scanned-documents-pdf.ts'];
+pages.push({path:'/tools/sort-scanned-documents',content:(await Promise.all(sortSources.map(path=>readFile(new URL(path,root),'utf8')))).join('\n')});
 const deskewSources=['app/tools/deskew-pdf/page.tsx','components/deskew-studio.tsx','components/deskew-studio.css','lib/deskew.ts','lib/deskew-pdf.ts'];
 pages.push({path:'/tools/deskew-pdf',content:(await Promise.all(deskewSources.map(path=>readFile(new URL(path,root),'utf8')))).join('\n')});
 const inspectorRoute='/tools/pdf-inspector';
