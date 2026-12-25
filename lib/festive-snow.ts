@@ -18,7 +18,7 @@
 export type SnowGreeting = 'christmas' | 'newyear';
 
 export const SNOW_GREETING: Record<SnowGreeting, string> = {
-  christmas: 'Happy Christmas',
+  christmas: 'Merry Christmas',
   newyear: 'Happy New Year 2027',
 };
 
