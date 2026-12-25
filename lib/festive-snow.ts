@@ -83,6 +83,7 @@ export function startSnow(canvas: HTMLCanvasElement, greeting: SnowGreeting): Sn
   let lastBurstAt = 0;
   let scrolledAt = 0;
   let dead = false;
+  let started = false;
 
   const isDark = () => {
     const root = document.documentElement;
@@ -343,7 +344,7 @@ export function startSnow(canvas: HTMLCanvasElement, greeting: SnowGreeting): Sn
       f.x = Math.min(f.x, width);
       f.y = Math.min(f.y, height);
     }
-    draw(performance.now());
+    if (started) draw(performance.now());
   };
 
   const start = () => {
@@ -356,7 +357,10 @@ export function startSnow(canvas: HTMLCanvasElement, greeting: SnowGreeting): Sn
     if (raf) window.cancelAnimationFrame(raf);
     raf = 0;
   };
-  const onVisibility = () => (document.hidden ? stop() : start());
+  const onVisibility = () => {
+    if (document.hidden) stop();
+    else if (started) start();
+  };
 
   const burstAt = (x: number, y: number, now: number) => {
     const sparks: Spark[] = [];
@@ -412,14 +416,23 @@ export function startSnow(canvas: HTMLCanvasElement, greeting: SnowGreeting): Sn
     scrolledAt = performance.now();
   };
 
+  // Nothing is drawn until the page has finished loading: the first paint of the
+  // layer must not compete with the page's largest contentful paint.
+  const begin = () => {
+    if (started || dead) return;
+    started = true;
+    draw(performance.now());
+    if (!document.hidden) start();
+  };
   resize();
+  if (document.readyState === 'complete') window.setTimeout(begin, 400);
+  else window.addEventListener('load', () => window.setTimeout(begin, 400), {once: true});
   window.addEventListener('resize', resize);
   window.addEventListener('scroll', onScroll, {passive: true});
   window.addEventListener('wheel', onScroll, {passive: true});
   window.addEventListener('touchmove', onScroll, {passive: true});
   window.addEventListener('click', onClick);
   document.addEventListener('visibilitychange', onVisibility);
-  if (!document.hidden) start();
 
   return {
     destroy() {
