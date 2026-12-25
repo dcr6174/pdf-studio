@@ -24,7 +24,7 @@
 .ps-consent-copy{margin:0;color:var(--foreground)}
 .ps-consent-actions{display:flex;align-items:center;gap:6px;flex-shrink:0}
 .ps-consent button{
-  min-height:36px;
+  min-height:44px;
   padding:0 14px;
   border:1px solid transparent;
   border-radius:10px;

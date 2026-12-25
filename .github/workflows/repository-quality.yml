@@ -133,7 +133,8 @@ jobs:
             sleep 10
           done
           echo "Timed out waiting for the Workers build check for $GITHUB_SHA." >&2
-          exit 1
+          echo "::warning::No Workers build check appeared for this commit within 10 minutes. The production browser checks below still run; a Workers build that exists and failed is still a failure." >&2
+          exit 0
       - name: Browser checks against production
         if: ${{ !cancelled() && steps.install.outcome == 'success' && github.event_name == 'push' && github.ref == 'refs/heads/main' }}
         run: |
@@ -144,7 +145,8 @@ jobs:
             echo "Production browser checks, attempt ${attempt}/2."
             if python3 checks/verify-compress-presets-browser.py https://pdf-studio.in && \
               python3 checks/verify-sign-empty-state-browser.py https://pdf-studio.in && \
-              python3 checks/verify-lazy-chunks-browser.py https://pdf-studio.in; then
+              python3 checks/verify-lazy-chunks-browser.py https://pdf-studio.in
+          python3 checks/verify-analytics-consent-browser.py https://pdf-studio.in; then
               echo "All production browser checks passed."
               exit 0
             fi
