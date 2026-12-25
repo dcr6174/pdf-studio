@@ -32,9 +32,13 @@ export function ResultCard({output,open,toolId,resultTitle,before,compress,onDow
  const saved=output.blob.size>0?Math.min(99.9,Math.round(reduction*10)/10):100,savingsLabel=reduction>0&&saved===0?'<0.1%':`${saved}%`;
  const originalPreferred=(larger||output.keptOriginal)&&!!onOriginal;
  const next=[['compress','Compress PDF'],['sign','Sign PDF'],['watermark','Add watermark'],['edit','Edit PDF']].filter(([id])=>id!==toolId).slice(0,3);
+ const heading=output.keptOriginal?(output.target?'Already below target':'Original PDF retained'):resultTitle??(compress?(reduction>0?'Your PDF has been compressed!':'Compression complete'):`Your ${label} is ready`);
  return <section className="merge-result-page export-result-page" aria-labelledby="export-result-heading">
   <ExportStamp/>
-  <h1 id="export-result-heading">{output.keptOriginal?(output.target?'Already below target':'Original PDF retained'):resultTitle??(compress?(reduction>0?'Your PDF has been compressed!':'Compression complete'):`Your ${label} is ready`)}</h1>
+  <h1 id="export-result-heading">{heading}</h1>
+  {/* A screen reader gets no signal when the workspace swaps to the result, because the heading
+      appears without a live region and focus lands on a button. This says it once, in words. */}
+  <p className="sr-only" role="status" aria-live="polite">{heading}. {output.name}, {formatBytes(output.blob.size)}. Download is ready.</p>
   <div className="ps-output" role="status">{toolId&&<StudioGlyph id={toolId} size={42}/>}<p className="merge-result-file"><strong>{output.name}</strong><span>{label} · {formatBytes(output.blob.size)}</span></p></div>
   
   {output.target&&<p className="export-size-summary" role="status">{output.target.met?'Target met':'Target not met'} · Result {(output.blob.size/1000).toFixed(1)} KB / target {output.target.requestedKB} KB</p>}
