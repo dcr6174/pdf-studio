@@ -326,7 +326,7 @@ const curatedTools = [
     "title": "Sign PDF documents",
     "heading": "Add a drawn, typed or uploaded signature",
     "intro": "Draw your signature, type your name or upload a signature image, then place it on the PDF.",
-    "detail": "Adjust placement and size before exporting. This adds a visual signature; it is not certificate-based digital signing."
+    "detail": "Adjust placement and size before exporting. This adds a visual signature; it is not certificate-based digital signing. It is drawn in the signature style you choose, and a thicker style reads better over dense text."
   },
   {
     "slug": "images-to-pdf",
