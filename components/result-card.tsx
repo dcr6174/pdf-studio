@@ -38,7 +38,7 @@ export function ResultCard({output,open,toolId,resultTitle,before,compress,onDow
   <h1 id="export-result-heading">{heading}</h1>
   {/* A screen reader gets no signal when the workspace swaps to the result, because the heading
       appears without a live region and focus lands on a button. This says it once, in words. */}
-  <p className="sr-only" role="status" aria-live="polite">{heading}. {output.name}, {formatBytes(output.blob.size)}. Download is ready.</p>
+  <p className="sr-only" role="status" aria-live="polite">{heading}{/[.!?]$/.test(heading) ? '' : '.'} {output.name}, {formatBytes(output.blob.size)}. Download is ready.</p>
   <div className="ps-output" role="status">{toolId&&<StudioGlyph id={toolId} size={42}/>}<p className="merge-result-file"><strong>{output.name}</strong><span>{label} · {formatBytes(output.blob.size)}</span></p></div>
   
   {output.target&&<p className="export-size-summary" role="status">{output.target.met?'Target met':'Target not met'} · Result {(output.blob.size/1000).toFixed(1)} KB / target {output.target.requestedKB} KB</p>}
