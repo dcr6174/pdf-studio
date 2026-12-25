@@ -26,9 +26,10 @@ export type SnowHandle = {destroy: () => void};
 
 /** Columns across the viewport: the drift keeps the same look at every width. */
 const CELLS = 52;
-const CAP_RATIO = 0.11;
-const CAP_MIN = 60;
-const CAP_MAX = 96;
+/** Peak of the bank, in px, from the viewport width: 36 at 390, 48 at 1280. */
+const CAP_RATIO = 0.0375;
+const CAP_MIN = 36;
+const CAP_MAX = 48;
 /** Height, in px, that one landing adds to its column (and a little to its neighbours). */
 const DEPOSIT = 30;
 const FLAKE_AREA = 14000;
@@ -82,6 +83,7 @@ export function startSnow(canvas: HTMLCanvasElement, greeting: SnowGreeting): Sn
   let lastBurstAt = 0;
   let scrolledAt = 0;
   let dead = false;
+  let started = false;
 
   const isDark = () => {
     const root = document.documentElement;
@@ -322,7 +324,7 @@ export function startSnow(canvas: HTMLCanvasElement, greeting: SnowGreeting): Sn
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
     cell = Math.max(6, Math.min(26, width / CELLS));
     cols = Math.max(1, Math.round(width / cell));
-    capBase = Math.min(CAP_MAX, Math.max(CAP_MIN, height * CAP_RATIO));
+    capBase = Math.min(CAP_MAX, Math.max(CAP_MIN, width * CAP_RATIO));
     buildCaps();
     const next = new Float32Array(cols);
     // The page opens with a light covering already down, so the first visitor sees
@@ -342,7 +344,7 @@ export function startSnow(canvas: HTMLCanvasElement, greeting: SnowGreeting): Sn
       f.x = Math.min(f.x, width);
       f.y = Math.min(f.y, height);
     }
-    draw(performance.now());
+    if (started) draw(performance.now());
   };
 
   const start = () => {
@@ -355,7 +357,10 @@ export function startSnow(canvas: HTMLCanvasElement, greeting: SnowGreeting): Sn
     if (raf) window.cancelAnimationFrame(raf);
     raf = 0;
   };
-  const onVisibility = () => (document.hidden ? stop() : start());
+  const onVisibility = () => {
+    if (document.hidden) stop();
+    else if (started) start();
+  };
 
   const burstAt = (x: number, y: number, now: number) => {
     const sparks: Spark[] = [];
@@ -411,14 +416,23 @@ export function startSnow(canvas: HTMLCanvasElement, greeting: SnowGreeting): Sn
     scrolledAt = performance.now();
   };
 
+  // Nothing is drawn until the page has finished loading: the first paint of the
+  // layer must not compete with the page's largest contentful paint.
+  const begin = () => {
+    if (started || dead) return;
+    started = true;
+    draw(performance.now());
+    if (!document.hidden) start();
+  };
   resize();
+  if (document.readyState === 'complete') window.setTimeout(begin, 400);
+  else window.addEventListener('load', () => window.setTimeout(begin, 400), {once: true});
   window.addEventListener('resize', resize);
   window.addEventListener('scroll', onScroll, {passive: true});
   window.addEventListener('wheel', onScroll, {passive: true});
   window.addEventListener('touchmove', onScroll, {passive: true});
   window.addEventListener('click', onClick);
   document.addEventListener('visibilitychange', onVisibility);
-  if (!document.hidden) start();
 
   return {
     destroy() {
