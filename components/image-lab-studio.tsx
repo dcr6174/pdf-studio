@@ -93,6 +93,15 @@ const actionNames: Partial<Record<ImageToolSlug, string>> = {
   "image-pad-canvas": "Pad image",
   "image-split-grid": "Create PNG tiles",
 };
+/** The export format that matches what came in, when the browser tells us. */
+function matchFormat(file: File): ImageSettings["format"] | undefined {
+  const type = (file.type || "").toLowerCase();
+  if (type === "image/jpeg" || /\.jpe?g$/i.test(file.name)) return "jpeg";
+  if (type === "image/webp" || /\.webp$/i.test(file.name)) return "webp";
+  if (type === "image/png" || /\.png$/i.test(file.name)) return "png";
+  return undefined;
+}
+
 export function ImageLabStudio({ mode, chrome = true }: { mode: ImageToolSlug; chrome?: boolean }) {
   const slug = mode,
     tool = imageTools.find((t) => t.slug === slug)!;
@@ -246,6 +255,12 @@ export function ImageLabStudio({ mode, chrome = true }: { mode: ImageToolSlug; c
       setPreviewIndex(0);
       setResultIndex(0);
       setColor(null);
+      /* Keep the file's own format unless this tool exists to change it: a JPEG re-encoded as PNG
+         is often several times larger, and nothing on the page warns about the growth. */
+      if (!["image-compressor", "png-to-jpg", "image-to-webp"].includes(slug)) {
+        const same = matchFormat(list[0]);
+        if (same) setSettings((previous) => ({ ...previous, format: same }));
+      }
     } else {
       setFiles((f) => [...f, ...next]);
       setNotice(
