@@ -40,6 +40,7 @@ Apply these rules before changing a tool, its guide, translated copy, routing or
 
 ### Regression cases to keep
 
+- **Analytics consent** — GTM, GA and Clarity load only after Accept, and never after Decline. `checks/verify-analytics-consent-browser.py` fails if a tracker fires before the choice, if the prompt lacks Decline, or if it returns after a decline. Why: the privacy copy promises this and a broken gate is invisible in the UI.
 - **Compress** — use [shared presets](lib/compression-presets.ts). Check every level and the default. A known compressible fixture must shrink when English shrinks it. Preserve a legitimate unchanged result when compression would increase size.
 - **Merge** — give Add files and Merge distinct, visible labels. Load two PDFs, merge and verify the pages in the requested order.
 - **OCR** — check selectable text, scans, mixed pages and blank pages against English. An already searchable PDF must return the original download with an accurate message. Verify searchability after recognition.
