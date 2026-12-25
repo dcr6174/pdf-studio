@@ -26,11 +26,11 @@ export type SnowHandle = {destroy: () => void};
 
 /** Columns across the viewport: the drift keeps the same look at every width. */
 const CELLS = 52;
-const CAP_RATIO = 0.05;
-const CAP_MIN = 26;
-const CAP_MAX = 44;
+const CAP_RATIO = 0.11;
+const CAP_MIN = 60;
+const CAP_MAX = 96;
 /** Height, in px, that one landing adds to its column (and a little to its neighbours). */
-const DEPOSIT = 12;
+const DEPOSIT = 30;
 const FLAKE_AREA = 14000;
 const FLAKE_MIN = 36;
 const FLAKE_MAX = 76;
@@ -125,14 +125,14 @@ export function startSnow(canvas: HTMLCanvasElement, greeting: SnowGreeting): Sn
   /** A flake has landed: raise its column and its neighbours, unless they are full. */
   const deposit = (x: number) => {
     const i = indexAt(x);
-    const weights = [0.2, 0.6, 0.2];
+    const weights = [0.12, 0.18, 0.4, 0.18, 0.12];
     let placed = false;
-    for (let k = -1; k <= 1; k++) {
+    for (let k = -2; k <= 2; k++) {
       const j = i + k;
       if (j < 0 || j >= cols) continue;
       const room = caps[j] - drift[j];
       if (room <= 0) continue;
-      drift[j] += Math.min(room, DEPOSIT * weights[k + 1]);
+      drift[j] += Math.min(room, DEPOSIT * weights[k + 2]);
       placed = true;
     }
     if (placed) return;
@@ -188,10 +188,15 @@ export function startSnow(canvas: HTMLCanvasElement, greeting: SnowGreeting): Sn
       grad.addColorStop(0.55, 'rgba(244,246,255,0.94)');
       grad.addColorStop(1, 'rgba(206,214,240,0.92)');
     } else {
-      grad.addColorStop(0, 'rgba(255,255,255,0.98)');
-      grad.addColorStop(0.55, 'rgba(249,251,255,0.96)');
-      grad.addColorStop(1, 'rgba(219,228,244,0.94)');
+      grad.addColorStop(0, 'rgba(255,255,255,1)');
+      grad.addColorStop(0.55, 'rgba(253,254,255,1)');
+      grad.addColorStop(1, 'rgba(238,243,252,1)');
     }
+    // A soft shadow just above the snow line, so the bank reads as a shape on the
+    // page instead of a wash of the same colour. No stroke, no hard edge.
+    contour(-4);
+    ctx.fillStyle = dark ? 'rgba(0,0,0,0.22)' : 'rgba(108,120,158,0.2)';
+    ctx.fill();
     contour(4);
     ctx.fillStyle = grad;
     ctx.fill();
@@ -314,6 +319,9 @@ export function startSnow(canvas: HTMLCanvasElement, greeting: SnowGreeting): Sn
     capBase = Math.min(CAP_MAX, Math.max(CAP_MIN, height * CAP_RATIO));
     buildCaps();
     const next = new Float32Array(cols);
+    // The page opens with a light covering already down, so the first visitor sees
+    // snow rather than an empty strip; it keeps building from there to the cap.
+    for (let i = 0; i < cols && !oldCols; i++) next[i] = caps[i] * 0.62;
     for (let i = 0; i < cols; i++) {
       if (!oldCols) continue;
       const j = Math.min(oldCols - 1, Math.round((i * (oldCols - 1)) / Math.max(1, cols - 1)));
