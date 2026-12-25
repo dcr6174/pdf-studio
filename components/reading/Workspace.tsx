@@ -1946,7 +1946,7 @@ export function Workspace({
             <small>
               {book.sample !== undefined ? 'Sample' : book.format} ·{' '}
               {words
-                ? timeLeft + ' min left'
+                ? timeLeft + ' min left to read'
                 : saved
                   ? 'On bookshelf'
                   : s.remember
