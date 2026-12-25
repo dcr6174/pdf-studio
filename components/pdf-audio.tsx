@@ -2,7 +2,7 @@
 
 import {useEffect,useRef,useState} from 'react';
 import {ArrowLeft,FileUp,Pause,Play,ShieldCheck,Square,Volume2} from 'lucide-react';
-import {buildQueue,parsePages,type SpokenPage} from '@/lib/pdf-audio';
+import {buildQueue,parsePages,preferredVoice,type SpokenPage} from '@/lib/pdf-audio';
 import Link from './browser-link';
 import './pdf-audio.css';
 
@@ -25,7 +25,7 @@ export function PdfAudio(){
 
   useEffect(()=>{
     if(!supported)return;
-    const load=()=>{const list=window.speechSynthesis.getVoices();if(list.length){setVoices(list);setVoice(current=>current||list[0].name);}};
+    const load=()=>{const list=window.speechSynthesis.getVoices();if(list.length){setVoices(list);setVoice(current=>current||(preferredVoice(list,document.documentElement.lang||'')?.name??list[0].name));}};
     load();
     window.speechSynthesis.addEventListener('voiceschanged',load);
     return()=>{
