@@ -2,12 +2,46 @@
    capture and no effect on layout. Rendered only inside the season window. */
 .festive-snow{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:30;user-select:none;-webkit-user-select:none}
 
-/* The wordmark is pinned to position:static by studio-surfaces.css, so the hat needs the same weight
-   to anchor to the logo tile instead of floating in the header's corner. */
+/* The hat is sized and placed against the logo tile itself: the span around the mark
+   and lockup images, so it sits on the tile's top edge at every header width. Its
+   width is the tile's, its brim overlaps the tile's top by about 2px, and the cone
+   stays inside the header. */
 html body header.studio-header.studio-shared .studio-wordmark.has-festive-hat{position:relative}
-.festive-hat{position:absolute;top:-8px;left:-4px;width:34px;height:26px;pointer-events:none;filter:drop-shadow(0 1px 1px #0000002e)}
+.brand-tile{position:relative;display:inline-flex;align-items:center;line-height:0}
+.festive-hat{position:absolute;left:0.9%;top:max(1px,calc(5.5px - 40%));width:19%;height:auto;aspect-ratio:64/44;pointer-events:none;filter:drop-shadow(0 1px 1px #0000002e)}
 .festive-hat svg{display:block;width:100%;height:100%}
 
-@media(max-width:767px){
- .festive-hat{width:28px;height:22px;top:-5px;left:-3px}
+/* Below 431px the header shows the P mark alone, so the hat covers the whole tile. */
+@media(max-width:430px){
+ .festive-hat{left:12%;top:max(1px,calc(5.5px - 33%));width:76%}
+}
+
+/* New Year greeting: one slim line, fixed to the viewport so it never moves the page,
+   lifted clear of the cookie bar and of the snow. Dismissible for the session. */
+.festive-strip{
+ position:fixed;
+ left:14px;
+ bottom:calc(96px + env(safe-area-inset-bottom) + var(--ps-consent-space,0px) + var(--ps-consent-lift,0px));
+ z-index:35;
+ display:flex;
+ align-items:center;
+ gap:6px;
+ padding:7px 8px 7px 14px;
+ border:1px solid color-mix(in srgb,var(--primary) 18%,var(--border));
+ border-radius:999px;
+ background:var(--blue-soft);
+ color:var(--foreground);
+ font-size:.8125rem;
+ font-weight:600;
+ letter-spacing:-.01em;
+ box-shadow:0 4px 16px #1b16340f;
+}
+.festive-strip-close{display:grid;place-items:center;width:22px;height:22px;border-radius:50%;border:0;background:transparent;color:var(--muted);cursor:pointer}
+.festive-strip-close:hover{background:color-mix(in srgb,var(--primary) 10%,transparent);color:var(--foreground)}
+.festive-strip-close:focus-visible{outline:2px solid var(--primary);outline-offset:1px}
+@media(max-width:600px){
+ .festive-strip{left:12px;font-size:.78125rem;padding:6px 7px 6px 12px}
+}
+@media(prefers-reduced-motion:reduce){
+ .festive-strip{transition:none}
 }
