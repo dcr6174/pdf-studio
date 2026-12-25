@@ -124,7 +124,7 @@ export function HomeExplorer({onNavigate}: {onNavigate: (id: string) => void}) {
       <section ref={hero} className="desk-hero" aria-labelledby="desk-title">
         <div className="desk-hero-inner">
           <div className="desk-hero-left">
-            <ul className="desk-proof" aria-label="Community and tools">
+            <ul className="desk-proof" aria-label="Tool count and price">
               <li><Layers3 size={16} aria-hidden="true"/><span><b>{countLabel(homeTools.length)}</b> tools</span></li>
               <li><BadgeCheck size={16} aria-hidden="true"/><span><b>100%</b> Free</span></li>
             </ul>
