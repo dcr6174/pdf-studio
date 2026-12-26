@@ -140,7 +140,6 @@ export function HomeExplorer({onNavigate}: {onNavigate: (id: string) => void}) {
                 <span>Files stay on your device</span><span>Private</span>
               </Link></li>
             </ul>
-            <p className="desk-assurance-note">A pasted link is the one exception: when its host blocks browser access, this site fetches the file once and streams it to the page. Nothing is stored.</p>
           </div>
           <div className="desk-art" aria-hidden="true">
             <Image src="/brand/file-folder-v1.webp" srcSet="/brand/file-folder-v1-280.webp 280w, /brand/file-folder-v1-440.webp 440w, /brand/file-folder-v1-560.webp 560w, /brand/file-folder-v1-900.webp 900w, /brand/file-folder-v1.webp 1120w" sizes="(max-width:680px) 40vw, (max-width:1070px) 46vw, 455px" alt="" aria-hidden="true" fetchPriority="high" width={1120} height={747} draggable={false}/>
