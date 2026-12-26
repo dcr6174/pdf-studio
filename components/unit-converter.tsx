@@ -1,84 +1,100 @@
 'use client';
+import './everyday-tools.css';
 
-import {useState} from 'react';
-import {ArrowLeft,ArrowRightLeft,Copy,ShieldCheck} from 'lucide-react';
-import {CATEGORIES,convert,formatAmount,parseAmount} from '@/lib/unit-converter';
+import {BatchConverter} from './batch-converter';
+import {useRef,useState} from 'react';
+import {ArrowLeft,ArrowLeftRight,Check,Clipboard,Download,FlaskConical,RotateCcw} from 'lucide-react';
 import Link from './browser-link';
-import './unit-converter.css';
+import {StudioGlyph} from './studio-glyph';
+import {getEverydayTool,type Utility} from '@/lib/everyday-tools';
+import {downloadLocal} from '@/lib/download-local';
 
-export function UnitConverter(){
-  const [categoryId,setCategoryId]=useState(CATEGORIES[0].id);
-  const category=CATEGORIES.find((entry)=>entry.id===categoryId)??CATEGORIES[0];
-  const [amount,setAmount]=useState('1');
-  const [fromId,setFromId]=useState(category.defaultFrom);
-  const [toId,setToId]=useState(category.defaultTo);
-  const [copied,setCopied]=useState(false);
-  const [error,setError]=useState('');
-
-  const from=category.units.find((unit)=>unit.id===fromId)??category.units[0];
-  const to=category.units.find((unit)=>unit.id===toId)??category.units[1]??category.units[0];
-  let result='';
+function calculate(tool:Utility,input:string){
+  if(!input.trim())return {answer:'',error:''};
   try{
-    result=formatAmount(convert(parseAmount(amount),from,to));
-  }catch{
-    result='';
+    if(!/^[+-]?(?:\d+(?:\.\d*)?|\.\d+)(?:e[+-]?\d+)?$/i.test(input.trim()))
+      throw Error('Enter one number. Use a dot for decimals.');
+    const answer=tool.run(input.trim());
+    if(typeof answer!=='string')throw Error('This conversion is unavailable.');
+    return {answer,error:''};
+  }catch(e){
+    return {answer:'',error:e instanceof Error?e.message:'Check the value.'};
   }
-  const problem=(()=>{try{parseAmount(amount);return '';}catch(e){return e instanceof Error?e.message:'That is not a number.';}})();
+}
 
-  function pickCategory(id: string){
-    const next=CATEGORIES.find((entry)=>entry.id===id)??CATEGORIES[0];
-    setCategoryId(next.id);
-    setFromId(next.defaultFrom);
-    setToId(next.defaultTo);
-    setError('');setCopied(false);
-  }
-
+export function UnitConverter({slug}:{slug:string}){
+  const [batch,setBatch]=useState(false),[list,setList]=useState('');
+  const [reverse,setReverse]=useState(false);
+  const [source,setSource]=useState('');
+  const [notice,setNotice]=useState('');
+  const [prior,setPrior]=useState<string|null>(null);
+  const input=useRef<HTMLInputElement>(null),output=useRef<HTMLInputElement>(null);
+  const original=getEverydayTool(slug)!;
+  const other=getEverydayTool(slug.split('-to-').reverse().join('-to-'))!;
+  const [from,to]=reverse?[other,original]:[original,other];
+  const calculated=calculate(from,source);
+  const answer=prior??calculated.answer;
+  const error=prior===null?calculated.error:'';
+  const change=(value:string)=>{setSource(value);setPrior(null);setNotice('');};
   function swap(){
-    setFromId(to.id);setToId(from.id);setCopied(false);
+    // Preserve the exact input on a round trip, even if display precision is limited.
+    setSource(prior??(answer||source));
+    setPrior(prior===null&&answer?source.trim():null);
+    setReverse(!reverse);
+    setNotice('');
+    input.current?.focus();
   }
-
   async function copy(){
-    if(!result)return;
-    try{await navigator.clipboard.writeText(result);setCopied(true);}catch{setError('This browser refused the clipboard. Select the number and copy it by hand.');}
+    try { await navigator.clipboard.writeText(answer);setNotice('Result copied.'); }
+    catch { output.current?.select();setNotice('Result selected. Use your device to copy it.'); }
   }
-
-  return <main className="uc-main">
-    <nav><Link href="/tools"><ArrowLeft size={16}/> PDF tools</Link></nav>
-    <section className="uc-card">
-      <fieldset className="uc-modes"><legend>What are you converting?</legend>
-        {CATEGORIES.map((entry)=><button key={entry.id} type="button" aria-pressed={categoryId===entry.id} onClick={()=>pickCategory(entry.id)}>{entry.name}</button>)}
-      </fieldset>
-      <div className="uc-grid">
-        <label className="uc-field"><span>Amount</span>
-          <input value={amount} onChange={(e)=>{setAmount(e.target.value);setCopied(false);setError('');}} inputMode="decimal" aria-label="Amount"/>
-        </label>
-        <label className="uc-field"><span>From</span>
-          <select value={from.id} onChange={(e)=>{setFromId(e.target.value);setCopied(false);}} aria-label="Convert from">
-            {category.units.map((unit)=><option key={unit.id} value={unit.id}>{unit.name}</option>)}
-          </select>
-        </label>
-        <button type="button" className="uc-swap" onClick={swap} aria-label="Swap the two units"><ArrowRightLeft size={18}/></button>
-        <label className="uc-field"><span>To</span>
-          <select value={to.id} onChange={(e)=>{setToId(e.target.value);setCopied(false);}} aria-label="Convert to">
-            {category.units.map((unit)=><option key={unit.id} value={unit.id}>{unit.name}</option>)}
-          </select>
-        </label>
-      </div>
-      {problem?<p className="uc-error" role="alert">{problem}</p>
-        :<p className="uc-result" aria-live="polite"><strong>{result}</strong> <span>{to.name.toLowerCase()}</span>
-          <button type="button" onClick={()=>void copy()} aria-label="Copy the result"><Copy size={15}/>{copied?'Copied':'Copy'}</button>
-        </p>}
-      {error&&<p className="uc-error" role="alert">{error}</p>}
-    </section>
-    <aside className="uc-note">
-      <h2>What to expect</h2>
-      <ul>
-        <li>Definitions are the exact ones: an inch is 2.54 centimetres, a mile 1609.344 metres, a pound 0.45359237 kilograms.</li>
-        <li>Temperature converts properly rather than by a factor, so 0 Celsius is 32 Fahrenheit and 273.15 Kelvin.</li>
-        <li>Data uses the 1024 reading of a kilobyte, which is what a file manager shows. Bits are offered separately.</li>
-        <li>Everything is calculated in this tab. Nothing is sent anywhere.</li>
-      </ul>
-    </aside>
-    <footer><p><ShieldCheck size={19}/> Converted on this device. Nothing is uploaded.</p></footer>
-  </main>;
+  async function download(){
+    try{
+      setNotice(await downloadLocal(new Blob([answer],{type:'text/plain;charset=utf-8'}),'pdf-studio-'+from.slug+'.txt'));
+    }catch{setNotice('Download failed. Try again or copy your result.');}
+  }
+  return <section className="unit-workspace" aria-labelledby="unit-heading">
+    <Link className="everyday-back" href="/utilities"><ArrowLeft size={17}/> All utilities</Link>
+    <header className="unit-heading">
+      <StudioGlyph id={slug} size={46}/>
+      <div><p>{original.category}</p><h1 id="unit-heading">{from.title}</h1></div>
+    </header>
+    <div className="unit-modes" role="group" aria-label="Conversion mode">
+      <button type="button" aria-pressed={!batch} onClick={()=>setBatch(false)}>Single value</button>
+      <button type="button" aria-pressed={batch} onClick={()=>setBatch(true)}>Convert a list</button>
+      {batch&&<button type="button" onClick={swap} aria-label="Swap units"><ArrowLeftRight size={17}/></button>}
+    </div>
+    {batch?<BatchConverter key={from.slug} from={from} to={to} convert={calculate} value={list} onChange={setList}/>:<>
+    <div className="unit-pair">
+      <section className="unit-pane">
+        <label htmlFor="unit-source">{from.label}</label>
+        <input id="unit-source" ref={input} inputMode="decimal" maxLength={48} autoComplete="off"
+          placeholder={from.sample} value={source} aria-invalid={!!error}
+          aria-describedby="unit-help" onChange={e=>change(e.target.value)}/>
+        <p id="unit-help" role="status">{error||'Updates as you type.'}</p>
+        <div className="unit-actions">
+          <button className="unit-sample" type="button" onClick={()=>change(from.sample)}><FlaskConical size={16}/>Try sample</button>
+          <button type="button" disabled={!source} onClick={()=>{change('');input.current?.focus();}}><RotateCcw size={16}/>Clear</button>
+        </div>
+      </section>
+      <button className="unit-swap" type="button" onClick={swap} title="Swap units" aria-label="Swap units">
+        <ArrowLeftRight size={21}/>
+      </button>
+      <section className="unit-pane unit-result" data-ready={!!answer}>
+        <label htmlFor="everyday-output">{to.label}</label>
+        <input className="unit-answer" ref={output} id="everyday-output" readOnly value={answer} placeholder="—"/>
+        <p role="status">{notice||(answer?source+' '+from.label+' = '+answer+' '+to.label:'Your result will appear here.')}</p>
+        <div className="unit-actions">
+          <button type="button" disabled={!answer} onClick={copy}>{notice==='Result copied.'?<Check size={16}/>:<Clipboard size={16}/>}Copy result</button>
+          <button type="button" disabled={!answer} onClick={download}><Download size={16}/>Download text</button>
+        </div>
+      </section>
+    </div>
+    <div className="unit-reference" role="group" aria-label="Quick conversions">
+     {['1','5','10','50','100'].map(n=>{const v=calculate(from,n);return v.answer?<button type="button" key={n} onClick={()=>change(n)}>
+       <span>{n} {from.label}</span><strong>{v.answer} {to.label}</strong>
+     </button>:null;})}
+    </div>
+    </>}
+  </section>;
 }
