@@ -59,3 +59,35 @@ export function turn(source: HTMLCanvasElement, clockwise: boolean) {
   ctx.drawImage(source, 0, 0);
   return canvas;
 }
+
+/** The widest vertical band in the middle of the page that no recognised word
+ * crosses, as a fraction of the text width. A two-column page has one; a single
+ * column of prose does not, because every line runs across the middle. Returns 0
+ * when there is no such band, which leaves the engine's own order alone. */
+export function gutterFromWords(words: {x0: number; x1: number}[], width: number): number {
+  if (!Number.isFinite(width) || width <= 0 || words.length < 6) return 0;
+  const spans: [number, number][] = [];
+  for (const word of words) {
+    const a = Math.max(0, Math.min(1, word.x0 / width));
+    const b = Math.max(0, Math.min(1, word.x1 / width));
+    if (b > a) spans.push([a, b]);
+  }
+  if (spans.length < 6) return 0;
+  spans.sort((one, two) => one[0] - two[0]);
+  const merged: [number, number][] = [];
+  for (const span of spans) {
+    const last = merged[merged.length - 1];
+    if (last && span[0] <= last[1]) last[1] = Math.max(last[1], span[1]);
+    else merged.push([span[0], span[1]]);
+  }
+  let best = 0;
+  for (let index = 1; index < merged.length; index += 1) {
+    const start = merged[index - 1][1];
+    const end = merged[index][0];
+    const middle = (start + end) / 2;
+    if (end - start < 0.025) continue;
+    if (middle < 0.28 || middle > 0.72) continue;
+    if (end - start > best) best = middle;
+  }
+  return best;
+}
