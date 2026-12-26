@@ -30,8 +30,8 @@ export function ScreenshotBeautifier(){
   const [ready,setReady]=useState(false);
   const picker=useRef<HTMLInputElement>(null);
   const canvas=useRef<HTMLCanvasElement>(null);
-  const picture=useRef<HTMLImageElement>();
-  const frame=useRef<ReturnType<typeof planFrame>>();
+  const picture=useRef<HTMLImageElement|undefined>(undefined);
+  const frame=useRef<ReturnType<typeof planFrame>|undefined>(undefined);
 
   useEffect(()=>{
     if(!file)return;
