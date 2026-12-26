@@ -1,0 +1,23 @@
+.ts-main{max-width:1000px;margin:auto;padding:6px clamp(14px,3vw,40px) 44px;line-height:1.5;color:var(--foreground);display:grid;gap:18px}
+.ts-main nav{display:flex;align-items:center;gap:10px}
+.ts-main nav a{display:inline-flex;align-items:center;gap:8px;font-size:14px;font-weight:650;min-height:42px}
+.ts-card,.ts-note{background:var(--card);border:1px solid var(--border);border-radius:22px;box-shadow:var(--shadow);min-width:0}
+.ts-card{padding:18px;display:grid;gap:14px}
+.ts-field{display:grid;gap:6px;font-size:13px;font-weight:700}
+.ts-field input{font:inherit;font-size:16px;font-weight:400;min-height:48px;border-radius:12px;border:1px solid var(--border);background:var(--soft);color:inherit;padding:10px 12px;width:100%}
+.ts-actions{display:flex;gap:10px;flex-wrap:wrap}
+.ts-main button{font:inherit;font-weight:650;font-size:14px;min-height:44px;border-radius:12px;border:1px solid var(--border);background:var(--card);color:inherit;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:8px;padding:0 14px}
+.ts-main button:disabled{opacity:.5;cursor:default}
+.ts-main .ts-cta{background:var(--primary);color:#fff;border-color:transparent;padding:12px 20px;font-size:15px}
+.ts-rows{display:grid;gap:8px;margin:0}
+.ts-row{display:grid;gap:4px;border:1px solid var(--border);border-radius:12px;padding:10px 12px;background:var(--soft)}
+.ts-row dt{font-size:12px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.04em}
+.ts-row dd{margin:0;display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
+.ts-row dd span{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:14px;word-break:break-all}
+.ts-row dd button{min-height:38px;font-size:12.5px;padding:0 10px}
+.ts-main .ts-error{background:var(--card);padding:12px 16px;margin:0;border-left:4px solid #ef6956}
+.ts-note{padding:18px;font-size:13.5px;display:grid;gap:8px}
+.ts-note h2{font-size:1.02rem;margin:0}
+.ts-note ul{margin:0;padding-left:18px;display:grid;gap:7px;color:var(--muted)}
+.ts-main footer p{display:flex;align-items:center;gap:9px;font-weight:650;margin:0;font-size:13px}
+@media(max-width:860px){.ts-card,.ts-note{padding:14px}}
