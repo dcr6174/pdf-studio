@@ -59,3 +59,7 @@
 /public/sitemap.xml
 .dates-blog/
 .dates-compare/
+
+# Written by the checks that drive the site (checks/verify-compress-presets-browser.py).
+/checks/.compress-presets/
+/checks/screenshots/
