@@ -24,4 +24,5 @@ export const toolCheckRoutes: readonly ToolCheckRoute[] = [
   {slug: 'hash-generator', group: 'Convert', icon: 'shield'},
   {slug: 'timestamp-converter', group: 'Convert', icon: 'clock'},
   {slug: 'unit-converter', group: 'Convert', icon: 'calculator'},
+  {slug: 'photo-booth', group: 'Convert', icon: 'image'},
 ];

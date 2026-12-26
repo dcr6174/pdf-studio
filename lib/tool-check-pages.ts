@@ -181,6 +181,31 @@ export const toolCheckPages:Record<string,CheckPageCopy>={
    ['What format is the download?','PNG, so the rounded corners and the background stay sharp. Nothing is compressed away.']
   ]
  },
+ 'photo-booth':{
+  slug:'photo-booth',
+  title:'Photo Booth',
+  subtitle:'Take one photo or a strip of four with your camera, and download it without an upload.',
+  heading:'A photo booth that keeps the pictures on your device',
+  intro:'Sometimes the photo you need is the one you take now: a passport-style shot to crop later, a strip for a card, a picture of yourself for a form. This opens the camera in this tab, counts you down, and gives you a single photo or a strip of four with the site\u2019s name at the bottom. Nothing is uploaded, nothing is stored, and closing the tab ends it.',
+  steps:[
+   'Choose one photo or a strip of four, then start the camera and allow it when the browser asks.',
+   'Press take. Each shot counts three, two, one first, so you have time to change pose.',
+   'Download the photo or the strip as a PNG, or retake it.'
+  ],
+  detail:'The camera feed is drawn straight onto a canvas in this tab, so the picture never travels anywhere. A strip is four shots stacked with a small gap, a white margin and the site name at the foot, which is what makes it look like a booth strip rather than four loose files. The camera itself is the device\u2019s, so the quality, the mirroring and the field of view depend on your phone or computer rather than on this page.',
+  checks:'Take one photo first and check it looks like the preview before taking a strip. If the preview is black, the camera is blocked or in use by another app: close that app, allow the camera in the address bar, and start again.',
+  related:[
+   {href:'/tools/passport-photo',title:'Passport Photo',description:'Cut a photo to a document size with the right margins.'},
+   {href:'/tools/image-compressor',title:'Image Compressor',description:'Bring the photo under a size limit before you upload it.'},
+   {href:'/tools/screenshot-beautifier',title:'Screenshot Beautifier',description:'Frame a picture with padding and a shadow.'}
+  ],
+  faq:[
+   ['Where are the photos stored?','Nowhere. Each shot is drawn in this tab and the download is made here. Nothing is uploaded and nothing is kept after you close the page.'],
+   ['Why does the camera not open?','Either the browser is blocking it, another app is using it, or the device has no camera. Allow the camera in the address bar, close the other app, then try again.'],
+   ['Can I use a front and a back camera?','This opens whichever camera the browser offers first, usually the front one on a phone. Switch cameras in your device settings if you need the other.'],
+   ['What size is the download?','Each shot is scaled to 640 pixels wide and the strip is assembled at that size, which keeps the file small enough to send. The PNG is not compressed further.']
+  ]
+ },
  'unit-converter':{
   slug:'unit-converter',
   title:'Unit Converter',
