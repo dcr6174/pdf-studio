@@ -299,7 +299,6 @@ html body .studio-shell.home-shell > .content {width:100%;max-width:none;margin:
 .desk-privacy {width:100%;align-self:stretch;text-decoration:none}
 .desk-privacy:hover {text-decoration:underline;text-underline-offset:3px}
 .desk-privacy span:last-child {display:none}
-.desk-assurance-note {margin:9px 0 0;font-size:.75rem;line-height:1.5;color:var(--desk-muted);max-width:36em;text-wrap:pretty}
 .desk-support {
  display:grid;align-items:center;gap:12px;padding:14px 0;
  grid-template-columns:1fr repeat(2,minmax(0,200px)) 1fr;
