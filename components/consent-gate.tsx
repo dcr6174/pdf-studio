@@ -37,12 +37,19 @@ export function ConsentGate() {
       for (const node of nodes) {
         if (root.current?.contains(node)) continue;
         const style = getComputedStyle(node);
-        if (style.position !== 'fixed' && style.position !== 'sticky') continue;
+        // A bar can be pinned three ways: fixed to the viewport, sticky, or
+        // absolute inside a full-height shell (the reader is a 100dvh workspace
+        // with its own dock at the bottom of it).
+        const pinned = style.position === 'fixed' || style.position === 'sticky' || style.position === 'absolute';
+        if (!pinned) continue;
         if (style.display === 'none' || style.visibility === 'hidden' || style.opacity === '0') continue;
         const box = node.getBoundingClientRect();
         if (box.height < 24 || box.height > 200 || box.width < window.innerWidth * 0.5) continue;
-        if (box.bottom < window.innerHeight - 4) continue;
-        lift = Math.max(lift, box.height);
+        // Sits at the bottom of the screen, give or take the few pixels a dock
+        // keeps as a gap. Lift by everything it covers, gap included, so the
+        // prompt clears it rather than sitting on its top edge.
+        if (box.bottom < window.innerHeight - 40) continue;
+        lift = Math.max(lift, Math.min(window.innerHeight - box.top, 220));
       }
       document.documentElement.style.setProperty('--ps-consent-lift', lift + 'px');
       // Reserve the bar's own height at the end of the page, so the prompt never
