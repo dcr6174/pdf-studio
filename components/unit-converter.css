@@ -1,0 +1,23 @@
+.uc-main{max-width:1000px;margin:auto;padding:6px clamp(14px,3vw,40px) 44px;line-height:1.5;color:var(--foreground);display:grid;gap:18px}
+.uc-main nav{display:flex;align-items:center;gap:10px}
+.uc-main nav a{display:inline-flex;align-items:center;gap:8px;font-size:14px;font-weight:650;min-height:42px}
+.uc-card,.uc-note{background:var(--card);border:1px solid var(--border);border-radius:22px;box-shadow:var(--shadow);min-width:0}
+.uc-card{padding:18px;display:grid;gap:14px}
+.uc-modes{display:flex;flex-wrap:wrap;gap:8px;border:0;padding:0;margin:0}
+.uc-modes legend{font-size:13px;font-weight:700;padding:0 0 8px}
+.uc-main button{font:inherit;font-weight:650;font-size:14px;min-height:44px;border-radius:12px;border:1px solid var(--border);background:var(--card);color:inherit;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:8px;padding:0 14px}
+.uc-modes button[aria-pressed=true]{background:var(--primary);color:#fff;border-color:transparent}
+.uc-grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr) auto minmax(0,1fr);gap:10px;align-items:end}
+.uc-field{display:grid;gap:6px;font-size:13px;font-weight:700;min-width:0}
+.uc-field input,.uc-field select{font:inherit;font-size:16px;font-weight:400;min-height:48px;border-radius:12px;border:1px solid var(--border);background:var(--soft);color:inherit;padding:10px 12px;width:100%;min-width:0}
+.uc-swap{align-self:end}
+.uc-result{display:flex;align-items:center;gap:10px;flex-wrap:wrap;background:var(--soft);border:1px solid var(--border);border-radius:14px;padding:12px 14px;margin:0;font-size:15px}
+.uc-result strong{font-size:22px;font-weight:750}
+.uc-result span{color:var(--muted)}
+.uc-result button{margin-left:auto;min-height:38px;font-size:12.5px}
+.uc-main .uc-error{background:var(--card);padding:12px 16px;margin:0;border-left:4px solid #ef6956}
+.uc-note{padding:18px;font-size:13.5px;display:grid;gap:8px}
+.uc-note h2{font-size:1.02rem;margin:0}
+.uc-note ul{margin:0;padding-left:18px;display:grid;gap:7px;color:var(--muted)}
+.uc-main footer p{display:flex;align-items:center;gap:9px;font-weight:650;margin:0;font-size:13px}
+@media(max-width:700px){.uc-grid{grid-template-columns:1fr 1fr;gap:10px}.uc-swap{grid-column:1/-1;justify-self:start}.uc-card,.uc-note{padding:14px}}
