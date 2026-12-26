@@ -79,3 +79,14 @@ html body :is(.home-shell,.site-frame)>header.studio-header.studio-shared {
  .studio-header .brand-mark-only{display:block}
  .studio-header.studio-shared .studio-wordmark{flex:0 0 auto;min-width:32px}
 }
+
+/* A phone header carries the logo, search and the menu, and nothing else. The
+   rest of the controls live in the drawer and the bottom bar, so the row stays
+   three targets wide however many tools the site grows. */
+@media(max-width:767px){
+ .studio-header.studio-shared .header-end{gap:4px;margin-left:auto}
+ .studio-header.studio-shared .header-end>:not(.home-find-tool){display:none!important}
+ .studio-header.studio-shared .header-end .home-find-tool{width:44px;height:44px;min-height:44px;padding:0;display:grid;place-items:center}
+ .studio-header.studio-shared .header-end .home-find-tool .find-tool-label{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+ .studio-header.studio-shared .studio-wordmark{min-width:0}
+}
