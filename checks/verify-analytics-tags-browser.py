@@ -18,11 +18,13 @@ SITE = (sys.argv[1] if len(sys.argv) > 1 else 'https://pdf-studio.in').rstrip('/
 BUDGET = int(os.environ.get('PAGE_BUDGET_MS', '30000'))
 CHROMIUM = os.environ.get('CHROMIUM_PATH', '/usr/bin/chromium')
 
-STARTED = """() => {
-  const script = document.querySelector('script[src*="gtm.js"]');
-  const layer = Array.isArray(window.dataLayer) && window.dataLayer.length > 0;
-  return {layer, script: !!script, clarity: typeof window.clarity === 'function'};
-}"""
+# Clarity is ours alone: the zone's Google Tag Gateway injects a GTM probe on
+# every page including the reader, so GTM's presence proves nothing. Clarity
+# starts only from lib/analytics-tags.ts.
+STARTED = """() => ({
+  clarity: typeof window.clarity === 'function',
+  clarityScript: !!document.querySelector('script[src*="clarity.ms/tag/"]')
+})"""
 
 PROMPT = """() => {
   const boxes = [...document.querySelectorAll('[aria-label="Analytics choice"], .ps-consent')];
@@ -59,7 +61,7 @@ with sync_playwright() as p:
             if prompt['boxes'] or prompt['labels']:
                 fail('an analytics prompt is still on ' + path + ' at ' + str(width) + ': ' + str(prompt))
             started = page.evaluate(STARTED)
-            if not (started['layer'] or started['script']):
+            if not (started['clarity'] or started['clarityScript']):
                 fail('analytics did not start on ' + path + ' at ' + str(width) + ': ' + str(started))
             if errors:
                 fail('page error on ' + path + ' at ' + str(width) + ': ' + errors[0])
@@ -67,7 +69,7 @@ with sync_playwright() as p:
 
         context, page, errors = open_page(browser, width, '/read')
         started = page.evaluate(STARTED)
-        if started['layer'] or started['script'] or started['clarity']:
+        if started['clarity'] or started['clarityScript']:
             fail('analytics started on /read at ' + str(width) + ', whose CSP forbids it: ' + str(started))
         prompt = page.evaluate(PROMPT)
         if prompt['boxes'] or prompt['labels']:
