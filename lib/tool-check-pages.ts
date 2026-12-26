@@ -181,6 +181,32 @@ export const toolCheckPages:Record<string,CheckPageCopy>={
    ['What format is the download?','PNG, so the rounded corners and the background stay sharp. Nothing is compressed away.']
   ]
  },
+ 'timestamp-converter':{
+  slug:'timestamp-converter',
+  title:'Timestamp Converter',
+  subtitle:'Turn an epoch timestamp into a readable date, or a date into a timestamp.',
+  heading:'The same instant, written every way you need it',
+  intro:'A log line, an API response and a database row each write the same moment differently, and a bare number tells you nothing at a glance. This reads an epoch or a written date and shows the instant in UTC, in India time and in your own zone, with the ISO form, both epoch forms and how long ago it was. Nothing is sent anywhere.',
+  steps:[
+   'Paste a timestamp or type a date. Ten digits or fewer is read as seconds, more as milliseconds.',
+   'Read the same instant in your zone, UTC and India time.',
+   'Copy any row: the ISO form for an API, seconds or milliseconds for a database, or the relative line for a message.'
+  ],
+  detail:'Every row is the same instant, formatted by the browser\u2019s own internationalisation, so the zones are real rather than assumed. UTC and India time are always shown; your own zone comes from this device and follows its settings, which is why a colleague in another country sees a different local line for the same value. A date typed without a zone is read in your own zone, so a bare date near midnight can fall on a different day for someone else.',
+  checks:'Try 1700000000: it must read 14 Nov 2023, 22:13:20 UTC and 15 Nov 2023, 03:43:20 IST, which is the half-hour offset India keeps. Paste the same value as milliseconds and every row must stay the same except the epoch rows.',
+  related:[
+   {href:'/tools/hash-generator',title:'Hash Generator',description:'Get a digest of a file or a text.'},
+   {href:'/tools/text-case',title:'Text Case Converter',description:'Change the case of text you are pasting into a log.'},
+   {href:'/tools/pdf-inspector',title:'PDF Inspector',description:'Check a document\u2019s dates and metadata.'}
+  ],
+  faq:[
+   ['Is it seconds or milliseconds?','Both are accepted. Ten digits or fewer is read as seconds, more as milliseconds, which covers what logs and APIs paste. The Seconds and Milliseconds rows show both forms for the value you entered.'],
+   ['Why does my time zone differ from a colleague\u2019s?','Your local row comes from this device. UTC and India time are fixed and will match for everyone, so compare those two when a time matters across countries.'],
+   ['What does a date without a zone mean?','It is read in your own zone. Near midnight that can put the same written date on a different day for someone elsewhere, so add a zone when the exact instant matters.'],
+   ['Is anything sent to a server?','No. The conversion happens in this tab.'],
+   ['Can it handle a date before 1970?','Yes, a negative epoch is read as a moment before 1970, as long as it is inside the range a date can hold.']
+  ]
+ },
  'hash-generator':{
   slug:'hash-generator',
   title:'Hash Generator',
