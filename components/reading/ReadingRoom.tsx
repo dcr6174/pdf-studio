@@ -188,6 +188,10 @@ function Room({
   }
   async function open(file: File, sample?: number, openScan = false, destination?: number) {
     cancel();
+    // The recognition language belongs to the document in front of you, not to
+    // the reader: a Telugu setting left over from the last book silently reads
+    // the next one as Telugu. Every new document starts on English again.
+    if (s.language !== 'eng') change({ language: 'eng' });
     setMenu(undefined);
     setFailure('');
     reportOpen(0);
@@ -316,11 +320,19 @@ function Room({
       return;
     try {
       await forget(scope, id);
+      if (!id) {
+        // A whole-profile clear removes every copy of the document this browser
+        // made, not only the reader's own shelf: the offline bundle, a workspace
+        // draft and any transfer waiting for another tool all hold the same bytes.
+        await clearOffline().catch(() => {});
+        await import('@/lib/workspace').then(({ draft }) => draft('delete')).catch(() => {});
+        await import('@/lib/file-handoff').then(({ clearHandoffs }) => clearHandoffs()).catch(() => {});
+      }
       await refresh();
       tell(
         id
           ? 'Book and reading records removed from this profile.'
-          : 'Cleared this Reader profile’s reading records and saved books.',
+          : 'Cleared this Reader profile’s reading records, saved books, offline copy and transfers.',
       );
     } catch {
       tell(storageMessage);
@@ -662,8 +674,9 @@ function Room({
                 </>
               )}
               <p className="rr-hint">
-                Only this Reader profile is cleared. Other profiles, My files, temporary transfers, offline
-                resources and editor drafts are separate. Export a backup first if needed.
+                Only this Reader profile is cleared, along with the offline copy, any transfer waiting for
+                another tool and the editor draft this browser holds. Other profiles and My files are
+                separate. Export a backup first if needed.
               </p>
               <button className="rr-soft" onClick={() => void remove()}>
                 Clear this profile’s reading data
