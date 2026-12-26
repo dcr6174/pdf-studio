@@ -1,4 +1,4 @@
-import { inspectPrint, turn } from './ocr-layout';
+import { gutterFromWords, inspectPrint, turn } from './ocr-layout';
 import type { Book } from './model';
 import { ocrWorkerOptions } from '../ocr-worker-options';
 import { cleanLight } from './scan';
@@ -137,11 +137,23 @@ export async function recognizeBatch(
         const width = angle ? canvas.height : canvas.width;
         const height = angle ? canvas.width : canvas.height;
         const regions: { text: string; box: Line; column: number }[] = [];
+        // Auto used to rely on the ink projection alone. A narrow gutter (a real
+        // two-column page often has one only a few percent wide) slipped under its
+        // threshold, so the two columns came back interleaved row by row. The
+        // recognised words give the same answer without guessing: a band in the
+        // middle that no word crosses is a column break.
+        const words = (data.blocks ?? [])
+          .flatMap((block) => block.paragraphs)
+          .flatMap((para) => para.lines)
+          .flatMap((line) => line.words ?? []);
+        const detected =
+          layout.gutter ||
+          gutterFromWords(words.map((word) => ({ x0: word.bbox.x0, x1: word.bbox.x1 })), angle ? canvas.height : canvas.width);
         const split =
           !angle && options.columns !== 'Single'
             ? options.columns === 'Two'
               ? layout.gutter || 0.5
-              : layout.gutter
+              : detected
             : 0;
         for (const block of data.blocks ?? [])
           for (const para of block.paragraphs)
