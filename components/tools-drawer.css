@@ -69,3 +69,13 @@
   .navigation-drawer .drawer-support {display:none}
   .navigation-drawer .navigation-drawer-body {padding-bottom:24px}
 }
+
+/* Display preferences on a phone: the header keeps three controls, so language,
+   theme and accent colour live here as one row each, above install and donate. */
+.drawer-preferences{display:none}
+@media(max-width:767px){
+ .drawer-preferences{display:grid;gap:8px;flex-shrink:0;border-top:1px solid var(--border);padding-top:14px}
+ .drawer-preferences>.language-menu{min-height:44px;display:flex;align-items:center}
+ .drawer-preferences .language-trigger{min-height:44px;flex:1;justify-content:space-between}
+ .drawer-preferences>button{display:flex!important;align-items:center;justify-content:space-between;gap:12px;width:100%;min-height:44px;padding:8px 12px;border:1px solid var(--border);border-radius:12px;background:var(--card);color:var(--foreground);font:inherit;font-size:13.5px;font-weight:650;text-align:left}
+}

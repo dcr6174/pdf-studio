@@ -14,6 +14,7 @@ import {InstallApp} from '@/components/install-app';
 import {COFFEE_URL} from '@/lib/coffee-nudge';
 import './studio-header.css';
 import {ToolsDrawer,type NavigationHistory} from '@/components/tools-drawer';
+import {MobileBar} from '@/components/mobile-bar';
 import {FestiveGreeting,FestiveHat,FestiveSnow,useFestiveMode} from '@/components/festive';
 export function StudioHeader({onNavigate,disabled=false,owner=false,onFindTool,history}:{onNavigate?:(id:string)=>void;disabled?:boolean;shelf?:boolean;owner?:boolean;onFindTool?:()=>void;history?:NavigationHistory}){
  const collection=useContext(CollectionContext);
@@ -52,5 +53,5 @@ export function StudioHeader({onNavigate,disabled=false,owner=false,onFindTool,h
      <Link aria-current={path==='/utilities'?'page':path.startsWith('/utilities')?'location':undefined} href="/utilities">Utilities</Link>
      <Link aria-current={path==='/guides'?'page':path.startsWith('/guides')?'location':undefined} href="/guides">Guides</Link>
    </nav>
- </header><FestiveGreeting mode={festive}/><FestiveSnow/></>;
+ </header><MobileBar/><FestiveGreeting mode={festive}/><FestiveSnow/></>;
 }

@@ -1,5 +1,8 @@
 'use client';
 import { InstallApp } from '@/components/install-app';
+import { LanguageMenu } from './language-menu';
+import { ThemeToggle } from './theme-toggle';
+import { AccentPicker } from './accent-picker';
 import Link from '@/components/browser-link';
 import {CollectionContext} from './collection-context';
 import { useContext, lazy, Suspense, useEffect, useState, useSyncExternalStore, type Ref } from 'react';
@@ -363,6 +366,11 @@ export function ToolsDrawer({
             ))}
           </div>
         </nav>
+        <section className="drawer-preferences" aria-label="Display preferences">
+          <LanguageMenu />
+          <ThemeToggle />
+          <AccentPicker />
+        </section>
         <section className="drawer-support">
           <div className="mobile-drawer-install">
             <InstallApp />
