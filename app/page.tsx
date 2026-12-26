@@ -180,12 +180,16 @@ function App({initialTool='home',initialHeading,initialOptions,initialActionLabe
     function setOutput(value:Output|undefined){setRawOutput(value?{...value,name:exportFilename(exportId,value.name,batchMode&&files.length>1?'Batch':'',files[0]?.name??value.name)}:undefined);}
     useEffect(()=>{draft('get').then(setSavedDraft).catch(()=>{});},[]);
     // Keep the browser's leave prompt for any work in this tab: loaded files, typed text,
-    // or a job that is still running.
-    useEffect(()=>{if(!files.length&&!options.text&&!busy&&!loading)return;const warn=(e:BeforeUnloadEvent)=>{e.preventDefault();e.returnValue='';};window.addEventListener('beforeunload',warn);return()=>window.removeEventListener('beforeunload',warn);},[files,options.text,busy,loading]);
+    // or a job that is still running. A finished result does not need it: the work is done
+    // and the result page carries its own download and save actions, so asking on every
+    // completed tool only gets in the way.
+    useEffect(()=>{if(output||(!files.length&&!options.text&&!busy&&!loading))return;const warn=(e:BeforeUnloadEvent)=>{e.preventDefault();e.returnValue='';};window.addEventListener('beforeunload',warn);return()=>window.removeEventListener('beforeunload',warn);},[files,options.text,busy,loading,output]);
     // The record is written as files change, never on the first render: a mount with no
     // files must leave the record from the previous load alone so the notice can read it.
     const recordedOnce=useRef(false);
-    useEffect(()=>{try{if(!recordedOnce.current){recordedOnce.current=true;return;}if(!files.length){sessionStorage.removeItem('pdf-studio-open-files');return;}sessionStorage.setItem('pdf-studio-open-files',JSON.stringify({tool:view,names:files.slice(0,5).map(f=>f.name),pages:pages.length,at:Date.now()}));}catch{/* ignore */}},[files,pages.length,view]);
+    // A finished result clears the record too: the files were used, nothing was lost, and a
+    // record left behind makes the next page say "Your open file closed", which reads like an error.
+    useEffect(()=>{try{if(!recordedOnce.current){recordedOnce.current=true;return;}if(!files.length||output){sessionStorage.removeItem('pdf-studio-open-files');return;}sessionStorage.setItem('pdf-studio-open-files',JSON.stringify({tool:view,names:files.slice(0,5).map(f=>f.name),pages:pages.length,at:Date.now()}));}catch{/* ignore */}},[files,pages.length,view,output]);
     const additive=true;
     const newDocument=['create','markdown','create-form'].includes(view);
     const compatible=['create','markdown','create-form'].includes(view)||!files.length||files.every(f=>accepted(view).split(',').some(ext=>f.name.toLowerCase().endsWith(ext)));
