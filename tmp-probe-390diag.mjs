@@ -1,0 +1,16 @@
+import {chromium} from 'playwright-core';
+const browser=await chromium.launch({executablePath:'/usr/bin/google-chrome',args:['--no-sandbox','--disable-dev-shm-usage','--disable-gpu']});
+const context=await browser.newContext({viewport:{width:390,height:844}});
+const page=await context.newPage();
+await page.goto('http://localhost:5174/read',{waitUntil:'load',timeout:60000});
+await page.waitForTimeout(5500);
+await page.getByRole('button',{name:'Decline'}).first().click({timeout:4000}).catch(()=>console.log('no consent'));
+await page.waitForTimeout(600);
+await page.locator('input[type=file]').last().setInputFiles('/tmp/two-column.pdf');
+await page.waitForTimeout(6500);
+await page.getByRole('button',{name:'More'}).click({timeout:8000}).catch(e=>console.log('MORE FAIL',e.message.slice(0,60)));
+await page.waitForTimeout(1200);
+const items=await page.locator('button').evaluateAll(els=>els.filter(el=>el.offsetParent!==null).map(el=>(el.getAttribute('aria-label')||el.textContent||'').trim()).filter(Boolean).slice(0,40));
+console.log('VISIBLE',JSON.stringify(items));
+await page.screenshot({path:'/downloads/reader-390-more.png'});
+await browser.close();

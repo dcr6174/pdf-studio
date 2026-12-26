@@ -1,0 +1,16 @@
+import {chromium} from 'playwright-core';
+const browser = await chromium.launch({executablePath:'/usr/bin/google-chrome',args:['--no-sandbox','--disable-dev-shm-usage','--disable-gpu']});
+const context=await browser.newContext({viewport:{width:390,height:844}});
+const page=await context.newPage();
+const errs=[];page.on('pageerror',e=>errs.push(String(e).slice(0,160)));
+await page.goto('http://localhost:5174/tools/image-to-text',{waitUntil:'load',timeout:45000});
+await page.waitForTimeout(6000);
+console.log('EXPANDED BEFORE', await page.locator('.mobile-bar button').getAttribute('aria-expanded'));
+await page.locator('.mobile-bar button').click();
+await page.waitForTimeout(1200);
+console.log('EXPANDED AFTER', await page.locator('.mobile-bar button').getAttribute('aria-expanded'));
+console.log('SHEETCOUNT', await page.locator('.mobile-bar-sheet').count());
+console.log('SHEETHTML', (await page.locator('.mobile-bar-sheet').innerHTML().catch(()=>'none')).slice(0,500));
+await page.screenshot({path:'/downloads/after-bar-sheet-390.png'});
+console.log('ERRORS', errs.join('|')||'none');
+await browser.close();

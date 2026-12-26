@@ -1,0 +1,21 @@
+import {chromium} from 'playwright-core';
+const browser = await chromium.launch({executablePath:'/usr/bin/google-chrome',args:['--no-sandbox','--disable-dev-shm-usage','--disable-gpu','--use-fake-device-for-media-stream','--use-fake-ui-for-media-stream']});
+const context=await browser.newContext({viewport:{width:390,height:844},permissions:['camera']});
+const page=await context.newPage();
+await page.goto('https://pdf-studio.in/tools/photo-booth',{waitUntil:'load',timeout:45000});
+await page.waitForTimeout(4000);
+await page.getByRole('button',{name:/Start the camera/}).click();
+await page.waitForSelector('video.is-live',{timeout:20000});
+await page.getByRole('button',{name:/Take the photo|Take four shots/}).click();
+await page.waitForSelector('.pb-strip',{timeout:60000});
+const styles=await page.evaluate(()=>{
+  const b=document.querySelector('.pb-result button');
+  const c=getComputedStyle(b);
+  return {cls:b.className, bg:c.backgroundColor, color:c.color, radius:c.borderRadius, h:Math.round(b.getBoundingClientRect().height), w:Math.round(b.getBoundingClientRect().width), font:c.fontSize};
+});
+console.log('BUTTON', JSON.stringify(styles));
+await page.evaluate(()=>window.scrollTo(0,0));
+await page.waitForTimeout(400);
+await page.screenshot({path:'/downloads/live-pb-390-top.png'});
+await page.screenshot({path:'/downloads/live-pb-390-full.png',fullPage:true});
+await browser.close();

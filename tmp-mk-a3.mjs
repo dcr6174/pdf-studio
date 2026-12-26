@@ -1,0 +1,11 @@
+import {PDFDocument, StandardFonts, rgb} from 'pdf-lib';
+import {writeFile} from 'node:fs/promises';
+const pdf = await PDFDocument.create();
+const font = await pdf.embedFont(StandardFonts.HelveticaBold);
+const p = pdf.addPage([1190.55, 841.89]);
+p.drawText('A3 POSTER', {x: 90, y: 690, size: 150, font, color: rgb(0.15,0.1,0.5)});
+p.drawText('TOP LEFT', {x: 40, y: 800, size: 22, font});
+p.drawText('BOTTOM RIGHT', {x: 980, y: 30, size: 22, font});
+p.drawLine({start:{x:0,y:420},end:{x:1190.55,y:420},thickness:4});
+await writeFile('/tmp/a3-poster.pdf', await pdf.save());
+console.log('wrote /tmp/a3-poster.pdf');

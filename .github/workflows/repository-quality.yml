@@ -146,7 +146,7 @@ jobs:
             if python3 checks/verify-compress-presets-browser.py https://pdf-studio.in && \
               python3 checks/verify-sign-empty-state-browser.py https://pdf-studio.in && \
               python3 checks/verify-lazy-chunks-browser.py https://pdf-studio.in
-          python3 checks/verify-analytics-consent-browser.py https://pdf-studio.in; then
+          python3 checks/verify-analytics-tags-browser.py https://pdf-studio.in; then
               echo "All production browser checks passed."
               exit 0
             fi

@@ -23,7 +23,7 @@
     "verify:compress-presets": "python3 checks/verify-compress-presets-browser.py ${SITE_URL:-https://pdf-studio.in}",
     "verify:sign-empty-state": "python3 checks/verify-sign-empty-state-browser.py ${SITE_URL:-https://pdf-studio.in}",
     "verify:lazy-chunks": "python3 checks/verify-lazy-chunks-browser.py ${SITE_URL:-https://pdf-studio.in}",
-    "verify:analytics": "node checks/verify-analytics.mjs && node checks/verify-tracker.mjs && node checks/verify-consent.mjs",
+    "verify:analytics": "node checks/verify-analytics.mjs && node checks/verify-tracker.mjs && node checks/verify-analytics-tags.mjs",
     "verify:studio": "node checks/verify-studio.mjs",
     "verify:ocr-parity": "node --experimental-strip-types checks/verify-ocr-parity.mjs",
     "verify:utility-links": "node checks/verify-utility-links.mjs",

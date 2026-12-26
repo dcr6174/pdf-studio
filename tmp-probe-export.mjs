@@ -1,0 +1,28 @@
+import {chromium} from 'playwright-core';
+const BASE=process.env.BASE||'http://localhost:5174';
+const W=Number(process.env.W||1232);
+const browser=await chromium.launch({executablePath:'/usr/bin/google-chrome',args:['--no-sandbox','--disable-dev-shm-usage','--disable-gpu']});
+const context=await browser.newContext({viewport:{width:W,height:W===390?844:1000},acceptDownloads:true});
+const page=await context.newPage();
+const errs=[];page.on('pageerror',e=>errs.push(String(e).slice(0,140)));
+await page.goto(BASE+'/read',{waitUntil:'load',timeout:60000});
+await page.waitForTimeout(5000);
+await page.getByRole('button',{name:'Decline'}).first().click({timeout:4000}).catch(()=>{});
+await page.waitForTimeout(500);
+await page.locator('input[type=file]').last().setInputFiles('/tmp/two-column.pdf');
+await page.waitForTimeout(6500);
+// A real annotation: bookmark the page, then a note.
+await page.getByRole('button',{name:'Bookmark this page'}).click({timeout:10000}).catch(e=>errs.push('bm:'+e.message.slice(0,40)));
+await page.waitForTimeout(800);
+const notes=page.getByRole('button',{name:/Notes & bookmarks/});
+await notes.click({force:true,timeout:10000}).catch(e=>errs.push('notes:'+e.message.slice(0,40)));
+await page.waitForTimeout(1200);
+const exportBtn=page.getByRole('button',{name:/Export annotated PDF/});
+console.log('EXPORT BUTTONS',await exportBtn.count());
+const dl=page.waitForEvent('download',{timeout:25000}).catch(()=>null);
+await exportBtn.first().click({force:true,timeout:10000}).catch(e=>errs.push('exp:'+e.message.slice(0,40)));
+const d=await dl;
+console.log('DOWNLOAD',d?d.suggestedFilename():'none');
+await page.screenshot({path:'/downloads/reader-export-'+W+'.png'});
+console.log('ERRORS',errs.join('|')||'none');
+await browser.close();

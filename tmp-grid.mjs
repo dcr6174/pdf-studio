@@ -1,0 +1,11 @@
+import {chromium} from 'playwright-core';
+const b = await chromium.launch({executablePath:'/usr/bin/google-chrome', args:['--no-sandbox']});
+const p = await (await b.newContext({viewport:{width:1360,height:1000}})).newPage();
+await p.goto('http://localhost:5173/tools/poster-tiler', {waitUntil:'domcontentloaded'});
+await p.waitForTimeout(4000);
+const [c] = await Promise.all([p.waitForEvent('filechooser',{timeout:25000}), p.getByRole('button',{name:/Choose PDF/}).click()]);
+await c.setFiles('/tmp/a3-poster.pdf');
+await p.waitForSelector('.pt-plan',{timeout:40000});
+console.log('grid box:', JSON.stringify(await p.locator('.pt-grid').boundingBox()));
+await p.locator('.pt-plan').screenshot({path:'/tmp/grid-plan.png'});
+await b.close();
