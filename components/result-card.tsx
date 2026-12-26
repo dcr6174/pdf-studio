@@ -32,7 +32,7 @@ export function ResultCard({output,open,toolId,resultTitle,before,compress,onDow
  const saved=output.blob.size>0?Math.min(99.9,Math.round(reduction*10)/10):100,savingsLabel=reduction>0&&saved===0?'<0.1%':`${saved}%`;
  const originalPreferred=(larger||output.keptOriginal)&&!!onOriginal;
  const next=[['compress','Compress PDF'],['sign','Sign PDF'],['watermark','Add watermark'],['edit','Edit PDF']].filter(([id])=>id!==toolId).slice(0,3);
- const heading=output.keptOriginal?(output.target?'Already below target':'Original PDF retained'):resultTitle??(compress?(reduction>0?'Your PDF has been compressed!':'Compression complete'):`Your ${label} is ready`);
+ const heading=output.keptOriginal?(output.target?'Already below target':'No smaller file found'):resultTitle??(compress?(reduction>0?'Your PDF has been compressed!':'Compression complete'):`Your ${label} is ready`);
  return <section className="merge-result-page export-result-page" aria-labelledby="export-result-heading">
   <ExportStamp/>
   <h1 id="export-result-heading">{heading}</h1>
