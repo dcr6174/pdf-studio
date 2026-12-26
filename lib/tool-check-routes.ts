@@ -20,4 +20,5 @@ export const toolCheckRoutes: readonly ToolCheckRoute[] = [
   {slug: 'pdf-to-audio', group: 'Pages', icon: 'audio'},
   {slug: 'image-to-text', group: 'Convert', icon: 'text'},
   {slug: 'screenshot-beautifier', group: 'Convert', icon: 'image'},
+  {slug: 'text-case', group: 'Convert', icon: 'text'},
 ];

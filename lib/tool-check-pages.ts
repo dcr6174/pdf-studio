@@ -181,6 +181,31 @@ export const toolCheckPages:Record<string,CheckPageCopy>={
    ['What format is the download?','PNG, so the rounded corners and the background stay sharp. Nothing is compressed away.']
   ]
  },
+ 'text-case':{
+  slug:'text-case',
+  title:'Text Case Converter',
+  subtitle:'Change the capitalisation of any text, or turn a sentence into camelCase, snake_case or kebab-case.',
+  heading:'One text, eight ways to write it',
+  intro:'A heading wants Title Case, a paragraph wants sentence case, and a variable name wants snake_case or camelCase. This changes the capitalisation and the joins between words without changing the words themselves, so nothing is lost and nothing is invented. It runs in this tab, and the text is never uploaded.',
+  steps:[
+   'Paste or type the text.',
+   'Choose the case you want. The result updates as you type.',
+   'Copy the result, or clear the box and start again.'
+  ],
+  detail:'Every case starts from the same list of words, so they cannot disagree about where a word begins: punctuation between words is dropped, an apostrophe stays inside its word, and letters from any script are kept. Sentence case and Title Case keep the spaces; camelCase, PascalCase, snake_case and kebab-case join the words the way code and file names want. The character counts under the result refer to your original text.',
+  checks:'Try a sentence with a hyphen, a comma and an apostrophe and confirm every word survives in each case. If a word looks joined that should not be, the separator was part of the text rather than between words.',
+  related:[
+   {href:'/utilities/slug-generator',title:'Slug Generator',description:'Turn a title into a URL slug.'},
+   {href:'/tools/pdf-word-counter',title:'PDF Word Counter',description:'Count the words in a PDF instead of a text box.'},
+   {href:'/utilities/lorem-ipsum',title:'Lorem Ipsum',description:'Fill a layout with placeholder text.'}
+  ],
+  faq:[
+   ['Is my text uploaded?','No. The conversion happens in this tab, which is why there is no upload, no account and no limit on how much text you paste.'],
+   ['Does it change the words?','No. It changes capitalisation and the characters between words. The letters and digits you paste are the letters and digits you get back.'],
+   ['Which case should I use for code?','camelCase for variables in JavaScript, PascalCase for types and classes, snake_case for Python and database columns, kebab-case for file names and URLs.'],
+   ['What happens to punctuation?','In the four joined cases the punctuation between words is dropped, because it would break the name. Sentence case and Title Case keep the spaces but still drop the punctuation, so check a sentence with commas before you copy it.']
+  ]
+ },
  'image-to-text':{
   slug:'image-to-text',
   title:'Image to Text',
