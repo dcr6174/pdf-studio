@@ -12,7 +12,7 @@ import './mobile-bar.css';
 /** The phone's bottom bar. The header keeps the logo, search and the menu, and
  * everything that used to crowd it lives here or in the drawer. */
 export function MobileBar(){
-  const pathname=usePathname();
+  const pathname=usePathname()??'';
   const slug=pathname.startsWith('/tools/')?pathname.slice(7).replace(/\/+$/,''):'';
   const [open,setOpen]=useState(false);
   const [saved,setSaved]=useState<string[]>([]);
