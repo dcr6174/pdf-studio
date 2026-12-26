@@ -63,3 +63,6 @@
 # Written by the checks that drive the site (checks/verify-compress-presets-browser.py).
 /checks/.compress-presets/
 /checks/screenshots/
+
+# One-off browser probes. They belong outside the repo; the lint step rejects them.
+/tmp-*.mjs
