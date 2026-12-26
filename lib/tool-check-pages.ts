@@ -181,6 +181,32 @@ export const toolCheckPages:Record<string,CheckPageCopy>={
    ['What format is the download?','PNG, so the rounded corners and the background stay sharp. Nothing is compressed away.']
   ]
  },
+ 'hash-generator':{
+  slug:'hash-generator',
+  title:'Hash Generator',
+  subtitle:'Get the SHA-256, SHA-512, SHA-384 or SHA-1 digest of a text or a file, in this tab.',
+  heading:'Check that a file is the file you think it is',
+  intro:'A digest is a short fingerprint of a file: change one byte and it comes out different, which is how a download page proves the file you got is the one that was published. This computes it here, from text you paste or a file you choose, and offers the four digests a browser can actually produce. Nothing is uploaded and no account is needed.',
+  steps:[
+   'Pick the algorithm. SHA-256 is what most download pages publish.',
+   'Paste the text and choose Hash the text, or choose a file and let it hash.',
+   'Copy the digest, or download it as a small .txt that names the file and the algorithm.'
+  ],
+  detail:'The digest is computed by the browser\u2019s own cryptography, so the result is the standard value for those bytes and can be compared with any published checksum. MD5 is not offered: browsers no longer provide it, and a hand-written implementation on a page people use to verify a download would be worse than not offering it. Change the algorithm and the digest starts again, because two digests only compare when they were made the same way.',
+  checks:'Hash a file you already have a published checksum for and compare character by character; the first and last eight characters are enough to catch a wrong file. Hashing the same file twice must give the same digest, and editing a single character of the text must change it completely.',
+  related:[
+   {href:'/tools/text-case',title:'Text Case Converter',description:'Change the case of the text you are hashing.'},
+   {href:'/tools/pdf-inspector',title:'PDF Inspector',description:'Check what is inside a PDF before you trust it.'},
+   {href:'/utilities/base64-encode',title:'Base64 Encode',description:'Encode text or bytes for a form or an API.'}
+  ],
+  faq:[
+   ['Is my file uploaded?','No. The digest is computed in this tab from the bytes of the file, which is why there is no upload and no size limit from a server. A very large file takes as long as the device needs to read it.'],
+   ['Why is there no MD5?','Browsers no longer provide MD5 in their cryptography, and writing one by hand on a page people use to verify downloads is not worth the risk of it being subtly wrong.'],
+   ['Which algorithm should I use?','SHA-256 unless the page you are comparing with says otherwise. SHA-1 is offered for old checksums only; it is no longer considered secure.'],
+   ['Does a matching digest mean the file is safe?','No. It proves the bytes are the same as the ones the digest was made from. Whether that file is safe to open is a separate question.'],
+   ['Can I compare two files?','Hash each one and compare the digests. If they differ anywhere, the files differ.']
+  ]
+ },
  'text-case':{
   slug:'text-case',
   title:'Text Case Converter',
