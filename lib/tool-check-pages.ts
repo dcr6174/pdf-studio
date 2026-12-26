@@ -181,6 +181,32 @@ export const toolCheckPages:Record<string,CheckPageCopy>={
    ['What format is the download?','PNG, so the rounded corners and the background stay sharp. Nothing is compressed away.']
   ]
  },
+ 'unit-converter':{
+  slug:'unit-converter',
+  title:'Unit Converter',
+  subtitle:'Convert length, weight, temperature, volume, data, time and speed with the exact definitions.',
+  heading:'One amount, every unit that measures it',
+  intro:'A recipe in cups, a parcel in pounds, a file in megabytes, a run in kilometres: the amount is the same, only the unit changes. This converts between the units of a category using their exact definitions, with temperature handled the way temperature actually works rather than by a factor. It runs in this tab and nothing is sent anywhere.',
+  steps:[
+   'Choose what you are converting: length, weight, temperature, volume, data, time or speed.',
+   'Type the amount, then pick the unit you have and the unit you want.',
+   'Copy the result, or use the swap button to convert the other way.'
+  ],
+  detail:'Each unit is defined once against a base unit, so every pair in a category converts the same way and the round trip returns your number. Length, weight and volume use the exact international definitions, so a mile is 1609.344 metres and a pound is 0.45359237 kilograms. Data uses the 1024 reading of a kilobyte, which is what a file manager shows, with bits offered separately. Temperature is affine: 0 Celsius is 32 Fahrenheit, and minus forty is the same number in both.',
+  checks:'Try one conversion you already know in both directions: 1 kilogram should read 2.2046226218 pounds, and 0 Celsius should read 32 Fahrenheit. Then swap the units and confirm you get the original amount back.',
+  related:[
+   {href:'/tools/timestamp-converter',title:'Timestamp Converter',description:'Turn an epoch into a readable date and back.'},
+   {href:'/tools/hash-generator',title:'Hash Generator',description:'Get a digest of a file or a text.'},
+   {href:'/tools/image-compressor',title:'Image Compressor',description:'Bring a picture under a size limit.'}
+  ],
+  faq:[
+   ['Is a kilobyte 1000 or 1024 here?','1024, because that is what a file manager and a phone show for a file. Bits are listed separately, so megabits and megabytes are not confused.'],
+   ['Why is temperature different?','Celsius and Fahrenheit do not share a zero, so they cannot be converted by multiplying. Each one is converted to Celsius first and then to the unit you want, which is why 0 Celsius is 32 Fahrenheit.'],
+   ['How exact are the numbers?','Length, weight and volume use the exact international definitions. Results are shown to ten significant digits, which is more than any of these units is usually measured to.'],
+   ['Can I type a comma or a space in the amount?','Yes. A thousands separator and spaces are ignored, and a minus sign is allowed.'],
+   ['Is anything uploaded?','No. The conversion happens in this tab.']
+  ]
+ },
  'timestamp-converter':{
   slug:'timestamp-converter',
   title:'Timestamp Converter',
