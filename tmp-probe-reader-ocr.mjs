@@ -1,0 +1,20 @@
+import {chromium} from 'playwright-core';
+const file=process.env.FILE||'/tmp/rotated-scan.pdf';
+const browser=await chromium.launch({executablePath:'/usr/bin/google-chrome',args:['--no-sandbox','--disable-dev-shm-usage','--disable-gpu']});
+const context=await browser.newContext({viewport:{width:Number(process.env.W||1232),height:1000}});
+const page=await context.newPage();
+const errs=[];page.on('pageerror',e=>errs.push(String(e).slice(0,150)));
+await page.goto('http://localhost:5174/read',{waitUntil:'load',timeout:60000});
+await page.waitForTimeout(6000);
+await page.locator('input[type=file]').first().setInputFiles(file);
+await page.waitForTimeout(7000);
+await page.getByRole('button',{name:'More'}).click();
+await page.waitForTimeout(900);
+await page.getByRole('button',{name:/Recognize text/}).click();
+await page.waitForTimeout(1500);
+// Report the OCR dialog's controls so the next step can drive it.
+const labels=await page.locator('button, select, label').evaluateAll(els=>els.map(el=>(el.getAttribute('aria-label')||el.textContent||'').trim()).filter(Boolean).slice(0,50));
+console.log('CONTROLS',JSON.stringify(labels));
+await page.screenshot({path:'/downloads/reader-ocr-dialog.png'});
+console.log('ERRORS',errs.join('|')||'none');
+await browser.close();

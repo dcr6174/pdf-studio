@@ -30,7 +30,7 @@ for (const path of ['/', '/tools', '/tools/merge-pdf']) {
 }
 
 // The tag the consent gate injects must point at a host the policy allows.
-const loader = await (await import('node:fs/promises')).readFile('lib/consent.ts', 'utf8');
+const loader = await (await import('node:fs/promises')).readFile('lib/analytics-tags.ts', 'utf8');
 const tagHost = /https:\/\/([a-z.]*clarity\.ms)\/tag\//.exec(loader)?.[1];
 assert.ok(tagHost, 'the consent gate injects a Clarity tag URL');
 assert.ok(allows(directives(policy('/')).get('script-src'), 'https://' + tagHost), 'the injected tag host ' + tagHost + ' is allowed by script-src');

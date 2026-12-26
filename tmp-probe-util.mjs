@@ -1,0 +1,14 @@
+import {chromium} from 'playwright-core';
+const browser = await chromium.launch({executablePath:'/usr/bin/google-chrome',args:['--no-sandbox','--disable-dev-shm-usage','--disable-gpu']});
+const page=await (await browser.newContext({viewport:{width:1232,height:1000}})).newPage();
+const errs=[];page.on('pageerror',e=>errs.push(String(e).slice(0,150)));
+await page.goto('https://pdf-studio.in/utilities/km-to-miles',{waitUntil:'load',timeout:45000});
+await page.waitForTimeout(4500);
+const input=page.locator('input[type=number], input[inputmode], textarea').first();
+await input.fill('10');
+await page.waitForTimeout(900);
+const body=await page.locator('body').innerText();
+const m=body.match(/([\d.]+)\s*miles/i);
+console.log('UTILITY km-to-miles 10 ->', m?m[0]:'no match');
+console.log('ERRORS', errs.join('|')||'none');
+await browser.close();

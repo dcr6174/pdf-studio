@@ -1,9 +1,7 @@
-// Analytics consent. GTM (which carries the GA4 tags), Google Analytics and
-// Microsoft Clarity load only after the visitor accepts; the choice is kept on
-// this device because the site has no backend.
-export const CONSENT_STORAGE_KEY = 'pdf-studio-analytics-consent';
-export type ConsentChoice = 'granted' | 'denied';
-
+// The site's third-party analytics: GTM (which carries the GA4 tags) and
+// Microsoft Clarity. There is no prompt and no stored choice; the tags start on
+// every visit, after the page has painted, except on the two pages whose strict
+// CSP forbids third-party scripts.
 const GTM_CONTAINER_ID = 'GTM-MF7Z82MD';
 // Microsoft Clarity loads its tag from www.clarity.ms and the recorder itself
 // from scripts.clarity.ms; both hosts are allowed by lib/security-headers.ts.
@@ -14,48 +12,6 @@ const CLARITY_PROJECT_ID = 'ztbzah1zqj';
 export function analyticsAllowedHere(pathname: string): boolean {
   const path = pathname.replace(/\/+$/, '');
   return path !== '/read' && path !== '/convert';
-}
-
-// The choice is browser state, so the prompt reads it as an external store: no
-// copy in React state, and nothing to read while rendering on the server.
-const listeners = new Set<() => void>();
-
-export function readConsent(): ConsentChoice | null {
-  try {
-    const value = window.localStorage.getItem(CONSENT_STORAGE_KEY);
-    return value === 'granted' || value === 'denied' ? value : null;
-  } catch {
-    return null;
-  }
-}
-
-export function writeConsent(choice: ConsentChoice): void {
-  try {
-    window.localStorage.setItem(CONSENT_STORAGE_KEY, choice);
-  } catch {
-    // Private mode with storage blocked: the choice still applies to this page.
-  }
-  listeners.forEach((listener) => listener());
-}
-
-export function subscribeConsent(listener: () => void): () => void {
-  listeners.add(listener);
-  const onStorage = (event: StorageEvent) => {
-    if (event.key === CONSENT_STORAGE_KEY || event.key === null) listener();
-  };
-  window.addEventListener('storage', onStorage);
-  return () => {
-    listeners.delete(listener);
-    window.removeEventListener('storage', onStorage);
-  };
-}
-
-export function consentSnapshot(): ConsentChoice | null {
-  return readConsent();
-}
-
-export function consentServerSnapshot(): ConsentChoice | null {
-  return null;
 }
 
 /** Queue for GTM. Events fired before the container arrives are kept. */
@@ -87,8 +43,8 @@ function startClarity(): void {
 }
 
 /**
- * Load the three trackers after the page has painted, so none of them competes
- * with the first input. Only called once the visitor has accepted.
+ * Load the two trackers after the page has painted, so neither competes with
+ * the first input.
  */
 let analyticsStarted = false;
 

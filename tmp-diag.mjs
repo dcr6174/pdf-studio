@@ -1,0 +1,16 @@
+import {chromium} from 'playwright-core';
+const b = await chromium.launch({executablePath:'/usr/bin/google-chrome', args:['--no-sandbox']});
+const p = await (await b.newContext({viewport:{width:1360,height:1000}})).newPage();
+p.on('pageerror', e=>console.log('PAGEERROR', e.message));
+p.on('console', m=>{if(m.type()==='error')console.log('CONSOLE', m.text().slice(0,300));});
+await p.goto('http://localhost:5173/tools/poster-tiler', {waitUntil:'domcontentloaded'});
+await p.waitForTimeout(2000);
+console.log('inputs:', await p.locator('input[type=file]').count());
+await p.setInputFiles('input[type=file]', '/tmp/a3-poster.pdf');
+await p.waitForTimeout(6000);
+console.log('workspace?', await p.locator('.pt-workspace').count());
+console.log('status:', JSON.stringify(await p.locator('.pt-status').innerText().catch(()=>'-')));
+console.log('error:', JSON.stringify(await p.locator('.pt-error').innerText().catch(()=>'-')));
+console.log('plan:', JSON.stringify(await p.locator('.pt-plan').innerText().catch(()=>'-')));
+await p.screenshot({path:'/tmp/shot-diag.png', fullPage:false});
+await b.close();
