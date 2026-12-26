@@ -18,4 +18,5 @@ export const toolCheckRoutes: readonly ToolCheckRoute[] = [
   {slug: 'signature-generator', group: 'Edit & sign', icon: 'edit'},
   {slug: 'large-print-pdf', group: 'Pages', icon: 'text'},
   {slug: 'pdf-to-audio', group: 'Pages', icon: 'audio'},
+  {slug: 'image-to-text', group: 'Convert', icon: 'text'},
 ];

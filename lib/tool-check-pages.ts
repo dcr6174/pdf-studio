@@ -155,6 +155,32 @@ export const toolCheckPages:Record<string,CheckPageCopy>={
    ['What about a scanned PDF?','A scan is a picture of text, so there is nothing to read. Run the OCR tool first and listen to the searchable copy.']
   ]
  },
+ 'image-to-text':{
+  slug:'image-to-text',
+  title:'Image to Text',
+  subtitle:'Read the words in a photo, a screenshot or a scan and copy them as text.',
+  heading:'Copy the text out of a picture',
+  intro:'A screenshot of a receipt, a photographed page, a scan of a letter: the words are in there but nothing can select them. This reads the picture on this device and puts the words back as lines you can edit, copy or download. Nothing is uploaded, no account is needed, and the reading works offline once the page has loaded.',
+  steps:[
+   'Choose a photo, a screenshot or a scan. A straight, well-lit picture reads far better than a crooked or dim one.',
+   'Say which language the picture is in, then choose Read the text.',
+   'Check the words against the picture, fix anything the reader got wrong, then copy the text or download it as a .txt file.'
+  ],
+  detail:'The reading is done in this browser tab by an on-device text-recognition engine, the same one this site uses to make a scanned PDF searchable. Printed text in a straight, well-lit picture is what it handles well; handwriting, curved pages, small type and shadow are where it makes mistakes, and names, numbers and dates are worth checking by eye. The eight languages offered are the ones this site already carries, so a picture in another language needs a different tool. Nothing about the picture is sent anywhere, which is also why a large picture takes as long as the device needs.',
+  checks:'Start with a screenshot that has crisp text and confirm every word comes back. Then try the same picture photographed at an angle to see the difference light and perspective make. If the result is empty, the engine found no text at all: check the language choice, then retake the picture straighter and brighter.',
+  related:[
+   {href:'/tools/ocr-pdf',title:'Searchable PDF',description:'Make a whole scanned PDF searchable instead of one picture.'},
+   {href:'/tools/pdf-text-by-page',title:'PDF Text by Page',description:'Read the text of a PDF that already has it.'},
+   {href:'/tools/jpg-to-pdf',title:'JPG to PDF',description:'Turn the picture into a PDF first, then make that searchable.'}
+  ],
+  faq:[
+   ['Is my picture uploaded?','No. The picture is read in this browser tab and never sent to a server, which is why the page works with no account and no upload limit.'],
+   ['Why are some words wrong?','Text recognition is a guess at shapes. Handwriting, small type, curved pages, glare and low light all make it worse. Printed text in a straight, well-lit picture is what it reads reliably.'],
+   ['Can it read handwriting?','Poorly, and not reliably enough to trust. Treat a handwritten result as a rough draft to correct by hand.'],
+   ['Which languages work?','English, Hindi, Telugu, Tamil, Kannada, Malayalam, Spanish and French. Pick the language in the picture before reading; the wrong choice makes the result unusable.'],
+   ['What can I do with the text?','Edit it in the box, copy it to the clipboard, or download it as a plain .txt file. Nothing is saved on this site.']
+  ]
+ },
  'image-compressor':{
   slug:'image-compressor',
   title:'Image Compressor',
