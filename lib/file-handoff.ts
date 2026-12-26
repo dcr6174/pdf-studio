@@ -55,6 +55,22 @@ export async function putHandoff(file:File,destination:string, mime=file.type, a
  return ticket;
 }
 
+/** Remove every transfer this browser is holding. Used when the reader clears a
+ * profile: a transfer is a whole document, and leaving one behind is exactly the
+ * kind of copy a privacy clear is supposed to remove. */
+export async function clearHandoffs():Promise<void>{
+ if (typeof indexedDB.databases === 'function' && !(await indexedDB.databases()).some(d=>d.name===DB))return;
+ const db=await open();
+ try{
+  await new Promise<void>((resolve,reject)=>{
+   const tx=db.transaction(STORE,'readwrite');
+   tx.objectStore(STORE).clear();
+   tx.oncomplete=()=>resolve();
+   tx.onerror=tx.onabort=()=>reject(tx.error);
+  });
+ }finally{db.close();}
+}
+
 export function activateHandoff(ticket:Ticket, storage:Storage=sessionStorage){
  if(ticket.expiresAt<=Date.now())return;
  storage.setItem(FLAG,JSON.stringify(ticket));
