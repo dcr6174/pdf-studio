@@ -155,6 +155,32 @@ export const toolCheckPages:Record<string,CheckPageCopy>={
    ['What about a scanned PDF?','A scan is a picture of text, so there is nothing to read. Run the OCR tool first and listen to the searchable copy.']
   ]
  },
+ 'screenshot-beautifier':{
+  slug:'screenshot-beautifier',
+  title:'Screenshot Beautifier',
+  subtitle:'Frame a screenshot with padding, rounded corners and a soft shadow.',
+  heading:'Make a screenshot look finished',
+  intro:'A raw capture usually arrives with hard edges and a colour that clashes with whatever it sits next to. This puts the picture in a frame: padding around it, rounded corners, a background colour and a soft shadow, exported as a PNG at the size you see. It runs in this tab, so nothing is uploaded and no account is needed.',
+  steps:[
+   'Choose a screenshot, a photo or a scan.',
+   'Set the padding, the corner radius and the shadow, and pick a background colour. The preview updates as you drag.',
+   'Download the PNG. The name carries the picture and the framed size.'
+  ],
+  detail:'The frame is drawn on a canvas in this browser tab at the picture\u2019s own resolution, with the padding, shadow and background added around it. Anything wider than 4000 pixels is scaled down so a very large capture still exports, and the size under the button always says what you will get. This changes the frame, not the picture: nothing inside the screenshot is edited, cropped or sharpened.',
+  checks:'Compare the download against the preview at the same zoom: the padding should match on all four sides and the corners should curve the same way. On a very wide capture, check the size line before downloading, because the frame is scaled to stay inside the limit.',
+  related:[
+   {href:'/tools/image-compressor',title:'Image Compressor',description:'Make the finished picture smaller for a chat or a form.'},
+   {href:'/tools/image-resizer',title:'Image Resizer',description:'Resize to an exact width and height instead.'},
+   {href:'/tools/passport-photo',title:'Passport Photo',description:'Cut a photo to a document size with the right margins.'}
+  ],
+  faq:[
+   ['Is my screenshot uploaded?','No. The picture is drawn on a canvas in this tab, which is why there is no upload, no account and no size limit from a server.'],
+   ['Which background should I choose?','Pick one that matches where the picture will sit. White suits a document, lavender suits this site, slate makes light screenshots read clearly, and sand or mint warm up a light page.'],
+   ['Does it change what is in the screenshot?','No. It adds padding, corners, a background and a shadow around the picture. The pixels inside are untouched apart from the corner rounding.'],
+   ['Why is the download smaller than my capture?','A capture wider or taller than 4000 pixels is scaled down to that limit so the export stays reliable. The size under the button is the exact size you get.'],
+   ['What format is the download?','PNG, so the rounded corners and the background stay sharp. Nothing is compressed away.']
+  ]
+ },
  'image-to-text':{
   slug:'image-to-text',
   title:'Image to Text',

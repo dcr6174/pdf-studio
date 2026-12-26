@@ -19,4 +19,5 @@ export const toolCheckRoutes: readonly ToolCheckRoute[] = [
   {slug: 'large-print-pdf', group: 'Pages', icon: 'text'},
   {slug: 'pdf-to-audio', group: 'Pages', icon: 'audio'},
   {slug: 'image-to-text', group: 'Convert', icon: 'text'},
+  {slug: 'screenshot-beautifier', group: 'Convert', icon: 'image'},
 ];
